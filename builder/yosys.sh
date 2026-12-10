@@ -5,8 +5,10 @@ set -e
 cd "$(prepare_src yosys)"
 
 # vendored readline/zlib 優先於系統/brew(離線機一致性)
+# 注意:yosys Makefile 用 LINKFLAGS(非 LDFLAGS);env 值會排在 brew -L 之前,
+# 確保 -lreadline/-lz 命中 vendored 靜態庫而非 brew dylib(否則套件不可搬遷)
 export CXXFLAGS="-I$LIBS_ROOT/zlib/include -I$LIBS_ROOT/readline/include ${CXXFLAGS:-}"
-export LDFLAGS="-L$LIBS_ROOT/zlib/lib -L$LIBS_ROOT/readline/lib ${LDFLAGS:-}"
+export LINKFLAGS="-L$LIBS_ROOT/zlib/lib -L$LIBS_ROOT/readline/lib ${LINKFLAGS:-}"
 
 case "$ARCH_BASE" in
     darwin) make config-clang ;;
