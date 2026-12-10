@@ -46,6 +46,7 @@ fetch_tar() { # name url
     rm -rf "$V/$name" && mkdir -p "$V/$name"
     case "$f" in
         *.tar.bz2) tar -xjf "$f" -C "$V/$name" --strip-components=1 ;;
+        *.tar.xz) tar -xJf "$f" -C "$V/$name" --strip-components=1 ;;
         *.tar.gz|*.tgz) tar -xzf "$f" -C "$V/$name" --strip-components=1 ;;
         *) echo "unknown archive: $f"; exit 1 ;;
     esac
@@ -58,7 +59,7 @@ fetch_tar autoconf   https://ftp.gnu.org/gnu/autoconf/autoconf-2.72.tar.gz
 fetch_tar bison      https://ftp.gnu.org/gnu/bison/bison-3.8.2.tar.gz
 fetch_tar flex       https://github.com/westes/flex/releases/download/v2.6.4/flex-2.6.4.tar.gz
 fetch_tar gperf      https://ftp.gnu.org/gnu/gperf/gperf-3.1.tar.gz
-fetch_tar pkgconfig  https://pkg-config.freedesktop.org/releases/pkgconf-1.9.5.tar.gz
+fetch_tar pkgconfig  https://distfiles.ariadne.space/pkgconf/pkgconf-1.9.5.tar.xz
 
 # ---------------- core libraries ---------------------------------------------
 fetch_tar zlib       https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.gz
@@ -74,12 +75,12 @@ log "[git] boost @ $BOOST_REF"
 rm -rf "$V/boost"
 git clone --depth 1 --branch "$BOOST_REF" --recurse-submodules --shallow-submodules \
     --jobs 8 https://github.com/boostorg/boost.git "$V/boost" 2>&1 | sed 's/^/    /'
-log "[slim] boost: dropping doc/status/more/tools/tests/examples"
+log "[slim] boost: dropping doc/status/more/tools/tests/examples (KEEP libs/*/meta — Jamroot enumerates buildable libs via meta/libraries.json)"
 (
     cd "$V/boost"
     rm -rf doc more status tools/boostbook tools/regex tools/litre tools/auto_index
     find tools -maxdepth 1 -mindepth 1 -not -name build -not -name boost_install -exec rm -rf {} +
-    find libs -type d \( -name test -o -name example -o -name examples -o -name doc -o -name meta \
+    find libs -type d \( -name test -o -name example -o -name examples -o -name doc \
                         -o -name benchmark -o -name benchmarks \) -prune -exec rm -rf {} +
 )
 rev="$(cd "$V/boost" && rm -rf .git && git rev-parse HEAD 2>/dev/null || true)"

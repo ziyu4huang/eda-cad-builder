@@ -68,11 +68,12 @@ run_component() {
 
 # prepare_src <name> — 複製 vendor 樹到 BUILD_DIR(維持 vendor 唯讀),
 # 回傳副本路徑;組件腳本一律 cd "$(prepare_src <name>)" 後就地建置。
+# -p 保留 mtime:autotools 時間戳錯亂會讓 make 重跑 autoconf(建置機可能沒有)。
 prepare_src() {
     local name="$1"
     [ -d "$SRC_DIR/$name" ] || die "vendor/src/$name 不存在 — 先跑 tools/vendor.sh"
     rm -rf "$BUILD_DIR/$name"
-    cp -R "$SRC_DIR/$name" "$BUILD_DIR/$name"
+    cp -Rp "$SRC_DIR/$name" "$BUILD_DIR/$name"
     echo "$BUILD_DIR/$name"
 }
 

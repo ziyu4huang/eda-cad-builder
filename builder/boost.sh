@@ -16,8 +16,8 @@ esac
     --prefix="$LIBS_ROOT/boost" \
     --layout=system \
     link=static threading=multi variant=release \
-    -sZLIB_SOURCE="$SRC_DIR/zlib" \
-    -sZLIB_LIBPATH="$LIBS_ROOT/zlib/lib" \
     --with-program_options --with-system --with-filesystem \
     --with-thread --with-iostreams --with-regex \
     install
+# 註:nextpnr 只用 iostreams 的 mapped_file(無 zlib filter 需求),
+# 故不餵 ZLIB_SOURCE,避免 b2 新版 zlib 模組兼容風險。
