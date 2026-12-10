@@ -53,11 +53,12 @@ fetch_tar() { # name url
 }
 
 # ---------------- build-bootstrapping tools (needed on offline machine) ------
+fetch_tar m4         https://ftp.gnu.org/gnu/m4/m4-1.4.19.tar.gz
 fetch_tar autoconf   https://ftp.gnu.org/gnu/autoconf/autoconf-2.72.tar.gz
 fetch_tar bison      https://ftp.gnu.org/gnu/bison/bison-3.8.2.tar.gz
 fetch_tar flex       https://github.com/westes/flex/releases/download/v2.6.4/flex-2.6.4.tar.gz
 fetch_tar gperf      https://ftp.gnu.org/gnu/gperf/gperf-3.1.tar.gz
-fetch_tar pkgconfig  https://pkg-config.freedesktop.org/releases/pkg-config-0.29.2.tar.gz
+fetch_tar pkgconfig  https://pkg-config.freedesktop.org/releases/pkgconf-1.9.5.tar.gz
 
 # ---------------- core libraries ---------------------------------------------
 fetch_tar zlib       https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.gz

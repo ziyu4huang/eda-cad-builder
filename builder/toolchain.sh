@@ -6,44 +6,53 @@ set -e
 
 step() { printf ' -> %s\n' "$*"; }
 
+# ---- m4 (autoconf 2.72 requires >= 1.4.8; macOS ships 1.4.6) ----------------
+cd "$(prepare_src m4)"
+step "m4: configure"
+./configure --prefix="$TOOLCHAIN_ROOT" --quiet
+make -j"$NPROC" >/dev/null
+make install >/dev/null
+
 # ---- autoconf ---------------------------------------------------------------
-cd "$SRC_DIR/autoconf"
+cd "$(prepare_src autoconf)"
 step "autoconf: configure"
 ./configure --prefix="$TOOLCHAIN_ROOT" --quiet
 make -j"$NPROC" >/dev/null
 make install >/dev/null
 
 # ---- bison ------------------------------------------------------------------
-cd "$SRC_DIR/bison"
+cd "$(prepare_src bison)"
 step "bison: configure"
 ./configure --prefix="$TOOLCHAIN_ROOT" --quiet
 make -j"$NPROC" >/dev/null
 make install >/dev/null
 
 # ---- flex -------------------------------------------------------------------
-cd "$SRC_DIR/flex"
+cd "$(prepare_src flex)"
 step "flex: configure"
 ./configure --prefix="$TOOLCHAIN_ROOT" --quiet --disable-shared --enable-static
 make -j"$NPROC" >/dev/null
 make install >/dev/null
 
 # ---- gperf ------------------------------------------------------------------
-cd "$SRC_DIR/gperf"
+cd "$(prepare_src gperf)"
 step "gperf: configure"
 ./configure --prefix="$TOOLCHAIN_ROOT" --quiet
 make -j"$NPROC" >/dev/null
 make install >/dev/null
 
-# ---- pkg-config -------------------------------------------------------------
-cd "$SRC_DIR/pkgconfig"
-step "pkg-config: configure"
-./configure --prefix="$TOOLCHAIN_ROOT" --with-internal-glib --quiet
+# ---- pkg-config (pkgconf) ---------------------------------------------------
+cd "$(prepare_src pkgconfig)"
+step "pkgconf: configure"
+./configure --prefix="$TOOLCHAIN_ROOT" --quiet
 make -j"$NPROC" >/dev/null
 make install >/dev/null
+# pkgconf 不自帶 pkg-config 別名,補一個(CLI 相容)
+ln -sf pkgconf "$TOOLCHAIN_ROOT/bin/pkg-config"
 
 # ---- verify -----------------------------------------------------------------
-step "versions: $($TOOLCHAIN_ROOT/bin/autoconf --version | head -1)"
-step "versions: $($TOOLCHAIN_ROOT/bin/bison --version | head -1)"
-step "versions: $($TOOLCHAIN_ROOT/bin/flex --version | head -1)"
-step "versions: $($TOOLCHAIN_ROOT/bin/gperf --version | head -1)"
-step "versions: $($TOOLCHAIN_ROOT/bin/pkg-config --version)"
+for t in autoconf bison flex gperf m4 pkg-config; do
+    v="$($TOOLCHAIN_ROOT/bin/$t --version 2>/dev/null | head -1)"
+    [ -n "$v" ] || { echo "toolchain $t 建置失敗" >&2; exit 1; }
+    step "versions: $v"
+done

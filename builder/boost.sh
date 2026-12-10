@@ -2,7 +2,7 @@
 # boost — 靜態庫 → _libs/boost(nextpnr / openFPGALoader 依賴)
 # vendored 樹已 slim(無 doc/status/tests);只編需要的 compiled libs。
 set -e
-cd "$SRC_DIR/boost"
+cd "$(prepare_src boost)"
 
 case "$ARCH_BASE" in
     darwin) toolset=clang ;;

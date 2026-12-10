@@ -26,7 +26,11 @@ run "nextpnr-ice40"  nextpnr-ice40 --version
 run "iverilog"       iverilog -V 2>/dev/null
 run "vvp"            vvp -V 2>/dev/null
 run "verilator"      verilator --version
-run "icepack"        icepack
+if command -v icepack >/dev/null 2>&1 && icepack 2>&1 | head -1 | grep -qi usage; then
+    ok "icepack"
+else
+    bad "icepack"
+fi
 run "openFPGALoader" openFPGALoader --help
 
 echo "== ICE40 end-to-end =="

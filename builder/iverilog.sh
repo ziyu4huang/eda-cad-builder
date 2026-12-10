@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # iverilog — 事件驅動 Verilog 模擬器(git tree:需 autoconf + gperf 生成 configure)
 set -e
-cd "$SRC_DIR/iverilog"
+cd "$(prepare_src iverilog)"
 
 # 新 clang 把 implicit-function-declaration 視為錯誤(上游 darwin 同款修正)
 if [ "$ARCH_BASE" = "darwin" ]; then

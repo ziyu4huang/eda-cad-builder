@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # libftdi1 — 靜態庫 → _libs/libftdi(cmake;對 libusb 靜態庫)
 set -e
-cmake_old_ok -B build -S "$SRC_DIR/libftdi" \
+cmake_old_ok -B build -S "$(prepare_src libftdi)" \
     -DCMAKE_INSTALL_PREFIX="$LIBS_ROOT/libftdi" \
     -DCMAKE_BUILD_TYPE=Release \
     -DSTATICLIBS=ON -DSHAREDLIBS=OFF \

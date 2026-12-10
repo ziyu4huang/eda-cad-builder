@@ -57,13 +57,23 @@ run_component() {
                OUTPUT_DIR="$STAGE_ROOT" SRC_DIR PATCHES_DIR ARCH ARCH_BASE \
                NPROC SHARED_EXT EXE INSTALL_PREFIX="/" STRIP \
                LIBS_ROOT TOOLCHAIN_ROOT STAGE_ROOT
-        bash "$script"
+        # source 而非 bash:讓 prepare_src/cmake_old_ok/sed_i 等函式可用
+        source "$script"
     ) > "$BUILDS_ROOT/$name.log" 2>&1 || {
         tail -40 "$BUILDS_ROOT/$name.log" >&2
         die "component '$name' 建置失敗(詳見 _builds/$name.log)"
     }
-    tail -1 "$BUILDS_ROOT/$name.log" >/dev/null
     step "$name 完成"
+}
+
+# prepare_src <name> — 複製 vendor 樹到 BUILD_DIR(維持 vendor 唯讀),
+# 回傳副本路徑;組件腳本一律 cd "$(prepare_src <name>)" 後就地建置。
+prepare_src() {
+    local name="$1"
+    [ -d "$SRC_DIR/$name" ] || die "vendor/src/$name 不存在 — 先跑 tools/vendor.sh"
+    rm -rf "$BUILD_DIR/$name"
+    cp -R "$SRC_DIR/$name" "$BUILD_DIR/$name"
+    echo "$BUILD_DIR/$name"
 }
 
 # 常用 cmake 前綴:cmake 4 拒絕舊 min-version 專案

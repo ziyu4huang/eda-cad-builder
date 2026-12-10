@@ -2,7 +2,7 @@
 # nextpnr-ice40 — import icestorm-bba 的 .bba,bbasm 由本樹自動編(native build)
 # BUILD_PYTHON=OFF(MVP 捨 python 整合);chipdb 以 embed 模式編進 binary(可搬遷)
 set -e
-cmake -B build -S "$SRC_DIR/nextpnr" \
+cmake -B build -S "$(prepare_src nextpnr)" \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX=/ \
     -DARCH=ice40 \

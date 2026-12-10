@@ -1,68 +1,196 @@
-ACLOCAL_AMFLAGS = ${ACLOCAL_FLAGS}
+libdir                 = @libdir@
+datarootdir            = @datarootdir@
+datadir                = @datadir@
+includedir             = @includedir@
+system_includedir      = @SYSTEM_INCLUDEDIR@
+system_libdir          = @SYSTEM_LIBDIR@
+pkg_default_dir        = @PKG_DEFAULT_PATH@
+personality_dir        = @PERSONALITY_PATH@
+pkgconfigdir           = $(libdir)/pkgconfig
+nodist_pkgconfig_DATA  = libpkgconf.pc
 
-if INTERNAL_GLIB
-GLIB_SUBDIR = glib
-endif
+AM_CFLAGS = -DPERSONALITY_PATH=\"$(personality_dir)\" -DPKG_DEFAULT_PATH=\"$(pkg_default_dir)\" -DSYSTEM_INCLUDEDIR=\"$(system_includedir)\" -DSYSTEM_LIBDIR=\"$(system_libdir)\"
 
-# Normally we'd want glib to be part of DIST_SUBDIRS unconditionally,
-# but distclean gets broken unless we always run glib's configure
-SUBDIRS = $(GLIB_SUBDIR) . check
-DIST_SUBDIRS = $(SUBDIRS)
+bin_PROGRAMS = pkgconf bomtool
+lib_LTLIBRARIES = libpkgconf.la
 
-# Escape paths properly on windows
-if NATIVE_WIN32
-AM_CPPFLAGS = \
-	-DPKG_CONFIG_PC_PATH="\"$(subst /,\/,$(pc_path))\"" \
-	-DPKG_CONFIG_SYSTEM_INCLUDE_PATH="\"$(subst /,\/,$(system_include_path))\"" \
-	-DPKG_CONFIG_SYSTEM_LIBRARY_PATH="\"$(subst /,\/,$(system_library_path))\""
-else
-AM_CPPFLAGS = \
-	-DPKG_CONFIG_PC_PATH="\"$(pc_path)\"" \
-	-DPKG_CONFIG_SYSTEM_INCLUDE_PATH="\"$(system_include_path)\"" \
-	-DPKG_CONFIG_SYSTEM_LIBRARY_PATH="\"$(system_library_path)\""
-endif
+EXTRA_DIST =	pkg.m4 \
+		meson.build \
+		meson_options.txt \
+		libpkgconf/meson.build \
+		libpkgconf/config.h.meson \
+		libpkgconf/win-dirent.h \
+		tests/lib-relocatable/lib/pkgconfig/foo.pc \
+		tests/lib1/argv-parse-2.pc \
+		tests/lib1/billion-laughs.pc \
+		tests/lib1/dos-lineendings.pc \
+		tests/lib1/paren-quoting.pc \
+		tests/lib1/argv-parse-3.pc \
+		tests/lib1/foo.pc \
+		tests/lib1/prefix-foo1.pc \
+		tests/lib1/argv-parse.pc \
+		tests/lib1/framework-1.pc \
+		tests/lib1/prefix-foo2.pc \
+		tests/lib1/bar.pc \
+		tests/lib1/framework-2.pc \
+		tests/lib1/private-libs-duplication.pc \
+		tests/lib1/baz.pc \
+		tests/lib1/incomplete.pc \
+		tests/lib1/quotes.pc \
+		tests/lib1/case-sensitivity.pc \
+		tests/lib1/intermediary-1.pc \
+		tests/lib1/static-archive-libs.pc \
+		tests/lib1/cflags-libs-only.pc \
+		tests/lib1/intermediary-2.pc \
+		tests/lib1/static-libs.pc \
+		tests/lib1/circular-1.pc \
+		tests/lib1/missing-require.pc \
+		tests/lib1/sysroot-dir.pc \
+		tests/lib1/circular-2.pc \
+		tests/lib1/multiline.pc \
+		tests/lib1/multiline-bogus.pc \
+		tests/lib1/tilde-quoting.pc \
+		tests/lib1/circular-3.pc \
+		tests/lib1/no-trailing-newline.pc \
+		tests/lib1/tilde.pc \
+		tests/lib1/comments-in-fields.pc \
+		tests/lib1/nocflag.pc \
+		tests/lib1/typelibdir.pc \
+		tests/lib2/foo.pc \
+		tests/lib1/comments.pc \
+		tests/lib1/nolib.pc \
+		tests/lib3/bar.pc \
+		tests/lib1/conflicts.pc \
+		tests/lib1/omg-uninstalled.pc \
+		tests/lib1/omg-sysroot-uninstalled.pc \
+		tests/lib1/isystem.pc \
+		tests/lib1/idirafter.pc \
+		tests/lib1/idirafter-ordering.pc \
+		tests/lib1/depgraph-break.pc \
+		tests/lib1/cflags-whitespace.pc \
+		tests/lib1/cflags-whitespace-trailing.pc \
+		tests/lib1/provides.pc \
+		tests/lib1/provides-request-simple.pc \
+		tests/lib1/flag-order-1.pc \
+		tests/lib1/flag-order-3.pc \
+		tests/lib1/variable-whitespace.pc \
+		tests/lib1/fragment-collision.pc \
+		tests/lib1/fragment-collision-intermediary.pc \
+		tests/lib1/fragment-collision-1.pc \
+		tests/lib1/fragment-collision-2.pc \
+		tests/lib1/fragment-comment.pc \
+		tests/lib1/fragment-escaping-1.pc \
+		tests/lib1/fragment-escaping-2.pc \
+		tests/lib1/fragment-escaping-3.pc \
+		tests/lib1/fragment-quoting.pc \
+		tests/lib1/fragment-quoting-2.pc \
+		tests/lib1/fragment-quoting-3.pc \
+		tests/lib1/fragment-quoting-5.pc \
+		tests/lib1/fragment-quoting-7.pc \
+		tests/lib1/malformed-1.pc \
+		tests/lib1/malformed-quoting.pc \
+		tests/lib1/malformed-version.pc \
+		tests/lib1/metapackage.pc \
+		tests/lib1/metapackage-1.pc \
+		tests/lib1/metapackage-2.pc \
+		tests/lib1/explicit-sysroot.pc \
+		tests/lib1/escaped-backslash.pc \
+		tests/lib1/cflags-internal.pc \
+		tests/lib1/requires-internal.pc \
+		tests/lib1/requires-internal-2.pc \
+		tests/lib1/requires-internal-missing.pc \
+		tests/lib1/requires-internal-collision.pc \
+		tests/lib1/tuple-quoting.pc \
+		tests/lib1/empty-tuple.pc \
+		tests/lib1/orphaned-requires-private.pc \
+		tests/lib1/sysroot-dir-2.pc \
+		tests/lib1/sysroot-dir-3.pc \
+		tests/lib1/sysroot-dir-4.pc \
+		tests/lib1/sysroot-dir-5.pc \
+		$(test_scripts) \
+		doc/conf.py \
+		doc/extract.py \
+		doc/index.rst \
+		doc/libpkgconf.rst \
+		doc/libpkgconf-argvsplit.rst \
+		doc/libpkgconf-audit.rst \
+		doc/libpkgconf-cache.rst \
+		doc/libpkgconf-client.rst \
+		doc/libpkgconf-dependency.rst \
+		doc/libpkgconf-fragment.rst \
+		doc/libpkgconf-path.rst \
+		doc/libpkgconf-pkg.rst \
+		doc/libpkgconf-queue.rst \
+		doc/libpkgconf-tuple.rst
 
-AM_CFLAGS = \
-	$(WARN_CFLAGS) \
-	$(GCOV_CFLAGS) \
-	$(GLIB_CFLAGS)
+test_scripts=	tests/meson.build \
+		tests/basic.sh \
+		tests/builtins.sh \
+		tests/conflicts.sh \
+		tests/framework.sh \
+		tests/parser.sh \
+		tests/provides.sh \
+		tests/regress.sh \
+		tests/requires.sh \
+		tests/sysroot.sh \
+		tests/version.sh
 
-bin_PROGRAMS = pkg-config
-pkg_config_LDADD = $(GLIB_LIBS)
+test_sh = $(filter-out tests/meson.build, $(test_scripts))
+check_SCRIPTS = $(test_sh:.sh=)
 
-include Makefile.sources
+SUFFIXES=	.sh
 
-if HOST_TOOL
-host_tool = $(host)-pkg-config$(EXEEXT)
-install-exec-hook:
-	cd $(DESTDIR)$(bindir) && $(LN) -f pkg-config$(EXEEXT) $(host_tool)
-uninstall-hook:
-	cd $(DESTDIR)$(bindir) && rm -f $(host_tool)
-endif
+nobase_pkginclude_HEADERS = libpkgconf/bsdstubs.h libpkgconf/iter.h libpkgconf/libpkgconf.h libpkgconf/stdinc.h libpkgconf/libpkgconf-api.h
+libpkgconf_la_SOURCES  =	\
+		libpkgconf/audit.c		\
+		libpkgconf/cache.c		\
+		libpkgconf/client.c		\
+		libpkgconf/pkg.c		\
+		libpkgconf/bsdstubs.c		\
+		libpkgconf/fragment.c		\
+		libpkgconf/argvsplit.c		\
+		libpkgconf/fileio.c		\
+		libpkgconf/tuple.c		\
+		libpkgconf/dependency.c		\
+		libpkgconf/queue.c		\
+		libpkgconf/path.c		\
+		libpkgconf/personality.c	\
+		libpkgconf/parser.c
+libpkgconf_la_LDFLAGS = -no-undefined -version-info 4:0:0 -export-symbols-regex '^pkgconf_'
 
-# Various data files
-m4dir = $(datadir)/aclocal
-m4_DATA = pkg.m4
-dist_doc_DATA = pkg-config-guide.html
-dist_man_MANS = pkg-config.1
-EXTRA_DIST =	\
-	README.win32		\
-	detectenv-msvc.mak	\
-	Makefile.vc		\
-	config.h.win32
+dist_man_MANS    = 		\
+	man/pkgconf.1		\
+	man/pkg.m4.7		\
+	man/pc.5		\
+	man/pkgconf-personality.5
 
-# gcov test coverage
-gcov:
-	-$(MAKE) $(AM_MAKEFLAGS) -k check
-	$(GCOV) $(pkg_config_SOURCES)
-CLEANFILES = *.gcda *.gcno *.gcov
+pkgconf_LDADD    = libpkgconf.la
+pkgconf_SOURCES  = \
+	cli/main.c				\
+	cli/getopt_long.c			\
+	cli/renderer-msvc.c
+pkgconf_CPPFLAGS = -I$(top_srcdir)/libpkgconf -I$(top_srcdir)/cli
+noinst_HEADERS   = \
+	cli/getopt_long.h			\
+	cli/renderer-msvc.h
 
-# Since we can't always have glib in DIST_SUBDIRS, we need to make sure
-# glib is configured when we want to run dist. Unfortunately, there's no
-# DIST_CONFIGURE_FLAGS.
-DISTCHECK_CONFIGURE_FLAGS = --with-internal-glib
-if !INTERNAL_GLIB
-dist-hook:
-	@echo "error: --with-internal-glib is required to include glib in dist"
-	@exit 1
-endif
+bomtool_LDADD    = libpkgconf.la
+bomtool_SOURCES  = \
+	cli/bomtool/main.c				\
+	cli/getopt_long.c
+bomtool_CPPFLAGS = -I$(top_srcdir)/libpkgconf -I$(top_srcdir)/cli -I$(top_srcdir)/cli/bomtool
+
+dist_doc_DATA = README.md AUTHORS
+
+m4datadir              = $(datadir)/aclocal
+m4data_DATA            = pkg.m4
+
+CLEANFILES =	$(EXTRA_PROGRAMS) \
+		$(check_SCRIPTS)
+
+check: pkgconf $(check_SCRIPTS)
+	kyua --config=none test --kyuafile='$(top_builddir)/Kyuafile' \
+		--build-root='$(top_builddir)'
+
+.sh:
+	install -m 755 $< $@

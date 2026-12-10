@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # verilator — Verilog→C++ 模擬器(git tree:需 autoconf 生成 configure)
 set -e
-cd "$SRC_DIR/verilator"
+cd "$(prepare_src verilator)"
 
 # macOS 的 flex 無 flex_include 目錄,關閉該檢查(上游 darwin 同款修正)
 if [ "$ARCH_BASE" = "darwin" ]; then
