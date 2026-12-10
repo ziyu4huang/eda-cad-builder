@@ -24,6 +24,7 @@
 #include "nextpnr_assertions.h"
 #include "placer_heap.h"
 #include "placer_static.h"
+#include "router2.h"
 
 #define GEN_INIT_CONSTIDS
 #define HIMBAECHEL_CONSTIDS "uarch/gatemate/constids.inc"
@@ -49,6 +50,7 @@ po::options_description GateMateImpl::getUArchOptions()
     specific.add_options()("clk-cp", "use CP lines for CLK and EN");
     specific.add_options()("no-cpe-cp", "do not use CP lines pass through CPE");
     specific.add_options()("no-bridges", "do not use CPE in bridge mode");
+    specific.add_options()("ff-init-zero", "initialize FFs without defined INIT value to zero");
     return specific;
 }
 
@@ -121,6 +123,7 @@ void GateMateImpl::init_database(Arch *arch)
     use_cp_for_clk = args.options.count("clk-cp") == 1;
     use_cp_for_cpe = args.options.count("no-cpe-cp") == 0;
     use_bridges = args.options.count("no-bridges") == 0;
+    ff_init_zero = args.options.count("ff-init-zero") == 1;
 }
 
 void GateMateImpl::init(Context *ctx)
@@ -218,6 +221,8 @@ bool GateMateImpl::isBelLocationValid(BelId bel, bool explain_invalid) const
                 const auto &adj_data = fast_cell_info.at(adj_half->flat_index);
                 if (adj_data.used) {
                     if (adj_data.config != half_data.config)
+                        return false;
+                    if (!ff_init_compatible(cell, adj_half))
                         return false;
                     if (adj_data.ff_en != half_data.ff_en)
                         return false;
@@ -336,7 +341,8 @@ void GateMateImpl::postPlace()
         // even if output is actually not connected
         bool marked_used = cell.second.get()->type == id_CPE_MULT;
         // Can not use FF for OUT2 if CPE is used in bridge mode
-        if (cell.second.get()->type == id_CPE_FF && ctx->getBelLocation(cell.second.get()->bel).z == CPE_FF_U_Z)
+        if (cell.second.get()->type.in(id_CPE_FF, id_CPE_LATCH) &&
+            ctx->getBelLocation(cell.second.get()->bel).z == CPE_FF_U_Z)
             marked_used = true;
         if (marked_used)
             used_cpes[cell.second.get()->bel.tile] = true;
@@ -953,6 +959,20 @@ void GateMateImpl::postRoute()
     }
 }
 
+void GateMateImpl::configureRouter2(Router2Cfg &cfg)
+{
+    cfg.get_base_cost = [this](Context *ctx, WireId wire, PipId pip, float crit_weight) {
+        const auto &extra_data = *pip_extra_data(pip);
+        delay_t epsilon_mult = 1;
+        if (extra_data.type == PipExtra::PIP_EXTRA_MUX && extra_data.value != 0) {
+            // tie-breaker to prevent infinite route iterations around input permutation mux congestion
+            epsilon_mult = 2;
+        }
+        return ctx->getDelayNS(ctx->getPipDelay(pip).maxDelay() + ctx->getWireDelay(wire).maxDelay() + 
+                               epsilon_mult * ctx->getDelayEpsilon());
+    };
+}
+
 BoundingBox GateMateImpl::getRouteBoundingBox(WireId src, WireId dst) const
 {
     int x0, y0, x1, y1;
@@ -1007,6 +1027,10 @@ void GateMateImpl::configurePlacerHeap(PlacerHeapCfg &cfg)
 
 void GateMateImpl::configurePlacerStatic(PlacerStaticCfg &cfg)
 {
+    cfg.timing_c = 1435;
+    cfg.timing_mx = 141;
+    cfg.timing_my = 102;
+
     cfg.glbBufTypes.insert(id_CLKIN);
     cfg.glbBufTypes.insert(id_GLBOUT);
     cfg.glbBufTypes.insert(id_PLL);
@@ -1068,12 +1092,12 @@ void GateMateImpl::configurePlacerStatic(PlacerStaticCfg &cfg)
         auto &ram = cfg.cell_groups.back();
         ram.name = ctx->id("RAM");
 
-        ram.bel_area[id_RAM] = StaticRect(1.0f, 2.0f);
-        ram.bel_area[id_RAM_HALF_L] = StaticRect(1.0f, 2.0f);
+        ram.bel_area[id_RAM] = StaticRect(1.0f, 8.0f);
+        ram.bel_area[id_RAM_HALF_L] = StaticRect(1.0f, 8.0f);
 
-        ram.cell_area[id_RAM] = StaticRect(1.0f, 2.0f);
-        ram.cell_area[id_RAM_HALF] = StaticRect(1.0f, 2.0f);
-        ram.cell_area[id_RAM_HALF_DUMMY] = StaticRect(1.0f, 2.0f);
+        ram.cell_area[id_RAM] = StaticRect(1.0f, 8.0f);
+        ram.cell_area[id_RAM_HALF] = StaticRect(1.0f, 8.0f);
+        ram.cell_area[id_RAM_HALF_DUMMY] = StaticRect(1.0f, 8.0f);
 
         ram.spacer_rect = StaticRect(1.0f, 2.0f);
     }
@@ -1093,9 +1117,14 @@ int GateMateImpl::get_dff_config(CellInfo *dff) const
     val |= int_or_default(dff->params, id_C_EN_SR, 0);
     val <<= 1;
     val |= int_or_default(dff->params, id_C_L_D, 0);
-    val <<= 1;
-    val |= int_or_default(dff->params, id_FF_INIT, 0);
     return val;
+}
+
+bool GateMateImpl::ff_init_compatible(const CellInfo *a, const CellInfo *b) const
+{
+    if (!a->params.count(id_FF_INIT) || !b->params.count(id_FF_INIT))
+        return true;
+    return a->params.at(id_FF_INIT) == b->params.at(id_FF_INIT);
 }
 
 int GateMateImpl::get_ram_config(CellInfo *ram) const
