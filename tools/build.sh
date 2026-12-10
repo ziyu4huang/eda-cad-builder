@@ -3,6 +3,7 @@
 # 用法:
 #   tools/build.sh              # 全建
 #   ONLY=nextpnr-ice40 tools/build.sh   # 只跑單組件(除錯增量)
+#   START=boost tools/build.sh          # 從 boost 開始(前面組件已完成)
 set -e
 cd "$(dirname "$0")/.."
 source builder/common.sh
@@ -29,7 +30,11 @@ COMPONENTS=(
     openfpgaloader
 )
 
+skip=1
 for c in "${COMPONENTS[@]}"; do
+    if [ -n "${START:-}" ] && [ "$skip" = 1 ]; then
+        if [ "$c" = "$START" ]; then skip=0; else continue; fi
+    fi
     if [ -n "${ONLY:-}" ] && [ "$ONLY" != "$c" ]; then continue; fi
     run_component "$c"
 done

@@ -68,25 +68,10 @@ fetch_tar libusb     https://github.com/libusb/libusb/releases/download/v1.0.30/
 fetch_tar libftdi    https://www.intra2net.com/en/developer/libftdi/download/libftdi1-1.5.tar.bz2
 fetch_tar eigen      https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz
 
-# ---------------- boost (slimmed) --------------------------------------------
-# boostorg/boost is a superproject; libs are submodules.
-BOOST_REF="boost-1.92.0"
-log "[git] boost @ $BOOST_REF"
-rm -rf "$V/boost"
-git clone --depth 1 --branch "$BOOST_REF" --recurse-submodules --shallow-submodules \
-    --jobs 8 https://github.com/boostorg/boost.git "$V/boost" 2>&1 | sed 's/^/    /'
-log "[slim] boost: dropping doc/status/more/tools/tests/examples (KEEP libs/*/meta — Jamroot enumerates buildable libs via meta/libraries.json)"
-(
-    cd "$V/boost"
-    rm -rf doc more status tools/boostbook tools/regex tools/litre tools/auto_index
-    find tools -maxdepth 1 -mindepth 1 -not -name build -not -name boost_install -exec rm -rf {} +
-    find libs -type d \( -name test -o -name example -o -name examples -o -name doc \
-                        -o -name benchmark -o -name benchmarks \) -prune -exec rm -rf {} +
-)
-rev="$(cd "$V/boost" && rm -rf .git && git rev-parse HEAD 2>/dev/null || true)"
-rm -rf "$V/boost/.git"
-find "$V/boost" -name .git -type d -exec rm -rf {} + 2>/dev/null || true
-echo "boost  git  https://github.com/boostorg/boost  $BOOST_REF  (slim)" >> "$MANIFEST"
+# ---------------- boost -------------------------------------------------------
+# 用官方 self-contained release tarball(b2-nodocs):superproject 的 submodule
+# shallow checkout 無法可靠 pin 到 release 對應 commit,官方 tarball 才是一致快照。
+fetch_tar boost       https://github.com/boostorg/boost/releases/download/boost-1.92.0/boost-1.92.0-b2-nodocs.tar.xz
 
 # ---------------- EDA tools ---------------------------------------------------
 fetch_git yosys            https://github.com/YosysHQ/yosys           yosys-0.44
