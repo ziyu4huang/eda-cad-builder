@@ -11,8 +11,9 @@ source builder/common.sh
 log "oss-eda-suite builder: arch=$ARCH  nproc=$NPROC"
 log "sources=$SRC_DIR  stage=$STAGE_ROOT"
 
-# 依賴順序:建置工具鏈 → 靜態第三方庫 → USB 庫 → icestorm(chipdb/bba)
-#            → nextpnr → yosys → 模擬器 → 燒錄器
+# 依賴順序:建置工具鏈 → 靜態第三方庫 → USB 庫 → STA/PnR 依賴鏈(tcl/swig/
+#            or-tools 系列)→ icestorm(chipdb/bba)→ nextpnr → yosys → 模擬器
+#            → 燒錄器 → OpenSTA(單一建置)→ OpenROAD(外部連結 OpenSTA)
 COMPONENTS=(
     toolchain
     zlib
@@ -21,6 +22,17 @@ COMPONENTS=(
     boost
     libusb
     libftdi
+    tcl
+    pcre2
+    swig
+    spdlog
+    lemon
+    cudd
+    abseil
+    protobuf
+    re2
+    ortools
+    yaml-cpp
     icestorm
     icestorm-bba
     nextpnr-ice40
@@ -28,6 +40,8 @@ COMPONENTS=(
     iverilog
     verilator
     openfpgaloader
+    opensta
+    openroad
 )
 
 skip=1

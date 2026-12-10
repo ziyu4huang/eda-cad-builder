@@ -45,7 +45,7 @@ struct GateMateCCFReader
     dict<IdString, Property> defaults;
     std::vector<int> count;
 
-    GateMateCCFReader(Context *ctx, GateMateImpl *uarch, std::istream &in) : ctx(ctx), uarch(uarch), in(in) {};
+    GateMateCCFReader(Context *ctx, GateMateImpl *uarch, std::istream &in) : ctx(ctx), uarch(uarch), in(in){};
 
     std::string strip_quotes(const std::string &str)
     {
@@ -372,11 +372,12 @@ struct GateMateCCFReader
                         ss << words.at(i);
                     params[0] = ss.str();
 
-                    CellInfo *ci = ctx->getCellForPinConstraint(pin_name);
-                    if (ci) {
+                    IdString cellname = ctx->id(pin_name);
+                    if (ctx->cells.count(cellname)) {
+                        CellInfo *cell = ctx->cells.at(cellname).get();
                         for (auto p : defaults)
-                            ci->params[p.first] = p.second;
-                        parse_params(params, false, &ci->params);
+                            cell->params[p.first] = p.second;
+                        parse_params(params, false, &cell->params);
                     } else
                         log_warning("Pad with name '%s' not found in netlist.\n", pin_name.c_str());
                 } else if (type == "start" || type == "end") {

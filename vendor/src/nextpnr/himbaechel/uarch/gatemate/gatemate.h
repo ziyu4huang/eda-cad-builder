@@ -79,7 +79,6 @@ struct GateMateImpl : HimbaechelAPI
 
     void configurePlacerHeap(PlacerHeapCfg &cfg) override;
     void configurePlacerStatic(PlacerStaticCfg &cfg) override;
-    void configureRouter2(Router2Cfg &cfg) override;
 
     bool isPipInverting(PipId pip) const override;
 
@@ -93,7 +92,6 @@ struct GateMateImpl : HimbaechelAPI
 
     int get_dff_config(CellInfo *dff) const;
     int get_ram_config(CellInfo *ram) const;
-    bool ff_init_compatible(const CellInfo *a, const CellInfo *b) const;
 
     std::set<IdString> available_pads;
     std::map<BelId, const PadInfoPOD *> bel_to_pad;
@@ -122,7 +120,6 @@ struct GateMateImpl : HimbaechelAPI
     dict<IdString, dict<IdString, IdString>> pass_backtrace;
     pool<IdString> scopenames;
     pool<IdString> scopenames_used;
-    bool ff_init_zero = false;
 
   private:
     bool getChildPlacement(const BaseClusterInfo *cluster, Loc root_loc,

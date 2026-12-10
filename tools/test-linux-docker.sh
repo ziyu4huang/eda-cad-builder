@@ -19,7 +19,8 @@ if ! docker image inspect "$STAGED" >/dev/null 2>&1; then
         export DEBIAN_FRONTEND=noninteractive
         apt-get update -qq
         apt-get install -y -qq --no-install-recommends \
-            build-essential cmake python3 perl xz-utils ca-certificates >/dev/null
+            build-essential cmake python3 perl xz-utils ca-certificates \
+            python3-dev libbz2-dev >/dev/null
         echo "前置工具:"; for t in cc c++ make cmake python3 perl tar xz; do command -v "$t"; done
     '
     docker commit "$CID" "$STAGED" >/dev/null

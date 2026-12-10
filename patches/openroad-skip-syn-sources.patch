@@ -1,0 +1,66 @@
+# OpenROAD 26Q4:移除 src/OpenRoad.cc 與 include/ord/OpenRoad.hh 對 syn 模組
+# 的 C++ 引用(配合 skip-syn-slang 的 CMake 移除;綜合引擎由 yosys 提供)
+--- a/src/OpenRoad.cc	2026-12-10 22:56:05
++++ b/src/OpenRoad.cc	2026-12-10 22:56:05
+@@ -81,8 +81,6 @@
+ #include "rsz/Resizer.hh"
+ #include "sta/VerilogReader.hh"
+ #include "stt/MakeSteinerTreeBuilder.h"
+-#include "syn/MakeSynthesis.h"
+-#include "syn/synthesis.h"
+ #include "tap/MakeTapcell.h"
+ #include "tap/tapcell.h"
+ #include "upf/MakeUpf.h"
+@@ -129,7 +127,6 @@
+   // sta::deleteAllMemory();
+   delete ioPlacer_;
+   delete resizer_;
+-  delete synthesis_;
+   delete opendp_;
+   delete global_router_;
+   delete restructure_;
+@@ -241,7 +238,6 @@
+                               global_router_,
+                               opendp_,
+                               estimate_parasitics_);
+-  synthesis_ = new syn::Synthesis(db_, sta_, resizer_, logger_);
+   finale_ = new fin::Finale(db_, logger_);
+   restructure_ = new rmp::Restructure(
+       logger_, sta_, db_, resizer_, estimate_parasitics_);
+@@ -293,7 +289,6 @@
+   upf::initUpf(tcl_interp);
+   ifp::initInitFloorplan(tcl_interp);
+   sta::initDbSta(tcl_interp);
+-  syn::initSynthesis(tcl_interp);
+   rsz::initResizer(tcl_interp);
+   ppl::initIoplacer(tcl_interp);
+   gpl::initReplace(tcl_interp);
+--- a/include/ord/OpenRoad.hh	2026-12-10 22:56:05
++++ b/include/ord/OpenRoad.hh	2026-12-10 22:56:05
+@@ -129,10 +129,6 @@
+ 
+ namespace web {
+ class WebServer;
+-}
+-
+-namespace syn {
+-class Synthesis;
+ }
+ 
+ namespace wmk {
+@@ -193,7 +189,6 @@
+     return estimate_parasitics_;
+   }
+   web::WebServer* getWebServer() { return web_server_; }
+-  syn::Synthesis* getSynthesis() { return synthesis_; }
+   wmk::Watermark* getWatermark() { return watermark_; }
+ 
+   // Return the bounding box of the db rows.
+@@ -300,7 +295,6 @@
+   dft::Dft* dft_ = nullptr;
+   est::EstimateParasitics* estimate_parasitics_ = nullptr;
+   web::WebServer* web_server_ = nullptr;
+-  syn::Synthesis* synthesis_ = nullptr;
+   wmk::Watermark* watermark_ = nullptr;
+   utl::ServiceRegistry* service_registry_ = nullptr;
+ 

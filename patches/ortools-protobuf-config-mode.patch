@@ -1,0 +1,22 @@
+--- a/cmake/ortoolsConfig.cmake.in	2026-12-10 23:03:26
++++ b/cmake/ortoolsConfig.cmake.in	2026-12-10 23:03:44
+@@ -24,14 +24,11 @@
+ endif()
+ 
+ if(NOT TARGET protobuf::libprotobuf)
+-  # CMake provide a FindProtobuf module so we don't want to use the CONFIG_FLAG
+-  # also most distro still use the autotools based build for Protobuf.
+-  # ref: https://cmake.org/cmake/help/latest/module/FindProtobuf.html
+-  if(@BUILD_Protobuf@)
+-    find_dependency(Protobuf CONFIG REQUIRED)
+-  else()
+-    find_dependency(Protobuf REQUIRED)
+-  endif()
++  # eda-cad-builder:一律走 CONFIG mode — 我們的 protobuf 由 CMake 建置安裝
++  # (CONFIG imported target 帶 utf8_range::utf8_validity 傳遞;stock
++  #  FindProtobuf module-mode 建出的 target 沒有,下游連結會缺
++  #  _utf8_range_IsValid/_utf8_range_ValidPrefix)
++  find_dependency(Protobuf CONFIG REQUIRED)
+ endif()
+ 
+ # re2 may not provide a CMake config files

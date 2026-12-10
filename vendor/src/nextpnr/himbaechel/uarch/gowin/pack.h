@@ -65,7 +65,6 @@ struct GowinPacker
     void pack_bandgap(void);
     void pack_userflash(bool have_emcu);
     void pack_emcu_and_flash(void);
-    void pack_gw_jtag(void);
 
     void run(void);
 
@@ -118,8 +117,7 @@ struct GowinPacker
     void bsram_fix_outreg(CellInfo *ci, int, IdString, IdString, IdString, IdString, IdString, IdString read_mode_param,
                           std::vector<std::unique_ptr<CellInfo>> &new_cells);
     void bsram_fix_sp(CellInfo *ci, std::vector<std::unique_ptr<CellInfo>> &new_cells);
-    void bsram_unused_ad_to_vcc(CellInfo *ci, char const *ad, int bit_width);
-    void pack_ROM(CellInfo *ci, std::vector<std::unique_ptr<CellInfo>> &new_cells);
+    void pack_ROM(CellInfo *ci);
     void divide_sdp(CellInfo *ci, std::vector<std::unique_ptr<CellInfo>> &new_cells);
     void pack_SDPB(CellInfo *ci, std::vector<std::unique_ptr<CellInfo>> &new_cells);
     void pack_DPB(CellInfo *ci, std::vector<std::unique_ptr<CellInfo>> &new_cells);

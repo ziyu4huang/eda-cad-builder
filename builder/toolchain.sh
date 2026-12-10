@@ -20,6 +20,19 @@ step "autoconf: configure"
 make -j"$NPROC" >/dev/null
 make install >/dev/null
 
+# ---- automake + libtool(cudd 3.0.0 的 autoreconf 需要)----------------------
+cd "$(prepare_src automake)"
+step "automake: configure"
+./configure --prefix="$TOOLCHAIN_ROOT" --quiet
+make -j"$NPROC" >/dev/null
+make install >/dev/null
+
+cd "$(prepare_src libtool)"
+step "libtool: configure"
+./configure --prefix="$TOOLCHAIN_ROOT" --quiet
+make -j"$NPROC" >/dev/null
+make install >/dev/null
+
 # ---- bison ------------------------------------------------------------------
 cd "$(prepare_src bison)"
 step "bison: configure"
@@ -57,7 +70,7 @@ make install >/dev/null
 ln -sf pkgconf "$TOOLCHAIN_ROOT/bin/pkg-config"
 
 # ---- verify -----------------------------------------------------------------
-for t in autoconf bison flex gperf m4 pkg-config; do
+for t in autoconf automake libtoolize bison flex gperf m4 pkg-config; do
     v="$($TOOLCHAIN_ROOT/bin/$t --version 2>/dev/null | head -1)"
     [ -n "$v" ] || { echo "toolchain $t 建置失敗" >&2; exit 1; }
     step "versions: $v"

@@ -41,8 +41,6 @@ bool GateMatePacker::are_ffs_compatible(CellInfo *dff, CellInfo *other)
         return false;
     if (uarch->get_dff_config(dff) != uarch->get_dff_config(other))
         return false;
-    if (!uarch->ff_init_compatible(dff, other))
-        return false;
     return true;
 }
 
@@ -154,8 +152,6 @@ void GateMatePacker::dff_to_cpe(CellInfo *dff)
             dff->params[id_FF_INIT] = Property(0b10, 2);
         dff->unsetParam(id_INIT);
     } else {
-        if (uarch->ff_init_zero)
-            dff->params[id_FF_INIT] = Property(0b10, 2);
         dff->unsetParam(id_INIT);
     }
 }
@@ -709,7 +705,7 @@ void GateMatePacker::pack_addf()
                     cy->renamePort(id_CO, id_COUTY1);
                 } else {
                     for (auto &usr : co_net->users) {
-                        if (usr.cell == grp.at(i + 1) && usr.port == id_CI) {
+                        if (usr.cell->type == id_CC_ADDF || usr.port == id_CI) {
                             usr.cell->disconnectPort(id_CI);
                             NetInfo *co_conn = ctx->createNet(ctx->idf("%s$co_net", cy->name.c_str(ctx)));
                             cy->addOutput(id_COUTY1);

@@ -8,10 +8,8 @@ function build_yosys {
     git clone --recursive https://github.com/YosysHQ/yosys ${YOSYS_PATH}
     pushd ${YOSYS_PATH}
     git reset --hard ${YOSYS_REVISION}
-    mkdir -p build && cd build
-    cmake -DCMAKE_INSTALL_PREFIX=$PREFIX ..
-    make -j`nproc`
-    make install
+    make -j`nproc` PREFIX=$PREFIX
+    make install PREFIX=$PREFIX
     popd
 }
 

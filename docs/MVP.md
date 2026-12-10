@@ -6,13 +6,16 @@
 
 ## MVP 範圍(Phase 1 — 必須全部可離線建置)
 
-以完整「ICE40 FPGA 端到端流程」為驗收線:
+以完整「ICE40 FPGA 端到端流程」為驗收線,Phase 2 加入 ASIC/PnR 鏈(OpenSTA + OpenROAD):
 
 ```
 Verilog → iverilog / verilator (模擬)
         → yosys synth_ice40 (綜合, 內含 ABC)
         → nextpnr-ice40 (布局繞線, 內含 chipdb)
         → icepack → 位元流 (燒錄: openFPGALoader)
+
+Verilog → yosys (綜合) → OpenSTA (時序分析, sta binary)
+        → OpenROAD (floorplan/CTS/route,內嵌同一份 libOpenSTA.a)
 ```
 
 | 組件 | 角色 | 來源 pin |
@@ -23,12 +26,17 @@ Verilog → iverilog / verilator (模擬)
 | iverilog | Verilog 事件驅動模擬器 | git tag `v13_0` |
 | verilator | Verilog→C++ 循環合併模擬器 | git tag `v5.054` |
 | openFPGALoader | FPGA 燒錄 | git tag `v1.2.0` |
+| OpenSTA | 靜態時序分析(STA 引擎,單一建置雙消費) | git pin `e983e15b` (= OpenROAD 26Q4 src/sta 子模組) |
+| OpenROAD | PnR:佈局/時脈樹/繞線/時序簽核 | git tag `26Q4`(CMake 建置;syn/slang 綜合前端移除) |
 | zlib | 壓縮(靜態連結) | `v1.3.2` |
 | readline | yosys 互動 shell(靜態連結) | `8.3` |
-| boost | nextpnr / openFPGALoader 依賴(靜態) | `boost-1.92.0`(slim) |
-| eigen | nextpnr 資料結構依賴(header-only) | `3.4.0` |
+| boost | nextpnr / openFPGALoader / OpenROAD 依賴(靜態) | `boost-1.92.0`(slim) |
+| eigen | nextpnr / OpenSTA / or-tools 依賴(header-only) | `3.4.0` |
+| tcl / pcre2 / swig / spdlog / lemon | OpenSTA + OpenROAD 建置依賴(靜態/建置期) | `8.6.15` / `10.45` / `4.3.0` / `1.15.0` / `1.3.1` |
+| cudd | OpenSTA BDD 引擎 | The-OpenROAD-Project/cudd `3.0.0` |
+| abseil / protobuf / re2 / or-tools | OpenROAD gpl/mpl/par 的求解引擎鏈 | `20250512.0` / `v31.1` / `2024-07-02` / `v9.14` |
 | libusb / libftdi | 燒錄器 USB 支援(靜態) | `1.0.30` / `1.5` |
-| bison / flex / autoconf | 建置期工具鏈(離線機自建) | `3.8.2` / `2.6.4` / `2.72` |
+| bison / flex / autoconf / automake / libtool | 建置期工具鏈(離線機自建) | `3.8.2` / `2.6.4` / `2.72` / `1.17` / `2.5.4` |
 
 ## 明確放棄(MVP 外)
 
@@ -52,5 +60,7 @@ Verilog → iverilog / verilator (模擬)
 1. `tools/build.sh` 在離線環境一次跑完,產出 `output/oss-eda-suite-<os>-<arch>/`。
 2. `tools/pack.sh` 產出可搬遷 tarball(抽到任意路徑即可用,`environment` 啟動腳本)。
 3. `tools/verify.sh` 全綠:每個工具 `--version`;yosys→nextpnr→icepack ICE40 端到端;
+   OpenSTA `report_checks` 端到端(read_liberty→read_verilog→link);openroad Tcl 啟動;
    iverilog/vvp 模擬;verilator lint+sim;openFPGALoader `--help`。
 4. 建置路徑零網路存取(稽核通過)。
+5. Linux VM(ubuntu 24.04,`tools/test-linux-docker.sh` 斷網)全量建置 + 驗證通過。

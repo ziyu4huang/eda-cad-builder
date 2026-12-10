@@ -88,7 +88,6 @@ class BelPin(BBAStruct):
 
 BEL_FLAG_GLOBAL = 0x01
 BEL_FLAG_HIDDEN = 0x02
-BEL_FLAG_PKGPIN = 0x04
 
 @dataclass
 class BelData(BBAStruct):
@@ -552,8 +551,8 @@ class NodeTiming(BBAStruct):
     def serialise_lists(self, context: str, bba: BBAWriter):
         pass
     def serialise(self, context: str, bba: BBAWriter):
-        self.cap.serialise(context, bba)
         self.res.serialise(context, bba)
+        self.cap.serialise(context, bba)
         self.delay.serialise(context, bba)
 
 @dataclass
@@ -921,7 +920,7 @@ class Chip:
 
         bba.label("chip_info")
         bba.u32(0x00ca7ca7) # magic
-        bba.u32(7) # version
+        bba.u32(6) # version
         bba.u32(self.width)
         bba.u32(self.height)
 
