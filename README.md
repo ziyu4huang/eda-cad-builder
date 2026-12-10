@@ -14,13 +14,19 @@
 tools/vendor.sh
 
 # 2) 離線建置(需:cc/c++, make, cmake, python3, perl, bash, tar, xz)
-tools/build.sh
+tools/build.sh                # 全量
+# START=boost tools/build.sh  # 從某組件續建
+# ONLY=yosys tools/build.sh   # 只重跑單組件
 
 # 3) 打包可搬遷 tarball
 tools/pack.sh
 
 # 4) 驗證(端到端 ICE40 流程 + 模擬器煙囪測試)
 tools/verify.sh
+
+# 輔助
+tools/audit-offline.sh        # 離線性稽核(零網路 + vendor 完整/純淨)
+tools/test-linux-docker.sh    # (可選)docker 斷網驗證 Linux 建置
 ```
 
 ## 產出
