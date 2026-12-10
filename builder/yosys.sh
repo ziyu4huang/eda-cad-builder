@@ -21,10 +21,14 @@ echo "vendored" > abc/.gitcommit
 
 # ENABLE_PLUGINS=0:plugins 依賴 libffi — 捨去以避免 brew libffi 依賴汙染
 # 套件可搬遞性,並與離線機(無 libffi dev)行為一致
-# darwin 補 LINK_CURSES=1:vendored readline 的 tgetstr/tputs 需連 libcurses(ABC 亦同)
+# ENABLE_TCL=0:Tcl 介面需 tcl.h(MVP 不需要;離線機無 brew/無 tcl-dev 時會編譯失敗)
+# darwin:LINK_CURSES=1(vendored readline 的 tgetstr/tputs 需連 libcurses;ABC 亦同)
+# linux:ENABLE_READLINE=0 — 離線 Linux 通常無 ncurses/termcap dev,readline 靜態庫
+#        的 curses 依賴無解;捨 readline 換穩定(互動 shell 退步為純 stdin)
+# ABC_USE_NO_READLINE=1:同上,ABC 端也不連 readline
 case "$ARCH_BASE" in
-    darwin) EXTRA_MAKE=(LINK_CURSES=1) ;;
-    *)      EXTRA_MAKE=(LINK_TERMCAP=1) ;;
+    darwin) EXTRA_MAKE=(LINK_CURSES=1 ENABLE_TCL=0 "ABCMKARGS+=ABC_USE_NO_READLINE=1") ;;
+    *)      EXTRA_MAKE=(ENABLE_READLINE=0 ENABLE_TCL=0 "ABCMKARGS+=ABC_USE_NO_READLINE=1") ;;
 esac
 make -j"$NPROC" PREFIX=/ ENABLE_PLUGINS=0 "${EXTRA_MAKE[@]}"
 make install PREFIX=/ DESTDIR="$OUTPUT_DIR" ENABLE_PLUGINS=0 "${EXTRA_MAKE[@]}"
