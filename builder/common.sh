@@ -31,10 +31,14 @@ STRIP="strip"
 [ "$ARCH_BASE" = "darwin" ] && STRIP=":"   # macOS strip 對 -o 產出常出問題,略
 
 # BSD/GNU sed -i 差異包裝
-if command -v gsed >/dev/null 2>&1; then
+# (用 uname 判斷而非 gsed 探測:Linux 上的 GNU sed 誤用 `-i ''` 會把
+#  空 suffix 與 script 參數順序搞混;macOS BSD sed 則必需 `-i ''`)
+if command -v gsed >/dev/null 2>&1 && [ "$(uname -s)" = "Darwin" ]; then
     sed_i() { gsed -i "$@"; }
-else
+elif [ "$(uname -s)" = "Darwin" ]; then
     sed_i() { sed -i '' "$@"; }
+else
+    sed_i() { sed -i "$@"; }
 fi
 
 log()  { printf '\033[32m==> \033[0m%s\n' "$*"; }
