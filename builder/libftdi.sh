@@ -13,11 +13,8 @@ cmake_old_ok -B build -S "$(prepare_src libftdi)" \
     -DBUILD_TESTS=OFF -DEXAMPLES=OFF -DDOCUMENTATION=OFF
 cmake --build build -j"$NPROC" --target ftdi1-static
 
-install -d "$LIBS_ROOT/libftdi/lib" "$LIBS_ROOT/libftdi/include" "$LIBS_ROOT/libftdi/lib/pkgconfig"
+install -d "$LIBS_ROOT/libftdi/lib" "$LIBS_ROOT/libftdi/include/libftdi1" "$LIBS_ROOT/libftdi/lib/pkgconfig"
 install -m 644 build/src/libftdi1.a "$LIBS_ROOT/libftdi/lib/libftdi1.a"
-for h in "$SRC_DIR"/libftdi/src/ftdi.h "$SRC_DIR"/libftdi/src/ftdi.hpp; do
-    [ -f "$h" ] && install -m 644 "$h" "$LIBS_ROOT/libftdi/include/"
-done
-# 生成的 .pc(pkg-config 用)與版本 header
+# headers 裝 include/libftdi1/(與 libftdi1.pc 的 includedir 一致,openFPGALoader 經 pkg-config 取得)
+find "$SRC_DIR/libftdi/src" -maxdepth 1 -name "*.h" -exec install -m 644 {} "$LIBS_ROOT/libftdi/include/libftdi1/" \;
 find build -name "libftdi1.pc" -exec install -m 644 {} "$LIBS_ROOT/libftdi/lib/pkgconfig/" \;
-find "$SRC_DIR/libftdi/src" -maxdepth 1 -name "*.h" -exec install -m 644 {} "$LIBS_ROOT/libftdi/include/" \;

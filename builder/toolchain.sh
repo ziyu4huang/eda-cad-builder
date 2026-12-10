@@ -41,6 +41,12 @@ step "gperf: configure"
 make -j"$NPROC" >/dev/null
 make install >/dev/null
 
+# ---- help2man (verilator 的 man page 生成需要) --------------------------------
+cd "$(prepare_src help2man)"
+step "help2man: configure"
+./configure --prefix="$TOOLCHAIN_ROOT"
+make install >/dev/null
+
 # ---- pkg-config (pkgconf) ---------------------------------------------------
 cd "$(prepare_src pkgconfig)"
 step "pkgconf: configure"

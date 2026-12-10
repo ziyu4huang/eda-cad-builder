@@ -59,6 +59,7 @@ fetch_tar autoconf   https://ftp.gnu.org/gnu/autoconf/autoconf-2.72.tar.gz
 fetch_tar bison      https://ftp.gnu.org/gnu/bison/bison-3.8.2.tar.gz
 fetch_tar flex       https://github.com/westes/flex/releases/download/v2.6.4/flex-2.6.4.tar.gz
 fetch_tar gperf      https://ftp.gnu.org/gnu/gperf/gperf-3.1.tar.gz
+fetch_tar help2man   https://ftp.gnu.org/gnu/help2man/help2man-1.43.3.tar.gz
 fetch_tar pkgconfig  https://distfiles.ariadne.space/pkgconf/pkgconf-1.9.5.tar.xz
 
 # ---------------- core libraries ---------------------------------------------
