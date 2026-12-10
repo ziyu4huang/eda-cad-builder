@@ -21,11 +21,13 @@ if [ "$ARCH_BASE" = "darwin" ]; then
     # iverilog-vpi 是 shell script,把 configure 時的編譯器路徑一般化
     sed_i 's,CC="'${CC:-cc}',CC="clang",g' "$OUTPUT_DIR/bin/iverilog-vpi"
     sed_i 's,CXX="'${CXX:-c++}',CXX="clang++",g' "$OUTPUT_DIR/bin/iverilog-vpi"
-    # libvvp dylib 重定位:@loader_path 相對
-    dylib=$(ls "$OUTPUT_DIR"/lib/libvvp*.dylib 2>/dev/null | head -1)
-    if [ -n "$dylib" ]; then
-        install_name_tool -id "@loader_path/../lib/$(basename "$dylib")" "$dylib"
-        install_name_tool -change "/lib/$(basename "$dylib")" \
-            "@executable_path/../lib/$(basename "$dylib")" "$OUTPUT_DIR/bin/vvp"
+    # iverilog 13 在 darwin 也輸出 libvvp.so;vvp 以裸名引用 → 改 @ 相對路徑(可搬遷)
+    # (glob 不匹配時 ls 回非 0,assignment 會觸發 set -e — 加 || true)
+    libvvp=$(ls "$OUTPUT_DIR"/lib/libvvp.so* 2>/dev/null | head -1 || true)
+    if [ -n "$libvvp" ]; then
+        b=$(basename "$libvvp")
+        install_name_tool -id "@loader_path/../lib/$b" "$libvvp" || true
+        install_name_tool -change "$b" "@executable_path/../lib/$b" \
+            "$OUTPUT_DIR/bin/vvp" || true
     fi
 fi

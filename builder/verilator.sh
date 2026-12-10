@@ -3,11 +3,9 @@
 set -e
 cd "$(prepare_src verilator)"
 
-# macOS 的 flex 無 flex_include 目錄,關閉該檢查(上游 darwin 同款修正)
-if [ "$ARCH_BASE" = "darwin" ]; then
-    sed_i 's,test -f "\$flex_include/FlexLexer.h",false,g' configure.ac
-fi
-
+# 註:上游 darwin 會 patch 掉 configure 的 FlexLexer.h 檢查,但那適用於
+# 「系統自帶 FlexLexer.h」的 docker 環境;離線機上必須保留該檢查,
+# 讓編譯統一吃到 _toolchain/include/FlexLexer.h(與生成 scanner 的 flex 同版)。
 autoconf
 ./configure --prefix=/
 make DESTDIR="$OUTPUT_DIR" -j"$NPROC"
