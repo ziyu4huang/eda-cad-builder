@@ -26,4 +26,15 @@ while read -r line; do
 done < vendor/MANIFEST.txt
 [ $fails -eq 0 ] && echo "PASS: vendor/src 與 MANIFEST.txt 一致($(grep -c . vendor/MANIFEST.txt) 個來源)"
 
+# vendor 純淨性:不得殘留任何建置產物(in-source 建置會汙染 vendor)
+artifacts=$(find vendor/src \( -name config.status -o -name config.log -o -name config.cache \
+    -o -name .libs -o -name bin.v2 -o -name CMakeCache.txt -o -name conftest \! -name conftest.\* \) 2>/dev/null | head -10)
+if [ -n "$artifacts" ]; then
+    echo "FAIL: vendor/src 有建置殘留:"
+    echo "$artifacts"
+    fails=1
+else
+    echo "PASS: vendor/src 無建置產物殘留"
+fi
+
 exit $fails
