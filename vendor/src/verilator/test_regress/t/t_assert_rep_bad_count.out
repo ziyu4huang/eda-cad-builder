@@ -1,0 +1,35 @@
+%Error: t/t_assert_rep_bad_count.v:16:37: Repetition count is not an elaboration-time constant (IEEE 1800-2023 16.9.2)
+                                        : ... note: In instance 't'
+   16 |   assert property (@(posedge clk) a [-> n] |-> b)
+      |                                     ^~~
+        ... See the manual at https://verilator.org/verilator_doc.html?v=latest for more assistance.
+%Error-UNSUPPORTED: t/t_assert_rep_bad_count.v:20:37: Unsupported: zero repetition count (IEEE 1800-2023 16.9.2)
+                                                    : ... note: In instance 't'
+   20 |   assert property (@(posedge clk) a [-> 0] |-> b)
+      |                                     ^~~
+                    ... For error description see https://verilator.org/warn/UNSUPPORTED?v=latest
+%Error: t/t_assert_rep_bad_count.v:24:37: Repetition count must be non-negative (IEEE 1800-2023 16.9.2)
+                                        : ... note: In instance 't'
+   24 |   assert property (@(posedge clk) a [-> -1] |-> b)
+      |                                     ^~~
+%Error: t/t_assert_rep_bad_count.v:30:37: Repetition count is not an elaboration-time constant (IEEE 1800-2023 16.9.2)
+                                        : ... note: In instance 't'
+   30 |   assert property (@(posedge clk) a [= n] |-> b)
+      |                                     ^~
+%Error-UNSUPPORTED: t/t_assert_rep_bad_count.v:34:37: Unsupported: zero repetition count (IEEE 1800-2023 16.9.2)
+                                                    : ... note: In instance 't'
+   34 |   assert property (@(posedge clk) a [= 0] |-> b)
+      |                                     ^~
+%Error: t/t_assert_rep_bad_count.v:38:37: Repetition count must be non-negative (IEEE 1800-2023 16.9.2)
+                                        : ... note: In instance 't'
+   38 |   assert property (@(posedge clk) a [= -1] |-> b)
+      |                                     ^~
+%Error-UNSUPPORTED: t/t_assert_rep_bad_count.v:41:37: Unsupported: SVA repetition count exceeds implementation limit of 2147483647
+                                                    : ... note: In instance 't'
+   41 |   assert property (@(posedge clk) a [-> 32'h80000000] |-> b)
+      |                                     ^~~
+%Error-UNSUPPORTED: t/t_assert_rep_bad_count.v:44:37: Unsupported: SVA repetition count exceeds implementation limit of 2147483647
+                                                    : ... note: In instance 't'
+   44 |   assert property (@(posedge clk) a [= 32'h80000000] |-> b)
+      |                                     ^~
+%Error: Exiting due to
