@@ -9,8 +9,11 @@ case "$ARCH_BASE" in
     linux)  toolset=gcc ;;
     *) toolset=clang ;;
 esac
+# histogram 的 build.jam 用到 b2 5.2 的 <local-visibility> feature,
+# tarball 自帶的 tools/build 不支援 → 剔除該庫的建置宣告(我們也不需要它)
+rm -f libs/histogram/build.jam
 ./bootstrap.sh --with-toolset="$toolset" \
-    --with-libraries=program_options,system,filesystem,thread,iostreams,regex
+    --with-libraries=program_options,filesystem,thread,iostreams,regex
 
 ./b2 -j"$NPROC" \
     --prefix="$LIBS_ROOT/boost" \
