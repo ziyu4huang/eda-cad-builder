@@ -9,7 +9,15 @@ if [ "$ARCH_BASE" = "darwin" ]; then
 fi
 
 sh autoconf.sh
-./configure --prefix=/ --enable-libvvp
+# Linux:vvp 依裸名 libvvp.so;套件搬遷由 environment 腳本的 LD_LIBRARY_PATH 解決
+# ($ORIGIN rpath 會被 make 變數展開破壞,故不注入)
+# 另:iverilog v13 的 ivl 連結把 t-dll-proc.o 列兩次 — macOS ld64 容忍、
+# GNU ld 報 multiple definition,故 Linux 連結加 --allow-multiple-definition
+if [ "$ARCH_BASE" = "darwin" ]; then
+    ./configure --prefix=/ --enable-libvvp
+else
+    ./configure --prefix=/ --enable-libvvp LDFLAGS='-Wl,--allow-multiple-definition'
+fi
 make -j"$NPROC"
 make DESTDIR="$OUTPUT_DIR" install
 

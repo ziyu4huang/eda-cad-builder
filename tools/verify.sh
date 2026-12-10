@@ -10,6 +10,10 @@ source builder/common.sh
 export PATH="$STAGE_ROOT/bin:$PATH"
 # verilator 5 的 wrapper 以自身路徑定位,不需要 VERILATOR_ROOT
 unset VERILATOR_ROOT
+# Linux:vvp 對裸名 libvvp.so 需要(等同 environment 的搬遷行為)
+if [ "$(uname)" != "Darwin" ]; then
+    export LD_LIBRARY_PATH="$STAGE_ROOT/lib:${LD_LIBRARY_PATH:-}"
+fi
 WORK="$BUILDS_ROOT/verify-work"
 rm -rf "$WORK"; mkdir -p "$WORK"
 

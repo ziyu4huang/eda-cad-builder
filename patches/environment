@@ -31,6 +31,12 @@ _OLD_ENVIRONMENT_PATH="$PATH"
 PATH="$release_topdir_abs/bin:$PATH"
 export PATH
 
+# Linux:vvp 對裸名 libvvp.so 的執行期查找需要它(macOS 不適用亦無害)
+if [ "$(uname)" != "Darwin" ]; then
+    LD_LIBRARY_PATH="$release_topdir_abs/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    export LD_LIBRARY_PATH
+fi
+
 _OLD_ENVIRONMENT_PS1="${PS1-}"
 if [ -n "${ZSH_VERSION-}" ] ; then
     autoload -U colors && colors
