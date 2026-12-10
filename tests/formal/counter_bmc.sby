@@ -1,0 +1,13 @@
+[options]
+mode bmc
+depth 6
+
+[engines]
+smtbmc SOLVER
+
+[script]
+read -formal counter_fv.v
+prep -top counter_fv
+
+[files]
+counter_fv.v

@@ -20,14 +20,16 @@ rm -f libs/histogram/build.jam
 ./b2 -j"$NPROC" \
     --prefix="$LIBS_ROOT/boost" \
     --layout=system \
-    link=static threading=multi variant=release \
+    link=static threading=multi variant=release cxxflags=-fPIC \
     --with-program_options --with-system --with-filesystem \
     --with-thread --with-iostreams --with-regex \
     --with-json --with-serialization --with-random --with-container \
     --with-stacktrace --with-chrono --with-atomic \
+    -sZLIB_INCLUDE="$LIBS_ROOT/zlib/include" \
+    -sZLIB_LIBPATH="$LIBS_ROOT/zlib/lib" \
     install
-# 註:nextpnr 只用 iostreams 的 mapped_file(無 zlib filter 需求),
-# 故不餵 ZLIB_SOURCE,避免 b2 新版 zlib 模組兼容風險。
+# 註:iostreams 必須帶 zlib 支援(OpenROAD odb/utl 的 gzip 功能用 boost::iostreams
+# 的 zlib 符號)。macOS 會自動抓 SDK zlib 蒙混,裸 Linux 不餵就整組符號缺席。
 # 驗證 CMake CONFIG 檔(b2 install 會生成 lib/cmake/Boost-<ver>/BoostConfig.cmake)
 ls "$LIBS_ROOT/boost"/lib/cmake/Boost-*/BoostConfig.cmake >/dev/null 2>&1 || {
     echo "BoostConfig.cmake 未生成 — OpenROAD 需以 CONFIG mode 找 boost" >&2; exit 1; }

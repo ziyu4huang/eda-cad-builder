@@ -1,0 +1,19 @@
+{#
+    basic/localtoc.html
+    ~~~~~~~~~~~~~~~~~~~
+
+    Sphinx sidebar template: local table of contents.
+
+    :copyright: Copyright 2007-2014 by the Sphinx team, see AUTHORS.
+    :license: BSD-2-Clause. Full notice and AUTHORS are in
+      ../_static/licenses/SPHINX-1.3b2-LICENSE.txt and SPHINX-1.3b2-AUTHORS.txt.
+
+    BD: Fixed bad capitalization "Table Of Contents" --> "Table of contents"
+    + added <div class="localtoc">
+#}
+{%- if display_toc %}
+<div class="localtoc">
+  <h3><a href="{{ pathto(master_doc) }}">{{ _('Table of contents') }}</a></h3>
+  {{ toc }}
+</div>
+{%- endif %}

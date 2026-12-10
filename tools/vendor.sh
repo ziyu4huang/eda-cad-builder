@@ -17,11 +17,25 @@ V="vendor/src"
 TARBALLS="vendor/tarballs"
 mkdir -p "$V" "$TARBALLS"
 MANIFEST="vendor/MANIFEST.txt"
-: > "$MANIFEST"
+if [ -n "${VENDOR_FORCE:-}" ]; then
+    : > "$MANIFEST"
+fi
 log() { printf '==> %s\n' "$*"; }
+
+# skip-existing:預設只補抓 vendor/src 尚缺的來源(MANIFEST 既有記錄保留);
+# VENDOR_FORCE=1 全部重抓。新增 Phase 2 來源時不必重抓 Phase 1 的幾 GB。
+skip_existing() { # name
+    local name="$1"
+    if [ -z "${VENDOR_FORCE:-}" ] && [ -d "$V/$name" ] && [ -n "$(ls -A "$V/$name" 2>/dev/null)" ]; then
+        log "[skip] $name(已存在;VENDOR_FORCE=1 重抓)"
+        return 0
+    fi
+    return 1
+}
 
 fetch_git() { # name url ref
     local name="$1" url="$2" ref="$3"
+    if skip_existing "$name"; then return 0; fi
     log "[git] $name @ $ref"
     rm -rf "$V/$name"
     git clone --depth 1 --branch "$ref" --recurse-submodules --shallow-submodules \
@@ -44,6 +58,7 @@ fetch_git() { # name url ref
 # `git fetch --depth 1 origin <sha>`(GitHub 支援 reachable-sha fetch)取回。
 fetch_git_plain() { # name url ref
     local name="$1" url="$2" ref="$3"
+    if skip_existing "$name"; then return 0; fi
     log "[git-plain] $name @ $ref"
     rm -rf "$V/$name"
     git clone --depth 1 --branch "$ref" --jobs 8 "$url" "$V/$name" 2>&1 | sed 's/^/    /' || {
@@ -60,6 +75,7 @@ fetch_git_plain() { # name url ref
 
 fetch_tar() { # name url
     local name="$1" url="$2"
+    if skip_existing "$name"; then return 0; fi
     log "[tar] $name"
     local f="$TARBALLS/$(basename "$url")"
     rm -f "$f"
@@ -139,6 +155,61 @@ find "$V/openroad/src" -path "*/test/*" -type d -empty -delete
 rm -rf "$V/openroad/docs"
 # protobuf:tests 關閉,googletest 子模組(僅測試用)不進 repo
 rm -rf "$V/protobuf/third_party/googletest"
+
+# ============ Phase 2:python runtime + formal/ECP5 =========================
+
+# ---------------- 套件內 python runtime(建置序列第一個組件)----------------
+fetch_tar cpython     https://www.python.org/ftp/python/3.12.16/Python-3.12.16.tar.xz
+# sqlite amalgamation:CPython 的 _sqlite3 模組(sby 的 status db 需要)
+fetch_tar sqlite      https://www.sqlite.org/2024/sqlite-autoconf-3460100.tar.gz
+
+# ---------------- 建置期工具(meson/ninja:bitwuzla 用;由套件 python 執行)--
+fetch_tar meson       https://pypi.io/packages/source/m/meson/meson-1.9.2.tar.gz
+fetch_tar ninja       https://github.com/ninja-build/ninja/archive/refs/tags/v1.12.1.tar.gz
+
+# ---------------- 靜態庫(libffi: yosys plugins + cpython ctypes;gmp: yices/bitwuzla)
+fetch_git libffi      https://github.com/libffi/libffi              v3.5.2
+fetch_tar gmp         https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz
+# mpfr:bitwuzla 0.9.1 要求 >=4.2.1(依 gmp)
+fetch_tar mpfr        https://ftp.gnu.org/gnu/mpfr/mpfr-4.2.2.tar.xz
+
+# ---------------- SAT/SMT solvers -------------------------------------------
+# CaDiCaL rel-2.1.2 = bitwuzla 0.9.1 wrap 的 pin(同一份原始碼 boolector 亦用;
+# bitwuzla wrap 的修正以 overlay 檔在 builder/cadical.sh 套用)
+fetch_git cadical     https://github.com/arminbiere/cadical         rel-2.1.2
+fetch_git btor2tools  https://github.com/Boolector/btor2tools       1.0.4
+fetch_git boolector   https://github.com/Boolector/boolector        3.2.4
+fetch_git bitwuzla    https://github.com/bitwuzla/bitwuzla          0.9.1
+# symfpu(bitwuzla wrap-git pin 的確切 commit;header-only 浮點參考實作)
+fetch_git_plain symfpu https://github.com/martin-cs/symfpu          40bdec00e99f8ea1b96c3dac0a05eed11c541639
+fetch_git yices       https://github.com/SRI-CSL/yices2             yices-2.8.0
+fetch_git z3          https://github.com/Z3Prover/z3                z3-5.5.0
+# z3 slim:examples/doc 不進 repo(建置不開 examples)
+rm -rf "$V/z3/examples" "$V/z3/doc"
+
+# ---------------- 形式驗證前端(python)--------------------------------------
+# sby/eqy/mcy 與 yosys 同步 tag:pin yosys-0.44 與本 repo 的 yosys 一致
+fetch_git sby         https://github.com/YosysHQ/sby                yosys-0.44
+fetch_git eqy         https://github.com/YosysHQ/eqy                yosys-0.44
+fetch_git mcy         https://github.com/YosysHQ/mcy                yosys-0.44
+
+# ---------------- ECP5(prjtrellis + nextpnr 第二 arch)---------------------
+# fetch_git(遞迴子模組):database 子模組(prjtrellis-database)隨 pin 一併取回
+fetch_git prjtrellis  https://github.com/YosysHQ/prjtrellis         main
+
+# ---------------- python HDL 純 python 套件(進套件 site-packages)---------
+# amaranth 0.6.0 依賴:jschon、pyvcd(<0.5)、Jinja2(~=3.0);
+# Jinja2 → MarkupSafe(C speedup 為可選,sdist 純 python fallback 即可用)
+# rfc3986 = jschon 依賴。全部 pure-python,安裝 = 複製進 site-packages(builder/pypkgs.sh)
+fetch_tar amaranth    https://pypi.io/packages/source/a/amaranth/amaranth-0.6.0.tar.gz
+fetch_tar jschon      https://pypi.io/packages/source/j/jschon/jschon-0.11.1.tar.gz
+fetch_tar rfc3986     https://pypi.io/packages/source/r/rfc3986/rfc3986-2.0.0.tar.gz
+fetch_tar pyvcd       https://pypi.io/packages/source/p/pyvcd/pyvcd-0.4.2.tar.gz
+fetch_tar jinja2      https://pypi.io/packages/source/j/jinja2/jinja2-3.1.6.tar.gz
+fetch_tar markupsafe  https://pypi.io/packages/source/m/markupsafe/markupsafe-3.0.4.tar.gz
+# click:mcy 的 CLI 依賴(mcy-dash 的 flask 屬 GUI,不進套件)
+fetch_tar click       https://pypi.io/packages/source/c/click/click-8.5.1.tar.gz
+fetch_git migen       https://github.com/m-labs/migen               e19524c963a8342952840983047557707fbe0b6a
 
 log "MANIFEST:"
 cat "$MANIFEST"

@@ -1,0 +1,139 @@
+======================================================================
+
+ The Yices SMT Solver.
+ Copyright (c) 2026, SRI International
+ SPDX-License-Identifier: BSD-3-Clause
+
+======================================================================
+
+
+CONTENT
+-------
+
+This distribution includes the source of Yices, documentation,
+tests, and examples.
+
+Yices 2 is developed by Bruno Dutertre, Dejan Jovanovic, and Ian Mason
+at the Computer Science Laboratory, SRI International. To contact us,
+report a bug, or to get more information about Yices, please visit our
+website at https://yices.csl.sri.com.
+
+
+PREREQUISITES
+-------------
+
+To build Yices from the source, you need:
+
+- GCC version 4.0.x or newer (or clang 3.0 or newer)
+- gperf version 3.0 or newer
+- the GMP library version 4.1 or newer
+
++ other standard tools: make (gnumake is required), sed, etc.
+
+
+To build the manual, you also need:
+
+- a latex installation
+- the latexmk tool
+
+
+The API documentation in the Git checkout requires Python 3.8 or later
+and a compatible Sphinx installation, at least version 1.8. Use an isolated
+Python environment with the Sphinx distribution metadata and license intact.
+See doc/sphinx/README.md in that checkout for the build and notice-delivery
+requirements. Compatibility with every older version combination is not implied.
+
+
+QUICK INSTALLATION
+------------------
+
+Choose a fresh installation directory that you own, using an absolute path
+without whitespace. Check that $HOME/local/yices-2.8.0 does not already
+exist; if it does, choose another unused path in the command below:
+
+  autoconf
+  ./configure --prefix="$HOME/local/yices-2.8.0"
+  make
+  make install
+
+This installs binaries, libraries and headers under the chosen prefix,
+without sudo. Add the prefix's bin directory to PATH or invoke the
+installed binaries by their full paths.
+
+Warning: make install has no existing-installation check and can overwrite
+Yices files without prompting. Unlike install-yices in the prebuilt binary
+archives, it does not refuse an existing Yices installation. Reusing a
+prefix can replace binaries, libraries, headers and other installed files.
+If --prefix is omitted, the default is /usr/local. Install into a shared
+prefix with elevated privileges only when you intend to replace its Yices
+files and have backed up anything you need to retain.
+
+For more explanations, please check doc/COMPILING.
+
+
+SUPPORT FOR NON-LINEAR ARITHMETIC
+---------------------------------
+
+Yices supports non-linear real and integer arithmetic, but this is not 
+enabled by default. If you want non-linear arithmetic, follow these 
+instructions:
+
+1) Install SRI's library for polynomial manipulation. It's available
+   on github (https://github.com/SRI-CSL/libpoly).
+
+2) Install the CUDD library for binary-decision diagrams. We recommend
+   using the github distribution: https://github.com/ivmai/cudd.
+
+3) After you've installed libpoly and cudd, add option --enable-mcsat 
+   to the configure command. In details, type this in the toplevel
+   Yices directory. Choose a fresh prefix for this variant too; the same
+   overwrite warning applies:
+
+    autoconf
+    ./configure --prefix="$HOME/local/yices-2.8.0-mcsat" \
+                --enable-mcsat
+    make
+    make install
+
+   You may need to provide LDFLAGS/CPPFLAGS if ./configure fails to
+   find the libpoly library. Other options may be useful too.  Try
+   ./configure --help to see what's there.
+
+
+WINDOWS BUILDS
+--------------
+
+We recommend compiling using Cygwin. If you want a version that works
+natively on Windows (i.e., does not depend on the Cygwin DLLs), you
+can compile from Cygwin using the MinGW cross-compilers. This is
+explained in doc/COMPILING.
+
+
+DOCUMENTATION
+-------------
+
+To build the manual from the source, type
+
+   make doc
+
+This will build ./doc/manual/manual.pdf.
+
+Other documentation is in the ./doc directory:
+
+- doc/COMPILING explains the compilation process and options in detail.
+- doc/NOTES gives an overview of the source code.
+- doc/YICES-LANGUAGE explains the syntax of the Yices language, and
+  describes commands, functions, and heuristic parameters.
+
+
+To build the Sphinx documentation:
+
+  cd doc/sphinx
+  make html
+
+This will build the documentation in build/html (within directory
+doc/sphinx). You can also do:
+
+  make epub
+
+and you'll have the doc in build/epub/Yices.ebup.

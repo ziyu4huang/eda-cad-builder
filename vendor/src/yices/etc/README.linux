@@ -1,0 +1,76 @@
+Yices SMT Solver
+=============================================
+
+Copyright (c) 2026, SRI International
+SPDX-License-Identifier: BSD-3-Clause
+
+This applies to the Yices source. Other components in this distribution are
+covered by their own terms; NOTICES identifies those components, reproduces
+a copyright notice for some of them, and records why it reproduces none for
+the others.
+
+Content
+-------
+
+This distribution includes four solvers
+
+  bin/yices       (for the Yices 2 language)
+  bin/yices-smt   (for SMT-LIB 1.2)
+  bin/yices-smt2  (for SMT-LIB 2.0)
+  bin/yices-sat   (sat solver, DIMACS format)
+
+and the Yices libraries and header files
+
+  lib/__DYLIB__
+  lib/libyices.a
+  lib/pkgconfig/yices.pc
+  include/yices.h
+  include/yices_types.h
+  include/yices_limits.h
+  include/yices_exit_codes.h
+
+
+Examples and documentation are in the examples and doc directories.
+
+
+The Yices shared library and the binaries other than the sat solver require
+GMP version __GMP__ or compatible.  GMP must be installed as a dynamic
+library for Yices to work.  GMP is copyright Free Software Foundation
+(see NOTICES).
+
+
+
+Installation
+------------
+
+The binaries can be used as is. To use the library, you'll need to
+create symbolic links as follows:
+
+  /sbin/ldconfig -n lib
+  ln -sf __DYLIB__ lib/libyices.so
+
+You can do the same thing with the shell script 'install-yices'
+included in this distribution. Just type
+
+  ./install-yices here
+
+
+
+For a non-destructive installation, choose a fresh prefix that you own:
+
+  YICES_PREFIX="$HOME/.local/yices-2.8.0"
+  ./install-yices "$YICES_PREFIX"
+
+The installer does not copy `lib/libyices.a` or `doc/manual.pdf`. Keep the
+extracted distribution when you need the static archive or the manual.
+
+The installer refuses to replace existing Yices files or links. To
+intentionally replace an installation in a shared prefix after reviewing it:
+
+  sudo ./install-yices --replace-existing /usr/local
+
+
+
+
+
+For more information about Yices, please visit https://yices.csl.sri.com.

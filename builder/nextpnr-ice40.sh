@@ -7,6 +7,7 @@ cmake -B build -S "$(prepare_src nextpnr)" \
     -DCMAKE_INSTALL_PREFIX=/ \
     -DARCH=ice40 \
     -DBUILD_GUI=OFF -DBUILD_PYTHON=OFF -DUSE_IPO=OFF \
+    -DPython3_EXECUTABLE="$STAGE_ROOT/bin/python3" \
     -DIMPORT_BBA_FILES="$BUILDS_ROOT/icestorm-bba/bba-files" \
     -DCMAKE_PREFIX_PATH="$LIBS_ROOT/boost;$LIBS_ROOT/eigen" \
     -DBoost_USE_STATIC_LIBS=ON

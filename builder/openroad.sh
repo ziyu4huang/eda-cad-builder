@@ -25,9 +25,13 @@ patch -d "$src" -p1 < "$PATCHES_DIR/openroad-yaml-cpp-namespaced.patch"
 patch -d "$src" -p1 < "$PATCHES_DIR/openroad-gui-opengl-optional.patch"
 # gui 的 icon/desktop 安裝改相對路徑(prefix=/ + DESTDIR 下絕對路徑被判 network path)
 patch -d "$src" -p1 < "$PATCHES_DIR/openroad-gui-relative-install.patch"
+# Python3 Development 改非 REQUIRED(BUILD_PYTHON=OFF 不用它;自含套件無系統 python-dev)
+patch -d "$src" -p1 < "$PATCHES_DIR/openroad-optional-python3.patch"
 
 # swig(建置期生成 binding);OpenMP:macOS 需 brew libomp(無則 configure 明確報錯)
-export PATH="$LIBS_ROOT/swig/bin:$LIBS_ROOT/tcl/bin:$TOOLCHAIN_ROOT/bin:$PATH"
+# 套件 python 也放進 PATH:openroad 建置期的 messages 檢查腳本以 `env python3` 呼叫
+# (自含政策:離線機沒有 python3,用套件自建的)
+export PATH="$STAGE_ROOT/bin:$LIBS_ROOT/swig/bin:$LIBS_ROOT/tcl/bin:$TOOLCHAIN_ROOT/bin:$PATH"
 OMP_ARGS=()
 LNK_ARGS=()
 CXXF_ARGS=()
@@ -40,6 +44,20 @@ if [ "$ARCH_BASE" = "darwin" ]; then
     # boost::stacktrace 的 _Unwind_Backtrace 需要 _GNU_SOURCE
     # (上游只對 openroad target 加,odb 等其他 target 也 include stacktrace)
     CXXF_ARGS=(-DCMAKE_CXX_FLAGS="-D_GNU_SOURCE")
+else
+    # Linux:odb 為靜態庫,odbtcl 等 link 才拉 boost::iostreams 符號(上游只有 utl 顯式鏈)。
+    # 放 CMAKE_CXX_STANDARD_LIBRARIES(每條 link line 的「最尾端」):EXE_LINKER_FLAGS
+    # 會排在物件檔前,static archive 提早被丟棄 = 無效
+    LNK_ARGS=(-DCMAKE_CXX_STANDARD_LIBRARIES:STRING="-L$LIBS_ROOT/boost/lib -lboost_iostreams -L$LIBS_ROOT/zlib/lib -lz")
+fi
+
+# 上游 openroad 完全不 find_package(ZLIB) — 標頭靠系統(macOS SDK 有、裸 Linux 無)。
+# dbSta 等會 include OpenSTA 的 Format.hh → zlib.h → 以 CXXFLAGS 補 vendored include
+# (darwin 同場加映 -D_GNU_SOURCE,取代上面的 CXXF_ARGS)
+if [ "$ARCH_BASE" = "darwin" ]; then
+    ZLIB_ARGS=(-DCMAKE_CXX_FLAGS="-I$LIBS_ROOT/zlib/include -D_GNU_SOURCE")
+else
+    ZLIB_ARGS=(-DCMAKE_CXX_FLAGS="-I$LIBS_ROOT/zlib/include")
 fi
 
 cmake -B build -S "$src" \
@@ -47,7 +65,7 @@ cmake -B build -S "$src" \
     -DCMAKE_INSTALL_PREFIX=/ \
     "${OMP_ARGS[@]}" \
     "${LNK_ARGS[@]}" \
-    "${CXXF_ARGS[@]}" \
+    "${ZLIB_ARGS[@]}" \
     -DUSE_SYSTEM_OPENSTA=ON \
     -DOPENSTA_HOME="$LIBS_ROOT/opensta" \
     -DOPENSTA_LIBRARY="$LIBS_ROOT/opensta/lib/libOpenSTA.a" \

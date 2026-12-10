@@ -11,13 +11,20 @@ source builder/common.sh
 log "oss-eda-suite builder: arch=$ARCH  nproc=$NPROC"
 log "sources=$SRC_DIR  stage=$STAGE_ROOT"
 
-# 依賴順序:建置工具鏈 → 靜態第三方庫 → USB 庫 → STA/PnR 依賴鏈(tcl/swig/
-#            or-tools 系列)→ icestorm(chipdb/bba)→ nextpnr → yosys → 模擬器
+# 依賴順序:建置工具鏈 → 靜態第三方庫 → libffi →【套件 CPython:自此一切 python
+#            都用 $STAGE_ROOT/bin/python3】→ USB 庫 → STA/PnR 依賴鏈(tcl/swig/
+#            or-tools 系列)→ SMT 依賴鏈(gmp/mpfr/meson/ninja/cadical/btor2tools)
+#            → icestorm(chipdb/bba + icebox 工具群)→ nextpnr → yosys → 模擬器
 #            → 燒錄器 → OpenSTA(單一建置)→ OpenROAD(外部連結 OpenSTA)
+#            → SMT solvers(z3/yices/boolector/bitwuzla)→ formal 前端(sby/eqy/mcy)
+#            → 純 python 套件(amaranth/migen)→ prjtrellis → nextpnr-ecp5
 COMPONENTS=(
     toolchain
     zlib
     readline
+    libffi
+    sqlite
+    python
     eigen
     boost
     libusb
@@ -33,6 +40,12 @@ COMPONENTS=(
     re2
     ortools
     yaml-cpp
+    gmp
+    mpfr
+    meson
+    ninja
+    cadical
+    btor2tools
     icestorm
     icestorm-bba
     nextpnr-ice40
@@ -42,6 +55,16 @@ COMPONENTS=(
     openfpgaloader
     opensta
     openroad
+    z3
+    yices
+    boolector
+    bitwuzla
+    pypkgs
+    sby
+    eqy
+    mcy
+    prjtrellis
+    nextpnr-ecp5
 )
 
 skip=1

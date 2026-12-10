@@ -14,6 +14,8 @@ export PATH="$LIBS_ROOT/tcl/bin:$LIBS_ROOT/swig/bin:$TOOLCHAIN_ROOT/bin:$PATH"
 LNK=()
 [ "$ARCH_BASE" = "darwin" ] && LNK=(-DCMAKE_EXE_LINKER_FLAGS="-framework CoreFoundation -framework CoreServices")
 
+# 上游 CMakeLists 只 target_link_libraries(ZLIB_LIBRARIES),沒把 include 目錄
+# 加進 target(macOS 靠 SDK 內建 zlib.h 蒙混;裸 Linux 無 zlib.h → 編譯失敗)
 cmake -B build -S "$src" \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX=/ \
@@ -23,6 +25,7 @@ cmake -B build -S "$src" \
     -DTCL_HEADER="$LIBS_ROOT/tcl/include/tcl.h" \
     -DFLEX_INCLUDE_DIR="$TOOLCHAIN_ROOT/include" \
     -DZLIB_ROOT="$LIBS_ROOT/zlib" \
+    -DCMAKE_CXX_FLAGS="-I$LIBS_ROOT/zlib/include" \
     -DUSE_TCL_READLINE=OFF \
     -DBUILD_TESTS=OFF \
     "${LNK[@]}" \

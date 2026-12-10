@@ -1,0 +1,250 @@
+#!/usr/bin/env bash
+# tools/regression.sh — 各工具上游回歸測試 + baseline 摘要表
+#
+# 前置:tools/build.sh 已完成(output/stage + _builds/ 建置樹)。
+# 輸出:stdout 摘要表 + docs/regression-baseline-<os>-<arch>.md(與 commit 一起構成對照基準)。
+#
+# suite 來源:
+#   - yosys:suite 清單從 vendor/src/yosys/Makefile 的 test: 目標動態萃取,
+#     逐 suite 在 _builds/yosys/yosys/tests/<suite> 跑 run-test.sh(跨 suite 平行)
+#   - sby:make test(自動跳過缺依賴的測試)
+#   - eqy:tests/plugin(run-test.sh)+ tests/python
+#   - mcy:tests/mcy/(本 repo 自帶的最小突變範例,模擬式,免 solver)
+#   - smtbmc:同一 formal 設計 × 5 引擎(yices/z3/boolector/bitwuzla/btor-btormc)
+#   - solvers:SMT2 known-answer battery(sat/unsat × 4 solvers)
+#   - ECP5/ICE40 端到端、icebox roundtrip、amaranth/migen → yosys、python 語法掃描
+set -e
+cd "$(dirname "$0")/.."
+source builder/common.sh
+
+export PATH="$STAGE_ROOT/bin:$PATH"
+unset VERILATOR_ROOT
+if [ -d "$STAGE_ROOT/share/tcl8.6" ]; then
+    export TCL_LIBRARY="$STAGE_ROOT/share/tcl8.6"
+fi
+if [ "$(uname)" != "Darwin" ]; then
+    export LD_LIBRARY_PATH="$STAGE_ROOT/lib:${LD_LIBRARY_PATH:-}"
+fi
+
+WORK="$BUILDS_ROOT/regression-work"
+LOGS="$WORK/logs"
+export BUILDS_ROOT REPO_ROOT STAGE_ROOT
+rm -rf "$WORK"; mkdir -p "$LOGS"
+
+SUMMARY="$WORK/summary.txt"
+: > "$SUMMARY"
+
+suite() { # suite <name> <workdir> <cmd...>
+    local name="$1" dir="$2"; shift 2
+    local logname="${name//\//__}"   # log 檔名不可含 /
+    local t0=$(date +%s)
+    if ( cd "$dir" && "$@" ) > "$LOGS/$logname.log" 2>&1; then
+        printf 'PASS %6ds %s\n' "$(( $(date +%s) - t0 ))" "$name" >> "$SUMMARY"
+    else
+        printf 'FAIL %6ds %s\n' "$(( $(date +%s) - t0 ))" "$name" >> "$SUMMARY"
+    fi
+}
+
+pool_run() { # pool_run <maxjobs> — 等 pool 有空位
+    local max="$1"
+    while [ "$(jobs -rp | wc -l | tr -d ' ')" -ge "$max" ]; do
+        sleep 1
+    done
+}
+
+echo "== 收集版本資訊 =="
+VERSIONS="$WORK/versions.txt"
+{
+    yosys -V 2>/dev/null | head -1
+    z3 -version 2>/dev/null | head -1
+    yices-smt2 --version 2>/dev/null | head -1
+    boolector --version 2>/dev/null | head -1
+    bitwuzla --version 2>/dev/null | head -1
+    nextpnr-ice40 --version 2>/dev/null | head -1
+    nextpnr-ecp5 --version 2>/dev/null | head -1
+    sby --version 2>/dev/null | head -1
+    eqy --version 2>/dev/null | head -1
+    python3 -V
+} > "$VERSIONS" 2>/dev/null || true
+cat "$VERSIONS"
+
+echo "== 準備 mcy 突變範例 =="
+MCY_PRJ="$WORK/mcy-counter"
+mkdir -p "$MCY_PRJ"
+cp tests/mcy/counter.v tests/mcy/counter_tb.v tests/mcy/test_sim.sh tests/mcy/config.mcy "$MCY_PRJ/"
+chmod +x "$MCY_PRJ/test_sim.sh"
+
+echo "== 準備 sby per-solver 設定 =="
+for s in yices z3 boolector bitwuzla; do
+    mkdir -p "$WORK/sby-$s"
+    sed "s/SOLVER/$s/" tests/formal/counter_bmc.sby > "$WORK/sby-$s/counter_bmc.sby"
+    cp tests/formal/counter_fv.v "$WORK/sby-$s/"
+done
+mkdir -p "$WORK/sby-btormc"
+sed "s/smtbmc SOLVER/btor btormc/" tests/formal/counter_bmc.sby > "$WORK/sby-btormc/counter_bmc.sby"
+cp tests/formal/counter_fv.v "$WORK/sby-btormc/"
+
+echo "== 啟動回歸 suite(跨 suite 平行)=="
+MAXJOBS=$(( NPROC > 8 ? 8 : NPROC ))
+echo "平行度: $MAXJOBS"
+
+# --- yosys 上游回歸(建置樹;序列執行 = 上游 make test 的語意,跨 suite 平行會踩共享暫存)---
+YOSYS_TREE="$BUILDS_ROOT/yosys/yosys"
+if [ -d "$YOSYS_TREE/tests" ]; then
+    # 排除:verific(需專有 Verific 庫)、vloghtb(需網路抓 vloghammer)
+    suites=$(grep -oE '\+cd tests/[a-z_0-9]+' vendor/src/yosys/Makefile | awk '{print $2}' | sort -u \
+        | grep -v -E '^tests/(verific|vloghtb)$')
+    n_yosys=0
+    for s in $suites; do
+        s=${s#tests/}          # Makefile 萃取值帶 tests/ 前綴
+        d="$YOSYS_TREE/tests/$s"
+        [ -d "$d" ] || continue
+        # 環境相依 suite:缺依賴 → 帶理由 SKIP(不是建置問題,是測試機工具)
+        if [ "$s" = "arch" ] && ! bash -c 'declare -A a=([k]=v)' 2>/dev/null; then
+            printf 'SKIP      yosys/%s(需 bash >= 4 的 associative array;macOS 系統 bash 為 3.2)\n' "$s" >> "$SUMMARY"
+            continue
+        fi
+        if [ "$s" = "memories" ] && ! command -v gawk >/dev/null 2>&1; then
+            printf 'SKIP      yosys/%s(需要 gawk;測試機未安裝)\n' "$s" >> "$SUMMARY"
+            continue
+        fi
+        n_yosys=$((n_yosys+1))
+        suite "yosys/$s" "$d" bash run-test.sh
+    done
+    echo "yosys suites: $n_yosys"
+else
+    printf 'SKIP      yosys/_all(找不到 %s — 先跑 tools/build.sh)\n' "$YOSYS_TREE" >> "$SUMMARY"
+fi
+
+# --- formal:sby × 引擎 ---
+for s in yices z3 boolector bitwuzla btormc; do
+    suite "sby/bmc-$s" "$WORK/sby-$s" sby -f counter_bmc.sby &
+    pool_run "$MAXJOBS"
+done
+# --- formal:sby prove ---
+mkdir -p "$WORK/sby-prove"
+cp tests/formal/counter_fv.v tests/formal/counter_prove.sby "$WORK/sby-prove/"
+suite "sby/prove-yices" "$WORK/sby-prove" sby -f counter_prove.sby &
+pool_run "$MAXJOBS"
+
+# --- SMT2 known-answer battery × solvers ---
+for solver in z3 yices-smt2 boolector bitwuzla; do
+    case "$solver" in
+        yices-smt2) label="yices" ;;
+        *)          label="$solver" ;;
+    esac
+    (
+        sat_out=$(("$solver" tests/formal/battery/bv_sat.smt2 2>/dev/null || true) | head -1)
+        unsat_out=$(("$solver" tests/formal/battery/bv_unsat.smt2 2>/dev/null || true) | head -1)
+        if [ "$sat_out" = "sat" ] && [ "$unsat_out" = "unsat" ]; then
+            printf 'PASS      solver/%s(smt2 sat+unsat battery)\n' "$label" >> "$SUMMARY"
+        else
+            printf 'FAIL      solver/%s(sat=%s unsat=%s)\n' "$label" "$sat_out" "$unsat_out" >> "$SUMMARY"
+        fi
+    ) &
+    pool_run "$MAXJOBS"
+done
+
+# --- sby 上游 tests(自動跳過缺依賴)---
+SBY_TREE="$BUILDS_ROOT/sby/sby"
+if [ -d "$SBY_TREE/tests" ]; then
+    suite "sby/upstream-tests" "$SBY_TREE" make test &
+    pool_run "$MAXJOBS"
+fi
+# --- eqy 上游 tests ---
+EQY_TREE="$BUILDS_ROOT/eqy/eqy"
+if [ -d "$EQY_TREE/tests/plugin" ]; then
+    suite "eqy/plugin-tests" "$EQY_TREE/tests/plugin" bash run-test.sh &
+    pool_run "$MAXJOBS"
+fi
+# --- mcy 突變回歸 ---
+suite "mcy/counter-sim" "$MCY_PRJ" bash -c "mcy init -f && mcy run && mcy list COVERED > covered.txt" &
+pool_run "$MAXJOBS"
+
+wait
+
+# --- 端到端與工具鏈 suite(序列,快)---
+suite "e2e/ice40" "$REPO_ROOT" bash -c '
+    yosys -p "read_verilog tests/blinky.v; synth_ice40 -top blinky -json $BUILDS_ROOT/regression-work/i.json" >/dev/null 2>&1 &&
+    nextpnr-ice40 --up5k --package sg48 --json $BUILDS_ROOT/regression-work/i.json --pcf tests/blinky.pcf --asc $BUILDS_ROOT/regression-work/i.asc --freq 12 >/dev/null 2>&1 &&
+    icepack $BUILDS_ROOT/regression-work/i.asc $BUILDS_ROOT/regression-work/i.bin >/dev/null 2>&1 &&
+    [ -s $BUILDS_ROOT/regression-work/i.bin ]'
+
+suite "e2e/ecp5" "$REPO_ROOT" bash -c '
+    yosys -p "read_verilog tests/ecp5/counter.v; synth_ecp5 -top counter -json $BUILDS_ROOT/regression-work/e.json" >/dev/null 2>&1 &&
+    nextpnr-ecp5 --25k --package CABGA381 --json $BUILDS_ROOT/regression-work/e.json --textcfg $BUILDS_ROOT/regression-work/e.config --lpf-allow-unconstrained >/dev/null 2>&1 &&
+    ecppack --input $BUILDS_ROOT/regression-work/e.config --bit $BUILDS_ROOT/regression-work/e.bit >/dev/null 2>&1 &&
+    [ -s $BUILDS_ROOT/regression-work/e.bit ]'
+
+suite "icebox/tools" "$REPO_ROOT" bash -c '
+    W=$BUILDS_ROOT/regression-work
+    yosys -p "read_verilog tests/counter.v; synth_ice40 -top counter -json $W/c1k.json" >/dev/null 2>&1 &&
+    nextpnr-ice40 --hx1k --package tq144 --json $W/c1k.json --asc $W/c1k.asc >/dev/null 2>&1 &&
+    icebox_stat $W/c1k.asc >/dev/null &&
+    icebox_explain $W/c1k.asc >/dev/null &&
+    icebox_vlog $W/c1k.asc > $W/c1k.v && grep -q module $W/c1k.v &&
+    iceunpack $W/i.bin > $W/i_rt.asc && [ -s $W/i_rt.asc ]'
+
+suite "pyhdl/amaranth" "$REPO_ROOT" bash -c '
+    python3 tests/pyhdl/amaranth_counter.py $BUILDS_ROOT/regression-work/a.il >/dev/null 2>&1 &&
+    yosys -p "read_rtlil $BUILDS_ROOT/regression-work/a.il; check -assert" >/dev/null 2>&1'
+
+suite "pyhdl/migen" "$REPO_ROOT" bash -c '
+    python3 tests/pyhdl/migen_counter.py $BUILDS_ROOT/regression-work/m.v >/dev/null 2>&1 &&
+    yosys -p "read_verilog $BUILDS_ROOT/regression-work/m.v; check -assert" >/dev/null 2>&1'
+
+suite "python/compileall" "$REPO_ROOT" bash -c '
+    python3 -m compileall -q output/stage/lib/python3.12/site-packages 2>/dev/null && \
+    python3 -c "import amaranth, migen, vcd, jinja2, markupsafe, jschon, rfc3986, click"'
+
+# ============================================================
+echo
+echo "== regression 摘要 =="
+pass=$(grep -c '^PASS' "$SUMMARY" || true)
+fail=$(grep -c '^FAIL' "$SUMMARY" || true)
+skip=$(grep -c '^SKIP' "$SUMMARY" || true)
+sort -k3 "$SUMMARY" | tee "$WORK/summary-sorted.txt"
+echo "-----------------------------------------"
+echo "總計: $pass PASS, $fail FAIL, $skip SKIP"
+
+# baseline 文件
+BASELINE="docs/regression-baseline-$ARCH.md"
+{
+    echo "# Regression Baseline(Phase 2)"
+    echo
+    echo "- 日期: $(date +%Y-%m-%d)"
+    echo "- git: $(git rev-parse --short HEAD 2>/dev/null || echo 'n/a')"
+    echo "- 平台: $ARCH"
+    echo "- 平行度: $MAXJOBS"
+    echo
+    echo "## 版本"
+    echo '```'
+    cat "$VERSIONS"
+    echo '```'
+    echo
+    echo "## 結果: $pass PASS, $fail FAIL, $skip SKIP"
+    echo
+    echo '```'
+    sort -k3 "$SUMMARY"
+    echo '```'
+    echo
+    echo "## 說明"
+    echo
+    echo "- \`yosys/*\`:yosys-0.44 上游回歸(suite 清單取自 Makefile \`test:\` 目標,建於 _builds 建置樹;"
+    echo "  序列執行 = 上游 make test 語意;排除 verific(專有庫)與 vloghtb(需網路);"
+    echo "  arch 需 bash>=4、memories 需 gawk — 測試機缺依賴時記 SKIP)"
+    echo "- \`sby/*\`:SymbiYosys BMC(prove/induction)與 per-solver 引擎;upstream-tests 為 sby 自帶測試(缺依賴自動跳過)"
+    echo "- \`sby/bmc-btormc\`:sby 的 btor 引擎(boolector btormc)"
+    echo "- \`solver/*\`:SMT2 known-answer battery(sat + unsat)"
+    echo "- \`eqy/*\`:EQY plugin 測試(yosys plugin 機制)"
+    echo "- \`mcy/*\`:MCY 突變覆蓋(模擬式 testbench,本 repo 最小範例)"
+    echo "- \`e2e/*\`:ICE40 與 ECP5 端到端(synth → PnR → bitstream)"
+    echo "- \`icebox/*\`:icebox_stat/explain/vlog + icepack↔iceunpack roundtrip(asc↔hlc 有 icestorm main 上游缺陷,見 MVP)"
+    echo "- \`pyhdl/*\`:amaranth / migen elaboration → yosys"
+    echo "- \`python/*\`:site-packages 全量語法掃描(compileall)+ import"
+    echo
+    echo "詳細 log:_builds/regression-work/logs/<suite>.log"
+} > "$BASELINE"
+echo "baseline 文件:$BASELINE"
+
+[ "$fail" -eq 0 ]

@@ -1,0 +1,12 @@
+[options]
+mode prove
+
+[engines]
+smtbmc yices
+
+[script]
+read -formal counter_fv.v
+prep -top counter_fv
+
+[files]
+counter_fv.v

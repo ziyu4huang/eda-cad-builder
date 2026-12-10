@@ -6,15 +6,21 @@
 |---|---|---|
 | 編譯器 | `cc` / `c++`(clang 或 gcc) | 唯一假設的外部工具鏈 |
 | 建置 | GNU make、cmake ≥ 3.16、bash、tar、xz | — |
-| 腳本 | python3(`python3-dev` 標頭套件)、perl | **建置期**使用(chipdb.py、autoconf、OpenROAD 的 Python3 Development 偵測);不進套件 |
+| 腳本 | perl | autoconf 生成與建置期雜項;不進套件 |
 | 系統庫標頭 | `libbz2-dev`(Debian/Ubuntu 命名) | or-tools 以 stock FindBZip2 找系統 bzip2(macOS 自帶,離線 Linux 需補裝) |
-| 磁碟 | ~10 GB(repo + 中間產物) | OpenROAD/or-tools/abseil/protobuf 編譯體量大;`_builds` 可隨時刪 |
+| 磁碟 | ~12 GB(repo + 中間產物) | OpenROAD/or-tools/abseil/protobuf/z3/ECP5 chipdb 編譯體量大;`_builds` 可隨時刪 |
+
+**python3 不是前置需求(Phase 2 起)**:套件的第一個組件就是從原始碼自建的 CPython
+(`bin/python3` 進套件)。建置期所有 python 用途(meson、pytrellis/ECP5 chipdb bba、
+icebox chipdb 生成)與執行期所有 python 工具(sby/eqy/mcy/yosys-smtbmc/icebox 群/
+amaranth/migen)都使用套件內 python3,離線機完全不需要預裝。
 
 其餘一切 — m4、autoconf、automake、libtool、bison、flex、gperf、pkg-config、zlib、
-readline、boost、eigen、libusb、libftdi、tcl、pcre2、swig、spdlog、lemon、cudd、
-abseil、protobuf、re2、or-tools、yosys(+ABC)、nextpnr、icestorm、iverilog、
-verilator、openFPGALoader、OpenSTA、OpenROAD — 的原始碼都在 `vendor/`,
-由 `tools/build.sh` 從零建出。
+readline、libffi、CPython、GMP、MPFR、boost、eigen、libusb、libftdi、tcl、pcre2、
+swig、spdlog、lemon、cudd、abseil、protobuf、re2、or-tools、yosys(+ABC)、nextpnr、
+icestorm、iverilog、verilator、openFPGALoader、OpenSTA、OpenROAD、CaDiCaL、
+btor2tools、z3、yices、boolector、bitwuzla(+symfpu)、sby、eqy、mcy、prjtrellis、
+amaranth(+依賴)、migen — 的原始碼都在 `vendor/`,由 `tools/build.sh` 從零建出。
 
 macOS 額外:`brew install libomp`(OpenROAD 的 OpenMP 模組需要;Linux 的
 gcc 自帶 OpenMP,離線 Linux 不需任何 brew 等價物)。
@@ -54,22 +60,36 @@ grep -rEn "curl |wget |git clone|git fetch|git pull|https?://" tools/build.sh bu
 |---|---|---|
 | m4/autoconf/automake/libtool/bison/flex/gperf/pkg-config | autotools(自帶 configure) | 裝進 `_toolchain/`,僅建置期 |
 | zlib/readline/libusb | autotools | release tarball 自帶 configure |
+| libffi | autotools | `autogen.sh`(toolchain autoreconf);`MAKEINFO=true` + 預先 touch doc/libffi.info 免 texinfo;給 yosys plugins + CPython ctypes |
+| CPython 3.12 | configure/make | `--prefix=/ --without-ensurepip --disable-test-modules`;static libpython → bin/python3 可搬遷;ctypes/zlib 連 vendored 庫;**之後一切 python 都用 `$STAGE_ROOT/bin/python3`** |
+| gmp/mpfr | autotools | 靜態;gmp 自寫 .pc(meson 找得到);mpfr 給 bitwuzla |
 | libftdi | cmake | 需要 `CMAKE_POLICY_VERSION_MINIMUM=3.5`(cmake 4) |
 | eigen | cmake(header-only) | 同上 |
 | boost | b2 | vendored 已 slim(去 doc/tests);static libs;OpenROAD 需 json/serialization 等 compiled libs |
-| tcl 8.6 | autotools | 靜態 libtcl8.6.a;script library 進 stage `share/tcl8.6`(environment 設 `TCL_LIBRARY`) |
+| tcl 8.6 | autotools | 靜態 libtcl8.6.a;script library 進 stage `share/tcl8.6`(environment 設 `TCL_LIBRARY`);yosys ENABLE_TCL 也連它 |
+| meson/ninja | python/bootstrap | 建置期工具(bitwuzla);meson 由套件 python 執行,ninja 以 `configure.py --bootstrap` 自舉 |
 | pcre2 | autotools | swig 的正則依賴 |
 | swig 4.3 | autotools(repo 快照) | `autogen.sh` 生成 configure;OpenROAD 要 SWIG ≥ 4.3 |
 | spdlog | cmake | header-only |
-| lemon | cmake | gpl/dpl/stt/cts 的圖演算法 |
+| lemon | cmake | gpl/dpl/stt/cts 的圖演算法;bitwuzla 亦用(header-only 部分) |
 | cudd 3.0.0 | autotools | fork 樹無 configure → `autoreconf -fi`(toolchain 的 automake/libtool);標頭攤平進 include |
 | abseil 20250512.0 | cmake | 全靜態;OpenROAD 直接鏈 `absl::synchronization` |
 | protobuf v31.1 | cmake | `protobuf_ABSL_PROVIDER=package`;protoc 一併建 |
 | re2 | cmake | 依賴 abseil |
 | or-tools v9.14 | cmake | `BUILD_DEPS=OFF`;COIN-OR/HiGHS/SCIP/GLPK 關閉,內建 GLOP/BOP/CP-SAT 保留 |
-| icestorm | make | 只裝 icepack/iceunpack + chipdb txt |
+| CaDiCaL | configure/make | 套用 bitwuzla wrap 的 2 個修正 patch;無 make install → 手動佈 lib+標頭(頂層給 boolector、include/cadical 給 bitwuzla) |
+| btor2tools | cmake | 靜態 libbtor2parser.a(boolector 的 FindBtor2Tools) |
+| z3 | cmake | `Z3_ENABLE_EXAMPLE_TARGETS=OFF`(examples 已 slim);git hash 關閉(vendored 無 .git) |
+| yices | autoconf(autothing) | git tree 無 configure → `autoconf`;`--with-static-gmp=<libgmp.a>` + CPPFLAGS 帶 gmp.h(usability 檢測需要) |
+| boolector | configure.sh/cmake | `--only-cadical --no-testing --prefix / --path <cadical> --path <btor2tools>`(prefix 用空白分隔參數,不收 `=`);btormc 一併建 |
+| bitwuzla | meson | symfpu 以本地 subproject 置入(overlay packagefiles);`-Dmimalloc=false`(0.9.1 是 boolean)、testing/unit_testing=disabled;gmp/mpfr 走 .pc、cadical 走 extra_libdirs |
+| sby/eqy/mcy | make/手動 | 純 python 進 bin;eqy 的 C++ plugins 以 yosys-config shim(stage include 路徑)直編;mcy 跳過 gui |
+| pypkgs | 複製 | amaranth/migen/click 等純 python 套件 → `lib/python3.12/site-packages` + 最小 .dist-info(免 pip) |
+| icestorm | make | icepack/iceunpack + **icebox.py 工具群(bin)+ chipdb txt(share/icebox)**;icebox_vlog 路徑改相對解析 |
 | nextpnr-ice40 | cmake | 兩段式:`icestorm-bba`(chipdb.py 產 .bba)→ import(bbasm embed) |
-| yosys(0.44) | Makefile | `config-clang`/`config-gcc`;樹內 ABC 一併建 |
+| prjtrellis | cmake | 套件 python 編 pytrellis(建置期);ecppack/ecpunpack/ecppll 進套件 bin;share/trellis(database/misc/util/timing)進套件 — ecppack 以「相對執行檔」解析 database,天然可搬遷 |
+| nextpnr-ecp5 | cmake | `-DTRELLIS_INSTALL_PREFIX`;chipdb 由 trellis_import.py(pytrellis)產 .bba → bbasm embed;裝置 25k/45k/85k |
+| yosys(0.44) | Makefile | `config-clang`/`config-gcc`;樹內 ABC;**ENABLE_TCL=1(vendored tcl)+ ENABLE_PLUGINS=1(vendored libffi)** |
 | iverilog | autoconf | git tree 需要 `autoconf.sh`(gperf + autoconf) |
 | verilator | autoconf | git tree 需要 `autoconf` |
 | openFPGALoader | cmake | 經 pkg-config 找 vendored libusb/libftdi/zlib |

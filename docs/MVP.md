@@ -1,12 +1,16 @@
 # MVP 定義(Offline OSS CAD Suite Reproduction)
 
 > 目標:重現 [yosyshq/oss-cad-suite-build](https://github.com/yosyshq/oss-cad-suite-build) 的核心價值 —
-> 一套「綜合 → 布局繞線 → 模擬 → 燒錄」的數位邏輯開源工具鏈,
+> 一套「綜合 → 布局繞線 → 模擬 → 形式驗證 → 燒錄」的數位邏輯開源工具鏈,
 > 但**全部原始碼就地化(vendored)進本 repo,可在離線的 Linux/macOS 機器上重建**。放棄 Windows。
 
-## MVP 範圍(Phase 1 — 必須全部可離線建置)
+Phase 1(2026-12 完成):ICE40 端到端 + ASIC STA/PnR 鏈,離線 macOS/Linux 全綠。
+Phase 2(本次):**Python 工具鏈全面啟用 + ECP5 + 形式驗證(SMT)鏈**,
+關鍵設計決策 — **套件內嵌自建 CPython runtime**(見「Python runtime 政策」),離線機不再需要 python3。
 
-以完整「ICE40 FPGA 端到端流程」為驗收線,Phase 2 加入 ASIC/PnR 鏈(OpenSTA + OpenROAD):
+## Phase 1 範圍(已完成,全離線建置)
+
+以完整「ICE40 FPGA 端到端流程」為驗收線,Phase 1 後段加入 ASIC/PnR 鏈(OpenSTA + OpenROAD):
 
 ```
 Verilog → iverilog / verilator (模擬)
@@ -21,7 +25,7 @@ Verilog → yosys (綜合) → OpenSTA (時序分析, sta binary)
 | 組件 | 角色 | 來源 pin |
 |---|---|---|
 | yosys + ABC | RTL 綜合(核心) | git tag `yosys-0.44`(abc submodule 隨之) |
-| nextpnr (ice40) | 布局繞線 | git tag `nextpnr-0.11.1` |
+| nextpnr (ice40) | 布局繞線 | `main` HEAD(見 MANIFEST;pin 0.11.1 吃不到 icestorm 新 chipdb 欄位) |
 | icestorm | ICE40 chipdb 資料 + icepack/iceprog | `main` HEAD(見 MANIFEST) |
 | iverilog | Verilog 事件驅動模擬器 | git tag `v13_0` |
 | verilator | Verilog→C++ 循環合併模擬器 | git tag `v5.054` |
@@ -38,29 +42,92 @@ Verilog → yosys (綜合) → OpenSTA (時序分析, sta binary)
 | libusb / libftdi | 燒錄器 USB 支援(靜態) | `1.0.30` / `1.5` |
 | bison / flex / autoconf / automake / libtool | 建置期工具鏈(離線機自建) | `3.8.2` / `2.6.4` / `2.72` / `1.17` / `2.5.4` |
 
+## Phase 2 範圍(本次 — Python 工具鏈 + ECP5 + 形式驗證)
+
+### Python runtime 政策(Phase 2 核心決策)
+
+上游 oss-cad-suite 內嵌 python3;本 repo Phase 2 起採同一政策但更進一步:
+
+- **CPython 3.12 從原始碼自建**,是建置序列中第一個組件;二進位 + lib/python3.12 全部進套件
+  (static libpython 連進 `bin/python3`,prefix 由 argv0 推導 → 可搬遷,無 dylib 汙染)。
+- **執行期**:所有 python 工具(sby/eqy/mcy/yosys-smtbmc/icebox 群/amaranth/migen)的
+  shebang 維持 `#!/usr/bin/env python3`,`environment` 啟動腳本把套件 `bin/` 放 PATH 最前 →
+  一律解析到套件內 python3。純 python 套件(amaranth 及其依賴)裝進
+  `lib/python3.12/site-packages`(隨 prefix 自動重定位)。
+- **建置期**:meson、pytrellis、chipdb/bba 生成腳本全部用**套件內 python3** 執行 —
+  離線機完全不需要預裝 python(前置清單較 Phase 1 縮減)。
+- 不嵌入 openssl(pip/ssl 無需求;離線環境無網路);ensurepip 關閉(套件樹由 builder 完整安裝)。
+
+### Phase 2 新增組件
+
+```
+Verilog → yosys -p "write_smt2" (形式模型)
+        → sby (SymbiYosys) → smtbmc engine → yices / z3 / boolector / bitwuzla
+        → PROVE/BMC 反例或證明
+
+yosys → eqy (等價檢查) / mcy (突變覆蓋)
+yosys synth_ecp5 → nextpnr-ecp5 (Trellis chipdb) → ecppack → 位元流
+amaranth / migen (python HDL) → ( elaboration ) → yosys
+```
+
+| 組件 | 角色 | 來源 pin |
+|---|---|---|
+| CPython | 套件內 python runtime(建置期+執行期) | `3.12.16`(python.org tarball) |
+| libffi | yosys plugins(ENABLE_PLUGINS)+ CPython ctypes(靜態) | `v3.5.2` |
+| yices | SMT solver(smtbmc 引擎) | tag `yices-2.8.0`(vendored GMP 靜態連結) |
+| z3 | SMT solver(smtbmc 引擎) | tag `z3-5.5.0` |
+| CaDiCaL | SAT solver(boolector/bitwuzla 後端) | tag `rel-2.1.2`(= bitwuzla 0.9.1 wrap pin) |
+| btor2tools | Btor2 前後端庫 | tag `1.0.4` |
+| boolector(+btormc) | SMT/Btor solver(smtbmc + sby btor 引擎) | tag `3.2.4` |
+| bitwuzla | SMT solver(meson;symfpu+lemon+CaDiCaL+GMP) | tag `0.9.1`(symfpu pin `40bdec00`) |
+| sby(SymbiYosys) | 形式驗證前端(bmc/induction/prove) | tag `yosys-0.44`(與 yosys 同步) |
+| eqy | 等價檢查前端 | tag `yosys-0.44` |
+| mcy | 突變覆蓋前端 | tag `yosys-0.44` |
+| prjtrellis(+database) | ECP5 架構庫 + chipdb 資料 | `main` pin `2b85dc46`(database submodule 隨之) |
+| nextpnr (ecp5) | ECP5 布局繞線(同一 nextpnr 樹第二 arch) | (與 ice40 同 source) |
+| ecppack/ecpunpack/ecppll | ECP5 位元流/PLL 工具(prjtrellis) | (prjtrellis 一併安裝) |
+| amaranth | python HDL(及 jschon/pyvcd/Jinja2/MarkupSafe 依賴) | PyPI `0.6.0` |
+| migen | python HDL | `main` pin `e19524c` |
+| GMP | yices/bitwuzla 大整數庫(靜態) | `6.3.0` |
+| meson / ninja | bitwuzla 建置工具(建置期,由套件 python 執行) | `1.9.2` / `1.12.1` |
+
+Phase 2 一併啟用的既有組件開關:
+
+- **yosys ENABLE_TCL=1**(Phase 1 因離線機無 tcl.h 關閉;現連 vendored 靜態 tcl 8.6.15)— `tcl` 命令可用。
+- **yosys ENABLE_PLUGINS=1**(vendored libffi)— `plugin -i` 載入機制可用。
+- **icestorm icebox.py 工具群**(icebox_vlog/icebox_asc_to_hlc/hlc2asc/icebox_html…)+ chipdb txt 進套件 `share/icebox`。
+- **yosys-smtbmc / yosys-witness**(Phase 1 已隨 yosys 安裝,Phase 2 起納入驗證與回歸)。
+
 ## 明確放棄(MVP 外)
 
-- **Python 系工具全數放棄**(使用者指定):sby、mcy、eqy、smtbmc、amaranth、migen、
-  yosys 之 python 套件、icestorm 的 icebox.py 工具群、apicula 等。
+- **yosys/nextpnr 的 libpython 綁定**(pyosys、nextpnr BUILD_PYTHON):需內嵌 libpython
+  動態庫與開發標頭,搬遞性成本高;python「語言層」整合以獨立 CLI 工具覆蓋(sby/eqy/mcy/amaranth)。
 - **GUI**:gtkwave、surfer、nextpnr GUI(`-DBUILD_GUI=OFF`)。
-- **其他 FPGA 家族**:ECP5(prjtrellis)、nexus、gowin、gatemate — Phase 2 候選,
-  其 bba 生成管線複雜(需 native build + 額外 chipdb)。
-- **Formal / SMT 系**:z3、yices、boolector、bitwuzla、cvc5、pono、avy、suprove —
-  其消費端(sby/smtbmc)是 python 工具,一起放棄才有意義。
+- **cvc5 / pono / avy / suprove**:依賴鏈龐大(cvc5 需多項式庫叢集、pono 需 flex/bison+
+  整套 solver 矩陣),sby 的 smtbmc/btor 引擎已由 yices/z3/boolector/bitwuzla 覆蓋。
+- **apicula(Gowin)/ nexus / mistral / himbaechel**:晶片家族晶際庫管線,Phase 3 候選。
 - **Windows**、交叉編譯、docker cross-image(上游機制,本 repo 改為 native build)。
-- 套件內 python runtime(上游內嵌 python3 — 本 MVP 不需要)。
 
 ## 離線機器前置需求(唯一的外部假設)
 
-工具鏈二進位:**C/C++ 編譯器(cc/c++)、GNU make、cmake、bash、tar、xz、python3(僅建置腳本用)、perl(autoconf 需要)**。
-除此之外一切(build 工具鏈 bison/flex/autoconf、所有庫、所有 EDA 工具)都從本 repo 原始碼建出。
+Phase 2 起進一步縮減:**C/C++ 編譯器(cc/c++)、GNU make、cmake、bash、tar、xz、perl(autoconf 需要)**。
+python3 **不再是前置需求**(套件第一個組件就是自建 CPython,建置期與執行期都用它)。
+除此之外一切(build 工具鏈 bison/flex/autoconf、python runtime、所有庫、所有 EDA 工具)都從本 repo 原始碼建出。
 
 ## 成功判準
 
-1. `tools/build.sh` 在離線環境一次跑完,產出 `output/oss-eda-suite-<os>-<arch>/`。
-2. `tools/pack.sh` 產出可搬遷 tarball(抽到任意路徑即可用,`environment` 啟動腳本)。
-3. `tools/verify.sh` 全綠:每個工具 `--version`;yosys→nextpnr→icepack ICE40 端到端;
-   OpenSTA `report_checks` 端到端(read_liberty→read_verilog→link);openroad Tcl 啟動;
-   iverilog/vvp 模擬;verilator lint+sim;openFPGALoader `--help`。
-4. 建置路徑零網路存取(稽核通過)。
-5. Linux VM(ubuntu 24.04,`tools/test-linux-docker.sh` 斷網)全量建置 + 驗證通過。
+1. `tools/build.sh` 在離線環境一次跑完,產出 `output/stage/`(`tools/pack.sh` 打包成可搬遷 tarball)。
+2. `tools/verify.sh` 全綠:Phase 1 全項 + Phase 2 — 每個 solver `--version`、
+   sby BMC/induction 煙囪、smtbmc+yices 煙囪、ECP5 端到端(synth_ecp5→nextpnr-ecp5→ecppack)、
+   icebox_stat/explain/vlog + icepack↔iceunpack roundtrip、amaranth/migen elaboration。
+   (icestorm main 的 icebox_asc2hlc/hlc2asc 對 PnR 產生的 asc 有上游缺陷 —
+   IO tile 的 ieren 查表為 None,屬上游問題,列為已知限制。)
+3. `tools/regression.sh` 跑各工具上游回歸測試,輸出 per-tool pass/fail 摘要表,
+   存檔為平台化 baseline 文件 — 後續變更以此為對照基準:
+   - `docs/regression-baseline-darwin-arm64.md`:46 PASS / 0 FAIL / 2 SKIP(2026-12-11)
+   - `docs/regression-baseline-linux-arm64.md`:47 PASS / 0 FAIL / 1 SKIP(2026-12-11,
+     ubuntu 24.04 arm64 斷網容器,前置僅 cc/c++/make/cmake/perl/bash/tar/xz)
+   - SKIP 均為測試機工具限制(yosys/arch 需 bash≥4、yosys/memories 需 gawk),非建置問題。
+4. 建置路徑零網路存取(稽核通過;`tools/audit-offline.sh`,60 個 vendored 來源)。
+5. Linux VM(ubuntu 24.04,`tools/test-linux-docker.sh` 斷網;v2 前置縮減版,**無 python3**)
+   全量建置 + 驗證通過。

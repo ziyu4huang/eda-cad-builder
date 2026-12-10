@@ -6,6 +6,7 @@ cmake -B export -S "$(prepare_src nextpnr)" \
     -DCMAKE_BUILD_TYPE=Release \
     -DARCH=ice40 \
     -DBUILD_GUI=OFF -DBUILD_PYTHON=OFF -DUSE_IPO=OFF \
+    -DPython3_EXECUTABLE="$STAGE_ROOT/bin/python3" \
     -DICEBOX_DATADIR="$LIBS_ROOT/icestorm/share/icebox" \
     -DEXPORT_BBA_FILES="$BUILD_DIR/bba-files" \
     -DCMAKE_PREFIX_PATH="$LIBS_ROOT/boost;$LIBS_ROOT/eigen" \
