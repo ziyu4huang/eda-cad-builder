@@ -99,7 +99,9 @@ fetch_tar boost       https://github.com/boostorg/boost/releases/download/boost-
 
 # ---------------- EDA tools ---------------------------------------------------
 fetch_git yosys            https://github.com/YosysHQ/yosys           yosys-0.44
-fetch_git nextpnr          https://github.com/YosysHQ/nextpnr         nextpnr-0.11.1
+# nextpnr:icestorm 用 main 時,chipdb.py 的 FILTERIN 等新欄位只有 nextpnr main
+# 吃得到(pin 0.11.1 會 KeyError FILTERIN)
+fetch_git nextpnr          https://github.com/YosysHQ/nextpnr         main
 fetch_git icestorm         https://github.com/YosysHQ/icestorm        main
 fetch_git verilator        https://github.com/verilator/verilator     v5.054
 fetch_git iverilog         https://github.com/steveicarus/iverilog    v13_0

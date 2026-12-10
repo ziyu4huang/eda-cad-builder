@@ -24,6 +24,7 @@
 #include "nextpnr_assertions.h"
 #include "placer_heap.h"
 #include "placer_static.h"
+#include "router2.h"
 
 #define GEN_INIT_CONSTIDS
 #define HIMBAECHEL_CONSTIDS "uarch/gatemate/constids.inc"
@@ -49,6 +50,7 @@ po::options_description GateMateImpl::getUArchOptions()
     specific.add_options()("clk-cp", "use CP lines for CLK and EN");
     specific.add_options()("no-cpe-cp", "do not use CP lines pass through CPE");
     specific.add_options()("no-bridges", "do not use CPE in bridge mode");
+    specific.add_options()("ff-init-zero", "initialize FFs without defined INIT value to zero");
     return specific;
 }
 
@@ -121,6 +123,7 @@ void GateMateImpl::init_database(Arch *arch)
     use_cp_for_clk = args.options.count("clk-cp") == 1;
     use_cp_for_cpe = args.options.count("no-cpe-cp") == 0;
     use_bridges = args.options.count("no-bridges") == 0;
+    ff_init_zero = args.options.count("ff-init-zero") == 1;
 }
 
 void GateMateImpl::init(Context *ctx)
@@ -219,6 +222,8 @@ bool GateMateImpl::isBelLocationValid(BelId bel, bool explain_invalid) const
                 if (adj_data.used) {
                     if (adj_data.config != half_data.config)
                         return false;
+                    if (!ff_init_compatible(cell, adj_half))
+                        return false;
                     if (adj_data.ff_en != half_data.ff_en)
                         return false;
                     if (adj_data.ff_clk != half_data.ff_clk)
@@ -314,7 +319,51 @@ bool GateMateImpl::getClusterPlacement(ClusterId cluster, BelId root_bel,
     return getChildPlacement(root_cell, root_loc, placement);
 }
 
-void GateMateImpl::prePlace() { assign_cell_info(); }
+Loc GateMateImpl::getClusterOffset(const CellInfo *cell) const
+{
+    auto found = approx_offset.find(cell->name);
+    if (found != approx_offset.end())
+        return found->second;
+    else
+        return Loc(cell->constr_x, cell->constr_y, 0);
+}
+
+void GateMateImpl::prepare_approx_offsets()
+{
+    // TODO: are there other macro types than RAMs that might need this
+    std::vector<BelId> candidate_bases;
+    for (auto bel : ctx->getBels()) {
+        if (ctx->getBelBucketForBel(bel) == id_RAM_HALF) {
+            candidate_bases.push_back(bel);
+        }
+    }
+    for (auto &cell : ctx->cells) {
+        CellInfo *ci = cell.second.get();
+        if (ctx->getBelBucketForCellType(ci->type) != id_RAM_HALF || ci->cluster != ci->name)
+            continue; // not a RAM cluster root
+        for (BelId root_bel : candidate_bases) {
+            // find some random bel we could fit this RAM cluster (considering cascade etc) at
+            Loc root_loc = ctx->getBelLocation(root_bel);
+            std::vector<std::pair<CellInfo *, BelId>> placement;
+            if (!getClusterPlacement(ci->cluster, root_bel, placement))
+                continue;
+            for (auto &entry : placement) {
+                Loc entry_loc = ctx->getBelLocation(entry.second);
+                approx_offset[entry.first->name] = Loc(entry_loc.x - root_loc.x, entry_loc.y - root_loc.y, 0);
+            }
+            break;
+        }
+    }
+}
+
+void GateMateImpl::prePlace()
+{
+    if (str_or_default(ctx->settings, ctx->id("placer")) == "static") {
+        // setting correct approx cluster offsets only benefits static (and hurts heap)
+        prepare_approx_offsets();
+    }
+    assign_cell_info();
+}
 
 void GateMateImpl::postPlace()
 {
@@ -336,7 +385,8 @@ void GateMateImpl::postPlace()
         // even if output is actually not connected
         bool marked_used = cell.second.get()->type == id_CPE_MULT;
         // Can not use FF for OUT2 if CPE is used in bridge mode
-        if (cell.second.get()->type == id_CPE_FF && ctx->getBelLocation(cell.second.get()->bel).z == CPE_FF_U_Z)
+        if (cell.second.get()->type.in(id_CPE_FF, id_CPE_LATCH) &&
+            ctx->getBelLocation(cell.second.get()->bel).z == CPE_FF_U_Z)
             marked_used = true;
         if (marked_used)
             used_cpes[cell.second.get()->bel.tile] = true;
@@ -953,6 +1003,8 @@ void GateMateImpl::postRoute()
     }
 }
 
+void GateMateImpl::configureRouter2(Router2Cfg &cfg) {}
+
 BoundingBox GateMateImpl::getRouteBoundingBox(WireId src, WireId dst) const
 {
     int x0, y0, x1, y1;
@@ -1007,6 +1059,10 @@ void GateMateImpl::configurePlacerHeap(PlacerHeapCfg &cfg)
 
 void GateMateImpl::configurePlacerStatic(PlacerStaticCfg &cfg)
 {
+    cfg.timing_c = 1435;
+    cfg.timing_mx = 141;
+    cfg.timing_my = 102;
+
     cfg.glbBufTypes.insert(id_CLKIN);
     cfg.glbBufTypes.insert(id_GLBOUT);
     cfg.glbBufTypes.insert(id_PLL);
@@ -1068,14 +1124,14 @@ void GateMateImpl::configurePlacerStatic(PlacerStaticCfg &cfg)
         auto &ram = cfg.cell_groups.back();
         ram.name = ctx->id("RAM");
 
-        ram.bel_area[id_RAM] = StaticRect(1.0f, 2.0f);
-        ram.bel_area[id_RAM_HALF_L] = StaticRect(1.0f, 2.0f);
+        ram.bel_area[id_RAM] = StaticRect(1.0f, 8.0f);
+        ram.bel_area[id_RAM_HALF_L] = StaticRect(1.0f, 8.0f);
 
-        ram.cell_area[id_RAM] = StaticRect(1.0f, 2.0f);
-        ram.cell_area[id_RAM_HALF] = StaticRect(1.0f, 2.0f);
-        ram.cell_area[id_RAM_HALF_DUMMY] = StaticRect(1.0f, 2.0f);
+        ram.cell_area[id_RAM] = StaticRect(1.0f, 8.0f);
+        ram.cell_area[id_RAM_HALF] = StaticRect(1.0f, 8.0f);
+        ram.cell_area[id_RAM_HALF_DUMMY] = StaticRect(1.0f, 8.0f);
 
-        ram.spacer_rect = StaticRect(1.0f, 2.0f);
+        ram.spacer_rect = StaticRect(1.0f, 1.0f);
     }
 }
 
@@ -1093,9 +1149,14 @@ int GateMateImpl::get_dff_config(CellInfo *dff) const
     val |= int_or_default(dff->params, id_C_EN_SR, 0);
     val <<= 1;
     val |= int_or_default(dff->params, id_C_L_D, 0);
-    val <<= 1;
-    val |= int_or_default(dff->params, id_FF_INIT, 0);
     return val;
+}
+
+bool GateMateImpl::ff_init_compatible(const CellInfo *a, const CellInfo *b) const
+{
+    if (!a->params.count(id_FF_INIT) || !b->params.count(id_FF_INIT))
+        return true;
+    return a->params.at(id_FF_INIT) == b->params.at(id_FF_INIT);
 }
 
 int GateMateImpl::get_ram_config(CellInfo *ram) const

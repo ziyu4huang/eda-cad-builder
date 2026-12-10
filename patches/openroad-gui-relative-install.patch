@@ -1,0 +1,13 @@
+--- a/src/gui/CMakeLists.txt	2026-12-10 23:54:33
++++ b/src/gui/CMakeLists.txt	2026-12-10 23:54:33
+@@ -147,6 +147,8 @@
+     resources/openroad.desktop
+   )
+ 
+-  install(FILES resources/icon.png DESTINATION ${OPENROAD_SHARE_GUI_DIR})
+-  install(FILES ${CMAKE_CURRENT_BINARY_DIR}/resources/openroad.desktop DESTINATION ${CMAKE_INSTALL_PREFIX}/share/applications/)
++  # eda-cad-builder:relative destinations — prefix=/ + DESTDIR staging 下,
++  # 絕對路徑 DESTINATION 會被 CMake 判成 network path 而失敗
++  install(FILES resources/icon.png DESTINATION share/openroad/gui)
++  install(FILES ${CMAKE_CURRENT_BINARY_DIR}/resources/openroad.desktop DESTINATION share/applications/)
+ endif()

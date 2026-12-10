@@ -21,6 +21,10 @@ patch -d "$src" -p1 < "$PATCHES_DIR/openroad-system-opensta-includes.patch"
 # 3dblox 裸名 yaml-cpp 在我們的 vendored 安裝路徑不會命中(上游靠 /usr/local
 # 預設搜尋)→ 改用 namespaced imported target 讓 INTERFACE include 正確傳播
 patch -d "$src" -p1 < "$PATCHES_DIR/openroad-yaml-cpp-namespaced.patch"
+# gui 的 OpenGL 只在 BUILD_GUI=ON 時才找(離線 Linux 不一定有 GL dev)
+patch -d "$src" -p1 < "$PATCHES_DIR/openroad-gui-opengl-optional.patch"
+# gui 的 icon/desktop 安裝改相對路徑(prefix=/ + DESTDIR 下絕對路徑被判 network path)
+patch -d "$src" -p1 < "$PATCHES_DIR/openroad-gui-relative-install.patch"
 
 # swig(建置期生成 binding);OpenMP:macOS 需 brew libomp(無則 configure 明確報錯)
 export PATH="$LIBS_ROOT/swig/bin:$LIBS_ROOT/tcl/bin:$TOOLCHAIN_ROOT/bin:$PATH"

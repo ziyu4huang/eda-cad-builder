@@ -1,0 +1,16 @@
+--- a/src/gui/CMakeLists.txt	2026-12-10 23:24:22
++++ b/src/gui/CMakeLists.txt	2026-12-10 23:24:22
+@@ -6,8 +6,12 @@
+ 
+ # If Qt is not installed there will not be cmake
+ # support for the package so this needs to be "quiet".
++# eda-cad-builder:OpenGL 只在真要建 GUI 時才找(BUILD_GUI=OFF 的離線機
++# 不一定有 GL 開發檔;GUI stub 不連任何 GL)
++if(BUILD_GUI)
++  find_package(OpenGL REQUIRED)
++endif()
+ find_package(Qt5 QUIET COMPONENTS Core Widgets Charts)
+-find_package(OpenGL REQUIRED)
+ 
+ include("openroad")
+ set(CMAKE_INCLUDE_CURRENT_DIR ON)
