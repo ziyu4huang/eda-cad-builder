@@ -9,10 +9,10 @@ module tb_counter;
     always #5 clk = ~clk;
 
     initial begin
-        // q 每個 posedge +1;跑 10 cycles
-        @(posedge clk); @(posedge clk);
-        if (q !== 8'd2) begin $display("FAIL: q=%0d expected 2", q); errors = errors + 1; end
-        repeat (8) @(posedge clk);
+        // 每個 posedge q +1(NBA 更新);#1 後取樣確定值
+        @(posedge clk); #1;
+        if (q !== 8'd1) begin $display("FAIL: q=%0d expected 1", q); errors = errors + 1; end
+        repeat (9) begin @(posedge clk); #1; end
         if (q !== 8'd10) begin $display("FAIL: q=%0d expected 10", q); errors = errors + 1; end
         if (errors == 0) $display("PASS");
         else $display("FAIL: %0d errors", errors);

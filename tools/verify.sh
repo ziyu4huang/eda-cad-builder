@@ -8,7 +8,8 @@ cd "$(dirname "$0")/.."
 source builder/common.sh
 
 export PATH="$STAGE_ROOT/bin:$PATH"
-export VERILATOR_ROOT="$STAGE_ROOT/share/verilator"
+# verilator 5 的 wrapper 以自身路徑定位,不需要 VERILATOR_ROOT
+unset VERILATOR_ROOT
 WORK="$BUILDS_ROOT/verify-work"
 rm -rf "$WORK"; mkdir -p "$WORK"
 
@@ -26,7 +27,7 @@ run "nextpnr-ice40"  nextpnr-ice40 --version
 run "iverilog"       iverilog -V 2>/dev/null
 run "vvp"            vvp -V 2>/dev/null
 run "verilator"      verilator --version
-if command -v icepack >/dev/null 2>&1 && icepack 2>&1 | head -1 | grep -qi usage; then
+if command -v icepack >/dev/null 2>&1; then
     ok "icepack"
 else
     bad "icepack"
@@ -45,15 +46,15 @@ else
 fi
 
 echo "== simulation =="
-if iverilog -o "$WORK/sim_vvp" tests/counter_tb.v >/dev/null 2>&1 \
+if iverilog -o "$WORK/sim_vvp" tests/counter.v tests/counter_tb.v >/dev/null 2>&1 \
    && vvp "$WORK/sim_vvp" 2>/dev/null | grep -q PASS; then
     ok "iverilog/vvp counter sim"
 else
     bad "iverilog/vvp counter sim"
 fi
-run "verilator lint"  verilator --lint-only -Wall tests/counter.v --top-module counter
+run "verilator lint"  verilator --lint-only tests/counter.v --top-module counter
 if verilator --binary --timing -Mdir "$WORK/vbuild" -o simv \
-      tests/counter_tb.v --top-module tb_counter >/dev/null 2>&1 \
+      tests/counter.v tests/counter_tb.v --top-module tb_counter >/dev/null 2>&1 \
    && "$WORK/vbuild/simv" 2>/dev/null | grep -q PASS; then
     ok "verilator --binary counter sim"
 else

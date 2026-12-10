@@ -10,6 +10,12 @@ name="oss-eda-suite-$ARCH-$(date +%Y%m%d)"
 root="$REPO_ROOT/output/$name"
 rm -rf "$root"
 mkdir -p "$root"
+# GNUInstallDirs 在 prefix=/ 時把 share 放進 usr/ — 併回套件根
+if [ -d "$STAGE_ROOT/usr/share" ]; then
+    mkdir -p "$STAGE_ROOT/share"
+    cp -R "$STAGE_ROOT/usr/share"/. "$STAGE_ROOT/share"/ 2>/dev/null || true
+    rm -rf "$STAGE_ROOT/usr"
+fi
 cp -R "$STAGE_ROOT"/. "$root"/
 cp "$PATCHES_DIR/environment" "$root/environment"
 chmod +x "$root/environment"
