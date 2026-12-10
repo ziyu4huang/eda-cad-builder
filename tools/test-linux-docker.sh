@@ -6,12 +6,15 @@ set -e
 cd "$(dirname "$0")/.."
 IMAGE="${IMAGE:-ubuntu:24.04}"
 STAGED="oss-eda-ubuntu-prereq:latest"
+# 掛載的工作樹(預設 repo 本體;測 Linux 時請指向 git archive 解壓的獨立副本,
+# 避免容器把 Linux ELF 裝進與 macOS 共用的 _toolchain)
+WORKDIR="${WORKDIR:-$(pwd)}"
 CID="oss-eda-prereq-tmp"
 
 if ! docker image inspect "$STAGED" >/dev/null 2>&1; then
     echo "== 階段一:準備前置映像($IMAGE → $STAGED)=="
     docker rm -f "$CID" >/dev/null 2>&1 || true
-    docker run -d --name "$CID" "$IMAGE" sleep infinity >/dev/null
+    docker run -d --platform linux/arm64 --name "$CID" "$IMAGE" sleep infinity >/dev/null
     docker exec "$CID" bash -c '
         export DEBIAN_FRONTEND=noninteractive
         apt-get update -qq
@@ -23,9 +26,9 @@ if ! docker image inspect "$STAGED" >/dev/null 2>&1; then
     docker rm -f "$CID" >/dev/null
 fi
 
-echo "== 階段二:斷網離線建置 =="
+echo "== 階段二:斷網離線建置(workdir=$WORKDIR)=="
 docker run --rm \
-    -v "$(pwd)":/work -w /work \
+    -v "$WORKDIR":/work -w /work \
     --network none \
     "$STAGED" bash -c '
 set -e
