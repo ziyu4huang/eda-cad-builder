@@ -15,8 +15,10 @@ src="$(prepare_src cmake)"
 # (configure_file(Tests/.NoDartCoverage) 還在 if(BUILD_TESTING) 之外)
 patch -d "$src" -p1 < "$PATCHES_DIR/cmake-slim-tree.patch"
 cd "$src"
+# CMAKE_USE_OPENSSL=OFF:cmake 自身 bundled curl 的 TLS 關閉 — 離線機無 libssl-dev
+# (macOS 是被 brew openssl 蒙混;我們零網路,無 TLS 需求)
 ./bootstrap --prefix="$TOOLCHAIN_ROOT" --parallel="$NPROC" --no-system-libs \
-    -- -DBUILD_TESTING=OFF
+    -- -DBUILD_TESTING=OFF -DCMAKE_USE_OPENSSL=OFF
 make -j"$NPROC" >/dev/null
 make install >/dev/null
 "$TOOLCHAIN_ROOT/bin/cmake" --version
