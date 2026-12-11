@@ -10,8 +10,13 @@
 # bootstrap 零外部依賴:--no-system-libs 全用自帶 bundled third-party
 # (curl/libuv/expat/rhash…),連結成單一 cmake binary;前置只要 make+cc/c++
 set -e
-cd "$(prepare_src cmake)"
-./bootstrap --prefix="$TOOLCHAIN_ROOT" --parallel="$NPROC" --no-system-libs
+src="$(prepare_src cmake)"
+# slim 配合:Tests//Auxiliary/ 不進 repo,頂層 CMakeLists 無條件引用會炸
+# (configure_file(Tests/.NoDartCoverage) 還在 if(BUILD_TESTING) 之外)
+patch -d "$src" -p1 < "$PATCHES_DIR/cmake-slim-tree.patch"
+cd "$src"
+./bootstrap --prefix="$TOOLCHAIN_ROOT" --parallel="$NPROC" --no-system-libs \
+    -- -DBUILD_TESTING=OFF
 make -j"$NPROC" >/dev/null
 make install >/dev/null
 "$TOOLCHAIN_ROOT/bin/cmake" --version
