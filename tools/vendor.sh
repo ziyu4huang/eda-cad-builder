@@ -121,6 +121,9 @@ fetch_git nextpnr          https://github.com/YosysHQ/nextpnr         main
 fetch_git icestorm         https://github.com/YosysHQ/icestorm        main
 fetch_git verilator        https://github.com/verilator/verilator     v5.054
 fetch_git iverilog         https://github.com/steveicarus/iverilog    v13_0
+# ngspice:SPICE 電路模擬(autotools 附 pre-generated configure;downloads.
+# sourceforge 直連避免 fetch_tar 的 basename 吃到 sourceforge /download 後綴)
+fetch_tar ngspice          https://downloads.sourceforge.net/project/ngspice/ng-spice-rework/47/ngspice-47.tar.gz
 fetch_git openfpgaloader   https://github.com/trabucayre/openFPGALoader v1.2.0
 
 # ---------------- PnR(STA/OpenROAD)鏈 --------------------------------------
@@ -210,6 +213,29 @@ fetch_tar markupsafe  https://pypi.io/packages/source/m/markupsafe/markupsafe-3.
 # click:mcy 的 CLI 依賴(mcy-dash 的 flask 屬 GUI,不進套件)
 fetch_tar click       https://pypi.io/packages/source/c/click/click-8.5.1.tar.gz
 fetch_git migen       https://github.com/m-labs/migen               e19524c963a8342952840983047557707fbe0b6a
+
+# ---------------- Phase 3:cocotb + fusesoc 生態 ----------------------------
+# cocotb:上游所有版本都無 manylinux aarch64 wheel → sdist 原地編譯(setuptools);
+#   pin 1.9.2(經典 MODULE/TOPLEVEL env 驅動 flow;2.x 改走 scikit-build-core
+#   需 cmake,離線面成本高)。runtime 依賴僅 find_libpython。
+fetch_tar cocotb         https://pypi.io/packages/source/c/cocotb/cocotb-1.9.2.tar.gz
+fetch_tar find_libpython https://pypi.io/packages/source/f/find_libpython/find_libpython-0.5.1.tar.gz
+# setuptools:cocotb setup.py 建置工具。pin 79.x — setup.py install 自
+# setuptools 80 起被移除,離線 legacy 建置需要它;免 pip
+fetch_tar setuptools     https://pypi.io/packages/source/s/setuptools/setuptools-79.0.1.tar.gz
+# fusesoc 2.1 依賴鏈(純 python;刻意不升 2.4 — pydantic/pydantic-core 依賴過重):
+#   fusesoc → edalize(僅需 Jinja2,已 vendor)/pyparsing/pyyaml/simplesat
+#   simplesat → attrs/okonomiyaki/six(okonomiyaki base 零依賴,extras 不裝)
+fetch_tar fusesoc        https://pypi.io/packages/source/f/fusesoc/fusesoc-2.1.tar.gz
+fetch_tar edalize        https://pypi.io/packages/source/e/edalize/edalize-0.4.1.tar.gz
+# simplesat 0.9.x:fusesoc 允許 >=0.8.0;0.8.0 用 attrs 已移除的 convert kwarg,
+# 對現代 attrs(19.2+ 移除)必炸 → pin 0.9.2
+fetch_tar simplesat      https://pypi.io/packages/source/s/simplesat/simplesat-0.9.2.tar.gz
+fetch_tar okonomiyaki    https://pypi.io/packages/source/o/okonomiyaki/okonomiyaki-3.0.0.tar.gz
+fetch_tar attrs          https://pypi.io/packages/source/a/attrs/attrs-26.1.0.tar.gz
+fetch_tar six            https://pypi.io/packages/source/s/six/six-1.17.0.tar.gz
+fetch_tar pyparsing      https://pypi.io/packages/source/p/pyparsing/pyparsing-3.3.3.tar.gz
+fetch_tar pyyaml         https://pypi.io/packages/source/p/pyyaml/pyyaml-6.0.4.tar.gz
 
 log "MANIFEST:"
 cat "$MANIFEST"

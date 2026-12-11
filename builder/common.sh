@@ -61,6 +61,12 @@ run_component() {
                OUTPUT_DIR="$STAGE_ROOT" SRC_DIR PATCHES_DIR ARCH ARCH_BASE \
                NPROC SHARED_EXT EXE INSTALL_PREFIX="/" STRIP \
                LIBS_ROOT TOOLCHAIN_ROOT STAGE_ROOT
+        # Linux:shared libpython(python --enable-shared,Phase 3)的 consumer
+        # (python3 本體、pytrellis/cocotb VPI)在此環境解析 stage lib — 與
+        # 打包後 environment 的 LD_LIBRARY_PATH 契約一致(vvp/libvvp.so 先例)
+        if [ "$ARCH_BASE" != "darwin" ]; then
+            export LD_LIBRARY_PATH="$STAGE_ROOT/lib:${LD_LIBRARY_PATH:-}"
+        fi
         # source 而非 bash:讓 prepare_src/cmake_old_ok/sed_i 等函式可用
         source "$script"
     ) > "$BUILDS_ROOT/$name.log" 2>&1 || {

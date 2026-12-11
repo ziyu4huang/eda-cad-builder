@@ -1,7 +1,7 @@
 # Regression Baseline(Phase 2)
 
 - 日期: 2026-12-11
-- git: 4791e26dd
+- git: 96a3f3d40
 - 平台: darwin-arm64
 - 平行度: 8
 
@@ -27,9 +27,9 @@ PASS      0s eqy/plugin-tests
 SKIP      yosys/memories(需要 gawk;測試機未安裝)
 PASS      1s icebox/tools
 PASS      0s mcy/counter-sim
-PASS      0s pyhdl/amaranth
+PASS      1s pyhdl/amaranth
 PASS      0s pyhdl/migen
-PASS      2s python/compileall
+PASS      0s python/compileall
 PASS      solver/bitwuzla(smt2 sat+unsat battery)
 PASS      solver/boolector(smt2 sat+unsat battery)
 PASS      solver/yices(smt2 sat+unsat battery)
@@ -40,34 +40,34 @@ PASS      0s sby/bmc-btormc
 PASS      0s sby/bmc-yices
 PASS      0s sby/bmc-z3
 PASS      0s sby/prove-yices
-PASS     53s sby/upstream-tests
+PASS     67s sby/upstream-tests
 PASS      1s yosys/aiger
-PASS     15s yosys/asicworld
+PASS     18s yosys/asicworld
 PASS      0s yosys/blif
 PASS     10s yosys/bram
 PASS     12s yosys/cxxrtl
 PASS      3s yosys/fmt
-PASS     40s yosys/fsm
-PASS      9s yosys/hana
-PASS      0s yosys/memfile
-PASS     56s yosys/memlib
+PASS     61s yosys/fsm
+PASS     11s yosys/hana
+PASS      1s yosys/memfile
+PASS     73s yosys/memlib
 PASS      3s yosys/opt
-PASS      6s yosys/opt_share
+PASS     19s yosys/opt_share
 PASS      0s yosys/proc
 PASS     26s yosys/realmath
 PASS      0s yosys/rpc
 PASS      3s yosys/sat
 PASS      0s yosys/select
-PASS      1s yosys/share
-PASS      1s yosys/sim
-PASS     31s yosys/simple
-PASS     36s yosys/simple_abc9
+PASS      2s yosys/share
+PASS      0s yosys/sim
+PASS     39s yosys/simple
+PASS     40s yosys/simple_abc9
 PASS      1s yosys/svinterfaces
 PASS      1s yosys/svtypes
 PASS      5s yosys/techmap
-PASS     13s yosys/various
-PASS     15s yosys/verilog
-PASS     40s yosys/xprop
+PASS     15s yosys/various
+PASS     16s yosys/verilog
+PASS     46s yosys/xprop
 ```
 
 ## 說明

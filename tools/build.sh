@@ -17,7 +17,8 @@ log "sources=$SRC_DIR  stage=$STAGE_ROOT"
 #            → icestorm(chipdb/bba + icebox 工具群)→ nextpnr → yosys → 模擬器
 #            → 燒錄器 → OpenSTA(單一建置)→ OpenROAD(外部連結 OpenSTA)
 #            → SMT solvers(z3/yices/boolector/bitwuzla)→ formal 前端(sby/eqy/mcy)
-#            → 純 python 套件(amaranth/migen)→ prjtrellis → nextpnr-ecp5
+#            → 純 python 套件(amaranth/migen、cocotb/fusesoc)→ prjtrellis
+#            → nextpnr-ecp5 → ngspice(SPICE 模擬,連 readline 依賴置於模擬器群)
 COMPONENTS=(
     toolchain
     zlib
@@ -52,6 +53,7 @@ COMPONENTS=(
     yosys
     iverilog
     verilator
+    ngspice
     openfpgaloader
     opensta
     openroad

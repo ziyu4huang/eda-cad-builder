@@ -98,6 +98,30 @@ Phase 2 一併啟用的既有組件開關:
 - **icestorm icebox.py 工具群**(icebox_vlog/icebox_asc_to_hlc/hlc2asc/icebox_html…)+ chipdb txt 進套件 `share/icebox`。
 - **yosys-smtbmc / yosys-witness**(Phase 1 已隨 yosys 安裝,Phase 2 起納入驗證與回歸)。
 
+## Phase 3 範圍(OpenROAD P&R e2e + ngspice + cocotb/fusesoc)
+
+Phase 3(2026-12-11)補四個缺口:**OpenROAD 從「建置驗證」升級為「流程驗證」、SPICE 模擬、
+python 驗證框架、開源 PDK 評估**:
+
+| 項目 | 內容 | 驗收 |
+|---|---|---|
+| OpenROAD P&R e2e | asap7 fixture(tests/pnr/:trimmed liberty 16 cells + tech/cell LEF,~600KB)→ yosys dfflibmap/abc 綜合 → OpenROAD floorplan→place→CTS→GRT→DRT 全流程 | DRT 零 violation + DEF instance>0 + STA slack MET |
+| ngspice | SPICE 電路模擬(ngspice-47,console batch) | RC transient `.measure` = 1-exp(-5) 理論值 |
+| cocotb | python testbench(cocotb 1.9.2,sdist 原地編譯;VPI 模組連 shared libpython)| python 驅動 iverilog DUT,計數斷言 PASS=1 FAIL=0 |
+| fusesoc | 專案管理器(2.1,依賴 edalize 0.4.1 — 刻意不升 2.4 避免 pydantic 重依賴)| .core 解析 → edalize → iverilog sim PASS |
+| PDK 評估 | docs/pdk-evaluation.md(volare sky130 ~330MB/1.5GB 實測等)| 文件;sky130 vendoring 列 stretch |
+
+配套變更:**CPython 改 `--enable-shared`**(cocotb VPI 模組在 Linux 必需 shared
+libpython;static 非 PIC 連不進 .so)。macOS relocation 依賴 make 後的
+install_name_tool 改寫(@rpath)+ ad-hoc codesign;Linux 不走 rpath(`$ORIGIN`
+過不了 CPython 遞迴展開的 LDFLAGS),由 run_component/environment 的
+`LD_LIBRARY_PATH` 收斂(vvp 同契約)。詳見 docs/pitfalls.md「Phase 3」段與
+docs/pdk-evaluation.md。
+
+驗證狀態(2026-12-11):darwin arm64 verify 45/45 + regression 重跑 46 PASS/0 FAIL/2 SKIP
+(與 Phase 2 基線一致);Linux(ubuntu 24.04 arm64,斷網容器)verify 45/45 —
+Linux regression 未重跑,基線文件仍為 Phase 2 版(對照時請以此為限)。
+
 ## 明確放棄(MVP 外)
 
 - **yosys/nextpnr 的 libpython 綁定**(pyosys、nextpnr BUILD_PYTHON):需內嵌 libpython
@@ -117,9 +141,11 @@ python3 **不再是前置需求**(套件第一個組件就是自建 CPython,建�
 ## 成功判準
 
 1. `tools/build.sh` 在離線環境一次跑完,產出 `output/stage/`(`tools/pack.sh` 打包成可搬遷 tarball)。
-2. `tools/verify.sh` 全綠:Phase 1 全項 + Phase 2 — 每個 solver `--version`、
+2. `tools/verify.sh` 全綠:Phase 1/2 全項 + Phase 3 — 每個 solver `--version`、
    sby BMC/induction 煙囪、smtbmc+yices 煙囪、ECP5 端到端(synth_ecp5→nextpnr-ecp5→ecppack)、
-   icebox_stat/explain/vlog + icepack↔iceunpack roundtrip、amaranth/migen elaboration。
+   icebox_stat/explain/vlog + icepack↔iceunpack roundtrip、amaranth/migen elaboration、
+   OpenROAD P&R 全流程(DRT 零 violation + slack MET)、ngspice RC `.measure`、
+   cocotb python testbench、fusesoc core→iverilog sim。
    (icestorm main 的 icebox_asc2hlc/hlc2asc 對 PnR 產生的 asc 有上游缺陷 —
    IO tile 的 ieren 查表為 None,屬上游問題,列為已知限制。)
 3. `tools/regression.sh` 跑各工具上游回歸測試,輸出 per-tool pass/fail 摘要表,

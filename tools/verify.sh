@@ -15,9 +15,12 @@ unset VERILATOR_ROOT
 if [ -d "$STAGE_ROOT/share/tcl8.6" ]; then
     export TCL_LIBRARY="$STAGE_ROOT/share/tcl8.6"
 fi
-# Linux:vvp 對裸名 libvvp.so 需要(等同 environment 的搬遷行為)
+# Linux:vvp 對裸名 libvvp.so 需要(等同 environment 的搬遷行為);
+# macOS:shared libpython 的 consumer(pytrellis 等)以 DYLD 路徑收斂
 if [ "$(uname)" != "Darwin" ]; then
     export LD_LIBRARY_PATH="$STAGE_ROOT/lib:${LD_LIBRARY_PATH:-}"
+else
+    export DYLD_LIBRARY_PATH="$STAGE_ROOT/lib:${DYLD_LIBRARY_PATH:-}"
 fi
 WORK="$BUILDS_ROOT/verify-work"
 rm -rf "$WORK"; mkdir -p "$WORK"
@@ -106,6 +109,33 @@ if openroad -no_splash -no_init -exit "$WORK/or_smoke.tcl" 2>&1 | grep -q OPENRO
     ok "openroad: Tcl 直譯器啟動 + script 執行"
 else
     bad "openroad Tcl smoke"
+fi
+
+echo "== ASIC P&R end-to-end(OpenROAD:asap7 floorplan→place→CTS→route)=="
+# yosys 綜合(dfflibmap+abc 對 asap7 trimmed lib)→ OpenROAD 全流程;
+# 產物:pnr_netlist.v / pnr_flow.log / pnr_drc.rpt / pnr_out.def
+if yosys -p "read_verilog tests/pnr/pnr_counter.v; synth -top top -flatten; \
+        dfflibmap -liberty tests/pnr/asap7_pnr_seq_ss.lib; \
+        abc -liberty tests/pnr/asap7_pnr_cells_ss.lib; clean; \
+        write_verilog -noattr $WORK/pnr_netlist.v" >/dev/null 2>&1 \
+   && env REPO_ROOT="$REPO_ROOT" WORK_DIR="$WORK" \
+        openroad -no_splash -no_init -exit tests/pnr/pnr_flow.tcl \
+        > "$WORK/pnr_flow.log" 2>&1; then
+    ok "yosys → OpenROAD P&R floorplan→place→CTS→GRT→DRT ($WORK/pnr_flow.log)"
+else
+    bad "OpenROAD P&R end-to-end flow(見 $WORK/pnr_flow.log)"
+fi
+# detailed_route 的 DRC 報告:零 violation = 空檔
+if [ -f "$WORK/pnr_drc.rpt" ] && [ ! -s "$WORK/pnr_drc.rpt" ]; then
+    ok "OpenROAD DRT 零 violation"
+else
+    bad "OpenROAD DRT violation(見 $WORK/pnr_drc.rpt)"
+fi
+if grep -q "slack (MET)" "$WORK/pnr_flow.log" 2>/dev/null \
+   && grep -qE "^COMPONENTS [1-9][0-9]* " "$WORK/pnr_out.def" 2>/dev/null; then
+    ok "P&R 產物:DEF instance > 0 + STA slack MET"
+else
+    bad "P&R 產物檢查(DEF/slack,見 $WORK/)"
 fi
 
 echo "== ECP5 end-to-end =="
@@ -204,6 +234,52 @@ if verilator --binary --timing -Mdir "$WORK/vbuild" -o simv \
     ok "verilator --binary counter sim"
 else
     bad "verilator --binary counter sim"
+fi
+
+echo "== ngspice(SPICE 電路模擬)=="
+run "ngspice" ngspice -v
+# RC step 響應 .measure:tau = R*C = 1ns,t=5ns 後 v(out) = 1-exp(-5) ≈ 0.99326
+# 註:寫檔再 grep — common.sh 的 pipefail 下,grep -q 早退會讓 ngspice 吃
+#     SIGPIPE(141)蓋掉 grep 的 0;stdin /dev/null 防 batch 後落進互動迴圈
+if ngspice -b tests/ngspice/rc_net.sp < /dev/null \
+        > "$WORK/ngspice_rc.log" 2>&1 \
+   && grep -qE "v_out_5tau[[:space:]]*=[[:space:]]*9\.93[0-9]*e-01" \
+        "$WORK/ngspice_rc.log"; then
+    ok "ngspice RC transient .measure(9.9326e-01 = 1-exp(-5))"
+else
+    bad "ngspice e2e(RC transient .measure,見 $WORK/ngspice_rc.log)"
+fi
+
+echo "== cocotb(python testbench → iverilog VPI)=="
+SITE_REL="$("$STAGE_ROOT/bin/python3" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
+case "$SITE_REL" in
+    "$STAGE_ROOT"*) SITE="$SITE_REL" ;;
+    /*)             SITE="$STAGE_ROOT$SITE_REL" ;;
+    *)              SITE="$STAGE_ROOT/$SITE_REL" ;;
+esac
+# LIBPYTHON_LOC:embed.cpp 定位 libpython(build 期未烤出正確值 → runtime 顯式給)
+LIBPYTHON="$STAGE_ROOT/lib/libpython3.12.dylib"
+[ "$(uname)" != "Darwin" ] && LIBPYTHON="$STAGE_ROOT/lib/libpython3.12.so.1.0"
+if iverilog -g2012 -o "$WORK/cocotb_sim.vvp" tests/cocotb/cocotb_counter.v >/dev/null 2>&1 \
+   && MODULE=cocotb_counter_test TOPLEVEL=cocotb_counter TOPLEVEL_LANG=verilog \
+        PYTHONPATH="$SITE:$REPO_ROOT/tests/cocotb" PYTHONHOME="$STAGE_ROOT" \
+        LIBPYTHON_LOC="$LIBPYTHON" \
+        vvp -M "$SITE/cocotb/libs" -m libcocotbvpi_icarus \
+        "$WORK/cocotb_sim.vvp" > "$WORK/cocotb_out.log" 2>&1 \
+   && grep -qE "PASS=1 FAIL=0" "$WORK/cocotb_out.log"; then
+    ok "cocotb python testbench → vvp VPI(count 1..5,PASS=1 FAIL=0)"
+else
+    bad "cocotb e2e(見 $WORK/cocotb_out.log)"
+fi
+
+echo "== fusesoc(專案管理 → edalize → iverilog)=="
+# --cores-root 是主選項(須在 run 前);icarus = edalize 0.4 的 iverilog backend 名
+if (cd "$WORK" && fusesoc --cores-root "$REPO_ROOT/tests" \
+        run --target sim counter) > "$WORK/fusesoc.log" 2>&1 \
+   && grep -q "^PASS" "$WORK/fusesoc.log"; then
+    ok "fusesoc core 解析 → edalize → icarus 模擬(counter sim PASS)"
+else
+    bad "fusesoc e2e(見 $WORK/fusesoc.log)"
 fi
 
 echo "== summary: $pass pass, $fail fail =="

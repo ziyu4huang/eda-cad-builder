@@ -1,0 +1,22 @@
+CAPI=2:
+name: ::counter:1.0
+description: fusesoc e2e fixture — 以 icarus(iverilog)backend 模擬 counter + counter_tb
+# edalize 0.4.x 的 backend 名是 icarus(iverilog 是 edalize 0.5+ 改名)
+
+targets:
+  sim:
+    default_tool: icarus
+    filesets: [rtl, tb]
+    toplevel: tb_counter
+    tools:
+      icarus: {}
+
+filesets:
+  rtl:
+    files:
+      - counter.v
+    file_type: verilogSource
+  tb:
+    files:
+      - counter_tb.v
+    file_type: verilogSource

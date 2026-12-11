@@ -36,6 +36,26 @@
 | z3 configure 找不到 examples / 要 git describe | vendored 樹 slim 掉 examples、無 .git | `-DZ3_ENABLE_EXAMPLE_TARGETS=OFF -DZ3_INCLUDE_GIT_HASH=OFF -DZ3_INCLUDE_GIT_DESCRIBE=OFF`;z3 會把東西裝到 `usr/` → GNUInstallDirs 覆寫 + 防禦性併回 |
 | icestorm 的 install sed 產生 `//share/icebox`(雙斜線) | PREFIX=/ + 模板拼出雙斜線 | 修復 pattern 用 `"[/*]*share/icebox"` |
 
+## Phase 3:ngspice / cocotb / OpenROAD P&R e2e
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| yosys `dfflibmap`/`abc` 讀 liberty 報 `Syntax error in liberty file on line 1` | yosys/abc 的 liberty reader **不吃 gzip**(僅 OpenSTA 有 zlib 支援);.gz 內容當 binary 解析 | fixture 一律放未壓縮 `.lib`(trim 後單檔僅數十 KB,直接進 repo) |
+| dfflibmap 對原始 asap7 lib 報同上 line 1 | yosys liberty parser 不吃「前導註解」(BSD 授權塊) | trim 輸出從 `library (` 起頭;授權聲明移記 docs/產生器註解 |
+| abc pass 報 `Cannot open input file "...lib,...lib"` | yosys 0.44 的 `abc -liberty` **不拆逗號串**(整串當一個檔名;新版才支援多檔) | trimmer 直接產「合併版」combinational lib(ORFS 同款;template 只取一份防重複) |
+| yosys 綜合輸出 netlist 缺 library-level 屬性→abc 解析失敗 | trim 時把 `library {` 與首群組之間的屬性(units/nom_*/default_)當 header 丟了 | trimmer 保留 body 前段屬性文字(見 tools/make_asap7_pnr_fixture.sh) |
+| ngspice-47 `--disable-xspice` 建置炸 `OPT_ENH_RSHUNT undeclared`(cktsopt.c) | 上游 bug:cktsopt.c 無條件引用 `#ifdef XSPICE` 保護的 enum | `--enable-xspice`(自帶零依賴,繞過) |
+| CPython `--enable-shared` 後安裝的 python3 `-V` 直接 Abort trap 6 | configure 以 prefix=/ 把 install_name 算成 `/lib/libpython3.12.dylib`(絕對路徑;make 靠 RUNSHARED=DYLD_LIBRARY_PATH 撐過)→ dyld 照絕對路徑找,rpath 對絕對 dependency 無效 | `make` 後(安裝前)`install_name_tool -id @rpath/...`(dylib)+ `-change`(binary)再 ad-hoc `codesign` — 在安裝前做,之後 consumer(pytrellis/cocotb)的 dependency 才會天生記 `@rpath` |
+| OpenROAD `initialize_floorplan` 後 `set_routing_layers` 報 `Missing track structure` | asap7 tech LEF 無 TRACKS 定義 | floorplan 後 `make_tracks`(逐層給 pitch) |
+| `make_tracks` 報 `x_offset -0.27 not >= 0`(M2/M4…) | asap7 tech LEF 的 OFFSET 是負值,OpenROAD make_tracks 拒收 | 逐層顯式 `-x_offset 0 -y_offset 0`(兩個 offset 都要給,否則仍吃 LEF 預設) |
+| `global_placement` 報 `clk toplevel port is not placed` | GPL 前未放 IO pins | global_placement 前 `place_pins -hor_layers M4 -ver_layers M5`(asap7) |
+| `estimate_parasitics -global_route` 報 unknown flag | 26Q4 旗名是 `-global_routing` | `estimate_parasitics -global_routing` |
+| OpenROAD report_checks slack 出現 `-525 ns` 這種天文數字 | asap7 liberty `time_unit = 1ps` → OpenSTA user units 跟著是 ps,`create_clock -period 1.0` 其實是 1 皮秒 | SDC 數字換算:`period 1000` = 1ns、`delay 150` = 150ps |
+| Linux shared python3 安裝後 `libpython3.12.so.1.0: cannot open shared object` | 想用 `-Wl,-rpath,$ORIGIN/../lib`:CPython 的 LDFLAGS 是「遞迴展開」make 變數,`$ORIGIN` 會被展開多輪(`$ORIGIN`→`RIGIN`、`$$$$ORIGIN`→bash `$$` 展成 PID)→ RUNPATH 全爛 | **放棄 Linux rpath**,與 vvp 同契約:run_component(建置期)與 environment(搬遷後)設 `LD_LIBRARY_PATH=$STAGE_ROOT/lib`;macOS 維持 install_name_tool→`@rpath` 路線 |
+| cocotb gpi 報 `Unable to open lib : dlopen(, ...)`(空檔名) | embed.cpp 以 `LIBPYTHON_LOC` env 定位 libpython,build 期未烤出正確值 | runtime 顯式給 `LIBPYTHON_LOC=$STAGE/lib/libpython3.12.dylib`(Linux:`.so.1.0`) |
+| ngspice 在 verify.sh 必 FAIL、單跑必過 | common.sh 的 `set -o pipefail`:`cmd | grep -q` 早退 → cmd 吃 SIGPIPE(141)蓋掉 grep 的 0 | 產物寫檔再對檔 grep;或 pipeline 末段不早退(吃完整輸出)|
+| nextpnr-ice40 在 Linux `ld: cannot find -lz`(Phase 2 過、後來炸)| boost_iostreams 的 link 介面帶裸 `-lz`;舊 prereq 映像有 zlib1g-dev 蒙混,v2 精簡映像移除後現形(ecp5 腳本早有此修,ice40 漏)| `-DCMAKE_EXE_LINKER_FLAGS="-L$LIBS_ROOT/zlib/lib"`(vendored libz.a 靜態連結,本來就是設計)|
+
 ## 測試/驗證基礎設施
 
 | 症狀 | 根因 | 修法 |

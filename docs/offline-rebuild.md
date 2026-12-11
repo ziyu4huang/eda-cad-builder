@@ -63,7 +63,7 @@ grep -rEn "curl |wget |git clone|git fetch|git pull|https?://" tools/build.sh bu
 | m4/autoconf/automake/libtool/bison/flex/gperf/pkg-config | autotools(自帶 configure) | 裝進 `_toolchain/`,僅建置期 |
 | zlib/readline/libusb | autotools | release tarball 自帶 configure |
 | libffi | autotools | `autogen.sh`(toolchain autoreconf);`MAKEINFO=true` + 預先 touch doc/libffi.info 免 texinfo;給 yosys plugins + CPython ctypes |
-| CPython 3.12 | configure/make | `--prefix=/ --without-ensurepip --disable-test-modules`;static libpython → bin/python3 可搬遷;ctypes/zlib 連 vendored 庫;**之後一切 python 都用 `$STAGE_ROOT/bin/python3`** |
+| CPython 3.12 | configure/make | `--prefix=/ --without-ensurepip --disable-test-modules --enable-shared`;shared libpython(cocotb VPI/pytrellis 必需);macOS:configure 會把 install_name 算成 `/lib/...`(絕對)→ make 後(安裝前)`install_name_tool` 改 `@rpath` + ad-hoc 重簽,binary rpath `@loader_path/../lib`;Linux:不做 rpath(`$ORIGIN` 過不了 CPython 遞迴展開的 LDFLAGS),建置期由 run_component、搬遷後由 environment 的 `LD_LIBRARY_PATH` 收斂(vvp 同契約);**之後一切 python 都用 `$STAGE_ROOT/bin/python3`** |
 | gmp/mpfr | autotools | 靜態;gmp 自寫 .pc(meson 找得到);mpfr 給 bitwuzla |
 | libftdi | cmake | 需要 `CMAKE_POLICY_VERSION_MINIMUM=3.5`(cmake 4) |
 | eigen | cmake(header-only) | 同上 |
@@ -86,7 +86,7 @@ grep -rEn "curl |wget |git clone|git fetch|git pull|https?://" tools/build.sh bu
 | boolector | configure.sh/cmake | `--only-cadical --no-testing --prefix / --path <cadical> --path <btor2tools>`(prefix 用空白分隔參數,不收 `=`);btormc 一併建 |
 | bitwuzla | meson | symfpu 以本地 subproject 置入(overlay packagefiles);`-Dmimalloc=false`(0.9.1 是 boolean)、testing/unit_testing=disabled;gmp/mpfr 走 .pc、cadical 走 extra_libdirs |
 | sby/eqy/mcy | make/手動 | 純 python 進 bin;eqy 的 C++ plugins 以 yosys-config shim(stage include 路徑)直編;mcy 跳過 gui |
-| pypkgs | 複製 | amaranth/migen/click 等純 python 套件 → `lib/python3.12/site-packages` + 最小 .dist-info(免 pip) |
+| pypkgs | 複製 + setup.py | 純 python 套件(amaranth/migen、fusesoc/edalize/simplesat/okonomiyaki/attrs/six/pyparsing/pyyaml)複製 → `lib/python3.12/site-packages` + 最小 .dist-info(免 pip);setuptools pin 79.x(80+ 移除 setup.py install);cocotb 1.9.2 以 sdist `setup.py install --prefix=$OUTPUT_DIR`(上游無 manylinux aarch64 wheel;VPI 模組連 shared libpython;setuptools 79 的 install 會忽略 --root,--prefix=/ 會直接寫 /lib);entry script shebang 正規化為 `env python3` |
 | icestorm | make | icepack/iceunpack + **icebox.py 工具群(bin)+ chipdb txt(share/icebox)**;icebox_vlog 路徑改相對解析 |
 | nextpnr-ice40 | cmake | 兩段式:`icestorm-bba`(chipdb.py 產 .bba)→ import(bbasm embed) |
 | prjtrellis | cmake | 套件 python 編 pytrellis(建置期);ecppack/ecpunpack/ecppll 進套件 bin;share/trellis(database/misc/util/timing)進套件 — ecppack 以「相對執行檔」解析 database,天然可搬遷 |
@@ -94,6 +94,7 @@ grep -rEn "curl |wget |git clone|git fetch|git pull|https?://" tools/build.sh bu
 | yosys(0.44) | Makefile | `config-clang`/`config-gcc`;樹內 ABC;**ENABLE_TCL=1(vendored tcl)+ ENABLE_PLUGINS=1(vendored libffi)** |
 | iverilog | autoconf | git tree 需要 `autoconf.sh`(gperf + autoconf) |
 | verilator | autoconf | git tree 需要 `autoconf` |
+| ngspice | autotools | `--with-readline=no`(內建 tecla,免 curses 依賴鏈)`--enable-xspice`(47 的 cktsopt.c 無條件引用 XSPICE-only enum,disable 必炸)`--enable-relpath` 可搬遷 |
 | openFPGALoader | cmake | 經 pkg-config 找 vendored libusb/libftdi/zlib |
 | OpenSTA | cmake | **單一建置雙消費**:stage `bin/sta` + `_libs/opensta/libOpenSTA.a`(OpenROAD 以 `USE_SYSTEM_OPENSTA=ON` 連結);CUDD_DIR 指向 vendored cudd |
 | OpenROAD 26Q4 | cmake | pin 26Q4 tag(CMake 建置,上游已標 deprecated);`USE_SYSTEM_OPENSTA=ON`;syn 模組/slang 前端經 patch 移除(綜合=yosys);vendored 樹已 slim 回歸測試資料 |
