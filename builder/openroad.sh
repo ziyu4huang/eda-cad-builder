@@ -60,12 +60,22 @@ else
     ZLIB_ARGS=(-DCMAKE_CXX_FLAGS="-I$LIBS_ROOT/zlib/include")
 fi
 
+# ortoolsConfig.cmake 的 find_dependency(BZip2 REQUIRED)在本 configure 期執行:
+# 同 builder/ortools.sh 指向 vendored 靜態 libbz2.a(裸離線 Linux 無 libbz2-dev;
+# 靜態連結也讓 openroad 免 libbz2.so runtime 依賴)
+BZIP2_ARGS=(
+    -DBZip2_ROOT:PATH="$LIBS_ROOT/bzip2"
+    -DBZIP2_INCLUDE_DIR:PATH="$LIBS_ROOT/bzip2/include"
+    -DBZIP2_LIBRARY_RELEASE:FILEPATH="$LIBS_ROOT/bzip2/lib/libbz2.a"
+)
+
 cmake -B build -S "$src" \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX=/ \
     "${OMP_ARGS[@]}" \
     "${LNK_ARGS[@]}" \
     "${ZLIB_ARGS[@]}" \
+    "${BZIP2_ARGS[@]}" \
     -DUSE_SYSTEM_OPENSTA=ON \
     -DOPENSTA_HOME="$LIBS_ROOT/opensta" \
     -DOPENSTA_LIBRARY="$LIBS_ROOT/opensta/lib/libOpenSTA.a" \

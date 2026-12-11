@@ -9,8 +9,12 @@
 | 編譯器 | `cc` / `c++`(clang 或 gcc) | 唯一假設的外部工具鏈 |
 | 建置 | GNU make、cmake ≥ 3.16、bash、tar、xz | — |
 | 腳本 | perl | autoconf 生成與建置期雜項;不進套件 |
-| 系統庫標頭 | `libbz2-dev`(Debian/Ubuntu 命名) | or-tools 以 stock FindBZip2 找系統 bzip2(macOS 自帶,離線 Linux 需補裝) |
 | 磁碟 | ~12 GB(repo + 中間產物) | OpenROAD/or-tools/abseil/protobuf/z3/ECP5 chipdb 編譯體量大;`_builds` 可隨時刪 |
+
+**不需要任何系統庫標頭**:zlib/bzip2 等全部 vendored 靜態建置。or-tools 的
+`find_package(BZip2 REQUIRED)`(system_deps.cmake)與安裝版 `ortoolsConfig.cmake`
+的 `find_dependency(BZip2)` 由 `builder/ortools.sh`、`builder/openroad.sh` 顯式指向
+`_libs/bzip2` — 裸離線 Linux 無 libbz2-dev 也照樣建。
 
 **python3 不是前置需求(Phase 2 起)**:套件的第一個組件就是從原始碼自建的 CPython
 (`bin/python3` 進套件)。建置期所有 python 用途(meson、pytrellis/ECP5 chipdb bba、
@@ -18,7 +22,7 @@ icebox chipdb 生成)與執行期所有 python 工具(sby/eqy/mcy/yosys-smtbmc/i
 amaranth/migen)都使用套件內 python3,離線機完全不需要預裝。
 
 其餘一切 — m4、autoconf、automake、libtool、bison、flex、gperf、pkg-config、zlib、
-readline、libffi、CPython、GMP、MPFR、boost、eigen、libusb、libftdi、tcl、pcre2、
+bzip2、readline、libffi、CPython、GMP、MPFR、boost、eigen、libusb、libftdi、tcl、pcre2、
 swig、spdlog、lemon、cudd、abseil、protobuf、re2、or-tools、yosys(+ABC)、nextpnr、
 icestorm、iverilog、verilator、openFPGALoader、OpenSTA、OpenROAD、CaDiCaL、
 btor2tools、z3、yices、boolector、bitwuzla(+symfpu)、sby、eqy、mcy、prjtrellis、
@@ -62,6 +66,7 @@ grep -rEn "curl |wget |git clone|git fetch|git pull|https?://" tools/build.sh bu
 |---|---|---|
 | m4/autoconf/automake/libtool/bison/flex/gperf/pkg-config | autotools(自帶 configure) | 裝進 `_toolchain/`,僅建置期 |
 | zlib/readline/libusb | autotools | release tarball 自帶 configure |
+| bzip2 | Makefile | 上游 1.0.8 無 CMake;`make libbz2.a` 靜態庫 → `_libs/bzip2`;or-tools/openroad 的 stock FindBZip2 顯式指入(裸離線 Linux 免 libbz2-dev) |
 | libffi | autotools | `autogen.sh`(toolchain autoreconf);`MAKEINFO=true` + 預先 touch doc/libffi.info 免 texinfo;給 yosys plugins + CPython ctypes |
 | CPython 3.12 | configure/make | `--prefix=/ --without-ensurepip --disable-test-modules --enable-shared`;shared libpython(cocotb VPI/pytrellis 必需);macOS:configure 會把 install_name 算成 `/lib/...`(絕對)→ make 後(安裝前)`install_name_tool` 改 `@rpath` + ad-hoc 重簽,binary rpath `@loader_path/../lib`;Linux:不做 rpath(`$ORIGIN` 過不了 CPython 遞迴展開的 LDFLAGS),建置期由 run_component、搬遷後由 environment 的 `LD_LIBRARY_PATH` 收斂(vvp 同契約);**之後一切 python 都用 `$STAGE_ROOT/bin/python3`** |
 | gmp/mpfr | autotools | 靜態;gmp 自寫 .pc(meson 找得到);mpfr 給 bitwuzla |

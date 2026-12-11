@@ -22,6 +22,7 @@ log "sources=$SRC_DIR  stage=$STAGE_ROOT"
 COMPONENTS=(
     toolchain
     zlib
+    bzip2
     readline
     libffi
     sqlite

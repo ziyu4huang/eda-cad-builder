@@ -14,7 +14,9 @@ BUILDS_ROOT="$REPO_ROOT/_builds"
 LIBS_ROOT="$REPO_ROOT/_libs"          # 靜態第三方庫安裝處(不進套件)
 TOOLCHAIN_ROOT="$REPO_ROOT/_toolchain" # 建置期工具 autoconf/bison/flex
 STAGE_ROOT="$REPO_ROOT/output/stage"   # 套件 staging 樹(= INSTALL_PREFIX 的 DESTDIR)
-NPROC="$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) | head -1 )"
+# NPROC:尊重外部設定(NPROC=8 tools/build.sh 可壓平行度;x86 host 記憶體吃緊時
+# 開低,多組件並行編譯的 .o 尖峰遠大於單組件順序)
+NPROC="${NPROC:-$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null) | head -1 )}"
 NPROC="${NPROC:-4}"
 
 # ARCH: darwin-arm64 / darwin-x64 / linux-x64 / linux-arm64

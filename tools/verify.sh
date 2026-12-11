@@ -282,5 +282,20 @@ else
     bad "fusesoc e2e(見 $WORK/fusesoc.log)"
 fi
 
+echo "== openroad 自含性(vendored bzip2)=="
+# or-tools 對 BZip2::BZip2 是 PUBLIC link:若解析到系統 shared libbz2,openroad
+# 會帶 libbz2 runtime DT_NEEDED(裸離線機沒裝 libbz2-1.0 就直接啟不來)。
+# vendored 靜態連結後不得殘留任何 bz2 動態依賴(兩平台都查)
+if [ "$(uname)" = "Darwin" ]; then
+    BZ2DEP=$(otool -L "$STAGE_ROOT/bin/openroad" 2>/dev/null | grep -i "bz2" || true)
+else
+    BZ2DEP=$(readelf -d "$STAGE_ROOT/bin/openroad" 2>/dev/null | grep -i "bz2" || true)
+fi
+if [ -z "$BZ2DEP" ]; then
+    ok "openroad 無 libbz2 動態依賴(靜態連結 vendored libbz2.a)"
+else
+    bad "openroad 仍動態依賴系統 libbz2:$BZ2DEP"
+fi
+
 echo "== summary: $pass pass, $fail fail =="
 [ "$fail" -eq 0 ]

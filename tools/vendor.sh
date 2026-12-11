@@ -103,6 +103,21 @@ fetch_tar pkgconfig  https://distfiles.ariadne.space/pkgconf/pkgconf-1.9.5.tar.x
 
 # ---------------- core libraries ---------------------------------------------
 fetch_tar zlib       https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.gz
+# bzip2:or-tools 兩處硬性 find_package(BZip2)(system_deps.cmake + 安裝版
+# ortoolsConfig.cmake 的 find_dependency)— 裸離線 Linux 無 libbz2-dev 直接爆;
+# vendored 靜態 libbz2.a 讓 openroad 靜態連結、免 runtime 依賴(builder/bzip2.sh)
+fetch_tar bzip2      https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz
+# slim bzip2:manual/sample/win 專屬檔不進 repo(建置只需 .c/.h + Makefile)。
+# words0-3 是 Makefile 的建置依賴(各 .o 規則開頭 @cat words*)→ 必須保留
+rm -rf "$V/bzip2/manual.ps" "$V/bzip2/manual.pdf" "$V/bzip2/manual.html" \
+       "$V/bzip2/manual.xml" "$V/bzip2/bzip2.txt" "$V/bzip2/sample1.bz2" \
+       "$V/bzip2/sample2.bz2" "$V/bzip2/sample3.bz2" "$V/bzip2/sample1.ref" \
+       "$V/bzip2/sample2.ref" "$V/bzip2/sample3.ref" "$V/bzip2/dlltest.c" \
+       "$V/bzip2/dlltest.dsp" "$V/bzip2/libbz2.dsp" "$V/bzip2/libbz2.def" \
+       "$V/bzip2/makefile.msc" "$V/bzip2/Makefile-libbz2_so" "$V/bzip2/bz-*" \
+       "$V/bzip2/bzip.css" "$V/bzip2/xmlproc.sh" "$V/bzip2/format.pl" \
+       "$V/bzip2/entities.xml" "$V/bzip2/README.XML.STUFF" "$V/bzip2/unzcrash.c" \
+       "$V/bzip2/mk251.c" "$V/bzip2/spewG.c"
 fetch_tar readline   https://ftp.gnu.org/gnu/readline/readline-8.3.tar.gz
 fetch_tar libusb     https://github.com/libusb/libusb/releases/download/v1.0.30/libusb-1.0.30.tar.bz2
 fetch_tar libftdi    https://www.intra2net.com/en/developer/libftdi/download/libftdi1-1.5.tar.bz2

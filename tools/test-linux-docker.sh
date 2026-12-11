@@ -5,8 +5,9 @@
 set -e
 cd "$(dirname "$0")/.."
 IMAGE="${IMAGE:-ubuntu:24.04}"
-# v2(Phase 2):前置縮減 — python3/python3-dev 移除(套件自建 CPython;離線機不再需要 python)
-STAGED="oss-eda-ubuntu-prereq:2"
+# v3(Phase 3 fix):libbz2-dev 移除 — bzip2 已 vendored 靜態建置(builder/bzip2.sh),
+# or-tools/openroad 解析到 _libs/bzip2,離線機不再需要任何系統庫標頭
+STAGED="oss-eda-ubuntu-prereq:3"
 # 掛載的工作樹(預設 repo 本體;測 Linux 時請指向 git archive 解壓的獨立副本,
 # 避免容器把 Linux ELF 裝進與 macOS 共用的 _toolchain)
 WORKDIR="${WORKDIR:-$(pwd)}"
@@ -20,10 +21,12 @@ if ! docker image inspect "$STAGED" >/dev/null 2>&1; then
         export DEBIAN_FRONTEND=noninteractive
         apt-get update -qq
         apt-get install -y -qq --no-install-recommends \
-            build-essential cmake perl xz-utils ca-certificates libbz2-dev >/dev/null
+            build-essential cmake perl xz-utils ca-certificates >/dev/null
         echo "前置工具:"; for t in cc c++ make cmake perl tar xz; do command -v "$t"; done
         echo "python3(刻意不裝,套件自建 CPython):"
         command -v python3 || echo "  python3 不存在 ✓"
+        echo "libbz2-dev(刻意不裝,bzip2 已 vendored):"
+        [ ! -f /usr/include/bzlib.h ] && echo "  bzlib.h 不存在 ✓"
     '
     docker commit "$CID" "$STAGED" >/dev/null
     docker rm -f "$CID" >/dev/null

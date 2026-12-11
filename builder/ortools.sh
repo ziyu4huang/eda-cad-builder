@@ -9,11 +9,18 @@ src="$(prepare_src ortools)"
 # 依賴 — module 建出的 target 沒帶 utf8_range 傳遞,openroad 連結會缺
 # _utf8_range_* 符號。改為一律 CONFIG mode(我們的 protobuf 是 CMake 安裝)。
 patch -d "$src" -p1 < "$PATCHES_DIR/ortools-protobuf-config-mode.patch"
+# system_deps.cmake 硬性 find_package(BZip2 REQUIRED):macOS 靠 SDK 自帶
+# libbz2 蒙混,裸離線 Linux 無 libbz2-dev 直接爆 → 顯式指 vendored 靜態庫
+# (stock FindBZip2:REQUIRED_VARS = BZIP2_LIBRARIES + BZIP2_INCLUDE_DIR;
+#  BZIP2_LIBRARY_RELEASE 經 select_library_configurations 進 BZIP2_LIBRARY)
 cmake -B build -S "$src" \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX="$LIBS_ROOT/ortools" \
     -DCMAKE_PREFIX_PATH="$LIBS_ROOT/abseil;$LIBS_ROOT/protobuf;$LIBS_ROOT/re2;$LIBS_ROOT/zlib;$LIBS_ROOT/eigen" \
     -DZLIB_ROOT="$LIBS_ROOT/zlib" \
+    -DBZip2_ROOT:PATH="$LIBS_ROOT/bzip2" \
+    -DBZIP2_INCLUDE_DIR:PATH="$LIBS_ROOT/bzip2/include" \
+    -DBZIP2_LIBRARY_RELEASE:FILEPATH="$LIBS_ROOT/bzip2/lib/libbz2.a" \
     -DEIGEN3_INCLUDE_DIR="$LIBS_ROOT/eigen/include/eigen3" \
     -DBUILD_DEPS=OFF \
     -DINSTALL_BUILD_DEPS=OFF \

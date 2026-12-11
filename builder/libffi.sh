@@ -11,10 +11,13 @@ cd "$(prepare_src libffi)"
 # (離線機沒有 texinfo)。預先 touch 讓 info 視為已存在且較新 → 規則跳過。
 mkdir -p doc && touch doc/libffi.info
 
+# -fPIC:static libffi 最終被拉進 shared 物(x86_64 Linux 的 CPython shared
+# libpython → _ctypes module、pytrellis .so)— 非 PIC 在 x86_64 直接
+# relocation error(darwin/arm64 本就 PIC 無感,兩平台統一顯式)
 ./configure --prefix="$LIBS_ROOT/libffi" \
     --disable-shared \
     --enable-static \
-    CFLAGS="-O2"
+    CFLAGS="-O2 -fPIC"
 make -j"$NPROC" MAKEINFO=true >/dev/null
 make install MAKEINFO=true >/dev/null
 
