@@ -1,9 +1,11 @@
-# Regression Baseline(Phase 2)
+# Regression Baseline
 
-- 日期: 2026-12-10
-- git: n/a
+- 日期: 2026-12-11
+- git: 4a2bab072(工作樹含本 commit + regression.sh 速度基線版,一併入庫)
 - 平台: linux-arm64
+- 硬體: 同 host darwin baseline(OrbStack VM 不回報 CPU 型號;18 cores)
 - 平行度: 8
+- 總耗時: 367s(速度基線;times 隨硬體/負載浮動,FAIL/PASS 才是判準)
 
 ## 版本
 ```
@@ -20,15 +22,15 @@ Python 3.12.16
 ## 結果: 47 PASS, 0 FAIL, 1 SKIP
 
 ```
-PASS      1s e2e/ecp5
-PASS      0s e2e/ice40
+PASS      0s e2e/ecp5
+PASS      1s e2e/ice40
 PASS      0s eqy/plugin-tests
 SKIP      yosys/memories(需要 gawk;測試機未安裝)
 PASS      1s icebox/tools
 PASS      0s mcy/counter-sim
 PASS      0s pyhdl/amaranth
 PASS      0s pyhdl/migen
-PASS      0s python/compileall
+PASS      1s python/compileall
 PASS      solver/bitwuzla(smt2 sat+unsat battery)
 PASS      solver/boolector(smt2 sat+unsat battery)
 PASS      solver/yices(smt2 sat+unsat battery)
@@ -39,35 +41,35 @@ PASS      0s sby/bmc-btormc
 PASS      0s sby/bmc-yices
 PASS      0s sby/bmc-z3
 PASS      0s sby/prove-yices
-PASS     45s sby/upstream-tests
-PASS      0s yosys/aiger
+PASS     59s sby/upstream-tests
+PASS      1s yosys/aiger
 PASS      0s yosys/arch
-PASS      8s yosys/asicworld
+PASS     10s yosys/asicworld
 PASS      0s yosys/blif
-PASS      9s yosys/bram
-PASS     10s yosys/cxxrtl
+PASS      5s yosys/bram
+PASS     11s yosys/cxxrtl
 PASS      2s yosys/fmt
-PASS     79s yosys/fsm
-PASS      6s yosys/hana
+PASS     41s yosys/fsm
+PASS      7s yosys/hana
 PASS      0s yosys/memfile
-PASS     24s yosys/memlib
-PASS      2s yosys/opt
-PASS      2s yosys/opt_share
+PASS     35s yosys/memlib
+PASS      3s yosys/opt
+PASS     44s yosys/opt_share
 PASS      0s yosys/proc
 PASS      2s yosys/realmath
 PASS      0s yosys/rpc
-PASS      2s yosys/sat
+PASS      3s yosys/sat
 PASS      0s yosys/select
-PASS      1s yosys/share
+PASS      2s yosys/share
 PASS      0s yosys/sim
-PASS     19s yosys/simple
-PASS     43s yosys/simple_abc9
+PASS     26s yosys/simple
+PASS     60s yosys/simple_abc9
 PASS      0s yosys/svinterfaces
 PASS      1s yosys/svtypes
-PASS      4s yosys/techmap
-PASS     10s yosys/various
-PASS      9s yosys/verilog
-PASS     18s yosys/xprop
+PASS      5s yosys/techmap
+PASS     13s yosys/various
+PASS     10s yosys/verilog
+PASS     23s yosys/xprop
 ```
 
 ## 說明

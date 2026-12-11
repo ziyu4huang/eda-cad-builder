@@ -1,9 +1,11 @@
-# Regression Baseline(Phase 2)
+# Regression Baseline
 
-- 日期: 2026-12-11
-- git: 96a3f3d40
+- 日期: 2026-12-12
+- git: 4a2bab072
 - 平台: darwin-arm64
+- 硬體: Apple M5 Max × 18 cores
 - 平行度: 8
+- 總耗時: 458s(速度基線;times 隨硬體/負載浮動,FAIL/PASS 才是判準)
 
 ## 版本
 ```
@@ -22,14 +24,14 @@ Python 3.12.16
 ```
 SKIP      yosys/arch(需 bash >= 4 的 associative array;macOS 系統 bash 為 3.2)
 PASS      0s e2e/ecp5
-PASS      0s e2e/ice40
+PASS      1s e2e/ice40
 PASS      0s eqy/plugin-tests
 SKIP      yosys/memories(需要 gawk;測試機未安裝)
 PASS      1s icebox/tools
 PASS      0s mcy/counter-sim
-PASS      1s pyhdl/amaranth
+PASS      0s pyhdl/amaranth
 PASS      0s pyhdl/migen
-PASS      0s python/compileall
+PASS      1s python/compileall
 PASS      solver/bitwuzla(smt2 sat+unsat battery)
 PASS      solver/boolector(smt2 sat+unsat battery)
 PASS      solver/yices(smt2 sat+unsat battery)
@@ -40,34 +42,34 @@ PASS      0s sby/bmc-btormc
 PASS      0s sby/bmc-yices
 PASS      0s sby/bmc-z3
 PASS      0s sby/prove-yices
-PASS     67s sby/upstream-tests
+PASS     55s sby/upstream-tests
 PASS      1s yosys/aiger
-PASS     18s yosys/asicworld
+PASS     17s yosys/asicworld
 PASS      0s yosys/blif
-PASS     10s yosys/bram
-PASS     12s yosys/cxxrtl
+PASS     11s yosys/bram
+PASS     13s yosys/cxxrtl
 PASS      3s yosys/fmt
-PASS     61s yosys/fsm
+PASS     80s yosys/fsm
 PASS     11s yosys/hana
-PASS      1s yosys/memfile
-PASS     73s yosys/memlib
-PASS      3s yosys/opt
-PASS     19s yosys/opt_share
+PASS      0s yosys/memfile
+PASS     71s yosys/memlib
+PASS      4s yosys/opt
+PASS     11s yosys/opt_share
 PASS      0s yosys/proc
-PASS     26s yosys/realmath
+PASS     25s yosys/realmath
 PASS      0s yosys/rpc
 PASS      3s yosys/sat
 PASS      0s yosys/select
 PASS      2s yosys/share
 PASS      0s yosys/sim
-PASS     39s yosys/simple
-PASS     40s yosys/simple_abc9
+PASS     33s yosys/simple
+PASS     43s yosys/simple_abc9
 PASS      1s yosys/svinterfaces
-PASS      1s yosys/svtypes
+PASS      0s yosys/svtypes
 PASS      5s yosys/techmap
-PASS     15s yosys/various
-PASS     16s yosys/verilog
-PASS     46s yosys/xprop
+PASS     13s yosys/various
+PASS     14s yosys/verilog
+PASS     38s yosys/xprop
 ```
 
 ## 說明

@@ -17,6 +17,8 @@ set -e
 cd "$(dirname "$0")/.."
 source builder/common.sh
 
+REG_START=$(date +%s)   # 總耗時:速度基線的一部分(跨機對照需硬體脈絡)
+
 export PATH="$STAGE_ROOT/bin:$PATH"
 unset VERILATOR_ROOT
 if [ -d "$STAGE_ROOT/share/tcl8.6" ]; then
@@ -209,13 +211,22 @@ echo "總計: $pass PASS, $fail FAIL, $skip SKIP"
 
 # baseline 文件
 BASELINE="docs/regression-baseline-$ARCH.md"
+REG_ELAPSED=$(( $(date +%s) - REG_START ))
+# CPU 型號:darwin=sysctl;x86 Linux=/proc/cpuinfo;ARM Linux=/proc/cpuinfo 無 model name → lscpu
+# (VM 內可能三者皆空/為 "-",此時以 host 平台的 baseline 為準)
+CPU_MODEL=$( (sysctl -n machdep.cpu.brand_string 2>/dev/null \
+    || grep -m1 "model name" /proc/cpuinfo 2>/dev/null | cut -d: -f2 \
+    || lscpu 2>/dev/null | grep -m1 "Model name" | cut -d: -f2 \
+    || echo "n/a") | sed 's/^ *//')
 {
-    echo "# Regression Baseline(Phase 2)"
+    echo "# Regression Baseline"
     echo
     echo "- 日期: $(date +%Y-%m-%d)"
     echo "- git: $(git rev-parse --short HEAD 2>/dev/null || echo 'n/a')"
     echo "- 平台: $ARCH"
+    echo "- 硬體: ${CPU_MODEL:-n/a} × $( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo '?') ) cores"
     echo "- 平行度: $MAXJOBS"
+    echo "- 總耗時: ${REG_ELAPSED}s(速度基線;times 隨硬體/負載浮動,FAIL/PASS 才是判準)"
     echo
     echo "## 版本"
     echo '```'

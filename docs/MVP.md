@@ -118,9 +118,12 @@ install_name_tool 改寫(@rpath)+ ad-hoc codesign;Linux 不走 rpath(`$ORIGIN`
 `LD_LIBRARY_PATH` 收斂(vvp 同契約)。詳見 docs/pitfalls.md「Phase 3」段與
 docs/pdk-evaluation.md。
 
-驗證狀態(2026-12-11):darwin arm64 verify 45/45 + regression 重跑 46 PASS/0 FAIL/2 SKIP
-(與 Phase 2 基線一致);Linux(ubuntu 24.04 arm64,斷網容器)verify 45/45 —
-Linux regression 未重跑,基線文件仍為 Phase 2 版(對照時請以此為限)。
+驗證狀態(2026-12-12):darwin arm64 verify 45/45 + regression 46 PASS/0 FAIL/2 SKIP;
+Linux(ubuntu 24.04 arm64,斷網容器)verify 45/45 + regression 47 PASS/0 FAIL/1 SKIP —
+兩平台 regression 重跑均與 Phase 2 基線一致(shared python 零波及)。
+baseline 文件含速度/硬體基線(總耗時 + CPU × cores,`tools/regression.sh` 產生):
+darwin 458s(Apple M5 Max × 18)、linux 容器 367s(OrbStack VM,型號以 host 為準);
+數字僅供相對對照,FAIL/PASS 才是判準。
 
 ## 明確放棄(MVP 外)
 
