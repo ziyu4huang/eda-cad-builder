@@ -125,6 +125,43 @@ baseline 文件含速度/硬體基線(總耗時 + CPU × cores,`tools/regression
 darwin 458s(Apple M5 Max × 18)、linux 容器 367s(OrbStack VM,型號以 host 為準);
 數字僅供相對對照,FAIL/PASS 才是判準。
 
+## Phase 4 範圍(真設計基線:SERV RV32E CPU)
+
+Phase 4(2026-12-12)把驗證載體從玩具 counter 升級為**真實開源晶片設計**:
+[SERV](https://github.com/olofk/serv)(olofk/serv 1.4.0,bit-serial RV32E,
+~125 LUT / ~2.1kGE,世界最小 RISC-V、多次 tapeout 實績;作者即 FuseSoC 作者,
+ISC 授權)。RTL 快照進 `tests/serv/rtl/`(17 檔 + LICENSE;vendor 快取由
+`tools/vendor.sh` pin tag 取回,MANIFEST 記 SHA)。設計頂層:
+
+- `serv_rf_top`:SERV + 內建暫存器檔,僅暴露 ibus/dbus/ext — sim/cocotb 用
+- `serv_pnr_top`(自寫 wrapper):`RESET_STRATEGY="NONE"`(asap7 trimmed SEQ
+  lib 只有純 DFF)、`WITH_CSR=0`、位址匯流排曝露 [31:2]([1:0] 結構上恆 0)—
+  synth/STA/P&R/ECP5 用
+
+測試程式(RV32I):`addi x1,5; addi x2,7; add x3,x1,x2; sw x3,0(x0); jal self`
+— dbus 寫出 12 判 PASS;匯流排協議比照 servant_ram 零等待同步模型。
+
+| gate | 頂層 | 工具鏈 | 驗收 |
+|---|---|---|---|
+| yosys generic synth | serv_pnr_top | yosys `synth -flatten` | netlist.json(~3.7k cells / 1163 DFFE) |
+| fusesoc | tb_serv_smoke | fusesoc→edalize→icarus | 執行程式,dbus 寫出 12 |
+| ECP5 | serv_pnr_top | synth_ecp5→nextpnr-ecp5→ecppack | 85k CABGA756 位元流 |
+| asap7 綜合 | serv_pnr_top | dfflibmap+abc+**hilomap** | ~7k cells 全映射 trimmed lib |
+| OpenSTA | serv_pnr_top | asap7 trimmed lib + SDC | 真 CPU FF→FF path report_checks |
+| OpenROAD P&R | serv_pnr_top | floorplan→place→CTS→GRT→DRT | DRT 零 violation + DEF>0(~950um²/47%) |
+| cocotb | serv_rf_top | python TB 直接驅動匯流排 | x3=12 @ cycle 141,PASS=1 |
+| formal | serv_alu | SBY/smtbmc(yices)| bool 路徑 xor/or/and/zero 組合性質 PASS |
+
+**hilomap 是 P&R 的必要步驟**:abc 會不確定產生常數 concat(位址 [1:0] 恆 0 等),
+常數 net 被 OpenROAD reader 標成 GROUND、detailed_route 拒絕(DRT-0305);
+hilomap 把常數映射成 TIEHI/TIELO cell(fixture 白名單已加)。詳見
+docs/pitfalls.md「Phase 4」段與 tests/serv/README.md。
+
+P&R 的 1ns slack VIOLATED 屬預期(最小化流程無 repair_timing、abc 只給
+2-input 閘 → 深組合鏈);SERV P&R gate 判準 = 流程通 + DRT 零 violation +
+產物,slack 記 QoR。ngspice 維持 block/cell 級(RC `.measure`),不對 CPU
+做電晶體級。ORFS 官方設計(gcd/riscv32i)對照列 stretch。
+
 ## 明確放棄(MVP 外)
 
 - **yosys/nextpnr 的 libpython 綁定**(pyosys、nextpnr BUILD_PYTHON):需內嵌 libpython

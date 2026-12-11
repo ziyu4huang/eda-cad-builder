@@ -79,6 +79,19 @@
 | icebox_vlog 找不到 chipdb | install sed 出絕對路徑(還含雙斜線) | 裝完 sed 成「相對 `__file__` + ICEBOX env」解析 |
 | **任何** `rm -rf "$OUTPUT_DIR"/<共用目錄>` | stage 是所有組件共用的樹(例:yices 清 libyices 時把整個 lib/ 連 python stdlib 一起刪) | 只刪明確的檔案 glob(`libyices*.a`),絕不刪共享目錄 |
 
+## Phase 4(SERV 真設計基線)
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| iverilog 對 serv_state 報 `Unable to bind wire/reg/memory 'trap_pending'`(declaration after use) | 上游只用 Verilator/RISCOF,從沒踩 iverilog「宣告須在使用前」的前向引用限制 | 快照內前移 `wire trap_pending` 宣告(vendor 快取保持原樣;diff 僅此一處,註記在檔內) |
+| cocotb 報 `Unable to accurately represent 1(ns) with the simulator precision of 1e0` | SERV rtl 檔無 `timescale`,iverilog 混編時精度落 1s → cocotb 的 ns Timer 無法表示 | 快照 17 檔統一補 `timescale 1ns/1ps`(同 cocotb_counter.v 前例) |
+| cocotb 讀值炸 `Unresolvable bit in binary string: 'x'` | RESET_STRATEGY=MINI 下復位期間部分輸出仍 X;cocotb 1.9 對含 X 讀值直接 raise | `COCOTB_RESOLVE_X=ZEROS` + TB 自帶 `_int()`(binstr 字串層代換 x/z→0) |
+| cocotb `_int(dut.sig.value)` 明明有值卻回 0 | 對 BinaryValue 再取一次 `.value`(雙重包裝)在 iverilog VPI 下得 0 | `_int` 只收 `sig.value` 的「結果」一次,以 `.binstr` 做字串層處理;勿雙重 `.value` |
+| cocotb TB 偵測不到 dbus 寫入(plain TB 同協議卻過) | negedge 相位讀 `o_dbus_dat` 撞上 bufreg 同 posedge 的移位(讀到移位後值),cyc/we 卻是上一相位快照 → 快照不一致 | 改在 clk 低相位用「同一快照」讀 cyc/we/adr/dat 判寫入(等效 plain TB posedge 取 pre-NBA 值) |
+| OpenROAD DRT-0305 `Net zero_ of signal type GROUND is not routable by TritonRoute` | abc 不確定產生常數 concat(dbus 位址 [1:0] 恆 0 等)→ 常數 net 被 verilog reader 標成 GROUND,detailed_route 拒絕;`clean -purge` 清不掉 concat 內的常數位元 | 綜合尾端 `hilomap -singleton -hicell TIEHIx1_ASAP7_75t_R H -locell TIELOx1_ASAP7_75t_R L`(fixture 白名單加 tie cells);wrapper 只曝露 `o_dbus_adr[31:2]` 減少常數面 |
+| nextpnr-ecp5 `Unsupported package 'CABGA756' for 'LFE5U-25F/45F'` | nextpnr-ecp5 的 CABGA756 package 只有 85k 有 | SERV(170 port bits)用 `--85k --package CABGA756` |
+| SERV P&R slack -5ns(1ns period) | 最小化流程無 repair_timing、abc 只給 2-input 閘 → 深組合鏈 | 預期行為;SERV gate 判準 = 流程通 + DRT 零 violation + 產物,slack 記 QoR |
+
 ## 教訓(流程面)
 
 1. 新增組件前先 `grep -rn "python3\|pkg-config\|ZLIB\|Boost" <src>/CMakeLists.txt <src>/configure.ac` — 上游對系統標頭的隱性依賴幾乎都在這幾個關鍵字附近。

@@ -1,0 +1,38 @@
+CAPI=2:
+name: ::serv_smoke:1.0
+description: SERV 真設計基線 fusesoc e2e fixture — icarus(iverilog)backend 模擬 serv_rf_top 執行 addi/add/sw 程式
+# edalize 0.4.x 的 backend 名是 icarus(iverilog 是 edalize 0.5+ 改名)
+
+targets:
+  sim:
+    default_tool: icarus
+    filesets: [rtl, tb]
+    toplevel: tb_serv_smoke
+    tools:
+      icarus: {}
+
+filesets:
+  rtl:
+    files:
+      - rtl/serv_bufreg.v
+      - rtl/serv_bufreg2.v
+      - rtl/serv_alu.v
+      - rtl/serv_csr.v
+      - rtl/serv_ctrl.v
+      - rtl/serv_decode.v
+      - rtl/serv_immdec.v
+      - rtl/serv_mem_if.v
+      - rtl/serv_rf_if.v
+      - rtl/serv_rf_ram_if.v
+      - rtl/serv_rf_ram.v
+      - rtl/serv_state.v
+      - rtl/serv_debug.v
+      - rtl/serv_top.v
+      - rtl/serv_rf_top.v
+      - rtl/serv_aligner.v
+      - rtl/serv_compdec.v
+    file_type: verilogSource
+  tb:
+    files:
+      - serv_smoke_tb.v
+    file_type: verilogSource

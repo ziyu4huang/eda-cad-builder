@@ -4017,6 +4017,100 @@ area : 0.05832
       }
     }
   }
+  cell (TIEHIx1_ASAP7_75t_R) {
+    area : 0.04374;
+    pg_pin (VDD) {
+      pg_type : primary_power;
+      voltage_name : "VDD";
+    }
+    pg_pin (VSS) {
+      pg_type : primary_ground;
+      voltage_name : "VSS";
+    }
+    leakage_power () {
+      value : 1.12852;
+      when : "!H";
+      related_pg_pin : VDD;
+    }
+    leakage_power () {
+      value : 0;
+      when : "!H";
+      related_pg_pin : VSS;
+    }
+    leakage_power () {
+      value : 1.12852;
+      when : "H";
+      related_pg_pin : VDD;
+    }
+    leakage_power () {
+      value : 0;
+      when : "H";
+      related_pg_pin : VSS;
+    }
+    leakage_power () {
+      value : 1.12852;
+      related_pg_pin : VDD;
+    }
+    leakage_power () {
+      value : 0;
+      related_pg_pin : VSS;
+    }
+    pin (H) {
+      direction : output;
+      driver_type : open_drain;
+      function : "1";
+      related_ground_pin : VSS;
+      related_power_pin : VDD;
+      output_voltage : default_VDD_VSS_output;
+    }
+  }
+  cell (TIELOx1_ASAP7_75t_R) {
+    area : 0.04374;
+    pg_pin (VDD) {
+      pg_type : primary_power;
+      voltage_name : "VDD";
+    }
+    pg_pin (VSS) {
+      pg_type : primary_ground;
+      voltage_name : "VSS";
+    }
+    leakage_power () {
+      value : 1.78757;
+      when : "!L";
+      related_pg_pin : VDD;
+    }
+    leakage_power () {
+      value : 0;
+      when : "!L";
+      related_pg_pin : VSS;
+    }
+    leakage_power () {
+      value : 1.78757;
+      when : "L";
+      related_pg_pin : VDD;
+    }
+    leakage_power () {
+      value : 0;
+      when : "L";
+      related_pg_pin : VSS;
+    }
+    leakage_power () {
+      value : 1.78757;
+      related_pg_pin : VDD;
+    }
+    leakage_power () {
+      value : 0;
+      related_pg_pin : VSS;
+    }
+    pin (L) {
+      direction : output;
+      driver_type : open_source;
+      function : "0";
+      related_ground_pin : VSS;
+      related_power_pin : VDD;
+      output_voltage : default_VDD_VSS_output;
+    }
+  }
   cell (XNOR2x1_ASAP7_75t_R) {
     area : 0.17496;
     pg_pin (VDD) {

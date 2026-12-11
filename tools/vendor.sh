@@ -262,6 +262,12 @@ fetch_tar six            https://pypi.io/packages/source/s/six/six-1.17.0.tar.gz
 fetch_tar pyparsing      https://pypi.io/packages/source/p/pyparsing/pyparsing-3.3.3.tar.gz
 fetch_tar pyyaml         https://pypi.io/packages/source/p/pyyaml/pyyaml-6.0.4.tar.gz
 
+# ---------------- Phase 4:真設計基線(最小開源 CPU)--------------------------
+# SERV:bit-serial RV32E CPU(~2.1kGE,世界最小 RISC-V,多次 tapeout 實績),
+# 作為全工具鏈(synth/ECP5/STA/P&R/cocotb/formal)的真設計基線。
+# 作者 = FuseSoC 作者,ISC 授權;pin 最新 tag。
+fetch_git serv           https://github.com/olofk/serv 1.4.0
+
 log "MANIFEST:"
 cat "$MANIFEST"
 log "du -sh per component:"

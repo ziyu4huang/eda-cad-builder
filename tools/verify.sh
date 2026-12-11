@@ -297,5 +297,102 @@ else
     bad "openroad 仍動態依賴系統 libbz2:$BZ2DEP"
 fi
 
+echo "== SERV 真設計基線(Phase 4):RV32E bit-serial CPU,~2.1kGE =="
+# (1) generic 綜合:真 CPU 的 cell 基線(~3.7k cells,1163 DFFE)
+if yosys -p "read_verilog tests/serv/rtl/*.v tests/serv/serv_pnr_top.v; synth -top serv_pnr_top -flatten; write_json $WORK/serv_generic.json" >/dev/null 2>&1 \
+   && [ -s "$WORK/serv_generic.json" ]; then
+    ok "yosys synth serv_pnr_top(SERV RV32E,$WORK/serv_generic.json)"
+else
+    bad "yosys synth serv(見 $WORK/serv_generic.json)"
+fi
+# (2) fusesoc 官方生態核心:serv_smoke core → icarus 執行 addi/add/sw 程式
+if (cd "$WORK" && fusesoc --cores-root "$REPO_ROOT/tests" \
+        run --target sim serv_smoke) > "$WORK/fusesoc_serv.log" 2>&1 \
+   && grep -q "^PASS" "$WORK/fusesoc_serv.log"; then
+    ok "fusesoc serv_smoke:SERV 執行程式(dbus 寫出 12 = x1+x2)"
+else
+    bad "fusesoc serv e2e(見 $WORK/fusesoc_serv.log)"
+fi
+# (3) ECP5 端到端(170 port bits → 85k CABGA756;25k/45k 無此 package)
+if yosys -p "read_verilog tests/serv/rtl/*.v tests/serv/serv_pnr_top.v; synth_ecp5 -top serv_pnr_top -json $WORK/serv_ecp5.json" >/dev/null 2>&1 \
+   && nextpnr-ecp5 --85k --package CABGA756 --json "$WORK/serv_ecp5.json" \
+        --textcfg "$WORK/serv_ecp5.config" --lpf-allow-unconstrained >/dev/null 2>&1 \
+   && ecppack --input "$WORK/serv_ecp5.config" --bit "$WORK/serv_ecp5.bit" >/dev/null 2>&1 \
+   && [ -s "$WORK/serv_ecp5.bit" ]; then
+    ok "SERV ECP5: synth_ecp5 → nextpnr-ecp5(85k CABGA756)→ ecppack"
+else
+    bad "SERV ECP5 e2e(見 $WORK/ 下產物)"
+fi
+# (4) asap7 綜合:hilomap 必帶 — abc 會不確定產生常數 concat(如 dbus 位址
+#     低 2 位元),OpenROAD reader 把常數 net 標成 GROUND → detailed_route
+#     拒絕(DRT-0305);hilomap 把常數映射成 TIEHI/TIELO cell(已入 fixture)
+if yosys -p "read_verilog tests/serv/rtl/*.v tests/serv/serv_pnr_top.v; synth -top serv_pnr_top -flatten; dfflibmap -liberty tests/pnr/asap7_pnr_seq_ss.lib; abc -liberty tests/pnr/asap7_pnr_cells_ss.lib; hilomap -singleton -hicell TIEHIx1_ASAP7_75t_R H -locell TIELOx1_ASAP7_75t_R L; clean; write_verilog -noattr $WORK/serv_pnr_netlist.v" >/dev/null 2>&1 \
+   && [ -s "$WORK/serv_pnr_netlist.v" ]; then
+    ok "yosys asap7 綜合 SERV(dfflibmap+abc+hilomap,$WORK/serv_pnr_netlist.v)"
+else
+    bad "yosys asap7 綜合 SERV"
+fi
+# (5) STA:真 CPU netlist 的 FF→FF 時序路徑(asap7 trimmed lib)
+cat > "$WORK/serv_sta.tcl" <<EOF
+read_liberty $REPO_ROOT/tests/pnr/asap7_pnr_cells_ss.lib
+read_liberty $REPO_ROOT/tests/pnr/asap7_pnr_seq_ss.lib
+read_verilog $WORK/serv_pnr_netlist.v
+link_design serv_pnr_top
+create_clock -name clk -period 1000.0 {clk}
+set_input_delay -clock clk 150 [get_ports {i_ibus_rdt* i_dbus_rdt* i_ibus_ack i_dbus_ack}]
+set_output_delay -clock clk 150 [get_ports {o_ibus_* o_dbus_*}]
+report_checks -path_delay max
+EOF
+if sta -no_splash -no_init -exit "$WORK/serv_sta.tcl" > "$WORK/serv_sta_report.txt" 2>&1 \
+   && grep -q "slack" "$WORK/serv_sta_report.txt"; then
+    ok "sta SERV:真 CPU netlist report_checks($WORK/serv_sta_report.txt)"
+else
+    bad "sta SERV(見 $WORK/serv_sta_report.txt)"
+fi
+# (6) P&R 端到端(與 counter gate 同構:最小化流程,不含 tapcell/PDN/repair_timing
+#     → 1ns 對此映射 slack VIOLATED 屬預期,判準是流程跑通 + 產物)
+if env REPO_ROOT="$REPO_ROOT" WORK_DIR="$WORK" \
+        openroad -no_splash -no_init -exit tests/serv/pnr_serv_flow.tcl \
+        > "$WORK/serv_pnr_flow.log" 2>&1; then
+    ok "OpenROAD P&R SERV:floorplan→place→CTS→GRT→DRT(~950um2)"
+else
+    bad "OpenROAD P&R SERV(見 $WORK/serv_pnr_flow.log)"
+fi
+# (7) DRT 零 violation
+if [ -f "$WORK/serv_drc.rpt" ] && [ ! -s "$WORK/serv_drc.rpt" ]; then
+    ok "SERV DRT 零 violation"
+else
+    bad "SERV DRT violation(見 $WORK/serv_drc.rpt)"
+fi
+# (8) P&R 產物
+if grep -qE "^COMPONENTS [1-9][0-9]* " "$WORK/serv_out.def" 2>/dev/null \
+   && grep -q "slack" "$WORK/serv_pnr_flow.log" 2>/dev/null; then
+    ok "SERV P&R 產物:DEF instance > 0 + report_checks"
+else
+    bad "SERV P&R 產物檢查(見 $WORK/)"
+fi
+# (9) cocotb:python TB 直接驅動 serv_rf_top 匯流排執行程式
+#     COCOTB_RESOLVE_X=ZEROS:復位期間 X 讀值 → 0(見 TB 的 _int 註解)
+if iverilog -g2012 -o "$WORK/cocotb_serv.vvp" tests/serv/rtl/*.v >/dev/null 2>&1 \
+   && MODULE=serv_cocotb_test TOPLEVEL=serv_rf_top TOPLEVEL_LANG=verilog \
+        COCOTB_RESOLVE_X=ZEROS \
+        PYTHONPATH="$SITE:$REPO_ROOT/tests/serv/cocotb" PYTHONHOME="$STAGE_ROOT" \
+        LIBPYTHON_LOC="$LIBPYTHON" \
+        vvp -M "$SITE/cocotb/libs" -m libcocotbvpi_icarus \
+        "$WORK/cocotb_serv.vvp" > "$WORK/cocotb_serv.log" 2>&1 \
+   && grep -qE "PASS=1 FAIL=0" "$WORK/cocotb_serv.log"; then
+    ok "cocotb SERV:python TB 驅動 serv_rf_top 執行程式(x3=12,PASS=1)"
+else
+    bad "cocotb SERV e2e(見 $WORK/cocotb_serv.log)"
+fi
+# (10) formal:serv_alu bool 路徑的組合性質(真 CPU ALU 邏輯)
+if cp tests/serv/rtl/serv_alu.v tests/serv/formal/serv_alu_fv.v \
+        tests/serv/formal/serv_alu_yices.sby "$WORK/" \
+   && (cd "$WORK" && sby -f serv_alu_yices.sby) >/dev/null 2>&1; then
+    ok "sby SERV:serv_alu bool 路徑組合性質(yices)PASS"
+else
+    bad "sby SERV formal(見 $WORK/serv_alu/)"
+fi
+
 echo "== summary: $pass pass, $fail fail =="
 [ "$fail" -eq 0 ]

@@ -129,6 +129,13 @@ cp tests/formal/counter_fv.v tests/formal/counter_prove.sby "$WORK/sby-prove/"
 suite "sby/prove-yices" "$WORK/sby-prove" sby -f counter_prove.sby &
 pool_run "$MAXJOBS"
 
+# --- formal:SERV serv_alu bool 路徑組合性質(真 CPU ALU)yices ---
+mkdir -p "$WORK/sby-serv-alu"
+cp tests/serv/rtl/serv_alu.v tests/serv/formal/serv_alu_fv.v "$WORK/sby-serv-alu/"
+sed "s/SOLVER/yices/" tests/serv/formal/serv_alu.sby > "$WORK/sby-serv-alu/serv_alu.sby"
+suite "sby/serv_alu-yices" "$WORK/sby-serv-alu" sby -f serv_alu.sby &
+pool_run "$MAXJOBS"
+
 # --- SMT2 known-answer battery × solvers ---
 for solver in z3 yices-smt2 boolector bitwuzla; do
     case "$solver" in
@@ -177,6 +184,19 @@ suite "e2e/ecp5" "$REPO_ROOT" bash -c '
     nextpnr-ecp5 --25k --package CABGA381 --json $BUILDS_ROOT/regression-work/e.json --textcfg $BUILDS_ROOT/regression-work/e.config --lpf-allow-unconstrained >/dev/null 2>&1 &&
     ecppack --input $BUILDS_ROOT/regression-work/e.config --bit $BUILDS_ROOT/regression-work/e.bit >/dev/null 2>&1 &&
     [ -s $BUILDS_ROOT/regression-work/e.bit ]'
+
+# --- SERV 真設計基線(RV32E CPU)端到端 ---
+suite "e2e/serv-ecp5" "$REPO_ROOT" bash -c '
+    yosys -p "read_verilog tests/serv/rtl/*.v tests/serv/serv_pnr_top.v; synth_ecp5 -top serv_pnr_top -json $BUILDS_ROOT/regression-work/s.json" >/dev/null 2>&1 &&
+    nextpnr-ecp5 --85k --package CABGA756 --json $BUILDS_ROOT/regression-work/s.json --textcfg $BUILDS_ROOT/regression-work/s.config --lpf-allow-unconstrained >/dev/null 2>&1 &&
+    ecppack --input $BUILDS_ROOT/regression-work/s.config --bit $BUILDS_ROOT/regression-work/s.bit >/dev/null 2>&1 &&
+    [ -s $BUILDS_ROOT/regression-work/s.bit ]'
+
+suite "e2e/serv-pnr" "$REPO_ROOT" bash -c '
+    W=$BUILDS_ROOT/regression-work
+    yosys -p "read_verilog tests/serv/rtl/*.v tests/serv/serv_pnr_top.v; synth -top serv_pnr_top -flatten; dfflibmap -liberty tests/pnr/asap7_pnr_seq_ss.lib; abc -liberty tests/pnr/asap7_pnr_cells_ss.lib; hilomap -singleton -hicell TIEHIx1_ASAP7_75t_R H -locell TIELOx1_ASAP7_75t_R L; clean; write_verilog -noattr $W/serv_pnr_netlist.v" >/dev/null 2>&1 &&
+    env REPO_ROOT=$REPO_ROOT WORK_DIR=$W openroad -no_splash -no_init -exit tests/serv/pnr_serv_flow.tcl > $W/serv_pnr_flow.log 2>&1 &&
+    [ -f $W/serv_drc.rpt ] && [ ! -s $W/serv_drc.rpt ]'
 
 suite "icebox/tools" "$REPO_ROOT" bash -c '
     W=$BUILDS_ROOT/regression-work
@@ -245,11 +265,12 @@ CPU_MODEL=$( (sysctl -n machdep.cpu.brand_string 2>/dev/null \
     echo "  序列執行 = 上游 make test 語意;排除 verific(專有庫)與 vloghtb(需網路);"
     echo "  arch 需 bash>=4、memories 需 gawk — 測試機缺依賴時記 SKIP)"
     echo "- \`sby/*\`:SymbiYosys BMC(prove/induction)與 per-solver 引擎;upstream-tests 為 sby 自帶測試(缺依賴自動跳過)"
+    echo "- \`sby/serv_alu-yices\`:SERV 真設計基線 — serv_alu bool 路徑組合性質(xor/or/and/zero)"
     echo "- \`sby/bmc-btormc\`:sby 的 btor 引擎(boolector btormc)"
     echo "- \`solver/*\`:SMT2 known-answer battery(sat + unsat)"
     echo "- \`eqy/*\`:EQY plugin 測試(yosys plugin 機制)"
     echo "- \`mcy/*\`:MCY 突變覆蓋(模擬式 testbench,本 repo 最小範例)"
-    echo "- \`e2e/*\`:ICE40 與 ECP5 端到端(synth → PnR → bitstream)"
+    echo "- \`e2e/*\`:ICE40 與 ECP5 端到端(synth → PnR → bitstream);serv-* 為 SERV RV32E 真設計(ECP5 位元流 + asap7 P&R DRT 零 violation)"
     echo "- \`icebox/*\`:icebox_stat/explain/vlog + icepack↔iceunpack roundtrip(asc↔hlc 有 icestorm main 上游缺陷,見 MVP)"
     echo "- \`pyhdl/*\`:amaranth / migen elaboration → yosys"
     echo "- \`python/*\`:site-packages 全量語法掃描(compileall)+ import"

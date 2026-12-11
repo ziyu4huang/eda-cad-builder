@@ -58,7 +58,11 @@ src_dir, out_dir = sys.argv[1], sys.argv[2]
 INV = ["INVx1_ASAP7_75t_R", "INVx2_ASAP7_75t_R", "BUFx2_ASAP7_75t_R", "BUFx4_ASAP7_75t_R"]
 SIMPLE = ["AND2x2_ASAP7_75t_R", "NAND2x1_ASAP7_75t_R", "NAND3x1_ASAP7_75t_R",
           "NOR2x1_ASAP7_75t_R", "NOR3x1_ASAP7_75t_R", "OR2x2_ASAP7_75t_R",
-          "XOR2x2_ASAP7_75t_R", "XNOR2x1_ASAP7_75t_R"]
+          "XOR2x2_ASAP7_75t_R", "XNOR2x1_ASAP7_75t_R",
+          # SERV 基線新增:tie cells(yosys hilomap 把常數映射成真實 cell;
+          # 沒有 tie cell 時常數 assign 會被 OpenROAD reader 標成 GROUND net,
+          # detailed_route 拒絕(DRT-0305))
+          "TIEHIx1_ASAP7_75t_R", "TIELOx1_ASAP7_75t_R"]
 AO = ["AOI21x1_ASAP7_75t_R", "AOI211x1_ASAP7_75t_R"]
 SEQ = ["DFFHQx4_ASAP7_75t_R", "DFFHQNx1_ASAP7_75t_R"]
 
