@@ -1,0 +1,61 @@
+# 已踩過的坑與修法(pitfalls)
+
+> 目的:新增/升級組件時先掃這份清單,避免重蹈。每條 = 症狀 → 根因 → 修法(修法都已寫進對應 builder/*.sh)。
+> 跨 session 的建置筆記主體在 [docs/offline-rebuild.md](offline-rebuild.md);這裡是「症狀索引」。
+
+## 建置期 python(self-contained 政策)
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| 建置腳本 `python: not found` / `python3: not found`(Error 127) | 裸機沒有 python,或 configure 探測 `python3` 失敗退回 `python`(yosys Makefile) | 一律 `export PATH="$STAGE_ROOT/bin:$PATH"` 前置套件 python(yosys/verilator/openroad/z3 …皆中過) |
+| builder smoke 誤用 host python,import 不到套件內容 | run_component 的 PATH 沒有 stage bin;`#!/usr/bin/env python3` 解析到 host | smoke 明確用 `"$STAGE_ROOT/bin/python3"` 呼叫,不依賴 `env` |
+| CPython sysconfig `purelib` 回傳絕對路徑且含 stage 前綴 | DESTDIR 安裝的 python 由 argv0 推導 prefix | site-packages 路徑運算先判斷是否已含 stage 前綴(見 builder/pypkgs.sh) |
+| sby 需要 sqlite3 / mcy、sby 需要 click | CPython 純編譯沒有 `_sqlite3`(需 sqlite dev);前端有 PyPI 依賴 | vendor sqlite amalgamation(builder/sqlite.sh)+ click 進 pypkgs;**順序**:pypkgs 必須排在 sby 之前 |
+
+## 靜態庫連結(兩平台行為不一致的高危區)
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| macOS 過、Linux `fatal error: xxx.h: No such file or directory` | 上游 CMake 只 link 不加 include(macOS 靠 SDK 內建標頭蒙混:zlib.h、tcl.h 等) | `opensta.sh`/`openroad.sh` 補 `-DCMAKE_CXX_FLAGS="-I$LIBS_ROOT/zlib/include"`;eqy shim 補 `-I$LIBS_ROOT/tcl/include` |
+| Linux undefined reference(`boost::iostreams::zlib::*`)但連結行明明有 lib | EXE_LINKER_FLAGS 排在物件檔「前面」,static archive 提早被丟棄 | 放 `CMAKE_CXX_STANDARD_LIBRARIES`(每條 link line 最尾端);且 `-D` 要帶型別(`:STRING`),否則快取變數 UNINITIALIZED 判 false |
+| `relocation R_AARCH64_...: recompile with -fPIC`(static .a 進 .so) | 靜態庫沒編 PIC;libtrellis 強制 SHARED、CPython `_sqlite3` 連 static libsqlite3.a | boost:b2 的 `pic` feature 在 1.92 已移除 → `cxxflags=-fPIC`;sqlite:CFLAGS 加 `-fPIC` |
+| `-lxxx` 在 configure 檢測判 no | static archive 的依賴(pthread/dl)順序在它前面 | 依賴寫進 .pc 的 `Libs:`(sqlite3.pc:-lsqlite3 -lpthread -ldl -lm) |
+| yices 判 static gmp「not usable」 | configure 的 AC_RUN_IFELSE 檢測沒帶 `-I` 找不到 gmp.h | `CPPFLAGS="-I$LIBS_ROOT/gmp/include"` + `--with-static-gmp=<libgmp.a>` |
+
+## 上游怪癖(版本綁定)
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| bitwuzla configure 試圖上網抓 cadical | meson wrap 的 subproject 目錄名由 wrap 的 `directory = <name>` 決定(非 subproject 名);有 wrap-file 時還要 `.meson-subproject-wrap-hash.txt` | 置放來源到 wrap 指定的目錄名 + 寫入 wrap 檔 sha256;bitwuzla 0.9.1 pin cadical **rel-2.1.2**(master 已是 3.0.1,勿混用 packagefiles) |
+| sby 呼叫 bitwuzla 報 `invalid option '--smt2'` | yosys-0.44 smtio 用舊旗標;bitwuzla ≥0.8 移除 `--smt2`/`-i` | yosys.sh 安裝後 patch smtio.py(bitwuzla 專屬無旗標 branch;boolector 仍需 `--smt2 -i`) |
+| `./iverilog-產物` 無法直接執行(空 `#! ` shebang) | vvp.conf 的 `flag:VVP_EXECUTABLE` 被刪(prefix=/ 的絕對路徑不可用) | 改寫成 `flag:VVP_EXECUTABLE=/usr/bin/env vvp`(PATH 式可搬遷);yosys 測試 bram/fmt/sim/various 依賴此行為 |
+| iverilog `FST support disabled since zlib not available` | configure 偵測不到 zlib(裸 Linux);且命令列 `LDFLAGS=` 會**覆蓋 env LDFLAGS** | 餵 vendored zlib;Linux 的 `--allow-multiple-definition` 要把 `-L` 併進同一個命令列 LDFLAGS |
+| libffi make 在 doc/ 掛 makeinfo | git tree 無預生成 info;`MAKEINFO=true` 擋不住子目錄規則 | build 前 `touch doc/libffi.info` |
+| cmake `-DVAR=...` 設了卻沒效 | 無型別 → UNINITIALIZED cache var,`if(VAR)` 判 false | `-DVAR:STRING=...` |
+| boolector configure.sh 拒收 `--prefix=/` | 它只收空白分隔參數 | `--prefix / --path <dir>`;cmake 舊版相容走 `CMAKE_OPTS` env |
+| z3 configure 找不到 examples / 要 git describe | vendored 樹 slim 掉 examples、無 .git | `-DZ3_ENABLE_EXAMPLE_TARGETS=OFF -DZ3_INCLUDE_GIT_HASH=OFF -DZ3_INCLUDE_GIT_DESCRIBE=OFF`;z3 會把東西裝到 `usr/` → GNUInstallDirs 覆寫 + 防禦性併回 |
+| icestorm 的 install sed 產生 `//share/icebox`(雙斜線) | PREFIX=/ + 模板拼出雙斜線 | 修復 pattern 用 `"[/*]*share/icebox"` |
+
+## 測試/驗證基礎設施
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| 跨 suite 平行跑 yosys 測試時隨機掛(compiling 同一個 tools/cmp_tbdata 等) | 上游 `make test` 是序列語意,套件間有共享暫存 | regression 的 yosys suites 序列執行 |
+| yosys/arch 掛 `declare -A`、yosys/memories 缺 gawk | 測試機工具限制(macOS bash 3.2、無 gawk) | 帶理由 SKIP(`tools/regression.sh`),非建置問題;verific(專有庫)/vloghtb(需網路)設計性排除 |
+| regression 全部 0 秒 FAIL | log 檔名含 `/` 無法開檔 | suite 名做 `${name//\//__}` sanitize |
+| Linux VM 驗證遇 header EBADF、ELF 二進位消失 | OrbStack 對 macOS /tmp 共享目錄的檔案層損毀 | 工作樹放 **docker volume**(原生 ext4),一次性 `cp -a` 進去;斷網續建模板見 docs/offline-rebuild.md |
+| icebox asc↔hlc roundtrip 掛(IO tile ieren None) | icestorm main 上游缺陷(對 PnR 產生的 asc) | 已知限制;smoke 改用 stat/explain/vlog + icepack↔iceunpack |
+
+## 打包/搬遷
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| 工具執行期找不到 libtrellis | prjtrellis 強制建 SHARED;binary 以 `@loader_path/../lib/trellis` rpath 找 | runtime 庫(dylib/so)佈到套件 `lib/trellis/`;share/trellis 進套件(ecppack 相對執行檔解析 database) |
+| icebox_vlog 找不到 chipdb | install sed 出絕對路徑(還含雙斜線) | 裝完 sed 成「相對 `__file__` + ICEBOX env」解析 |
+| **任何** `rm -rf "$OUTPUT_DIR"/<共用目錄>` | stage 是所有組件共用的樹(例:yices 清 libyices 時把整個 lib/ 連 python stdlib 一起刪) | 只刪明確的檔案 glob(`libyices*.a`),絕不刪共享目錄 |
+
+## 教訓(流程面)
+
+1. 新增組件前先 `grep -rn "python3\|pkg-config\|ZLIB\|Boost" <src>/CMakeLists.txt <src>/configure.ac` — 上游對系統標頭的隱性依賴幾乎都在這幾個關鍵字附近。
+2. 凡是「macOS 過、Linux 掛」的標頭/連結錯誤,優先懷疑 **SDK 蒙混**(macOS SDK 自帶 zlib/tcl 等標頭),直接補 vendored 路徑,不要賭平台。
+3. 兩平台的 regression baseline 分開記錄(`docs/regression-baseline-<os>-<arch>.md`),SKIP 要帶理由,FAIL 0 秒幾乎都是 harness bug 不是工具 bug。

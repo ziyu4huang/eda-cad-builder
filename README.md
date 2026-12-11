@@ -63,5 +63,6 @@ yosys --version && nextpnr-ice40 --version && nextpnr-ecp5 --version \
 - [docs/MVP.md](docs/MVP.md) — MVP 範圍(Phase 1/2)、放棄清單、成功判準
 - [docs/upstream-notes.md](docs/upstream-notes.md) — 上游架構學習筆記與取捨
 - [docs/offline-rebuild.md](docs/offline-rebuild.md) — 離線重建手冊(各組件建置法)
+- [docs/pitfalls.md](docs/pitfalls.md) — 已踩過的坑與修法(新增/升級組件前先掃)
 - [docs/regression-baseline.md](docs/regression-baseline.md) — 回歸測試 baseline(`tools/regression.sh` 產出)
 - [vendor/MANIFEST.txt](vendor/MANIFEST.txt) — 每個 vendored 來源的 URL 與版本 pin
