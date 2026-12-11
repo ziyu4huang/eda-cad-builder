@@ -100,6 +100,16 @@ fetch_tar flex       https://github.com/westes/flex/releases/download/v2.6.4/fle
 fetch_tar gperf      https://ftp.gnu.org/gnu/gperf/gperf-3.1.tar.gz
 fetch_tar help2man   https://ftp.gnu.org/gnu/help2man/help2man-1.43.3.tar.gz
 fetch_tar pkgconfig  https://distfiles.ariadne.space/pkgconf/pkgconf-1.9.5.tar.xz
+# cmake:bundle(上游 openroad CMakeLists 帶 cmake_policy(SET CMP0144 NEW),
+# 需 cmake ≥ 3.27;裸機 host 版本不可控 — Ubuntu 22.04 內建 3.22 → configure
+# 直接 fatal "Policy CMP0144 is not known")。bundle 4.x 與 macOS brew 行為
+# 統一,cmake_old_ok 的 CMAKE_POLICY_VERSION_MINIMUM 赦免旗標兩平台才有一致
+# 語意;builder/cmake.sh 以 host 編譯器 bootstrap 自舉,離線機只要 make+gcc
+fetch_tar cmake       https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1.tar.gz
+# slim cmake:Tests/ 是建好後 ctest 用的(bootstrap 不參照)、Auxiliary 是編輯器
+# 語法高亮、Misc 是 bash-completion 等雜項 — 均與建置無關。Help/(文檔 rst)
+# 保守保留:--help 體系建置期從 rst 生成,不賭
+rm -rf "$V/cmake/Tests" "$V/cmake/Auxiliary" "$V/cmake/Misc"
 
 # ---------------- core libraries ---------------------------------------------
 fetch_tar zlib       https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.gz

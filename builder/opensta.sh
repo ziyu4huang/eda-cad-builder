@@ -44,5 +44,19 @@ mkdir -p "$LIBS_ROOT/opensta/lib"
 cp -p "$OUTPUT_DIR/lib/libOpenSTA.a" "$LIBS_ROOT/opensta/lib/"
 cp -Rp "$OUTPUT_DIR/include/sta/." "$LIBS_ROOT/opensta/include/sta/"
 
+# Format.hh 的 #include <fmt/core.h>(HAVE_CXX_STD_FORMAT=OFF 分支,GCC 11
+# 無 std::format):上游把 spdlog bundled fmt 放在 build-tree symlink
+# (_spdlog_fmt/fmt),target_include_directories(PUBLIC) 綁的是絕對 build
+# 路徑 — install 從不帶走 → 消費端(OpenROAD -I _libs/opensta/include)
+# 找不到 fmt/core.h。把 bundled fmt 實佈進兩份 include 樹(stage + _libs),
+# <fmt/core.h> 即可解析,免 patch 上游(bundled fmt 為 header-only,免連庫)
+FMT_SRC="$LIBS_ROOT/spdlog/include/spdlog/fmt/bundled"
+[ -f "$FMT_SRC/core.h" ] || { echo "spdlog bundled fmt 缺 core.h — spdlog 建置異常" >&2; exit 1; }
+for dest in "$OUTPUT_DIR/include" "$LIBS_ROOT/opensta/include"; do
+    rm -rf "$dest/fmt"
+    mkdir -p "$dest/fmt"
+    cp -Rp "$FMT_SRC/." "$dest/fmt/"
+done
+
 "$STRIP" "$OUTPUT_DIR/bin/sta" || true
 ls -la "$OUTPUT_DIR/bin/sta" "$LIBS_ROOT/opensta/lib/libOpenSTA.a"

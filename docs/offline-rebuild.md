@@ -7,7 +7,7 @@
 | 類別 | 需求 | 說明 |
 |---|---|---|
 | 編譯器 | `cc` / `c++`(clang 或 gcc) | 唯一假設的外部工具鏈 |
-| 建置 | GNU make、cmake ≥ 3.16、bash、tar、xz | — |
+| 建置 | GNU make、bash、tar、xz | **cmake 不需要**:第二組件即 vendored cmake(host 編譯器 bootstrap 自舉進 `_toolchain/`,所有組件自動使用;openroad 上游 CMP0144 需 cmake ≥ 3.27,host 版本不可控) |
 | 腳本 | perl | autoconf 生成與建置期雜項;不進套件 |
 | 磁碟 | ~12 GB(repo + 中間產物) | OpenROAD/or-tools/abseil/protobuf/z3/ECP5 chipdb 編譯體量大;`_builds` 可隨時刪 |
 
@@ -65,6 +65,7 @@ grep -rEn "curl |wget |git clone|git fetch|git pull|https?://" tools/build.sh bu
 | 組件 | 建置系統 | 備註 |
 |---|---|---|
 | m4/autoconf/automake/libtool/bison/flex/gperf/pkg-config | autotools(自帶 configure) | 裝進 `_toolchain/`,僅建置期 |
+| cmake 4.5.1 | bootstrap | 裝進 `_toolchain/`(run_component PATH 前置,不進套件),自此一切 cmake 組件用 vendored — host 版本無關(openroad 上游 CMP0144 需 ≥ 3.27;Ubuntu 22.04 內建 3.22 直接 fatal);`--no-system-libs` 全 bundled、離線機只要 make+cc/c++;`cmake_old_ok`(`CMAKE_POLICY_VERSION_MINIMUM=3.5`)赦免舊 min-version 專案 |
 | zlib/readline/libusb | autotools | release tarball 自帶 configure |
 | bzip2 | Makefile | 上游 1.0.8 無 CMake;`make libbz2.a` 靜態庫 → `_libs/bzip2`;or-tools/openroad 的 stock FindBZip2 顯式指入(裸離線 Linux 免 libbz2-dev) |
 | libffi | autotools | `autogen.sh`(toolchain autoreconf);`MAKEINFO=true` + 預先 touch doc/libffi.info 免 texinfo;給 yosys plugins + CPython ctypes |
