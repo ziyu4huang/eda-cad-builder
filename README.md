@@ -1,41 +1,85 @@
-# eda-cad-builder(Offline OSS CAD Suite Reproduction)
+# eda-cad-builder — Offline Open-Source IC Design Workflow
 
-以 [yosyshq/oss-cad-suite-build](https://github.com/yosyshq/oss-cad-suite-build) 為藍本,
-重現一套開源 EDA 工具鏈(**綜合 → 形式驗證 → STA → 布局繞線 → 模擬 → SPICE → 燒錄**),但:
+以 [yosyshq/oss-cad-suite-build](https://github.com/yosyshq/oss-cad-suite-build) 為藍本起家,
+現在的目標是**一套離線可重建的完整開源 IC 設計工作流**:
 
-- **所有依賴原始碼就地化**:全部 vendor 進本 repo(`vendor/`,含 SERV 真設計基線),
-  離線機器可完整重建;來源 pin 記錄在 [vendor/MANIFEST.txt](vendor/MANIFEST.txt)。
+```
+規格 ──→ RTL ──→ 模擬/形式驗證 ──→ 綜合 ──→ STA ──→ P&R ──→ GDS ──→ DRC/LVS/PEX ──→ 後模擬
+(XLS/DSLX)  (Verilog, SV,      (iverilog, verilator, cocotb,  (yosys)  (OpenSTA) (OpenROAD)  (Magic,      (ngspice)
+             Amaranth, migen)   sby + z3/yices/boolector/bitwuzla)                    netgen, KLayout)
+                                                     └────────── FPGA 原型:iCE40 / ECP5 ──────────┘
+軟體:RISC-V cross toolchain(GCC + picolibc)→ 指令記憶體 → 模擬 / OpenOCD
+```
+
+- **所有依賴原始碼就地化**:全部 vendor 進本 repo(`vendor/`),離線機器可完整重建;
+  來源 pin 記錄在 [vendor/MANIFEST.txt](vendor/MANIFEST.txt)。
 - **native build**:不用 docker cross-image;支援 Linux x64/arm64 與 macOS arm64。
-- **套件自含 CPython runtime**:離線機**不需要 python3** — 建置期(meson/pytrellis/chipdb)
-  與執行期(sby/eqy/mcy/icebox/amaranth/migen/cocotb/fusesoc)全部用套件內 `bin/python3`。
-- **STA 引擎單一建置**:[OpenSTA](https://github.com/The-OpenROAD-Project/OpenSTA) 只編一次 —
-  standalone `sta` binary 與 [OpenROAD](https://github.com/The-OpenROAD-Project/OpenROAD)
-  (`USE_SYSTEM_OPENSTA=ON`)共用同一份 `libOpenSTA.a`。
+- **套件自含 CPython runtime**:離線機**不需要 python3**。
+- **STA 引擎單一建置**:OpenSTA 只編一次 — standalone `sta` 與 OpenROAD 共用同一份 `libOpenSTA.a`。
+- **資料與重型工具不進 core**:PDK、cross toolchain 切到 sibling repo
+  `eda-cad-builder-pdk-*` / `eda-cad-builder-toolchain-*`(見 [docs/external-repos.md](docs/external-repos.md))。
 
-工具清單:yosys(TCL/plugins)、nextpnr-ice40、**nextpnr-ecp5**、icestorm(+icebox 群)、
-iverilog、verilator、openFPGALoader、**sta(OpenSTA)**、
-**openroad(26Q4,佈局/時脈/繞線/時序簽核)**、
-**ngspice 47(SPICE 電路模擬)**、
-**sby / eqy / mcy(形式驗證/等價檢查/突變覆蓋)**、
-**z3 / yices / boolector(+btormc)/ bitwuzla(SMT solvers)**、
-**ecppack / ecpunpack / ecppll(ECP5 位元流)**、
-**amaranth / migen(python HDL)**、
-**cocotb 1.9.2(python testbench)+ fusesoc 2.1 / edalize 0.4.1(核心專案管理)**。
+## 現況(2026-12-13)
 
-## 現況(2026-12-12)
-
-| 階段 | 內容 | 驗收 |
+| 鏈段 | 已有 | 狀態 |
 |---|---|---|
-| Phase 1 | ICE40 端到端 + ASIC STA/PnR 鏈 | 兩平台全綠 |
-| Phase 2 | Python 工具鏈 + ECP5 + 形式驗證(SMT)鏈 | 兩平台全綠 |
-| Phase 3 | OpenROAD P&R e2e(asap7)+ ngspice + cocotb/fusesoc | 兩平台 verify 45/45 |
-| **Phase 4** | **真設計基線:[SERV](https://github.com/olofk/serv) RV32E CPU** — synth / fusesoc / ECP5 / STA / P&R / cocotb / formal 全鏈 | 兩平台 verify 56 項;regression darwin 49 PASS、linux 50 PASS |
-| **Phase 5** | **HLS 前端:[Google XLS](https://github.com/google/xls)** — DSLX spec → IR → opt → Verilog + spec→GDS 全鏈 MVP(mac16) | 兩平台 verify 61 項;regression darwin 52 PASS、linux 54 PASS(docker 斷網全測:build+verify+regression+audit 零網路) |
+| 模擬 | iverilog、verilator、ngspice 47、cocotb 1.9.2 | ✅ |
+| HDL 前端 | Amaranth、migen、fusesoc / edalize;XLS(DSLX HLS) | ✅ |
+| 綜合 | yosys + ABC(TCL / plugins) | ✅ |
+| 形式驗證 | sby / eqy / mcy + z3 / yices / boolector / bitwuzla | ✅ |
+| ASIC | OpenSTA、OpenROAD 26Q4(floorplan / PDN / place / CTS / route / OpenRCX / psm) | ✅ |
+| FPGA | icestorm + nextpnr-ice40、prjtrellis + nextpnr-ecp5、openFPGALoader | ✅ |
+| 真設計基線 | [SERV](https://github.com/olofk/serv) RV32E — synth / fusesoc / ECP5 / STA / P&R / cocotb / formal 全鏈 | ✅ |
+| spec → GDS | `tools/xls2gds.sh`(mac16) | ✅ MVP |
 
-真設計基線:SERV(bit-serial RV32E,~2.1kGE,世界最小 RISC-V、多次 tapeout 實績)
-取代玩具 counter 成為全工具鏈的驗證載體 — fixture 在 `tests/serv/`(含 wrapper、
-匯流排 TB、cocotb TB、formal harness、asap7 P&R flow),詳見
-[docs/MVP.md](docs/MVP.md)「Phase 4」段與 [docs/pitfalls.md](docs/pitfalls.md)「Phase 4」段。
+驗收:兩平台 verify **61 項**全綠;regression darwin 52 PASS / linux 54 PASS、0 FAIL;
+docker 斷網全測(build+verify+regression+audit 零網路)。
+
+### 還缺什麼(往完整工作流補)
+
+| 缺口 | 為何需要 | 規劃 |
+|---|---|---|
+| **ORFS flow 腳本層** | 多數 RTL-to-GDS agent benchmark 以 ORFS 驅動 OpenROAD;現只有裸 binary | Phase 7 |
+| **sky130 PDK** | 唯一可投片的開源 PDK;現只有學術用 asap7 trimmed fixture | Phase 7(external repo)|
+| **KLayout、Magic、netgen** | GDS 現在寫出後沒有工具讀回來驗 — DRC / LVS / PEX 閉環 | Phase 6 |
+| **Ibex** | 第一個能跑真軟體的核(RV32IMC);SERV 只是 bit-serial 最小核 | Phase 8 |
+| **RISC-V cross toolchain** | 晶片要跑軟體;來源 ~180 MB、安裝數百 MB → external | Phase 9(external repo)|
+| cocotb 2 + pytest、多版本並存 | CVDP 等 benchmark 的工具 pin 與 core 不同 | Phase 10 |
+| DFT(ATPG/BIST)、SRAM 編譯器、CDC | 量產必備;開源選項有限 | 評估中 |
+| gdsfactory、類比版圖 | 類比 agent benchmark 的工具 | 後段 |
+
+簽核邊界:foundry 級 signoff deck(Calibre/ICV)是商用的 — 開源鏈的天花板是
+**MPW 投片前的自檢**;ARM 沒有開源 RTL 與標準庫,本 suite 在 ARM 流程裡是
+「授權 IP + 商用 PDK 之外的離線驗證/整合位」。RISC-V 是能全開源閉環的路。
+
+## 路線圖
+
+| Phase | 內容 | 驗收 |
+|---|---|---|
+| 1–5 ✅ | ICE40 e2e、Python 工具鏈 + ECP5 + 形式、OpenROAD P&R + ngspice + cocotb、SERV 基線、XLS | 見 [docs/MVP.md](docs/MVP.md) |
+| **6** | 物理驗證閉環:KLayout(wheel 例外)、Magic、netgen;SERV 的 GDS 跑回驗 | verify 新增 gate;DRC/LVS 有明確 PASS/FAIL |
+| **7** | sky130(external `eda-cad-builder-pdk-sky130`)+ ORFS 相容層 | ORFS 內建設計在 sky130hd:DRC 0、LVS 0 |
+| **8** | Ibex 基線:綜合 / 模擬 / P&R;SV 前端壓力測試(yosys ↔ verilator 交叉對照) | 第二個真設計基線進 verify |
+| **9** | RISC-V toolchain(external `eda-cad-builder-toolchain-riscv`):GCC + picolibc + OpenOCD | SERV / Ibex 跑編譯出來的程式 |
+| **10** | Agent 評測 harness(`tools/agentbench/`)+ 工具鏈 variants | 轉錄的公開 benchmark 可重現評分 |
+| **11** | 自我改進迴圈:評測失敗 → 分類 → 修工具鏈 / 養 skill → 回歸 → 分數回升 | 一次完整紀錄進 docs |
+
+## 評測 AI Agent 與自我改進
+
+本 suite 要同時是「IC 設計工作流」與「**評測 agent 做晶片設計能力的環境**」。
+兩者所需其實是同一份清單:現有 benchmark(CVDP、VeriScope、CLOSER-Bench、TicTacBench、
+Analog Design Bench、AnalogLayoutWorld…)幾乎都跑在
+Yosys + OpenROAD/ORFS + sky130 + KLayout/Magic/netgen + ngspice 上 — 也就是上面
+Phase 6–7 要補的東西。完整查證(各 benchmark 的工具 pin、評分方式、授權、與二手
+摘要的出入)與 harness 設計見 **[docs/agent-benchmarks.md](docs/agent-benchmarks.md)**。
+
+要點:
+
+- **Verifier 與 agent 沙箱隔離**,預算(模擬 / 綜合 / PnR 次數、時限)由 wrapper 計量,
+  有效性閘(功能·LEC·DRC·LVS…)先於分數 — 取自各 benchmark 被 reward hacking 之後的實證設計。
+- **兩條自我改進迴圈**:A)工具鏈 — 評測暴露的工具缺陷回修 builder/flow/pitfalls,
+  由既有回歸三件套守門;B)agent 技能 — 驗證過的軌跡蒸餾成 skill,在 held-out 私有題上評分。
+- 分數與工具鏈 commit 綁定,所以「工具鏈變更 → agent 分數變化」可量測、可回歸。
 
 ## 快速使用
 
@@ -75,8 +119,8 @@ tools/test-linux-docker.sh    # (可選)docker 斷網驗證 Linux 建置
 
 ### 只想下載部分來源(partial clone)
 
-repo 的契約是 vendor 全量(~520 MiB packed);只想動某一條產品線時,可用 GitHub
-partial clone(`--filter=blob:none`)+ sparse-checkout 把首次下載壓到 175–438 MiB —
+repo 的契約是 vendor 全量(樹快照 ~302 MiB);只想動某一條產品線時,可用 GitHub
+partial clone(`--filter=blob:none`)+ sparse-checkout 只取閉包需要的來源(`tools/build.sh --list-sources GROUP=` 給食譜)— 
 指令、各 profile 食譜與 sparse 樹行為差異(sparse 樹不能跑全量驗收)見
 [docs/repo-layout.md](docs/repo-layout.md) §3。
 
@@ -102,6 +146,8 @@ yosys --version && nextpnr-ice40 --version && nextpnr-ecp5 --version \
 - [docs/offline-rebuild.md](docs/offline-rebuild.md) — 離線重建手冊(各組件建置法)
 - [docs/upstream-notes.md](docs/upstream-notes.md) — 上游架構學習筆記與取捨
 - [docs/pdk-evaluation.md](docs/pdk-evaluation.md) — 開源 PDK 評估(sky130/gf180 體積與成本)
+- [docs/external-repos.md](docs/external-repos.md) — PDK / cross toolchain 切 external repo 的規則、介面契約與 RISC-V toolchain 規劃
+- [docs/agent-benchmarks.md](docs/agent-benchmarks.md) — AI agent IC 設計 benchmark 查證、差距矩陣、評測 harness 與自我改進迴圈設計
 - [docs/regression-baseline-darwin-arm64.md](docs/regression-baseline-darwin-arm64.md) /
   [docs/regression-baseline-linux-arm64.md](docs/regression-baseline-linux-arm64.md) —
   兩平台回歸 baseline(`tools/regression.sh` 產出,含速度/硬體表頭)

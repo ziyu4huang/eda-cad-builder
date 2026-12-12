@@ -1,0 +1,182 @@
+# Agent 評測 Benchmark 研究 → 工具鏈支援設計
+
+> 目的:本 repo 的定位已從「離線 OSS CAD suite 重現」擴大為「**完整 IC 設計工作流**」
+> (RTL → GDS → 物理驗證 → 軟體)。本文回答兩個問題:
+> (1) 現有的 AI agent IC 設計 benchmark 各自需要什麼工具鏈?
+> (2) 本 suite 要補什麼、怎麼暴露介面,才能(a)當評測環境、(b)靠評測結果自我改進?
+>
+> 查證日:2026-12-13(一手來源:各 repo README / arXiv 全文;數字以查證當下為準 —
+> 這個領域每季都在變,二手摘要常過時)。
+
+## 1. Benchmark 逐項查證
+
+### 1.1 前端:RTL 設計與驗證
+
+| | CVDP(NVIDIA)| VeriScope |
+|---|---|---|
+| 規模 | 783 題 / 13 類(生成、驗證、除錯、重用、規格對齊…);另有 heavy agentic 集(真 repo 以 git bundle 交付)| 568 題:L1 組合 233、L2 時序 134、L3 模組 106、L4+ 系統 95 |
+| 形式 | non-agentic + agentic 兩種格式;agentic 在 docker 內動檔案 | 每題 `problem.md` + `config.yaml` + `testbench.v`;held-out reference 不公開 |
+| 工具鏈 pin | **Icarus v13_0、Verilator v5.038、Yosys 0.40、cocotb 2.0.1、pytest 8.3.2**;商業題需 Xcelium | **Icarus 12.0、Yosys 0.33、Verilator 5.020** |
+| 評分 | Pass@1(多重取樣)、Pass@k;理解題用 BLEU/ROUGE + LLM 評分 | 功能通過率(部分給分)+ RTL 級六維評審 + 波形/Yosys 電路圖的 artifact 評審;60% 功能 + 40% 品質 |
+| 授權/狀態 | Apache-2.0;資料在 HF `nvidia/cvdp-benchmark-dataset`(抽掉 20 題、reference 不公開)| 資料 CC BY 4.0、程式碼 Apache-2.0;`github.com/zwpride/VeriScope` |
+| 來源 | [repo](https://github.com/NVlabs/cvdp_benchmark)・[arXiv 2506.14074](https://arxiv.org/html/2506.14074v1) | [arXiv 2612.01356](https://arxiv.org/html/2612.01356v1)(NeurIPS 2026)|
+
+### 1.2 後端:實體設計 / RTL-to-GDS
+
+| | PDAgent-Bench | CLOSER-Bench | TicTacBench |
+|---|---|---|---|
+| 規模 | **343 題 / 8 類**(基礎知識 90、根因分析 21、報告解讀 11、STA 11、形式驗證 22、ECO 10、P&R vendor-1 88、vendor-2 90)| 一個規格配三題:spec→RTL、RTL→GDS、spec→GDS(跨階段)| 30 題(25 延遲不變 + 5 允許延遲變化)|
+| 形式 | **主榜非 agentic**(單輪、無工具);開放版跑 Yosys + OpenROAD + **Nangate45** + FakeRAM。另有 PlaceReasoner-Bench(8 開源設計 × 2 die 比例)與 analog layout suite(**22 顆 SKY130 電路**,Claude Code 10 輪精修)| 預算分級:模擬 40/100/∞、綜合+STA 10/25/60、**全 PnR 3/8/20**、時限 4/10/24 h;隱藏條件(AXI 寬度、PVT corner、floorplan seed)防過擬 | 輸入次優 RTL + SDC;輸出 `optimized.v`;**post-PnR WNS=0 的比例**為主指標 |
+| 工具鏈 pin | Yosys / OpenROAD / Nangate45 / FakeRAM 2.0 | **Yosys 0.64、Verilator、OpenSTA、ORFS flow、KLayout 0.30.7、Sky130HD**;image `openroad/orfs:26Q3-52-gc90beac09` | Yosys、**SymbiYosys**(等價檢查)、LibreLane + OpenROAD + OpenSTA |
+| 評分 | pass@1/pass@5;PlaceReasoner 看 post-route PPA(DRC、TNS/WNS、繞線長、功耗、面積)| 有效閘 G = 功能·LEC·GLS·STA·route·DRC·LVS;R = G·exp(−Σ w·log 超標量);軌跡指標(進度曲線 AUC、首次可行時間、停滯)| Timing Closure Rate |
+| 狀態 | [repo](https://github.com/fenggev56/PDAGENT-BENCH)・[arXiv 2606.17253](https://arxiv.org/abs/2606.17253);主榜是問答/腳本題,「全流程」只有 PlaceReasoner 與 analog suite | [arXiv 2607.16632](https://arxiv.org/html/2607.16632v1);repo 未附 | [arXiv 2609.23363](https://arxiv.org/html/2609.23363v1);僅匿名 repo |
+
+### 1.3 類比 / 佈局
+
+| | Analog Design Bench(長時程)| ICLayout-Bench | AnalogLayoutWorld |
+|---|---|---|---|
+| 規模 | 50 題(17 位設計者貢獻;analog/RF/AMS)| **165 題 / 13 PDK**(92 公開 + 73 私有;3 nm–180 nm)| 40 題(SKY130 專家審閱;放大器、參考源、電源管理、取樣、振盪器)|
+| 任務 | 電晶體級 schematic 設計;交 DUT + 自診 testbench;**時限 2 h**(延伸到 6 h),單次模擬 ≤3 分鐘| 電晶體網表 → GDSII;物理驗證 + 寄生萃取 + 後模擬後才計分| 固定網表 → 版圖;交 `layout.gds` + 產生程式;**時限 3 h** |
+| 工具鏈 pin | **ngspice + SKY130**(版本 pin 在 verifier 容器內)| 未在摘要列出工具名(附錄 A)| **gdsfactory、KLayout(DRC/LVS)、Magic(PEX)、ngspice、netgen、SKY130 + open_pdks** |
+| 評分 | Pass@1(全數 acceptance 過才算);SpecScore 部分給分;**隔離 verifier**:只讓「宣告的電路」進入,隱藏評分 testbench 不可見| 通過物理/功能檢查後,效能 + 面積 0–100| DRC / LVS / PEX+後模擬;緊湊度、長寬比;權重 GDS .10 / LVS .10 / DRC .10 / 面積 .20 / 品質 .10 / 模擬 .40 |
+| 狀態 | [arXiv 2609.33356](https://arxiv.org/html/2609.33356v1);HF `Arcadia-2026/analog-design-bench` | [repo](https://github.com/lizhangmai/ICLayout-Bench)・[arXiv 2611.12982](https://arxiv.org/html/2611.12982v1) | [arXiv 2611.16991](https://arxiv.org/html/2611.16991v1);repo 尚未開源 |
+
+周邊(同樣值得追):[VerilogEval](https://github.com/NVlabs/verilog-eval)(CVDP 前身)、
+[RTLLM](https://github.com/hkust-zhiyao/RTLLM)、FluxBench(PicoRV32 RTL-to-GDS)、
+EDA-env(UCSD,103 題 RL 環境)、Build-A-Chip-Bench、[Si2 LBC-bench](https://si2.org/introducing-the-lbc-bench-leaderboard-a-new-public-benchmark-for-llms-in-chip-design)。
+
+### 1.4 與常見二手摘要的出入(查證後更正)
+
+- PDAgent-Bench 不是「353 題 + 10 個全流程專案(TinyRISCV、AES-256)」:現為 343 題,
+  主榜是**單輪非 agentic**;agentic 的只有 analog layout suite(22 顆電路)。做全流程
+  評測應以 CLOSER-Bench 的設計為標竿,而不是 PDAgent-Bench 主榜。
+- ICLayout-Bench 是 165 題 / 13 PDK(92 公開),不是「92 題 / 4 PDK」。
+- SERV 在這些 benchmark 裡都**不是**任務設計;常見的是 PicoRV32、Ariane、Ibex、
+  swerv、bp、VeriGPU。本 repo 的 SERV 基線是「驗證工具鏈的載體」,與 agent 評測的
+  被測設計是兩回事 — Ibex/PicoRV32 需另備(見 §3)。
+
+## 2. 需求 → 本 suite 差距矩陣
+
+| 需求 | 誰需要 | 本 suite 現況 | 結論 |
+|---|---|---|---|
+| Icarus / Verilator / Yosys / sby / z3 | 全部前端 + TicTac | ✓(v13_0 / v5.054 / 0.44)| 有,但 **pin 皆不同**(見 §3.3 多版本)|
+| OpenROAD + OpenSTA | 後端全部 | ✓ 26Q4 | 有 |
+| **ORFS flow scripts** | CLOSER、FluxBench、OpenLane 系 | **無**(只有 binary)| **最大缺口**:agent 要的是「一行指令跑完 flow 的腳本層」,不是裸 Tcl |
+| **sky130 HD**(LEF/lib/GDS/SPICE)| CLOSER、analog 三個 bench | 無(只有 asap7 trimmed)| 缺 → external repo `eda-cad-builder-pdk-sky130` |
+| Nangate45 | PDAgent 開放版 | 無 | 缺 → 同機制第二個 PDK repo |
+| **KLayout** | CLOSER、AnalogLayoutWorld | 無 | 缺(wheel 例外)|
+| **Magic / netgen** | AnalogLayoutWorld(PEX、LVS)、DRC 閉環 | 無 | 缺 |
+| ngspice + SKY130 models | analog 全部 | ngspice ✓,models ✗ | models 隨 PDK repo 來 |
+| gdsfactory | AnalogLayoutWorld、類比版圖 | 無 | 缺(python 套件,依賴重 — Phase 後段)|
+| **cocotb 2.0.1 + pytest** | CVDP | cocotb 1.9.2、無 pytest | 缺(與 1.9.2 並存)|
+| 隔離執行 + 預算計量 | CLOSER、CVDP、Analog Design Bench | 無 harness | 缺(§4)|
+| 等價檢查 | TicTac(LEC)、CLOSER(LEC)| sby/eqy ✓ | 有 |
+
+**結論**:工具面真正缺的是五件 — ORFS flow 層、sky130、KLayout、Magic/netgen、
+cocotb 2 + pytest;其餘本 suite 已具備且兩平台離線可建。這五件同時也是「真實
+RTL→GDS→DRC/LVS 閉環」所需,所以 **agent 評測需求與工作流完整性需求是同一份清單**。
+
+## 3. 工具鏈層要做的事
+
+### 3.1 ORFS 相容層(優先於一切)
+
+多數後端 benchmark 透過 ORFS(`make DESIGN_CONFIG=...`)驅動 OpenROAD,並用
+`OPENROAD_EXE` / `YOSYS_EXE` / `KLAYOUT_EXE` 環境變數指向 binary。本 suite 做法:
+
+- core vendor ORFS 的 `flow/scripts` + `flow/Makefile` + 設計子集(gcd、aes、ibex、
+  picorv32…;`platforms/` 不進 core — 平台檔就是 PDK,走 external repo)。
+- `environment` 設好上述三個變數,使本 suite tarball 解開即可當 ORFS backend。
+- 驗收:ORFS 內建設計在 sky130hd 跑出 DRC 0 / LVS 0 的 GDS(回歸 gate)。
+
+### 3.2 物理驗證閉環
+
+KLayout(DRC、GDS 檢視/腳本)+ Magic(DRC、PEX/ext2spice)+ netgen(LVS)+ sky130
+tech 檔。GDS 不再是終點:`def2gds.py` 產物要能被讀回、驗、萃取寄生、丟 ngspice 後模擬。
+
+### 3.3 多版本並存
+
+各 benchmark 的 pin 互不相同且不會遷就我們。與其不斷改 core pin,提供**並存安裝**:
+`share/variants/<tool>/<ver>/`(例:`iverilog/12.0`、`verilator/5.020`、`yosys/0.40`、
+`cocotb/2.0.1`),harness 以 PATH 前綴切換。core 的 pin 維持「最新且全綠」那一版,
+variants 是凍結的相容層,不進 verify 61 項主計數(自帶小型煙囪測試)。
+
+### 3.4 外部 repo(資料與重型工具)
+
+PDK、cross toolchain 不進 core(見 [external-repos.md](external-repos.md)):
+`eda-cad-builder-pdk-sky130`、`eda-cad-builder-pdk-nangate45`、
+`eda-cad-builder-toolchain-riscv`。core 以 `vendor/EXTERNAL.txt`(URL + commit pin)
+引用,offline builder 只讀本地 mirror,不觸網。
+
+## 4. 評測層:`tools/agentbench/`
+
+### 4.1 設計原則(取自各 benchmark 的實證教訓)
+
+1. **Verifier 與 agent 沙箱隔離** — 只有宣告的產物(DUT 網表、GDS、`optimized.v`)
+   跨界;評分用 testbench、PDK、腳本以 manifest 鎖 hash。Analog Design Bench 明講
+   隔離是在 agent 企圖改 PDK 溫度係數之後才加強的;AnalogLayoutWorld:「agent 自報
+   結果不算分」。CLOSER 進一步用隱藏 corner / seed 做 private 評分。
+2. **預算是一級指標** — wrapper(不是 agent)計數工具呼叫(模擬 / 綜合+STA / 全 PnR)、
+   token、時限;同時回報最終品質與進度曲線(AUC、首次可行時間、停滯段)。
+3. **有效性先於分數** — CLOSER 的 G = 功能·LEC·GLS·STA·route·DRC·LVS,不過閘
+   分數為 0;之後才比 PPA。TicTac 的 WNS=0 定義可直接沿用。
+4. **重現性** — 容器/離線 tarball 內跑,`--network none`;每次 run 落
+   `results/<bench>/<task>/<agent>/<ts>/`(軌跡 JSONL、工具呼叫、產物 hash、分數)。
+
+### 4.2 目錄與檔案契約
+
+```
+tools/agentbench/
+  agentbench.sh            # 入口:run / verify / report
+  taskpack/<bench>/…       # 任務包:task.yaml(工具鏈 profile、預算、時限、指標)
+                           #          public/(給 agent)  private/(verifier 專用)
+  profiles.d/*.yaml        # 工具鏈 profile = PATH 前綴 + 環境變數(§3.3 variants)
+  verifiers/               # 每種指標一個可獨立執行的 verifier(sim/lec/sta/pnr/drc/lvs/spice)
+  results/                 # 每次 run 一個目錄(gitignore;摘要檔進 docs/)
+```
+
+`task.yaml` 欄位:`profile`(工具鏈)、`budget`(sim/synth/pnr 上限、秒數)、
+`metric`(verifier 名 + 閾值)、`validity`(閘的組合)、`hidden`(private 輸入清單)。
+第一份任務包直接「轉錄」現有 benchmark 的公開題(VerilogEval/CVDP 公開集、
+VeriScope 公開 bundle),不自創題目 — 這樣分數才能與公開 leaderboard 對照。
+
+### 4.3 自我改進迴圈
+
+「self-improve」在本 repo 指兩件事,各有不同的修改對象與守門員:
+
+| 迴圈 | 輸入 | 改什麼 | 守門 |
+|---|---|---|---|
+| **A. 工具鏈改進** | benchmark 失敗裡「工具造成的失敗」:前端吃不了的 SV、flow 在某類設計炸掉、錯誤訊息不足以讓 agent 修對 | builder/patches/ORFS wrapper、錯誤訊息包裝、`docs/pitfalls.md` | 既有回歸三件套(verify / regression / audit)+ 該 benchmark 重跑不得退步 |
+| **B. Agent 技能改進** | 通過驗證的軌跡(哪些步驟真的把 DRC/WNS 修掉) | skill 函式庫(`.zcode/skills/`)、任務指引、few-shot 範例 | 在 **held-out 私有題**上評分;公開題分數只作開發訊號 |
+
+兩條迴圈共用同一份結果存檔,所以「工具鏈變更 → agent 分數變化」可被量測:
+工具鏈 commit、agent 版本、模型、profile 全部記在 run 目錄裡,`report` 子命令輸出
+逐任務 diff(`PASS→FAIL` 一律視為迴歸,與 `tools/baseline.sh` 同規則)。
+
+### 4.4 防呆
+
+- agent 的產物先過語法/介面檢查再進 verifier;verifier 讀的 PDK、testbench 一律
+  從唯讀路徑取,不吃工作目錄裡的副本。
+- 不接受 agent 自報的計時/面積/通過與否 — 一律由 verifier 重算。
+- 私有題不得進任何 skill / few-shot / 文件;`tools/agentbench.sh check` 以
+  grep 掃 skill 目錄對私有題的 module 名稱(污染檢查)。
+
+## 5. 分階段
+
+| 階段 | 內容 | 驗收 |
+|---|---|---|
+| AB0 | ORFS 相容層 + sky130 external repo + KLayout/Magic/netgen(= 工作流 Phase 6–7)| ORFS 內建設計 sky130hd:DRC 0、LVS 0 |
+| AB1 | harness 骨架:`run/verify/report`、task.yaml、profile、預算計量、結果目錄 | 轉錄 VerilogEval 公開集,跑出逐題 PASS/FAIL 與 baseline 檔 |
+| AB2 | 變體機制(variants)+ CVDP 公開集(cocotb 2 + pytest)| CVDP non-commercial 公開題可跑,分數可重現(兩次 run 零差)|
+| AB3 | 後端任務包:以 CLOSER 的「RTL→GDS、預算分級、G 閘」格式自建 sky130 任務(輸入用 ORFS 設計 + 注入的時序違規)| TicTac 式 WNS 指標與 PPA 可量;DRC/LVS 閘有作用 |
+| AB4 | 類比:ngspice + SKY130 models + 隔離 verifier(schematic 級)| 可跑 Analog Design Bench 公開題格式 |
+| AB5 | 自我改進迴圈 A/B 接線 + 私有題污染檢查 | 一次完整的「失敗→分類→修工具鏈→回歸→分數回升」紀錄進 `docs/` |
+
+AB3 之後才是「能評全流程」;AB1–2 先把前端評測做起來是因為成本低、題目現成、
+且 immediately 暴露 cocotb/iverilog 版本問題。
+
+## 6. 不做清單
+
+- 不把任何 benchmark 的私有題/reference 解放進 repo;不自創「看起來像」的題目充數。
+- 不為了單一 benchmark 改 core pin(走 variants)。
+- 不讓 harness 觸網:agent 的模型呼叫在沙箱外,harness 內 `--network none`。
+- PDK、toolchain、gdsfactory 本體不進 core git。

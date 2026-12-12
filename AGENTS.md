@@ -128,5 +128,7 @@ tools/test-linux-docker.sh         # Linux 斷網驗證(階段一備映像 → �
 | [docs/offline-rebuild.md](docs/offline-rebuild.md) | 各組件離線建置法 |
 | [docs/upstream-notes.md](docs/upstream-notes.md) | oss-cad-suite 上游架構與取捨 |
 | [docs/pdk-evaluation.md](docs/pdk-evaluation.md) | sky130/gf180 vendoring 評估 |
+| [docs/external-repos.md](docs/external-repos.md) | PDK / cross toolchain external repo 規則、介面契約、RISC-V toolchain 規劃 |
+| [docs/agent-benchmarks.md](docs/agent-benchmarks.md) | agent IC 設計 benchmark 查證、差距矩陣、評測 harness / 自我改進迴圈設計 |
 | [docs/regression-baseline-*.md](docs/regression-baseline-darwin-arm64.md) | 兩平台回歸 baseline |
 | [vendor/MANIFEST.txt](vendor/MANIFEST.txt) | 所有 vendored 來源的 pin 記錄 |
