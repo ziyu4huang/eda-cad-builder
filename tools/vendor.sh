@@ -287,6 +287,11 @@ fetch_git xls            https://github.com/google/xls v0.0.0-10303-gf677ff3a8
 rm -rf "$V/xls/docs_src" "$V/xls/fuzzer" "$V/xls/contrib" "$V/xls/modules" \
        "$V/xls/noc" "$V/xls/examples" "$V/xls/experimental" "$V/xls/visualization"
 find "$V/xls" -type d -name testdata -exec rm -rf {} + 2>/dev/null || true
+# 上游 .gitignore 會吞「磁碟有、git add 漏」的檔案(xls 吞 bazel-bin 測試產物、
+# numpy 吞 clip.h/lapack_lite patch 等建置必需檔)→ git archive 出的樹缺檔、
+# 離線建置炸(見 docs/pitfalls.md「gitignore-swallow」)。凡 vendor 進 repo 的
+# 樹一律刪上游 .gitignore,重抓也不復發。
+find "$V/xls" -name .gitignore -delete
 # cppitertools:header-only 迭代工具(enumerate 等;xls/ir 數處使用)
 fetch_tar cppitertools   https://github.com/ryanhaining/cppitertools/archive/refs/tags/v2.2.tar.gz
 # googleapis:XLS proto 只 import 一個外部檔 google/api/field_behavior.proto
@@ -309,6 +314,9 @@ fetch_tar pyprotobuf     https://pypi.io/packages/source/p/protobuf/protobuf-6.3
 # 免外部 BLAS/lapack;C extension 不 link libpython,離線可建)。scipy 不 vendor —
 # 只用 optimize.nnls,由 tools/xls_pyshim 純 python Lawson-Hanson 替身供應
 fetch_tar numpy          https://pypi.io/packages/source/n/numpy/numpy-1.26.4.tar.gz
+# numpy sdist 的 .gitignore 吞掉 clip.h(umathmodule.c 必需)與 lapack_lite
+# f2c patch → 不刪的話 git add 漏檔,archive 樹建 numpy C-extension 直接炸
+find "$V/numpy" -name .gitignore -delete
 # cython:numpy 1.26 setup.py 無條件 generate_cython()(>=0.29.30)→ vendor
 # 最後一支 0.29.x(self-hosted sdist:含預生成 C,離線 setup.py 可自建)
 fetch_tar cython         https://pypi.io/packages/source/c/cython/Cython-0.29.37.tar.gz
