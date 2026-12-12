@@ -1,11 +1,11 @@
 # Regression Baseline
 
 - 日期: 2026-12-12
-- git: 4ee4ccc63
+- git: 127485875
 - 平台: darwin-arm64
 - 硬體: Apple M5 Max × 18 cores
 - 平行度: 8
-- 總耗時: 393s(速度基線;times 隨硬體/負載浮動,FAIL/PASS 才是判準)
+- 總耗時: 472s(速度基線;times 隨硬體/負載浮動,FAIL/PASS 才是判準)
 
 ## 版本
 ```
@@ -26,14 +26,14 @@ SKIP      yosys/arch(需 bash >= 4 的 associative array;macOS 系統 bash 為 3
 PASS      0s e2e/ecp5
 PASS      1s e2e/ice40
 PASS      2s e2e/serv-ecp5
-PASS     20s e2e/serv-pnr
+PASS     35s e2e/serv-pnr
 PASS      0s eqy/plugin-tests
 SKIP      yosys/memories(需要 gawk;測試機未安裝)
-PASS      1s icebox/tools
+PASS      4s icebox/tools
 PASS      0s mcy/counter-sim
-PASS      1s pyhdl/amaranth
+PASS      0s pyhdl/amaranth
 PASS      0s pyhdl/migen
-PASS      0s python/compileall
+PASS      1s python/compileall
 PASS      solver/bitwuzla(smt2 sat+unsat battery)
 PASS      solver/boolector(smt2 sat+unsat battery)
 PASS      solver/yices(smt2 sat+unsat battery)
@@ -45,37 +45,37 @@ PASS      0s sby/bmc-yices
 PASS      0s sby/bmc-z3
 PASS      0s sby/prove-yices
 PASS      0s sby/serv_alu-yices
-PASS     54s sby/upstream-tests
-PASS      0s xls/gds
-PASS      0s xls/hls
-PASS      3s xls/synth-pnr
-PASS      1s yosys/aiger
-PASS     15s yosys/asicworld
+PASS     58s sby/upstream-tests
+PASS      1s xls/gds
+PASS      1s xls/hls
+PASS     10s xls/synth-pnr
+PASS      2s yosys/aiger
+PASS     19s yosys/asicworld
 PASS      0s yosys/blif
 PASS     11s yosys/bram
-PASS     12s yosys/cxxrtl
-PASS      2s yosys/fmt
-PASS     16s yosys/fsm
+PASS     13s yosys/cxxrtl
+PASS      3s yosys/fmt
+PASS     48s yosys/fsm
 PASS      9s yosys/hana
 PASS      0s yosys/memfile
-PASS     57s yosys/memlib
+PASS     62s yosys/memlib
 PASS      3s yosys/opt
-PASS     16s yosys/opt_share
+PASS      8s yosys/opt_share
 PASS      0s yosys/proc
-PASS     27s yosys/realmath
-PASS      1s yosys/rpc
+PASS     26s yosys/realmath
+PASS      0s yosys/rpc
 PASS      2s yosys/sat
 PASS      0s yosys/select
-PASS      2s yosys/share
-PASS      0s yosys/sim
-PASS     31s yosys/simple
-PASS     35s yosys/simple_abc9
-PASS      2s yosys/svinterfaces
-PASS      0s yosys/svtypes
+PASS      3s yosys/share
+PASS      1s yosys/sim
+PASS     33s yosys/simple
+PASS     38s yosys/simple_abc9
+PASS      1s yosys/svinterfaces
+PASS      1s yosys/svtypes
 PASS      5s yosys/techmap
-PASS     13s yosys/various
-PASS     13s yosys/verilog
-PASS     36s yosys/xprop
+PASS     15s yosys/various
+PASS     15s yosys/verilog
+PASS     40s yosys/xprop
 ```
 
 ## 說明
