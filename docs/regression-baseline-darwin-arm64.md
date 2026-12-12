@@ -1,7 +1,7 @@
 # Regression Baseline
 
 - 日期: 2026-12-12
-- git: 2c9ac74e4
+- git: d2c3bb663(squashed root; pre-squash 2c9ac74e4)
 - 平台: darwin-arm64
 - 硬體: Apple M5 Max × 18 cores
 - 平行度: 8
