@@ -1,7 +1,7 @@
 # Regression Baseline
 
 - 日期: 2026-12-12
-- git: b02054a6c
+- git: d2c3bb663(squashed from b02054a6c)
 - 平台: linux-arm64
 - 硬體: Apple M5 Max (docker host) × 18 cores
 - 平行度: 8
