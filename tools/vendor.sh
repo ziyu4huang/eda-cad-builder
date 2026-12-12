@@ -372,6 +372,38 @@ rm -rf "$V/boringssl/crypto/test" "$V/boringssl/ssl/test" "$V/boringssl/fuzz" \
 # 注意:gen/ 必須保留 — gen/sources.cmake 是 CMake 的檔案清單(根 CMakeLists include);
 # pki/ 與 tool/ 也要保留 — install 規則要求 ssl/bssl target 有源,否則 generate 失敗
 
+# ---------------- Phase 6:物理驗證(Magic DRC/PEX、netgen LVS)----------------
+# 兩者皆無 release tarball 可依 → pin commit(magic 有 tag、netgen 只有 master)
+fetch_git_plain magic  https://github.com/RTimothyEdwards/magic  8.3.715
+NETGEN_REV=6135d490f385c41e82aa72f9828e94cc0147141f
+fetch_git_plain netgen https://github.com/RTimothyEdwards/netgen "$NETGEN_REV"
+# magic:tests/ 與 tcltk/csh/ 不綁建置。⚠️ doc/ 不可刪 — configure 的 AC_OUTPUT
+# 列了 doc/Makefile.in(2026-12-13 實證:刪了 configure 直接 error)
+rm -rf "$V/magic/tests" "$V/magic/tcltk/csh"
+# ---------------- Phase 8:Ibex(RV32IMC,第二個真設計基線)-------------------
+# 子模組 = vendor/lowrisc_*(prim/prim_xcelera/ip…):ibex_core.core 經 Bender 引用,
+# 離線建置/驗證直接讀 vendor/src/ibex/rtl + vendor/*/rtl 的檔案清單
+IBEX_REV=v2.1.0
+fetch_git ibex https://github.com/lowRISC/ibex "$IBEX_REV"
+# slim ibex:只留 RTL 用的部分 — rtl/ sv/ lint/ syn/ formal/ + lowrisc_ip/ip(prim、
+# flash、rv_*)。軟體/驗證子模組(riscv-tests、arch-tests、isa-sim、coremark、
+# riscv-dv)屬 cross toolchain 與 DV 範疇,不進 core(RISC-V 軟體走 external repo,
+# 見 docs/external-repos.md)
+rm -rf "$V/ibex/dv" "$V/ibex/doc" "$V/ibex/ci" "$V/ibex/examples" "$V/ibex/util" \
+       "$V/ibex/vendor/riscv-arch-tests" "$V/ibex/vendor/riscv-isa-sim" \
+       "$V/ibex/vendor/riscv-tests" "$V/ibex/vendor/riscv-test-env" \
+       "$V/ibex/vendor/eembc_coremark" "$V/ibex/vendor/google_riscv-dv" \
+       "$V/ibex/vendor/patches" "$V/ibex/vendor/lowrisc_ip/util"
+# lowrisc_ip/dv:只留 sva/ — ibex RTL include "dv_fcov_macros.svh"(DV_FCOV 宏,非
+# 驗證程式,拿掉會讓綜合/模擬連 RTL 都讀不進來)
+# upstream 的 dv/ 子樹整個不取;ibex 唯一需要的是 dv_fcov_macros.svh
+# (lowRISC/ip = opentitan 的 hw/ip 子樹,該檔實際在 hw/dv/sv/dv_utils/)
+rm -rf "$V/ibex/vendor/lowrisc_ip/dv"
+IBEX_IP_REV=$(sed -n 's/.*rev: *//p' "$V/ibex/vendor/lowrisc_ip.lock.hjson" | tr -d ' ')
+mkdir -p "$V/ibex/vendor/lowrisc_ip/dv/sva"
+curl -sSL --retry 3 -o "$V/ibex/vendor/lowrisc_ip/dv/sva/dv_fcov_macros.svh" \
+    "https://raw.githubusercontent.com/lowRISC/opentitan/$IBEX_IP_REV/hw/dv/sv/dv_utils/dv_fcov_macros.svh"
+
 # ============ B2/B3 樹 slim(2026-12-12;docs/repo-layout.md)=================
 # 原則(pitfalls「slim 刪 vendor 目錄」):每個目標先驗建置綁定才動手。
 # 已驗「不可刪」:gmp/mpfr/bison tests(SUBDIRS/ac_config 綁定)、swig Doc/Manual

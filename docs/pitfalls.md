@@ -126,6 +126,37 @@
 | prjtrellis 在 git archive 樹(無 .git)+ host 有 git 的環境 configure 後炸 `Cannot find source file … generated/version.cpp`(Linux 容器蒙混) | 上游生成 version.cpp 的條件 =「git 版本變了」`OR NOT GIT_EXECUTABLE`;容器無 git 走後者蒙混,archive 樹 + host git 的組合:git describe 失敗回空字串、LAST 與 CURRENT 同為空 → 兩條件皆 false → configure_file 跳過 → add_executable 找不到版本源檔 | `builder/prjtrellis.sh` configure 前預生成 `build/generated/version.cpp`(中性字串;上游「版本沒變就不重生成」邏輯對預生成檔穩定) |
 | 量「squash 上限/HEAD-only pack」怎麼量都 ≈ 全史大小,刪檔完全不動 | `echo HEAD \| git pack-objects --revs` 走**歷史 closure**(`--objects` 語意:所有祖先 commit 的樹都可達)— 刪掉的 blob 經舊 commit 永遠在集合裡;同理 `rev-list --objects HEAD -- <path>` 是歷史行走不是樹快照 | 樹快照才對:`git ls-tree -r -t HEAD \| awk '{print $3}' \| sort -u \| git pack-objects --delta-base-offset`(B1 後實測 494.88→352.53 MiB;squash 真實收益 = 現行 pack − 此數)。head 樹檔數用 `git ls-tree -r HEAD \| wc -l`(非 rev-list) |
 
+## Phase 6(Magic / netgen 物理驗證)
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| magic configure:`cannot find input file: doc/Makefile.in` | slim 刪了 `magic/doc/`,但 configure 的 `AC_OUTPUT` 列了它(綁建置) | `doc/` 不可刪;只刪 `tests/`、`tcltk/csh/`(vendor.sh 註記) |
+| darwin 連結:`_kCFRunLoopDefaultMode` 等 CoreFoundation 符號未解析 | 靜態 `libtcl8.6.a` 的 `tclMacOSXNotify.o` 引用 CoreFoundation(與 yosys/OpenSTA 同坑) | `LDFLAGS="-framework CoreFoundation -framework CoreServices"`(magic / netgen 皆同) |
+| `magic` 能跑,但所有指令 `invalid command name "tech"/"box"/"paint"` | binary 經 `MagicTclDir()`(`tcltk/tcldir.h`)用 `$CAD_ROOT/magic/tcl` 找 `magic.tcl` 與 `tclmagic` 函式庫;prefix=/ 時編譯期預設值無效 | builder 把 `bin/{magic,ext2spice,ext2sim}` wrapper 改成以自身位置算 `CAD_ROOT=<prefix>/lib` 並匯出。必須直接重算 — 不可從 `TCL_MAG_DIR` 反推(上游 wrapper 開頭已把 `$CAD_ROOT/magic` 接進去,會多一層) |
+| netgen 連結:`_inflate`/`_adler32` 等 zlib 符號未解析 | 靜態 libtcl 含 `Tcl_Zlib*`;`tcltk/Makefile` 連結式為 `${LIB_SPECS} ${LDFLAGS} ${LIBS}`,而 `LIBS += -lm` 接管,configure 的 `LIBS` 進不來 | `-lz` 走 `LDFLAGS`(排在 `-ltcl8.6` 之後) |
+| `netgen-lvs -batch < lvs.tcl` 靜默無作用;`-batch lvs.tcl` 報 `invalid command name` | batch 模式不讀 stdin;參數被當 **Tcl 指令** eval | `netgen-lvs -batch source lvs.tcl` |
+| netgen:`Device "l" has wrong number of ports for a MOSFET` / `Badly formed line` | netgen 把 SPICE 的 **model 名也註冊成一個 cell**(4 ports);fixture 的 subckt 與 model 同名(皆 `nfet`,subckt 3 ports)→ 誤判 | 版圖 cell / subckt 名不可與任何 model 名相同(fixture 改 `nfet_cell`) |
+| `readnet spice a.sp name` → `wrong # args` | 第三個參數是**檔案編號(整數)**,不是名稱 | `readnet spice a.sp 1`;或用簡式 `lvs "a.sp cell" "b.sp cell" "" out.log` |
+| LVS:`Netlists match uniquely with port and property errors … tied together (0) vs no connects (1)` | 版圖端 ext2spice 輸出帶 `.global Vdd Gnd`,原理圖端沒有 → bulk 節點的連接類別不一致 | 原理圖網表也加 `.global Vdd Gnd` |
+| LVS:`Top level cell failed pin matching` / 版圖 subckt 無參數 | 版圖沒有 port。`label D FreeTech m1` 在無 GUI 字型下失敗(`Unknown vector outline font`);`port D make` 需先有 label | `box …; label D; port make`(label 落在游標 box 並自動貼層;`port make` 作用於游標 box 處的 label)。G 的 label 放電晶體外的純 poly 段 |
+| `magic script.tcl` 把腳本當 layout 名載入 | Tcl 模式不吃腳本檔參數 | `magic -dnull -noconsole < script.tcl`(stdin) |
+| 違規清單抓得到,`drc count` 卻是 0 | 計數語法是 `drc count total`,且受背景檢查時序影響 | 判定一律 `drc check` 後 `[llength [drc listall why]]` |
+
+## Phase 8(Ibex 基線)
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| yosys:`ibex_alu.sv:10: syntax error, unexpected TOK_PACKAGESEP`;iverilog 同一行 `syntax error` | 兩者內建 SV 前端不支援 **port / parameter 宣告裡的套件限定型別**(`parameter ibex_pkg::rv32b_e`、`input ibex_pkg::alu_op_e`);去掉 `ibex_pkg::` 前綴也不夠(型別參數本身就不支援)。上游與 ORFS 皆先過 sv2v | Ibex 的 lint / 模擬走 Verilator(唯一吃得下的)。綜合路徑待補現代 SV 前端(`yosys-slang` 或 sv2v)— 見 docs/agent-benchmarks.md §3.3 |
+| Verilator:`Package/class for ':: reference' not found: 'prim_cipher_pkg'` / `Reference to 'csr_op_e' before declaration` | 檔案清單順序與缺檔:package 必須先於使用者;`prim_lfsr` 需要 `prim_cipher_pkg` | `tests/ibex/ibex_core.f` 把 package 排最前並列 `prim_cipher_pkg.sv` |
+| Verilator:`Can't find definition of scope/variable: 'u_ibex_core'` | `ibex_controller.sv` 的非法指令 `$display` 以向上階層名 `u_ibex_core.hart_id_i` 取 hart id | TB 的 core 實例名必須是 `u_ibex_core` |
+| Ibex 不 fetch(`instr_req` 恆 0) | `fetch_enable_i` 認的是 Ibex 自己的 mubi 圖樣 `ibex_pkg::IbexMuBiOn`,不是 `prim_mubi_pkg::MuBi4True` | `.fetch_enable_i(ibex_pkg::IbexMuBiOn)` |
+| 執行成非法指令 / 跳回 0x00 | (1) 重置向量 = `boot_addr_i + 0x80`;(2) TB responder 的 `rdata` 做成對「當下位址」的組合邏輯,`rvalid` 到達時核內位址已推進 → 讀到下一筆 | 程式放 0x80;`rdata` 與 `rvalid`、寫入的 `wdata`/`be` 一併在請求當拍暫存 |
+| store 寫出 0 而非 42 | Ibex v2.1 起**暫存器檔在 core 外**(`ibex_top` 例化 `ibex_register_file_ff`);只測 `ibex_core` 時 `rf_rdata_*_ecc_i` 得由 TB 接回 | TB 例化 `ibex_register_file_ff`,接 `rf_raddr_*_o` / `rf_waddr_wb_o` / `rf_we_wb_o` / `rf_wdata_wb_ecc_o` |
+| TB 記憶體索引錯位 | SV 的加法優先於移位:`a >> 2 + 1` = `a >> 3` | 先算 `RESET_WORD = RESET_VEC >> 2` 再 `+ n` |
+| verilator `--binary -j18` / `-j16`:`Invalid option` | `-j` 上限 16,且 5.x 要寫 `-j N`(帶空格) | `IJ=min(NPROC,16)`;`-j "$IJ"` |
+| Ibex RTL `include "dv_fcov_macros.svh"` 找不到 | trim 把 `vendor/lowrisc_ip/dv` 整個刪了,但 ibex RTL 依賴 `lowrisc:dv:dv_fcov_macros`(DV_FCOV 宏,非驗證程式) | vendor.sh 刪 dv 後,依 `lowrisc_ip.lock.hjson` 的 pin 從 opentitan 取回 `hw/dv/sv/dv_utils/dv_fcov_macros.svh` 到 `dv/sva/` |
+| vendor.sh 重跑後 6 個已追蹤檔被刪(boost `tools/litre/*`、ortools `examples/python/testdata/*`) | 樹裡有 vendor.sh 既有 slim 規則「該刪而未刪」的殘留;重跑就套用 | 還原以保持與已驗收 commit 一致;要真套用須另開 commit 並做 fresh-tree 驗證(見 docs/repo-layout.md) |
+
 ## 教訓(流程面)
 
 1. 新增組件前先 `grep -rn "python3\|pkg-config\|ZLIB\|Boost" <src>/CMakeLists.txt <src>/configure.ac` — 上游對系統標頭的隱性依賴幾乎都在這幾個關鍵字附近。

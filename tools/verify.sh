@@ -507,6 +507,88 @@ else
     bad "GDS 產出(見 $XW/gds.log)"
 fi
 
+# ======================= Phase 6:物理驗證閉環(Magic / netgen)=======================
+# GDS 不再是終點:版圖 → DRC → 萃取 → SPICE → netgen LVS → GDS 寫出再讀回。
+# 用 Magic 內建 SCMOS tech(tests/physver/),不依賴 PDK — 驗的是工具鏈閉環本身
+PV="$WORK/physver"; mkdir -p "$PV"
+cp tests/physver/nfet_draw.tcl tests/physver/nfet_flow.tcl tests/physver/nfet_bad.tcl \
+   tests/physver/nfet_sch.spice tests/physver/nfet_sch_wrong.spice tests/physver/lvs.tcl "$PV/"
+guard magic; run "magic"       magic --version
+guard netgen; run "netgen-lvs" netgen-lvs -batch --version
+guard magic,netgen
+# (1) 乾淨版圖:DRC 0 違規類
+cat "$PV/nfet_draw.tcl" "$PV/nfet_flow.tcl" > "$PV/clean.in"
+( cd "$PV" && magic -dnull -noconsole < clean.in > clean.log 2>&1 )
+if grep -q "^DRC_TYPES=0$" "$PV/clean.log"; then
+    ok "Magic DRC:SCMOS nfet 版圖零違規(drc check + listall)"
+else
+    bad "Magic DRC 乾淨版圖(見 $PV/clean.log)"
+fi
+# (2) 萃取 → SPICE:一顆 nfet
+if grep -q "^device mosfet nfet" "$PV/nfet_cell.ext" 2>/dev/null && grep -q "^M[0-9]" "$PV/nfet.spice" 2>/dev/null; then
+    ok "Magic 萃取 + ext2spice(.ext 一顆 nfet → SPICE 網表)"
+else
+    bad "Magic 萃取/ext2spice(見 $PV/clean.log)"
+fi
+# (3) GDS 讀回:flow 已刪 .mag/.ext,只從 GDS 重建 → 萃出的電晶體必來自 GDS
+if [ "$(grep -c "^device mosfet" "$PV/nfet_cell.ext" 2>/dev/null)" = "1" ]; then
+    ok "GDS 寫出 → 讀回(gds write/read,重建後再萃取得同一顆 nfet;$(wc -c < "$PV/nfet_cell.gds" | tr -d ' ') bytes)"
+else
+    bad "GDS 讀回(見 $PV/clean.log)"
+fi
+# (4)(5) netgen LVS:版圖網表 vs 原理圖 — 正確要比對成功、錯誤網表必須被拒
+( cd "$PV" && LVS_SCH=nfet_sch.spice LVS_LOG=lvs.log netgen-lvs -batch source lvs.tcl > lvs.out 2>&1 )
+if grep -q "Netlists match uniquely" "$PV/lvs.log" 2>/dev/null \
+   && grep -q "Final result: Circuits match uniquely" "$PV/lvs.log"; then
+    ok "netgen LVS:版圖網表 = 原理圖(Netlists match uniquely;ports 與屬性皆符)"
+else
+    bad "netgen LVS 正向比對(見 $PV/lvs.out / lvs.log)"
+fi
+( cd "$PV" && LVS_SCH=nfet_sch_wrong.spice LVS_LOG=lvs_wrong.log netgen-lvs -batch source lvs.tcl > lvs_wrong.out 2>&1 )
+if grep -q "Netlists do not match" "$PV/lvs_wrong.log" 2>/dev/null; then
+    ok "netgen LVS 負向:串聯兩顆的原理圖被拒(比對有鑑別力)"
+else
+    bad "netgen LVS 負向比對(見 $PV/lvs_wrong.out)"
+fi
+# (6) DRC 負向:2λ 間距(規則 ≥3λ)必須被抓到
+#    (在子目錄跑:負向版圖的萃取會覆寫 nfet.spice/.ext,不可污染上面的 LVS 產物)
+PVB="$PV/bad"; mkdir -p "$PVB"
+cat "$PV/nfet_bad.tcl" "$PV/nfet_flow.tcl" > "$PVB/bad.in"
+( cd "$PVB" && magic -dnull -noconsole < bad.in > bad.log 2>&1 )
+if [ "$(grep "^DRC_TYPES=" "$PVB/bad.log" | cut -d= -f2)" -gt 0 ] 2>/dev/null \
+   && grep -q "^DRC_WHY: Diffusion spacing must be at least 3" "$PVB/bad.log"; then
+    ok "Magic DRC 負向:2λ diffusion 間距被抓到(偵測有鑑別力)"
+else
+    bad "Magic DRC 負向(見 $PVB/bad.log)"
+fi
+
+# ======================= Phase 8:Ibex 基線(RV32IMC,現代 SystemVerilog)=========
+# 第二個真設計基線:壓力測試 SV 前端。實例名 u_ibex_core、暫存器檔外接等
+# 細節見 tests/ibex/tb_ibex_core.sv 檔頭;檔案清單 = tests/ibex/ibex_core.f
+IW="$WORK/ibex"; mkdir -p "$IW"
+IBEX_SRC="$REPO_ROOT/vendor/src/ibex"
+IBEX_PRIM="$IBEX_SRC/vendor/lowrisc_ip/ip"
+IBEX_INC="-I$IBEX_SRC/rtl -I$IBEX_PRIM/prim/rtl -I$IBEX_PRIM/prim_generic/rtl -I$IBEX_SRC/vendor/lowrisc_ip/dv/sva"
+IBEX_FILES=$(grep -v "^#" "$REPO_ROOT/tests/ibex/ibex_core.f" | sed "s#^#$REPO_ROOT/#" | tr '\n' ' ')
+guard verilator
+if ( cd "$IW" && verilator --lint-only -Wno-fatal $IBEX_INC $IBEX_FILES \
+        "$REPO_ROOT/tests/ibex/tb_ibex_core.sv" --top-module tb_ibex_core > lint.log 2>&1 ) \
+   && ! grep -q "^%Error" "$IW/lint.log"; then
+    ok "Verilator lint Ibex core + TB(現代 SV:package 限定型別、interface struct;0 error)"
+else
+    bad "Verilator lint Ibex(見 $IW/lint.log)"
+fi
+# verilator 的 -j 上限 16,且 5.x 要寫成 "-j N"(帶空格;"-j18"/"-j16" 皆報 Invalid option)
+IJ=$NPROC; [ "$IJ" -gt 16 ] && IJ=16
+if ( cd "$IW" && verilator --binary -j "$IJ" -O1 --timing -Wno-fatal $IBEX_INC $IBEX_FILES \
+        "$REPO_ROOT/tests/ibex/tb_ibex_core.sv" --top-module tb_ibex_core > build.log 2>&1 ) \
+   && ( cd "$IW" && ./obj_dir/Vtb_ibex_core > sim.log 2>&1 ) \
+   && grep -q "^IBEX_PASS=1 " "$IW/sim.log"; then
+    ok "Ibex 執行程式:RV32I 加法 → store 寫出 42(Verilator --binary,$(grep -o 'after [0-9]* cycles' "$IW/sim.log"))"
+else
+    bad "Ibex 執行程式(見 $IW/build.log / sim.log)"
+fi
+
 echo "== summary: $pass pass, $fail fail, $skip skip =="
 if [ "$fail" -ne 0 ]; then exit 1; fi
 # 全量建置(marker 缺席 = 全建或 P3a 前的舊 stage)→ SKIP 必須為 0(守衛誤傷在此現形)

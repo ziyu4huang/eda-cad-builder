@@ -64,7 +64,7 @@ EDA-env(UCSD,103 題 RL 環境)、Build-A-Chip-Bench、[Si2 LBC-bench](https://s
 | **ORFS flow scripts** | CLOSER、FluxBench、OpenLane 系 | **無**(只有 binary)| **最大缺口**:agent 要的是「一行指令跑完 flow 的腳本層」,不是裸 Tcl |
 | **sky130 HD**(LEF/lib/GDS/SPICE)| CLOSER、analog 三個 bench | 無(只有 asap7 trimmed)| 缺 → external repo `eda-cad-builder-pdk-sky130` |
 | Nangate45 | PDAgent 開放版 | 無 | 缺 → 同機制第二個 PDK repo |
-| **KLayout** | CLOSER、AnalogLayoutWorld | 無 | 缺(wheel 例外)|
+| **KLayout** | CLOSER、AnalogLayoutWorld | 無 | 缺 → external repo `eda-cad-builder-klayout`(wheel;CLI 另議)|
 | **Magic / netgen** | AnalogLayoutWorld(PEX、LVS)、DRC 閉環 | 無 | 缺 |
 | ngspice + SKY130 models | analog 全部 | ngspice ✓,models ✗ | models 隨 PDK repo 來 |
 | gdsfactory | AnalogLayoutWorld、類比版圖 | 無 | 缺(python 套件,依賴重 — Phase 後段)|
@@ -72,7 +72,7 @@ EDA-env(UCSD,103 題 RL 環境)、Build-A-Chip-Bench、[Si2 LBC-bench](https://s
 | 隔離執行 + 預算計量 | CLOSER、CVDP、Analog Design Bench | 無 harness | 缺(§4)|
 | 等價檢查 | TicTac(LEC)、CLOSER(LEC)| sby/eqy ✓ | 有 |
 
-**結論**:工具面真正缺的是五件 — ORFS flow 層、sky130、KLayout、Magic/netgen、
+**結論**:工具面真正缺的是五件 — ORFS flow 層(core,~1 MB)、sky130、KLayout、Magic/netgen、
 cocotb 2 + pytest;其餘本 suite 已具備且兩平台離線可建。這五件同時也是「真實
 RTL→GDS→DRC/LVS 閉環」所需,所以 **agent 評測需求與工作流完整性需求是同一份清單**。
 
@@ -83,8 +83,9 @@ RTL→GDS→DRC/LVS 閉環」所需,所以 **agent 評測需求與工作流完�
 多數後端 benchmark 透過 ORFS(`make DESIGN_CONFIG=...`)驅動 OpenROAD,並用
 `OPENROAD_EXE` / `YOSYS_EXE` / `KLAYOUT_EXE` 環境變數指向 binary。本 suite 做法:
 
-- core vendor ORFS 的 `flow/scripts` + `flow/Makefile` + 設計子集(gcd、aes、ibex、
-  picorv32…;`platforms/` 不進 core — 平台檔就是 PDK,走 external repo)。
+- core vendor ORFS 的 `flow/scripts` + `flow/Makefile` + `util` + 小設計子集
+  (合計 ~1–30 MB;`platforms/` 793 MB 不進 core — 平台檔就是 PDK,走 external repo;
+  切法與實測見 [external-repos.md](external-repos.md) §5)。
 - `environment` 設好上述三個變數,使本 suite tarball 解開即可當 ORFS backend。
 - 驗收:ORFS 內建設計在 sky130hd 跑出 DRC 0 / LVS 0 的 GDS(回歸 gate)。
 
@@ -93,12 +94,33 @@ RTL→GDS→DRC/LVS 閉環」所需,所以 **agent 評測需求與工作流完�
 KLayout(DRC、GDS 檢視/腳本)+ Magic(DRC、PEX/ext2spice)+ netgen(LVS)+ sky130
 tech 檔。GDS 不再是終點:`def2gds.py` 產物要能被讀回、驗、萃取寄生、丟 ngspice 後模擬。
 
-### 3.3 多版本並存
+### 3.3 版本漂移:多版本並存只是**暫時的鑑別工具**
 
-各 benchmark 的 pin 互不相同且不會遷就我們。與其不斷改 core pin,提供**並存安裝**:
-`share/variants/<tool>/<ver>/`(例:`iverilog/12.0`、`verilator/5.020`、`yosys/0.40`、
-`cocotb/2.0.1`),harness 以 PATH 前綴切換。core 的 pin 維持「最新且全綠」那一版,
-variants 是凍結的相容層,不進 verify 61 項主計數(自帶小型煙囪測試)。
+各 benchmark 的 pin 互不相同(Verilator 5.020 / 5.038 / 我們 5.054;Yosys 0.33 / 0.40 /
+0.64 / 我們 0.44;Icarus 12 / v13_0;cocotb 2.0.1 / 我們 1.9.2)。**終局不是長期養一堆
+版本,而是單一、streamlined 的工具鏈** — 多版本並存是找出根因的腳手架:
+
+1. **鑑別**:暫時把 benchmark 的 pin 版本並存裝到 `share/variants/<tool>/<ver>/`
+   (PATH 前綴切換),同一批題目分別用「舊 pin 版」與「core 現行版」跑。
+2. **定位根因差異**:兩版結果不同的題目 → 逐題比對,把差異歸類:
+   (a) 新版工具的迴歸/行為改變(要修工具或回報上游);
+   (b) 題目/測試台依賴舊版的寬鬆行為(題目側問題);
+   (c) 我們的建置/包裝差異(builder、執行檔包裝、環境變數)。
+3. **交給 agent 消解**:每筆差異開成一個任務 — 修 builder/包裝、補相容 patch、
+   或在 harness 加一層轉譯 — 目標是 **core 現行版就能跑完該 benchmark**,不需要舊版。
+4. **拆腳手架**:某個 benchmark 在 core 現行版全綠後,它的 variant 就刪掉;
+   variants 目錄任何時候都只放「尚未消解」的差異。
+
+守則:variants 不進 verify 主計數、不對外承諾支援;不為了單一 benchmark 改 core pin
+(core pin = 最新且兩平台全綠的那一版)。
+
+**差異清單**(benchmark × 差異 × 類別 × 狀態;消解即刪列):
+
+| 差異 | 類別 | 現況 | 消解方向 |
+|---|---|---|---|
+| yosys 0.44 與 iverilog v13_0 的內建 SV 前端不吃「port/parameter 宣告裡的套件限定型別」(`ibex_pkg::alu_op_e`;第一個錯誤點 `ibex_alu.sv:10`)| (a) 工具能力 | 只有 Verilator 5.054 吃得下;Ibex 的 lint/模擬走 Verilator,**綜合路徑不通**(上游與 ORFS 都先過 sv2v)。發現於 2026-12-13 Ibex 基線 | 評估二選一:yosys + `yosys-slang` 外掛(slang 為 C++ 原始碼,符合離線自建契約)或 vendored sv2v(Haskell;官方預建檔只有 Linux x86_64 / macOS / Windows,**沒有 Linux arm64**,原始碼建置需 GHC)。傾向前者 |
+| cocotb 1.9.2 vs CVDP 要的 2.0.1 + pytest 8 | (b)/(c) | 未驗 | 並存鑑別 CVDP 公開題後決定:升 core 或 harness 相容層 |
+| Verilator / Yosys / Icarus 的其餘 pin 差 | 未分類 | 未驗 | 同上,逐 benchmark 鑑別 |
 
 ### 3.4 外部 repo(資料與重型工具)
 
@@ -164,9 +186,9 @@ VeriScope 公開 bundle),不自創題目 — 這樣分數才能與公開 leaderb
 
 | 階段 | 內容 | 驗收 |
 |---|---|---|
-| AB0 | ORFS 相容層 + sky130 external repo + KLayout/Magic/netgen(= 工作流 Phase 6–7)| ORFS 內建設計 sky130hd:DRC 0、LVS 0 |
+| AB0 | ORFS 相容層 + sky130 external repo + KLayout(external)/Magic/netgen(= 工作流 Phase 6–7)| ORFS 內建設計 sky130hd:DRC 0、LVS 0 |
 | AB1 | harness 骨架:`run/verify/report`、task.yaml、profile、預算計量、結果目錄 | 轉錄 VerilogEval 公開集,跑出逐題 PASS/FAIL 與 baseline 檔 |
-| AB2 | 變體機制(variants)+ CVDP 公開集(cocotb 2 + pytest)| CVDP non-commercial 公開題可跑,分數可重現(兩次 run 零差)|
+| AB2 | 版本漂移鑑別(暫時並存 variants,§3.3)+ CVDP 公開集(cocotb 2 + pytest)| CVDP non-commercial 公開題可跑,分數可重現(兩次 run 零差);差異清單每筆有歸類與狀態 |
 | AB3 | 後端任務包:以 CLOSER 的「RTL→GDS、預算分級、G 閘」格式自建 sky130 任務(輸入用 ORFS 設計 + 注入的時序違規)| TicTac 式 WNS 指標與 PPA 可量;DRC/LVS 閘有作用 |
 | AB4 | 類比:ngspice + SKY130 models + 隔離 verifier(schematic 級)| 可跑 Analog Design Bench 公開題格式 |
 | AB5 | 自我改進迴圈 A/B 接線 + 私有題污染檢查 | 一次完整的「失敗→分類→修工具鏈→回歸→分數回升」紀錄進 `docs/` |

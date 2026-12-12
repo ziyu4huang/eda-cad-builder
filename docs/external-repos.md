@@ -9,9 +9,8 @@
 | 類別 | 判準 | 去處 |
 |---|---|---|
 | 工具原始碼 | vendor 來源 ≤ ~100 MB、兩平台可從源重建 | core(`vendor/src`)|
-| 二進位例外 | 原始碼建置成本遠超價值且各平台有官方 wheel(KLayout:源 371 MB)| core 記 URL + sha256,wheel 隨套件 |
-| **PDK 資料** | 純資料、無編譯、單一 PDK 數百 MB | external `eda-cad-builder-pdk-<name>` |
-| **重型工具** | 來源或安裝產物 > 100 MB(GCC cross) | external `eda-cad-builder-toolchain-<target>` |
+| **PDK 資料** | 純資料、無編譯、單一 PDK 數百 MB;**含 ORFS 的 platform 目錄**(見 §5)| external `eda-cad-builder-pdk-<name>` |
+| **重型工具** | 來源或安裝產物 > 100 MB(GCC cross),或以預建二進位取得(KLayout:源 371 MB) | external `eda-cad-builder-<kind>-<name>` |
 
 > 100 MB 門檻的來由:core 減肥後整棵樹快照 302 MiB,單一組件吃掉三分之一以上就
 > 破壞 partial clone 的意義;且 PDK/toolchain 的更新節奏與 EDA 工具脫鉤。
@@ -66,9 +65,45 @@ eda-cad-builder-pdk-sky130/
 - core 的消費者:`builder/pdk-sky130.sh`(資料性 component,只做驗 checksum +
   佈進 `share/pdk/sky130`);ORFS platform 目錄以 symlink/複製指向同一份。
 
+## 3b. `eda-cad-builder-klayout`
+
+KLayout 原始碼 371 MB、自建需 Qt(或退而求其次的無 Qt 精簡建置)→ **不進 core**,與 PDK
+同機制:external repo 存各平台官方 wheel(macosx arm64/x64、manylinux aarch64/x86_64,
+每個 ~20 MB)+ sha256 + 安裝腳本;core 經 `vendor/EXTERNAL.txt` 引用,消費者
+`builder/klayout.sh` 只驗 checksum、把 wheel 裝進套件的 site-packages。
+
+已知限制(評估時要記):pip wheel 只提供 Python API(`klayout.db` 等),**不含 `klayout`
+命令列執行檔與 GUI 類別**;需要 CLI 的 deck(ORFS 的 KLayout DRC、CLOSER 的版圖檢查)
+要另備官方 binary 或自建 — 那也放這個 external repo,core 不背。
+
 ## 4. `eda-cad-builder-toolchain-riscv`
 
-### 4.1 體積實測(2026-12-13)
+### 4.0 誰需要 GCC、能不能不要
+
+- **本 suite 的 EDA 工具沒有任何一個需要 GCC cross**:工具全部用 host 的 `cc` / `c++` 建置
+  (core 對 host 的唯一假設;實測 docker 驗證用 Ubuntu 24.04 的 GCC 13、macOS 用 clang)。
+- 需要它的是 **「晶片要跑的軟體」**:把 C / 組合語言編成 RV32 指令記憶體,餵給 SERV /
+  Ibex 的模擬或 FPGA 原型 — 即 Phase 9「改了 RTL 之後跑真程式」那條迴圈。
+- 「與 OS 綁得緊」對了一半:**建置期**綁 host(libc、libstdc++、gmp/mpfr/mpc),所以
+  darwin / linux 必須各自建、二進位不能通用 — 這正是它不進 core、且 external repo 得
+  「存來源 + 建置腳本」而非「存一支二進位」的原因;**產物**(riscv32-unknown-elf)
+  是 bare-metal ELF,不綁任何 OS。
+- **版本壓低救不了體積**:GCC 12 的 tarball 與 14.2(92 MB)在同一量級,大小來自 GCC
+  本身而不是新舊。
+
+所以用「需要多像真編譯器」分級,由小到大,能停在哪一級就停:
+
+| 級 | 內容 | 體積 | 能做什麼 |
+|---|---|---|---|
+| R0 | repo 內自帶的 RV32I/E 組譯器(python,數百行)| ~0 | 煙囪測試:add/load/store/branch/jal 真的在核裡執行 |
+| R1 | binutils(`as`/`ld`/`objcopy`)— 來源 ~25 MB | < 100 MB,可進 core | 完整組合語言程式、objdump 反組譯(對照 RTL 行為)|
+| R2 | 全套 GCC cross + picolibc | 數百 MB → external | C 程式、coremark、riscv-tests |
+
+**建議:Phase 9 從 R0/R1 起步**(已足以讓 SERV/Ibex 基線「跑程式」),R2 列為
+optional external,等真的有 C 程式需求再做;若做,版本取最舊仍支援 RV32E 的穩定版
+並長期 pin,不追新。
+
+### 4.1 R2(全套 GCC cross)體積實測(2026-12-13)
 
 | 元件 | 來源壓縮檔 | 備註 |
 |---|---|---|
@@ -113,3 +148,23 @@ eda-cad-builder-pdk-sky130/
 可當被測設計(IP 需授權、標準庫綁 foundry NDA)。本 suite 對 ARM 的角色是
 「授權 IP + 商用 PDK 之外,離線可建的驗證/整合位」(模擬、形式、FPGA 原型),
 有實際需求時再比照 RISC-V 模子開 `eda-cad-builder-toolchain-arm`。
+
+## 5. ORFS(OpenROAD-flow-scripts)怎麼切
+
+26Q4 tarball 實測(482 MB 壓縮 / ~1.0 GB 解壓):
+
+| 部分 | 解壓體積 | 去處 |
+|---|---|---|
+| `flow/scripts`(94 檔)+ `flow/Makefile` + `flow/util` + `flow/test` | **~1.3 MB** | **core** — 這才是「flow」本體 |
+| `flow/designs/src`(設計 RTL) | 113 MB | core 取小設計子集(aes、gcd、ibex、ibex_sv、riscv32i、picorv32、ethmac、jpeg…,數 MB–數十 MB);ariane / bp / mock-alu / coyote 等大設計不進 |
+| `flow/designs/<platform>/`(各平台 config、SDC、floorplan)| 149 MB | 只留對應 core 有 platform 的小設計目錄 |
+| `flow/platforms/`(asap7 221M、sky130ram 213M、sky130hs 109M、gf180 108M、ihp 96M、sky130hd 20M、nangate45 10M)| 793 MB | **external** — 就是 PDK 資料:sky130hd/hs/ram/io 併入 `eda-cad-builder-pdk-sky130`,nangate45 → `eda-cad-builder-pdk-nangate45`,asap7 完整版 → `eda-cad-builder-pdk-asap7` |
+
+單檔上限注意:GitHub 單檔 100 MB,platforms 內最大檔 98 MB(sky130ram LEF)、
+69 MB(ihp io.gds、sky130hs lib)— 在上限內但貼邊;external repo 的
+`MANIFEST.sha256` 要涵蓋,且以 `git gc --aggressive` 以外的常規壓縮即可。
+
+ORFS 建置期依賴:python3 + pyyaml + jinja2(套件已有)、以及 `OPENROAD_EXE` /
+`YOSYS_EXE` / `KLAYOUT_EXE` 三個環境變數指向本 suite 的 binary。core 的 ORFS component
+是純腳本(無編譯):vendor 子集 → 佈進 `share/orfs`,`environment` 設變數,
+`make DESIGN_CONFIG=…` 即可用。

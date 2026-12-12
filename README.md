@@ -16,8 +16,8 @@
 - **native build**:不用 docker cross-image;支援 Linux x64/arm64 與 macOS arm64。
 - **套件自含 CPython runtime**:離線機**不需要 python3**。
 - **STA 引擎單一建置**:OpenSTA 只編一次 — standalone `sta` 與 OpenROAD 共用同一份 `libOpenSTA.a`。
-- **資料與重型工具不進 core**:PDK、cross toolchain 切到 sibling repo
-  `eda-cad-builder-pdk-*` / `eda-cad-builder-toolchain-*`(見 [docs/external-repos.md](docs/external-repos.md))。
+- **資料與重型工具不進 core**:PDK、KLayout、cross toolchain 切到 sibling repo
+  `eda-cad-builder-pdk-*` / `eda-cad-builder-klayout` / `eda-cad-builder-toolchain-*`(見 [docs/external-repos.md](docs/external-repos.md))。
 
 ## 現況(2026-12-13)
 
@@ -31,9 +31,12 @@
 | FPGA | icestorm + nextpnr-ice40、prjtrellis + nextpnr-ecp5、openFPGALoader | ✅ |
 | 真設計基線 | [SERV](https://github.com/olofk/serv) RV32E — synth / fusesoc / ECP5 / STA / P&R / cocotb / formal 全鏈 | ✅ |
 | spec → GDS | `tools/xls2gds.sh`(mac16) | ✅ MVP |
+| 物理驗證 | Magic 8.3(DRC / 萃取 / ext2spice)、netgen 1.5(LVS) | ✅ Phase 6(SCMOS 閉環;sky130 待 PDK repo) |
+| 第二真設計基線 | [Ibex](https://github.com/lowRISC/ibex) v2.1.0 RV32IMC — lint + Verilator 執行程式 | ✅ Phase 8(綜合路徑待 SV 前端) |
 
-驗收:兩平台 verify **61 項**全綠;regression darwin 52 PASS / linux 54 PASS、0 FAIL;
-docker 斷網全測(build+verify+regression+audit 零網路)。
+驗收:verify **71 項**(darwin 全綠;原 61 項兩平台全綠,Phase 6/8 新增 10 項的 Linux
+驗證進行中);regression darwin 52 PASS / linux 54 PASS、0 FAIL;docker 斷網全測
+(build+verify+regression+audit 零網路)。
 
 ### 還缺什麼(往完整工作流補)
 
@@ -41,9 +44,9 @@ docker 斷網全測(build+verify+regression+audit 零網路)。
 |---|---|---|
 | **ORFS flow 腳本層** | 多數 RTL-to-GDS agent benchmark 以 ORFS 驅動 OpenROAD;現只有裸 binary | Phase 7 |
 | **sky130 PDK** | 唯一可投片的開源 PDK;現只有學術用 asap7 trimmed fixture | Phase 7(external repo)|
-| **KLayout、Magic、netgen** | GDS 現在寫出後沒有工具讀回來驗 — DRC / LVS / PEX 閉環 | Phase 6 |
-| **Ibex** | 第一個能跑真軟體的核(RV32IMC);SERV 只是 bit-serial 最小核 | Phase 8 |
-| **RISC-V cross toolchain** | 晶片要跑軟體;來源 ~180 MB、安裝數百 MB → external | Phase 9(external repo)|
+| **KLayout**(external repo) | 版圖檢視與腳本化 DRC;Magic / netgen 已進 core(Phase 6)| Phase 6 |
+| **Ibex 的綜合路徑** | 模擬/ lint 已通(Verilator);yosys 內建 SV 前端吃不下,需 `yosys-slang` 或 sv2v | Phase 8 |
+| **RISC-V 軟體工具**(組譯器起,必要才上 GCC cross) | 晶片要跑軟體;EDA 工具本身不需要 GCC cross。GCC cross 數百 MB → external、optional | Phase 9 |
 | cocotb 2 + pytest、多版本並存 | CVDP 等 benchmark 的工具 pin 與 core 不同 | Phase 10 |
 | DFT(ATPG/BIST)、SRAM 編譯器、CDC | 量產必備;開源選項有限 | 評估中 |
 | gdsfactory、類比版圖 | 類比 agent benchmark 的工具 | 後段 |
@@ -57,10 +60,10 @@ docker 斷網全測(build+verify+regression+audit 零網路)。
 | Phase | 內容 | 驗收 |
 |---|---|---|
 | 1–5 ✅ | ICE40 e2e、Python 工具鏈 + ECP5 + 形式、OpenROAD P&R + ngspice + cocotb、SERV 基線、XLS | 見 [docs/MVP.md](docs/MVP.md) |
-| **6** | 物理驗證閉環:KLayout(wheel 例外)、Magic、netgen;SERV 的 GDS 跑回驗 | verify 新增 gate;DRC/LVS 有明確 PASS/FAIL |
+| **6** | 物理驗證閉環:Magic、netgen(core)+ KLayout(external `eda-cad-builder-klayout`)| 8 個 gate:DRC 正反、萃取 → SPICE、GDS 讀回、LVS 正反(✅ darwin;KLayout 與 sky130 版的回驗待 PDK repo)|
 | **7** | sky130(external `eda-cad-builder-pdk-sky130`)+ ORFS 相容層 | ORFS 內建設計在 sky130hd:DRC 0、LVS 0 |
-| **8** | Ibex 基線:綜合 / 模擬 / P&R;SV 前端壓力測試(yosys ↔ verilator 交叉對照) | 第二個真設計基線進 verify |
-| **9** | RISC-V toolchain(external `eda-cad-builder-toolchain-riscv`):GCC + picolibc + OpenOCD | SERV / Ibex 跑編譯出來的程式 |
+| **8** | Ibex 基線:模擬 ✅ / 綜合 ⏳;SV 前端壓力測試 | 2 個 gate(Verilator lint + 執行程式)。**發現**:yosys/iverilog 內建前端不吃套件限定型別,綜合需 `yosys-slang` 或 sv2v(見 [agent-benchmarks.md](docs/agent-benchmarks.md) §3.3)|
+| **9** | RISC-V 軟體:RV32 組譯器 / binutils 起步;GCC cross + picolibc 為 optional external | SERV / Ibex 跑編譯出來的程式 |
 | **10** | Agent 評測 harness(`tools/agentbench/`)+ 工具鏈 variants | 轉錄的公開 benchmark 可重現評分 |
 | **11** | 自我改進迴圈:評測失敗 → 分類 → 修工具鏈 / 養 skill → 回歸 → 分數回升 | 一次完整紀錄進 docs |
 
@@ -100,9 +103,9 @@ tools/build.sh                # 全量
 # 3)打包可搬遷 tarball
 tools/pack.sh
 
-# 4)驗證(61 項:ICE40/ECP5 端到端 + STA + P&R + 模擬 + ngspice + sby/smtbmc
+# 4)驗證(71 項:ICE40/ECP5 端到端 + STA + P&R + 模擬 + ngspice + sby/smtbmc
 #    + icebox + python HDL + cocotb + fusesoc + SERV 真設計基線全鏈
-#    + XLS HLS 前端 spec→GDS)
+#    + XLS HLS 前端 spec→GDS + Magic/netgen 物理驗證閉環 + Ibex 基線)
 tools/verify.sh
 
 # 5)MVP spec → GDS 全鏈(XLS HLS 前端; DSLX spec → IR → opt → Verilog
