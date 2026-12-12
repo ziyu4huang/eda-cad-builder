@@ -30,7 +30,7 @@ iverilog、verilator、openFPGALoader、**sta(OpenSTA)**、
 | Phase 2 | Python 工具鏈 + ECP5 + 形式驗證(SMT)鏈 | 兩平台全綠 |
 | Phase 3 | OpenROAD P&R e2e(asap7)+ ngspice + cocotb/fusesoc | 兩平台 verify 45/45 |
 | **Phase 4** | **真設計基線:[SERV](https://github.com/olofk/serv) RV32E CPU** — synth / fusesoc / ECP5 / STA / P&R / cocotb / formal 全鏈 | 兩平台 verify 56 項;regression darwin 49 PASS、linux 50 PASS |
-| **Phase 5** | **HLS 前端:[Google XLS](https://github.com/google/xls)** — DSLX spec → IR → opt → Verilog + spec→GDS 全鏈 MVP(mac16) | darwin verify 61 項(spec→GDS 5 gates);linux 待驗 |
+| **Phase 5** | **HLS 前端:[Google XLS](https://github.com/google/xls)** — DSLX spec → IR → opt → Verilog + spec→GDS 全鏈 MVP(mac16) | 兩平台 verify 61 項;regression darwin 52 PASS、linux 54 PASS(docker 斷網全測:build+verify+regression+audit 零網路) |
 
 真設計基線:SERV(bit-serial RV32E,~2.1kGE,世界最小 RISC-V、多次 tapeout 實績)
 取代玩具 counter 成為全工具鏈的驗證載體 — fixture 在 `tests/serv/`(含 wrapper、
