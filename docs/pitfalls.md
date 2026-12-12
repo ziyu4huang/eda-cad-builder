@@ -39,7 +39,7 @@
 | cmake `-DVAR=...` 設了卻沒效 | 無型別 → UNINITIALIZED cache var,`if(VAR)` 判 false | `-DVAR:STRING=...` |
 | boolector configure.sh 拒收 `--prefix=/` | 它只收空白分隔參數 | `--prefix / --path <dir>`;cmake 舊版相容走 `CMAKE_OPTS` env |
 | z3 configure 找不到 examples / 要 git describe | vendored 樹 slim 掉 examples、無 .git | `-DZ3_ENABLE_EXAMPLE_TARGETS=OFF -DZ3_INCLUDE_GIT_HASH=OFF -DZ3_INCLUDE_GIT_DESCRIBE=OFF`;z3 會把東西裝到 `usr/` → GNUInstallDirs 覆寫 + 防禦性併回 |
-| z3 5.5.0 建置炸 `#include <format>` not found / `std::format` 未宣告(gcc11;macOS/gcc13 無感)| z3 5.5.0 在 6 個 `src/ast/*.cpp` 直接用 C++23 `<format>`;libstdc++ **13** 起才有(gcc11 沒有)| `builder/z3.sh` 建置期注入 `src/util/format_compat.h`(有真 `<format>` 原封轉入;沒有退回 ostringstream 最小實作 — z3 的 29 個呼叫僅用 `{}` 佔位符,無 `{:` 規格/`{{` escape)+ sed 改寫 include,並 grep 斷言無殘留裸 include(上游升級新增檔案 → 加進 sed 清單)。`-DZ3_FORMAT_SHIM_FORCE` 測試開關限「無 `<format>` 宣告」的編譯器用(gcc13+/libc++ 的標準庫標頭會宣告真 `std::format`,與 shim 並存必 ambiguous)|
+| z3 5.5.0 建置炸 `#include <format>` not found / `std::format` 未宣告(gcc11 裸機 — RH8 devtoolset、Ubuntu 22.04 預設;macOS/gcc13 無感)| z3 5.5.0 在 6 個 `src/ast/*.cpp` 直接用 C++23 `<format>`;libstdc++ **13** 起才有(gcc11 沒有)→ 裸機手工建置必炸 fatal error| `builder/z3.sh` 建置期把 spdlog bundled fmt(11.0.2,repo 內既有,與 opensta.sh 的 `<fmt/core.h>` 同源)以 `FMT_HEADER_ONLY` 佈進 `src/util/fmt/`、生成 `src/util/std_format_compat.h`(有真 `<format>` 原封轉入;沒有 → `using fmt::format` 提供真實語意,29 個呼叫端參數全為 unsigned/int/std::string/const char*,fmt 原生支援)+ sed 改寫 include,並 grep 斷言無殘留裸 include(上游升級新增檔案 → 加進 sed 清單)。`-DZ3_FORMAT_SHIM_FORCE` 測試開關限「無 `<format>` 宣告」的編譯器用(gcc13+/libc++ 全樹建置時標準庫標頭會宣告真 `std::format`,與 shim 並存必 ambiguous)|
 | icestorm 的 install sed 產生 `//share/icebox`(雙斜線) | PREFIX=/ + 模板拼出雙斜線 | 修復 pattern 用 `"[/*]*share/icebox"` |
 
 ## Phase 3:ngspice / cocotb / OpenROAD P&R e2e
