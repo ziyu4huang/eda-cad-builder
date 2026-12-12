@@ -39,6 +39,7 @@
 | cmake `-DVAR=...` 設了卻沒效 | 無型別 → UNINITIALIZED cache var,`if(VAR)` 判 false | `-DVAR:STRING=...` |
 | boolector configure.sh 拒收 `--prefix=/` | 它只收空白分隔參數 | `--prefix / --path <dir>`;cmake 舊版相容走 `CMAKE_OPTS` env |
 | z3 configure 找不到 examples / 要 git describe | vendored 樹 slim 掉 examples、無 .git | `-DZ3_ENABLE_EXAMPLE_TARGETS=OFF -DZ3_INCLUDE_GIT_HASH=OFF -DZ3_INCLUDE_GIT_DESCRIBE=OFF`;z3 會把東西裝到 `usr/` → GNUInstallDirs 覆寫 + 防禦性併回 |
+| z3 5.5.0 建置炸 `#include <format>` not found / `std::format` 未宣告(gcc11;macOS/gcc13 無感)| z3 5.5.0 在 6 個 `src/ast/*.cpp` 直接用 C++23 `<format>`;libstdc++ **13** 起才有(gcc11 沒有)| `builder/z3.sh` 建置期注入 `src/util/format_compat.h`(有真 `<format>` 原封轉入;沒有退回 ostringstream 最小實作 — z3 的 29 個呼叫僅用 `{}` 佔位符,無 `{:` 規格/`{{` escape)+ sed 改寫 include,並 grep 斷言無殘留裸 include(上游升級新增檔案 → 加進 sed 清單)。`-DZ3_FORMAT_SHIM_FORCE` 測試開關限「無 `<format>` 宣告」的編譯器用(gcc13+/libc++ 的標準庫標頭會宣告真 `std::format`,與 shim 並存必 ambiguous)|
 | icestorm 的 install sed 產生 `//share/icebox`(雙斜線) | PREFIX=/ + 模板拼出雙斜線 | 修復 pattern 用 `"[/*]*share/icebox"` |
 
 ## Phase 3:ngspice / cocotb / OpenROAD P&R e2e
@@ -60,6 +61,7 @@
 | cocotb gpi 報 `Unable to open lib : dlopen(, ...)`(空檔名) | embed.cpp 以 `LIBPYTHON_LOC` env 定位 libpython,build 期未烤出正確值 | runtime 顯式給 `LIBPYTHON_LOC=$STAGE/lib/libpython3.12.dylib`(Linux:`.so.1.0`) |
 | ngspice 在 verify.sh 必 FAIL、單跑必過 | common.sh 的 `set -o pipefail`:`cmd | grep -q` 早退 → cmd 吃 SIGPIPE(141)蓋掉 grep 的 0 | 產物寫檔再對檔 grep;或 pipeline 末段不早退(吃完整輸出)|
 | nextpnr-ice40 在 Linux `ld: cannot find -lz`(Phase 2 過、後來炸)| boost_iostreams 的 link 介面帶裸 `-lz`;舊 prereq 映像有 zlib1g-dev 蒙混,v2 精簡映像移除後現形(ecp5 腳本早有此修,ice40 漏)| `-DCMAKE_EXE_LINKER_FLAGS="-L$LIBS_ROOT/zlib/lib"`(vendored libz.a 靜態連結,本來就是設計)|
+| ngspice 在 fresh clone 的另一台 host 炸 `missing: line 81: aclocal-1.16: command not found`(Error 127);docker(cp -a 保 mtime)與 macOS 都蒙混 | git checkout 把全樹 mtime 重置為 checkout 當下、依 index(字母)序遞增 → `configure.ac` 比 `aclocal.m4`「新」;Linux GNU make ≥ 4.3 以 **ns 精度**比較 → 觸發 maintainer-mode 重生(`aclocal.m4`←`configure.ac`、BUILT_SOURCES←`.y/.l`),裸機沒有 automake 1.16(tarball 生成者的版本號寫死在 missing 呼叫裡)→ 127;macOS 內建 make 3.81 只做**秒級**比較,同秒視相等 → 蒙混 | `builder/ngspice.sh` 於 configure 前依依賴序 touch:來源(`.ac/.am/.m4/.y/.l/.admst`)→ `aclocal.m4` → `configure`/`config.h.in` → `Makefile.in`/`GNUmakefile.in` → yacc/lex 產生物。「tarball pre-generated autotools + 經 git 傳輸」的組件炸同錯,套同一條鏈 |
 
 ## 測試/驗證基礎設施
 

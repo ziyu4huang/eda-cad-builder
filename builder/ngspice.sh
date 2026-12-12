@@ -8,6 +8,27 @@
 set -e
 cd "$(prepare_src ngspice)"
 
+# --- autotools mtime 鏈正規化(見 docs/pitfalls.md「git checkout mtime skew」)---
+# vendor 樹經 git 傳輸(clone/worktree)後,全樹 mtime = checkout 當下、依 index
+# (字母)序遞增 → 「產生物比來源舊」的假象;Linux GNU make ≥ 4.3(ns 精度)會
+# 觸發 maintainer-mode 重生:aclocal.m4 ← configure.ac → missing aclocal-1.16
+# → Error 127、BUILT_SOURCES(parse-bison/inpptree-parser/cmpp 的 yacc/lex 產物)
+# ← .y/.l。release tarball 的 mtime 鏈原本正確;macOS make 3.81 只做秒級比較會
+# 蒙混(全秒相等 = 不重生)。依依賴序(舊 → 新)touch,徹底解除所有重生規則:
+# 來源(.ac/.am/.m4/.y/.l/adms 模板)→ aclocal.m4 → configure/config.h.in →
+# 全部 Makefile.in → yacc/lex 產生物。
+find . \( -name '*.ac' -o -name '*.am' -o -name '*.m4' -o -name '*.y' -o -name '*.l' \
+          -o -name '*.admst' \) -exec touch {} +
+find . -name aclocal.m4 -exec touch {} +
+touch configure src/include/ngspice/config.h.in
+find . \( -name 'Makefile.in' -o -name 'GNUmakefile.in' \) -exec touch {} +
+touch src/frontend/parse-bison.c src/frontend/parse-bison.h src/frontend/parse-bison-y.h
+touch src/spicelib/parser/inpptree-parser.c src/spicelib/parser/inpptree-parser.h \
+      src/spicelib/parser/inpptree-parser-y.h
+touch src/xspice/cmpp/ifs_yacc.c src/xspice/cmpp/ifs_yacc.h src/xspice/cmpp/ifs_yacc_y.h \
+      src/xspice/cmpp/mod_yacc.c src/xspice/cmpp/mod_yacc.h src/xspice/cmpp/mod_yacc_y.h \
+      src/xspice/cmpp/ifs_lex.c src/xspice/cmpp/mod_lex.c
+
 ./configure --prefix=/ \
     --with-readline=no \
     --without-x \
