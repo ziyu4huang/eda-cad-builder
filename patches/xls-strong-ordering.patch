@@ -1,0 +1,15 @@
+--- a/xls/codegen/codegen_pass.h
++++ b/xls/codegen/codegen_pass.h
+@@ -309,8 +309,10 @@
+  public:
+   // Ordering for blocks lexicographically by name.
+   struct BlockByName {
+-    std::strong_ordering operator()(const Block* lhs, const Block* rhs) const {
+-      return lhs->name() <=> rhs->name();
++    // vendored abseil 20250512 的 btree 不吃 std::strong_ordering →
++    // 退化為 bool strict-weak ordering(語意同序)
++    bool operator()(const Block* lhs, const Block* rhs) const {
++      return lhs->name() < rhs->name();
+     }
+   };
+ 

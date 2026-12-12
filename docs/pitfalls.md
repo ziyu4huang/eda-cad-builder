@@ -92,6 +92,24 @@
 | nextpnr-ecp5 `Unsupported package 'CABGA756' for 'LFE5U-25F/45F'` | nextpnr-ecp5 的 CABGA756 package 只有 85k 有 | SERV(170 port bits)用 `--85k --package CABGA756` |
 | SERV P&R slack -5ns(1ns period) | 最小化流程無 repair_timing、abc 只給 2-input 閘 → 深組合鏈 | 預期行為;SERV gate 判準 = 流程通 + DRT 零 violation + 產物,slack 記 QoR |
 
+## Phase 5(XLS HLS 前端)
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| protoc 拒編 `xls/ir/op.proto`:`edition 2024 is later than maximum supported 2023` | 上游約 2026-10 起把 *.proto 遷到 edition 2024(`import option` 語法也是 2024 專屬);vendored protobuf 31.1 最高支援 edition 2023 | pin 遷移前的 XLS 週發(v0.0.0-10303-gf677ff3a8;10402 之後開始遷移)。升 XLS 到 main 需先把 protobuf 升到 ≥33 並重編 or-tools→openroad 整條鏈 |
+| XLS 上游 Bazel-only(MODULE.bazel;grpc/boringssl/riegeli 等重依賴) | 上游無 CMake 建置 | `tools/gen_xls_cmake.py` 解析 BUILD 檔的依賴閉包 → 產生 `builder/xls-cmake/`(commit 產物;離線端免 bazel)。grpc 服務面以 `patches/xls-grpc-cut.patch` 剪除 |
+| binary link 後 module initializer(pass/delay-model 註冊)沒跑 | 物件在 static archive 裡未被引用 → linker 丟棄 | 每個 cc_library 對應 CMake OBJECT 庫,三個 binary 以 `$<TARGET_OBJECTS:>` 直接收物件(無 archive 丟棄問題) |
+| `default_pipeline is not registered` / `ALREADY_EXISTS: registered more than once` | 上游 `xls_pass_registry` 巨集把 pipeline txtpb 轉 binpb → embed → ModuleInitializer 註冊;離線端缺這條鏈(或 codegen registry 誤用 optimization 註冊函式) | xls.sh configure 期:protoc --python_out → `tools/xls_txtpb_to_binpb.py` 轉 binpb → emitter 內嵌 → `gen/` 的 pipeline_registration.cc(optimization/codegen 兩種模板,勿混用) |
+| 大量 `absl::down_cast` / `StatusOr<T&>` / `MutexLock(Mutex&)` / CHECK on iterator 編譯失敗 | vendored abseil 20250512 vs XLS pin 預期 20260107 的 API 落差(down_cast 移除、StatusOr<T&>/MutexLock ref ctor/非 stream 型別 fallback 是 2026 才有) | 升 abseil 會迫使 protobuf→or-tools→openroad 整條鏈重編,故改 XLS 端:`tools/xls_compat_include/`(include_next 疊加 down_cast)、patches(`xls-statusor-ref`/`xls-strong-ordering`)、MutexLock 取址正規化(xls.sh 內 perl)、abseil.sh install 後補 check_op fallback |
+| `OR_PROTO_DLL` 未定義(編 or-tools 的 pb.h) | or-tools 的 pb.h 用該 macro,定義掛在 or-tools target 的 INTERFACE compile definitions;XLS 的 proto 編譯單元直接 include 該 header 但未連 or-tools | 全專案 `add_compile_definitions(OR_PROTO_DLL=)`(非 Windows 即空值;上游 cpp.cmake 同款) |
+| estimator model 載入即炸(numpy/scipy) | data-driven op model 在 EstimatorModel 建構時跑曲線擬合(scipy nnls) | vendor 真 numpy 1.26.4(pypkgs setup.py 建置;`distutils shim` + `msvccompiler` stub — 見 builder/pypkgs.sh);scipy 只用 nnls → `tools/xls_pyshim` 純 python Lawson-Hanson。scipy 本體不 vendor |
+| xls.sh 逐行讀 TSV manifest 欄位錯位 | bash `IFS=$'\t'` 的 tab 屬 IFS whitespace → 連續 tab(空欄位)被摺成一個分隔符 | 空欄位以 `-` 佔位(永不出現在實值) |
+| OpenROAD 讀綜合 netlist:syntax error / DRT-0305 `zero_` GROUND net | XLS codegen 產 Verilog `function`(mul 等)→ yosys 非 SV parse 會留 `16'hxxxx` 死碼與帶 `/` 路徑的跳脫識別字元(reader 不吃;常數 net 被標 GROUND 拒 route) | yosys 綜合:`read_verilog -sv` + `synth` 後接 `opt_clean -purge; rename -enumerate`;尾端 hilomap 照 SERV 慣例 |
+| OpenROAD 26Q4 無 `write_gds` 指令、`-Python` 未編 | GDS 輸出只有 C++ API(odb gdsout),無 dbBlock→GDS 轉換、swig 未曝露 | `tools/def2gds.py`:解析 routed DEF(die/pins/NETS routing)直接產 GDSII binary。MVP 邊界:無 std-cell 內部幾何(fixture 無 cell GDS)與 via 切割層,圖層映射 M<n>→100+n |
+| bazel `xls_cc_embed_data`(subprocess_helper binary 內嵌)無對應 | 資料來源是 cc_binary 的 bytes(非檔案) | CMake custom command:先建 helper binary 再跑 emitter(`tools/xls_embed_data_emitter.py`,仿上游模板) |
+| `xls/common/runfiles`(python)在離線端找不到 runfiles | 上游建置期產生器經 bazel runfiles 取樣板 | `tools/xls_pyshim/python/runfiles.py`:`com_google_xls/<rel>` 對映到建置副本(env XLS_BUILD_SOURCE_ROOT;PYTHONPATH 前置) |
+| googleapis/pprof 的 proto 檔(import `google/api/field_behavior.proto`、`proto/profile.proto`) | XLS proto import 三個外部單檔 | 單檔 vendor(vendor.sh 內 pin commit+MANIFEST;field_behavior/pprof)+ 生成編譯 descriptor(descriptor table 需進 binary,由 _collect 對含 proto 的 binary 注入) |
+
 ## 教訓(流程面)
 
 1. 新增組件前先 `grep -rn "python3\|pkg-config\|ZLIB\|Boost" <src>/CMakeLists.txt <src>/configure.ac` — 上游對系統標頭的隱性依賴幾乎都在這幾個關鍵字附近。

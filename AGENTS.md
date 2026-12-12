@@ -46,7 +46,8 @@ bash -c 'set -e; source builder/common.sh; export PATH="$STAGE_ROOT/bin:$PATH";
 ```bash
 tools/build.sh                     # 全量離線建置 → output/stage
 # START=<comp> / ONLY=<comp>       # 續建 / 單組件(極快迭代:python ~5min)
-tools/verify.sh                    # 56 項煙囪驗證(全綠 = 建置可信)
+tools/verify.sh                    # 61 項煙囪驗證(全綠 = 建置可信)
+tools/xls2gds.sh                   # MVP:XLS DSLX spec → GDS 全鏈(mac16)
 tools/regression.sh                # 上游回歸 → docs/regression-baseline-<os>-<arch>.md(自動重產)
 tools/audit-offline.sh             # 離線性稽核(零網路 + vendor 完整)
 tools/vendor.sh                    # (網路機)抓來源 + 更新 MANIFEST;skip-existing,重跑安全
@@ -71,7 +72,7 @@ tools/test-linux-docker.sh         # Linux 斷網驗證(階段一備映像 → �
    `hilomap -singleton -hicell TIEHIx1_ASAP7_75t_R H -locell TIELOx1_ASAP7_75t_R L`
    — 常數 net 不映射成 tie cell 會被 detailed_route 拒絕(DRT-0305)。
 3. cocotb fixture:所有 rtl 檔統一 `timescale`;跑的時候帶 `COCOTB_RESOLVE_X=ZEROS`。
-4. 計數會變 — 通知(README/AGENTS 的「56 項」表述)跟著更新。
+4. 計數會變 — 通知(README/AGENTS 的「61 項」表述)跟著更新。
 
 ### C. 新增 regression suite
 `tools/regression.sh` 加 `suite "名稱" <dir> <cmd>`(log 名會做 `/` sanitize)+
@@ -90,7 +91,7 @@ tools/test-linux-docker.sh         # Linux 斷網驗證(階段一備映像 → �
 
 ## 驗收標準(改動完成 = 全部成立)
 
-1. `tools/verify.sh` 全綠(目前 **56 項**,兩平台)。
+1. `tools/verify.sh` 全綠(目前 **61 項**,兩平台)。
 2. `tools/regression.sh` 兩平台 0 FAIL(重跑與 baseline 一致;速度數字僅供相對對照)。
 3. `tools/audit-offline.sh` 通過(有新的網路抓取路徑 = 違反離線契約)。
 4. 新增的坑**當場寫進** `docs/pitfalls.md`(症狀 → 根因 → 修法三欄)。

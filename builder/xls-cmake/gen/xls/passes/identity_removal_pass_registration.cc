@@ -1,0 +1,19 @@
+// Generated file. Do not edit. (gen_xls_cmake.py; 仿 upstream pass_registration.cc.tmpl)
+
+
+#include "xls/passes/identity_removal_pass.h"
+
+#include "absl/log/check.h"
+#include "xls/common/module_initializer.h"
+#include "xls/passes/optimization_pass_registry.h"
+
+namespace xls::pass_registration {
+
+XLS_REGISTER_MODULE_INITIALIZER(xls_passes_identity_removal_pass, {
+  CHECK_OK(RegisterOptimizationPass<IdentityRemovalPass>(IdentityRemovalPass::kName));
+  RegisterOptimizationPassInfo(IdentityRemovalPass::kName,
+                               "IdentityRemovalPass",
+                               "xls/passes/identity_removal_pass.h");
+});
+
+}  // namespace xls::pass_registration

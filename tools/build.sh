@@ -21,6 +21,8 @@ log "sources=$SRC_DIR  stage=$STAGE_ROOT"
 #            → SMT solvers(z3/yices/boolector/bitwuzla)→ formal 前端(sby/eqy/mcy)
 #            → 純 python 套件(amaranth/migen、cocotb/fusesoc)→ prjtrellis
 #            → nextpnr-ecp5 → ngspice(SPICE 模擬,連 readline 依賴置於模擬器群)
+#            → boringssl(XLS big_int 的 BN 後端,只建 crypto)
+#            → xls(DSLX→IR→Verilog HLS 前端;最尾,吃 protobuf/ortools/z3/boringssl/pypkgs)
 COMPONENTS=(
     toolchain
     cmake
@@ -65,12 +67,14 @@ COMPONENTS=(
     yices
     boolector
     bitwuzla
+    boringssl
     pypkgs
     sby
     eqy
     mcy
     prjtrellis
     nextpnr-ecp5
+    xls
 )
 
 skip=1

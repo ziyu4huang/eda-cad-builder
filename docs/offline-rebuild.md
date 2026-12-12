@@ -104,6 +104,9 @@ grep -rEn "curl |wget |git clone|git fetch|git pull|https?://" tools/build.sh bu
 | openFPGALoader | cmake | 經 pkg-config 找 vendored libusb/libftdi/zlib |
 | OpenSTA | cmake | **單一建置雙消費**:stage `bin/sta` + `_libs/opensta/libOpenSTA.a`(OpenROAD 以 `USE_SYSTEM_OPENSTA=ON` 連結);CUDD_DIR 指向 vendored cudd |
 | OpenROAD 26Q4 | cmake | pin 26Q4 tag(CMake 建置,上游已標 deprecated);`USE_SYSTEM_OPENSTA=ON`;syn 模組/slang 前端經 patch 移除(綜合=yosys);vendored 樹已 slim 回歸測試資料 |
+| cython 0.29.37 / numpy 1.26.4 / absl-py / protobuf(py) | setup.py install(複製式安裝) | XLS 建置期產生器依賴;numpy 建置要 `distutils-precedence.pth`(手補)+ 先 import setuptools + `msvccompiler` stub(setuptools 74+ 移除;見 builder/pypkgs.sh);numpy install 段繞過新 setuptools 的 scripts copy bug,手動複製 build 產物 |
+| boringssl 0.20251002.0 | cmake | 只為 XLS big_int 的 BN_*;`gen/sources.cmake` 與 pki/tool 目錄不可 slim(generate/install 需要);BUILD_TESTING=OFF 免 Go |
+| XLS v0.0.0-10303-gf677ff3a8 | 自產 CMake(`tools/gen_xls_cmake.py` 產 `builder/xls-cmake/`,commit 產物) | 上游 Bazel-only;詳見 docs/pitfalls.md「Phase 5」。建置動線:prepare(複製 vendor)→ patches(grpc-cut/statusor-ref/strong-ordering/subprocess)→ mutexlock 取址正規化 → python 產生器(estimator lookup/pipeline binpb;numpy+nnls shim)→ cmake → 三 binary(ir_converter_main/opt_main/codegen_main)+ DSLX stdlib 進 `share/xls/dslx/stdlib` |
 
 ## 已知平台備註
 

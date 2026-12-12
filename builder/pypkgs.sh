@@ -11,7 +11,8 @@ set -e
 # 來源:每個 sdist 先複製進 BUILD_DIR(維持 vendor 唯讀)
 for pkg in amaranth jschon rfc3986 pyvcd jinja2 markupsafe click migen \
            find_libpython setuptools attrs six pyparsing pyyaml \
-           simplesat okonomiyaki fusesoc edalize cocotb; do
+           simplesat okonomiyaki fusesoc edalize cocotb absl-py pyprotobuf \
+           numpy cython; do
     prepare_src "$pkg" >/dev/null
 done
 
@@ -50,6 +51,13 @@ install_pkg markupsafe markupsafe 3.0.4 src
 install_pkg click      click      8.5.1 src
 install_pkg migen      migen      0.6.dev0
 
+# ---- XLS 建置期產生器依賴(delay/area lookup .cc 生成;見 builder/xls.sh)------
+# absl-py:xls 產生器腳本(absl.flags/app)。import 目錄 = absl
+install_pkg absl-py     absl        2.1.0
+# python-protobuf runtime:sdist 本身即純 python(google/ 命名空間);跑 generate_*
+# 時以 PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python(無 upb C ext)
+install_pkg pyprotobuf  google      6.31.1
+
 # ---- fusesoc 2.1 依賴鏈(全部純 python)--------------------------------------
 install_pkg fusesoc     fusesoc     2.1
 install_pkg edalize     edalize     0.4.1
@@ -70,11 +78,80 @@ install_pkg find_libpython find_libpython 0.5.1 src
 # ---- setuptools(setuptools 預先複製;cocotb setup.py 需要它)----------------
 # 刻意 pin 79.x:setup.py install 自 setuptools 80 起被移除;離線 legacy 建置
 # (cocotb 1.9 era)需要它。wheel/bdist_wheel 不引入 — install 指令即可。
-rm -rf "$SITE/setuptools" "$SITE/setuptools-79.0.1.dist-info" "$SITE/_distutils_hack"
+rm -rf "$SITE/setuptools" "$SITE/setuptools-79.0.1.dist-info" "$SITE/_distutils_hack" \
+       "$SITE/pkg_resources"
 cp -R "$BUILD_DIR/setuptools/setuptools" "$SITE/"
 [ -d "$BUILD_DIR/setuptools/_distutils_hack" ] && cp -R "$BUILD_DIR/setuptools/_distutils_hack" "$SITE/"
+# pkg_resources:numpy.distutils → setuptools.command.easy_install 的依賴(sdist
+# 裡是獨立頂層目錄,setup.py install 會一併裝;複製式安裝手補)
+[ -d "$BUILD_DIR/setuptools/pkg_resources" ] && cp -R "$BUILD_DIR/setuptools/pkg_resources" "$SITE/"
+# distutils shim 的 .pth(setup.py install 會生成;sdist 複製式安裝要手補) —
+# py3.12 無 stdlib distutils,numpy 1.26 setup.py 的 `from distutils.errors …`
+# 靠這個 shim(_distutils_hack)供應
+printf "import os; var = 'SETUPTOOLS_USE_DISTUTILS'; enabled = os.environ.get(var, 'local') == 'local'; enabled and __import__('_distutils_hack').add_shim();\n" \
+    > "$SITE/distutils-precedence.pth"
 mkdir -p "$SITE/setuptools-79.0.1.dist-info"
 printf 'Metadata-Version: 2.1\nName: setuptools\nVersion: 79.0.1\n' > "$SITE/setuptools-79.0.1.dist-info/METADATA"
+
+# ---- XLS 建置期 numpy:estimator model 載入即擬合(np/nnls)→ sdist 原地編譯 ----
+# 1.26.4 setup.py 路線(numpy.distutils 自帶,免外部 BLAS;C ext 不 link libpython)
+# numpy setup.py 先 import distutils 才 import setuptools → 以 -c 先載 setuptools
+# (distutils shim 由 setuptools 的 _distutils_hack .pth 啟用,見上段)
+step "cython: sdist setup.py install(numpy 1.26 generate_cython 需要)"
+(cd "$BUILD_DIR/cython" && "$STAGE_ROOT/bin/python3" setup.py \
+    install --prefix="$OUTPUT_DIR" >/dev/null)
+
+step "numpy: sdist setup.py install(estimator 擬合用)"
+# setuptools >= 74 的 local distutils 已移除 msvc* 模組;numpy 1.26 的
+# numpy.distutils 三處無條件 import 會炸 — darwin/linux 的 gcc/clang 建置
+# 根本用不到,一律 stub 成 no-op / object 基底
+"$STAGE_ROOT/bin/python3" - "$BUILD_DIR/numpy" <<'PYEOF'
+import pathlib, sys
+root = pathlib.Path(sys.argv[1])
+edits = {
+    'numpy/distutils/mingw32ccompiler.py': [(
+        'from distutils.msvccompiler import get_build_version as get_build_msvc_version',
+        'try:\n'
+        '    from distutils.msvccompiler import get_build_version as get_build_msvc_version\n'
+        'except ImportError:  # setuptools>=74 的 distutils 已移除;非 MSVC 建置用不到\n'
+        '    def get_build_msvc_version():\n'
+        '        return 0.0\n')],
+    'numpy/distutils/msvccompiler.py': [(
+        'from distutils.msvccompiler import MSVCCompiler as _MSVCCompiler',
+        'try:\n'
+        '    from distutils.msvccompiler import MSVCCompiler as _MSVCCompiler\n'
+        'except ImportError:  # 非 MSVC 建置不會實體化此類 → object 基底即可\n'
+        '    _MSVCCompiler = object\n')],
+    'numpy/distutils/msvc9compiler.py': [(
+        'from distutils.msvc9compiler import MSVCCompiler as _MSVCCompiler',
+        'try:\n'
+        '    from distutils.msvc9compiler import MSVCCompiler as _MSVCCompiler\n'
+        'except ImportError:  # 非 MSVC 建置不會實體化此類 → object 基底即可\n'
+        '    _MSVCCompiler = object\n')],
+}
+for rel, pairs in edits.items():
+    p = root / rel
+    s = p.read_text()
+    for old, new in pairs:
+        assert old in s, f'{rel}: pattern not found'
+        s = s.replace(old, new)
+    p.write_text(s)
+print('numpy msvc stubs applied')
+PYEOF
+(cd "$BUILD_DIR/numpy" && "$STAGE_ROOT/bin/python3" -c \
+    "import sys, os; sys.argv = ['setup.py', 'build']; \
+     import setuptools; import distutils; \
+     globals()['__file__'] = os.path.abspath('setup.py'); \
+     exec(compile(open('setup.py').read(), 'setup.py', 'exec'))" >/dev/null)
+# 新 setuptools 的 install 在 numpy.distutils 的 scripts copy 上會炸
+# (cannot copy tree build/scripts.*)→ 繞過 install:手動複製 build 產物
+NUMPY_LIB="$(ls -d "$BUILD_DIR/numpy/build/lib."* | head -1)"
+rm -rf "$SITE/numpy"
+cp -R "$NUMPY_LIB/numpy" "$SITE/"
+# f2py script(install command 會裝的東西;手補 + env python3 契約)
+rm -f "$OUTPUT_DIR/bin/f2py"
+printf '#!/usr/bin/env python3\nimport sys\nfrom numpy.f2py.f2py2e import run_main\nsys.exit(run_main())\n' > "$OUTPUT_DIR/bin/f2py"
+chmod +x "$OUTPUT_DIR/bin/f2py"
 
 # ---- cocotb 1.9.2:sdist 原地編譯(setup.py install;VPI 模組連 shared libpython)
 # setuptools 79 的 install 會忽略 --root(--prefix=/ 會直接寫 /lib → Read-only FS),
@@ -98,4 +175,6 @@ chmod +x "$OUTPUT_DIR/bin/fusesoc"
 "$STAGE_ROOT/bin/python3" -c "import amaranth, migen, vcd, jinja2, markupsafe, jschon, rfc3986; print('pypkgs import OK')"
 "$STAGE_ROOT/bin/python3" -c "import yaml, pyparsing, attrs, simplesat, okonomiyaki, fusesoc, edalize, six; print('fusesoc chain import OK')"
 "$STAGE_ROOT/bin/python3" -c "import cocotb, find_libpython; print('cocotb import OK', cocotb.__version__)"
+"$STAGE_ROOT/bin/python3" -c "import absl, google.protobuf; print('xls codegen deps import OK')"
+"$STAGE_ROOT/bin/python3" -c "import Cython, numpy; print('cython+numpy import OK', numpy.__version__)"
 "$STAGE_ROOT/bin/python3" -c "from importlib.metadata import version; print('amaranth', version('amaranth'))"

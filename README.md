@@ -29,7 +29,8 @@ iverilog、verilator、openFPGALoader、**sta(OpenSTA)**、
 | Phase 1 | ICE40 端到端 + ASIC STA/PnR 鏈 | 兩平台全綠 |
 | Phase 2 | Python 工具鏈 + ECP5 + 形式驗證(SMT)鏈 | 兩平台全綠 |
 | Phase 3 | OpenROAD P&R e2e(asap7)+ ngspice + cocotb/fusesoc | 兩平台 verify 45/45 |
-| **Phase 4** | **真設計基線:[SERV](https://github.com/olofk/serv) RV32E CPU** — synth / fusesoc / ECP5 / STA / P&R / cocotb / formal 全鏈 | **兩平台 verify 56 項;regression darwin 49 PASS、linux 50 PASS** |
+| **Phase 4** | **真設計基線:[SERV](https://github.com/olofk/serv) RV32E CPU** — synth / fusesoc / ECP5 / STA / P&R / cocotb / formal 全鏈 | 兩平台 verify 56 項;regression darwin 49 PASS、linux 50 PASS |
+| **Phase 5** | **HLS 前端:[Google XLS](https://github.com/google/xls)** — DSLX spec → IR → opt → Verilog + spec→GDS 全鏈 MVP(mac16) | darwin verify 61 項(spec→GDS 5 gates);linux 待驗 |
 
 真設計基線:SERV(bit-serial RV32E,~2.1kGE,世界最小 RISC-V、多次 tapeout 實績)
 取代玩具 counter 成為全工具鏈的驗證載體 — fixture 在 `tests/serv/`(含 wrapper、
@@ -50,11 +51,16 @@ tools/build.sh                # 全量
 # 3)打包可搬遷 tarball
 tools/pack.sh
 
-# 4)驗證(56 項:ICE40/ECP5 端到端 + STA + P&R + 模擬 + ngspice + sby/smtbmc
-#    + icebox + python HDL + cocotb + fusesoc + SERV 真設計基線全鏈)
+# 4)驗證(61 項:ICE40/ECP5 端到端 + STA + P&R + 模擬 + ngspice + sby/smtbmc
+#    + icebox + python HDL + cocotb + fusesoc + SERV 真設計基線全鏈
+#    + XLS HLS 前端 spec→GDS)
 tools/verify.sh
 
-# 5)各工具上游回歸測試 → baseline 摘要(docs/regression-baseline-<os>-<arch>.md)
+# 5)MVP spec → GDS 全鏈(XLS HLS 前端; DSLX spec → IR → opt → Verilog
+#   → asap7 綜合 → OpenROAD P&R → GDSII;模擬驗證給第 4 參數)
+tools/xls2gds.sh tests/xls/spec/mac.x mac16 /tmp/mac-work tests/xls/mac_tb.v
+
+# 6)各工具上游回歸測試 → baseline 摘要(docs/regression-baseline-<os>-<arch>.md)
 tools/regression.sh
 
 # 輔助

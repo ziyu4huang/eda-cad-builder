@@ -394,5 +394,66 @@ else
     bad "sby SERV formal(見 $WORK/serv_alu/)"
 fi
 
+echo "== XLS HLS 前端(Phase 5):DSLX spec → GDS 全鏈 =="
+# mac16 = 16-bit MAC(wrap);spec 與 TB 在 tests/xls/,工具鏈動線與
+# tools/xls2gds.sh 一致(此處逐步跑,失敗點更精確)
+XW="$WORK/xls"; mkdir -p "$XW"
+# (1) DSLX → IR → 優化 IR → combinational Verilog
+if "$STAGE_ROOT/bin/ir_converter_main" \
+        --dslx_stdlib_path="$STAGE_ROOT/share/xls/dslx/stdlib" \
+        --top=mac16 tests/xls/spec/mac.x > "$XW/mac16.ir" \
+   && "$STAGE_ROOT/bin/opt_main" "$XW/mac16.ir" > "$XW/mac16.opt.ir" \
+   && "$STAGE_ROOT/bin/codegen_main" --generator=combinational --module_name=mac16 \
+        --output_verilog_path="$XW/mac16.v" "$XW/mac16.opt.ir" >/dev/null 2>&1 \
+   && grep -q 'module mac16' "$XW/mac16.v"; then
+    ok "XLS:DSLX spec → IR → opt → combinational Verilog($XW/mac16.v)"
+else
+    bad "XLS HLS 前端(見 $XW/)"
+fi
+# (2) 生成 Verilog 的行為驗證:self-checking TB(黃金值 =(a*b+c) mod 2^16)
+if iverilog -g2012 -o "$XW/mac16.sim" "$XW/mac16.v" tests/xls/mac_tb.v \
+   && vvp "$XW/mac16.sim" | grep -q 'MAC16_TB_ALL_PASS'; then
+    ok "XLS mac16 行為驗證(iverilog self-checking TB,38 vectors)"
+else
+    bad "XLS mac16 模擬(見 $XW/mac16.sim)"
+fi
+# (3) asap7 綜合:-sv 讀 function;opt_clean -purge 清 function 展開殘留;
+#     rename -enumerate:跳脫識別字元含 '/' 會讓 OpenROAD reader 炸;
+#     尾端 hilomap — 常數 net 不映射成 tie cell 會被 detailed_route 拒絕(DRT-0305)
+if yosys -p "read_verilog -sv $XW/mac16.v; synth -top mac16 -flatten; \
+opt_clean -purge; rename -enumerate; \
+dfflibmap -liberty tests/pnr/asap7_pnr_seq_ss.lib; \
+abc -liberty tests/pnr/asap7_pnr_cells_ss.lib; \
+hilomap -singleton -hicell TIEHIx1_ASAP7_75t_R H -locell TIELOx1_ASAP7_75t_R L; \
+clean; write_verilog -noattr $XW/mac16_synth.v" >/dev/null 2>&1 \
+   && [ -s "$XW/mac16_synth.v" ]; then
+    ok "yosys asap7 綜合 XLS mac16(-sv+opt_clean+rename+hilomap)"
+else
+    bad "yosys 綜合 XLS mac16"
+fi
+# (4) OpenROAD P&R(組合邏輯:無 CTS/SDC)→ routed DEF + 零 DRC
+if WORK_DIR="$XW" REPO_ROOT="$REPO_ROOT" \
+        NETLIST="$XW/mac16_synth.v" TOP=mac16 \
+        DRC_RPT="$XW/mac16_drc.rpt" DEF_OUT="$XW/mac16_out.def" \
+        "$STAGE_ROOT/bin/openroad" -no_init -exit tests/xls/pnr_comb_flow.tcl \
+        > "$XW/pnr.log" 2>&1 \
+   && [ -s "$XW/mac16_out.def" ] \
+   && { [ ! -s "$XW/mac16_drc.rpt" ]; }; then
+    ok "OpenROAD P&R XLS mac16(routed DEF,零 DRC violation)"
+else
+    bad "OpenROAD P&R XLS mac16(見 $XW/pnr.log)"
+fi
+# (5) GDSII 產出:非空 + 頭尾記錄合法(HEADER v6 / ENDLIB)
+if "$STAGE_ROOT/bin/python3" "$REPO_ROOT/tools/def2gds.py" --cell-name=mac16 \
+        tests/pnr/asap7_tech_1x_201209.lef "$XW/mac16_out.def" "$XW/mac16.gds" \
+        > "$XW/gds.log" 2>&1 \
+   && [ -s "$XW/mac16.gds" ] \
+   && [ "$(head -c 4 "$XW/mac16.gds" | od -An -tx1 | tr -d ' \n')" = "00060002" ] \
+   && [ "$(tail -c 4 "$XW/mac16.gds" | od -An -tx1 | tr -d ' \n')" = "00040400" ]; then
+    ok "GDSII tap-out($XW/mac16.gds,routed DEF → GDS;$(wc -c < "$XW/mac16.gds") bytes)"
+else
+    bad "GDS 產出(見 $XW/gds.log)"
+fi
+
 echo "== summary: $pass pass, $fail fail =="
 [ "$fail" -eq 0 ]

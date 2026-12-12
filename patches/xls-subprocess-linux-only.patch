@@ -1,0 +1,31 @@
+--- a/xls/common/subprocess.cc
++++ b/xls/common/subprocess.cc
+@@ -15,7 +15,9 @@
+ #include "xls/common/subprocess.h"
+ 
+ #include <fcntl.h>
++#if defined(__linux__)
+ #include <linux/memfd.h>
++#endif
+ #include <signal.h>  // NOLINT
+ #include <spawn.h>
+ #include <stdlib.h>  // NOLINT for WIFEXITED, WEXITSTATUS; not in <cstdlib>
+@@ -154,6 +156,10 @@
+ };
+ 
+ absl::StatusOr<CleanableFd> GetSubprocessHelperFd() {
++#if !defined(__linux__)
++  // 上游 target_compatible_with 限 Linux(memfd 機制);macOS 走不到此路
++  return absl::InternalError("subprocess helper memfd is Linux-only");
++#else
+   int raw_fd = memfd_create("subprocess_helper", MFD_CLOEXEC);
+   CleanableFd fd(raw_fd);
+   if (fd == -1) {
+@@ -171,6 +177,7 @@
+         "Failed to seek subprocess helper in memfd: ", Strerror(errno)));
+   }
+   return std::move(fd);
++#endif  // __linux__
+ }
+ 
+ absl::StatusOr<pid_t> ExecInChildProcess(

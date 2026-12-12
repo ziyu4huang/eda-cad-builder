@@ -1,0 +1,78 @@
+--- a/xls/synthesis/yosys/yosys_synthesis_service.h
++++ b/xls/synthesis/yosys/yosys_synthesis_service.h
+@@ -12,6 +12,9 @@
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+ 
++// Offline build note: grpc 服務面(target grpc/boringssl)被剪除;只保留
++// in-process 的 RunSynthesis/RunNextPNR/RunSTA subprocess 邏輯。
++// 由 builder/xls-patches/grpc-cut.patch 套用(僅建置副本,vendor 保持 pristine)。
+ #ifndef XLS_SYNTHESIS_YOSYS_YOSYS_SYNTHESIS_SERVICE_H_
+ #define XLS_SYNTHESIS_YOSYS_YOSYS_SYNTHESIS_SERVICE_H_
+ 
+@@ -23,16 +26,12 @@
+ #include "absl/status/status.h"
+ #include "absl/status/statusor.h"
+ #include "absl/types/span.h"
+-#include "grpcpp/server.h"
+-#include "grpcpp/server_context.h"
+-#include "grpcpp/support/status.h"
+ #include "xls/synthesis/synthesis.pb.h"
+-#include "xls/synthesis/synthesis_service.grpc.pb.h"
+ 
+ namespace xls {
+ namespace synthesis {
+ 
+-class YosysSynthesisServiceImpl : public SynthesisService::Service {
++class YosysSynthesisServiceImpl {
+  public:
+   explicit YosysSynthesisServiceImpl(
+       std::string_view yosys_path, std::string_view nextpnr_path,
+@@ -54,10 +53,6 @@
+         synthesis_only_(synthesis_only),
+         use_system_verilog_(use_system_verilog) {}
+ 
+-  ::grpc::Status Compile(::grpc::ServerContext* server_context,
+-                         const CompileRequest* request,
+-                         CompileResponse* result) override;
+-
+   // Run the given arguments as a subprocess with InvokeSubprocess.
+   // InvokeSubprocess is wrapped because the error message can be very large (it
+   // includes both stdout and stderr) which breaks propagation of the error via
+--- a/xls/synthesis/yosys/yosys_synthesis_service.cc
++++ b/xls/synthesis/yosys/yosys_synthesis_service.cc
+@@ -32,9 +32,6 @@
+ #include "absl/time/clock.h"
+ #include "absl/time/time.h"
+ #include "absl/types/span.h"
+-#include "grpcpp/server.h"
+-#include "grpcpp/server_context.h"
+-#include "grpcpp/support/status.h"
+ #include "xls/common/file/filesystem.h"
+ #include "xls/common/file/temp_directory.h"
+ #include "xls/common/status/ret_check.h"
+@@ -45,24 +42,7 @@
+ 
+ namespace xls {
+ namespace synthesis {
+-
+-::grpc::Status YosysSynthesisServiceImpl::Compile(
+-    ::grpc::ServerContext* server_context, const CompileRequest* request,
+-    CompileResponse* result) {
+-  auto start = absl::Now();
+-
+-  absl::Status synthesis_status = RunSynthesis(request, result);
+-  if (!synthesis_status.ok()) {
+-    return ::grpc::Status(grpc::StatusCode::INTERNAL,
+-                          std::string(synthesis_status.message()));
+-  }
+ 
+-  result->set_elapsed_runtime_ms(
+-      absl::ToInt64Milliseconds(absl::Now() - start));
+-
+-  return ::grpc::Status::OK;
+-}
+-
+ // Run the given arguments as a subprocess with InvokeSubprocess.
+ // InvokeSubprocess is wrapped because the error message can be very large (it
+ // includes both stdout and stderr) which breaks propagation of the error via

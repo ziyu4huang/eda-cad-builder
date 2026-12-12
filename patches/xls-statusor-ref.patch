@@ -1,0 +1,24 @@
+--- a/xls/passes/optimization_pass.h
++++ b/xls/passes/optimization_pass.h
+@@ -294,7 +294,8 @@
+   absl::StatusOr<std::vector<Node*>> TopoSort(FunctionBase* f);
+ 
+  private:
+-  absl::StatusOr<const std::vector<Node*>&> ReverseTopoSortReference(
++  // vendored abseil 20250512 不支援 StatusOr<T&>(2026 加的)→ 改 owned 值
++  absl::StatusOr<std::vector<Node*>> ReverseTopoSortReference(
+       FunctionBase* f);
+ 
+   class InvalidatingVector : public ChangeListener {
+--- a/xls/passes/optimization_pass.cc
++++ b/xls/passes/optimization_pass.cc
+@@ -137,7 +137,8 @@
+   return absl::OkStatus();
+ }
+ 
+-absl::StatusOr<const std::vector<Node*>&>
++// vendored abseil 20250512 不支援 StatusOr<T&> → 改 owned 值(僅多一次 copy)
++absl::StatusOr<std::vector<Node*>>
+ OptimizationContext::ReverseTopoSortReference(FunctionBase* f) {
+   auto it = reverse_topo_sort_.find(f);
+   if (it == reverse_topo_sort_.end()) {

@@ -268,6 +268,82 @@ fetch_tar pyyaml         https://pypi.io/packages/source/p/pyyaml/pyyaml-6.0.4.t
 # 作者 = FuseSoC 作者,ISC 授權;pin 最新 tag。
 fetch_git serv           https://github.com/olofk/serv 1.4.0
 
+# ---------------- Phase 5:XLS(Google HLS:DSLX spec → IR → Verilog)---------
+# pin = v0.0.0-10303-gf677ff3a8:最後一批「*.proto 尚未遷到 edition 2024」的週發
+# 之一(10303 乾淨;10402 之後上游開始 edition 2024 遷移)。protoc 31.1(現行
+# vendored)最高支援 edition 2023 — 遷移後的版本需要 protobuf ≥ 33,會強迫重編
+# protobuf→or-tools→openroad 整條鏈,故 pin 在遷移前。上游 Bazel-only(MODULE.bazel),
+# 離線建置走自產 CMake:tools/gen_xls_cmake.py 解析 BUILD 產生 builder/xls-cmake/。
+fetch_git xls            https://github.com/google/xls v0.0.0-10303-gf677ff3a8
+# slim:核心流程(ir_converter_main/opt_main/codegen_main)閉包外的目錄不進 repo
+# (docs_src 是 mkdocs 文檔來源;fuzzer/contrib/modules/noc/examples/experimental/
+#  visualization 與建置無關;各 testdata 只餵 bazel 測試)
+rm -rf "$V/xls/docs_src" "$V/xls/fuzzer" "$V/xls/contrib" "$V/xls/modules" \
+       "$V/xls/noc" "$V/xls/examples" "$V/xls/experimental" "$V/xls/visualization"
+find "$V/xls" -type d -name testdata -exec rm -rf {} + 2>/dev/null || true
+# cppitertools:header-only 迭代工具(enumerate 等;xls/ir 數處使用)
+fetch_tar cppitertools   https://github.com/ryanhaining/cppitertools/archive/refs/tags/v2.2.tar.gz
+# googleapis:XLS proto 只 import 一個外部檔 google/api/field_behavior.proto
+# (欄位行為註記;duration/timestamp 是 protobuf well-known types 不需要)。
+# pin googleapis 單 commit 的該檔案原始內容。
+GA_SHA=a6f4580d494b12461aa1b9190cac8eefe8a3fd22
+mkdir -p "$V/googleapis/google/api"
+curl -sSL --retry 3 -o "$V/googleapis/google/api/field_behavior.proto" \
+    "https://raw.githubusercontent.com/googleapis/googleapis/$GA_SHA/google/api/field_behavior.proto"
+echo "googleapis  raw  https://raw.githubusercontent.com/googleapis/googleapis/$GA_SHA/google/api/field_behavior.proto" >> "$MANIFEST"
+# XLS 建置期產生器(delay/area lookup .cc 生成)跑上游 python 腳本:需要 absl-py
+# (上游 MODULE pin 2.1.0)與 python-protobuf runtime(6.31.1 = protoc 31.1 同版本
+# 家族;python 套件自 30.x 起 major 跳 6。pb2 由 stage protoc --python_out 產生)。
+# 兩者皆純 python,走 pypkgs 複製式安裝(protobuf 以
+# PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python 跑,免 upb C ext)
+fetch_tar absl-py        https://pypi.io/packages/source/a/absl-py/absl-py-2.1.0.tar.gz
+fetch_tar pyprotobuf     https://pypi.io/packages/source/p/protobuf/protobuf-6.31.1.tar.gz
+# numpy:estimator_model.py 載入 data-driven op model 時即跑曲線擬合(np.array/nnls
+# 等)→ 建置期需要真 numpy。1.26.4 = 最後的 setup.py sdist(numpy.distutils 自帶,
+# 免外部 BLAS/lapack;C extension 不 link libpython,離線可建)。scipy 不 vendor —
+# 只用 optimize.nnls,由 tools/xls_pyshim 純 python Lawson-Hanson 替身供應
+fetch_tar numpy          https://pypi.io/packages/source/n/numpy/numpy-1.26.4.tar.gz
+# cython:numpy 1.26 setup.py 無條件 generate_cython()(>=0.29.30)→ vendor
+# 最後一支 0.29.x(self-hosted sdist:含預生成 C,離線 setup.py 可自建)
+fetch_tar cython         https://pypi.io/packages/source/c/cython/Cython-0.29.37.tar.gz
+# googletest:XLS production 碼用 gtest/gtest_prod.h(FRIEND_TEST;header-only)→
+# 只取 include 路徑,不建置不連結
+fetch_git googletest     https://github.com/google/googletest v1.15.2
+# boringssl:XLS big_int(DSLX 大常數)包 BoringSSL 的 BN_* — 真依賴;只建
+# libcrypto(BN 子集)。pin = 上游 MODULE.bazel 的 BCR 0.20251002.0(release tar)
+fetch_tar boringssl      https://github.com/google/boringssl/releases/download/0.20251002.0/boringssl-0.20251002.0.tar.gz
+# bazel runfiles C++ 庫(XLS 的 get_runfile_path 用;bazel 8 的 tools/cpp/runfiles
+# 只是 forwarder)— 抓 rules_cc 0.2.25(= XLS MODULE 的 rules_cc pin)的真實作,
+# header 命名空間 alias 由 tools/xls_compat_include/tools/cpp/runfiles/runfiles.h 補
+# pprof:XLS pass profiling(passes_profile.cc)吃 profile.proto —
+# 單檔 vendor(Apache-2.0;pin = 最後一次改動該檔的 commit)
+PPROF_SHA=101d87ff5bc37124090081eb492825d9439a6a53
+mkdir -p "$V/pprof/proto"
+curl -sSL --retry 3 -o "$V/pprof/proto/profile.proto" \
+    "https://raw.githubusercontent.com/google/pprof/$PPROF_SHA/proto/profile.proto"
+echo "pprof  raw  https://raw.githubusercontent.com/google/pprof/$PPROF_SHA/proto/profile.proto" >> "$MANIFEST"
+# json11:yosys_util 的 JSON 解析(dropbox/json11;MIT;單 .cpp/.hpp)
+J11_SHA=2df9473fb3605980db55ecddf34392a2e832ad35
+mkdir -p "$V/json11/libs/json11"
+curl -sSL --retry 3 -o "$V/json11/libs/json11/json11.cpp" "https://raw.githubusercontent.com/dropbox/json11/$J11_SHA/json11.cpp"
+curl -sSL --retry 3 -o "$V/json11/libs/json11/json11.hpp" "https://raw.githubusercontent.com/dropbox/json11/$J11_SHA/json11.hpp"
+echo "json11  raw  https://raw.githubusercontent.com/dropbox/json11/$J11_SHA/{json11.cpp,json11.hpp}" >> "$MANIFEST"
+mkdir -p "$V/bazel-runfiles/tools/cpp/runfiles"
+RF_BASE="https://raw.githubusercontent.com/bazelbuild/rules_cc/0.2.25/cc/runfiles"
+curl -sSL --retry 3 -o "$V/bazel-runfiles/tools/cpp/runfiles/runfiles.h" "$RF_BASE/runfiles.h"
+curl -sSL --retry 3 -o "$V/bazel-runfiles/tools/cpp/runfiles/runfiles_src.cc" "$RF_BASE/runfiles.cc"
+# runfiles_src.cc 以 rules_cc 自己的 layout include header → 同一份 header 複製一份
+mkdir -p "$V/bazel-runfiles/rules_cc/cc/runfiles"
+cp "$V/bazel-runfiles/tools/cpp/runfiles/runfiles.h" \
+   "$V/bazel-runfiles/rules_cc/cc/runfiles/runfiles.h"
+echo "bazel-runfiles  raw  $RF_BASE/{runfiles.h,runfiles.cc}  (rules_cc 0.2.25)" >> "$MANIFEST"
+# slim boringssl:測試/工具目錄與建置無關
+rm -rf "$V/boringssl/crypto/test" "$V/boringssl/ssl/test" "$V/boringssl/fuzz" \
+       "$V/boringssl/third_party/wycheproof_testvectors" "$V/boringssl/third_party/googletest" \
+       "$V/boringssl/rust" "$V/boringssl/util" "$V/boringssl/ssl/test_data"
+# 注意:gen/ 必須保留 — gen/sources.cmake 是 CMake 的檔案清單(根 CMakeLists include);
+# pki/ 與 tool/ 也要保留 — install 規則要求 ssl/bssl target 有源,否則 generate 失敗
+
 log "MANIFEST:"
 cat "$MANIFEST"
 log "du -sh per component:"
