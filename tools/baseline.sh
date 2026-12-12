@@ -148,7 +148,8 @@ cmd_report() {
     printf '%-14s %-11s %-24s %-8s %s\n' "平台" "doc git" "結果" "新鮮度" "日期"
     for f in "$DOCS_DIR"/regression-baseline-*.md; do
         arch=$(basename "$f" | sed 's/regression-baseline-//; s/\.md$//')
-        gitsha=$(grep -m1 '^- git:' "$f" | awk '{print $3}')
+        # sha 後可能帶括號註記(如「5908120ec(archive 樹無 .git → host 端 backfill)」)→ 剝掉
+        gitsha=$(grep -m1 '^- git:' "$f" | awk '{print $3}' | cut -d'(' -f1)
         local result date_s
         result=$(grep -m1 '^## 結果' "$f" | sed 's/^## 結果: //')
         date_s=$(grep -m1 '^- 日期:' "$f" | awk '{print $3}')
