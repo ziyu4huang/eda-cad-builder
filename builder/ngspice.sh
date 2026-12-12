@@ -5,6 +5,12 @@
 #   OPT_ENH_RSHUNT(cktsopt.c:244/254)→ --disable-xspice 必炸;開啟繞過
 # - without-x / cider off / openmp off:headless batch 最小面
 # - --enable-relpath:script 查找相對執行檔,套件樹可搬遷
+# - --disable-maintainer-mode:第二道防線(見 docs/pitfalls.md「git checkout mtime
+#   skew」)。configure.ac 的 AM_MAINTAINER_MODE([enable]) 讓重生規則預設開啟
+#   (configure: USE_MAINTAINER_MODE=yes),此 flag 把 Makefile 內
+#   $(ACLOCAL_M4)/configure/Makefile.in 與 BUILT_SOURCES(.y/.l)的重建規則整批
+#   註解 — 即使 touch 鏈漏掉某檔、或第三方拿 vendor 樹在裸機(RH8/Ubuntu 22.04,
+#   host automake 無 aclocal-1.16)手工建置,make 也不會嘗試重生 → Error 127 根除
 set -e
 cd "$(prepare_src ngspice)"
 
@@ -30,6 +36,7 @@ touch src/xspice/cmpp/ifs_yacc.c src/xspice/cmpp/ifs_yacc.h src/xspice/cmpp/ifs_
       src/xspice/cmpp/ifs_lex.c src/xspice/cmpp/mod_lex.c
 
 ./configure --prefix=/ \
+    --disable-maintainer-mode \
     --with-readline=no \
     --without-x \
     --enable-xspice \
