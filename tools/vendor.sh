@@ -22,6 +22,12 @@ if [ -n "${VENDOR_FORCE:-}" ]; then
 fi
 log() { printf '==> %s\n' "$*"; }
 
+# manifest_add — 同一行不重複記錄(重抓/重跑 vendor.sh 不會累積重複條目;
+# 曾發生 cmake/boringssl 各被 append 兩次的情況)
+manifest_add() {
+    grep -qxF "$1" "$MANIFEST" 2>/dev/null || echo "$1" >> "$MANIFEST"
+}
+
 # skip-existing:預設只補抓 vendor/src 尚缺的來源(MANIFEST 既有記錄保留);
 # VENDOR_FORCE=1 全部重抓。新增 Phase 2 來源時不必重抓 Phase 1 的幾 GB。
 skip_existing() { # name
@@ -48,7 +54,7 @@ fetch_git() { # name url ref
     local rev; rev="$(git -C "$V/$name" rev-parse HEAD)"
     rm -rf "$V/$name/.git"
     find "$V/$name" -name .git -type d -exec rm -rf {} + 2>/dev/null || true
-    echo "$name  git  $url  $ref  ($rev)" >> "$MANIFEST"
+    manifest_add "$name  git  $url  $ref  ($rev)"
 }
 
 # fetch_git_plain — 不遞迴子模組的 git vendor(子模組另行以獨立 component 抓取)。
@@ -70,7 +76,7 @@ fetch_git_plain() { # name url ref
     }
     local rev; rev="$(git -C "$V/$name" rev-parse HEAD)"
     rm -rf "$V/$name/.git"
-    echo "$name  git  $url  $ref  ($rev)" >> "$MANIFEST"
+    manifest_add "$name  git  $url  $ref  ($rev)"
 }
 
 fetch_tar() { # name url
@@ -87,7 +93,7 @@ fetch_tar() { # name url
         *.tar.gz|*.tgz) tar -xzf "$f" -C "$V/$name" --strip-components=1 ;;
         *) echo "unknown archive: $f"; exit 1 ;;
     esac
-    echo "$name  tar  $url" >> "$MANIFEST"
+    manifest_add "$name  tar  $url"
 }
 
 # ---------------- build-bootstrapping tools (needed on offline machine) ------
@@ -290,7 +296,7 @@ GA_SHA=a6f4580d494b12461aa1b9190cac8eefe8a3fd22
 mkdir -p "$V/googleapis/google/api"
 curl -sSL --retry 3 -o "$V/googleapis/google/api/field_behavior.proto" \
     "https://raw.githubusercontent.com/googleapis/googleapis/$GA_SHA/google/api/field_behavior.proto"
-echo "googleapis  raw  https://raw.githubusercontent.com/googleapis/googleapis/$GA_SHA/google/api/field_behavior.proto" >> "$MANIFEST"
+manifest_add "googleapis  raw  https://raw.githubusercontent.com/googleapis/googleapis/$GA_SHA/google/api/field_behavior.proto"
 # XLS 建置期產生器(delay/area lookup .cc 生成)跑上游 python 腳本:需要 absl-py
 # (上游 MODULE pin 2.1.0)與 python-protobuf runtime(6.31.1 = protoc 31.1 同版本
 # 家族;python 套件自 30.x 起 major 跳 6。pb2 由 stage protoc --python_out 產生)。
@@ -321,13 +327,13 @@ PPROF_SHA=101d87ff5bc37124090081eb492825d9439a6a53
 mkdir -p "$V/pprof/proto"
 curl -sSL --retry 3 -o "$V/pprof/proto/profile.proto" \
     "https://raw.githubusercontent.com/google/pprof/$PPROF_SHA/proto/profile.proto"
-echo "pprof  raw  https://raw.githubusercontent.com/google/pprof/$PPROF_SHA/proto/profile.proto" >> "$MANIFEST"
+manifest_add "pprof  raw  https://raw.githubusercontent.com/google/pprof/$PPROF_SHA/proto/profile.proto"
 # json11:yosys_util 的 JSON 解析(dropbox/json11;MIT;單 .cpp/.hpp)
 J11_SHA=2df9473fb3605980db55ecddf34392a2e832ad35
 mkdir -p "$V/json11/libs/json11"
 curl -sSL --retry 3 -o "$V/json11/libs/json11/json11.cpp" "https://raw.githubusercontent.com/dropbox/json11/$J11_SHA/json11.cpp"
 curl -sSL --retry 3 -o "$V/json11/libs/json11/json11.hpp" "https://raw.githubusercontent.com/dropbox/json11/$J11_SHA/json11.hpp"
-echo "json11  raw  https://raw.githubusercontent.com/dropbox/json11/$J11_SHA/{json11.cpp,json11.hpp}" >> "$MANIFEST"
+manifest_add "json11  raw  https://raw.githubusercontent.com/dropbox/json11/$J11_SHA/{json11.cpp,json11.hpp}"
 mkdir -p "$V/bazel-runfiles/tools/cpp/runfiles"
 RF_BASE="https://raw.githubusercontent.com/bazelbuild/rules_cc/0.2.25/cc/runfiles"
 curl -sSL --retry 3 -o "$V/bazel-runfiles/tools/cpp/runfiles/runfiles.h" "$RF_BASE/runfiles.h"
@@ -336,7 +342,7 @@ curl -sSL --retry 3 -o "$V/bazel-runfiles/tools/cpp/runfiles/runfiles_src.cc" "$
 mkdir -p "$V/bazel-runfiles/rules_cc/cc/runfiles"
 cp "$V/bazel-runfiles/tools/cpp/runfiles/runfiles.h" \
    "$V/bazel-runfiles/rules_cc/cc/runfiles/runfiles.h"
-echo "bazel-runfiles  raw  $RF_BASE/{runfiles.h,runfiles.cc}  (rules_cc 0.2.25)" >> "$MANIFEST"
+manifest_add "bazel-runfiles  raw  $RF_BASE/{runfiles.h,runfiles.cc}  (rules_cc 0.2.25)"
 # slim boringssl:測試/工具目錄與建置無關
 rm -rf "$V/boringssl/crypto/test" "$V/boringssl/ssl/test" "$V/boringssl/fuzz" \
        "$V/boringssl/third_party/wycheproof_testvectors" "$V/boringssl/third_party/googletest" \

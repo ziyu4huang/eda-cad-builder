@@ -54,4 +54,6 @@ if command -v cmake >/dev/null 2>&1; then
 fi
 tools/build.sh
 tools/verify.sh
+tools/regression.sh
+tools/audit-offline.sh
 '

@@ -198,6 +198,39 @@ suite "e2e/serv-pnr" "$REPO_ROOT" bash -c '
     env REPO_ROOT=$REPO_ROOT WORK_DIR=$W openroad -no_splash -no_init -exit tests/serv/pnr_serv_flow.tcl > $W/serv_pnr_flow.log 2>&1 &&
     [ -f $W/serv_drc.rpt ] && [ ! -s $W/serv_drc.rpt ]'
 
+# --- XLS HLS 前端(Phase 5):DSLX spec → GDS 全鏈 ---
+# 序列相依(spec→IR→Verilog→synth→P&R→GDS),動線同 tools/xls2gds.sh;
+# 逐步切 suite,失敗點精確。綜合/P&R 參數語意見 verify.sh XLS 段與 pitfalls.md。
+suite "xls/hls" "$REPO_ROOT" bash -c '
+    XW=$BUILDS_ROOT/regression-work/xls; mkdir -p $XW
+    ir_converter_main --dslx_stdlib_path="$STAGE_ROOT/share/xls/dslx/stdlib" \
+        --top=mac16 tests/xls/spec/mac.x > $XW/mac16.ir &&
+    opt_main $XW/mac16.ir > $XW/mac16.opt.ir &&
+    codegen_main --generator=combinational --module_name=mac16 \
+        --output_verilog_path=$XW/mac16.v $XW/mac16.opt.ir >/dev/null 2>&1 &&
+    grep -q "module mac16" $XW/mac16.v &&
+    iverilog -g2012 -o $XW/mac16.sim $XW/mac16.v tests/xls/mac_tb.v &&
+    vvp $XW/mac16.sim > $XW/mac16_tb.log 2>&1 &&
+    grep -q MAC16_TB_ALL_PASS $XW/mac16_tb.log'
+
+suite "xls/synth-pnr" "$REPO_ROOT" bash -c '
+    XW=$BUILDS_ROOT/regression-work/xls
+    yosys -p "read_verilog -sv $XW/mac16.v; synth -top mac16 -flatten; opt_clean -purge; rename -enumerate; dfflibmap -liberty tests/pnr/asap7_pnr_seq_ss.lib; abc -liberty tests/pnr/asap7_pnr_cells_ss.lib; hilomap -singleton -hicell TIEHIx1_ASAP7_75t_R H -locell TIELOx1_ASAP7_75t_R L; clean; write_verilog -noattr $XW/mac16_synth.v" >/dev/null 2>&1 &&
+    [ -s $XW/mac16_synth.v ] &&
+    env WORK_DIR=$XW REPO_ROOT=$REPO_ROOT NETLIST=$XW/mac16_synth.v TOP=mac16 \
+        DRC_RPT=$XW/mac16_drc.rpt DEF_OUT=$XW/mac16_out.def \
+        openroad -no_init -exit tests/xls/pnr_comb_flow.tcl > $XW/pnr.log 2>&1 &&
+    [ -s $XW/mac16_out.def ] && [ ! -s $XW/mac16_drc.rpt ]'
+
+suite "xls/gds" "$REPO_ROOT" bash -c '
+    XW=$BUILDS_ROOT/regression-work/xls
+    python3 $REPO_ROOT/tools/def2gds.py --cell-name=mac16 \
+        tests/pnr/asap7_tech_1x_201209.lef $XW/mac16_out.def $XW/mac16.gds \
+        > $XW/gds.log 2>&1 &&
+    [ -s $XW/mac16.gds ] &&
+    [ "$(head -c 4 $XW/mac16.gds | od -An -tx1 | tr -d " \n")" = 00060002 ] &&
+    [ "$(tail -c 4 $XW/mac16.gds | od -An -tx1 | tr -d " \n")" = 00040400 ]'
+
 suite "icebox/tools" "$REPO_ROOT" bash -c '
     W=$BUILDS_ROOT/regression-work
     yosys -p "read_verilog tests/counter.v; synth_ice40 -top counter -json $W/c1k.json" >/dev/null 2>&1 &&
@@ -271,6 +304,9 @@ CPU_MODEL=$( (sysctl -n machdep.cpu.brand_string 2>/dev/null \
     echo "- \`eqy/*\`:EQY plugin 測試(yosys plugin 機制)"
     echo "- \`mcy/*\`:MCY 突變覆蓋(模擬式 testbench,本 repo 最小範例)"
     echo "- \`e2e/*\`:ICE40 與 ECP5 端到端(synth → PnR → bitstream);serv-* 為 SERV RV32E 真設計(ECP5 位元流 + asap7 P&R DRT 零 violation)"
+    echo "- \`xls/*\`:XLS HLS 前端(Phase 5)spec → GDS 全鏈:DSLX → IR → opt → combinational"
+    echo "  Verilog → iverilog self-checking TB → asap7 綜合 → OpenROAD P&R(零 DRC)→ GDSII;"
+    echo "  序列相依,動線同 tools/xls2gds.sh"
     echo "- \`icebox/*\`:icebox_stat/explain/vlog + icepack↔iceunpack roundtrip(asc↔hlc 有 icestorm main 上游缺陷,見 MVP)"
     echo "- \`pyhdl/*\`:amaranth / migen elaboration → yosys"
     echo "- \`python/*\`:site-packages 全量語法掃描(compileall)+ import"
