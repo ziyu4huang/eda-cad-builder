@@ -1,7 +1,10 @@
-# member template 的 in-class explicit specialization(C++ 標準要求
-# specialization 在 namespace scope;clang 當擴充放行、gcc 嚴格拒收:
-# 'explicit specialization in non-namespace scope')→ 合併為單一 template +
-# if constexpr,兩平台語意一致。順帶補 <type_traits>。
+# in-class member/explicit template specialization(C++ 標準要求 specialization
+# 落在 namespace scope;clang 當擴充放行、gcc 嚴格拒收)→ 各處改 if constexpr /
+# 非模板 overload,兩平台語意一致:
+# - zip_ast.cc:MatchContent<NameRef> 特化 → if constexpr
+# - optimization_pass.h:ConstructorArguments 無參 ctor 特化 → 非模板 overload
+#   (0 參時非模板優先於 variadic,語意同上游不 allocate)
+# - trait_visitor.h:Handle<NameRef> 特化 → if constexpr(補 <type_traits>)
 --- a/xls/dslx/frontend/zip_ast.cc
 +++ b/xls/dslx/frontend/zip_ast.cc
 @@ -15,6 +15,7 @@
@@ -59,3 +62,63 @@
    }
  
    // Returns true if `node` is of type `T` and `MatchContent<T>` returns true.
+
+--- a/xls/passes/optimization_pass.h
++++ b/xls/passes/optimization_pass.h
+@@ -387,9 +387,8 @@
+         : target_(target),
+           options_(
+               std::make_unique<ArgsTupleImpl<T...>>(std::forward<T>(ts)...)) {}
+-    // Be sure to avoid allocating things when we don't actually have any
+-    // arguments to keep track of.
+-    template <>
++    // in-class ctor specialization 是 clang 擴充(gcc 拒收)→ 改非模板
++    // overload:0 參呼叫時非模板優先於 variadic,語意同上游(不 allocate)。
+     explicit ConstructorArguments(std::type_index target)
+         : target_(target), options_(nullptr) {}
+ 
+
+--- a/xls/dslx/trait_visitor.h
++++ b/xls/dslx/trait_visitor.h
+@@ -17,6 +17,8 @@
+ #include <vector>
+ 
+ #include "absl/status/status.h"
++#include <type_traits>
++
+ #include "xls/common/status/status_macros.h"
+ #include "xls/dslx/frontend/ast.h"
+ #include "xls/dslx/frontend/ast_node_visitor_with_default.h"
+@@ -27,22 +29,22 @@
+ // Lazily populated as information is needed.
+ class TraitVisitor : public ExprVisitorWithDefault {
+  public:
++  // in-class member specialization 是 clang 擴充(gcc 嚴格拒收)→ if constexpr
+   template <typename T>
+   absl::Status Handle(const T* expr) {
+-    for (AstNode* child : expr->GetChildren(true)) {
+-      if (Expr* child_expr = dynamic_cast<Expr*>(child); child_expr) {
+-        XLS_RETURN_IF_ERROR(child_expr->AcceptExpr(this));
++    if constexpr (std::is_same_v<T, NameRef>) {
++      name_refs_.push_back(expr);
++      return absl::OkStatus();
++    } else {
++      for (AstNode* child : expr->GetChildren(true)) {
++        if (Expr* child_expr = dynamic_cast<Expr*>(child); child_expr) {
++          XLS_RETURN_IF_ERROR(child_expr->AcceptExpr(this));
++        }
+       }
++      return absl::OkStatus();
+     }
+-    return absl::OkStatus();
+   }
+ 
+-  template <>
+-  absl::Status Handle<NameRef>(const NameRef* expr) {
+-    name_refs_.push_back(expr);
+-    return absl::OkStatus();
+-  }
+-
+ #define DEFINE_HANDLER(__type)                               \
+   absl::Status Handle##__type(const __type* expr) override { \
+     return Handle(expr);                                     \
