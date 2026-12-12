@@ -6,17 +6,26 @@ cd "$(prepare_src z3)"
 
 # --- <format> 相容層(libstdc++ 13 起才有 <format>;gcc11 裸機 Linux 必炸)---
 # z3 5.5.0 在 6 個 src/ast/*.cpp 直接 `#include <format>` + std::format,而 gcc11
-# 的 libstdc++ 沒有 <format>。z3 的 29 個呼叫全為「{}」逐位替換(無 `{:` 規格、
-# 無 `{{` escape)→ 無 <format> 時退回 ostringstream 最小實作;有真 <format>
-# (macOS clang / gcc13+)就原封轉入,行為不變。建置期注入 compat header 並
-# sed 改寫 include,vendor 樹維持原樣(便於上游升級)。
-cat > src/util/format_compat.h <<'EOF'
+# 的 libstdc++ 沒有 <format>(RH8 devtoolset、Ubuntu 22.04 預設 gcc 皆中)。
+# 無 <format> 時改用 repo 內既有的 fmt 11(spdlog bundled fmt,與 opensta.sh 同
+# 來源)以 FMT_HEADER_ONLY 提供真實 std::format 語意(取代舊版 ostringstream
+# 最小實作):z3 的 29 個呼叫端參數全為 unsigned/int/std::string/const char*,
+# fmt 原生支援,format spec / compile-time 檢查也與 std 一致。有真 <format>
+# (macOS clang / gcc13+)就原封轉入,行為不變。建置期把 fmt 標頭佈進
+# src/util/fmt/、生成 src/util/std_format_compat.h 並 sed 改寫 include,
+# vendor 樹維持原樣(便於上游升級)。
+rm -rf src/util/fmt
+FMT_SRC="$SRC_DIR/spdlog/include/spdlog/fmt/bundled"
+[ -f "$FMT_SRC/core.h" ] || { echo "spdlog bundled fmt 缺 core.h — vendor 樹異常" >&2; exit 1; }
+cp -Rp "$FMT_SRC" src/util/fmt
+cat > src/util/std_format_compat.h <<'EOF'
 // z3 <format> 相容層:libstdc++ 13+ / 新 libc++ 才有 <format>;gcc11 沒有。
-// 有真 <format> 時原封轉入;沒有時提供「{} 逐位替換」最小 std::format
-// (z3 5.5.0 的全部呼叫僅用 {} 佔位符)。-DZ3_FORMAT_SHIM_FORCE 強制走 shim
-// 路徑(僅限「無 <format> 宣告」的編譯器測試用:gcc13+/libc++ 的標準庫標頭
-// 會宣告真 std::format,與 shim 並存會 ambiguous)。由 builder/z3.sh 建置期
-// 注入,vendor 樹維持原樣。
+// 有真 <format> 時原封轉入;沒有時改用 fmt 11(spdlog bundled,header-only,
+// 由 builder/z3.sh 佈進本檔同目錄的 fmt/)提供 std::format — z3 5.5.0 的
+// 29 個呼叫端參數全為 unsigned/int/std::string/const char*,fmt 原生支援。
+// -DZ3_FORMAT_SHIM_FORCE 強制走 fmt 路徑(測試用;gcc13+/libc++ 全樹建置時
+// 標準庫標頭會宣告真 std::format,與 shim 並存必 ambiguous,僅限獨立 TU 測試)。
+// 由 builder/z3.sh 建置期注入,vendor 樹維持原樣。
 #pragma once
 
 #if defined(Z3_FORMAT_SHIM_FORCE)
@@ -32,41 +41,20 @@ cat > src/util/format_compat.h <<'EOF'
 
 #if !Z3_HAVE_STD_FORMAT
 
-#include <sstream>
-#include <string>
-#include <string_view>
-#include <utility>
+#ifndef FMT_HEADER_ONLY
+#  define FMT_HEADER_ONLY
+#endif
+#include "fmt/format.h"
 
 namespace std {
-namespace z3_fmt_compat {
-
-inline void fmt_next(basic_ostream<char>& os, string_view f) { os << f; }
-
-template <class T, class... Rest>
-void fmt_next(basic_ostream<char>& os, string_view f, T&& v, Rest&&... rest) {
-    auto const pos = f.find('{');
-    if (pos == string_view::npos) { os << f; fmt_next(os, string_view{}); return; }
-    os << f.substr(0, pos);
-    os << std::forward<T>(v);
-    fmt_next(os, f.substr(pos + 2), std::forward<Rest>(rest)...);
+// std::format → fmt::format。gcc11 無 <format> 時 std::format 未宣告,
+// 於 namespace std 補此 using 是實務通用的相容手法。
+using fmt::format;
 }
-
-} // namespace z3_fmt_compat
-
-// 最小 std::format:僅支援「{}」佔位符。gcc11 無 <format> 時 std::format
-// 未宣告,於 namespace std 補此定義是實務通用的相容手法。
-template <class... Args>
-string format(string_view fmt, Args&&... args) {
-    ostringstream os;
-    z3_fmt_compat::fmt_next(os, fmt, std::forward<Args>(args)...);
-    return os.str();
-}
-
-} // namespace std
 
 #endif // !Z3_HAVE_STD_FORMAT
 EOF
-sed_i -E 's|#include[[:space:]]*<format>|#include "util/format_compat.h"|' \
+sed_i -E 's|#include[[:space:]]*<format>|#include "util/std_format_compat.h"|' \
     src/ast/array_decl_plugin.cpp src/ast/seq_decl_plugin.cpp \
     src/ast/dl_decl_plugin.cpp src/ast/bv_decl_plugin.cpp \
     src/ast/datatype_decl_plugin.cpp src/ast/ast.cpp
