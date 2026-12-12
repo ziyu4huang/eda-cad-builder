@@ -1,11 +1,11 @@
 # Regression Baseline
 
 - 日期: 2026-12-12
-- git: cbb0028f8
+- git: 9eb3681e1
 - 平台: darwin-arm64
 - 硬體: Apple M5 Max × 18 cores
 - 平行度: 8
-- 總耗時: 773s(速度基線;times 隨硬體/負載浮動,FAIL/PASS 才是判準)
+- 總耗時: 1453s(速度基線;times 隨硬體/負載浮動,FAIL/PASS 才是判準)
 
 ## 版本
 ```
@@ -19,21 +19,21 @@ EQY (vendored yosys-0.44)
 Python 3.12.16
 ```
 
-## 結果: 49 PASS, 0 FAIL, 2 SKIP
+## 結果: 52 PASS, 0 FAIL, 2 SKIP
 
 ```
 SKIP      yosys/arch(需 bash >= 4 的 associative array;macOS 系統 bash 為 3.2)
-PASS      1s e2e/ecp5
-PASS      0s e2e/ice40
-PASS      3s e2e/serv-ecp5
-PASS     51s e2e/serv-pnr
+PASS      4s e2e/ecp5
+PASS      3s e2e/ice40
+PASS      9s e2e/serv-ecp5
+PASS    229s e2e/serv-pnr
 PASS      1s eqy/plugin-tests
 SKIP      yosys/memories(需要 gawk;測試機未安裝)
-PASS      2s icebox/tools
-PASS      0s mcy/counter-sim
+PASS      6s icebox/tools
+PASS      1s mcy/counter-sim
 PASS      0s pyhdl/amaranth
 PASS      0s pyhdl/migen
-PASS      0s python/compileall
+PASS      1s python/compileall
 PASS      solver/bitwuzla(smt2 sat+unsat battery)
 PASS      solver/boolector(smt2 sat+unsat battery)
 PASS      solver/yices(smt2 sat+unsat battery)
@@ -45,34 +45,37 @@ PASS      1s sby/bmc-yices
 PASS      1s sby/bmc-z3
 PASS      1s sby/prove-yices
 PASS      0s sby/serv_alu-yices
-PASS    103s sby/upstream-tests
-PASS      2s yosys/aiger
+PASS    239s sby/upstream-tests
+PASS      1s xls/gds
+PASS      0s xls/hls
+PASS     13s xls/synth-pnr
+PASS      3s yosys/aiger
 PASS     38s yosys/asicworld
-PASS      1s yosys/blif
-PASS     27s yosys/bram
-PASS     53s yosys/cxxrtl
-PASS      8s yosys/fmt
-PASS     60s yosys/fsm
-PASS     11s yosys/hana
-PASS      0s yosys/memfile
-PASS     79s yosys/memlib
-PASS      4s yosys/opt
-PASS     59s yosys/opt_share
+PASS      0s yosys/blif
+PASS     18s yosys/bram
+PASS     30s yosys/cxxrtl
+PASS      7s yosys/fmt
+PASS     87s yosys/fsm
+PASS     25s yosys/hana
+PASS      1s yosys/memfile
+PASS    151s yosys/memlib
+PASS      7s yosys/opt
+PASS     67s yosys/opt_share
 PASS      0s yosys/proc
-PASS     34s yosys/realmath
+PASS     33s yosys/realmath
 PASS      0s yosys/rpc
-PASS      5s yosys/sat
+PASS      7s yosys/sat
 PASS      0s yosys/select
 PASS      4s yosys/share
-PASS      2s yosys/sim
-PASS     67s yosys/simple
-PASS     50s yosys/simple_abc9
-PASS      3s yosys/svinterfaces
-PASS      1s yosys/svtypes
+PASS      1s yosys/sim
+PASS    131s yosys/simple
+PASS    108s yosys/simple_abc9
+PASS      2s yosys/svinterfaces
+PASS      2s yosys/svtypes
 PASS     12s yosys/techmap
-PASS     28s yosys/various
-PASS     15s yosys/verilog
-PASS     47s yosys/xprop
+PASS     35s yosys/various
+PASS     34s yosys/verilog
+PASS    142s yosys/xprop
 ```
 
 ## 說明
@@ -87,6 +90,9 @@ PASS     47s yosys/xprop
 - `eqy/*`:EQY plugin 測試(yosys plugin 機制)
 - `mcy/*`:MCY 突變覆蓋(模擬式 testbench,本 repo 最小範例)
 - `e2e/*`:ICE40 與 ECP5 端到端(synth → PnR → bitstream);serv-* 為 SERV RV32E 真設計(ECP5 位元流 + asap7 P&R DRT 零 violation)
+- `xls/*`:XLS HLS 前端(Phase 5)spec → GDS 全鏈:DSLX → IR → opt → combinational
+  Verilog → iverilog self-checking TB → asap7 綜合 → OpenROAD P&R(零 DRC)→ GDSII;
+  序列相依,動線同 tools/xls2gds.sh
 - `icebox/*`:icebox_stat/explain/vlog + icepack↔iceunpack roundtrip(asc↔hlc 有 icestorm main 上游缺陷,見 MVP)
 - `pyhdl/*`:amaranth / migen elaboration → yosys
 - `python/*`:site-packages 全量語法掃描(compileall)+ import

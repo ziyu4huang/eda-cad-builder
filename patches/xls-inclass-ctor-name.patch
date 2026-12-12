@@ -1,6 +1,7 @@
-# class template 的 in-class 宣告器帶模板實參(LazyDagCache<Key, Value>(...)
-# 作為 constructor/operator= 名)— C++ 標準要求用 injected-class-name;
-# clang 當擴充放行、gcc 拒收('expected \x27)\x27 before \x27*\x27')。改 injected-class-name。
+# class template 的 in-class 宣告器帶模板實參(constructor/operator= 名)。
+# C++ 標準要求 in-class declarator 用 injected-class-name;clang 當擴充放行、
+# gcc 拒收('expected \x27)\x27 before \x27*\x27' / 'expected unqualified-id')。
+# 改 injected-class-name(lazy_dag_cache.h / lazy_node_data.h / lazy_query_engine.h)。
 --- a/xls/passes/lazy_dag_cache.h
 +++ b/xls/passes/lazy_dag_cache.h
 @@ -95,10 +95,10 @@
@@ -39,3 +40,27 @@
        delete;
  
    // Erase all knowledge of the values of all keys.
+
+--- a/xls/passes/lazy_node_data.h
++++ b/xls/passes/lazy_node_data.h
+@@ -89,7 +89,7 @@
+   using DagProvider = LazyDagCache<Node*, CacheValueT>::DagProvider;
+ 
+  public:
+-  explicit LazyNodeData<CacheValueT>(DagCacheInvalidateDirection direction)
++  explicit LazyNodeData(DagCacheInvalidateDirection direction)
+       : LazyDagCache<Node*, CacheValueT>::DagProvider(direction),
+         cache_(this) {}
+ 
+
+--- a/xls/passes/lazy_query_engine.h
++++ b/xls/passes/lazy_query_engine.h
+@@ -145,7 +145,7 @@
+   };
+ 
+  public:
+-  LazyQueryEngine<Info>() : info_(this) {}
++  LazyQueryEngine() : info_(this) {}
+   ~LazyQueryEngine() override = default;
+ 
+   LazyQueryEngine(const LazyQueryEngine<Info>& other)

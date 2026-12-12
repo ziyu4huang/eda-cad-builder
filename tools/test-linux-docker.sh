@@ -41,6 +41,10 @@ echo "== 階段二:斷網離線建置(workdir=$WORKDIR)=="
 docker run --rm \
     -v "$WORKDIR":/work -w /work \
     ${BUILD_START:+-e START="$BUILD_START"} \
+    -e "REGRESSION_GIT_SHA=$(git rev-parse --short HEAD 2>/dev/null || echo n/a)" \
+    -e "REGRESSION_HARDWARE=$( (sysctl -n machdep.cpu.brand_string 2>/dev/null \
+        || grep -m1 "model name" /proc/cpuinfo 2>/dev/null | cut -d: -f2 \
+        || echo n/a) | sed 's/^ *//' ) (docker host)" \
     --network none \
     "$STAGED" bash -c '
 set -e

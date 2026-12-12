@@ -271,11 +271,14 @@ CPU_MODEL=$( (sysctl -n machdep.cpu.brand_string 2>/dev/null \
     || grep -m1 "model name" /proc/cpuinfo 2>/dev/null | cut -d: -f2 \
     || lscpu 2>/dev/null | grep -m1 "Model name" | cut -d: -f2 \
     || echo "n/a") | sed 's/^ *//')
+# 容器/VM 內三個探測來源可能全空 → 由 host 端(test-linux-docker.sh / baseline.sh)帶入
+CPU_MODEL="${REGRESSION_HARDWARE:-$CPU_MODEL}"
 {
     echo "# Regression Baseline"
     echo
     echo "- 日期: $(date +%Y-%m-%d)"
-    echo "- git: $(git rev-parse --short HEAD 2>/dev/null || echo 'n/a')"
+    # 容器樹無 .git(git archive 同步)→ host 端帶 REGRESSION_GIT_SHA 記名
+    echo "- git: $(git rev-parse --short HEAD 2>/dev/null || echo "${REGRESSION_GIT_SHA:-n/a}")"
     echo "- 平台: $ARCH"
     echo "- 硬體: ${CPU_MODEL:-n/a} × $( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo '?') ) cores"
     echo "- 平行度: $MAXJOBS"

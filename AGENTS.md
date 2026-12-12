@@ -25,7 +25,8 @@
    (避免 Linux ELF 汙染 macOS 的 `_toolchain`),長跑前先 rsync 同步最新 `tests/`、`tools/`。
 5. **`common.sh` 開 `pipefail`**:`cmd | grep -q` 的早退會讓 cmd 吃 SIGPIPE(141)
    蓋掉判定 → 產物寫檔,再對檔案 grep(verify.sh 全部遵守此模式,照抄即可)。
-6. 動 git 前 `git status` 確認;`.zcode/`、`results.xml`(cocotb 暫存)不進 commit。
+6. 動 git 前 `git status` 確認;`.zcode/`、`results.xml`(cocotb 暫存)不進 commit
+   (唯一例外:`.zcode/skills/` 是專案 agent skill,要 commit)。
 
 ## 環境(每個 shell 都要)
 
@@ -50,6 +51,9 @@ tools/verify.sh                    # 61 項煙囪驗證(全綠 = 建置可信)
 tools/xls2gds.sh                   # MVP:XLS DSLX spec → GDS 全鏈(mac16)
 tools/regression.sh                # 上游回歸 → docs/regression-baseline-<os>-<arch>.md(自動重產)
 tools/audit-offline.sh             # 離線性稽核(零網路 + vendor 完整)
+tools/baseline.sh                  # 統一 baseline 入口:local=三件套+doc 重生+逐 suite diff;
+                                   # linux=docker 斷網全測+doc 搬回;report=baseline 新鮮度(動線見
+                                   # .zcode/skills/eda-baseline/)
 tools/vendor.sh                    # (網路機)抓來源 + 更新 MANIFEST;skip-existing,重跑安全
 tools/pack.sh                      # 打包搬遷 tarball
 tools/test-linux-docker.sh         # Linux 斷網驗證(階段一備映像 → 階段二 network none)
@@ -91,8 +95,11 @@ tools/test-linux-docker.sh         # Linux 斷網驗證(階段一備映像 → �
 
 ## 驗收標準(改動完成 = 全部成立)
 
+1–3 可用 `tools/baseline.sh local` 一鍵跑完並自動對 commit 版 baseline 做 suite diff:
 1. `tools/verify.sh` 全綠(目前 **61 項**,兩平台)。
 2. `tools/regression.sh` 兩平台 0 FAIL(重跑與 baseline 一致;速度數字僅供相對對照)。
+   baseline doc(`docs/regression-baseline-<os>-<arch>.md`)隨改動一起 commit — doc git 欄
+   記當時 commit,`tools/baseline.sh report` 可查新鮮度。
 3. `tools/audit-offline.sh` 通過(有新的網路抓取路徑 = 違反離線契約)。
 4. 新增的坑**當場寫進** `docs/pitfalls.md`(症狀 → 根因 → 修法三欄)。
 
