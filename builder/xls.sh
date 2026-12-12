@@ -103,6 +103,7 @@ cmake -B "$BUILD_DIR_XLS" -S "$REPO_ROOT/builder/xls-cmake" \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_PREFIX_PATH="$STAGE_ROOT;$LIBS_ROOT/abseil;$LIBS_ROOT/protobuf;$LIBS_ROOT/re2;$LIBS_ROOT/ortools" \
     -DCMAKE_PROGRAM_PATH="$LIBS_ROOT/protobuf/bin" \
+    -DZLIB_ROOT="$LIBS_ROOT/zlib" \
     -DXLS_SOURCE_ROOT="$src" \
     -DXLS_BUILD_GEN="$BUILD_GEN" \
     -DXLS_VENDOR_ROOT="$SRC_DIR" \

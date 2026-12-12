@@ -112,6 +112,7 @@
 | `xls/common/runfiles`(python)在離線端找不到 runfiles | 上游建置期產生器經 bazel runfiles 取樣板 | `tools/xls_pyshim/python/runfiles.py`:`com_google_xls/<rel>` 對映到建置副本(env XLS_BUILD_SOURCE_ROOT;PYTHONPATH 前置) |
 | googleapis/pprof 的 proto 檔(import `google/api/field_behavior.proto`、`proto/profile.proto`) | XLS proto import 三個外部單檔 | 單檔 vendor(vendor.sh 內 pin commit+MANIFEST;field_behavior/pprof)+ 生成編譯 descriptor(descriptor table 需進 binary,由 _collect 對含 proto 的 binary 注入) |
 | 全新機器(archive/clone 樹)numpy C-extension 編譯失敗:`fatal error: clip.h: No such file or directory`(darwin 工作樹卻過) | **gitignore-swallow**:numpy sdist 自帶上游 `.gitignore`,規則 `clip.[ch]`、`f2c_*.patch` 等把建置必需檔吞掉 → Phase 5 `git add` 漏 22 檔;darwin 磁碟上檔案還在(解 tar 的殘留)所以蒙混 | vendor 樹 commit 後盤點「磁碟 vs `git ls-files`」數差(`git check-ignore -v` 定位規則),缺檔 `git add -f`;vendor.sh 在 fetch xls/numpy 後 `find -name .gitignore -delete` 防重抓復發。其他樹若磁碟 > 追蹤也要補(xls 的 bazel-bin 產物 5 檔一併補齊) |
+| xls configure 炸 `Could NOT find ZLIB`(linux)卻報「xls 完成」,install/smoke 全穿過 | 兩層:(1) `find_package(absl)`→`find_dependency(ZLIB)` — macOS 系統 SDK 有 zlib 蒙混、Linux 裸機無;(2) **`run_component` 的 `( source script ) || { die }` — `||` 左側語境會禁用 errexit(bash 規範:&&/|| 列表中除最後一項外不觸發 set -e),builder 腳本的 `set -e` 整個失效,失敗一路穿透到恆成功的最後一行 | (1) `builder/xls.sh` cmake 加 `-DZLIB_ROOT="$LIBS_ROOT/zlib"`(vendored zlib 本來就在 _libs);(2) `run_component` 改 `set +e`( ... )` + `rc=$?` + `set -e` + 顯式判 rc — 子 shell 不在條件語境,組件腳本的 set -e 才真正生效 |
 
 ## 教訓(流程面)
 

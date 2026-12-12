@@ -56,6 +56,12 @@ run_component() {
     local build_dir="$BUILDS_ROOT/$name"
     rm -rf "$build_dir"; mkdir -p "$build_dir" "$STAGE_ROOT"
     log "[build] $name (log: _builds/$name.log)"
+    # 不用 `( ... ) || { die }`:|| 左側語境會禁用 errexit(bash 規範 —
+    # &&/|| 列表中除最後一項外不觸發 set -e),組件腳本的 set -e 會整個
+    # 失效、失敗一路穿透(實例:xls configure 炸卻報「xls 完成」)。
+    # 也不可直接接 rc=$?(頂層 set -e 會先殺掉 build.sh)— 顯式關閉外層
+    # errexit 捕 rc;組件腳本自身都有 set -e,子 shell 內照樣生效。
+    set +e
     (
         cd "$build_dir"
         export PATH="$TOOLCHAIN_ROOT/bin:$PATH"
@@ -69,12 +75,14 @@ run_component() {
         if [ "$ARCH_BASE" != "darwin" ]; then
             export LD_LIBRARY_PATH="$STAGE_ROOT/lib:${LD_LIBRARY_PATH:-}"
         fi
-        # source 而非 bash:讓 prepare_src/cmake_old_ok/sed_i 等函式可用
         source "$script"
-    ) > "$BUILDS_ROOT/$name.log" 2>&1 || {
+    ) > "$BUILDS_ROOT/$name.log" 2>&1
+    rc=$?
+    set -e
+    if [ "$rc" -ne 0 ]; then
         tail -40 "$BUILDS_ROOT/$name.log" >&2
         die "component '$name' 建置失敗(詳見 _builds/$name.log)"
-    }
+    fi
     step "$name 完成"
 }
 
