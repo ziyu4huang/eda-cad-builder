@@ -1,0 +1,517 @@
+#!/usr/bin/env bash
+# tools/verify.sh — 對 output/stage 做煙囪驗證:
+#   1. 每工具版本檢查
+#   2. ICE40 端到端:yosys synth → nextpnr → icepack → 位元流
+#   3. 模擬:iverilog/vvp、verilator(lint + binary sim)
+#   4. STA/PnR:sta(OpenSTA)端到端時序分析、openroad 版本與 Tcl 啟動
+set -e
+cd "$(dirname "$0")/.."
+source builder/common.sh
+
+export PATH="$STAGE_ROOT/bin:$PATH"
+# verilator 5 的 wrapper 以自身路徑定位,不需要 VERILATOR_ROOT
+unset VERILATOR_ROOT
+# sta/openroad 內嵌 Tcl 直譯器的 script library(init.tcl 等)
+if [ -d "$STAGE_ROOT/share/tcl8.6" ]; then
+    export TCL_LIBRARY="$STAGE_ROOT/share/tcl8.6"
+fi
+# Linux:vvp 對裸名 libvvp.so 需要(等同 environment 的搬遷行為);
+# macOS:shared libpython 的 consumer(pytrellis 等)以 DYLD 路徑收斂
+if [ "$(uname)" != "Darwin" ]; then
+    export LD_LIBRARY_PATH="$STAGE_ROOT/lib:${LD_LIBRARY_PATH:-}"
+else
+    export DYLD_LIBRARY_PATH="$STAGE_ROOT/lib:${DYLD_LIBRARY_PATH:-}"
+fi
+WORK="$BUILDS_ROOT/verify-work"
+rm -rf "$WORK"; mkdir -p "$WORK"
+
+pass=0; fail=0; skip=0
+# --- 組件可用性守衛(P2 選擇性建置)------------------------------------------
+# stage marker(build.sh 寫)記錄已建組件;區塊前 guard <comps csv>:
+#   缺任一組件 → 該區塊 ok/bad 轉記 SKIP(帶理由),不計 FAIL
+# 無 marker = 全量建置(或 P3a 前的舊 stage)→ 守衛全開,末段斷言 skip==0
+MARKER="$STAGE_ROOT/share/eda/components"
+SKIP_ZONE=""
+ok()   { if [ -n "$SKIP_ZONE" ]; then printf 'SKIP %s(%s)\n' "$*" "$SKIP_ZONE"; skip=$((skip+1)); return 0; fi
+         printf '\033[32mPASS\033[0m %s\n' "$*"; pass=$((pass+1)); }
+bad()  { if [ -n "$SKIP_ZONE" ]; then printf 'SKIP %s(%s)\n' "$*" "$SKIP_ZONE"; skip=$((skip+1)); return 0; fi
+         printf '\033[31mFAIL\033[0m %s\n' "$*"; fail=$((fail+1)); }
+have_all() { # have_all comp,csv → 0 = 全部已建
+    [ -f "$MARKER" ] || return 0
+    local IFS=, c
+    for c in $1; do grep -qxF "$c" "$MARKER" 2>/dev/null || return 1; done
+    return 0
+}
+guard() { # guard <comps csv> — 缺組件時啟用 SKIP 區(直到下一次 guard)
+    if have_all "$1"; then SKIP_ZONE=""; else
+        SKIP_ZONE="未建置:$1(GROUP/STAGE 選擇性建置模式)"
+        echo "   [skip-zone] $SKIP_ZONE"
+    fi
+}
+run()  { # run <desc> <cmd...>
+    local desc="$1"; shift
+    if "$@" >/dev/null 2>&1; then ok "$desc"; else bad "$desc"; fi
+}
+[ -x "$STAGE_ROOT/bin/python3" ] \
+    || die "stage 缺 bin/python3 — 先跑 tools/build.sh(選擇性建置也必含 python:boot 閉包)"
+
+echo "== tool versions =="
+guard yosys;        run "yosys"          yosys -V
+guard nextpnr-ice40; run "nextpnr-ice40"  nextpnr-ice40 --version
+guard iverilog;     run "iverilog"       iverilog -V 2>/dev/null
+guard iverilog;     run "vvp"            vvp -V 2>/dev/null
+guard verilator;    run "verilator"      verilator --version
+guard icestorm
+if command -v icepack >/dev/null 2>&1; then
+    ok "icepack"
+else
+    bad "icepack"
+fi
+guard openfpgaloader; run "openFPGALoader" openFPGALoader --help
+
+echo "== STA / PnR =="
+guard opensta; run "sta"       sta -version
+guard openroad; run "openroad"  openroad -version
+
+echo "== Phase 2:SMT solvers =="
+guard z3;         run "z3"        z3 -version
+guard yices;      run "yices-smt2" yices-smt2 --version
+guard boolector;  run "boolector" boolector --version
+guard bitwuzla;   run "bitwuzla"  bitwuzla --version
+for t in btormc yices yices-sat; do
+    guard $([ "$t" = btormc ] && echo boolector || echo yices)
+    if command -v "$t" >/dev/null 2>&1; then ok "$t"; else bad "$t"; fi
+done
+
+echo "== Phase 2:formal 前端 =="
+guard sby;   run "sby" sby --version
+guard eqy;   run "eqy" eqy --version
+guard mcy;   run "mcy" mcy --help
+guard yosys; run "yosys-smtbmc" yosys-smtbmc --help
+
+echo "== Phase 2:ECP5 =="
+guard nextpnr-ecp5; run "nextpnr-ecp5" nextpnr-ecp5 --version
+guard prjtrellis
+if command -v ecppack >/dev/null 2>&1 && command -v ecppll >/dev/null 2>&1 \
+   && command -v ecpunpack >/dev/null 2>&1; then
+    ok "ecppack/ecppll/ecpunpack"
+else
+    bad "ecppack/ecppll/ecpunpack"
+fi
+
+echo "== ICE40 end-to-end =="
+guard yosys,nextpnr-ice40,icestorm
+if yosys -p "read_verilog tests/blinky.v; synth_ice40 -top blinky -json $WORK/blinky.json" >/dev/null 2>&1 \
+   && nextpnr-ice40 --up5k --package sg48 --json "$WORK/blinky.json" --pcf tests/blinky.pcf \
+        --asc "$WORK/blinky.asc" --freq 12 >/dev/null 2>&1 \
+   && icepack "$WORK/blinky.asc" "$WORK/blinky.bin" >/dev/null 2>&1 \
+   && [ -s "$WORK/blinky.bin" ]; then
+    ok "yosys → nextpnr-ice40 → icepack ($WORK/blinky.bin)"
+else
+    bad "ICE40 end-to-end flow"
+fi
+
+echo "== STA end-to-end(OpenSTA 煙囪:asap7 liberty + reg1 設計)=="
+guard opensta
+# sta binary 與 openroad 共用同一份 libOpenSTA.a — 此測試直接驗證該引擎可用
+cat > "$WORK/sta_smoke.tcl" <<EOF
+read_liberty $REPO_ROOT/tests/sta/asap7_small_ss.lib.gz
+read_verilog $REPO_ROOT/tests/sta/reg1_asap7.v
+link_design top
+create_clock -name clk -period 500 {clk1 clk2 clk3}
+set_input_delay -clock clk 1 {in1 in2}
+set_input_transition 10 {in1 in2 clk1 clk2 clk3}
+set_propagated_clock {clk1 clk2 clk3}
+report_checks -path_delay max
+EOF
+if sta -no_splash -no_init -exit "$WORK/sta_smoke.tcl" > "$WORK/sta_report.txt" 2>&1 \
+   && grep -q "slack" "$WORK/sta_report.txt"; then
+    ok "sta: read_liberty → link → report_checks ($WORK/sta_report.txt)"
+else
+    bad "sta end-to-end flow(見 $WORK/sta_report.txt)"
+fi
+# openroad 內嵌同一 OpenSTA + tcl 啟動通路
+echo 'puts "OPENROAD_SMOKE_OK"' > "$WORK/or_smoke.tcl"
+guard openroad
+if openroad -no_splash -no_init -exit "$WORK/or_smoke.tcl" 2>&1 | grep -q OPENROAD_SMOKE_OK; then
+    ok "openroad: Tcl 直譯器啟動 + script 執行"
+else
+    bad "openroad Tcl smoke"
+fi
+
+echo "== ASIC P&R end-to-end(OpenROAD:asap7 floorplan→place→CTS→route)=="
+guard yosys,openroad
+# yosys 綜合(dfflibmap+abc 對 asap7 trimmed lib)→ OpenROAD 全流程;
+# 產物:pnr_netlist.v / pnr_flow.log / pnr_drc.rpt / pnr_out.def
+if yosys -p "read_verilog tests/pnr/pnr_counter.v; synth -top top -flatten; \
+        dfflibmap -liberty tests/pnr/asap7_pnr_seq_ss.lib; \
+        abc -liberty tests/pnr/asap7_pnr_cells_ss.lib; clean; \
+        write_verilog -noattr $WORK/pnr_netlist.v" >/dev/null 2>&1 \
+   && env REPO_ROOT="$REPO_ROOT" WORK_DIR="$WORK" \
+        openroad -no_splash -no_init -exit tests/pnr/pnr_flow.tcl \
+        > "$WORK/pnr_flow.log" 2>&1; then
+    ok "yosys → OpenROAD P&R floorplan→place→CTS→GRT→DRT ($WORK/pnr_flow.log)"
+else
+    bad "OpenROAD P&R end-to-end flow(見 $WORK/pnr_flow.log)"
+fi
+# detailed_route 的 DRC 報告:零 violation = 空檔
+if [ -f "$WORK/pnr_drc.rpt" ] && [ ! -s "$WORK/pnr_drc.rpt" ]; then
+    ok "OpenROAD DRT 零 violation"
+else
+    bad "OpenROAD DRT violation(見 $WORK/pnr_drc.rpt)"
+fi
+if grep -q "slack (MET)" "$WORK/pnr_flow.log" 2>/dev/null \
+   && grep -qE "^COMPONENTS [1-9][0-9]* " "$WORK/pnr_out.def" 2>/dev/null; then
+    ok "P&R 產物:DEF instance > 0 + STA slack MET"
+else
+    bad "P&R 產物檢查(DEF/slack,見 $WORK/)"
+fi
+
+echo "== ECP5 end-to-end =="
+guard yosys,nextpnr-ecp5,prjtrellis
+if yosys -p "read_verilog tests/ecp5/counter.v; synth_ecp5 -top counter -json $WORK/ecp5.json" >/dev/null 2>&1 \
+   && nextpnr-ecp5 --25k --package CABGA381 --json "$WORK/ecp5.json" \
+        --textcfg "$WORK/ecp5.config" --lpf-allow-unconstrained >/dev/null 2>&1 \
+   && ecppack --input "$WORK/ecp5.config" --bit "$WORK/ecp5.bit" >/dev/null 2>&1 \
+   && [ -s "$WORK/ecp5.bit" ]; then
+    ok "yosys synth_ecp5 → nextpnr-ecp5 → ecppack ($WORK/ecp5.bit)"
+else
+    bad "ECP5 end-to-end flow(見 $WORK/ 下產物)"
+fi
+
+echo "== formal(sby/smtbmc)smoke =="
+# yosys write_smt2 → yosys-smtbmc(直接驅動,不經 sby)
+guard yosys,yices
+if yosys -p "read_verilog -formal tests/formal/counter_fv.v; prep -top counter_fv; write_smt2 -wires $WORK/counter_fv.smt2" >/dev/null 2>&1 \
+   && yosys-smtbmc -s yices -t 6 "$WORK/counter_fv.smt2" > "$WORK/smtbmc.log" 2>&1 \
+   && grep -qi "pass" "$WORK/smtbmc.log"; then
+    ok "yosys write_smt2 → yosys-smtbmc(yices)-t 6 ($WORK/smtbmc.log)"
+else
+    bad "smtbmc smoke(見 $WORK/smtbmc.log)"
+fi
+# sby 前端(BMC,yices)
+guard sby,yices
+if cp tests/formal/counter_fv.v tests/formal/counter_bmc_yices.sby "$WORK/" \
+   && (cd "$WORK" && sby -f counter_bmc_yices.sby) >/dev/null 2>&1; then
+    ok "sby BMC(yices)counter_fv PASS"
+else
+    bad "sby BMC smoke(見 $WORK/counter_bmc_yices/)"
+fi
+# yosys ENABLE_TCL:yosys -c 跑 Tcl 腳本
+guard yosys
+echo 'puts "YOSYS_TCL_OK"' > "$WORK/tcl_smoke.tcl"
+if yosys -c "$WORK/tcl_smoke.tcl" 2>/dev/null | grep -q YOSYS_TCL_OK; then
+    ok "yosys Tcl 介面(ENABLE_TCL)"
+else
+    bad "yosys Tcl smoke"
+fi
+# yosys ENABLE_PLUGINS:載入 eqy plugin
+guard yosys,eqy
+if yosys -p "plugin -i eqy_partition" >/dev/null 2>&1; then
+    ok "yosys plugin 機制(ENABLE_PLUGINS,eqy_partition)"
+else
+    bad "yosys plugin 載入 smoke"
+fi
+
+echo "== icebox python 工具群 =="
+guard yosys,nextpnr-ice40,icestorm
+# 註:icestorm main 的 icebox_asc2hlc/hlc2asc 對 PnR 產生的 asc 有上游缺陷
+#     (IO tile ieren 缺口)→ smoke 改用 stat/html/vlog + icepack↔iceunpack roundtrip
+if yosys -p "read_verilog tests/counter.v; synth_ice40 -top counter -json $WORK/counter_1k.json" >/dev/null 2>&1 \
+   && nextpnr-ice40 --hx1k --package tq144 --json "$WORK/counter_1k.json" --asc "$WORK/counter_1k.asc" >/dev/null 2>&1; then
+    if icebox_stat "$WORK/counter_1k.asc" >/dev/null 2>&1 \
+       && icebox_explain "$WORK/counter_1k.asc" >/dev/null 2>&1; then
+        ok "icebox_stat + icebox_explain(hx1k)"
+    else
+        bad "icebox stat/explain"
+    fi
+    if icebox_vlog "$WORK/counter_1k.asc" > "$WORK/counter_1k_vlog.v" 2>/dev/null \
+       && grep -q "module" "$WORK/counter_1k_vlog.v"; then
+        ok "icebox_vlog(asc → verilog)"
+    else
+        bad "icebox_vlog smoke"
+    fi
+else
+    bad "icebox 前置:hx1k PnR asc 生成"
+fi
+if iceunpack "$WORK/blinky.bin" > "$WORK/blinky_rt.asc" 2>/dev/null \
+   && [ -s "$WORK/blinky_rt.asc" ]; then
+    ok "icepack → iceunpack roundtrip(up5k)"
+else
+    bad "icepack/unpack roundtrip"
+fi
+
+echo "== python HDL(amaranth/migen)=="
+guard pypkgs,yosys
+if output/stage/bin/python3 tests/pyhdl/amaranth_counter.py "$WORK/amaranth.il" >/dev/null 2>&1 \
+   && yosys -p "read_rtlil $WORK/amaranth.il; check -assert; stat" >/dev/null 2>&1; then
+    ok "amaranth elaborate → yosys read_rtlil"
+else
+    bad "amaranth smoke"
+fi
+if output/stage/bin/python3 tests/pyhdl/migen_counter.py "$WORK/migen.v" >/dev/null 2>&1 \
+   && yosys -p "read_verilog $WORK/migen.v; check -assert; stat" >/dev/null 2>&1; then
+    ok "migen elaborate → yosys read_verilog"
+else
+    bad "migen smoke"
+fi
+
+echo "== simulation =="
+guard iverilog
+if iverilog -o "$WORK/sim_vvp" tests/counter.v tests/counter_tb.v >/dev/null 2>&1 \
+   && vvp "$WORK/sim_vvp" 2>/dev/null | grep -q PASS; then
+    ok "iverilog/vvp counter sim"
+else
+    bad "iverilog/vvp counter sim"
+fi
+guard verilator
+run "verilator lint"  verilator --lint-only tests/counter.v --top-module counter
+if verilator --binary --timing -Mdir "$WORK/vbuild" -o simv \
+      tests/counter.v tests/counter_tb.v --top-module tb_counter >/dev/null 2>&1 \
+   && "$WORK/vbuild/simv" 2>/dev/null | grep -q PASS; then
+    ok "verilator --binary counter sim"
+else
+    bad "verilator --binary counter sim"
+fi
+
+echo "== ngspice(SPICE 電路模擬)=="
+guard ngspice
+run "ngspice" ngspice -v
+# RC step 響應 .measure:tau = R*C = 1ns,t=5ns 後 v(out) = 1-exp(-5) ≈ 0.99326
+# 註:寫檔再 grep — common.sh 的 pipefail 下,grep -q 早退會讓 ngspice 吃
+#     SIGPIPE(141)蓋掉 grep 的 0;stdin /dev/null 防 batch 後落進互動迴圈
+if ngspice -b tests/ngspice/rc_net.sp < /dev/null \
+        > "$WORK/ngspice_rc.log" 2>&1 \
+   && grep -qE "v_out_5tau[[:space:]]*=[[:space:]]*9\.93[0-9]*e-01" \
+        "$WORK/ngspice_rc.log"; then
+    ok "ngspice RC transient .measure(9.9326e-01 = 1-exp(-5))"
+else
+    bad "ngspice e2e(RC transient .measure,見 $WORK/ngspice_rc.log)"
+fi
+
+echo "== cocotb(python testbench → iverilog VPI)=="
+guard iverilog,pypkgs
+SITE_REL="$("$STAGE_ROOT/bin/python3" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
+case "$SITE_REL" in
+    "$STAGE_ROOT"*) SITE="$SITE_REL" ;;
+    /*)             SITE="$STAGE_ROOT$SITE_REL" ;;
+    *)              SITE="$STAGE_ROOT/$SITE_REL" ;;
+esac
+# LIBPYTHON_LOC:embed.cpp 定位 libpython(build 期未烤出正確值 → runtime 顯式給)
+LIBPYTHON="$STAGE_ROOT/lib/libpython3.12.dylib"
+[ "$(uname)" != "Darwin" ] && LIBPYTHON="$STAGE_ROOT/lib/libpython3.12.so.1.0"
+if iverilog -g2012 -o "$WORK/cocotb_sim.vvp" tests/cocotb/cocotb_counter.v >/dev/null 2>&1 \
+   && MODULE=cocotb_counter_test TOPLEVEL=cocotb_counter TOPLEVEL_LANG=verilog \
+        PYTHONPATH="$SITE:$REPO_ROOT/tests/cocotb" PYTHONHOME="$STAGE_ROOT" \
+        LIBPYTHON_LOC="$LIBPYTHON" \
+        vvp -M "$SITE/cocotb/libs" -m libcocotbvpi_icarus \
+        "$WORK/cocotb_sim.vvp" > "$WORK/cocotb_out.log" 2>&1 \
+   && grep -qE "PASS=1 FAIL=0" "$WORK/cocotb_out.log"; then
+    ok "cocotb python testbench → vvp VPI(count 1..5,PASS=1 FAIL=0)"
+else
+    bad "cocotb e2e(見 $WORK/cocotb_out.log)"
+fi
+
+echo "== fusesoc(專案管理 → edalize → iverilog)=="
+guard pypkgs
+# --cores-root 是主選項(須在 run 前);icarus = edalize 0.4 的 iverilog backend 名
+if (cd "$WORK" && fusesoc --cores-root "$REPO_ROOT/tests" \
+        run --target sim counter) > "$WORK/fusesoc.log" 2>&1 \
+   && grep -q "^PASS" "$WORK/fusesoc.log"; then
+    ok "fusesoc core 解析 → edalize → icarus 模擬(counter sim PASS)"
+else
+    bad "fusesoc e2e(見 $WORK/fusesoc.log)"
+fi
+
+echo "== openroad 自含性(vendored bzip2)=="
+guard openroad
+# or-tools 對 BZip2::BZip2 是 PUBLIC link:若解析到系統 shared libbz2,openroad
+# 會帶 libbz2 runtime DT_NEEDED(裸離線機沒裝 libbz2-1.0 就直接啟不來)。
+# vendored 靜態連結後不得殘留任何 bz2 動態依賴(兩平台都查)
+if [ "$(uname)" = "Darwin" ]; then
+    BZ2DEP=$(otool -L "$STAGE_ROOT/bin/openroad" 2>/dev/null | grep -i "bz2" || true)
+else
+    BZ2DEP=$(readelf -d "$STAGE_ROOT/bin/openroad" 2>/dev/null | grep -i "bz2" || true)
+fi
+if [ -z "$BZ2DEP" ]; then
+    ok "openroad 無 libbz2 動態依賴(靜態連結 vendored libbz2.a)"
+else
+    bad "openroad 仍動態依賴系統 libbz2:$BZ2DEP"
+fi
+
+echo "== SERV 真設計基線(Phase 4):RV32E bit-serial CPU,~2.1kGE =="
+guard yosys
+# (1) generic 綜合:真 CPU 的 cell 基線(~3.7k cells,1163 DFFE)
+if yosys -p "read_verilog tests/serv/rtl/*.v tests/serv/serv_pnr_top.v; synth -top serv_pnr_top -flatten; write_json $WORK/serv_generic.json" >/dev/null 2>&1 \
+   && [ -s "$WORK/serv_generic.json" ]; then
+    ok "yosys synth serv_pnr_top(SERV RV32E,$WORK/serv_generic.json)"
+else
+    bad "yosys synth serv(見 $WORK/serv_generic.json)"
+fi
+# (2) fusesoc 官方生態核心:serv_smoke core → icarus 執行 addi/add/sw 程式
+guard pypkgs
+if (cd "$WORK" && fusesoc --cores-root "$REPO_ROOT/tests" \
+        run --target sim serv_smoke) > "$WORK/fusesoc_serv.log" 2>&1 \
+   && grep -q "^PASS" "$WORK/fusesoc_serv.log"; then
+    ok "fusesoc serv_smoke:SERV 執行程式(dbus 寫出 12 = x1+x2)"
+else
+    bad "fusesoc serv e2e(見 $WORK/fusesoc_serv.log)"
+fi
+# (3) ECP5 端到端(170 port bits → 85k CABGA756;25k/45k 無此 package)
+guard nextpnr-ecp5,prjtrellis
+if yosys -p "read_verilog tests/serv/rtl/*.v tests/serv/serv_pnr_top.v; synth_ecp5 -top serv_pnr_top -json $WORK/serv_ecp5.json" >/dev/null 2>&1 \
+   && nextpnr-ecp5 --85k --package CABGA756 --json "$WORK/serv_ecp5.json" \
+        --textcfg "$WORK/serv_ecp5.config" --lpf-allow-unconstrained >/dev/null 2>&1 \
+   && ecppack --input "$WORK/serv_ecp5.config" --bit "$WORK/serv_ecp5.bit" >/dev/null 2>&1 \
+   && [ -s "$WORK/serv_ecp5.bit" ]; then
+    ok "SERV ECP5: synth_ecp5 → nextpnr-ecp5(85k CABGA756)→ ecppack"
+else
+    bad "SERV ECP5 e2e(見 $WORK/ 下產物)"
+fi
+# (4) asap7 綜合:hilomap 必帶 — abc 會不確定產生常數 concat(如 dbus 位址
+#     低 2 位元),OpenROAD reader 把常數 net 標成 GROUND → detailed_route
+#     拒絕(DRT-0305);hilomap 把常數映射成 TIEHI/TIELO cell(已入 fixture)
+if yosys -p "read_verilog tests/serv/rtl/*.v tests/serv/serv_pnr_top.v; synth -top serv_pnr_top -flatten; dfflibmap -liberty tests/pnr/asap7_pnr_seq_ss.lib; abc -liberty tests/pnr/asap7_pnr_cells_ss.lib; hilomap -singleton -hicell TIEHIx1_ASAP7_75t_R H -locell TIELOx1_ASAP7_75t_R L; clean; write_verilog -noattr $WORK/serv_pnr_netlist.v" >/dev/null 2>&1 \
+   && [ -s "$WORK/serv_pnr_netlist.v" ]; then
+    ok "yosys asap7 綜合 SERV(dfflibmap+abc+hilomap,$WORK/serv_pnr_netlist.v)"
+else
+    bad "yosys asap7 綜合 SERV"
+fi
+# (5) STA:真 CPU netlist 的 FF→FF 時序路徑(asap7 trimmed lib)
+guard opensta
+cat > "$WORK/serv_sta.tcl" <<EOF
+read_liberty $REPO_ROOT/tests/pnr/asap7_pnr_cells_ss.lib
+read_liberty $REPO_ROOT/tests/pnr/asap7_pnr_seq_ss.lib
+read_verilog $WORK/serv_pnr_netlist.v
+link_design serv_pnr_top
+create_clock -name clk -period 1000.0 {clk}
+set_input_delay -clock clk 150 [get_ports {i_ibus_rdt* i_dbus_rdt* i_ibus_ack i_dbus_ack}]
+set_output_delay -clock clk 150 [get_ports {o_ibus_* o_dbus_*}]
+report_checks -path_delay max
+EOF
+if sta -no_splash -no_init -exit "$WORK/serv_sta.tcl" > "$WORK/serv_sta_report.txt" 2>&1 \
+   && grep -q "slack" "$WORK/serv_sta_report.txt"; then
+    ok "sta SERV:真 CPU netlist report_checks($WORK/serv_sta_report.txt)"
+else
+    bad "sta SERV(見 $WORK/serv_sta_report.txt)"
+fi
+# (6) P&R 端到端(與 counter gate 同構:最小化流程,不含 tapcell/PDN/repair_timing
+#     → 1ns 對此映射 slack VIOLATED 屬預期,判準是流程跑通 + 產物)
+guard openroad
+if env REPO_ROOT="$REPO_ROOT" WORK_DIR="$WORK" \
+        openroad -no_splash -no_init -exit tests/serv/pnr_serv_flow.tcl \
+        > "$WORK/serv_pnr_flow.log" 2>&1; then
+    ok "OpenROAD P&R SERV:floorplan→place→CTS→GRT→DRT(~950um2)"
+else
+    bad "OpenROAD P&R SERV(見 $WORK/serv_pnr_flow.log)"
+fi
+# (7) DRT 零 violation
+if [ -f "$WORK/serv_drc.rpt" ] && [ ! -s "$WORK/serv_drc.rpt" ]; then
+    ok "SERV DRT 零 violation"
+else
+    bad "SERV DRT violation(見 $WORK/serv_drc.rpt)"
+fi
+# (8) P&R 產物
+if grep -qE "^COMPONENTS [1-9][0-9]* " "$WORK/serv_out.def" 2>/dev/null \
+   && grep -q "slack" "$WORK/serv_pnr_flow.log" 2>/dev/null; then
+    ok "SERV P&R 產物:DEF instance > 0 + report_checks"
+else
+    bad "SERV P&R 產物檢查(見 $WORK/)"
+fi
+# (9) cocotb:python TB 直接驅動 serv_rf_top 匯流排執行程式
+#     COCOTB_RESOLVE_X=ZEROS:復位期間 X 讀值 → 0(見 TB 的 _int 註解)
+guard iverilog,pypkgs
+if iverilog -g2012 -o "$WORK/cocotb_serv.vvp" tests/serv/rtl/*.v >/dev/null 2>&1 \
+   && MODULE=serv_cocotb_test TOPLEVEL=serv_rf_top TOPLEVEL_LANG=verilog \
+        COCOTB_RESOLVE_X=ZEROS \
+        PYTHONPATH="$SITE:$REPO_ROOT/tests/serv/cocotb" PYTHONHOME="$STAGE_ROOT" \
+        LIBPYTHON_LOC="$LIBPYTHON" \
+        vvp -M "$SITE/cocotb/libs" -m libcocotbvpi_icarus \
+        "$WORK/cocotb_serv.vvp" > "$WORK/cocotb_serv.log" 2>&1 \
+   && grep -qE "PASS=1 FAIL=0" "$WORK/cocotb_serv.log"; then
+    ok "cocotb SERV:python TB 驅動 serv_rf_top 執行程式(x3=12,PASS=1)"
+else
+    bad "cocotb SERV e2e(見 $WORK/cocotb_serv.log)"
+fi
+# (10) formal:serv_alu bool 路徑的組合性質(真 CPU ALU 邏輯)
+guard sby,yices
+if cp tests/serv/rtl/serv_alu.v tests/serv/formal/serv_alu_fv.v \
+        tests/serv/formal/serv_alu_yices.sby "$WORK/" \
+   && (cd "$WORK" && sby -f serv_alu_yices.sby) >/dev/null 2>&1; then
+    ok "sby SERV:serv_alu bool 路徑組合性質(yices)PASS"
+else
+    bad "sby SERV formal(見 $WORK/serv_alu/)"
+fi
+
+echo "== XLS HLS 前端(Phase 5):DSLX spec → GDS 全鏈 =="
+guard xls
+# mac16 = 16-bit MAC(wrap);spec 與 TB 在 tests/xls/,工具鏈動線與
+# tools/xls2gds.sh 一致(此處逐步跑,失敗點更精確)
+XW="$WORK/xls"; mkdir -p "$XW"
+# (1) DSLX → IR → 優化 IR → combinational Verilog
+if "$STAGE_ROOT/bin/ir_converter_main" \
+        --dslx_stdlib_path="$STAGE_ROOT/share/xls/dslx/stdlib" \
+        --top=mac16 tests/xls/spec/mac.x > "$XW/mac16.ir" \
+   && "$STAGE_ROOT/bin/opt_main" "$XW/mac16.ir" > "$XW/mac16.opt.ir" \
+   && "$STAGE_ROOT/bin/codegen_main" --generator=combinational --module_name=mac16 \
+        --output_verilog_path="$XW/mac16.v" "$XW/mac16.opt.ir" >/dev/null 2>&1 \
+   && grep -q 'module mac16' "$XW/mac16.v"; then
+    ok "XLS:DSLX spec → IR → opt → combinational Verilog($XW/mac16.v)"
+else
+    bad "XLS HLS 前端(見 $XW/)"
+fi
+# (2) 生成 Verilog 的行為驗證:self-checking TB(黃金值 =(a*b+c) mod 2^16)
+guard iverilog
+if iverilog -g2012 -o "$XW/mac16.sim" "$XW/mac16.v" tests/xls/mac_tb.v \
+   && vvp "$XW/mac16.sim" | grep -q 'MAC16_TB_ALL_PASS'; then
+    ok "XLS mac16 行為驗證(iverilog self-checking TB,38 vectors)"
+else
+    bad "XLS mac16 模擬(見 $XW/mac16.sim)"
+fi
+# (3) asap7 綜合:-sv 讀 function;opt_clean -purge 清 function 展開殘留;
+#     rename -enumerate:跳脫識別字元含 '/' 會讓 OpenROAD reader 炸;
+#     尾端 hilomap — 常數 net 不映射成 tie cell 會被 detailed_route 拒絕(DRT-0305)
+if yosys -p "read_verilog -sv $XW/mac16.v; synth -top mac16 -flatten; \
+opt_clean -purge; rename -enumerate; \
+dfflibmap -liberty tests/pnr/asap7_pnr_seq_ss.lib; \
+abc -liberty tests/pnr/asap7_pnr_cells_ss.lib; \
+hilomap -singleton -hicell TIEHIx1_ASAP7_75t_R H -locell TIELOx1_ASAP7_75t_R L; \
+clean; write_verilog -noattr $XW/mac16_synth.v" >/dev/null 2>&1 \
+   && [ -s "$XW/mac16_synth.v" ]; then
+    ok "yosys asap7 綜合 XLS mac16(-sv+opt_clean+rename+hilomap)"
+else
+    bad "yosys 綜合 XLS mac16"
+fi
+# (4) OpenROAD P&R(組合邏輯:無 CTS/SDC)→ routed DEF + 零 DRC
+guard openroad
+if WORK_DIR="$XW" REPO_ROOT="$REPO_ROOT" \
+        NETLIST="$XW/mac16_synth.v" TOP=mac16 \
+        DRC_RPT="$XW/mac16_drc.rpt" DEF_OUT="$XW/mac16_out.def" \
+        "$STAGE_ROOT/bin/openroad" -no_init -exit tests/xls/pnr_comb_flow.tcl \
+        > "$XW/pnr.log" 2>&1 \
+   && [ -s "$XW/mac16_out.def" ] \
+   && { [ ! -s "$XW/mac16_drc.rpt" ]; }; then
+    ok "OpenROAD P&R XLS mac16(routed DEF,零 DRC violation)"
+else
+    bad "OpenROAD P&R XLS mac16(見 $XW/pnr.log)"
+fi
+# (5) GDSII 產出:非空 + 頭尾記錄合法(HEADER v6 / ENDLIB)
+if "$STAGE_ROOT/bin/python3" "$REPO_ROOT/tools/def2gds.py" --cell-name=mac16 \
+        tests/pnr/asap7_tech_1x_201209.lef "$XW/mac16_out.def" "$XW/mac16.gds" \
+        > "$XW/gds.log" 2>&1 \
+   && [ -s "$XW/mac16.gds" ] \
+   && [ "$(head -c 4 "$XW/mac16.gds" | od -An -tx1 | tr -d ' \n')" = "00060002" ] \
+   && [ "$(tail -c 4 "$XW/mac16.gds" | od -An -tx1 | tr -d ' \n')" = "00040400" ]; then
+    ok "GDSII tap-out($XW/mac16.gds,routed DEF → GDS;$(wc -c < "$XW/mac16.gds") bytes)"
+else
+    bad "GDS 產出(見 $XW/gds.log)"
+fi
+
+echo "== summary: $pass pass, $fail fail, $skip skip =="
+if [ "$fail" -ne 0 ]; then exit 1; fi
+# 全量建置(marker 缺席 = 全建或 P3a 前的舊 stage)→ SKIP 必須為 0(守衛誤傷在此現形)
+if [ ! -f "$MARKER" ] && [ "$skip" -ne 0 ]; then
+    echo "FAIL: 全量模式出現 $skip 個 SKIP(NEEDS 守衛誤傷?)" >&2
+    exit 1
+fi
+exit 0

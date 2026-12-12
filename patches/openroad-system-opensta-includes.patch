@@ -1,0 +1,15 @@
+--- a/src/CMakeLists.txt	2026-12-10 22:38:53
++++ b/src/CMakeLists.txt	2026-12-10 22:38:53
+@@ -70,6 +70,12 @@
+     INTERFACE_INCLUDE_DIRECTORIES "${OPENSTA_INCLUDE_DIR}"
+     INTERFACE_LINK_LIBRARIES CUDD::CUDD
+   )
++  # 外部 OpenSTA 標頭再 include <Eigen/Core> 與 tcl.h(in-tree 建置由 OpenSTA
++  # target 的 PUBLIC include 傳播;USE_SYSTEM 路徑需顯式補上)
++  if(OPENSTA_EXTRA_INCLUDES)
++    set_property(TARGET OpenSTA APPEND PROPERTY
++      INTERFACE_INCLUDE_DIRECTORIES "${OPENSTA_EXTRA_INCLUDES}")
++  endif()
+ else()
+   # local build of opensta
+   set(OPENSTA_LIBRARY "sta_swig")

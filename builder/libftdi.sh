@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# libftdi1 — 靜態庫 → _libs/libftdi(對 vendored 靜態 libusb)
+# 只建 ftdi1-static:shared dylib 連 static libusb 需 macOS framework 旗標且我們不需要它。
+# 安裝採手動 cp(headers + .a + 生成的 .pc),避免 install target 引用未建的 shared。
+set -e
+export PKG_CONFIG_PATH="$LIBS_ROOT/libusb/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+cmake_old_ok -B build -S "$(prepare_src libftdi)" \
+    -DCMAKE_INSTALL_PREFIX="$LIBS_ROOT/libftdi" \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DLIBUSB_INCLUDE_DIR="$LIBS_ROOT/libusb/include/libusb-1.0" \
+    -DLIBUSB_LIBRARIES="$LIBS_ROOT/libusb/lib/libusb-1.0.a" \
+    -DFTDIPP=OFF -DFTDI_EEPROM=OFF \
+    -DBUILD_TESTS=OFF -DEXAMPLES=OFF -DDOCUMENTATION=OFF
+cmake --build build -j"$NPROC" --target ftdi1-static
+
+install -d "$LIBS_ROOT/libftdi/lib" "$LIBS_ROOT/libftdi/include/libftdi1" "$LIBS_ROOT/libftdi/lib/pkgconfig"
+install -m 644 build/src/libftdi1.a "$LIBS_ROOT/libftdi/lib/libftdi1.a"
+# headers 裝 include/libftdi1/(與 libftdi1.pc 的 includedir 一致,openFPGALoader 經 pkg-config 取得)
+find "$SRC_DIR/libftdi/src" -maxdepth 1 -name "*.h" -exec install -m 644 {} "$LIBS_ROOT/libftdi/include/libftdi1/" \;
+find build -name "libftdi1.pc" -exec install -m 644 {} "$LIBS_ROOT/libftdi/lib/pkgconfig/" \;

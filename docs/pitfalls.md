@@ -1,0 +1,133 @@
+# 已踩過的坑與修法(pitfalls)
+
+> 目的:新增/升級組件時先掃這份清單,避免重蹈。每條 = 症狀 → 根因 → 修法(修法都已寫進對應 builder/*.sh)。
+> 跨 session 的建置筆記主體在 [docs/offline-rebuild.md](offline-rebuild.md);這裡是「症狀索引」。
+
+## 建置期 python(self-contained 政策)
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| 建置腳本 `python: not found` / `python3: not found`(Error 127) | 裸機沒有 python,或 configure 探測 `python3` 失敗退回 `python`(yosys Makefile) | 一律 `export PATH="$STAGE_ROOT/bin:$PATH"` 前置套件 python(yosys/verilator/openroad/z3 …皆中過) |
+| builder smoke 誤用 host python,import 不到套件內容 | run_component 的 PATH 沒有 stage bin;`#!/usr/bin/env python3` 解析到 host | smoke 明確用 `"$STAGE_ROOT/bin/python3"` 呼叫,不依賴 `env` |
+| CPython sysconfig `purelib` 回傳絕對路徑且含 stage 前綴 | DESTDIR 安裝的 python 由 argv0 推導 prefix | site-packages 路徑運算先判斷是否已含 stage 前綴(見 builder/pypkgs.sh) |
+| sby 需要 sqlite3 / mcy、sby 需要 click | CPython 純編譯沒有 `_sqlite3`(需 sqlite dev);前端有 PyPI 依賴 | vendor sqlite amalgamation(builder/sqlite.sh)+ click 進 pypkgs;**順序**:pypkgs 必須排在 sby 之前 |
+
+## 靜態庫連結(兩平台行為不一致的高危區)
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| macOS 過、Linux `fatal error: xxx.h: No such file or directory` | 上游 CMake 只 link 不加 include(macOS 靠 SDK 內建標頭蒙混:zlib.h、tcl.h 等) | `opensta.sh`/`openroad.sh` 補 `-DCMAKE_CXX_FLAGS="-I$LIBS_ROOT/zlib/include"`;eqy shim 補 `-I$LIBS_ROOT/tcl/include` |
+| or-tools/openroad configure 報 `Could NOT find BZip2`(裸離線 Linux;macOS 無感) | ortools **兩處**硬性 BZip2:`cmake/system_deps.cmake` 的 `find_package(BZip2 REQUIRED)` + 安裝版 `ortoolsConfig.cmake` 的 `find_dependency(BZip2)`;stock FindBZip2 要 bzlib.h + libbz2 — macOS SDK 自帶,裸 Linux 無 libbz2-dev 直接爆;且 `libortools` 對 `BZip2::BZip2` 是 PUBLIC link,系統 shared lib 會變 openroad 的 runtime DT_NEEDED | vendored bzip2 1.0.8 靜態庫(`builder/bzip2.sh` → `_libs/bzip2`,`make libbz2.a` + `-fPIC`);`ortools.sh`/`openroad.sh` 顯式 `-DBZip2_ROOT:-DBZIP2_INCLUDE_DIR:-DBZIP2_LIBRARY_RELEASE:` 三 cache var 指入(消費端 configure 期的 find_dependency 吃同一組 cache var)→ 兩平台統一靜態連結,免 runtime 依賴 |
+| ortools 指向 vendored 後 openroad **仍**動態連系統 libbz2(Linux 裸機連結期 `cannot find -lbz2`) | b2 自動偵測系統 libbz2 後,boost-install 生成的 `libboost_iostreams-variant-static.cmake` 帶**裸名** `bz2`、`z`(`INTERFACE_LINK_LIBRARIES` → `-lbz2`);OpenROAD 實際零 BZ2 引用(`nm -u` 無 BZ2_*) | `boost.sh` 加 `-sNO_BZIP2=1` 關閉 iostreams bz 支援;建置後 sed config 把裸名 `z`(`;z>`/`:z>`/` z)` 形態)釘成 vendored `libz.a` 絕對路徑,grep 斷言無殘餘裸名 bz2。診斷法:openroad build 的 `link.txt` grep bz2 定位誰塞的 |
+| openroad 編譯期 `include/sta/Format.hh` 找不到 `fmt/core.h`(GCC 11;macOS 有 std::format 無感) | OpenSTA 上游偵測無 std::format 時走 spdlog bundled fmt,但 headers 只放在 **build-tree symlink**(`_spdlog_fmt/fmt`),`target_include_directories(OpenSTA PUBLIC)` 綁絕對 build 路徑 — install 從不帶走 → 消費端 `-I _libs/opensta/include` 缺 fmt | `opensta.sh` install 後把 `$LIBS_ROOT/spdlog/include/spdlog/fmt/bundled` 實佈進 `$OUTPUT_DIR/include/fmt/` + `$LIBS_ROOT/opensta/include/fmt/`(`<fmt/core.h>` 直接可見,免 patch 上游;bundled fmt header-only 免連庫) |
+| 裸機 openroad configure `Policy "CMP0144" is not known`(cmake 3.22 fatal) | 上游 CMakeLists 帶 `cmake_policy(SET CMP0144 NEW)`(需 cmake ≥ 3.27);host cmake 版本不可控(Ubuntu 22.04 內建 3.22),且未來其他新政策同風險 | **bundle cmake**:vendor cmake 4.5.1,`builder/cmake.sh` 以 host 編譯器 bootstrap 自舉到 stage(第二組件,zlib 之前),自此 host cmake 完全無關;兩平台版本統一後 `cmake_old_ok`(cmake 4 赦免旗標)也跨平台一致 |
+| 裸機 cmake bootstrap `Could not find OpenSSL`(cmcurl fatal;macOS 無感) | bootstrap 的 bundled curl 預設要 TLS;macOS 被 brew openssl 蒙混,裸機無 libssl-dev 直接炸(教訓 2 標準案例) | bootstrap `-- -DCMAKE_USE_OPENSSL=OFF`(離線零網路,無 TLS 需求;兩平台一致走 no-openssl) |
+| Linux undefined reference(`boost::iostreams::zlib::*`)但連結行明明有 lib | EXE_LINKER_FLAGS 排在物件檔「前面」,static archive 提早被丟棄 | 放 `CMAKE_CXX_STANDARD_LIBRARIES`(每條 link line 最尾端);且 `-D` 要帶型別(`:STRING`),否則快取變數 UNINITIALIZED 判 false |
+| `relocation R_AARCH64_...: recompile with -fPIC`(static .a 進 .so) | 靜態庫沒編 PIC;libtrellis 強制 SHARED、CPython `_sqlite3` 連 static libsqlite3.a | boost:b2 的 `pic` feature 在 1.92 已移除 → `cxxflags=-fPIC`;sqlite:CFLAGS 加 `-fPIC` |
+| `-lxxx` 在 configure 檢測判 no | static archive 的依賴(pthread/dl)順序在它前面 | 依賴寫進 .pc 的 `Libs:`(sqlite3.pc:-lsqlite3 -lpthread -ldl -lm) |
+| yices 判 static gmp「not usable」 | configure 的 AC_RUN_IFELSE 檢測沒帶 `-I` 找不到 gmp.h | `CPPFLAGS="-I$LIBS_ROOT/gmp/include"` + `--with-static-gmp=<libgmp.a>` |
+
+## 上游怪癖(版本綁定)
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| bitwuzla configure 試圖上網抓 cadical | meson wrap 的 subproject 目錄名由 wrap 的 `directory = <name>` 決定(非 subproject 名);有 wrap-file 時還要 `.meson-subproject-wrap-hash.txt` | 置放來源到 wrap 指定的目錄名 + 寫入 wrap 檔 sha256;bitwuzla 0.9.1 pin cadical **rel-2.1.2**(master 已是 3.0.1,勿混用 packagefiles) |
+| sby 呼叫 bitwuzla 報 `invalid option '--smt2'` | yosys-0.44 smtio 用舊旗標;bitwuzla ≥0.8 移除 `--smt2`/`-i` | yosys.sh 安裝後 patch smtio.py(bitwuzla 專屬無旗標 branch;boolector 仍需 `--smt2 -i`) |
+| `./iverilog-產物` 無法直接執行(空 `#! ` shebang) | vvp.conf 的 `flag:VVP_EXECUTABLE` 被刪(prefix=/ 的絕對路徑不可用) | 改寫成 `flag:VVP_EXECUTABLE=/usr/bin/env vvp`(PATH 式可搬遷);yosys 測試 bram/fmt/sim/various 依賴此行為 |
+| iverilog `FST support disabled since zlib not available` | configure 偵測不到 zlib(裸 Linux);且命令列 `LDFLAGS=` 會**覆蓋 env LDFLAGS** | 餵 vendored zlib;Linux 的 `--allow-multiple-definition` 要把 `-L` 併進同一個命令列 LDFLAGS |
+| libffi make 在 doc/ 掛 makeinfo | git tree 無預生成 info;`MAKEINFO=true` 擋不住子目錄規則 | build 前 `touch doc/libffi.info` |
+| cmake `-DVAR=...` 設了卻沒效 | 無型別 → UNINITIALIZED cache var,`if(VAR)` 判 false | `-DVAR:STRING=...` |
+| boolector configure.sh 拒收 `--prefix=/` | 它只收空白分隔參數 | `--prefix / --path <dir>`;cmake 舊版相容走 `CMAKE_OPTS` env |
+| z3 configure 找不到 examples / 要 git describe | vendored 樹 slim 掉 examples、無 .git | `-DZ3_ENABLE_EXAMPLE_TARGETS=OFF -DZ3_INCLUDE_GIT_HASH=OFF -DZ3_INCLUDE_GIT_DESCRIBE=OFF`;z3 會把東西裝到 `usr/` → GNUInstallDirs 覆寫 + 防禦性併回 |
+| z3 5.5.0 建置炸 `#include <format>` not found / `std::format` 未宣告(gcc11 裸機 — RH8 devtoolset、Ubuntu 22.04 預設;macOS/gcc13 無感)| z3 5.5.0 在 6 個 `src/ast/*.cpp` 直接用 C++23 `<format>`;libstdc++ **13** 起才有(gcc11 沒有)→ 裸機手工建置必炸 fatal error| `builder/z3.sh` 建置期把 spdlog bundled fmt(11.0.2,repo 內既有,與 opensta.sh 的 `<fmt/core.h>` 同源)以 `FMT_HEADER_ONLY` 佈進 `src/util/fmt/`、生成 `src/util/std_format_compat.h`(有真 `<format>` 原封轉入;沒有 → `using fmt::format` 提供真實語意,29 個呼叫端參數全為 unsigned/int/std::string/const char*,fmt 原生支援)+ sed 改寫 include,並 grep 斷言無殘留裸 include(上游升級新增檔案 → 加進 sed 清單)。`-DZ3_FORMAT_SHIM_FORCE` 測試開關限「無 `<format>` 宣告」的編譯器用(gcc13+/libc++ 全樹建置時標準庫標頭會宣告真 `std::format`,與 shim 並存必 ambiguous)|
+| icestorm 的 install sed 產生 `//share/icebox`(雙斜線) | PREFIX=/ + 模板拼出雙斜線 | 修復 pattern 用 `"[/*]*share/icebox"` |
+
+## Phase 3:ngspice / cocotb / OpenROAD P&R e2e
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| yosys `dfflibmap`/`abc` 讀 liberty 報 `Syntax error in liberty file on line 1` | yosys/abc 的 liberty reader **不吃 gzip**(僅 OpenSTA 有 zlib 支援);.gz 內容當 binary 解析 | fixture 一律放未壓縮 `.lib`(trim 後單檔僅數十 KB,直接進 repo) |
+| dfflibmap 對原始 asap7 lib 報同上 line 1 | yosys liberty parser 不吃「前導註解」(BSD 授權塊) | trim 輸出從 `library (` 起頭;授權聲明移記 docs/產生器註解 |
+| abc pass 報 `Cannot open input file "...lib,...lib"` | yosys 0.44 的 `abc -liberty` **不拆逗號串**(整串當一個檔名;新版才支援多檔) | trimmer 直接產「合併版」combinational lib(ORFS 同款;template 只取一份防重複) |
+| yosys 綜合輸出 netlist 缺 library-level 屬性→abc 解析失敗 | trim 時把 `library {` 與首群組之間的屬性(units/nom_*/default_)當 header 丟了 | trimmer 保留 body 前段屬性文字(見 tools/make_asap7_pnr_fixture.sh) |
+| ngspice-47 `--disable-xspice` 建置炸 `OPT_ENH_RSHUNT undeclared`(cktsopt.c) | 上游 bug:cktsopt.c 無條件引用 `#ifdef XSPICE` 保護的 enum | `--enable-xspice`(自帶零依賴,繞過) |
+| CPython `--enable-shared` 後安裝的 python3 `-V` 直接 Abort trap 6 | configure 以 prefix=/ 把 install_name 算成 `/lib/libpython3.12.dylib`(絕對路徑;make 靠 RUNSHARED=DYLD_LIBRARY_PATH 撐過)→ dyld 照絕對路徑找,rpath 對絕對 dependency 無效 | `make` 後(安裝前)`install_name_tool -id @rpath/...`(dylib)+ `-change`(binary)再 ad-hoc `codesign` — 在安裝前做,之後 consumer(pytrellis/cocotb)的 dependency 才會天生記 `@rpath` |
+| OpenROAD `initialize_floorplan` 後 `set_routing_layers` 報 `Missing track structure` | asap7 tech LEF 無 TRACKS 定義 | floorplan 後 `make_tracks`(逐層給 pitch) |
+| `make_tracks` 報 `x_offset -0.27 not >= 0`(M2/M4…) | asap7 tech LEF 的 OFFSET 是負值,OpenROAD make_tracks 拒收 | 逐層顯式 `-x_offset 0 -y_offset 0`(兩個 offset 都要給,否則仍吃 LEF 預設) |
+| `global_placement` 報 `clk toplevel port is not placed` | GPL 前未放 IO pins | global_placement 前 `place_pins -hor_layers M4 -ver_layers M5`(asap7) |
+| `estimate_parasitics -global_route` 報 unknown flag | 26Q4 旗名是 `-global_routing` | `estimate_parasitics -global_routing` |
+| OpenROAD report_checks slack 出現 `-525 ns` 這種天文數字 | asap7 liberty `time_unit = 1ps` → OpenSTA user units 跟著是 ps,`create_clock -period 1.0` 其實是 1 皮秒 | SDC 數字換算:`period 1000` = 1ns、`delay 150` = 150ps |
+| Linux shared python3 安裝後 `libpython3.12.so.1.0: cannot open shared object` | 想用 `-Wl,-rpath,$ORIGIN/../lib`:CPython 的 LDFLAGS 是「遞迴展開」make 變數,`$ORIGIN` 會被展開多輪(`$ORIGIN`→`RIGIN`、`$$$$ORIGIN`→bash `$$` 展成 PID)→ RUNPATH 全爛 | **放棄 Linux rpath**,與 vvp 同契約:run_component(建置期)與 environment(搬遷後)設 `LD_LIBRARY_PATH=$STAGE_ROOT/lib`;macOS 維持 install_name_tool→`@rpath` 路線 |
+| cocotb gpi 報 `Unable to open lib : dlopen(, ...)`(空檔名) | embed.cpp 以 `LIBPYTHON_LOC` env 定位 libpython,build 期未烤出正確值 | runtime 顯式給 `LIBPYTHON_LOC=$STAGE/lib/libpython3.12.dylib`(Linux:`.so.1.0`) |
+| ngspice 在 verify.sh 必 FAIL、單跑必過 | common.sh 的 `set -o pipefail`:`cmd | grep -q` 早退 → cmd 吃 SIGPIPE(141)蓋掉 grep 的 0 | 產物寫檔再對檔 grep;或 pipeline 末段不早退(吃完整輸出)|
+| nextpnr-ice40 在 Linux `ld: cannot find -lz`(Phase 2 過、後來炸)| boost_iostreams 的 link 介面帶裸 `-lz`;舊 prereq 映像有 zlib1g-dev 蒙混,v2 精簡映像移除後現形(ecp5 腳本早有此修,ice40 漏)| `-DCMAKE_EXE_LINKER_FLAGS="-L$LIBS_ROOT/zlib/lib"`(vendored libz.a 靜態連結,本來就是設計)|
+| ngspice 在 fresh clone 的另一台 host 炸 `missing: line 81: aclocal-1.16: command not found`(Error 127);docker(cp -a 保 mtime)與 macOS 都蒙混 | git checkout 把全樹 mtime 重置為 checkout 當下、依 index(字母)序遞增 → `configure.ac` 比 `aclocal.m4`「新」;Linux GNU make ≥ 4.3 以 **ns 精度**比較 → 觸發 maintainer-mode 重生(`aclocal.m4`←`configure.ac`、BUILT_SOURCES←`.y/.l`),裸機沒有 automake 1.16(tarball 生成者的版本號寫死在 missing 呼叫裡)→ 127;macOS 內建 make 3.81 只做**秒級**比較,同秒視相等 → 蒙混。**上游刻意讓它預設炸**:`configure.ac:AM_MAINTAINER_MODE([enable])` → configure 內 `USE_MAINTAINER_MODE=yes` 為預設值、`aclocal-${am__api_version}`(1.16,configure:3337)寫死 | 雙防線:①`builder/ngspice.sh` 於 configure 前依依賴序 touch:來源(`.ac/.am/.m4/.y/.l/.admst`)→ `aclocal.m4` → `configure`/`config.h.in` → `Makefile.in`/`GNUmakefile.in` → yacc/lex 產生物。②configure 加 `--disable-maintainer-mode`:Makefile 內 `$(ACLOCAL_M4)`/`configure`/`Makefile.in`/`.y/.l` 重建規則整批掛 `@MAINTAINER_MODE_TRUE@` 閘,disable 後註解掉 → 即使 mtime 再爛也不評估(已實驗:同 skew 下預設 127、此 flag 不觸發)。「tarball pre-generated autotools + 經 git 傳輸」的組件炸同錯,套同一條鏈。裸機救火(第三方手工建置)可用 host autotools `autoreconf -i -f` 重生整套 — 版本號隨 host 變(1.17 → host 有 `aclocal-1.17`)、mtime 鏈也變正;但產物隨 host autotools 版本漂移,違反離線契約,**不得進 build.sh** |
+
+## 測試/驗證基礎設施
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| 跨 suite 平行跑 yosys 測試時隨機掛(compiling 同一個 tools/cmp_tbdata 等) | 上游 `make test` 是序列語意,套件間有共享暫存 | regression 的 yosys suites 序列執行 |
+| yosys/arch 掛 `declare -A`、yosys/memories 缺 gawk | 測試機工具限制(macOS bash 3.2、無 gawk) | 帶理由 SKIP(`tools/regression.sh`),非建置問題;verific(專有庫)/vloghtb(需網路)設計性排除 |
+| regression 全部 0 秒 FAIL | log 檔名含 `/` 無法開檔 | suite 名做 `${name//\//__}` sanitize |
+| Linux VM 驗證遇 header EBADF、ELF 二進位消失 | OrbStack 對 macOS /tmp 共享目錄的檔案層損毀 | 工作樹放 **docker volume**(原生 ext4),一次性 `cp -a` 進去;斷網續建模板見 docs/offline-rebuild.md |
+| icebox asc↔hlc roundtrip 掛(IO tile ieren None) | icestorm main 上游缺陷(對 PnR 產生的 asc) | 已知限制;smoke 改用 stat/explain/vlog + icepack↔iceunpack |
+
+## 打包/搬遷
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| 工具執行期找不到 libtrellis | prjtrellis 強制建 SHARED;binary 以 `@loader_path/../lib/trellis` rpath 找 | runtime 庫(dylib/so)佈到套件 `lib/trellis/`;share/trellis 進套件(ecppack 相對執行檔解析 database) |
+| icebox_vlog 找不到 chipdb | install sed 出絕對路徑(還含雙斜線) | 裝完 sed 成「相對 `__file__` + ICEBOX env」解析 |
+| **任何** `rm -rf "$OUTPUT_DIR"/<共用目錄>` | stage 是所有組件共用的樹(例:yices 清 libyices 時把整個 lib/ 連 python stdlib 一起刪) | 只刪明確的檔案 glob(`libyices*.a`),絕不刪共享目錄 |
+
+## Phase 4(SERV 真設計基線)
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| iverilog 對 serv_state 報 `Unable to bind wire/reg/memory 'trap_pending'`(declaration after use) | 上游只用 Verilator/RISCOF,從沒踩 iverilog「宣告須在使用前」的前向引用限制 | 快照內前移 `wire trap_pending` 宣告(vendor 快取保持原樣;diff 僅此一處,註記在檔內) |
+| cocotb 報 `Unable to accurately represent 1(ns) with the simulator precision of 1e0` | SERV rtl 檔無 `timescale`,iverilog 混編時精度落 1s → cocotb 的 ns Timer 無法表示 | 快照 17 檔統一補 `timescale 1ns/1ps`(同 cocotb_counter.v 前例) |
+| cocotb 讀值炸 `Unresolvable bit in binary string: 'x'` | RESET_STRATEGY=MINI 下復位期間部分輸出仍 X;cocotb 1.9 對含 X 讀值直接 raise | `COCOTB_RESOLVE_X=ZEROS` + TB 自帶 `_int()`(binstr 字串層代換 x/z→0) |
+| cocotb `_int(dut.sig.value)` 明明有值卻回 0 | 對 BinaryValue 再取一次 `.value`(雙重包裝)在 iverilog VPI 下得 0 | `_int` 只收 `sig.value` 的「結果」一次,以 `.binstr` 做字串層處理;勿雙重 `.value` |
+| cocotb TB 偵測不到 dbus 寫入(plain TB 同協議卻過) | negedge 相位讀 `o_dbus_dat` 撞上 bufreg 同 posedge 的移位(讀到移位後值),cyc/we 卻是上一相位快照 → 快照不一致 | 改在 clk 低相位用「同一快照」讀 cyc/we/adr/dat 判寫入(等效 plain TB posedge 取 pre-NBA 值) |
+| OpenROAD DRT-0305 `Net zero_ of signal type GROUND is not routable by TritonRoute` | abc 不確定產生常數 concat(dbus 位址 [1:0] 恆 0 等)→ 常數 net 被 verilog reader 標成 GROUND,detailed_route 拒絕;`clean -purge` 清不掉 concat 內的常數位元 | 綜合尾端 `hilomap -singleton -hicell TIEHIx1_ASAP7_75t_R H -locell TIELOx1_ASAP7_75t_R L`(fixture 白名單加 tie cells);wrapper 只曝露 `o_dbus_adr[31:2]` 減少常數面 |
+| nextpnr-ecp5 `Unsupported package 'CABGA756' for 'LFE5U-25F/45F'` | nextpnr-ecp5 的 CABGA756 package 只有 85k 有 | SERV(170 port bits)用 `--85k --package CABGA756` |
+| SERV P&R slack -5ns(1ns period) | 最小化流程無 repair_timing、abc 只給 2-input 閘 → 深組合鏈 | 預期行為;SERV gate 判準 = 流程通 + DRT 零 violation + 產物,slack 記 QoR |
+
+## Phase 5(XLS HLS 前端)
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| protoc 拒編 `xls/ir/op.proto`:`edition 2024 is later than maximum supported 2023` | 上游約 2026-10 起把 *.proto 遷到 edition 2024(`import option` 語法也是 2024 專屬);vendored protobuf 31.1 最高支援 edition 2023 | pin 遷移前的 XLS 週發(v0.0.0-10303-gf677ff3a8;10402 之後開始遷移)。升 XLS 到 main 需先把 protobuf 升到 ≥33 並重編 or-tools→openroad 整條鏈 |
+| XLS 上游 Bazel-only(MODULE.bazel;grpc/boringssl/riegeli 等重依賴) | 上游無 CMake 建置 | `tools/gen_xls_cmake.py` 解析 BUILD 檔的依賴閉包 → 產生 `builder/xls-cmake/`(commit 產物;離線端免 bazel)。grpc 服務面以 `patches/xls-grpc-cut.patch` 剪除 |
+| binary link 後 module initializer(pass/delay-model 註冊)沒跑 | 物件在 static archive 裡未被引用 → linker 丟棄 | 每個 cc_library 對應 CMake OBJECT 庫,三個 binary 以 `$<TARGET_OBJECTS:>` 直接收物件(無 archive 丟棄問題) |
+| `default_pipeline is not registered` / `ALREADY_EXISTS: registered more than once` | 上游 `xls_pass_registry` 巨集把 pipeline txtpb 轉 binpb → embed → ModuleInitializer 註冊;離線端缺這條鏈(或 codegen registry 誤用 optimization 註冊函式) | xls.sh configure 期:protoc --python_out → `tools/xls_txtpb_to_binpb.py` 轉 binpb → emitter 內嵌 → `gen/` 的 pipeline_registration.cc(optimization/codegen 兩種模板,勿混用) |
+| 大量 `absl::down_cast` / `StatusOr<T&>` / `MutexLock(Mutex&)` / CHECK on iterator 編譯失敗 | vendored abseil 20250512 vs XLS pin 預期 20260107 的 API 落差(down_cast 移除、StatusOr<T&>/MutexLock ref ctor/非 stream 型別 fallback 是 2026 才有) | 升 abseil 會迫使 protobuf→or-tools→openroad 整條鏈重編,故改 XLS 端:`tools/xls_compat_include/`(include_next 疊加 down_cast)、patches(`xls-statusor-ref`/`xls-strong-ordering`)、MutexLock 取址正規化(xls.sh 內 perl)、abseil.sh install 後補 check_op fallback |
+| `OR_PROTO_DLL` 未定義(編 or-tools 的 pb.h) | or-tools 的 pb.h 用該 macro,定義掛在 or-tools target 的 INTERFACE compile definitions;XLS 的 proto 編譯單元直接 include 該 header 但未連 or-tools | 全專案 `add_compile_definitions(OR_PROTO_DLL=)`(非 Windows 即空值;上游 cpp.cmake 同款) |
+| estimator model 載入即炸(numpy/scipy) | data-driven op model 在 EstimatorModel 建構時跑曲線擬合(scipy nnls) | vendor 真 numpy 1.26.4(pypkgs setup.py 建置;`distutils shim` + `msvccompiler` stub — 見 builder/pypkgs.sh);scipy 只用 nnls → `tools/xls_pyshim` 純 python Lawson-Hanson。scipy 本體不 vendor |
+| xls.sh 逐行讀 TSV manifest 欄位錯位 | bash `IFS=$'\t'` 的 tab 屬 IFS whitespace → 連續 tab(空欄位)被摺成一個分隔符 | 空欄位以 `-` 佔位(永不出現在實值) |
+| OpenROAD 讀綜合 netlist:syntax error / DRT-0305 `zero_` GROUND net | XLS codegen 產 Verilog `function`(mul 等)→ yosys 非 SV parse 會留 `16'hxxxx` 死碼與帶 `/` 路徑的跳脫識別字元(reader 不吃;常數 net 被標 GROUND 拒 route) | yosys 綜合:`read_verilog -sv` + `synth` 後接 `opt_clean -purge; rename -enumerate`;尾端 hilomap 照 SERV 慣例 |
+| OpenROAD 26Q4 無 `write_gds` 指令、`-Python` 未編 | GDS 輸出只有 C++ API(odb gdsout),無 dbBlock→GDS 轉換、swig 未曝露 | `tools/def2gds.py`:解析 routed DEF(die/pins/NETS routing)直接產 GDSII binary。MVP 邊界:無 std-cell 內部幾何(fixture 無 cell GDS)與 via 切割層,圖層映射 M<n>→100+n |
+| bazel `xls_cc_embed_data`(subprocess_helper binary 內嵌)無對應 | 資料來源是 cc_binary 的 bytes(非檔案) | CMake custom command:先建 helper binary 再跑 emitter(`tools/xls_embed_data_emitter.py`,仿上游模板) |
+| `xls/common/runfiles`(python)在離線端找不到 runfiles | 上游建置期產生器經 bazel runfiles 取樣板 | `tools/xls_pyshim/python/runfiles.py`:`com_google_xls/<rel>` 對映到建置副本(env XLS_BUILD_SOURCE_ROOT;PYTHONPATH 前置) |
+| googleapis/pprof 的 proto 檔(import `google/api/field_behavior.proto`、`proto/profile.proto`) | XLS proto import 三個外部單檔 | 單檔 vendor(vendor.sh 內 pin commit+MANIFEST;field_behavior/pprof)+ 生成編譯 descriptor(descriptor table 需進 binary,由 _collect 對含 proto 的 binary 注入) |
+| 全新機器(archive/clone 樹)numpy C-extension 編譯失敗:`fatal error: clip.h: No such file or directory`(darwin 工作樹卻過) | **gitignore-swallow**:numpy sdist 自帶上游 `.gitignore`,規則 `clip.[ch]`、`f2c_*.patch` 等把建置必需檔吞掉 → Phase 5 `git add` 漏 22 檔;darwin 磁碟上檔案還在(解 tar 的殘留)所以蒙混 | vendor 樹 commit 後盤點「磁碟 vs `git ls-files`」數差(`git check-ignore -v` 定位規則),缺檔 `git add -f`;vendor.sh 在 fetch xls/numpy 後 `find -name .gitignore -delete` 防重抓復發。其他樹若磁碟 > 追蹤也要補(xls 的 bazel-bin 產物 5 檔一併補齊) |
+| xls configure 炸 `Could NOT find ZLIB`(linux)卻報「xls 完成」,install/smoke 全穿過 | 兩層:(1) `find_package(absl)`→`find_dependency(ZLIB)` — macOS 系統 SDK 有 zlib 蒙混、Linux 裸機無;(2) **`run_component` 的 `( source script ) || { die }` — `||` 左側語境會禁用 errexit(bash 規範:&&/|| 列表中除最後一項外不觸發 set -e),builder 腳本的 `set -e` 整個失效,失敗一路穿透到恆成功的最後一行 | (1) `builder/xls.sh` cmake 加 `-DZLIB_ROOT="$LIBS_ROOT/zlib"`(vendored zlib 本來就在 _libs);(2) `run_component` 改 `set +e`( ... )` + `rc=$?` + `set -e` + 顯式判 rc — 子 shell 不在條件語境,組件腳本的 set -e 才真正生效 |
+
+## repo 佈局/clone 端(減肥;機制見 docs/repo-layout.md)
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| blob:none partial clone 上跑 `tools/baseline.sh linux`(或任何 `git archive HEAD`)離線卡死/失敗,線上也慢 | `git archive` 要讀全部 blob → 對 promisor 逐批 lazy fetch;離線直接炸 | linux 全測前一次性全量 hydrate:`git sparse-checkout disable && git checkout main`;或放棄 filter,改用 `tools/pack.sh` tarball 搬遷 |
+| sparse 樹上 `git diff` / `git blame` / `git show HEAD:<path>` 突然要上網(離線失敗) | 讀到未 checkout 的 blob 觸發 lazy fetch | `baseline.sh local` 已在 sparse 樹直接 die(擋在最前面);要樹外檔案需上網 `git sparse-checkout add <dir>` 一次 |
+| 主樹 audit 新增「tracked↔磁碟檔數」檢查誤報差 1-4 檔 | vendor fetch 遺留的**巢狀上游 `.git`** 目錄/檔案(yosys/.git、yosys/abc/.git 等;git 不可能追蹤它們,checkout 樹也不會有) | 磁碟端計數 `-name .git -prune`(audit 已內建);手工比對時同樣要 prune |
+| slim 刪 vendor 的 tests/doc 目錄後建置炸(autotools `No rule to make target` / configure 列不出檔) | autotools 專案的 `configure.ac` 常把 tests/doc 的 Makefile 列進 `ac_config_files`、`Makefile.in` 的 `SUBDIRS` 也含它 → 目錄刪了整條規則鏈斷;CMake 專案則要確認目錄真被 `add_subdirectory`/file list 引用 | slim 前先 `grep -n "ac_config_files\|SUBDIRS" <src>/configure*` 與 grep CMakeLists;被綁定的目錄不刪(ngspice tests、swig Examples、readline doc、lemon doc、bison doc 屬這類 — B4 選配不做的原因);刪完跑 audit 的 tracked↔磁碟檔數檢查對齊 |
+| ortools slim 刪 examples 後 Linux 全淨樹 configure 炸 `add_subdirectory given source "examples/dotnet" which is not an existing directory`(darwin 溫樹蒙混) | 頂層 `CMakeLists.txt:477-483` 的 `foreach(EXAMPLES …) add_subdirectory(examples/${EXAMPLES})` **無條件執行** — `BUILD_EXAMPLES` option 只閘 CMAKE_DEPENDENT_OPTIONS 子旗標,不閘這段;darwin 的 ortools 早已建好(組件跳過)從未重跑 configure → 溫樹遮蔽 | ortools 只刪 testdata(CMake 零引用)、examples 保留。教訓:「CMake 零引用」檢查必須涵蓋**頂層 CMakeLists 的 add_subdirectory**(不只 target/file list);slim 批次的驗收 = Linux 全淨樹斷網全測,溫樹驗證不算數 |
+| prjtrellis 在 git archive 樹(無 .git)+ host 有 git 的環境 configure 後炸 `Cannot find source file … generated/version.cpp`(Linux 容器蒙混) | 上游生成 version.cpp 的條件 =「git 版本變了」`OR NOT GIT_EXECUTABLE`;容器無 git 走後者蒙混,archive 樹 + host git 的組合:git describe 失敗回空字串、LAST 與 CURRENT 同為空 → 兩條件皆 false → configure_file 跳過 → add_executable 找不到版本源檔 | `builder/prjtrellis.sh` configure 前預生成 `build/generated/version.cpp`(中性字串;上游「版本沒變就不重生成」邏輯對預生成檔穩定) |
+| 量「squash 上限/HEAD-only pack」怎麼量都 ≈ 全史大小,刪檔完全不動 | `echo HEAD \| git pack-objects --revs` 走**歷史 closure**(`--objects` 語意:所有祖先 commit 的樹都可達)— 刪掉的 blob 經舊 commit 永遠在集合裡;同理 `rev-list --objects HEAD -- <path>` 是歷史行走不是樹快照 | 樹快照才對:`git ls-tree -r -t HEAD \| awk '{print $3}' \| sort -u \| git pack-objects --delta-base-offset`(B1 後實測 494.88→352.53 MiB;squash 真實收益 = 現行 pack − 此數)。head 樹檔數用 `git ls-tree -r HEAD \| wc -l`(非 rev-list) |
+
+## 教訓(流程面)
+
+1. 新增組件前先 `grep -rn "python3\|pkg-config\|ZLIB\|Boost" <src>/CMakeLists.txt <src>/configure.ac` — 上游對系統標頭的隱性依賴幾乎都在這幾個關鍵字附近。
+2. 凡是「macOS 過、Linux 掛」的標頭/連結錯誤,優先懷疑 **SDK 蒙混**(macOS SDK 自帶 zlib/tcl 等標頭),直接補 vendored 路徑,不要賭平台。
+3. 兩平台的 regression baseline 分開記錄(`docs/regression-baseline-<os>-<arch>.md`),SKIP 要帶理由,FAIL 0 秒幾乎都是 harness bug 不是工具 bug。

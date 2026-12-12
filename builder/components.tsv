@@ -1,0 +1,61 @@
+# builder/components.tsv — 組件單一真相來源(列序 = 建置順序,依賴拓撲序)
+# 欄位:name<TAB>group<TAB>unit<TAB>sources<TAB>deps
+#   group   產品線標籤(逗號分隔):boot/libs = 基礎;fpga/synth/asic/sim/formal/hls = 產品線
+#           GROUP=<g1,g2> 選擇 = 群組命中 ∪ 傳遞 deps 閉包 ∪ boot(toolchain,cmake 恆在)
+#   unit    拆分單元:A=凍結帶 / B=活躍帶(真拆邊界,見 docs/repo-layout.md;--check-units 用)
+#   sources vendor/src 來源名(逗號分隔;- = 無)= partial clone sparse 食譜依據(--list-sources)
+#   deps    建置時真正讀到的其他組件產物(逗號分隔;- = 無;來源級耦合也記,如 z3→spdlog)
+#   ⚠️ 空欄位以 '-' 佔位(bash IFS=$'\t' 會把連續 tab 摺成一個分隔符,見 pitfalls)
+#   ⚠️ deps 不含 boot(toolchain/cmake 恆在閉包);group=sim/formal 的執行期依賴(yosys 等)
+#      記在 regression 的 SUITE_NEEDS,不在這裡(建置閉包 vs 測試需求是兩件事)
+toolchain	boot	A	autoconf,automake,bison,flex,gperf,help2man,libtool,m4,pkgconfig	-
+cmake	boot	A	cmake	-
+zlib	libs	A	zlib	-
+bzip2	libs	A	bzip2	-
+readline	libs	A	readline	-
+libffi	libs	A	libffi	-
+sqlite	libs	A	sqlite	-
+python	libs	A	cpython	zlib,bzip2,readline,libffi,sqlite
+eigen	libs	A	eigen	-
+boost	libs	A	boost	zlib,bzip2
+libusb	libs	A	libusb	-
+libftdi	libs	A	libftdi	libusb
+tcl	libs	A	tcl	-
+pcre2	libs	A	pcre2	-
+swig	libs	A	swig	pcre2
+spdlog	libs	A	spdlog	-
+lemon	libs	A	lemon	-
+cudd	libs	A	cudd	-
+abseil	libs	A	abseil	python
+protobuf	libs	A	protobuf	abseil
+re2	libs	A	re2	abseil
+ortools	libs	A	ortools	abseil,protobuf,re2,eigen,zlib,bzip2
+yaml-cpp	libs	A	yaml-cpp	-
+gmp	libs	A	gmp	-
+mpfr	libs	A	mpfr	gmp
+meson	libs	A	meson	python
+ninja	libs	A	ninja	python
+cadical	libs,formal	A	cadical	-
+btor2tools	libs,formal	A	btor2tools	-
+z3	formal,hls	A	z3	python,spdlog
+yices	formal	A	yices	gmp
+boolector	formal	A	boolector	btor2tools,cadical
+bitwuzla	formal	A	bitwuzla,symfpu	gmp,mpfr,meson,ninja,cadical
+boringssl	hls	A	boringssl	-
+pypkgs	sim,hls	A	amaranth,jschon,rfc3986,pyvcd,jinja2,markupsafe,click,migen,find_libpython,setuptools,attrs,six,pyparsing,pyyaml,simplesat,okonomiyaki,fusesoc,edalize,cocotb,absl-py,pyprotobuf,numpy,cython	python
+icestorm	fpga	B	icestorm	python
+icestorm-bba	fpga	B	icestorm,nextpnr	icestorm,boost,eigen,python
+nextpnr-ice40	fpga	B	nextpnr	boost,eigen,zlib,python,icestorm-bba
+yosys	synth,fpga,asic,formal,hls	B	yosys	zlib,libffi,readline,tcl,python
+iverilog	sim	B	iverilog	zlib
+verilator	sim	B	verilator	-
+ngspice	sim	B	ngspice	-
+openfpgaloader	fpga	B	openfpgaloader	libftdi,libusb,zlib
+opensta	asic	B	opensta	cudd,eigen,spdlog,swig,tcl,zlib
+openroad	asic	B	openroad,openroad-abc	abseil,boost,bzip2,cudd,eigen,lemon,opensta,ortools,protobuf,re2,spdlog,swig,tcl,yaml-cpp,zlib
+sby	formal	B	sby	python
+eqy	formal	B	eqy	python,tcl
+mcy	formal	B	mcy	python
+prjtrellis	fpga	B	prjtrellis	boost,python
+nextpnr-ecp5	fpga	B	nextpnr	boost,eigen,zlib,python,prjtrellis
+xls	hls	B	xls,cppitertools,googletest,googleapis,pprof,json11,bazel-runfiles	abseil,bzip2,eigen,ortools,protobuf,re2,zlib,python,z3

@@ -1,0 +1,15 @@
+[options]
+mode bmc
+depth 4
+
+[engines]
+smtbmc yices
+
+[script]
+read -formal serv_alu.v
+read -formal serv_alu_fv.v
+prep -top serv_alu_fv
+
+[files]
+serv_alu.v
+serv_alu_fv.v

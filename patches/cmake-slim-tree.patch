@@ -1,0 +1,37 @@
+vendor slim 配合:Tests/、Auxiliary/ 不進 repo(文檔/測試,建置不需要),
+但上游頂層 CMakeLists 無條件引用 — 加 EXISTS guard(有無 slim 都能建)。
+configure_file(Tests/.NoDartCoverage) 在 if(BUILD_TESTING) 之外,必須獨立 guard;
+builder/cmake.sh 的 bootstrap 同步以 -DBUILD_TESTING=OFF 關測試塊。
+
+--- a/CMakeLists.txt	2026-12-12 06:11:25
++++ b/CMakeLists.txt	2026-12-12 06:11:24
+@@ -310,7 +310,9 @@
+   endif()
+ 
+   # configure some files for testing
++  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Tests/.NoDartCoverage")
+   configure_file(Tests/.NoDartCoverage Tests/.NoDartCoverage)
++  endif()
+   configure_file(CTestCustom.cmake.in CTestCustom.cmake @ONLY)
+ endmacro()
+ 
+@@ -575,7 +577,9 @@
+   add_subdirectory(Utilities)
+ endif()
+ 
++if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Tests")
+ add_subdirectory(Tests)
++endif()
+ 
+ if(NOT CMake_TEST_EXTERNAL_CMAKE)
+   if(BUILD_TESTING)
+@@ -619,7 +623,9 @@
+     )
+ 
+   # Install auxiliary files integrating with other tools.
++  if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Auxiliary")
+   add_subdirectory(Auxiliary)
++  endif()
+ 
+   # Optionally sign installed binaries.
+   if(CMake_INSTALL_SIGNTOOL)

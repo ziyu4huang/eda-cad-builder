@@ -1,0 +1,26 @@
+{#
+    basic/relations.html
+    ~~~~~~~~~~~~~~~~~~~~
+
+    Sphinx sidebar template: relation links.
+
+    :copyright: Copyright 2007-2014 by the Sphinx team, see AUTHORS.
+    :license: BSD-2-Clause. Full notice and AUTHORS are in
+      ../_static/licenses/SPHINX-1.3b2-LICENSE.txt and SPHINX-1.3b2-AUTHORS.txt.
+
+    BD: added <div class="...">
+#}
+{%- if prev %}
+<div class="previoustopic">
+  <h4>{{ _('Previous topic') }}</h4>
+  <p class="topless"><a href="{{ prev.link|e }}"
+                        title="{{ _('previous chapter') }}">{{ prev.title }}</a></p>
+</div>
+{%- endif %}
+{%- if next %}
+<div class="nexttopic">
+  <h4>{{ _('Next topic') }}</h4>
+  <p class="topless"><a href="{{ next.link|e }}"
+                        title="{{ _('next chapter') }}">{{ next.title }}</a></p>
+</div>
+{%- endif %}
