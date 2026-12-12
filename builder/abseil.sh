@@ -39,7 +39,7 @@ if 'DetectCompatFallback' not in s:
            '};\n'
            'template <typename T>\n'
            'std::enable_if_t<!HasAbslStringify<T>::value, StreamlessWrapper<T>>\n'
-           'Detect(...);  // Compat fallback: non-streamable types (2026 upstream fix).\n'"
+           'Detect(...);  // Compat fallback: non-streamable types (2026 upstream fix).\n'
            '}  // namespace detect_specialization\n')
     s = s.replace(anchor, new)
     p.write_text(s)

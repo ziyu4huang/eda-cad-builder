@@ -9,7 +9,8 @@ IMAGE="${IMAGE:-ubuntu:24.04}"
 # or-tools/openroad 解析到 _libs/bzip2,離線機不再需要任何系統庫標頭
 # v4:apt cmake 移除 — cmake 已 vendored 自舉(builder/cmake.sh,host 編譯器
 # bootstrap;openroad 上游 CMP0144 需 cmake ≥ 3.27,host 版本不可控)
-STAGED="oss-eda-ubuntu-prereq:4"
+# v5:補 gawk — yosys memories suite 需要它(ubuntu 預設只有 mawk,上輪 SKIP)
+STAGED="oss-eda-ubuntu-prereq:5"
 # 掛載的工作樹(預設 repo 本體;測 Linux 時請指向 git archive 解壓的獨立副本,
 # 避免容器把 Linux ELF 裝進與 macOS 共用的 _toolchain)
 WORKDIR="${WORKDIR:-$(pwd)}"
@@ -23,8 +24,8 @@ if ! docker image inspect "$STAGED" >/dev/null 2>&1; then
         export DEBIAN_FRONTEND=noninteractive
         apt-get update -qq
         apt-get install -y -qq --no-install-recommends \
-            build-essential perl xz-utils ca-certificates >/dev/null
-        echo "前置工具:"; for t in cc c++ make perl tar xz; do command -v "$t"; done
+            build-essential perl xz-utils ca-certificates gawk >/dev/null
+        echo "前置工具:"; for t in cc c++ make perl tar xz gawk; do command -v "$t"; done
         echo "python3(刻意不裝,套件自建 CPython):"
         command -v python3 || echo "  python3 不存在 ✓"
         echo "libbz2-dev(刻意不裝,bzip2 已 vendored):"
@@ -39,6 +40,7 @@ fi
 echo "== 階段二:斷網離線建置(workdir=$WORKDIR)=="
 docker run --rm \
     -v "$WORKDIR":/work -w /work \
+    ${BUILD_START:+-e START="$BUILD_START"} \
     --network none \
     "$STAGED" bash -c '
 set -e
