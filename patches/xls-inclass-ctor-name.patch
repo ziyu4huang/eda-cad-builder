@@ -1,0 +1,41 @@
+# class template 的 in-class 宣告器帶模板實參(LazyDagCache<Key, Value>(...)
+# 作為 constructor/operator= 名)— C++ 標準要求用 injected-class-name;
+# clang 當擴充放行、gcc 拒收('expected \x27)\x27 before \x27*\x27')。改 injected-class-name。
+--- a/xls/passes/lazy_dag_cache.h
++++ b/xls/passes/lazy_dag_cache.h
+@@ -95,10 +95,10 @@
+     DagCacheInvalidateDirection invalidate_direction_;
+   };
+ 
+-  explicit LazyDagCache<Key, Value>(DagProvider* provider)
++  explicit LazyDagCache(DagProvider* provider)
+       : provider_(provider) {}
+ 
+-  LazyDagCache<Key, Value>(DagProvider* provider,
++  LazyDagCache(DagProvider* provider,
+                            const LazyDagCache<Key, Value>& other)
+       : provider_(provider) {
+     // CacheEntry contains a unique_ptr
+@@ -108,17 +108,17 @@
+     }
+   }
+ 
+-  LazyDagCache<Key, Value>(DagProvider* provider,
++  LazyDagCache(DagProvider* provider,
+                            LazyDagCache<Key, Value>&& other)
+       : provider_(provider) {
+     cache_ = std::move(other.cache_);
+   }
+ 
+-  LazyDagCache<Key, Value>(const LazyDagCache<Key, Value>& other) = delete;
+-  LazyDagCache<Key, Value>& operator=(const LazyDagCache<Key, Value>& other) =
++  LazyDagCache(const LazyDagCache<Key, Value>& other) = delete;
++  LazyDagCache& operator=(const LazyDagCache<Key, Value>& other) =
+       delete;
+-  LazyDagCache<Key, Value>(LazyDagCache<Key, Value>&& other) = delete;
+-  LazyDagCache<Key, Value>& operator=(LazyDagCache<Key, Value>&& other) =
++  LazyDagCache(LazyDagCache<Key, Value>&& other) = delete;
++  LazyDagCache& operator=(LazyDagCache<Key, Value>&& other) =
+       delete;
+ 
+   // Erase all knowledge of the values of all keys.

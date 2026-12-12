@@ -20,3 +20,13 @@
   static_assert 不接受 std ordering)。
 - `xls-subprocess-linux-only.patch`:`xls/common/subprocess.cc` 上游是
   Linux-only target(memfd);macOS 加 guard,helper fd 路徑回 InternalError。
+- `xls-gcc13-ctad.patch`:宣告參數位置的 `IrAnnotatorRef(annotate)` 被 gcc
+  parse 成 placeholder 宣告(most-vexing-parse;clang 走 CTAD 暫存物)→
+  外層加括號強制表達式解讀(block.cc/function_base.cc 兩處宣告;函式呼叫
+  位置的 call sites 無歧義不動)。
+- `xls-inclass-specialization.patch`:`ZipVisitor::MatchContent` 的 in-class
+  explicit specialization(C++ 標準不允許;clang 擴充放行、gcc 拒收)→
+  合併為單一 template + `if constexpr`(順帶補 `<type_traits>`)。
+- `xls-inclass-ctor-name.patch`:`LazyDagCache` 的 in-class constructor/
+  operator= 宣告器帶模板實參(`LazyDagCache<Key, Value>(...)`)— 標準要求
+  injected-class-name;clang 擴充放行、gcc 拒收 → 改 `LazyDagCache(...)`。

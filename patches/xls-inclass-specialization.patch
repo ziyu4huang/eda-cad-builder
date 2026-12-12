@@ -1,0 +1,61 @@
+# member template 的 in-class explicit specialization(C++ 標準要求
+# specialization 在 namespace scope;clang 當擴充放行、gcc 嚴格拒收:
+# 'explicit specialization in non-namespace scope')→ 合併為單一 template +
+# if constexpr,兩平台語意一致。順帶補 <type_traits>。
+--- a/xls/dslx/frontend/zip_ast.cc
++++ b/xls/dslx/frontend/zip_ast.cc
+@@ -15,6 +15,7 @@
+ #include "xls/dslx/frontend/zip_ast.h"
+ 
+ #include <optional>
++#include <type_traits>
+ #include <utility>
+ #include <vector>
+ 
+@@ -70,27 +71,29 @@
+     return absl::OkStatus();
+   }
+ 
++  // member template 的 in-class explicit specialization 是 clang 擴充(C++
++  // 標準要求 specialization 落在 namespace scope;gcc 嚴格拒收)→ 改 if
++  // constexpr 合併,兩平台語意一致。
+   template <typename T>
+   bool MatchContent(const T* lhs, const T* rhs) {
+-    return true;
+-  }
+-
+-  template <>
+-  bool MatchContent(const NameRef* lhs, const NameRef* rhs) {
+-    if (!options_.check_defs_for_name_refs) {
++    if constexpr (std::is_same_v<T, NameRef>) {
++      if (!options_.check_defs_for_name_refs) {
++        return true;
++      }
++      const AstNode* lhs_def = ToAstNode(lhs->name_def());
++      const AstNode* rhs_def = ToAstNode(rhs->name_def());
++      if (lhs_def != rhs_def) {
++        return false;
++      }
++      if (!options_.refs_to_same_parametric_are_different ||
++          lhs_def->kind() != AstNodeKind::kNameDef) {
++        return true;
++      }
++      const auto* name_def = dynamic_cast<const NameDef*>(lhs_def);
++      return name_def->parent()->kind() != AstNodeKind::kParametricBinding;
++    } else {
+       return true;
+     }
+-    const AstNode* lhs_def = ToAstNode(lhs->name_def());
+-    const AstNode* rhs_def = ToAstNode(rhs->name_def());
+-    if (lhs_def != rhs_def) {
+-      return false;
+-    }
+-    if (!options_.refs_to_same_parametric_are_different ||
+-        lhs_def->kind() != AstNodeKind::kNameDef) {
+-      return true;
+-    }
+-    const auto* name_def = dynamic_cast<const NameDef*>(lhs_def);
+-    return name_def->parent()->kind() != AstNodeKind::kParametricBinding;
+   }
+ 
+   // Returns true if `node` is of type `T` and `MatchContent<T>` returns true.

@@ -26,6 +26,13 @@ patch -d "$src" -p1 < "$PATCHES_DIR/xls-statusor-ref.patch"
 patch -d "$src" -p1 < "$PATCHES_DIR/xls-strong-ordering.patch"
 # subprocess.cc 是 Linux-only target(memfd);macOS guard + stub
 patch -d "$src" -p1 < "$PATCHES_DIR/xls-subprocess-linux-only.patch"
+# gcc 的 most-vexing-parse:宣告參數位置 IrAnnotatorRef(annotate) 被 parse 成
+# placeholder 宣告(clang 走 CTAD;見 patches/xls-gcc13-ctad.patch)
+patch -d "$src" -p1 < "$PATCHES_DIR/xls-gcc13-ctad.patch"
+# in-class template specialization(clang 擴充,gcc 嚴格拒收)→ if constexpr 合併
+patch -d "$src" -p1 < "$PATCHES_DIR/xls-inclass-specialization.patch"
+# in-class 宣告器帶模板實參(同上 clang 擴充家族;lazy_dag_cache.h)
+patch -d "$src" -p1 < "$PATCHES_DIR/xls-inclass-ctor-name.patch"
 
 # absl 20260107 加了 MutexLock(Mutex&) overload;20250512 只有指標版 — 把
 # 「以參考(裸識別子)呼叫」的 MutexLock 一律改成取址。負向 lookahead 避開
@@ -104,6 +111,11 @@ cmake -B "$BUILD_DIR_XLS" -S "$REPO_ROOT/builder/xls-cmake" \
     -DCMAKE_PREFIX_PATH="$STAGE_ROOT;$LIBS_ROOT/abseil;$LIBS_ROOT/protobuf;$LIBS_ROOT/re2;$LIBS_ROOT/ortools" \
     -DCMAKE_PROGRAM_PATH="$LIBS_ROOT/protobuf/bin" \
     -DZLIB_ROOT="$LIBS_ROOT/zlib" \
+    -DBZIP2_INCLUDE_DIR="$LIBS_ROOT/bzip2/include" \
+    -DBZIP2_LIBRARY_RELEASE="$LIBS_ROOT/bzip2/lib/libbz2.a" \
+    -DBZIP2_LIBRARY_DEBUG="$LIBS_ROOT/bzip2/lib/libbz2.a" \
+    -DBZIP2_LIBRARIES="$LIBS_ROOT/bzip2/lib/libbz2.a" \
+    -DEigen3_DIR="$LIBS_ROOT/eigen/share/eigen3/cmake" \
     -DXLS_SOURCE_ROOT="$src" \
     -DXLS_BUILD_GEN="$BUILD_GEN" \
     -DXLS_VENDOR_ROOT="$SRC_DIR" \
