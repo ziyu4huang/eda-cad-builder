@@ -9,7 +9,8 @@
 >
 > 上位文件:[agent-benchmarks.md](agent-benchmarks.md) §5(AB0–AB5)、
 > [agent-ic-baseline.md](agent-ic-baseline.md)(§6 基線定義、§7 執行序)、
-> [cvdp-plan-v1.md](cvdp-plan-v1.md)(AB2)、[../tools/agentbench/README.md]
+> [cvdp-plan-v1.md](cvdp-plan-v1.md)(AB2)、[baseline-metrics.md](baseline-metrics.md)
+> (五構面 baseline 彙總頁)、[../tools/agentbench/README.md]
 > (../tools/agentbench/README.md)(harness 契約)。
 
 ## 0. 心智模型(一句話)
@@ -99,18 +100,46 @@
 
 | 階段 | 做什麼 | 用哪個 benchmark 面 | 機判驗收 |
 |---|---|---|---|
-| **SL0 分類感測** | ab.py 寫 `class` 欄位(§2 判準);`agentbench report` 按 class 聚合;分數檔重產含 class 分布 | CVDP 209(現有 result.json 重判)| 分數檔含 class 表;209 題 verdict 與現檔零差 |
-| **SL1 chaos 閘**(監管者自保)| 4 支閘進 verify:①掛死題 × 短預算 → 行程群組終止 + 零殘留(實證同款);②白名單外 config 拒收;③stub 無副產物 → validity 拒收;④SIGPIPE 場景(detail log 全量落盤)| demo/cocotb2-demo + sky130 selftest | verify 89→93 全綠;chaos 閘本身跑 <60s |
-| **SL2 轉錄時自檢**(殺靜默壞題)| 產生器在寫完 taskpack 後自跑:①公開解正向控制(ADB 類);②CVDP 類 = stub(context 複製)跑 verifier → 判「sim 有跑」(非 harness-error)才收題;③萃取器單元自檢(合成 runner 樣本 = §1.2 F1 的每個形)| CVDP 產生器 + ADB 產生器 | 重生 pack 後:209 題 verdict 與分數檔零差(改變僅限 harness-error 減少);合成樣本自檢全綠 |
-| **SL3 解鎖桶**(coverage 迴圈)| ①cid007 synth/lint verifier(+37 題);②計算型參數安全算式評估(+21);③NONDET 題以 seed 固定 RNG 重判(+11)| CVDP 全集 | pack 209 → ~270;解鎖題各有 stub 煙囪;其餘題零差 |
-| **SL4 A/B harness diff**(= AB5)| harness 變更 = 舊版 vs 新版各跑全量 → 逐題 verdict diff 進 docs(變更即 diff,不 leap of faith)| CVDP 209 全集 | 每次迭代階段的 diff 文檔落 docs/;兩版零差 = 行為不變證明 |
-| **SL5 agent-in-loop**(能力分數)| `--cmd` 指向確定性 agent(含 harness 回饋的重試腳本)→ 第一次**高於 stub 基線**的能力分數;工具呼叫計數 shim(AB1b)量效率 | CVDP 209 + AB3 + AB4 | 分數檔新增 agent 欄;PASS 數 > 0 並附逐題失敗分類;兩次 run 零差仍成立 |
+| **SL0 分類感測** | ab.py 寫 `class` 欄位(§2 判準);`agentbench report` 按 class 聚合;分數檔重產含 class 分布 | CVDP 209(現有 result.json 重判)| 分數檔含 class 表;209 題 verdict 與現檔零差;五桶首份計數落 `baseline-metrics.md`(**構面 ②③**) |
+| **SL1 chaos 閘**(監管者自保)| 4 支閘進 verify:①掛死題 × 短預算 → 行程群組終止 + 零殘留(實證同款);②白名單外 config 拒收;③stub 無副產物 → validity 拒收;④SIGPIPE 場景(detail log 全量落盤)| demo/cocotb2-demo + sky130 selftest | verify 89→93 全綠;chaos 閘本身跑 <60s(**構面 ②④**) |
+| **SL2 轉錄時自檢**(殺靜默壞題)| 產生器在寫完 taskpack 後自跑:①公開解正向控制(ADB 類);②CVDP 類 = stub(context 複製)跑 verifier → 判「sim 有跑」(非 harness-error)才收題;③萃取器單元自檢(合成 runner 樣本 = §1.2 F1 的每個形)| CVDP 產生器 + ADB 產生器 | 重生 pack 後:209 題 verdict 與分數檔零差(改變僅限 harness-error 減少);合成樣本自檢全綠(**構面 ②③④**) |
+| **SL3 解鎖桶**(coverage 迴圈)| ①cid007 synth/lint verifier(+37 題);②計算型參數安全算式評估(+21);③NONDET 題以 seed 固定 RNG 重判(+11)| CVDP 全集 | pack 209 → ~270;解鎖題各有 stub 煙囪;其餘題零差(**構面 ②③⑤**) |
+| **SL4 A/B harness diff**(= AB5)| harness 變更 = 舊版 vs 新版各跑全量 → 逐題 verdict diff 進 docs(變更即 diff,不 leap of faith)| CVDP 209 全集 | 每次迭代階段的 diff 摘要落 `baseline-metrics.md`(附 build wall-time 對照);兩版零差 = 行為不變證明(**構面 ①②③④**) |
+| **SL5 agent-in-loop**(能力分數)| `--cmd` 指向確定性 agent(含 harness 回饋的重試腳本)→ 第一次**高於 stub 基線**的能力分數;工具呼叫計數 shim(AB1b)量效率 | CVDP 209 + AB3 + AB4 | 分數檔新增 agent 欄;PASS 數 > 0 並附逐題失敗分類(`harness-error=0`);兩次 run 零差仍成立(**構面 ②③⑤**) |
+
+### 4.1 構面↔階段覆蓋矩陣
+
+| 構面 | SL0 分類感測 | SL1 chaos 閘 | SL2 轉錄時自檢 | SL3 解鎖桶 | SL4 A/B diff | SL5 agent-in-loop |
+|---|---|---|---|---|---|---|
+| **① 建置更快** | — *(冷/暖 build 基準另於 §4b 補測)* | — *(僅控 chaos 閘 <60s)* | — | — | diff 紀錄納 build wall-time 守不退化 | — *(AB1b 僅量 agent 端效率)* |
+| **② 品質更穩** | 209 題零差驗證 | verify 89→93 全綠 | 重生 pack 209 題零差 | 既有 209 題零差 + 新題煙囪 | 兩版全量零差證明 | 兩次 agent run 零差 |
+| **③ 錯誤更少** | `class` 5 桶感測落地 | — *(防錯機制落 ④)* | 殺靜默壞題(`harness-error` 降) | 收斂萃取/verifier 缺口 | 逐題 class 翻轉對帳 | 失敗按 class 歸因(`harness-error=0`) |
+| **④ 流程更順** | — | 4 支 chaos/收屍閘進 verify | 轉錄流程內建三類自檢 | — | 變更即 diff 落檔(禁盲改) | — |
+| **⑤ Agent 解題** | — | — | 正向控制確保題目可解 | 測量面 209→~270 題 | — | 首次 PASS > stub 基線(AB2+AB3+AB4) + AB1b |
+
+> 覆蓋缺口備註:SL0–SL5 主軸是測量系統與 agent 迴圈,**未設 ① 建置提速專屬階段**(僅於 SL4 納入 build wall-time 回歸門禁)。① 的主動優化須先補齊 `builder/common.sh` `run_component` 逐組件計時基線(見 §4b),再以同一套「量測 → 改單一變因 → 回歸 → diff 入帳」迴圈另排迭代。
 
 非目標(本計畫外):LLM 評審題(帳本 §5)、Xcelium 面、heavy agentic 集(另立計畫)。
+
+## 4b. 五構面 baseline 對照表(迭代成效的機判證明)
+
+每一輪迭代都必須在下列五個構面中,對目標構面給出「**baseline 現值 → 迭代後新值**」的機判 diff,同時確保其餘構面無退化:
+
+| 構面 | 指標定義(機判) | baseline 現值 | 證明形式(迭代後 diff 落點) |
+|---|---|---|---|
+| **① 建置更快**<br>(toolchain build faster) | `tools/build.sh` 全量 wall time(s),**冷建**(清 `_builds/`+`_libs/`+`output/stage`,**不開 ccache**)與**暖迭代**(重編單組件/ccache)分開計;逐組件耗時(s)以 build log 為量測點 | 全量冷/暖 wall time 與逐組件耗時:**待測**(`builder/common.sh:52-87` `run_component` 尚未印單組件秒數;量測指令:darwin `rm -rf _builds _libs output/stage && time tools/build.sh`、linux `tools/test-linux-docker.sh` 補記 `run_component` 秒數)。**已證明的加速槓桿**:ccache 暖迭代實測 **23×**(`yosys` 229s→10s,命中率 95–97%,linux docker volume 樹;全測判準不開 ccache) | `docs/baseline-metrics.md` §1(冷/暖與 Top 慢組件對照表,附平台/硬體/NPROC/git sha;冷建或暖迭代縮短且三件套綠 = 改進入帳) |
+| **② 品質更穩**<br>(quality more stable) | `tools/verify.sh` 總閘數與 pass/fail/skip(閘數不減、0 FAIL/0 SKIP);`tools/regression.sh` 兩平台 0-FAIL 維持;`tools/audit-offline.sh` PASS;同 commit 兩次 run 零差(`sweep1 ≡ sweep2`) | darwin:verify **89/0/0**(兩輪實測綠,含 klayout CLI,`docs/agent-ic-baseline.md:54`)、regression **64 PASS / 0 FAIL / 2 SKIP**(1666s @ `7d94963bb`,`docs/regression-baseline-darwin-arm64.md`)、audit PASS。linux:A6 樹 `0f27cf090` verify **77/0/0**、regression **66/0/0**(2667s,`docs/regression-baseline-linux-arm64.md`)、audit PASS;現行 89-gate 樹 **待測**(量測:`tools/baseline.sh linux`)。兩次 run 零差:CVDP **209/209 零差**(`docs/agentbench-cvdp-baseline.md:7-8`);AB3/AB4 **待測** | 原始明細由 `tools/baseline.sh local`/`linux` 重生 `docs/regression-baseline-<os>-<arch>.md`(附逐 suite diff);跨迭代閘數/0-FAIL/零差趨勢落 `docs/baseline-metrics.md` §2 |
+| **③ 錯誤更少**<br>(less error) | §2 失敗分類學 `result.json.metrics[].class` 五桶分布(`validity`/`compile-error`/`tb-fail`/`timeout`/`harness-error`),重點追蹤 **`harness-error` 桶歸零**;`docs/pitfalls.md` 迭代新增列數(新坑 = 正常探索流量)與**舊坑復發次數**(同根因再踩 = 退化,目標 0) | `result.json` `class` 分布:**待測**(SL0 未落地,`tools/agentbench/ab.py:120-121,157-166` 無 `class` 欄;量測:SL0 落地後重跑 `agentbench report` 聚合 209 題)。現僅有 `gate` 粗分(`docs/agentbench-cvdp-baseline.md:27-241`):validity-FAIL **142** / tb-FAIL **66** / timeout-300s **1**(`gcd_0023`)。`docs/pitfalls.md` 累計 **129 列**(其中「Benchmark harness 與 klayout CLI」節 **8 列**,含兩輪 agentbench 新增:SIGPIPE 殺監管者、BSD grep `\s`、變數錯位、孤兒收屍,`docs/pitfalls.md:203-216`);每迭代新增/復發數自 SL0 起計(**待測**) | `docs/agentbench-cvdp-baseline.md` 自 SL0 起增列 class 聚合表;每迭代五桶計數 diff(`harness-error` 降幅)與 pitfalls 流量/復發計數落 `docs/baseline-metrics.md` §3 |
+| **④ 流程更順**<br>(workflows less problem) | SL1 chaos 閘覆蓋數(`tools/verify.sh` 內監管者自保 + 拒收路徑閘,目標 **4/4**);每迭代**孤兒進程殘留數**(F3 類,目標復發率 = **0**)與**長跑打斷/未落盤事故數**(背景 job 打斷、未 commit 檔遺失、執行中改腳本,目標 = **0**) | SL1 chaos 閘:**0/4**(註:既有 verify 89 閘另含 3 筆拒收對拍 — selftest 無產物、orfs 白名單、ngspice starter,`tools/verify.sh:499-583`,掛死收屍與 SIGPIPE 場景閘皆為 0)。孤兒進程(F3 類):歷史實害 **1 次**(`gcd_0023` 3h 孤兒,`docs/pitfalls.md:207,215`)→ **第一圈已修並實證**:`killpg` 終止行程群組,`gcd_0023 × 8s` 預算 **0 殘留 vvp**(本檔 §1.2b,`tools/agentbench/ab.py:28-39`)。長跑打斷/未落盤事故:歷史已記案(`AGENTS.md:67`、`docs/pitfalls.md:188`、本檔 §1.2 F6);自 SL0 起逐迭代計數(**待測**) | SL1 4 支 chaos 閘進 `tools/verify.sh`(機判 0 殘留 + 拒收全綠);每迭代覆蓋數、殘留檢測與流程事故計數落 `docs/baseline-metrics.md` §4 |
+| **⑤ Agent 解題**<br>(agent solve problem improve) | 固定測量面(AB2 CVDP 209→~270 + AB3 sky130 1 + AB4 ADB 2)之真 agent **PASS 數 / 總題數**(stub 下限 → agent 分數,SL5),必附**逐題失敗 `class` 分布**(`harness-error = 0` 才准計分)、兩次 run 零差與工具呼叫次數(AB1b) | **stub 下限**:AB2 CVDP **0/209**(零差,`docs/agentbench-cvdp-baseline.md:13-16`);AB3 `gcd-floorplan` **0/1** *(bad 拒收已進 verify,正式 stub run **待測**)*;AB4 ADB `mux`+`ahuja` **0/2** *(starter 拒收已進 verify,完整 stub run **待測**)*。**正向控制(可解性上限,非 agent 分數)**:CVDP 3 題 PASS(`8x3_priority_encoder`/`16qam_mapper`/`Carry_Lookahead_Adder`=CLA_0005),AB3 good **CLOSE 3/3**(`docs/agent-ic-baseline.md:64`),AB4 官方解 `mux` **5/5**、`ahuja` **8/8**(`docs/agent-ic-baseline.md:54,65`)。**agent 分數**:**待測**(SL5;量測:`agentbench.sh run` 全集 ×2) | SL5 於 `docs/agentbench-cvdp-baseline.md` 新增 agent 欄與逐題失敗 class 分布;跨 AB2+AB3+AB4 的 `stub → agent` 分數與 class diff 彙總落 `docs/baseline-metrics.md` §5 |
 
 ## 5. 與現有驗收的接線
 
 - 迴圈的「回歸」步 = 既有三件套(verify 89 / regression / audit),不新增平行體系。
 - 迴圈的「量測」步 = 既有分數檔規則(帳本 §6.3/6.5)強化為 class 聚合 + diff 文檔。
-- 每階段完成 = todo.md 對應列刪除 + 本檔 §4 表標 ✅ + 分數檔/基線三件套照 AGENTS 驗收。
+- **五構面 baseline 存放慣例(單一彙總頁 + 原始明細就地留存)**:
+  - 既有原始明細檔維持各自單一真相源、不重複抄錄:`docs/regression-baseline-<os>-<arch>.md`(66 suite 明細,由 `tools/regression.sh` 自動覆寫重生)、`docs/agentbench-cvdp-baseline.md`(CVDP 209 題逐題表與 SL0 起的 class 分布)、`docs/pitfalls.md`(坑索引)。
+  - 跨五構面的聚合對照表(baseline → 迭代新值,含 ① build wall time、③ pitfalls 流量/復發、④ chaos 閘與流程事故、⑤ AB2+AB3+AB4 總分數)與 SL4 A/B diff 摘要統一落單一彙總頁 **[docs/baseline-metrics.md](baseline-metrics.md)**。
+  - **選擇理由**:(1) `docs/regression-baseline-*.md` 由腳本自動重產,無法手併其他構面;(2) `docs/agentbench-cvdp-baseline.md` 職責單一(CVDP 逐題分數檔),塞入 `build.sh` 秒數或流程事故會造成檔名與職責錯位;(3) 用唯一一張彙總帳本集中收斂 SL0–SL5 跨迭代 diff,可避免每個構面或每輪迭代各生零散檔案造成文件碎片,每次迭代 commit 只需隨附 `docs/baseline-metrics.md` diff 即可機判審計。
+- 每階段完成 = todo.md 對應列刪除 + 本檔 §4 表標 ✅ + `docs/baseline-metrics.md` 追加該輪 diff + 分數檔/基線三件套照 AGENTS 驗收。
 - linux 89-gate 全測 = 下輪 baseline linux(與本計畫獨立,先到先收)。

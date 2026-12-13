@@ -120,16 +120,26 @@ CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
 ## F. 自我改進迴圈(AB5;計畫 = [self-improve-plan-v1.md](self-improve-plan-v1.md))
 
 迴圈 = 固定測量面(CVDP 209 零差基線 + AB3/AB4 seed)→ run ×2 → 逐題 diff 歸類 →
-修一個變因 → 三件套回歸 → 分數檔入帳。反思與分類學見計畫 §1/§2。
+修一個變因 → 三件套回歸 → 分數檔入帳。反思與分類學見計畫 §1/§2;五構面
+(①建置更快 / ②品質更穩 / ③錯誤更少 / ④流程更順 / ⑤agent 解題)baseline → 新值
+對照表見計畫 §4b,跨迭代彙總帳本落 [baseline-metrics.md](baseline-metrics.md)。
 
-- [ ] SL0 分類感測:result.json `class` 欄位(validity/compile-error/tb-fail/
-      timeout/harness-error)+ report 聚合 + 分數檔重產(209 題 verdict 零差)
-- [ ] SL1 chaos 閘 ×4 進 verify(掛死→行程群組終止零殘留/白名單拒收/stub 無產物
-      拒收/SIGPIPE 全量落盤)
-- [ ] SL2 轉錄時自檢:公開解正向控制(ADB 類)+ stub 煙囪「sim 有跑」(CVDP 類)
-      + 萃取器合成樣本自檢;重生 pack 零差
-- [ ] SL3 解鎖桶:cid007 synth/lint verifier(+37)、計算型參數(+21)、
-      NONDET seed 重判(+11)→ pack 209 → ~270
-- [ ] SL4 A/B harness diff 協議(變更即逐題 diff 文檔)
-- [ ] SL5 agent-in-loop:確定性 agent + 回饋重試 → 第一個能力分數(PASS > stub 0/209)
-      + 工具呼叫計數 shim(AB1b)
+- [ ] [基線 ①] `builder/common.sh` `run_component` 補逐組件耗時記錄 + 實測
+      darwin/linux 全量冷建與暖迭代 `tools/build.sh` wall time(不開 ccache 為
+      全測判準),補齊 `docs/baseline-metrics.md` ① 現值
+- [ ] [基線 ②⑤] AB3(`sky130/gcd-floorplan` 1 題)與 AB4(`adb/mux` + `ahuja`
+      2 題)補跑 stub 兩次 run 零差基線,補齊 `docs/baseline-metrics.md` ⑤ 下限
+- [ ] SL0 分類感測 `[②③]`:result.json `class` 欄位(validity/compile-error/
+      tb-fail/timeout/harness-error)+ report 聚合 + 分數檔重產(209 題 verdict
+      零差)+ 五桶首份計數入 `docs/baseline-metrics.md`
+- [ ] SL1 chaos 閘 ×4 進 verify `[②④]`(掛死→行程群組終止零殘留/白名單拒收/stub
+      無產物拒收/SIGPIPE 全量落盤;verify 89→93,<60s)
+- [ ] SL2 轉錄時自檢 `[②③④]`:公開解正向控制(ADB 類)+ stub 煙囪「sim 有跑」
+      (CVDP 類)+ 萃取器合成樣本自檢;重生 pack 零差(僅允許 `harness-error` 降)
+- [ ] SL3 解鎖桶 `[②③⑤]`:cid007 synth/lint verifier(+37)、計算型參數(+21)、
+      NONDET seed 重判(+11)→ pack 209 → ~270(其餘題零差)
+- [ ] SL4 A/B harness diff 協議 `[①②③④]`(變更即舊版 vs 新版逐題 diff +
+      build wall-time 對照,摘要落 `docs/baseline-metrics.md`)
+- [ ] SL5 agent-in-loop `[②③⑤]`:確定性 agent + 回饋重試 → 第一個高於 stub 的
+      能力分數(CVDP 209 + AB3 + AB4;附逐題失敗 class 分布且 `harness-error=0`、
+      兩次 run 零差)+ 工具呼叫計數 shim(AB1b)
