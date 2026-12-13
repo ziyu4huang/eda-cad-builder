@@ -96,6 +96,27 @@ PyPI digest 的 `MANIFEST.sha256` + `install.sh`(以套件自己的 `python3 -m 
   shared 進 `stage/lib`(builder/expat.sh);darwin wheel 指向 macOS 內建的
   `/usr/lib/libexpat.1.dylib`,無需處理。
 
+### 3b-1. B5:klayout CLI binary(2026-12-13 源建實查)
+
+wheel 無 CLI;**`-without-qt` 也不會有** — 0.30.14 的 `src/klayout.pro` 把
+`klayout_main`(CLI 本體)關在 `!equals(HAVE_QT,"0")` 內,`.lydrc/.lylvs` 的
+drc/lvs DSL 引擎被 `HAVE_RUBY` 開關控,tlGit 要 libgit2(`-noruby/-nolibgit2/
+-without-qtbinding` 旗標存在)。真 CLI = **Qt + ruby + libgit2 + python 全建**:
+
+- darwin arm64 實測:`brew qt`(qmake 只當 Makefile 產生器)+ `brew ruby`(4.0)+
+  `brew libgit2`(mac 連結走 `MAC_LIBGIT2_INC/MAC_LIBGIT2_LIB` 環境變數,klayout.pri
+  §git2)+ 本 suite CPython(-pyinc/-pylib)+ `-rpath '@loader_path/../lib'`;
+  產物 = `bin/klayout` + `libklayout_*.dylib` ×13 + `db_plugins/` + `strm*` +
+  `pymod/`(build.sh -bin/-build 隔離,repo 樹零 patch)。
+- 佈署契約 = **external repo**(`eda-cad-builder-klayout` 加 `cli/<os>-<arch>/`
+  子目錄 + install.sh 延伸 + MANIFEST.sha256 更新;builder/klayout.sh 偏好真
+  binary、無 binary 時退回 shim)— 體積 ~90MB/平台(darwin 實測;linux-aarch64
+  需容器內同名全建,列下輪)。binary 進 external repo(= 預建二進位,契約 §2)
+  的 push 與 pin 更新待平台矩陣補齊後一次做。
+- ngspice-sky130 模型面順帶消解:ADB 題型需連續模型(官方 = /opt/sky130/continuous;
+  binned lib 對 w=128µm 查無箱)→ 本 suite sky130A 樹自帶
+  `libs.tech/combined/continuous/sky130.lib.spice`(同族),verifier 已接線。
+
 ## 4. `eda-cad-builder-toolchain-riscv`
 
 ### 4.0 誰需要 GCC、能不能不要
