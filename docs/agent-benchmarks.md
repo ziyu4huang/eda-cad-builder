@@ -18,7 +18,7 @@
 | 形式 | non-agentic + agentic 兩種格式;agentic 在 docker 內動檔案 | 每題 `problem.md` + `config.yaml` + `testbench.v`;held-out reference 不公開 |
 | 工具鏈 pin | **Icarus v13_0、Verilator v5.038、Yosys 0.40、cocotb 2.0.1、pytest 8.3.2**;商業題需 Xcelium | **Icarus 12.0、Yosys 0.33、Verilator 5.020** |
 | 評分 | Pass@1(多重取樣)、Pass@k;理解題用 BLEU/ROUGE + LLM 評分 | 功能通過率(部分給分)+ RTL 級六維評審 + 波形/Yosys 電路圖的 artifact 評審;60% 功能 + 40% 品質 |
-| 授權/狀態 | Apache-2.0;資料在 HF `nvidia/cvdp-benchmark-dataset`(抽掉 20 題、reference 不公開)| 資料 CC BY 4.0、程式碼 Apache-2.0;`github.com/zwpride/VeriScope` |
+| 授權/狀態 | **雙授權(2026-12-13 LICENSE 實查更正,初查「Apache-2.0」不精確)**:dataset 非代碼(題目 prompt/規格)= **CC BY 4.0**、dataset 代碼(TB/harness)= **Apache-2.0**;第三方題材見 NOTICE 逐組件歸因 — 轉錄 = 帶歸因即可;資料在 HF `nvidia/cvdp-benchmark-dataset`(reference 不公開)| 資料 CC BY 4.0、程式碼 Apache-2.0;`github.com/zwpride/VeriScope` |
 | 來源 | [repo](https://github.com/NVlabs/cvdp_benchmark)・[arXiv 2506.14074](https://arxiv.org/html/2506.14074v1) | [arXiv 2612.01356](https://arxiv.org/html/2612.01356v1)(NeurIPS 2026)|
 
 ### 1.2 後端:實體設計 / RTL-to-GDS
