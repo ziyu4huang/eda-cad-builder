@@ -25,6 +25,17 @@ EXT="$REPO_ROOT/vendor/external/klayout"
 # 1) wheel 解進 stage site-packages
 bash "$EXT/install.sh" "$OUTPUT_DIR"
 
+# 2b) klayout CLI 本體(B5;mirror 有 cli/<os>-<arch>/ 時取代 shim — 真本體支援
+#     Ruby DSL deck(.lydrc/.lylvs)與完整 batch 面;無 binary 時維持 shim(python
+#     腳本面)。來源 = 源建(Qt+ruby+libgit2 全建,見 docs/external-repos.md §3b-1)
+CLI_DIR="$EXT/cli/$(uname -s | tr '[:upper:]' '[:lower:]')-$(uname -m)"
+if [ -d "$CLI_DIR/bin" ] && [ -f "$CLI_DIR/bin/klayout" ]; then
+    step "klayout CLI binary(mirror $CLI_DIR → stage bin;取代 shim)"
+    cp -Rp "$CLI_DIR"/bin/* "$OUTPUT_DIR/bin/"
+else
+    step "klayout CLI binary(mirror 無 cli/ — 維持 python shim;Ruby deck 面不可用)"
+fi
+
 # 2) bin/klayout shim(python 腳本批次介面)
 mkdir -p "$OUTPUT_DIR/bin"
 cat > "$OUTPUT_DIR/bin/klayout" <<'EOF'
@@ -137,4 +148,4 @@ PYEOF
 # -v 版本探測(ORFS variables.mk / scripts/klayout.sh 的探測形態;第二欄必為版號)
 "$OUTPUT_DIR/bin/klayout" -v | grep -q '^KLayout [0-9]' || die "klayout shim -v 探測失敗"
 
-step "klayout 完成(wheel + shim)"
+step "klayout 完成(wheel + CLI binary 或 shim;見上方 step 行)"
