@@ -33,7 +33,7 @@
 | signoff | Magic 8.3(DRC/萃取/ext2spice)・netgen 1.5(gate 級 LVS match uniquely);裝置級 LVS = B7(§4)|
 | FPGA | icestorm+nextpnr-ice40・prjtrellis+nextpnr-ecp5(位元流產出 e2e)・openFPGALoader(CLI 煙囪;上板需硬體,不在離線驗證面)|
 | 類比 | ngspice + SKY130 devices/models(兩者合跑未驗 = AB4 前置)|
-| 版圖資料 | klayout.db wheel + `-b/-r` shim・def2stream 全鏈・GDS 讀回 gate;klayout CLI binary = B5 |
+| 版圖資料 | klayout.db wheel + **CLI binary(B5 ✅:源建 Qt+ruby 全建;ORFS 自帶 sky130hd.lydrc 全套 DRC × gcd GDS = 0 items / 3.1s 實測,mirror cli/darwin-arm64;linux-aarch64 全建 + external 上架 = 後續)**・def2stream 全鏈・GDS 讀回 gate |
 | 軟體 | **R0 組譯器 `tools/rvasm.py`**(RV32I/E,金值手推 + SERV 真機 e2e)→ 組語程式跑在 SERV 上(Ibex 側 TB = D1b,未做);binutils/GCC = can-have(§4)|
 | 評測 harness | `tools/agentbench/`(verify/run/report/selftest、task.yaml 契約、public/private 隔離、validity 閘、預算 wall-clock、results 目錄);私有題 grep 汙染檢查 = AB5,未做 |
 
@@ -51,7 +51,7 @@
 
 計數(平台分列;速度數字僅供相對對照,PASS/FAIL 才是判準):
 
-- **darwin(native)**:verify **89 pass / 0 fail / 0 skip**(2026-12-13 實測綠;core 82 + cocotb2 variant 鑑別 gate 1 + agentbench 三 verifier 對拍 6:cocotb2 demo good/bad、orfs-sky130 good 三閘/白名單拒收、ngspice-sky130 mux 5 電氣閘 + ahuja 8 電氣閘/starter 拒收);
+- **darwin(native)**:verify **89 pass / 0 fail / 0 skip**(2026-12-13 兩輪實測綠 — 第二輪 = klayout 真本體上陣;core 82 + cocotb2 variant 鑑別 gate 1 + agentbench 三 verifier 對拍 6:cocotb2 demo good/bad、orfs-sky130 good 三閘/白名單拒收、ngspice-sky130 mux 5 電氣閘 + ahuja 8 電氣閘/starter 拒收);
   regression **64 PASS / 0 FAIL / 2 SKIP**(共 66 suite);audit-offline PASS。
 - **linux(docker 斷網)**:全測綠 @ `0f27cf090`(A6 樹)= regression **66/0/0**
   + verify 77/0/0 + audit PASS;D1+E1+E4 之後的 58/83 樹 = 下輪 baseline linux,
@@ -83,7 +83,7 @@
 | PlaceReasoner 轉錄 | PDAgent 的 agentic 後端部分 | 同 CVDP 管線 | Nangate45 | AB3 後 |
 | TicTac 轉錄 | flow + LEC 題型 | 同 CVDP 管線(僅匿名 repo,轉錄受限)| LibreLane | LibreLane 後 |
 | PDAgent analog layout suite(22 顆 SKY130 電路) | 版圖 agent 題型 | 同 taskpack 管線 | B5 klayout CLI、netgen ✅ | B5 後 |
-| klayout CLI(B5) | 內附 DSL deck(`.lydrc/.lylvs`)+ PDAgent analog suite | external repo 源建 without-Qt(GPL-3.0+)| expat ✅ vendored | B5 |
+| ~~klayout CLI(B5)~~ | ✅ 2026-12-13:源建 Qt+ruby+libgit2 全建(without-Qt 無本體的實查入 pitfalls;配方 = tools/make_klayout_cli.sh),ORFS .lydrc 全套 DRC 實測過;上架 external repo + linux-aarch64 = 後續 | expat ✅ vendored | B5(seed)|
 | gdsfactory | AnalogLayoutWorld | wheel → external(orjson/pydantic-core 需 Rust)| **repo 未開源 → 暫緩** | 開源後 |
 | VeriScope 60% 轉錄 | 驗證就緒度題型 | 同 CVDP 管線;pin 漂移(Icarus 12.0/Yosys 0.33)需同款鑑別 | E4b 方法 | AB2 後 |
 | ICLayout-Bench 92 公開題轉錄 | 版圖題型(165 題/13 PDK 的公開半)| 同 taskpack 管線 | 開源 PDK 子集(sky130/gf180)、klayout CLI? | 後段 |
