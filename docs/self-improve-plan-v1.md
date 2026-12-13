@@ -100,7 +100,7 @@
 
 | 階段 | 做什麼 | 用哪個 benchmark 面 | 機判驗收 |
 |---|---|---|---|
-| **SL0 分類感測** | ab.py 寫 `class` 欄位(§2 判準);`agentbench report` 按 class 聚合;分數檔重產含 class 分布 | CVDP 209(現有 result.json 重判)| 分數檔含 class 表;209 題 verdict 與現檔零差;五桶首份計數落 `baseline-metrics.md`(**構面 ②③**) |
+| **SL0 分類感測** ✅(2026-12-14,`ce0bbbc62`) | ab.py 寫 `class` 欄位(§2 判準);`agentbench report` 按 class 聚合;分數檔重產含 class 分布 | CVDP 209(現有 result.json 重判)| 分數檔含 class 表;209 題 verdict 與現檔零差;五桶首份計數落 `baseline-metrics.md`(**構面 ②③**)|
 | **SL1 chaos 閘**(監管者自保)| 4 支閘進 verify:①掛死題 × 短預算 → 行程群組終止 + 零殘留(實證同款);②白名單外 config 拒收;③stub 無副產物 → validity 拒收;④SIGPIPE 場景(detail log 全量落盤)| demo/cocotb2-demo + sky130 selftest | verify 89→93 全綠;chaos 閘本身跑 <60s(**構面 ②④**) |
 | **SL2 轉錄時自檢**(殺靜默壞題)| 產生器在寫完 taskpack 後自跑:①公開解正向控制(ADB 類);②CVDP 類 = stub(context 複製)跑 verifier → 判「sim 有跑」(非 harness-error)才收題;③萃取器單元自檢(合成 runner 樣本 = §1.2 F1 的每個形)| CVDP 產生器 + ADB 產生器 | 重生 pack 後:209 題 verdict 與分數檔零差(改變僅限 harness-error 減少);合成樣本自檢全綠(**構面 ②③④**) |
 | **SL3 解鎖桶**(coverage 迴圈)| ①cid007 synth/lint verifier(+37 題);②計算型參數安全算式評估(+21);③NONDET 題以 seed 固定 RNG 重判(+11)| CVDP 全集 | pack 209 → ~270;解鎖題各有 stub 煙囪;其餘題零差(**構面 ②③⑤**) |

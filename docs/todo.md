@@ -124,14 +124,11 @@ CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
 (①建置更快 / ②品質更穩 / ③錯誤更少 / ④流程更順 / ⑤agent 解題)baseline → 新值
 對照表見計畫 §4b,跨迭代彙總帳本落 [baseline-metrics.md](baseline-metrics.md)。
 
-- [ ] [基線 ①] `builder/common.sh` `run_component` 補逐組件耗時記錄 + 實測
-      darwin/linux 全量冷建與暖迭代 `tools/build.sh` wall time(不開 ccache 為
+- [ ] [基線 ①] 實測 darwin/linux 全量冷建與暖迭代 `tools/build.sh` wall time
+      (計時點已補:`run_component` 完成行印 `(Ns)`,ce0bbbc62;不開 ccache 為
       全測判準),補齊 `docs/baseline-metrics.md` ① 現值
 - [ ] [基線 ②⑤] AB3(`sky130/gcd-floorplan` 1 題)與 AB4(`adb/mux` + `ahuja`
       2 題)補跑 stub 兩次 run 零差基線,補齊 `docs/baseline-metrics.md` ⑤ 下限
-- [ ] SL0 分類感測 `[②③]`:result.json `class` 欄位(validity/compile-error/
-      tb-fail/timeout/harness-error)+ report 聚合 + 分數檔重產(209 題 verdict
-      零差)+ 五桶首份計數入 `docs/baseline-metrics.md`
 - [ ] SL1 chaos 閘 ×4 進 verify `[②④]`(掛死→行程群組終止零殘留/白名單拒收/stub
       無產物拒收/SIGPIPE 全量落盤;verify 89→93,<60s)
 - [ ] SL2 轉錄時自檢 `[②③④]`:公開解正向控制(ADB 類)+ stub 煙囪「sim 有跑」
