@@ -1,0 +1,1 @@
+export SDC_CLOCK_PERIOD = 999

@@ -518,6 +518,64 @@ else
     bad "cocotb2 variant 最小 fixture(見 $WORK/cocotb2-min.log)"
 fi
 
+# == AB2/AB3/AB4:agentbench 三 verifier 對拍 gate(committed selftest 件)=====
+# cocotb2 = demo 自含題(零 benchmark 依賴)good→PASS / bad→FAIL;orfs-sky130
+# = AB3 自建題 good 配置三閘收斂(CLOSE gates=3/3)+ 白名單外拒收;ngspice-
+# sky130 = ADB 轉錄題官方公開解 QA 件(5 電氣閘 × 15 PVT×VCM 點)+ starter 拒收。
+guard iverilog,cocotb2-variant
+ABD="$WORK/ab-gates"; mkdir -p "$ABD"
+if "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
+        tools/agentbench/taskpack/demo/cocotb2-demo \
+        tools/agentbench/taskpack/demo/cocotb2-demo/selftest/good.sv \
+        --agent gate --results "$ABD" > "$ABD/c2-good.log" 2>&1 \
+   && ! "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
+        tools/agentbench/taskpack/demo/cocotb2-demo \
+        tools/agentbench/taskpack/demo/cocotb2-demo/selftest/bad.sv \
+        --agent gate --results "$ABD" > "$ABD/c2-bad.log" 2>&1; then
+    ok "cocotb2 verifier:demo 題 good→PASS / bad→FAIL(AB2 同款機判路)"
+else
+    bad "cocotb2 verifier demo 對拍(見 $ABD/c2-good.log c2-bad.log)"
+fi
+
+guard orfs,pdk-sky130,klayout,openroad,yosys,magic
+if "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
+        tools/agentbench/taskpack/sky130/gcd-floorplan \
+        tools/agentbench/taskpack/sky130/gcd-floorplan/selftest/good \
+        --agent gate --results "$ABD" > "$ABD/sky-good.log" 2>&1 \
+   && grep -q "CLOSE gates=3/3" "$ABD/sky-good.log"; then
+    ok "orfs-sky130 verifier:gcd-floorplan good 配置三閘收斂(全流程+DRC0+WNS≥0)"
+else
+    bad "orfs-sky130 verifier good 配置(見 $ABD/sky-good.log)"
+fi
+if ! "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
+        tools/agentbench/taskpack/sky130/gcd-floorplan \
+        tools/agentbench/taskpack/sky130/gcd-floorplan/selftest/bad \
+        --agent gate --results "$ABD" > "$ABD/sky-bad.log" 2>&1 \
+   && grep -q "INVALID_CONFIG" "$ABD/sky-bad.log"; then
+    ok "orfs-sky130 verifier:白名單外配置拒收(INVALID_CONFIG 即刻 FAIL)"
+else
+    bad "orfs-sky130 verifier 白名單閘(見 $ABD/sky-bad.log)"
+fi
+
+guard ngspice,pdk-sky130
+if "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
+        tools/agentbench/taskpack/adb/sky130-analog-input-mux-8to1-pvt \
+        tools/agentbench/taskpack/adb/sky130-analog-input-mux-8to1-pvt/selftest/good \
+        --agent gate --results "$ABD" > "$ABD/adb-good.log" 2>&1 \
+   && grep -q "PASS checks=5/5" "$ABD/adb-good.log"; then
+    ok "ngspice-sky130 verifier:ADB mux 5 電氣閘全過(15 PVT×VCM 點,~60s)"
+else
+    bad "ngspice-sky130 verifier good(見 $ABD/adb-good.log)"
+fi
+if ! "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
+        tools/agentbench/taskpack/adb/sky130-analog-input-mux-8to1-pvt \
+        tools/agentbench/taskpack/adb/sky130-analog-input-mux-8to1-pvt/public/starter/circuit.spi \
+        --agent gate --results "$ABD" > "$ABD/adb-bad.log" 2>&1; then
+    ok "ngspice-sky130 verifier:starter 空網表拒收(結構閘/模擬面 FAIL)"
+else
+    bad "ngspice-sky130 verifier starter 反例竟通過(見 $ABD/adb-bad.log)"
+fi
+
 echo "== XLS HLS 前端(Phase 5):DSLX spec → GDS 全鏈 =="
 guard xls
 # mac16 = 16-bit MAC(wrap);spec 與 TB 在 tests/xls/,工具鏈動線與

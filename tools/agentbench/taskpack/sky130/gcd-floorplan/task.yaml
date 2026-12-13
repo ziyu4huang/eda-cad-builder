@@ -1,0 +1,17 @@
+# AB3 自建題(CLOSER 格式;sky130hd/gcd 後端收斂)— 本 repo 原創工程題
+# (格式標竿 = CLOSER-Bench,repo 未公開,不轉錄題目只沿用格式)
+# 評分 = ORFS 全流程 + Magic DRC 0 + WNS>=0 三閘(verifier orfs-sky130)
+task: gcd-floorplan
+bench: sky130
+profile: core
+budget:
+  seconds: 900
+verifiers:
+  - name: orfs-sky130
+    top: gcd
+    dut: solution/config.mk
+    srcs: public/design/base-config.mk public/design/constraint.sdc
+    expect: "^CLOSE gates=3/3"
+validity:
+  - glob: solution/config.mk
+hidden: []

@@ -51,7 +51,7 @@
 
 計數(平台分列;速度數字僅供相對對照,PASS/FAIL 才是判準):
 
-- **darwin(native)**:verify **83/0/0**(core 82 + cocotb2 variant 鑑別 gate 1);
+- **darwin(native)**:verify **88/0/0**(core 82 + cocotb2 variant 鑑別 gate 1 + agentbench 三 verifier 對拍 5:cocotb2 demo good/bad、orfs-sky130 good 三閘/白名單拒收、ngspice-sky130 官方解 5 電氣閘/starter 拒收);
   regression **64 PASS / 0 FAIL / 2 SKIP**(共 66 suite);audit-offline PASS。
 - **linux(docker 斷網)**:全測綠 @ `0f27cf090`(A6 樹)= regression **66/0/0**
   + verify 77/0/0 + audit PASS;D1+E1+E4 之後的 58/83 樹 = 下輪 baseline linux,
@@ -120,5 +120,5 @@
 |---|---|---|
 | 1 | ~~E4 消解決策~~ ✅ 2026-12-13:CVDP 評測面走 variant(評測層常駐 pin),core pin 1.9.2 不動(cvdp-plan §3)| §4 第一行 |
 | 2 | ~~CVDP 全量轉錄 + 分數檔~~ ✅ 2026-12-13:209 題 + 兩次 run 零差 + 分數檔(agentbench-cvdp-baseline.md)| AB2 驗收 ✅ |
-| 3 | 自建 CLOSER 格式後端題包(sky130hd/gcd floorplan-rescue + timing 兩題;verifier orfs-sky130 三閘)| AB3 |
+| 3 | 自建 CLOSER 格式後端題包 = AB3 seed:sky130hd/gcd floorplan-rescue(病態 util/density → agent 白名單配置面收斂;verifier orfs-sky130 三閘;good CLOSE 3/3 已校準)— timing 題型撤下(0.9ns 不破預設配置 = gcd 餘裕大,注違規需更深工程,校準發現記 AB3 段)| AB3(seed)|
 | 4 | B5 klayout CLI → PDAgent analog suite → AB4(ADB 轉錄)→ 其餘按 §4 表 | B5/AB4 |

@@ -223,7 +223,7 @@ fetch-external.sh + builder die 帶指引 + audit 獨立驗;**單一快照歷史
 
 ## 9. 執行順序與驗收(對齊 todo.md 動線 D1 → E1 → E4 → B5)
 
-驗收格式 = AGENTS.md 驗收標準:verify 全綠(現 83 項)+ regression 兩平台 0 FAIL
+驗收格式 = AGENTS.md 驗收標準:verify 全綠(現 88 項)+ regression 兩平台 0 FAIL
 (對 baseline suite diff)+ audit-offline 通過;新坑當場進 pitfalls。
 
 | 序 | 事 | 改動面 | 驗收判準(增量)|

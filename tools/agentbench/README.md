@@ -17,11 +17,18 @@ tools/agentbench/
 ```
 
 `task.yaml` 欄位:`task/bench/profile/budget.seconds/verifiers[](tb、top、dut
-glob、expect;cocotb2 另吃 params/plusargs)/validity[](glob)/hidden[]`。
-見 `taskpack/demo/sum1to5/task.yaml`。題目集:`taskpack/cvdp/` = CVDP 分層樣本
-16 題(2026-12-13,`tools/make_cvdp_taskpack.sh` 產生;cocotb2 verifier =
-cocotb 2.0.1 variant × icarus runner,results.xml 機判,TB 吃 plusargs 時
-官方同款 sweep ×10、向量序列 seed 固定 = 兩次 run 零差)。
+glob、expect;cocotb2 另吃 params/param_sweep/plusargs/srcs、ngspice-sky130
+另吃 ports、orfs-sky130 另吃 srcs)/validity[](glob)/hidden[]`。
+見 `taskpack/demo/sum1to5/task.yaml`。題目集:
+
+- `taskpack/cvdp/` = **CVDP 全量 209 題**(2026-12-13,`tools/make_cvdp_taskpack.sh`
+  決定性轉錄;302 題可機判面經契約過濾,93 題拒收全歸類;cocotb2 verifier =
+  cocotb 2.0.1 variant × icarus runner,results.xml 機判;**AB2 驗收 = stub-copy
+  兩次 run 209/209 零差 + 分數檔 docs/agentbench-cvdp-baseline.md**)
+- `taskpack/sky130/` = AB3 自建題(CLOSER 格式;ORFS sky130hd/gcd 後端收斂,
+  orfs-sky130 verifier = 全流程 + Magic DRC + WNS 三閘)
+- `taskpack/adb/` = AB4 轉錄題(Analog Design Bench;ngspice-sky130 verifier =
+  結構閘 + 官方 verify.py 轉錄的 15 PVT×VCM 電氣矩陣)
 
 ## 隔離規則(已實作)
 
