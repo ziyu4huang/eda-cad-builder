@@ -24,6 +24,22 @@
 | cvdp_copilot_Carry_Lookahead_Adder_0005 | **手解**(context 修復流)| **PASS**(100 測例;bug 集 = 管線操作數/組裝對調 ×3、carry 索引、done 吃 start、CLA C 鏈組合化 — cvdp-plan §4)|
 | cvdp_copilot_scrambler_0001 | 手寫壓根錯解 | FAIL `tests=2 failures=2`(param_sweep 兩輪 build 計總機械面)|
 
+## class 分布(SL0 分類感測,2026-12-14)
+
+> 量測基準:`_builds/ab2-full/sweep1`(重判於 git `bd7541750`,指令:`output/stage/bin/python3 tools/agentbench/ab.py report --results _builds/ab2-full/sweep1`;不改寫既有 `result.json`)。`sweep2` 同步重判 **209/209 完全一致**(逐題 overall 與 class 零差)。
+
+| class | 題數 | 說明 |
+|---|---|---|
+| `validity` | **142** | validity 閘擋下(ctx0 題 stub 無 `.sv` 產物) |
+| `compile-error` | **12** | `cocotb2` build 階段 `iverilog` 編譯/elaboration 失敗(root module/參數不符或重宣告) |
+| `tb-fail` | **53** | `cocotb2` sim 跑完且 `tests > 0`、TB 判準不過(`FAIL tests=T`,T>0) |
+| `timeout` | **1** | `cvdp_copilot_gcd_0023`(預算 300s 強制終止) |
+| `harness-error` | **1** | `cvdp_copilot_fsm_seq_detector_0023`(TB `import test_runner` 缺模組 → `FAIL tests=0 failures=1 errors=1`,0 測例執行、未產 `results.xml`) |
+| **合計** | **209** | overall verdict 與下表逐題表 209/209 零差 |
+
+- **與逐題表 gate 粗分對帳**:`validity-FAIL` **142** = `validity` **142**;`timeout-300s` **1** = `timeout` **1**(`gcd_0023`);`tb-FAIL` **66** = `compile-error` **12** + `tb-fail` **53** + `harness-error` **1**(= **66**,完全吻合)。
+- **SL0 異常感測註記**:`cvdp_copilot_fsm_seq_detector_0023` 於 `private/tb/test_fsm_seq_det.py:4` 執行 `import test_runner` 炸 `ModuleNotFoundError`,cocotb 未跑任何測例即退出(`FAIL tests=0 failures=1 errors=1`),屬轉錄缺檔(`harness-error`,排入 SL2 轉錄自檢/修復)。另 `cvdp_copilot_radix2_div_0001` 雖於 sim 內跑完 1700ns 並測出 3 筆測資不符(`tests=1`,歸 `tb-fail`),尾段 `cocotb.result.TestFailure` 亦見 cocotb 2.0 API 相容提示,併記供 SL2 複核。
+
 ## 逐題表(stub-copy;209 題)
 
 ### ?(209 題)

@@ -10,9 +10,9 @@
 
 | 構面 | 核心機判指標 | Iter 0 基線現值 | 最新迭代 | 改進 / 退化判準 |
 |---|---|---|---|---|
-| **① 建置更快** | `tools/build.sh` 冷/暖 wall time(s)+ 逐組件耗時 | 冷/暖全量 **待測**(ccache 暖迭代槓桿已證 23×:`yosys` 229s→10s,全測判準不開) | — *(尚無後續迭代)* | 冷建或暖迭代 wall 降且三件套全綠 = 改進;無故變慢 = 退化調查 |
-| **② 品質更穩** | verify 閘數(0-FAIL/0-SKIP)、兩平台 regression 0-FAIL、兩次 run 零差 | darwin verify **89/0/0**(兩輪)、reg **64/0/2**;linux(A6)verify **77/0/0**、reg **66/0/0**(89-gate 樹待測);CVDP **209/209 零差** | — | 閘數單調不減、兩平台 0-FAIL、兩次 run 零差;任一 PASS→FAIL = 迴歸 |
-| **③ 錯誤更少** | `result.json` §2 5 桶 `class` 分布(`harness-error` 優先歸零)+ `pitfalls.md` 迭代新增/復發數 | `class` 分布 **待測**(SL0 未落地;現僅 gate 粗分:validity 142 / tb 66 / timeout 1);pitfalls 累計 **129 列**(harness/klayout 節 8 列) | — | `harness-error` 單調降至 0(`>0` 禁宣稱能力分數);舊坑復發 = 退化(目標 0) |
+| **① 建置更快** | `tools/build.sh` 冷/暖 wall time(s)+ 逐組件耗時 | 冷/暖全量 **待測**(ccache 暖迭代槓桿已證 23×:`yosys` 229s→10s,全測判準不開) | 計時點已補(`builder/common.sh` `run_component` 印 `(Ns)`),冷/暖全量 wall 待實測 | 冷建或暖迭代 wall 降且三件套全綠 = 改進;無故變慢 = 退化調查 |
+| **② 品質更穩** | verify 閘數(0-FAIL/0-SKIP)、兩平台 regression 0-FAIL、兩次 run 零差 | darwin verify **89/0/0**(兩輪)、reg **64/0/2**;linux(A6)verify **77/0/0**、reg **66/0/0**(89-gate 樹待測);CVDP **209/209 零差** | SL0(`bd7541750`):CVDP 209 題重判與分數檔零差、sweep1≡sweep2 | 閘數單調不減、兩平台 0-FAIL、兩次 run 零差;任一 PASS→FAIL = 迴歸 |
+| **③ 錯誤更少** | `result.json` §2 5 桶 `class` 分布(`harness-error` 優先歸零)+ `pitfalls.md` 迭代新增/復發數 | `class` 分布 **待測**(SL0 未落地;現僅 gate 粗分:validity 142 / tb 66 / timeout 1);pitfalls 累計 **129 列**(harness/klayout 節 8 列) | SL0(`bd7541750`):validity **142** / compile-error **12** / tb-fail **53** / timeout **1** / harness-error **1**(詳 §3.1) | `harness-error` 單調降至 0(`>0` 禁宣稱能力分數);舊坑復發 = 退化(目標 0) |
 | **④ 流程更順** | SL1 chaos 閘覆蓋數(0→4)+ 孤兒進程/長跑打斷事故數/迭代 | chaos 閘 **0/4**(既有 verify 另含 3 筆拒收對拍);F3 孤兒歷史 1 次 → 第一圈實證 `gcd_0023 × 8s` **0 殘留**;事故計數自 SL0 起記 | — | chaos 閘 4/4 進 verify;F3 類孤兒與長跑打斷復發率 = **0** |
 | **⑤ Agent 解題** | AB2(209/解鎖後)+ AB3(1)+ AB4(2)之 PASS 數(stub 下限 → agent 分數)+ 失敗 class 分布 | stub:AB2 **0/209**(零差)、AB3 **0/1** *(正式 run 待測)*、AB4 **0/2** *(正式 run 待測)*;正向控制:CVDP 3 PASS、AB3 3/3、AB4 mux 5/5 & ahuja 8/8;agent **待測**(SL5) | — | `harness-error = 0` 且兩次 run 零差前提下,PASS 數高於 stub 基線且逐迭代上升 |
 
@@ -21,11 +21,11 @@
 ## 1. 構面 ①:Toolchain Build Faster(建置更快)
 
 > 規則:全量離線驗收判準(`tools/baseline.sh` / `tools/test-linux-docker.sh`)**一律不開 ccache**;ccache 只作開發暖迭代加速槓桿,冷/暖指標分欄記錄、不得混比。
-> 量測缺口:`builder/common.sh:52-87` 的 `run_component` 目前僅印 `[build] <name>` 與 `<name> 完成`,**尚未記錄逐組件秒數**;補齊該量測點後即可自動產出每組件耗時表。
+> 量測缺口:計時點已補(見 `builder/common.sh` `run_component`,完成行印 `<name> 完成 (Ns)`,整數秒),wall time 待冷建實測(保留下表原量測指令)。
 
 | 迭代 / git | 平台 / 硬體 / NPROC | 全量冷建 wall(s) | 暖迭代單組件參考 wall(s) | Top 慢組件(耗時) | 備註 / 驗證 |
 |---|---|---|---|---|---|
-| Iter 0(基線快照) | darwin-arm64(native) | **待測** *(量測:`rm -rf _builds _libs output/stage && time tools/build.sh`)* | **待測** | **待測** *(待 `run_component` 補逐組件秒數)* | 現有 `docs/regression-baseline-darwin-arm64.md` 1666s 為 regression 耗時,非 build 耗時 |
+| Iter 0(基線快照) | darwin-arm64(native) | **待測** *(量測:`rm -rf _builds _libs output/stage && time tools/build.sh`)* | **待測** | **待測** *(計時點已補,待冷建實測)* | 現有 `docs/regression-baseline-darwin-arm64.md` 1666s 為 regression 耗時,非 build 耗時 |
 | Iter 0(基線快照) | linux-arm64(docker 斷網) | **待測** *(量測:`tools/test-linux-docker.sh` 並記錄 `tools/build.sh` 起訖)* | **待測** | **待測** | — |
 | *(已證明加速槓桿 — 非全測基線)* | linux docker volume 樹(開 ccache) | — | `yosys` **229s → 10s**(23×,命中率 95–97%) | — | 任務書前期實測事實;全測判準不開 ccache,僅證暖迭代提速可行性 |
 
@@ -42,13 +42,13 @@
 
 ## 3. 構面 ③:Less Error(錯誤更少)
 
-### 3.1 失敗分類學 5 桶分布(CVDP 209 題;SL0 落地後啟用)
+### 3.1 失敗分類學 5 桶分布(CVDP 209 題;SL0 落地)
 
-> `tools/agentbench/ab.py:120-121,157-166` 目前尚未輸出 `metrics[].class` 欄位(SL0 未落地)。下表 Iter 0 先記現有 `docs/agentbench-cvdp-baseline.md` 的 `gate` 粗分(無法區分 `tb-FAIL` 內是否混有 `compile-error` 或 `harness-error`),SL0 落地後重判入帳。
+> `tools/agentbench/ab.py` 已於 SL0 落地 `class` 與 `metrics[].class` 欄位(判準見 `docs/self-improve-plan-v1.md` §2);`report` 對舊 artifacts 現場重判且不回寫既有 `result.json`。下表為 sweep1 實測值(與 `docs/agentbench-cvdp-baseline.md` gate 粗分 142 / 66 / 1 完全對帳)。
 
 | 迭代 / git | agent / 題數 | `validity` | `compile-error` | `tb-fail` | `timeout` | `harness-error` | 備註 / 出處 |
 |---|---|---|---|---|---|---|---|
-| Iter 0(`25c19ba70`) | `stub-copy`(209) | **待測** *(gate 粗分:142)* | **待測** *(混於 tb-FAIL 66)* | **待測** *(混於 tb-FAIL 66)* | **待測** *(gate 粗分:1 = `gcd_0023`)* | **待測** *(SL0 落地後首算)* | `docs/agentbench-cvdp-baseline.md:27-241` |
+| SL0(`bd7541750`) | `stub-copy`(209) | **142** | **12** | **53** | **1**(`gcd_0023`) | **1**(`fsm_seq_detector_0023`) | sweep2 對照 209/209 完全一致(零差);與 gate 粗分 142/66/1 完全對帳(12+53+1=66);量測:`output/stage/bin/python3 tools/agentbench/ab.py report --results _builds/ab2-full/sweep1`;明細見 `docs/agentbench-cvdp-baseline.md` |
 
 ### 3.2 `docs/pitfalls.md` 坑數流量與舊坑復發追蹤
 
@@ -89,3 +89,4 @@
 |---|---|---|---|---|
 | 第一圈實證(2026-12-14) | `87544b0eb` | `ab.py` `Popen(start_new_session)` + `killpg(SIGKILL)` 收屍(F3 修復) | ②④ | 孤兒殘留:歷史 3h 孤兒 vvp → `gcd_0023 × 8s` 預算 **0 殘留**;darwin verify **89/0/0** 全綠(`docs/self-improve-plan-v1.md` §1.2b) |
 | Iter 0 基線收口(2026-12-14) | `eebd442f6`+ | 建立五構面 baseline 彙總帳本與 §4b 對照表(未動工具鏈/harness 程式碼) | ①–⑤ | 盤點五構面現值與「待測」量測點,作為 SL0–SL5 迭代比對起點 |
+| SL0 + 建置計時點(2026-12-14) | `bd7541750`+ | `ab.py` 新增 `classify_result` / `class` 欄位 / `report` 五桶聚合 + `builder/common.sh` `run_component` 印 `(Ns)` | ①②③ | CVDP 209 題重判與分數檔零差(`sweep1≡sweep2`):validity **142** / compile-error **12** / tb-fail **53** / timeout **1** / harness-error **1**(抓出 `fsm_seq_detector_0023` TB 缺 `test_runner`);`run_component bzip2` 實測印 `(3s)` |

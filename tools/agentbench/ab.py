@@ -18,6 +18,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -41,6 +42,71 @@ def _kill_process_group(proc):
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 DEFAULT_RESULTS = os.path.join(REPO, 'tools', 'agentbench', 'results')
 AB_DIR = os.path.join(REPO, 'tools', 'agentbench')
+
+FAIL_CLASSES = ('validity', 'compile-error', 'tb-fail', 'timeout', 'harness-error')
+
+# 編譯期/網表解析期錯誤特徵(iverilog 編譯/elaboration 與 ngspice 網表/模型錯)
+_COMPILE_ERR_RE = re.compile(
+    r"(Command \['iverilog'"
+    r"|error\(s\) during elaboration"
+    r"|Unable to find the root module"
+    r"|Unable to bind"
+    r"|has already been declared"
+    r"|parameter `[^`]+` not found"
+    r"|^\S+:\d+:\s*(?:syntax )?error\b"
+    r"|^error:"
+    r"|Error on line \d+"
+    r"|could not find a valid modelname"
+    r"|unknown subckt"
+    r"|\bngspice\b.*(?:syntax|parse|fatal|circuit).*error)",
+    re.M,
+)
+
+
+def _classify_metric(m, rundir):
+    """單一 verifier metric 的分類(pass / timeout / tb-fail / compile-error / validity / harness-error)。"""
+    if m.get('verdict') == 'PASS':
+        return 'pass'
+    if '超時' in (m.get('error') or ''):
+        return 'timeout'
+    log_path = os.path.join(rundir, 'log-%s.txt' % m.get('name', '')) if rundir else ''
+    if not log_path or not os.path.isfile(log_path):
+        return 'harness-error'
+    try:
+        with open(log_path, errors='replace') as f:
+            txt = f.read()
+    except OSError:
+        return 'harness-error'
+    # cocotb2 契約:driver 跑完機判印 FAIL tests=T failures=F errors=E;
+    # T>0 = sim 實際執行測例並失敗(tb-fail);T==0 = results.xml 未產/0 測例(如 TB import 炸 → harness-error)
+    mt = re.search(r'^FAIL tests=(\d+)\b', txt, re.M)
+    if mt:
+        return 'tb-fail' if int(mt.group(1)) > 0 else 'harness-error'
+    if _COMPILE_ERR_RE.search(txt):
+        return 'compile-error'
+    # 其他 verifier 完成機判的 FAIL 行(ngspice-sky130 / orfs-sky130 / sim-iverilog)
+    if re.search(r'^(?:FAIL checks=|FAIL gates=|FAIL:|wns=\S+ drc_ok=)', txt, re.M):
+        return 'tb-fail'
+    # verifier 內置結構/白名單閘拒收(agent 交付不合契約)
+    if re.search(r'^(?:INVALID_CONFIG:|INVALID_NETLIST:)', txt, re.M):
+        return 'validity'
+    return 'harness-error'
+
+
+def classify_result(r, rundir=None):
+    """依 docs/self-improve-plan-v1.md §2 推導 task 級失敗分類(五桶 + pass)。
+    優先序:validity > timeout > pass > 首個 FAIL verifier 的 log 判讀 > harness-error。"""
+    if any(v.get('verdict') != 'PASS' for v in r.get('validity', [])):
+        return 'validity'
+    metrics = r.get('metrics', [])
+    if any('超時' in (m.get('error') or '') for m in metrics):
+        return 'timeout'
+    if r.get('overall') == 'PASS':
+        return 'pass'
+    for m in metrics:
+        if m.get('verdict') != 'PASS':
+            return _classify_metric(m, rundir)
+    return 'harness-error'
 
 
 def load_yaml(path):
@@ -81,8 +147,10 @@ def _run_verifiers(tp_dir, tp, rundir, budget_seconds):
     for v in tp.get('verifiers', []):
         script = os.path.join(AB_DIR, 'verifiers', v['name'] + '.sh')
         if not os.path.isfile(script):
-            metrics.append({'name': v['name'], 'verdict': 'FAIL',
-                            'error': 'verifier 不存在:%s' % v['name'], 'seconds': 0})
+            m = {'name': v['name'], 'verdict': 'FAIL',
+                 'error': 'verifier 不存在:%s' % v['name'], 'seconds': 0}
+            m['class'] = _classify_metric(m, rundir)
+            metrics.append(m)
             break
         log = os.path.join(rundir, 'log-%s.txt' % v['name'])
         duts = sorted(glob.glob(os.path.join(rundir, v['dut'])))
@@ -117,8 +185,10 @@ def _run_verifiers(tp_dir, tp, rundir, budget_seconds):
             except subprocess.TimeoutExpired:
                 proc.kill()
             err = 'verifier 超時(預算 %ds;行程群組已終止)' % budget_seconds
-        metrics.append({'name': v['name'], 'verdict': verdict,
-                        'seconds': round(time.time() - t0, 2), 'error': err})
+        m = {'name': v['name'], 'verdict': verdict,
+             'seconds': round(time.time() - t0, 2), 'error': err}
+        m['class'] = _classify_metric(m, rundir)
+        metrics.append(m)
         if verdict == 'FAIL':
             break   # 有效性先於分數:第一個 FAIL 即停(不浪費預算)
     return metrics, round(time.time() - wall0, 2)
@@ -156,7 +226,7 @@ def _verify_pipeline(tp_dir, tp, solution, agent, results_dir, notes=None):
 
     result = {
         'task': task, 'bench': bench, 'agent': agent, 'ts': ts,
-        'profile': tp.get('profile', 'core'), 'overall': overall,
+        'profile': tp.get('profile', 'core'), 'overall': overall, 'class': None,
         'validity': validity, 'metrics': metrics,
         'budget': {'seconds_limit': budget, 'wall': wall},
         'solution': sorted(os.path.basename(p) for p in
@@ -164,6 +234,7 @@ def _verify_pipeline(tp_dir, tp, solution, agent, results_dir, notes=None):
         'git': git_sha(),
         'notes': notes,
     }
+    result['class'] = classify_result(result, rundir)
     with open(os.path.join(rundir, 'result.json'), 'w') as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
     line = ' '.join('%s=%s' % (m['name'], m['verdict']) for m in metrics) or fail_reason
@@ -228,15 +299,25 @@ def cmd_report(a):
                                             'result.json'))):
         with open(rj) as f:
             r = json.load(f)
-        rows.append((r['bench'], r['task'], r['agent'], r['ts'], r['overall'],
+        cls = r.get('class') or classify_result(r, os.path.dirname(rj))
+        rows.append((r['bench'], r['task'], r['agent'], r['ts'], r['overall'], cls,
                      r['budget']['wall'],
                      ','.join('%s=%s' % (m['name'], m['verdict']) for m in r['metrics'])))
-    print('| bench | task | agent | ts | overall | wall(s) | metrics |')
-    print('|---|---|---|---|---|---|---|')
+    print('| bench | task | agent | ts | overall | class | wall(s) | metrics |')
+    print('|---|---|---|---|---|---|---|---|')
     for row in rows:
-        print('| %s | %s | %s | %s | **%s** | %s | %s |' % row)
+        print('| %s | %s | %s | %s | **%s** | %s | %s | %s |' % row)
     npass = sum(1 for r in rows if r[4] == 'PASS')
     print('\n%d run:%d PASS / %d FAIL' % (len(rows), npass, len(rows) - npass))
+    counts = {c: 0 for c in FAIL_CLASSES}
+    for row in rows:
+        if row[5] in counts:
+            counts[row[5]] += 1
+    print('\n### class 分布(五桶)')
+    print('| class | count |')
+    print('|---|---|')
+    for c in FAIL_CLASSES:
+        print('| %s | %d |' % (c, counts[c]))
     return 0
 
 

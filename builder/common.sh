@@ -61,6 +61,7 @@ run_component() {
     # 失效、失敗一路穿透(實例:xls configure 炸卻報「xls 完成」)。
     # 也不可直接接 rc=$?(頂層 set -e 會先殺掉 build.sh)— 顯式關閉外層
     # errexit 捕 rc;組件腳本自身都有 set -e,子 shell 內照樣生效。
+    local t0="$SECONDS"
     set +e
     (
         cd "$build_dir"
@@ -79,11 +80,12 @@ run_component() {
     ) > "$BUILDS_ROOT/$name.log" 2>&1
     rc=$?
     set -e
+    local elapsed=$((SECONDS - t0))
     if [ "$rc" -ne 0 ]; then
         tail -40 "$BUILDS_ROOT/$name.log" >&2
-        die "component '$name' 建置失敗(詳見 _builds/$name.log)"
+        die "component '$name' 建置失敗(${elapsed}s;詳見 _builds/$name.log)"
     fi
-    step "$name 完成"
+    step "$name 完成 (${elapsed}s)"
 }
 
 # prepare_src <name> — 複製 vendor 樹到 BUILD_DIR(維持 vendor 唯讀),
