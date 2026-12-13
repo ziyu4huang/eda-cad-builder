@@ -8,8 +8,9 @@
 **已收口**:yosys v0.71 升級(內建 sv-elab,Ibex 可綜合)+ C 段 Linux 收口 + B 段消費端
 接線(ORFS + sky130 + KLayout;ORFS sky130hd/gcd e2e 全綠 + Magic DRC 0 + netgen LVS
 match)+ **A6 Ibex 進 OpenROAD(sky130hd e2e + Magic DRC 0;regression
-`e2e/orfs-ibex(-drc)`)**,兩平台斷網全綠(verify 77、audit;詳
-[sv-frontend.md](sv-frontend.md) 與 tests/orfs/README.md)。
+`e2e/orfs-ibex(-drc)`)**,兩平台斷網全綠(verify darwin 83、linux 全測
+66/0/0 @ `0f27cf090`、audit;詳 [sv-frontend.md](sv-frontend.md) 與
+tests/orfs/README.md)。
 **建議動線**:D1(RISC-V R0 組譯器,量小)→ E1(agent harness 骨架)→ B5(klayout
 CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
 

@@ -1,72 +1,92 @@
 # Agent IC 設計自動化基線(have / can-have / out-of-wall)
 
-> 2026-12-13 快照 @ `e9e2bf287`(main,未 push)。定位:這份是「**agent 在本 repo
-> 離線能做什麼**」的權威帳本 — 能力變更(新基線 / 新 benchmark 落地 / 新缺口)當場
-> 改此檔並更新快照行。
-> 上位文件:[agent-benchmarks.md](agent-benchmarks.md)(逐項查證與更正)、
-> [cvdp-plan-v1.md](cvdp-plan-v1.md)(CVDP 執行計畫 + 多 benchmark 接續表 §2.5)、
-> [core-external-split-plan-v2.md](core-external-split-plan-v2.md)(缺口去處判準)、
-> [external-repos.md](external-repos.md)(pin 契約)、[todo.md](todo.md)(佇列)。
+> 2026-12-13 快照 @ `cb534c9ac`(main,已 push;本修訂隨後續 commit 入樹)。
+> 定位:這份是「**agent 在本 repo 離線能做什麼**」的權威帳本 — 能力變更(新基線 /
+> 新 benchmark 落地 / 新缺口)當場改此檔並更新快照行。
+> 上位文件:[agent-benchmarks.md](agent-benchmarks.md)(逐項查證與更正;§5 =
+> AB0–AB5 分階定義)、[cvdp-plan-v1.md](cvdp-plan-v1.md)(CVDP 執行計畫 + 多
+> benchmark 接續表 §2.5)、[core-external-split-plan-v2.md](core-external-split-plan-v2.md)
+> (缺口去處判準)、[external-repos.md](external-repos.md)(pin 契約)、
+> [todo.md](todo.md)(佇列)。
 
 ## 0. 一句話
 
-> **離線(零觸網)可重現的完整 IC 設計工作流 + agent 評測環境**:RTL → 模擬 →
-> formal → 綜合 → P&R → GDS → DRC/LVS → 類比 → 軟體執行,全部從 vendored 源重建;
-> 題目資料一律「網路機抓 → 鐵則 3 產生器 → committed taskpack」,評分離線重現。
+> **離線(零觸網)可重現的完整 IC 設計工作流 + agent 評測環境**:規格(HLS)→
+> RTL → 模擬 → formal → 綜合 → P&R → GDS → DRC/LVS → 類比 → 軟體執行,工具本體
+> 全部從 vendored 源重建(PDK 與 binary wheel 走 external mirror,pin 記
+> MANIFEST);題目資料一律「網路機抓 → 鐵則 3 產生器 → committed taskpack」,
+> 評分離線重現。
 
-## 1. HAVE — 工具鏈層(58 組件;兩平台 docker 斷網從源重建)
+## 1. HAVE — 工具鏈層(58 組件 = core 57 + `cocotb2-variant` E4 鑑別腳手架)
 
-| 工作流段 | 在線能力(全離線) |
+> 平台狀態(分列,不混寫):darwin = native 全量;linux = docker 斷網,全測綠 @
+> `0f27cf090`(A6 樹:57 組件 / verify 77)— **含腳手架的 58/83 樹之 linux 全測
+> = 下輪 baseline linux**(§2)。
+
+| 工作流段 | 可用能力(全離線) |
 |---|---|
-| RTL 前端/模擬 | yosys v0.71(內建 `read_slang`,吃全套 SV)・iverilog v13_0・Verilator・cocotb 1.9.2(core pin)+ **cocotb 2.0.1 / pytest 8.3.2 variant**(2026-12-13,`_variants/`,E4a)|
-| formal | SBY/smtbmc × yices・bitwuzla・boolector・z3(SERV ALU 組合性質實證)|
+| HLS 前端 | XLS/DSLX spec → RTL → GDS 全鏈(`tools/xls2gds.sh`)|
+| RTL 前端/模擬 | yosys v0.71(內建 `read_slang`,Ibex 級 SV 已證)・iverilog v13_0・Verilator・Amaranth/Migen・cocotb 1.9.2(core pin)+ **cocotb 2.0.1 / pytest 8.3.2 variant**(2026-12-13,`_variants/`,E4a;不進 stage/pack)|
+| 專案管理 | fusesoc/edalize → iverilog |
+| formal | SBY/smtbmc × yices・bitwuzla・boolector・z3・EQY/MCY(SERV ALU 組合性質實證)|
 | 綜合/實體 | OpenSTA・OpenROAD 26Q4(floorplan→place→CTS→route→RCX→psm)・ORFS 26Q4 flow + sky130hd platform(slang 前端零 patch)|
-| signoff | Magic 8.3(DRC/萃取/ext2spice)・netgen 1.5(LVS,gate 級 match uniquely)|
-| FPGA | icestorm+nextpnr-ice40・prjtrellis+nextpnr-ecp5・openFPGALoader(ICE40/ECP5 位元流 e2e)|
-| 類比 | ngspice + SKY130 devices/models |
-| 版圖資料 | klayout.db wheel + `-b/-r` shim・def2stream 全鏈・GDS 讀回 gate |
-| 軟體 | **R0 組譯器 `tools/rvasm.py`**(RV32I/E,金值手推 + SERV 真機 e2e)→ 組語程式跑在 SERV/Ibex 上;binutils/GCC = can-have(§4)|
-| 評測 harness | `tools/agentbench/`(verify/run/report/selftest、task.yaml 契約、public/private 隔離、validity 閘、預算 wall-clock、results 目錄)|
+| signoff | Magic 8.3(DRC/萃取/ext2spice)・netgen 1.5(gate 級 LVS match uniquely);裝置級 LVS = B7(§4)|
+| FPGA | icestorm+nextpnr-ice40・prjtrellis+nextpnr-ecp5(位元流產出 e2e)・openFPGALoader(CLI 煙囪;上板需硬體,不在離線驗證面)|
+| 類比 | ngspice + SKY130 devices/models(兩者合跑未驗 = AB4 前置)|
+| 版圖資料 | klayout.db wheel + `-b/-r` shim・def2stream 全鏈・GDS 讀回 gate;klayout CLI binary = B5 |
+| 軟體 | **R0 組譯器 `tools/rvasm.py`**(RV32I/E,金值手推 + SERV 真機 e2e)→ 組語程式跑在 SERV 上(Ibex 側 TB = D1b,未做);binutils/GCC = can-have(§4)|
+| 評測 harness | `tools/agentbench/`(verify/run/report/selftest、task.yaml 契約、public/private 隔離、validity 閘、預算 wall-clock、results 目錄);私有題 grep 汙染檢查 = AB5,未做 |
 
-外部 mirror(pin + manifest,audit 獨立驗):`pdk-sky130`・`klayout wheel`・
-asap7 trimmed fixture(core)。
+外部 mirror(pin + manifest,audit 獨立驗):`pdk-sky130`(volare 預建)・
+`klayout wheel`。
 
-## 2. HAVE — 真設計基線(離線閉環,雙平台綠)
+## 2. HAVE — 真設計基線(離線閉環)
 
 | 基線 | 離線閉環 | 關鍵數字 |
 |---|---|---|
-| SERV(RV32E) | 綜合 → iverilog **執行程式** → ECP5 位元流 → STA → OpenROAD asap7 P&R(DRT 0)→ cocotb → formal | ~125 LUT / 2.1kGE;7 gates |
-| Ibex(RV32IMC) | lint → Verilator 執行程式 → `read_slang` 綜合 → ORFS sky130hd P&R → GDS → **Magic DRC 0** | 12,537 cells;e2e 1113s;GDS 16.9MB(A6)|
+| SERV(RV32E) | 綜合 → iverilog **執行程式** → ECP5 位元流 → STA → OpenROAD asap7 P&R(DRT 0)→ cocotb → formal | ~125 LUT / 2.1kGE;verify 區段 10 gates |
+| Ibex(RV32IMC) | lint → Verilator 執行程式 → `read_slang` 綜合 → ORFS sky130hd P&R → GDS → **Magic DRC 0** | 12,537 cells;e2e 1092s(regression suite);GDS 16.9MB(A6)|
 | ORFS sky130hd/gcd | 套件工具鏈 synth→P&R→GDS + Magic DRC 0 + netgen LVS match | — |
 | 軟體執行 | rvasm 產出 → SERV 真機跑(分支/負立即/lui/store)| dbus 0x100F 校驗 |
 
-計數:verify **82 項** darwin 全綠(E4b gate 加入後 83,終驗進行中);
-regression darwin 64 PASS / 0 FAIL(linux 66,斷網全測進行中);
-audit-offline PASS(零網路路徑)。
+計數(平台分列;速度數字僅供相對對照,PASS/FAIL 才是判準):
+
+- **darwin(native)**:verify **83/0/0**(core 82 + cocotb2 variant 鑑別 gate 1);
+  regression **64 PASS / 0 FAIL / 2 SKIP**(共 66 suite);audit-offline PASS。
+- **linux(docker 斷網)**:全測綠 @ `0f27cf090`(A6 樹)= regression **66/0/0**
+  + verify 77/0/0 + audit PASS;D1+E1+E4 之後的 58/83 樹 = 下輪 baseline linux,
+  完成前 §1 的組件/gate 數以 darwin 為準。
 
 ## 3. HAVE — benchmark 離線覆蓋現況(誠實欄)
 
 | benchmark | 工具層 | 題目層 |
 |---|---|---|
 | CLOSER 格式(自建) | **全齊**(ORFS sky130hd + Magic/netgen + KLayout shim)| 題目未建(AB3)|
-| Analog Design Bench | **全齊**(ngspice + SKY130)| 題目未轉錄(AB4)|
-| CVDP | **齊**(E4a variant 落地;完整鑑別/消解 = E4b 後半)| 題目未轉錄(E2;管線已設計)|
+| Analog Design Bench | 工具在線(ngspice ✓、SKY130 models ✓;兩者合跑未驗,隔離 verifier 未建)| 題目未轉錄(AB4)|
+| CVDP | **variant 腳手架齊**(E4a;完整鑑別/消解 = E4b 後半)| 題目未轉錄(AB2;管線已設計)|
 
 > 現況一句話:**工具鏈層已到位,題目層 = 0** — harness 自檢用的 demo 題
-> (sum1to5)除外。第一個真題目集 = CVDP 分層樣本(E2)。
+> (sum1to5)除外。第一個真題目集 = CVDP 分層樣本(AB2)。
 
 ## 4. CAN-HAVE — 缺但可得(前置 + 取得路徑)
 
 | 缺口 | 為何需要 | 取得路徑 | 前置 | 階段 |
 |---|---|---|---|---|
-| CVDP 題目轉錄 | 最流行開源 SV agent benchmark(783 題/13 類)| 鐵則 3 產生器(HF → committed taskpack)| E4 消解 | AB1b/AB2 |
-| cocotb 2 完整鑑別+消解 | CVDP pin;variant 已裝 | fixtures 對照 → 差異歸類 → pin 決策 | — | E4b(進行中)|
-| AB3 自建後端題包(α)| CLOSER 格式 = 全流程評測標竿;命中我們最強鏈 | 自建題目工程(ORFS 設計 + 注入違規 + 預算分級)| 無(工具全齊)| AB3 |
-| Nangate45 | PlaceReasoner/TicTac 類後端題 | ORFS platforms 子集 → core(10MB;asap7 先例)| 無 | AB3 後 |
-| LibreLane | TicTac/通用 flow 題 | slim 複製 → core 候選(split-plan #2)| klayout pin 對齊 | 後 |
-| klayout CLI(B5) | 內附 DSL deck(.lydrc/.lylvs)+ AnalogLayoutWorld | external repo 源建 without-Qt(GPL-3.0+)| expat ✅ vendored | B5 |
-| gdsfactory | AnalogLayoutWorld | wheel → external(orjson/pydantic-core 需 Rust)| repo 未開源 | 開源後 |
-| VeriScope 60% 轉錄 | 驗證就緒度題型 | 同 CVDP 管線(CC BY 4.0)| — | AB1b 後 |
+| CVDP 題目轉錄 | 最流行開源 SV agent benchmark(783 題/13 類)| 鐵則 3 產生器(HF → committed taskpack)| E4a variant ✅(樣本轉錄先行,pin 決策隨後)| AB2 |
+| E4b 後半:完整鑑別 + pin 決策 | CVDP 題的實際 API 面;core pin 升級 vs harness 層留用 | fixtures 對照 → 差異歸類 → 決策紀錄 | — | E4b |
+| D1b:Ibex 側 rvasm TB | 組語程式的第二顆真機載體 | `tests/ibex/` TB 載 hex + rvasm e2e gate | rvasm ✅ | 後 |
+| AB3 自建後端題包 | CLOSER 格式 = 全流程評測標竿;命中我們最強鏈 | 自建題目工程(ORFS 設計 + 注入違規 + 預算分級)| 無(工具全齊)| AB3 |
+| Nangate45 | PlaceReasoner 類後端題 | ORFS platforms 子集 → core(10MB;asap7 先例)| 無 | AB3 後 |
+| LibreLane | TicTac/通用 flow 題 | slim 複製 → core 候選(split-plan #2)| klayout pin 已驗直接相容;剩 whitelist 盤點 | 後 |
+| PlaceReasoner 轉錄 | PDAgent 的 agentic 後端部分 | 同 CVDP 管線 | Nangate45 | AB3 後 |
+| TicTac 轉錄 | flow + LEC 題型 | 同 CVDP 管線(僅匿名 repo,轉錄受限)| LibreLane | LibreLane 後 |
+| PDAgent analog layout suite(22 顆 SKY130 電路) | 版圖 agent 題型 | 同 taskpack 管線 | B5 klayout CLI、netgen ✅ | B5 後 |
+| klayout CLI(B5) | 內附 DSL deck(`.lydrc/.lylvs`)+ PDAgent analog suite | external repo 源建 without-Qt(GPL-3.0+)| expat ✅ vendored | B5 |
+| gdsfactory | AnalogLayoutWorld | wheel → external(orjson/pydantic-core 需 Rust)| **repo 未開源 → 暫緩** | 開源後 |
+| VeriScope 60% 轉錄 | 驗證就緒度題型 | 同 CVDP 管線;pin 漂移(Icarus 12.0/Yosys 0.33)需同款鑑別 | E4b 方法 | AB2 後 |
+| ICLayout-Bench 92 公開題轉錄 | 版圖題型(165 題/13 PDK 的公開半)| 同 taskpack 管線 | 開源 PDK 子集(sky130/gf180)、klayout CLI? | 後段 |
+| 裝置級 LVS(B7) | 類比 benchmark 的 device 級核對 | netgen × sky130 裝置模型 | — | 後 |
+| PEX + post-layout 模擬 | 版圖後電氣核對迴圈 | Magic ext2spice → ngspice(工具全在線,接線未做)| B7 | 後 |
 | binutils(D2)/GCC cross(D3)| C 程式編譯執行(RISC-V 軟體)| binutils ~25MB 進 core 候選;GCC = external optional | rvasm ✅ | D2/D3 |
 | gf180 PDK | 第二開源 PDK | external mirror(比照 sky130)| — | 後 |
 
@@ -75,26 +95,30 @@ audit-offline PASS(零網路路徑)。
 - **商用工具題**:Innovus/ICC2/Xcelium/Calibre(PDAgent vendor 題、CVDP Xcelium 題)。
 - **LLM 評審權重**:VeriScope 的 40% 品質評審(只收 60% 功能面)。
 - **私有題/reference**:ICLayout-Bench 73 私有題、CVDP held-out、任何 benchmark
-  的 reference 解 — 永不進 repo(汙染防線;agentbench 有 grep 檢查)。
-- **repo 未公開者**:CLOSER-Bench、AnalogLayoutWorld — 等公開或以格式自建,
-  不逆向、不猜題。
+  的 reference 解 — 永不進 repo(repo 側防線 = `agentbench check` 汙染 grep,
+  **AB5 未做**,成立前靠收題人工把關)。
+- **repo 未公開者的官方題**:CLOSER-Bench — 沒得轉錄也不逆向、不猜題;以其
+  **格式**自建 = §4 AB3(格式 ≠ 題目)。
 
 ## 6. 基線定義(什麼才算「Agent IC 自動化基線」成立)
 
-1. **工具鏈**:兩平台 docker 斷網從源重建全綠(verify + regression 0 FAIL +
-   audit PASS);平台基準檔 = `docs/regression-baseline-<os>-<arch>.md`。
-2. **真設計**:至少兩顆真 CPU(SERV/Ibex)的離線閉環至 DRC 0 級證據。
+1. **工具鏈**:兩平台(native darwin + docker linux)斷網從源重建全綠(verify +
+   regression 0 FAIL + audit PASS);平台基準檔 = `docs/regression-baseline-<os>-<arch>.md`。
+2. **真設計**:至少兩顆真 CPU(SERV/Ibex)的離線閉環至 DRC 0 證據
+   (SERV = OpenROAD route DRC on DEF;Ibex = Magic DRC on GDS)。
 3. **題目**:每個收錄 benchmark = 轉錄 taskpack(鐵則 3:來源快取 + 成品 commit,
    離線零觸網)+ **兩次 run 零差**(重現性)+ 分數檔進 docs/。
-4. **隔離**:agent 產物一律 verifier 重算(自報不算);private 輸入 grep 汙染檢查。
+4. **隔離**:agent 產物一律 verifier 重算(自報不算;harness 已做);private 輸入
+   grep 汙染檢查(**AB5 未做** — 成立前靠收題人工把關)。
 5. **變更規則**:任何題目/工具變更後重跑,PASS→FAIL 一律視為迴歸(與
-   `tools/baseline.sh` 同規);run 目錄記 toolchain sha + agent 版本。
+   `tools/baseline.sh` 同規);run 目錄記 toolchain git sha + agent 標籤
+   (`--agent`,自由文字)。
 
-## 7. 執行序(與 todo.md 對齊)
+## 7. 執行序(與 agent-benchmarks.md §5 分階對齊)
 
-| 序 | 事 | 對應 |
+| 序 | 事 | 分階 |
 |---|---|---|
-| 1 | E4b:完整鑑別 → pin 決策 | §4 兩行 |
-| 2 | E2:CVDP 分層樣本轉錄 → 全量可機判題 + 分數檔 | §4 第一行;AB2 驗收 |
-| 3 | AB3:自建 CLOSER 格式後端題包 | §4 第三行 |
-| 4 | B5 klayout CLI → AB4(ADB 轉錄)→ 其餘按 §4 表 | — |
+| 1 | E4b 後半:完整鑑別 → pin 決策 | §4「E4b 後半」 |
+| 2 | CVDP 分層樣本轉錄 → 全量可機判題 + 分數檔 | AB2 驗收 |
+| 3 | 自建 CLOSER 格式後端題包 | AB3 |
+| 4 | B5 klayout CLI → PDAgent analog suite → AB4(ADB 轉錄)→ 其餘按 §4 表 | B5/AB4 |

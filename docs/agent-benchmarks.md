@@ -68,8 +68,8 @@ EDA-env(UCSD,103 題 RL 環境)、Build-A-Chip-Bench、[Si2 LBC-bench](https://s
 | **Magic / netgen** | AnalogLayoutWorld(PEX、LVS)、DRC 閉環 | ✓ core(Phase 6;sky130 signoff 閉環)| 已補 |
 | ngspice + SKY130 models | analog 全部 | ngspice ✓,models ✓(隨 pdk-sky130)| 已補 |
 | gdsfactory | AnalogLayoutWorld、類比版圖 | 無 | 缺(python 套件,依賴重 — Phase 後段)|
-| **cocotb 2.0.1 + pytest** | CVDP | cocotb 1.9.2、無 pytest | 缺(與 1.9.2 並存)|
-| 隔離執行 + 預算計量 | CLOSER、CVDP、Analog Design Bench | 無 harness | 缺(§4)|
+| **cocotb 2.0.1 + pytest** | CVDP | core cocotb 1.9.2;**2.0.1 + pytest 8.3.2 variant 已裝**(`_variants/cocotb2`,E4a)| 已補(variant 側;core pin 消解 = E4b 後半)|
+| 隔離執行 + 預算計量 | CLOSER、CVDP、Analog Design Bench | `tools/agentbench/`(run/verify/report + task.yaml 隔離契約)| 已補(骨架 = E1;題目層 = 0)|
 | 等價檢查 | TicTac(LEC)、CLOSER(LEC)| sby/eqy ✓ | 有 |
 
 **結論**:工具面已補上 ORFS flow 層、sky130、KLayout(wheel)、Magic/netgen(2026-12-13,

@@ -45,7 +45,7 @@
 |---|---|---|
 | **klayout CLI 執行檔** | ORFS 內附的 sky130 klayout DSL deck(`.lydrc/.lylvs`)需要 CLI binary;wheel 只有 Python 模組(現以 Magic/netgen × sky130A 替代)| B5 |
 | **RISC-V 軟體工具**(R0 組譯器 ✅ 已進 `tools/rvasm.py`;binutils/GCC cross 必要才上) | 晶片要跑軟體;EDA 工具本身不需要 GCC cross。GCC cross 數百 MB → external、optional | Phase 9(D1 R0 ✅) |
-| cocotb 2 + pytest、多版本並存 | CVDP 等 benchmark 的工具 pin 與 core 不同 | Phase 10 |
+| cocotb 2 core pin 消解(variant 2.0.1 + pytest 8.3.2 已裝 = E4a)| CVDP pin;鑑別後決策 = 升 core pin 或 harness 層留用 | Phase 10(E4b 後半)|
 | DFT(ATPG/BIST)、SRAM 編譯器、CDC | 量產必備;開源選項有限 | 評估中 |
 | gdsfactory、類比版圖 | 類比 agent benchmark 的工具 | 後段 |
 

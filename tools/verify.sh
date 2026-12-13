@@ -506,7 +506,7 @@ fi
 # _variants/cocotb2 由 builder/cocotb2-variant.sh 產(PYTHONPATH 前綴切換;
 # 跑法 = cocotb 2 runner API × icarus,與既有 cocotb gate 的 MODULE/env flow
 # 對照 — 版本漂移鑑別的第一支標本,docs/cvdp-plan-v1.md §3)。
-guard iverilog
+guard iverilog,cocotb2-variant
 if (cd tests/cocotb2_variant \
     && COCOTB_SIM_DIR="$WORK/cocotb2-sim" \
        PYTHONPATH="$REPO_ROOT/_variants/cocotb2${PYTHONPATH:+:$PYTHONPATH}" \
