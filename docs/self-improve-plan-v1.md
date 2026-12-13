@@ -49,6 +49,19 @@
 > 萃取完備性、靜默壞題、監管者自保、夾具自測、口徑對拍。所以自我改進迴圈的
 > 第一個受益者就是**測量系統本身**,其次才是 agent 能力分數。
 
+### 1.2b 迴圈第一圈已實跑(2026-12-14;寫計畫前的事實)
+
+「F3 超時孤兒」一案的完整閉環 = 本迴圈的實證範本:
+
+```
+量測  verify-final(全量 89)→ 0 超時;但 gcd_0023 歷史 run 有 3 小時孤兒
+分類  harness-error(timeout 治理:run() 只殺直屬 child)
+修    ab.py Popen(start_new_session) + killpg(SIGKILL) + 收屍(run/verify 兩路)
+回歸  chaos 實證:gcd_0023 × 8s 預算 → 「行程群組已終止」+ 零殘留 vvp
+確認  verify-final(防護版)89 pass / 0 fail / 0 skip EXIT=0
+```
+— 修完當晚全量 verify 再綠,且孤兒類絕跡:這就是 SL0–SL5 要制度化的形狀。
+
 ## 2. 失敗分類學(迴圈的羅盤)
 
 `result.json.metrics[].class` 欄位(SL0 落地;verifier 寫進 AB_LOG,ab.py 判讀):
