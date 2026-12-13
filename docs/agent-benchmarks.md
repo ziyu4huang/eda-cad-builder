@@ -68,7 +68,7 @@ EDA-env(UCSD,103 題 RL 環境)、Build-A-Chip-Bench、[Si2 LBC-bench](https://s
 | **Magic / netgen** | AnalogLayoutWorld(PEX、LVS)、DRC 閉環 | ✓ core(Phase 6;sky130 signoff 閉環)| 已補 |
 | ngspice + SKY130 models | analog 全部 | ngspice ✓,models ✓(隨 pdk-sky130)| 已補 |
 | gdsfactory | AnalogLayoutWorld、類比版圖 | 無 | 缺(python 套件,依賴重 — Phase 後段)|
-| **cocotb 2.0.1 + pytest** | CVDP | core cocotb 1.9.2;**2.0.1 + pytest 8.3.2 variant 已裝**(`_variants/cocotb2`,E4a)| 已補(variant 側;core pin 消解 = E4b 後半)|
+| **cocotb 2.0.1 + pytest** | CVDP | core cocotb 1.9.2;**2.0.1 + pytest 8.3.2 variant 已裝**(`_variants/cocotb2`,E4a)| 已補(variant 側;E4 決策 2026-12-13 定案 = 評測層常駐 pin,core 不動,見 [cvdp-plan-v1.md](cvdp-plan-v1.md) §3)|
 | 隔離執行 + 預算計量 | CLOSER、CVDP、Analog Design Bench | `tools/agentbench/`(run/verify/report + task.yaml 隔離契約)| 已補(骨架 = E1;題目層 = 0)|
 | 等價檢查 | TicTac(LEC)、CLOSER(LEC)| sby/eqy ✓ | 有 |
 
@@ -110,17 +110,21 @@ tech 檔。GDS 不再是終點:`def2gds.py` 產物要能被讀回、驗、萃取
 3. **交給 agent 消解**:每筆差異開成一個任務 — 修 builder/包裝、補相容 patch、
    或在 harness 加一層轉譯 — 目標是 **core 現行版就能跑完該 benchmark**,不需要舊版。
 4. **拆腳手架**:某個 benchmark 在 core 現行版全綠後,它的 variant 就刪掉;
-   variants 目錄任何時候都只放「尚未消解」的差異。
+   variants 目錄任何時候都只放「尚未消解」的差異。**常駐例外(2026-12-13 CVDP
+   E4 決策)**:benchmark 本身 require 新版 API(CVDP TB 硬需求 cocotb 2)時,
+   variant = **評測層常駐 pin**(harness verifier 專用,不進 stage/pack,不汙染
+   工具鏈 core),不適用拆除規則 — 評測與工具鏈各用各的 pin。
 
 守則:variants 不進 verify 主計數、不對外承諾支援;不為了單一 benchmark 改 core pin
-(core pin = 最新且兩平台全綠的那一版)。
+(core pin = 最新且兩平台全綠的那一版);benchmark 主線的版本需求落在評測層
+pin(harness verifier + variant),不改 core。
 
 **差異清單**(benchmark × 差異 × 類別 × 狀態;消解即刪列):
 
 | 差異 | 類別 | 現況 | 消解方向 |
 |---|---|---|---|
 | yosys 0.44 與 iverilog v13_0 的內建 SV 前端不吃「port/parameter 宣告裡的套件限定型別」(`ibex_pkg::alu_op_e`;第一個錯誤點 `ibex_alu.sv:10`)| (a) 工具能力 | **已消解(2026-12-13)**:yosys 升 v0.71 — v0.67 起內建 sv-elab(`read_slang`;slang 核心 v12.1),vendored Ibex `synth -top ibex_core` = 12,537 generic cells、零 patch(決定紀錄與實驗 = [sv-frontend.md](sv-frontend.md);yosys-slang 外掛路線因現行 tag 只支援 yosys ≥0.52 而放棄、sv2v 因無 Linux arm64 預建 + GHC 衝突離線契約而排除)。模擬維持 Verilator;iverilog 的前端限制仍在,但不影響綜合路徑 | ~~評估二選一~~ 完成 |
-| cocotb 1.9.2 vs CVDP 要的 2.0.1 + pytest 8 | (b)/(c) | 未驗 | 並存鑑別 CVDP 公開題後決定:升 core 或 harness 相容層 |
+| cocotb 1.9.2 vs CVDP 要的 2.0.1 + pytest 8 | (b)/(c) | **已消解(2026-12-13 定案)**:鑑別 7 筆全在啟動契約/runner 形態(1.9 TB 原碼零改寫,E4b = [cvdp-plan-v1.md](cvdp-plan-v1.md) §3 表)。**決策 = CVDP 評測面走 variant(cocotb2 verifier),core pin 1.9.2 不動** — CVDP TB 硬需求 2.0(221/302 用 `unit=`),但評測層 pin 與工具鏈 core 分道;variant = 評測層常駐(非待拆腳手架),不進 stage/pack | ~~並存鑑別後決定~~ 完成 |
 | Verilator / Yosys / Icarus 的其餘 pin 差 | 未分類 | 未驗 | 同上,逐 benchmark 鑑別 |
 
 ### 3.4 外部 repo(資料與重型工具)

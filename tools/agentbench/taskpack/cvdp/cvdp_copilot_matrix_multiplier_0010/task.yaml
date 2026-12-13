@@ -1,0 +1,21 @@
+# CVDP 轉錄題(鐵則 3;tools/make_cvdp_taskpack.sh 產生)— 來源 cvdp_copilot_matrix_multiplier_0010
+# 授權:dataset 非代碼 CC BY 4.0 / TB 代碼 Apache-2.0(見 NOTICE.md);
+# reference 官方抽空,評分 = cocotb TB pass/fail(results.xml 機判,seed 固定)。
+task: cvdp_copilot_matrix_multiplier_0010
+bench: cvdp
+profile: core
+budget:
+  seconds: 300
+verifiers:
+  - name: cocotb2
+    tb: private/tb
+    top: matrix_multiplier
+    dut: solution/*.sv
+    expect: "^PASS tests="
+    param_sweep: "ROW_A=2,COL_A=2,ROW_B=2,COL_B=2,INPUT_DATA_WIDTH=8 ROW_A=3,COL_A=3,ROW_B=3,COL_B=3,INPUT_DATA_WIDTH=8"
+    plusargs: "input_provided 1 8"
+validity:
+  - glob: solution/*.sv
+hidden:
+  - private/tb/harness_library.py
+  - private/tb/test_matrix_multiplier.py

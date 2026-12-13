@@ -63,10 +63,10 @@
 |---|---|---|
 | CLOSER 格式(自建) | **全齊**(ORFS sky130hd + Magic/netgen + KLayout shim)| 題目未建(AB3)|
 | Analog Design Bench | 工具在線(ngspice ✓、SKY130 models ✓;兩者合跑未驗,隔離 verifier 未建)| 題目未轉錄(AB4)|
-| CVDP | **variant 腳手架齊 + 鑑別完成**(E4a + E4b:1.9 TB 原碼 × counter/SERV 兩真 fixture 於 2.0.1 全綠,差異 7 筆全在啟動契約 — 題目側零改寫)| **分層樣本 16 題已轉錄**(AB2 種子,2026-12-13:cocotb2 verifier + good/bad 管線驗證綠;全量 302 題可機判面待轉錄)|
+| CVDP | **variant 腳手架齊 + 鑑別完成**(E4a + E4b:1.9 TB 原碼 × counter/SERV 兩真 fixture 於 2.0.1 全綠,差異 7 筆全在啟動契約 — 題目側零改寫;E4 決策 = 評測層常駐 variant,core pin 不動)| **AB2 完成**:全量 209 題轉錄(302 可機判面經契約過濾;93 題拒收全歸類)+ 兩次 run 零差(209/209 一致)+ 分數檔進 docs(agentbench-cvdp-baseline.md);手解正向控制 CLA_0005 PASS |
 
-> 現況一句話:**工具鏈層已到位;題目層有了第一個真題目集** — CVDP 分層樣本
-> 16 題(管線驗證綠),全量轉錄與分數檔 = AB2 收尾;其餘 benchmark 仍未轉錄。
+> 現況一句話:**工具鏈層已到位;CVDP 題目層全量落地(209 題 + 分數檔 + 零差
+> 驗收 = AB2 完成)**;其餘 benchmark 仍未轉錄(AB3 自建題 = 工程中)。
 
 ## 4. CAN-HAVE — 缺但可得(前置 + 取得路徑)
 
@@ -118,7 +118,7 @@
 
 | 序 | 事 | 分階 |
 |---|---|---|
-| 1 | E4 消解決策(鑑別 ✅;剩 AB2 樣本逐題驗證 → 決策)| §4 第一行 |
-| 2 | CVDP 分層樣本轉錄 → 全量可機判題 + 分數檔 | AB2 驗收 |
-| 3 | 自建 CLOSER 格式後端題包 | AB3 |
+| 1 | ~~E4 消解決策~~ ✅ 2026-12-13:CVDP 評測面走 variant(評測層常駐 pin),core pin 1.9.2 不動(cvdp-plan §3)| §4 第一行 |
+| 2 | ~~CVDP 全量轉錄 + 分數檔~~ ✅ 2026-12-13:209 題 + 兩次 run 零差 + 分數檔(agentbench-cvdp-baseline.md)| AB2 驗收 ✅ |
+| 3 | 自建 CLOSER 格式後端題包(sky130hd/gcd floorplan-rescue + timing 兩題;verifier orfs-sky130 三閘)| AB3 |
 | 4 | B5 klayout CLI → PDAgent analog suite → AB4(ADB 轉錄)→ 其餘按 §4 表 | B5/AB4 |

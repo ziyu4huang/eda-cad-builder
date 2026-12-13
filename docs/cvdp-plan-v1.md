@@ -12,8 +12,11 @@
 ## 0. 心智模型(一句話)
 
 > 題目資料 = 網路機抓 → 鐵則 3 產生器 → committed taskpack;**執行與評分完全離
-> 線**。cocotb 2 只以 variant 腳手架進場,鑑別消解後拆(§3.3:多版本並存只是暫時
-> 工具,單一 streamlined 工具鏈不變)。
+> 線**。cocotb 2 以 variant 進場;E4 決策(2026-12-13 定案,§3)= **CVDP 評測面
+> 長期走 variant(cocotb2 verifier),core pin 1.9.2 不動** — 原本「鑑別消解後拆」
+> 的預設被推翻:CVDP 題目 TB 本身 require cocotb 2(`unit=`),variant 不是待拆
+> 腳手架而是評測層的常駐 pin(不進 stage/pack,與工具鏈 core 分道,單一
+> streamlined 主鏈不受影響)。
 
 ## 1. 為什麼是 CVDP(決策紀錄 + 備選對照)
 
@@ -127,13 +130,24 @@ env 契約換新(#3/#4)— 手動流契約 = `PYGPI_PYTHON_BIN` + `LIBPYTHON_LOC
 `COCOTB_TEST_MODULES`/`COCOTB_TOPLEVEL` + `TOPLEVEL_LANG` + `PYTHONPATH` 前綴
 variant。runner 為官方路(2.0 移除 Makefile flow)。
 
-**Pin 決策(2026-12-13 實查後定案方向;AB2 樣本跑通 = 執行驗證)**:CVDP 題目
-TB **本身就 require cocotb 2** — 221/302 用 `unit=`(§2.1),cocotb 1.9.2 對
+**Pin 決策(2026-12-13 定案;執行驗證 = E4b fixtures + AB2 種子控制組 + 全量 run)**:
+CVDP 題目 TB **本身就 require cocotb 2** — 221/302 用 `unit=`(§2.1),cocotb 1.9.2 對
 `unit=` = TypeError → 2.0-only API 已現形,「例外條件」成立(benchmark 本體 =
-本計畫主線)。消解形 = **CVDP 評測面走 variant(cocotb2 verifier),core pin
-1.9.2 不動**:既有 cocotb gates 零變、評測與工具鏈各用各的 pin、單一
-streamlined 工具鏈不受 variant 汙染(variant 不進 stage/pack)。harness 的
-cocotb2 verifier 走 runner 形態(官方路;CVDP 自帶的 test_runner.py 同款)。
+本計畫主線)。**決策:CVDP 評測面走 variant(cocotb2 verifier),core pin 1.9.2
+不動** — 不升 core pin,理由:(1) 既有 cocotb gates 全走 1.9.2,零變動零風險;
+(2) 評測與工具鏈各用各的 pin,單一 streamlined 工具鏈不受 variant 汙染(variant
+不進 stage/pack);(3) cocotb 2 的 sim 載入面與 1.9 全同(E4b #5/#6:1.9 時代
+TB 原碼零改寫、VPI `.vpl` 同名)= variant 承載無技術懸念。harness 的 cocotb2
+verifier 走 runner 形態(官方路;CVDP 自帶的 test_runner.py 同款)。這是 §3.3
+「不為單一 benchmark 改 core pin」的常駐例外:benchmark 主線的 pin 落在**評測
+層**(harness verifier + variant),不是工具鏈 core — §3.3 守則 4 的「拆腳手架」
+對 CVDP 不適用,variants 目錄收「評測層常駐 pin」一項,其餘差異仍走暫時鑑別。
+
+**決策的執行驗證**(2026-12-13):E4b counter + SERV 兩真 fixture 於 2.0.1 全綠
+(§3 表);AB2 種子管線控制組 — penc(plusargs sweep)good→PASS/bad→FAIL/兩次
+run 零差、16qam(params)100 測例 PASS、CLA_0005 手解(context 修復流)100 測例
+PASS、scrambler_0001(param_sweep 兩輪 build)機械面驗證 — 全數走 cocotb2
+verifier(variant 路徑)達成。
 
 ## 4. 轉錄管線(鐵則 3)
 
@@ -152,30 +166,53 @@ cocotb2 verifier 走 runner 形態(官方路;CVDP 自帶的 test_runner.py 同�
   eval loop(叫 N 次 agent、各存一個 run 目錄),harness 只負責逐 run 判 PASS/FAIL
   與 `report` 聚合 — 口徑寫進 agentbench README,避免「harness 內做取樣」的污染。
 
-**轉錄管線落地紀錄(2026-12-13 深夜;§6 序 3 完成)**:
+**轉錄管線落地紀錄(2026-12-13 深夜;§6 序 3/5 完成)**:
 - 產生器 = `tools/make_cvdp_taskpack.sh`(skip-existing 抓 v1.1.0 jsonl →
   `vendor/src/cvdp-fixture/` 快取(audit 對 `*-fixture` 免 MANIFEST)→
   **決定性選題**(桶內按 id 排序取前 N)→ 轉錄 committed taskpack;每題
   `NOTICE.md` 帶 CC BY 4.0 / Apache-2.0 歸因)。
-- **AB2 種子 = 16 題**(8 桶 × 2:cid002/003/004/016 × easy/medium;cid007
-  = 40 題 synth/lint 題型,v1 過濾不收、另立 verifier 再收);reference 全空
-  = 汙染檢查零命中;pack 83 檔 508K。
+- **AB2 全量 = 209 題**(2026-12-13;`PER_BUCKET=999`;8 桶:cid002 42/32、
+  cid003 37/31、cid004 23/18、cid016 15/11;pack 1016 檔 5.4MB)。**93 題拒收
+  全數歸類**:無 TB 23、cid007 synth/lint 37(另立 verifier 再收)、
+  計算型參數 21(例:`M=ceil(log2(N))`、`CODE_WIDTH=DATA_WIDTH+code_width` —
+  萃取契約只收整數面)、官方不可重現組態 11(例:MSHR `random.randint` 設定
+  的 parametrize 清單 — 官方自身逐 run 變)、缺依賴 1(huffman:依賴檔是官方
+  image 私料)。種子 16 題中 penc_0013(計算參數)與 MSHR_0001(不可重現)
+  被新過濾正確改判 — 舊種子這兩題其實是靜默壞題(參數面沒轉進去)。
+- **評測契約 v2**(對齊官方 test_runner.py 逐形):`params`(靜態 build
+  parameters,預設值來源 = 函式簽名/getenv 預設/parametrize 單值/plain 常數
+  指派/bool;註解行不進萃取面)、`param_sweep`(多組態題:parametrize 多值 /
+  for VAR in […] / zip 平行清單 / var→key 轉位;verifier 逐值 build+test 計總)、
+  `plusargs`(TB 吃 cocotb.plusargs 時 seed 固定 sweep ×10)、`srcs`(多檔案題
+  的 context 依賴,verifier 以 AB_SRCS 一併編譯)、params 同名 env +
+  `PARAM_` 前綴 env 匯出(TB 讀 `os.getenv("WIDTH")` 的官方形態)、timescale
+  1ns/1ps(官方慣例;ps 精度超集)。
 - **verifier = `tools/agentbench/verifiers/cocotb2.sh`**(cocotb 2.0.1 variant ×
-  icarus runner;results.xml 機判;TB 吃 plusargs 時 = 官方同款 sweep ×10、
-  向量序列 seed 固定)。兩支鑑別筆記進 verifier 檔頭註解:runner 會以 driver
-  的 `sys.path` **覆寫** sim 子程序 PYTHONPATH(TB 目錄必須先進 sys.path);
-  **cocotb 2.0 的 XUnit 不寫 testsuite 屬性**(1.9 有 tests/failures/errors)
-  → 判準 = 數 `<testcase>` 與 `<failure>/<error>` 子元素。
-- **管線驗證**:手寫 good solution ×2 題 — penc(plusargs sweep)good→PASS /
-  bad→FAIL / **兩次 run 零差**(result.json 僅 wall/ts 異);16qam(自含 TB +
-  `params: N=4`)功能等價 model → PASS(100 測例 0.22s)。兩條 verifier 路徑
-  (sweep / 單跑)全綠。
+  icarus runner;results.xml 機判;全 sweep tests>0 且 failures=errors=0)。
+  兩支鑑別筆記進 verifier 檔頭註解:runner 會以 driver 的 `sys.path` **覆寫**
+  sim 子程序 PYTHONPATH(TB 目錄必須先進 sys.path);**cocotb 2.0 的 XUnit
+  不寫 testsuite 屬性**(1.9 有 tests/failures/errors)→ 判準 = 數 `<testcase>`
+  與 `<failure>/<error>` 子元素。
+- **管線驗證(三條 verifier 路徑全綠)**:penc_0001(plusargs sweep)good→PASS /
+  bad→FAIL / 兩次 run 零差(result.json 僅 wall/ts 異);16qam_0001(自含 TB +
+  `params: N=4`)→ PASS(100 測例 0.21s);scrambler_0001(`param_sweep`
+  兩輪 build)bad 解 → `FAIL tests=2 failures=2` = sweep 機械面(逐值 build、
+  計總)驗證;**CLA_0005 手解 PASS(100 測例)** = context 修復流正向控制
+  (bug 集:FF23/24↔FF25/26 管線操作數對調、FF31/32 結果組裝對調、
+  `carry1=C[WIDTH]`、done 鏈吃 `start`、CLA 內 C 鏈組合化 — 原設計 C 鏈
+  逐位暫存 = 1 bit/cycle 漣漪,100% 吞吐下逐輸入必錯)。
 
 ## 5. 分數重現與 baseline(AB2 驗收)
 
 - 兩次 run 零差 = 重現;差異逐筆歸類(工具能力/題目側/包裝)。
 - baseline 分數檔(逐題 PASS/FAIL + 題數 + toolchain sha)落 `docs/`,與
   regression baseline 同規則:改動後重跑對照,PASS→FAIL 一律視為迴歸。
+
+**AB2 驗收(2026-12-13 完成)**:stub-copy agent 兩次全量 run(209×2)→
+**209/209 逐題判定完全一致**(result.json 僅 ts/wall 異);分數檔 =
+[agentbench-cvdp-baseline.md](agentbench-cvdp-baseline.md)(逐題表 + 正向控制
++ 重現動線)。正向控制 = penc good PASS / bad FAIL、16qam PASS、CLA_0005 手解
+PASS、scrambler sweep 機械面 — 同一 verifier 的 PASS/FAIL/timeout 三態都實證。
 
 ## 6. 執行順序
 
@@ -184,22 +221,25 @@ cocotb2 verifier 走 runner 形態(官方路;CVDP 自帶的 test_runner.py 同�
 | 1 | E4a:vendor cocotb 2.0.1 + pytest 8.3.2(+依賴盤點)→ variant side-install | stage 可切換兩版本 |
 | 2 | ~~E4b:既有 fixtures × 兩版本鑑別~~ ✅ 2026-12-13:counter + SERV 兩真 fixture × 2.0.1 全綠,差異清單 7 筆逐筆歸類(§3)| 差異清單 + pin 決策輸入 |
 | 3 | ~~轉錄樣本~~ ✅ 2026-12-13:16 題分層樣本(§4 落地紀錄)+ cocotb2 verifier + good/bad 管線驗證綠 | taskpack/cvdp/ 16 題(AB2 種子)|
-| 4 | E4 消解決策(pin 升級 vs harness 層留用) | 決策紀錄進 sv-frontend 式文件或本檔 |
-| 5 | 全量轉錄 + 兩次 run 零差 + baseline 分數檔 | AB2 驗收達成 |
+| 4 | ~~E4 消解決策(pin 升級 vs harness 層留用)~~ ✅ 2026-12-13 定案:CVDP 評測面走 variant(cocotb2 verifier),core pin 1.9.2 不動 — 紀錄 = §3(執行驗證:E4b fixtures + AB2 種子控制組)| 決策紀錄 = 本檔 §3 |
+| 5 | ~~全量轉錄 + 兩次 run 零差 + baseline 分數檔~~ ✅ 2026-12-13:209 題(stub-copy 兩次 run 209/209 零差;分數檔 = docs/agentbench-cvdp-baseline.md)| AB2 驗收達成 |
 | 6 | (後段)heavy agentic 集(git bundle、docker 內動檔) | 另立計畫 |
 
 ## 7. v1 已知不足(給 v2;2026-12-13 實查後更新)
 
-已解消(§2.1 / §3 鑑別 / E4a):HF dataset 格式 ✅、cocotb 2 API 面(`unit=`)✅、
-pytest 依賴樹 ✅、nonagentic 面可機判比例(100%)✅、cocotb 2.0.1 × iverilog
-VPI(counter + SERV 全綠)✅。
+已解消(§2.1 / §3 鑑別 / E4a / AB2 全量):HF dataset 格式 ✅、cocotb 2 API 面
+(`unit=`)✅、pytest 依賴樹 ✅、nonagentic 面可機判比例(100%)✅、cocotb 2.0.1 ×
+iverilog VPI(counter + SERV 全綠)✅、**CVDP TB 其餘 2.0-only 面**(`unit=`
+之外:random seeding 契約、results.xml 解析細節、XUnit 無 testsuite 屬性)✅ —
+AB2 種子控制組 + 全量 209 題逐題於 2.0.1 執行(2026-12-13)。
 
 仍未查:
 
 - agentic / agentic_heavy 面的交付形(git bundle 真 repo)與轉錄管線適配。
-- LICENSE 的 NOTICE 逐組件歸因細節(轉錄題的歸因行 = 產生器職責,寫進 taskpack)。
+- LICENSE 的 NOTICE 逐組件歸因細節(轉錄題的歸因行 = 產生器職責,已寫進
+  taskpack NOTICE.md;上游 NOTICE 全文快取待逐組件對照)。
 - commercial 面(302 對應的 Xcelium 題)與 no_commercial 的題數對應關係
   (783 = 全 config 合計?未逐檔清點)。
-- CVDP TB 用到的其餘 2.0-only 面(除 `unit=` 外:如 `random` seeding 契約、
-  results.xml 解析細節)隨 AB2 樣本逐題驗。
+- cid007(37 題帶 TB 的 synth/lint 題型)與 21 題計算型參數題的 verifier
+  擴充(synth/lint verifier、安全算式萃取)。
 - 磁碟:主碟剩 ~43GB;HF 快取(v1.1.0 六 jsonl ≈ 20MB)與 vendor 樹空間預算未列。

@@ -73,13 +73,18 @@ def _run_verifiers(tp_dir, tp, rundir, budget_seconds):
         duts = sorted(glob.glob(os.path.join(rundir, v['dut'])))
         env = dict(os.environ)
         env.update({
-            'AB_TB': os.path.abspath(os.path.join(tp_dir, v['tb'])),   # 唯讀,verifier 專用
+            'AB_TB': os.path.abspath(os.path.join(tp_dir, v['tb']))   # 唯讀,verifier 專用
+            if v.get('tb') else '',   # tb 欄 = cocotb2 專屬;其他 verifier 不吃
             'AB_TOP': v['top'],
             'AB_EXPECT': v.get('expect', '^PASS'),
             'AB_LOG': log,
             'AB_DUTS': ' '.join(duts),
             'AB_PARAMS': v.get('params', ''),        # "K=V …" build parameters(cocotb2)
+            'AB_PARAMSWEEP': v.get('param_sweep', ''),  # "K v1 v2 …" 多組態(cocotb2)
+            'AB_SRCS': ' '.join(os.path.join(tp_dir, s) for s in
+                                v.get('srcs', '').split()),  # 固定依賴源(cocotb2)
             'AB_PLUSARGS': v.get('plusargs', ''),    # "NAME LO HI" 向量 sweep(cocotb2)
+            'AB_PORTS': v.get('ports', ''),          # 埠面清單(ngspice-sky130 結構閘)
         })
         t0, verdict, err = time.time(), 'FAIL', None
         try:

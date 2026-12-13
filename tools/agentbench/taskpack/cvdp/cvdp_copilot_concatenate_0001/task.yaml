@@ -1,0 +1,18 @@
+# CVDP 轉錄題(鐵則 3;tools/make_cvdp_taskpack.sh 產生)— 來源 cvdp_copilot_concatenate_0001
+# 授權:dataset 非代碼 CC BY 4.0 / TB 代碼 Apache-2.0(見 NOTICE.md);
+# reference 官方抽空,評分 = cocotb TB pass/fail(results.xml 機判,seed 固定)。
+task: cvdp_copilot_concatenate_0001
+bench: cvdp
+profile: core
+budget:
+  seconds: 300
+verifiers:
+  - name: cocotb2
+    tb: private/tb
+    top: enhanced_fsm_signal_processor
+    dut: solution/*.sv
+    expect: "^PASS tests="
+validity:
+  - glob: solution/*.sv
+hidden:
+  - private/tb/test_enhanced_fsm_signal_processor.py

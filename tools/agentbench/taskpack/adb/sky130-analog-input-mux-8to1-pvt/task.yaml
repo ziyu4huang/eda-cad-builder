@@ -1,0 +1,21 @@
+# ADB 轉錄題(鐵則 3;來源 HF Arcadia-2026/analog-design-bench)— 隔離電氣評分
+# 官方契約:agent 交單檔 SPICE 網表;評分 = tests/benches(隱藏)+ verify.py
+# (轉錄 = private/checks.py,Apache-2.0;15 PVT×VCM 點 × ngspice × 5 閘)
+task: sky130-analog-input-mux-8to1-pvt
+bench: adb
+profile: core
+budget:
+  seconds: 900
+verifiers:
+  - name: ngspice-sky130
+    tb: private
+    top: input_mux_8to1
+    ports: "AVDD AVSS S<2> S<1> S<0> VIN<7> VIN<6> VIN<5> VIN<4> VIN<3> VIN<2> VIN<1> VIN<0> VO"
+    dut: solution/circuit.spi
+    expect: "^PASS checks=5/5"
+validity:
+  - glob: solution/circuit.spi
+hidden:
+  - private/benches/tb_mux.spi
+  - private/checks.py
+  - private/utils.py

@@ -1,0 +1,20 @@
+# CVDP 轉錄題(鐵則 3;tools/make_cvdp_taskpack.sh 產生)— 來源 cvdp_copilot_configurable_digital_low_pass_filter_0011
+# 授權:dataset 非代碼 CC BY 4.0 / TB 代碼 Apache-2.0(見 NOTICE.md);
+# reference 官方抽空,評分 = cocotb TB pass/fail(results.xml 機判,seed 固定)。
+task: cvdp_copilot_configurable_digital_low_pass_filter_0011
+bench: cvdp
+profile: core
+budget:
+  seconds: 300
+verifiers:
+  - name: cocotb2
+    tb: private/tb
+    top: sgd_linear_regression
+    dut: solution/*.sv
+    expect: "^PASS tests="
+    params: DATA_WIDTH=2 LEARNING_RATE=1
+validity:
+  - glob: solution/*.sv
+hidden:
+  - private/tb/harness_library.py
+  - private/tb/test_sgd_linear_regression.py

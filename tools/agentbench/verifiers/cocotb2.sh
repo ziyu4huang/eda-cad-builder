@@ -4,9 +4,15 @@
 #   AB_TB       = private TB 目錄(test_*.py = cocotb test modules;全目錄進 PYTHONPATH)
 #   AB_TOP      = HDL toplevel 名
 #   AB_DUTS     = agent 產物(空白分隔的 .sv/.v 清單;ab.py 已展開 glob)
+#   AB_SRCS     = 固定依賴源(空白分隔絕對路徑;CVDP 多檔案題的 context 依賴,
+#                 task.yaml verifier srcs 欄 — agent 不可改,與 DUT 一併編譯)
 #   AB_LOG      = log 路徑;AB_EXPECT = 成功行 regex(預設 ^PASS tests=)
-#   AB_PARAMS   = "K=V" 空白分隔的 build parameters(可選;CVDP test_runner 的參數面)
-#   AB_PLUSARGS = "NAME LO HI"(可選;TB 吃 cocotb.plusargs[NAME] 時,verifier 以
+#   AB_PARAMS   = "K=V" 空白分隔的 build parameters(CVDP test_runner 參數面;
+#                 另以同名 env + PARAM_ 前綴 env 匯出給 sim 子程序 — TB 讀
+#                 os.getenv("WIDTH")/os.getenv("PARAM_DATA_WIDTH") 的官方形態)
+#   AB_PARAMSWEEP = "K v1 v2 …"(多組態題:官方 parametrize 多值 / for VAR in […]
+#                 逐值 build+test 計總;與 AB_PLUSARGS 互斥 — 轉錄面無併存題)
+#   AB_PLUSARGS = "NAME LO HI"(TB 吃 cocotb.plusargs[NAME] 時,verifier 以
 #                 seed 固定的 RNG sweep LO..HI 共 AB_SWEEPS 次 — CVDP 官方 =
 #                 pytest parametrize ×10 隨機向量,同款覆蓋、決定性序列)
 #   AB_SWEEPS   = sweep 次數(預設 10)
@@ -28,6 +34,9 @@ mods="$(printf '%s\n' "$AB_TB"/test_*.py | xargs -n1 basename | sed 's/\.py$//' 
 # AB_PARAMS "K=V K=V" → driver 的 --param 重複旗標
 param_args=""
 for kv in ${AB_PARAMS:-}; do param_args="$param_args --param $kv"; done
+# AB_SRCS → driver 的 --src 重複旗標(固定依賴,絕對路徑)
+src_args=""
+for f in ${AB_SRCS:-}; do src_args="$src_args --src $f"; done
 cat > "$W/driver.py" <<'EOF'
 import argparse
 import os
@@ -42,6 +51,7 @@ ap.add_argument("--work", required=True)
 ap.add_argument("--top", required=True)
 ap.add_argument("--modules", required=True)
 ap.add_argument("--tbdir", required=True)   # private TB 目錄(test_*.py 模組面)
+ap.add_argument("--src", action="append", default=[])   # 固定依賴源(依賴題)
 ap.add_argument("--param", action="append", default=[])
 ap.add_argument("duts", nargs="+")
 a = ap.parse_args()
@@ -51,16 +61,28 @@ os.makedirs(a.work, exist_ok=True)
 # _set_env)— TB 目錄必須先進 sys.path,否則 test module 永遠 import 不到
 sys.path.insert(0, a.tbdir)
 r = get_runner("icarus")
-# timescale:CVDP TB 以 ns 為單位 Timer;DUT 無 timescale 時 iverilog 給 1s 精度會炸
-r.build(sources=a.duts, hdl_toplevel=a.top, build_dir=a.work, parameters=params,
-        timescale=("1ns", "1ns"), always=True)
-rng = random.Random(20261213)   # 向量序列 seed 固定 → 兩次 run 零差
+# timescale:CVDP TB 以 ns 為單位 Timer;DUT 無 timescale 時 iverilog 給 1s 精度
+# 會炸 → 1ns/1ps(官方 test_runner 的 ("1ns","1ps") 慣例 = ps 精度超集)
+TS = ("1ns", "1ps")
 
 
-def run_once(plusargs, tag):
+def export_env(extra):
+    # TB 讀 runner 私傳 env 的官方形態:verbatim(WIDTH=…)+ PARAM_ 前綴
+    env = {"COCOTB_RESOLVE_X": "ZEROS"}
+    for k, v in params.items():
+        env.setdefault(k, str(v))
+        env.setdefault("PARAM_" + k, str(v))
+    env.update(extra or {})
+    return env
+
+
+def run_once(plusargs, tag, build_params):
+    if build_params is not None:
+        r.build(sources=a.src + a.duts, hdl_toplevel=a.top, build_dir=a.work,
+                parameters=build_params, timescale=TS, always=True)
     r.test(hdl_toplevel=a.top, test_module=a.modules, build_dir=a.work,
            test_dir=a.work, seed=20261213, plusargs=plusargs, results_xml=tag,
-           extra_env={"COCOTB_RESOLVE_X": "ZEROS"})
+           extra_env=export_env(None))
     # 鑑別筆記:cocotb 2.0 的 XUnit 不寫 testsuite 層 tests/failures/errors
     # 屬性(1.9 有)→ 判準 = 數 <testcase> 與其 <failure>/<error> 子元素
     try:
@@ -75,17 +97,39 @@ def run_once(plusargs, tag):
     return (t, f, e)
 
 
+T = F = E = 0
+ps = os.environ.get("AB_PARAMSWEEP", "").strip()
 pa = os.environ.get("AB_PLUSARGS", "").strip()
-if pa:   # "NAME LO HI" → sweep(官方 = pytest parametrize ×10 隨機向量)
+if ps:   # 多組態:官方 parametrize 多值 / for 迴圈逐值 build+test
+    toks = ps.split()
+    if "=" in toks[0]:   # sets 形:"K1=a,K2=b K1=c,K2=d"(多參數 tuple 逐值)
+        for i, st in enumerate(toks):
+            bp = dict(params)
+            for kv in st.split(","):
+                k, v = kv.split("=", 1)
+                bp[k] = v
+            t, f, e = run_once([], "results_s%d.xml" % i, bp)
+            T, F, E = T + t, F + f, E + e
+    else:                # 單參數形:"K v1 v2 …"
+        k, vals = toks[0], toks[1:]
+        for v in vals:
+            t, f, e = run_once([], "results_%s_%s.xml" % (k, v), dict(params, **{k: v}))
+            T, F, E = T + t, F + f, E + e
+elif pa:   # "NAME LO HI" → sweep(官方 = pytest parametrize ×10 隨機向量)
     name, lo, hi = pa.split()
     lo, hi = int(lo), int(hi)
     sweeps = int(os.environ.get("AB_SWEEPS", "10"))
-    T = F = E = 0
+    rng = random.Random(20261213)   # 向量序列 seed 固定 → 兩次 run 零差
+    r.build(sources=a.src + a.duts, hdl_toplevel=a.top, build_dir=a.work,
+            parameters=params, timescale=TS, always=True)
     for i in range(sweeps):
-        t, f, e = run_once([f"+{name}={rng.randint(lo, hi)}"], f"results_{i}.xml")
+        t, f, e = run_once([f"+{name}={rng.randint(lo, hi)}"],
+                           f"results_{i}.xml", None)
         T, F, E = T + t, F + f, E + e
 else:    # 自含 TB(TB 內部掃向量)→ 單跑
-    T, F, E = run_once([], "results.xml")
+    r.build(sources=a.src + a.duts, hdl_toplevel=a.top, build_dir=a.work,
+            parameters=params, timescale=TS, always=True)
+    T, F, E = run_once([], "results.xml", None)
 if T > 0 and F == 0 and E == 0:
     print(f"PASS tests={T} failures={F} errors={E}")
 else:
@@ -94,6 +138,6 @@ EOF
 {
     PYTHONPATH="$V${PYTHONPATH:+:$PYTHONPATH}" \
         python3 "$W/driver.py" --work "$W/sim" --top "$AB_TOP" --modules "$mods" \
-        --tbdir "$AB_TB" $param_args $AB_DUTS
+        --tbdir "$AB_TB" $src_args $param_args $AB_DUTS
 } >> "$AB_LOG" 2>&1
 grep -qE "${AB_EXPECT:-^PASS tests=}" "$AB_LOG"

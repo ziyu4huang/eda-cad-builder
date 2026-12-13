@@ -12,6 +12,7 @@ verifiers:
     top: apb_dsp_op
     dut: solution/*.sv
     expect: "^PASS tests="
+    params: ADDR_WIDTH=8 DATA_WIDTH=32
 validity:
   - glob: solution/*.sv
 hidden:
