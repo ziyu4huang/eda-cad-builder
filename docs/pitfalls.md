@@ -162,6 +162,7 @@
 |---|---|---|
 | 全新樹建 pypkgs:`error: package directory 'Cython/Tests' does not exist`(darwin 暖樹全綠) | 既有 slim 規則刪了 `vendor/src/cython/Cython/Tests/`(package `Cython.Tests`),但 `setup.py` 的 `packages` 綁定它。刪除早已進 commit,暖樹(python 生態早已建好)永不重跑 → 潛伏到下一次 fresh build | 還原 `Cython/Tests/`(sdist 原檔);只刪頂層 `Tests/`(測試腳本)與 `Demos/`。**通則:每條 slim 規則都要有「刪後的 fresh-tree 建置」背書**,暖樹驗證不算 |
 | 全新樹建 numpy:`ValueError: 'numpy/array_api/tests' is not a directory` | 同上:slim 規則 `find numpy -name tests -exec rm` 刪了全部 tests/,但 15 個子套件的 `setup.py` 以 `add_subpackage('tests')` 綁定(共 ~7 MB,幾乎全是 .py) | 還原被綁定的 15 個 tests/(白名單寫在 vendor.sh 的 `NUMPY_KEEP_TESTS`),其餘照刪 |
+| 還原後容器仍報同一錯(`'numpy/array_api/tests' is not a directory`) | 還原時路徑少一層:fetch_tar 會剝掉 tarball 根目錄(`numpy-1.26.4/`),sdist 的 `numpy/array_api/…` 對應 vendor 的 `vendor/src/numpy/numpy/array_api/…`;複製迴圈寫成 `vendor/src/numpy/array_api/…` → 檔案落在不存在的假層,`find -name tests` 數到 15 個也未察覺 | `git mv` 到 `vendor/src/numpy/numpy/<sub>/tests`;**通則:寫 vendor 路徑時先 `ls vendor/src/<name>/` 確認剝層後的實際佈局,不要照 sdist 內部路徑類推** |
 | macOS 上「還原」目錄後 git 內容還是不對 | macOS 檔案系統大小寫不敏感:`Tests`/`tests` 是同一個目錄,`find -name`/`cp`/`rm` 的結果與 Linux 不同(本輪第一個修法就是這樣做出錯的 commit,已退回) | 改 vendor 樹的目錄名或補目錄後,一律以 `git ls-tree -r --name-only HEAD` 的**索引視圖**驗證,不以 `ls` 為準;並在 Linux fresh tree 實建 |
 
 | 重跑 `tools/vendor.sh` 後 6 個已追蹤檔被刪(boost `tools/litre/*`、ortools `examples/python/testdata/*`) | 樹裡有既有 slim 規則「該刪而未刪」的殘留;重跑就套用 | 當下還原(保持與已驗收 commit 一致);要真套用須另開 commit + fresh-tree 驗證 |

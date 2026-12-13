@@ -36,7 +36,10 @@
 
 ## C. Linux 驗證收尾(2026-12-13 起)
 
+- [ ] C0 已修的兩顆 fresh-tree 雷(Cython/Tests package、numpy 15 個 tests/ 子套件;含一次「還原路徑少一層」的二過)— 詳 docs/pitfalls.md「slim 規則的潛伏雷」
 - [ ] C1 docker 斷網全量:verify 71 項(含 Magic / netgen / Ibex 新增 10 項)、regression、audit
+      (第 5 次續跑中:/tmp/eda-linux-test,/tmp/linux-p68e.log,START=pypkgs;前四次分別倒在
+       Cython/Tests、numpy tests ×2、還原路徑少一層)
 - [ ] C2 `docs/regression-baseline-linux-arm64.md` 重產並 commit
 - [ ] C3 README 的「Linux 驗證進行中」註記移除
 
