@@ -86,7 +86,7 @@ cmd_check_units() { # P6:每個 tracked path 恰屬一 unit(A 凍結/B 活躍/D 
     mapf="$tmp/map.txt"
     # 來源→unit(含 D 資料類:serv 快照、asap7 fixture 來源快取)
     awk -F'\t' '!/^#/ && NF>=4 && $4!="-" {n=split($4,a,","); for(j=1;j<=n;j++) print "S:" a[j], $3}' "$TSV" > "$mapf"
-    printf 'S:serv D\nS:ibex D\nS:asap7-pnr-fixture D\nS:NEXTPNR_PIN.txt B\n' >> "$mapf"
+    printf 'S:serv D\nS:ibex D\nS:asap7-pnr-fixture D\nS:cvdp-fixture B\nS:NEXTPNR_PIN.txt B\n' >> "$mapf"
     # builder/<comp>.sh → unit
     awk -F'\t' '!/^#/ && NF>=3 {print "B:builder/" $1 ".sh", $3}' "$TSV" >> "$mapf"
     # patches → 套用者的 builder unit(grep -l 找套用者)
