@@ -296,6 +296,24 @@ fetch_git migen       https://github.com/m-labs/migen               e19524c963a8
 #   需 cmake,離線面成本高)。runtime 依賴僅 find_libpython。
 fetch_tar cocotb         https://pypi.io/packages/source/c/cocotb/cocotb-1.9.2.tar.gz
 fetch_tar find_libpython https://pypi.io/packages/source/f/find_libpython/find_libpython-0.5.1.tar.gz
+# ---- E4 variant 腳手架(CVDP pin;docs/cvdp-plan-v1.md §3)------------------
+# cocotb 2.0.1 + pytest 8.3.2:只裝到 _variants/cocotb2(PYTHONPATH 前綴切換,
+# 不進 stage/pack;§3.3 多版本並存 = 鑑別腳手架,消解即拆)。裝法 = 無 pip:
+# setuptools.build_meta 建 wheel → zipfile 解壓(builder/cocotb2-variant.sh)。
+# cocotb 2.0.1 pin 一併抓起來(上游註記「2.x 改 scikit-build-core」已過時:
+# 2.0.1 回到 setuptools backend,實際 pyproject 可離線建)。
+fetch_tar cocotb2        https://pypi.io/packages/source/c/cocotb/cocotb-2.0.1.tar.gz
+fetch_tar pytest         https://pypi.io/packages/source/p/pytest/pytest-8.3.2.tar.gz
+# iniconfig 1.1.1 / pluggy 1.5.0(pytest-dev 家族)的 setup.py 都走
+# use_scm_version → setuptools-scm 必須先進 variant(依賴 = packaging +
+# setuptools,裝序見 builder/cocotb2-variant.sh;iniconfig 不取 2.0.0+ 是因為
+# hatchling+hatch-vcs 依賴樹不進 scaffold)
+fetch_tar setuptools_scm https://pypi.io/packages/source/s/setuptools_scm/setuptools_scm-8.1.0.tar.gz
+fetch_tar iniconfig      https://pypi.io/packages/source/i/iniconfig/iniconfig-1.1.1.tar.gz
+fetch_tar pluggy         https://pypi.io/packages/source/p/pluggy/pluggy-1.5.0.tar.gz
+# packaging 24.1 = flit_core backend → flit_core 一併 vendor(純 python、零依賴)
+fetch_tar flit_core      https://pypi.io/packages/source/f/flit_core/flit_core-3.9.0.tar.gz
+fetch_tar packaging      https://pypi.io/packages/source/p/packaging/packaging-24.1.tar.gz
 # setuptools:cocotb setup.py 建置工具。pin 79.x — setup.py install 自
 # setuptools 80 起被移除,離線 legacy 建置需要它;免 pip
 fetch_tar setuptools     https://pypi.io/packages/source/s/setuptools/setuptools-79.0.1.tar.gz

@@ -502,6 +502,22 @@ else
     bad "agentbench selftest(見 $WORK/agentbench-selftest.log)"
 fi
 
+# == E4b:cocotb 2.0.1 variant(variant side-install,core pin 1.9.2 不動)======
+# _variants/cocotb2 由 builder/cocotb2-variant.sh 產(PYTHONPATH 前綴切換;
+# 跑法 = cocotb 2 runner API × icarus,與既有 cocotb gate 的 MODULE/env flow
+# 對照 — 版本漂移鑑別的第一支標本,docs/cvdp-plan-v1.md §3)。
+guard iverilog
+if (cd tests/cocotb2_variant \
+    && COCOTB_SIM_DIR="$WORK/cocotb2-sim" \
+       PYTHONPATH="$REPO_ROOT/_variants/cocotb2${PYTHONPATH:+:$PYTHONPATH}" \
+       "$STAGE_ROOT/bin/python3" -m pytest test_min_cocotb2.py -q \
+       > "$WORK/cocotb2-min.log" 2>&1) \
+   && grep -q "1 passed" "$WORK/cocotb2-min.log"; then
+    ok "cocotb2 variant:runner × icarus 最小 fixture(cocotb 2.0.1 + pytest 8.3.2)"
+else
+    bad "cocotb2 variant 最小 fixture(見 $WORK/cocotb2-min.log)"
+fi
+
 echo "== XLS HLS 前端(Phase 5):DSLX spec → GDS 全鏈 =="
 guard xls
 # mac16 = 16-bit MAC(wrap);spec 與 TB 在 tests/xls/,工具鏈動線與

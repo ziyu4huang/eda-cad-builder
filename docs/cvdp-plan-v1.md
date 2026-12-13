@@ -79,6 +79,19 @@ SERV 的定位(與摘要一致):SERV 不是 benchmark,是本 repo 的**工具鏈
 - **已知風險**:cocotb 2 的 runner 重寫(pytest 整合)與 iverilog VPI 註冊面變化 —
   先用一支最小 fixture 在 2.0.1 + iverilog 下驗通再展開。
 
+**E4a 落地紀錄(2026-12-13 晚)**:組件 `cocotb2-variant`(unit B)→
+`_variants/cocotb2/`(gitignored,不進 stage/pack)。裝法 = 無 pip:
+`setuptools.build_meta`/`flit_core.buildapi` 直接建 wheel → zipfile 解壓
+(builder/cocotb2-variant.sh;backend 依 pyproject 分派,hatchling 不接)。
+裝序 = flit_core → packaging → setuptools_scm → iniconfig → pluggy → pytest
+→ cocotb2(PYTHONPATH 前綴讓每步看見已裝伙伴)。踩雷與修法 = pitfalls「E4a」兩列
+(setuptools 複製式安裝丟 entry_points.txt;scm 版本機制 + PEP 639 classifier)。
+**E4b 首批鑑別筆記**(fixture tests/cocotb2_variant/):
+1. runner 搬家:`cocotb.runner` → **`cocotb_tools.runner`**(套件拆分);
+2. runner API 改名:`sim_build` → **`build_dir`** + 新增 `test_dir`;
+3. makefile flow 在 2.0 的存續待驗(runner 為官方路)——其餘(API 觸發器語意、
+   X-traits、deprecation 面)隨轉錄題接觸逐筆補。
+
 ## 4. 轉錄管線(鐵則 3)
 
 - **產生器**:`tools/make_cvdp_taskpack.sh`(比照 `make_asap7_pnr_fixture.sh`:

@@ -95,6 +95,9 @@ CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
 - [ ] E2 轉錄 **CVDP 公開題**(VerilogEval 棄用 — 題型太簡單;計畫 =
       [cvdp-plan-v1.md](cvdp-plan-v1.md):分層樣本 → 全量可機判題,鐵則 3 產生器)
 - [ ] E3 版本漂移鑑別:暫時並存 variants,差異逐筆歸類(工具能力 / 題目側 / 我們的包裝)
-- [ ] E4 cocotb 1.9.2 vs 2.0.1(+pytest 8.3.2)差異鑑別與消解 —
-      CVDP 前置;形態 = variant side-install(計畫 =
-      [cvdp-plan-v1.md](cvdp-plan-v1.md) §3)
+- [~] E4 cocotb 1.9.2 vs 2.0.1(+pytest 8.3.2)差異鑑別與消解 —
+      CVDP 前置;**E4a 落地**(2026-12-13):組件 `cocotb2-variant` →
+      `_variants/cocotb2/`(無 pip:build_meta/flit build wheel + zipfile;
+      踩雷與修法 = pitfalls「E4a」兩列);E4b 首支鑑別 fixture =
+      tests/cocotb2_variant/(runner × icarus,verify gate;鑑別筆記 =
+      [cvdp-plan-v1.md](cvdp-plan-v1.md) §3);**剩:完整差異清單 + 消解決策**

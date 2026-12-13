@@ -92,6 +92,15 @@ printf "import os; var = 'SETUPTOOLS_USE_DISTUTILS'; enabled = os.environ.get(va
     > "$SITE/distutils-precedence.pth"
 mkdir -p "$SITE/setuptools-79.0.1.dist-info"
 printf 'Metadata-Version: 2.1\nName: setuptools\nVersion: 79.0.1\n' > "$SITE/setuptools-79.0.1.dist-info/METADATA"
+# dist-info 補完:複製式安裝原本只留 METADATA → setuptools 的 distutils.commands
+# 註冊(egg_info/bdist_wheel/build_ext…)靠 entry_points.txt,缺了它任何
+# PEP 517 build_meta 建置都炸「invalid command 'egg_info'」(direct setup.py
+# install 不走這條查表路,所以 cocotb 1.9 一直沒現形)。從 sdist 的 egg-info
+# 補回(entry_points/PKG-INFO/requires/top_level;RECORD/INSTALLER 是 pip 面
+# 檔,複製式安裝無 pip,不需要)。
+for f in "$BUILD_DIR/setuptools"/setuptools.egg-info/*; do
+    if [ -f "$f" ]; then cp -p "$f" "$SITE/setuptools-79.0.1.dist-info/"; fi
+done
 
 # ---- XLS 建置期 numpy:estimator model 載入即擬合(np/nnls)→ sdist 原地編譯 ----
 # 1.26.4 setup.py 路線(numpy.distutils 自帶,免外部 BLAS;C ext 不 link libpython)
