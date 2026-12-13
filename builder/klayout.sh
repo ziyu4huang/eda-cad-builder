@@ -28,10 +28,13 @@ bash "$EXT/install.sh" "$OUTPUT_DIR"
 # 2) bin/klayout shim(python 腳本批次介面)
 mkdir -p "$OUTPUT_DIR/bin"
 cat > "$OUTPUT_DIR/bin/klayout" <<'EOF'
-#!/bin/sh
+#!/usr/bin/env bash
 # klayout shim — KLayout Python 模組的 batch 命令列(builder/klayout.sh 生成)
 # 支援:klayout -b -r script.py [-rd name=value ...]
 # 不支援:GUI、Ruby 腳本(需完整 klayout 應用程式)
+# shebang 明寫 bash:rd_pairs/rest 用 array — Linux 的 /bin/sh 是 dash(die:
+# "Syntax error"),macOS 的 /bin/sh 是 bash 才蒙混過;套件契約本就要求 bash
+# (AGENTS.md 環境節;兩平台 /usr/bin/env bash 皆存在)
 set -e
 self_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 top=$(dirname "$self_dir")
