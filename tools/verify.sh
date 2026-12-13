@@ -446,6 +446,62 @@ else
     bad "sby SERV formal(見 $WORK/serv_alu/)"
 fi
 
+# == D1:RISC-V R0 組譯器(tools/rvasm.py;RV32I/E)→ SERV 執行 ================
+# 純 python 工具,不依賴任何建置組件(python3 = boot 閉包,頂部已 assert);
+# e2e gate 需 iverilog。fixture 契約見 tests/rvasm/README.md。
+ASM_PY="$STAGE_ROOT/bin/python3 $REPO_ROOT/tools/rvasm.py"
+# (1) 編碼金值:RV32I 全格式 vs 手推 spec 值(錨點 = serv_smoke_tb 真機金值 + ret)
+if $ASM_PY tests/rvasm/enc-base.S -o "$WORK/rvasm-enc.hex" 2>"$WORK/rvasm-enc.err" \
+   && diff -q tests/rvasm/enc-base.hex "$WORK/rvasm-enc.hex" >/dev/null; then
+    ok "rvasm 編碼金值:RV32I 全格式 vs 手推 spec(enc-base)"
+else
+    bad "rvasm enc-base 金值(見 $WORK/rvasm-enc.err)"
+fi
+# (2) 偽指令展開(lui+addi 路徑/負數)+ 指示詞 + 稀疏 .org(@ 斷點)
+if $ASM_PY tests/rvasm/expand.S -o "$WORK/rvasm-expand.hex" 2>"$WORK/rvasm-expand.err" \
+   && diff -q tests/rvasm/expand.hex "$WORK/rvasm-expand.hex" >/dev/null; then
+    ok "rvasm 偽指令展開/指示詞/稀疏 .org(expand)"
+else
+    bad "rvasm expand(見 $WORK/rvasm-expand.err)"
+fi
+# (3) 錯誤偵測:四例必敗(rv32e 暫存器面/未知指令/branch 超範/未定義符號)
+rvasm_err_ok=0
+for t in err-rv32e err-unknown err-range err-undef; do
+    if [ "$t" = err-rv32e ]; then
+        $ASM_PY --rv32e "tests/rvasm/$t.S" -o /dev/null 2>/dev/null || rvasm_err_ok=$((rvasm_err_ok+1))
+    else
+        $ASM_PY "tests/rvasm/$t.S" -o /dev/null 2>/dev/null || rvasm_err_ok=$((rvasm_err_ok+1))
+    fi
+done
+if [ "$rvasm_err_ok" -eq 4 ]; then
+    ok "rvasm 錯誤偵測:rv32e 超面/未知指令/branch 超範/未定義符號 全 exit 1"
+else
+    bad "rvasm 錯誤偵測:僅 $rvasm_err_ok/4 例正確拒組"
+fi
+# (4) e2e:SERV(RV32E bit-serial)實跑組譯產出 — 迴圈求和 1..5 + lui 常數,
+#     dbus 寫出 0x100F @ 0(分支/負立即/往返跳躍在真 RTL 上驗證)
+guard iverilog
+if $ASM_PY tests/rvasm/serv_run.S -o "$WORK/serv_run.hex" \
+   && iverilog -g2012 -o "$WORK/serv_run.vvp" -s tb_serv_run \
+        -DHEX_PATH=\"$WORK/serv_run.hex\" \
+        tests/serv/rtl/*.v tests/rvasm/serv_run_tb.v > "$WORK/serv_run_iverilog.log" 2>&1 \
+   && vvp "$WORK/serv_run.vvp" > "$WORK/serv_run_vvp.log" 2>&1 \
+   && grep -q "^PASS" "$WORK/serv_run_vvp.log"; then
+    ok "rvasm e2e:SERV 實跑組譯產出(迴圈+lui → dbus 寫出 0x100F)"
+else
+    bad "rvasm e2e SERV(見 $WORK/serv_run_vvp.log)"
+fi
+
+# == E1:agentbench harness 骨架 selftest ======================================
+# 四斷言:good 解→PASS、bad 解→FAIL、run 無產物→validity FAIL、report 計數。
+# demo taskpack + 契約見 tools/agentbench/README.md(題目轉錄 AB1b 未做)。
+guard iverilog
+if tools/agentbench/agentbench.sh selftest > "$WORK/agentbench-selftest.log" 2>&1; then
+    ok "agentbench selftest:harness 四斷言(good→PASS/bad→FAIL/run 無產物→FAIL/report)"
+else
+    bad "agentbench selftest(見 $WORK/agentbench-selftest.log)"
+fi
+
 echo "== XLS HLS 前端(Phase 5):DSLX spec → GDS 全鏈 =="
 guard xls
 # mac16 = 16-bit MAC(wrap);spec 與 TB 在 tests/xls/,工具鏈動線與

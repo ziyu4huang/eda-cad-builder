@@ -185,6 +185,7 @@ Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也�
 | (A6)ORFS config.mk 解析即炸:`unterminated call to function 'addprefix': missing ')'` | make 把 `#` 當註解,**函式呼叫(`$(shell …)`)內亦然** — `$(shell grep -v '^#' …)` 在 `'^` 處被截行,括號永遠不閉合 | 註解剝除移出 make 檔:builder materialize 時就生成無註解的 `files.f`,config 只寫 `$(shell cat …)`。**通則:make 檔內 `$(shell …)` 命令不含 `#`;要過濾註解就在生成端做** |
 | (A6)第二次以後的 materialize:slang 炸 `'dv_fcov_macros.svh': No such file`(首建全綠)| `cp -Rp src dest` 在 **dest 已存在**時把 src「複製進 dest」→ `rtl/rtl/` 巢狀(兩平台 cp 同行為);暖樹重跑才現形 = 潛伏雷 | builder 自有產物目錄(非共用)先 `rm -rf` 再建,builder/orfs.sh 保 idempotent。**通則:建置期複製到可能已存在的目錄前先清;暖樹迭代要對「第二次跑」也驗證** |
 | (A6)清單檔全數複製到位仍炸 `'prim_assert_sec_cm.svh': No such file` | 檔案清單(ibex_core.f)只列**編譯單位**;`.svh` 只被 `include` + `-I` 引用,天生不在清單 — 只照清單複製必漏 include 目錄 | include 目錄整棵複製(清單的 superset;多出的模組不在 VERILOG_FILES = 不被 slang 讀取,無副作用)。**通則:filelist 驅動的佈署要連 include 目錄一起,清單≠目錄內容** |
+| 長跑(verify/regression 全量,tmux)進行中編輯該腳本並存檔 | bash 對**運行中腳本**的讀取位置對檔案內容位移敏感:跑途中編輯會讓後續讀取錯位到新內容(理論上重複執行/斷行截斷);本次 darwin bash 3.2 對 <30KB 腳本整檔緩衝而倖免(實測 section 線性、新插入塊未被讀入、各 gate 只出現一次),但這是平台/緩衝巧合不是保證 | 長跑進行中**絕不改動正在執行的腳本**;變更留給下一輪跑。汙染判斷:`grep '<新 gate 文字>' <log>`(命中 = 已讀入,該輪結果不可信)+ 各 gate 在 log 只該出現一次 |
 
 ## slim 規則的潛伏雷(2026-12-13 Linux fresh-tree 抓到)
 

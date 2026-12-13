@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+# ab.py — agentbench 核心(E1/AB1 骨架;純 stdlib + stage python3 的 pyyaml)。
+# 設計原則(docs/agent-benchmarks.md §4.1):
+#   1. verifier 與 agent 隔離:TB/private 與 profile 以唯讀絕對路徑餵 verifier,
+#      agent 只看得到 rundir/work(= public/ 副本 + 它自己的產物)。
+#   2. 預算一級指標:budget.seconds 由 wrapper(這裡,不是 agent)強制 + 記錄;
+#      工具呼叫計數 shim = AB1b(骨架先量 wall clock)。
+#   3. 有效性先於分數:validity 閘不過 = overall FAIL,verifier 一個都不跑。
+#   4. 重現性:每次 run 落 results/<bench>/<task>/<agent>/<ts>/(gitignore;
+#      result.json 記 task/agent/profile/verdicts/wall/git)。
+# 子命令:
+#   verify <taskpack> <solution 檔或目錄> --agent <name> [--results DIR] [--notes S]
+#   run    <taskpack> --cmd 'SHELL CMD'  --agent <name> [--results DIR]
+#         (= 複製 public/ 到 work、限時執行 cmd、對 work/solution 走 verify)
+#   report [--results DIR]              (彙總 result.json → markdown 表)
+# 退出碼:verify/run = overall PASS 才 0;report 恆 0。
+import argparse
+import glob
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+DEFAULT_RESULTS = os.path.join(REPO, 'tools', 'agentbench', 'results')
+AB_DIR = os.path.join(REPO, 'tools', 'agentbench')
+
+
+def load_yaml(path):
+    import yaml  # stage python3(pypkgs)自帶;系統 python 無 → 一律走 stage bin
+    with open(path) as f:
+        return yaml.safe_load(f)
+
+
+def git_sha():
+    try:
+        return subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=REPO,
+                              capture_output=True, text=True, timeout=10).stdout.strip() or 'n/a'
+    except Exception:
+        return 'n/a'   # archive/容器樹無 git(b02054a6c 慣例)
+
+
+def _copy_solution(solution, rundir):
+    """solution:檔案 → rundir/solution/<basename>;目錄 → 整棵進 rundir/solution/。"""
+    dst = os.path.join(rundir, 'solution')
+    os.makedirs(dst, exist_ok=True)
+    if os.path.isdir(solution):
+        for p in glob.glob(os.path.join(solution, '**'), recursive=True):
+            rel = os.path.relpath(p, solution)
+            if rel == '.':
+                continue
+            tgt = os.path.join(dst, rel)
+            if os.path.isdir(p):
+                os.makedirs(tgt, exist_ok=True)
+            else:
+                shutil.copy2(p, tgt)
+    else:
+        shutil.copy2(solution, os.path.join(dst, os.path.basename(solution)))
+
+
+def _run_verifiers(tp_dir, tp, rundir, budget_seconds):
+    """逐 verifier 跑;回 (metrics, wall)。validity 已在上游過閘。"""
+    metrics, wall0 = [], time.time()
+    for v in tp.get('verifiers', []):
+        script = os.path.join(AB_DIR, 'verifiers', v['name'] + '.sh')
+        if not os.path.isfile(script):
+            metrics.append({'name': v['name'], 'verdict': 'FAIL',
+                            'error': 'verifier 不存在:%s' % v['name'], 'seconds': 0})
+            break
+        log = os.path.join(rundir, 'log-%s.txt' % v['name'])
+        duts = sorted(glob.glob(os.path.join(rundir, v['dut'])))
+        env = dict(os.environ)
+        env.update({
+            'AB_TB': os.path.abspath(os.path.join(tp_dir, v['tb'])),   # 唯讀,verifier 專用
+            'AB_TOP': v['top'],
+            'AB_EXPECT': v.get('expect', '^PASS'),
+            'AB_LOG': log,
+            'AB_DUTS': ' '.join(duts),
+        })
+        t0, verdict, err = time.time(), 'FAIL', None
+        try:
+            r = subprocess.run(['bash', script], cwd=rundir, env=env, capture_output=True,
+                               text=True, timeout=budget_seconds - (time.time() - wall0))
+            err = (r.stderr or '').strip()[-400:] or None
+            if r.returncode == 0:
+                verdict = 'PASS'
+        except subprocess.TimeoutExpired:
+            err = 'verifier 超時(預算 %ds)' % budget_seconds
+        metrics.append({'name': v['name'], 'verdict': verdict,
+                        'seconds': round(time.time() - t0, 2), 'error': err})
+        if verdict == 'FAIL':
+            break   # 有效性先於分數:第一個 FAIL 即停(不浪費預算)
+    return metrics, round(time.time() - wall0, 2)
+
+
+def _verify_pipeline(tp_dir, tp, solution, agent, results_dir, notes=None):
+    bench, task = tp['bench'], tp['task']
+    # 秒級時間戳 + 亂數後綴:同秒連跑(selftest 的 good→bad)不撞目錄
+    ts = time.strftime('%Y%m%d-%H%M%S') + '-' + os.urandom(2).hex()
+    rundir = os.path.join(results_dir, bench, task, agent, ts)
+    os.makedirs(rundir, exist_ok=True)
+    budget = int(tp.get('budget', {}).get('seconds', 300))
+
+    _copy_solution(solution, rundir)
+    if notes:
+        with open(os.path.join(rundir, 'notes.txt'), 'w') as f:
+            f.write(notes + '\n')
+
+    # validity 閘:不過 = FAIL 且不跑 verifier
+    validity, fail_reason = [], None
+    for g in tp.get('validity', []):
+        hits = glob.glob(os.path.join(rundir, g['glob']))
+        ok = bool(hits)
+        validity.append({'glob': g['glob'], 'verdict': 'PASS' if ok else 'FAIL'})
+        if not ok and not fail_reason:
+            fail_reason = 'validity 未過:%s(0 個檔案)' % g['glob']
+
+    if fail_reason:
+        metrics, wall = [], 0.0
+    else:
+        metrics, wall = _run_verifiers(tp_dir, tp, rundir, budget)
+        if not metrics:
+            fail_reason = 'task.yaml 無 verifiers'
+    overall = 'FAIL' if (fail_reason or any(m['verdict'] != 'PASS' for m in metrics)) else 'PASS'
+
+    result = {
+        'task': task, 'bench': bench, 'agent': agent, 'ts': ts,
+        'profile': tp.get('profile', 'core'), 'overall': overall,
+        'validity': validity, 'metrics': metrics,
+        'budget': {'seconds_limit': budget, 'wall': wall},
+        'solution': sorted(os.path.basename(p) for p in
+                           glob.glob(os.path.join(rundir, 'solution', '*'))),
+        'git': git_sha(),
+        'notes': notes,
+    }
+    with open(os.path.join(rundir, 'result.json'), 'w') as f:
+        json.dump(result, f, ensure_ascii=False, indent=2)
+    line = ' '.join('%s=%s' % (m['name'], m['verdict']) for m in metrics) or fail_reason
+    print('%s/%s/%s: %s(%s| wall %ss)%s' % (
+        bench, task, agent, overall, line, wall,
+        '' if not fail_reason else ' ← %s' % fail_reason))
+    print('run dir: %s' % rundir)
+    return 0 if overall == 'PASS' else 1
+
+
+def cmd_verify(a):
+    tp_dir = os.path.abspath(a.taskpack)
+    tp = load_yaml(os.path.join(tp_dir, 'task.yaml'))
+    return _verify_pipeline(tp_dir, tp, os.path.abspath(a.solution), a.agent,
+                            os.path.abspath(a.results), a.notes)
+
+
+def cmd_run(a):
+    tp_dir = os.path.abspath(a.taskpack)
+    tp = load_yaml(os.path.join(tp_dir, 'task.yaml'))
+    results_dir = os.path.abspath(a.results)
+    ts = time.strftime('%Y%m%d-%H%M%S') + '-' + os.urandom(2).hex()
+    rundir = os.path.join(results_dir, tp['bench'], tp['task'], a.agent, ts)
+    work = os.path.join(rundir, 'work')
+    os.makedirs(work, exist_ok=True)
+    # agent 沙箱:只有 public/ 進 work(private/ 永不進 agent 視野)
+    pub = os.path.join(tp_dir, 'public')
+    if os.path.isdir(pub):
+        shutil.copytree(pub, os.path.join(work, 'public'))
+    budget = int(tp.get('budget', {}).get('seconds', 300))
+    t0 = time.time()
+    try:
+        r = subprocess.run(['bash', '-c', a.cmd], cwd=work, capture_output=True,
+                           text=True, timeout=budget)
+        with open(os.path.join(rundir, 'agent.log'), 'w') as f:
+            f.write((r.stdout or '') + '\n--- stderr ---\n' + (r.stderr or ''))
+        rc_note = 'exit=%d' % r.returncode
+    except subprocess.TimeoutExpired:
+        rc_note = 'timeout(預算 %ds)' % budget
+    wall = round(time.time() - t0, 2)
+    print('run: cmd %s| wall %ss' % (rc_note, wall))
+    sol = os.path.join(work, 'solution')
+    if not os.path.isdir(sol):
+        print('run: work/solution 不存在 — verify 以 validity FAIL 收')
+        os.makedirs(os.path.join(rundir, 'empty'), exist_ok=True)
+        return _verify_pipeline(tp_dir, tp, os.path.join(rundir, 'empty'), a.agent,
+                                results_dir, notes='cmd: %s(%s)' % (a.cmd, rc_note))
+    return _verify_pipeline(tp_dir, tp, sol, a.agent, results_dir,
+                            notes='cmd: %s(%s)' % (a.cmd, rc_note))
+
+
+def cmd_report(a):
+    rows = []
+    for rj in sorted(glob.glob(os.path.join(os.path.abspath(a.results), '*', '*', '*', '*',
+                                            'result.json'))):
+        with open(rj) as f:
+            r = json.load(f)
+        rows.append((r['bench'], r['task'], r['agent'], r['ts'], r['overall'],
+                     r['budget']['wall'],
+                     ','.join('%s=%s' % (m['name'], m['verdict']) for m in r['metrics'])))
+    print('| bench | task | agent | ts | overall | wall(s) | metrics |')
+    print('|---|---|---|---|---|---|---|')
+    for row in rows:
+        print('| %s | %s | %s | %s | **%s** | %s | %s |' % row)
+    npass = sum(1 for r in rows if r[4] == 'PASS')
+    print('\n%d run:%d PASS / %d FAIL' % (len(rows), npass, len(rows) - npass))
+    return 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description='agentbench harness 核心(E1 骨架)')
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    v = sub.add_parser('verify', help='對 solution 跑 taskpack 的 verifier 們')
+    v.add_argument('taskpack')
+    v.add_argument('solution')
+    v.add_argument('--agent', required=True)
+    v.add_argument('--results', default=DEFAULT_RESULTS)
+    v.add_argument('--notes')
+    v.set_defaults(fn=cmd_verify)
+    r = sub.add_parser('run', help='限時執行 --cmd 於 agent 沙箱(work),後接 verify')
+    r.add_argument('taskpack')
+    r.add_argument('--cmd', required=True)
+    r.add_argument('--agent', required=True)
+    r.add_argument('--results', default=DEFAULT_RESULTS)
+    r.set_defaults(fn=cmd_run)
+    p = sub.add_parser('report', help='彙總 results/ → markdown')
+    p.add_argument('--results', default=DEFAULT_RESULTS)
+    p.set_defaults(fn=cmd_report)
+    a = ap.parse_args(argv)
+    return a.fn(a)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

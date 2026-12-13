@@ -75,13 +75,23 @@ CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
 
 ## D. Phase 9:RISC-V 軟體工具(由小到大)
 
-- [ ] D1 R0:repo 內 RV32I/E 組譯器(python)→ SERV / Ibex 跑組合語言程式
+- [x] D1 R0:`tools/rvasm.py` RV32I/E(+Zicsr)兩趟組譯器(純 python stdlib,離線)
+      → `$readmemh` hex / raw bin;verify +4 gate(77→81):enc-base 手推金值、
+      expand 偽指令/指示詞/稀疏 .org、錯誤偵測 ×4 例、**SERV 實跑組譯產出 e2e**
+      (`tests/rvasm/serv_run.S` 迴圈求和 1..5 + lui → dbus 0x100F;ABI 名、
+      %hi/%lo、.word/.byte/.ascii/.align/.org、rv32e 暫存器面檢查;金值方法見
+      tests/rvasm/README.md)。Ibex 側 sim TB = 後續(D1b,先不開)
 - [ ] D2 R1:binutils(`as` / `ld` / `objcopy`;來源 ~25 MB,評估進 core)
 - [ ] D3 R2(external、optional):GCC cross + picolibc
 
 ## E. Agent 評測 harness
 
-- [ ] E1 `tools/agentbench/` 骨架:`run / verify / report`、`task.yaml`、預算計量、結果目錄
+- [x] E1 `tools/agentbench/` 骨架:`verify / run / report / selftest`、`task.yaml`
+      (taskpack 契約:public/private 隔離、validity 閘、verifier 清單、預算秒數)、
+      `profiles.d/core.yaml`、`verifiers/sim-iverilog.sh`、results 目錄(gitignored,
+      report 出 markdown);demo 題 sum1to5 + selftest 四斷言 = verify gate
+      (81→82)。**AB1 的「轉錄 VerilogEval 公開集」= E1b,未做**(鐵則 3 產生器);
+      工具呼叫計數 shim = AB1b
 - [ ] E2 轉錄 VerilogEval / CVDP 公開題(不自創題)
 - [ ] E3 版本漂移鑑別:暫時並存 variants,差異逐筆歸類(工具能力 / 題目側 / 我們的包裝)
 - [ ] E4 cocotb 1.9.2 vs 2.0.1 的差異鑑別與消解

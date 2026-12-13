@@ -35,7 +35,7 @@
 | 第二真設計基線 | [Ibex](https://github.com/lowRISC/ibex) v2.1.0 RV32IMC — lint + Verilator 執行程式 + yosys `read_slang` 綜合(12.5k cells)+ **ORFS sky130hd P&R e2e → GDS、Magic DRC 0** | ✅ Phase 8(綜合經 yosys v0.71 內建 sv-elab;P&R 為 A6)|
 | ORFS 相容層 | [ORFS](https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts) 26Q4 flow 子集(`share/orfs`)+ sky130hd platform + klayout shim — sky130hd/gcd e2e:套件工具鏈 synth→P&R→GDS,**Magic DRC 0、netgen LVS match uniquely**;sky130hd/ibex(Ibex v2.1.0,slang 綜合)為第二設計 | ✅ Phase 7(消費端接線;signoff 走 Magic/netgen × sky130A)|
 
-驗收:verify **77 項**(兩平台;ORFS sky130hd/gcd e2e + Magic DRC 0 + netgen LVS 為
+驗收:verify **82 項**(兩平台;ORFS sky130hd/gcd e2e + Magic DRC 0 + netgen LVS 為
 最重的一項);regression darwin 52→61 PASS / linux 64 PASS、0 FAIL(yosys 上游回歸
 升級至 v0.71 的 39 個 suite);docker 斷網全測(build+verify+regression+audit 零網路)。
 
@@ -44,7 +44,7 @@
 | 缺口 | 為何需要 | 規劃 |
 |---|---|---|
 | **klayout CLI 執行檔** | ORFS 內附的 sky130 klayout DSL deck(`.lydrc/.lylvs`)需要 CLI binary;wheel 只有 Python 模組(現以 Magic/netgen × sky130A 替代)| B5 |
-| **RISC-V 軟體工具**(組譯器起,必要才上 GCC cross) | 晶片要跑軟體;EDA 工具本身不需要 GCC cross。GCC cross 數百 MB → external、optional | Phase 9 |
+| **RISC-V 軟體工具**(R0 組譯器 ✅ 已進 `tools/rvasm.py`;binutils/GCC cross 必要才上) | 晶片要跑軟體;EDA 工具本身不需要 GCC cross。GCC cross 數百 MB → external、optional | Phase 9(D1 R0 ✅) |
 | cocotb 2 + pytest、多版本並存 | CVDP 等 benchmark 的工具 pin 與 core 不同 | Phase 10 |
 | DFT(ATPG/BIST)、SRAM 編譯器、CDC | 量產必備;開源選項有限 | 評估中 |
 | gdsfactory、類比版圖 | 類比 agent benchmark 的工具 | 後段 |
@@ -61,8 +61,8 @@
 | **6** | 物理驗證閉環:Magic、netgen(core)+ KLayout(external `eda-cad-builder-klayout`)| 8 個 gate:DRC 正反、萃取 → SPICE、GDS 讀回、LVS 正反(✅ darwin;KLayout 與 sky130 版的回驗待 PDK repo)|
 | **7** | sky130(external `eda-cad-builder-pdk-sky130`)+ ORFS 相容層 | ✅ ORFS sky130hd/gcd e2e(套件工具鏈)+ **Magic DRC 0 + netgen LVS match**(signoff 走 Magic/netgen × sky130A;klayout DSL deck 待 CLI = B5)|
 | **8** | Ibex 基線:模擬 ✅(Verilator)/ 綜合 ✅(yosys v0.71 `read_slang`,12.5k cells)/ **P&R ✅(A6:ORFS sky130hd e2e → GDS + Magic DRC 0;regression `e2e/orfs-ibex`)** | 3 個 gate + A6。舊發現「yosys 0.44/iverilog 內建前端不吃套件限定型別」已隨升級消解(見 [sv-frontend.md](docs/sv-frontend.md) 與 [agent-benchmarks.md](docs/agent-benchmarks.md) §3.3)|
-| **9** | RISC-V 軟體:RV32 組譯器 / binutils 起步;GCC cross + picolibc 為 optional external | SERV / Ibex 跑編譯出來的程式 |
-| **10** | Agent 評測 harness(`tools/agentbench/`)+ 工具鏈 variants | 轉錄的公開 benchmark 可重現評分 |
+| **9** | RISC-V 軟體:**R0 組譯器 ✅**(`tools/rvasm.py` RV32I/E;SERV 實跑組譯產出 e2e);binutils / GCC cross + picolibc 為後續、optional external | SERV / Ibex 跑編譯出來的程式 |
+| **10** | Agent 評測 harness:**骨架 ✅**(`tools/agentbench/`:verify/run/report + task.yaml 契約 + 隔離/預算 + selftest gate)+ 工具鏈 variants | 轉錄的公開 benchmark 可重現評分(轉錄 = AB1b,未做) |
 | **11** | 自我改進迴圈:評測失敗 → 分類 → 修工具鏈 / 養 skill → 回歸 → 分數回升 | 一次完整紀錄進 docs |
 
 ## 評測 AI Agent 與自我改進
@@ -101,10 +101,11 @@ tools/build.sh                # 全量
 # 3)打包可搬遷 tarball
 tools/pack.sh
 
-# 4)驗證(77 項:ICE40/ECP5 端到端 + STA + P&R + 模擬 + ngspice + sby/smtbmc
+# 4)驗證(82 項:ICE40/ECP5 端到端 + STA + P&R + 模擬 + ngspice + sby/smtbmc
 #    + icebox + python HDL + cocotb + fusesoc + SERV 真設計基線全鏈
 #    + XLS HLS 前端 spec→GDS + Magic/netgen 物理驗證閉環 + Ibex 基線
-#    + ORFS sky130hd/gcd e2e → Magic DRC 0 → netgen LVS)
+#    + ORFS sky130hd/gcd e2e → Magic DRC 0 → netgen LVS + RISC-V R0 組譯器
+#    + agentbench harness selftest)
 tools/verify.sh
 
 # 5)MVP spec → GDS 全鏈(XLS HLS 前端; DSLX spec → IR → opt → Verilog
