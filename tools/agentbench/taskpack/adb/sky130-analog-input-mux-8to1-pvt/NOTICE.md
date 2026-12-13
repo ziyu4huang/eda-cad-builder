@@ -14,5 +14,6 @@
 - 評分:private/benches/tb_mux.spi(隱藏評分 testbench,verbatim)+ 5 電氣閘
   (selected_gain ±0.001dB / crosstalk_dc ≤−80dB / crosstalk_1mhz ≤−80dB /
   bandwidth ≥5MHz / supply_current ≤5µA;15 PVT×VCM 點取最壞)
-- 已知口徑差:模型 = 本 suite 的 sky130A corner lib(官方 verifier 容器為
-  /opt/sky130/continuous 變體);ngspice 47(官方 pin 在其容器)
+- 模型口徑:本 suite 的 sky130A `libs.tech/combined/continuous/sky130.lib.spice`
+  (= 官方 verifier 的 /opt/sky130/continuous 同族連續模型,來自同一 PDK 樹);
+  ngspice 47(官方 pin 在其容器)。官方解 QA 逐閘全過(數字見各題首輪 QA)。

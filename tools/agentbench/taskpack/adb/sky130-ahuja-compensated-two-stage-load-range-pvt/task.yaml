@@ -1,0 +1,24 @@
+# ADB 轉錄題(鐵則 3;來源 HF Arcadia-2026/analog-design-bench)— Ahuja 補償
+# 兩級 OTA,負載範圍 PVT 簽核。評分 = 4 階閘(nominal 20pF → PVT 矩陣 → 63/200pF
+# 穩定度 → 200pF 安定)+ 5 電氣閘(private/checks.py = 官方 verify.py 轉錄)
+task: sky130-ahuja-compensated-two-stage-load-range-pvt
+bench: adb
+profile: core
+budget:
+  seconds: 900
+verifiers:
+  - name: ngspice-sky130
+    tb: private
+    top: ahuja_ota
+    ports: "vss iref vdd vinp vinn vout"
+    dut: solution/circuit.spi
+    expect: "^PASS checks=5/5"
+validity:
+  - glob: solution/circuit.spi
+hidden:
+  - private/benches/tb_ac_light.spi
+  - private/benches/tb_ac_heavy.spi
+  - private/benches/tb_ac_mid.spi
+  - private/benches/tb_step.spi
+  - private/checks.py
+  - private/utils.py

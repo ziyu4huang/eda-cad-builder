@@ -20,7 +20,11 @@ trap 'rm -rf "$W"' EXIT
 : "${AB_TB:?}" "${AB_TOP:?}" "${AB_LOG:?}" "${AB_DUTS:?}"
 NET="$(echo $AB_DUTS | awk '{print $1}')"
 [ -f "$NET" ] || { echo "agent 網表不存在:$NET" >&2; exit 1; }
-PDK_LIB="$REPO/output/stage/share/pdk/sky130/sky130A/libs.tech/ngspice/sky130.lib.spice"
+# ADB 題型用連續模型(官方 verifier = /opt/sky130/continuous):超寬裝置
+# 無箱可查(binned lib 會 "could not find a valid modelname");PDK 樹內建
+# combined/continuous 面照搬其形,缺時退回標準 binned lib(小幾何題仍可跑)
+PDK_LIB="$REPO/output/stage/share/pdk/sky130/sky130A/libs.tech/combined/continuous/sky130.lib.spice"
+[ -f "$PDK_LIB" ] || PDK_LIB="$REPO/output/stage/share/pdk/sky130/sky130A/libs.tech/ngspice/sky130.lib.spice"
 [ -f "$PDK_LIB" ] || { echo "sky130 ngspice corner lib 缺(pdk-sky130 external)" >&2; exit 1; }
 ls "$AB_TB"/benches/*.spi >/dev/null 2>&1 || { echo "AB_TB 無 benches/*.spi" >&2; exit 1; }
 [ -f "$AB_TB/checks.py" ] || { echo "AB_TB 無 checks.py" >&2; exit 1; }
