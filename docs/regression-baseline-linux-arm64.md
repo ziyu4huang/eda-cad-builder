@@ -1,11 +1,11 @@
 # Regression Baseline
 
 - 日期: 2026-12-13
-- git: 9d14c05ba
+- git: 0f27cf090
 - 平台: linux-arm64
 - 硬體: Apple M5 Max (docker host) × 18 cores
 - 平行度: 8
-- 總耗時: 488s(速度基線;times 隨硬體/負載浮動,FAIL/PASS 才是判準)
+- 總耗時: 2667s(速度基線;times 隨硬體/負載浮動,FAIL/PASS 才是判準)
 
 ## 版本
 ```
@@ -19,17 +19,19 @@ EQY (vendored yosys v0.71)
 Python 3.12.16
 ```
 
-## 結果: 64 PASS, 0 FAIL, 0 SKIP
+## 結果: 66 PASS, 0 FAIL, 0 SKIP
 
 ```
 PASS      0s e2e/ecp5
 PASS      0s e2e/ice40
+PASS   2190s e2e/orfs-ibex
+PASS      2s e2e/orfs-ibex-drc
 PASS      2s e2e/serv-ecp5
-PASS     24s e2e/serv-pnr
+PASS     26s e2e/serv-pnr
 PASS      0s eqy/plugin-tests
-PASS      0s icebox/tools
+PASS      1s icebox/tools
 PASS      0s mcy/counter-sim
-PASS      1s pyhdl/amaranth
+PASS      0s pyhdl/amaranth
 PASS      0s pyhdl/migen
 PASS      1s python/compileall
 PASS      solver/bitwuzla(smt2 sat+unsat battery)
@@ -43,49 +45,49 @@ PASS      0s sby/bmc-yices
 PASS      0s sby/bmc-z3
 PASS      0s sby/prove-yices
 PASS      0s sby/serv_alu-yices
-PASS    127s sby/upstream-tests
+PASS    100s sby/upstream-tests
 PASS      0s xls/gds
 PASS      0s xls/hls
-PASS      4s xls/synth-pnr
-PASS      1s yosys/aiger
-PASS      0s yosys/alumacc
+PASS      5s xls/synth-pnr
+PASS      0s yosys/aiger
+PASS      1s yosys/alumacc
 PASS      0s yosys/arch
-PASS     37s yosys/arith_tree
+PASS     33s yosys/arith_tree
 PASS      7s yosys/asicworld
 PASS      0s yosys/blif
 PASS      4s yosys/bram
-PASS      1s yosys/bugpoint
+PASS      0s yosys/bugpoint
 PASS      0s yosys/check_mem
 PASS     11s yosys/cxxrtl
-PASS      2s yosys/fmt
-PASS     19s yosys/fsm
-PASS      4s yosys/hana
-PASS      1s yosys/liberty
-PASS      0s yosys/memfile
-PASS     28s yosys/memlib
-PASS      6s yosys/memories
-PASS      5s yosys/opt
-PASS     11s yosys/opt_share
+PASS      1s yosys/fmt
+PASS     38s yosys/fsm
+PASS      3s yosys/hana
+PASS      0s yosys/liberty
+PASS      1s yosys/memfile
+PASS     25s yosys/memlib
+PASS      4s yosys/memories
+PASS      4s yosys/opt
+PASS     18s yosys/opt_share
 PASS      1s yosys/peepopt
 PASS      0s yosys/proc
-PASS      2s yosys/realmath
+PASS      1s yosys/realmath
 PASS      0s yosys/rpc
 PASS      0s yosys/rtlil
-PASS      3s yosys/sat
+PASS      2s yosys/sat
 PASS      0s yosys/sdc
 PASS      0s yosys/select
 PASS      1s yosys/share
 PASS      0s yosys/sim
-PASS     19s yosys/simple
-PASS     51s yosys/simple_abc9
-PASS      1s yosys/svinterfaces
+PASS     17s yosys/simple
+PASS     55s yosys/simple_abc9
+PASS      0s yosys/svinterfaces
 PASS      0s yosys/svtypes
-PASS     55s yosys/symfpu
-PASS      7s yosys/techmap
-PASS     12s yosys/various
-PASS     11s yosys/verilog
+PASS     57s yosys/symfpu
+PASS      8s yosys/techmap
+PASS     14s yosys/various
+PASS     10s yosys/verilog
 PASS      0s yosys/write_verilog
-PASS     26s yosys/xprop
+PASS     21s yosys/xprop
 ```
 
 ## 說明
@@ -101,7 +103,9 @@ PASS     26s yosys/xprop
 - `solver/*`:SMT2 known-answer battery(sat + unsat)
 - `eqy/*`:EQY plugin 測試(yosys plugin 機制)
 - `mcy/*`:MCY 突變覆蓋(模擬式 testbench,本 repo 最小範例)
-- `e2e/*`:ICE40 與 ECP5 端到端(synth → PnR → bitstream);serv-* 為 SERV RV32E 真設計(ECP5 位元流 + asap7 P&R DRT 零 violation)
+- `e2e/*`:ICE40 與 ECP5 端到端(synth → PnR → bitstream);serv-* 為 SERV RV32E 真設計(ECP5 位元流 + asap7 P&R DRT 零 violation);
+  orfs-ibex 為 Ibex RV32IMC 真設計 × ORFS sky130hd(read_slang 綜合 → P&R → GDS;
+  -drc = Magic sky130A DRC 零違規)— 第二個 RTL→GDS 真設計基線,詳 tests/orfs/README.md
 - `xls/*`:XLS HLS 前端(Phase 5)spec → GDS 全鏈:DSLX → IR → opt → combinational
   Verilog → iverilog self-checking TB → asap7 綜合 → OpenROAD P&R(零 DRC)→ GDSII;
   序列相依,動線同 tools/xls2gds.sh
