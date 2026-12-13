@@ -25,6 +25,7 @@
 #include <fnmatch.h>
 #endif
 
+#include "misc/zlib/zlib.h"
 #include "sclLib.h"
 #include "misc/st/st.h"
 #include "map/mio/mio.h"
@@ -552,14 +553,62 @@ long Scl_LibertyFileSize( char * pFileName )
     fclose( pFile );
     return nFileSize;
 }
-char * Scl_LibertyFileContents( char * pFileName, long nContents )
+
+static char * Io_LibLoadFileGz( char * pFileName, long * pnFileSize )
 {
-    FILE * pFile = fopen( pFileName, "rb" );
-    char * pContents = ABC_ALLOC( char, nContents+1 );
-    long RetValue = 0;
-    RetValue = fread( pContents, nContents, 1, pFile );
-    fclose( pFile );
-    pContents[nContents] = 0;
+    const int READ_BLOCK_SIZE = 100000;
+    gzFile pFile;
+    char * pContents;
+    long amtRead, readBlock, nFileSize = READ_BLOCK_SIZE, nCapacity = READ_BLOCK_SIZE;
+    pFile = gzopen( pFileName, "rb" ); // if pFileName doesn't end in ".gz" then this acts as a passthrough to fopen
+    pContents = ABC_ALLOC( char, nCapacity );
+    readBlock = 0;
+    while ((amtRead = gzread(pFile, pContents + readBlock * READ_BLOCK_SIZE, READ_BLOCK_SIZE)) == READ_BLOCK_SIZE) {
+        //Abc_Print( 1,"%d: read %d bytes\n", readBlock, amtRead);
+        nFileSize += READ_BLOCK_SIZE;
+        if ( nFileSize > nCapacity ) {
+            nCapacity *= 2;
+            pContents = ABC_REALLOC(char, pContents, nCapacity);
+        }
+        ++readBlock;
+    }
+    //Abc_Print( 1,"%d: read %d bytes\n", readBlock, amtRead);
+    assert( amtRead != -1 ); // indicates a zlib error
+    nFileSize -= (READ_BLOCK_SIZE - amtRead);
+    gzclose(pFile);
+    *pnFileSize = nFileSize;
+    return pContents;
+}
+
+char * Scl_LibertyFileContents( char * pFileName, long * nContents )
+{
+    char * pContents = NULL;
+    //if file ends in ".gz" then use gzopen
+    if ( !strncmp(pFileName+strlen(pFileName)-3,".gz", 3) )
+    {
+        FILE * pFile = fopen( pFileName, "rb" );
+        //char * pContents;
+        long RetValue = 0;
+        pContents = Io_LibLoadFileGz(  pFileName, nContents );
+        if(pContents == NULL) {
+            printf( "Scl_LibertyFileContents(): The input file is unavailable (absent or open).\n" );
+            return NULL;
+        }
+        else {
+            RetValue = 1;
+        }
+        fclose( pFile );
+    }
+    // original .lib file
+    else
+    {
+        FILE * pFile = fopen( pFileName, "rb" );
+        pContents = ABC_ALLOC( char, *nContents+1 );
+        long RetValue = 0;
+        RetValue = fread( pContents, *nContents, 1, pFile );
+        fclose( pFile );
+        pContents[*nContents] = 0;
+    }
     return pContents;
 }
 void Scl_LibertyStringDump( char * pFileName, Vec_Str_t * vStr )
@@ -600,7 +649,7 @@ Scl_Tree_t * Scl_LibertyStart( char * pFileName )
     memset( p, 0, sizeof(Scl_Tree_t) );
     p->clkStart  = Abc_Clock();
     p->nContents = RetValue;
-    p->pContents = Scl_LibertyFileContents( pFileName, p->nContents );
+    p->pContents = Scl_LibertyFileContents( pFileName, &p->nContents );
     // other 
     p->pFileName = Abc_UtilStrsav( pFileName );
     p->nItermAlloc = 10 + Scl_LibertyCountItems( p->pContents, p->pContents+p->nContents );
@@ -671,7 +720,8 @@ int Scl_LibertyReadCellIsDontUse( Scl_Tree_t * p, Scl_Item_t * pCell, SC_DontUse
     Scl_Item_t * pAttr;
     Scl_ItemForEachChild( p, pCell, pAttr )
     {
-        if ( !Scl_LibertyCompare(p, pAttr->Key, "dont_use") )
+        if ( !Scl_LibertyCompare(p, pAttr->Key, "dont_use") &&
+             !strcmp(Scl_LibertyReadString(p, pAttr->Head), "true") )
             return 1;
         const char * cell_name = Scl_LibertyReadString(p, pCell->Head);
         for (int i = 0; i < dont_use.size; i++) {
@@ -710,7 +760,59 @@ char * Scl_LibertyReadPinFormula( Scl_Tree_t * p, Scl_Item_t * pPin )
 {
     Scl_Item_t * pFunc;
     Scl_ItemForEachChildName( p, pPin, pFunc, "function" )
-        return Scl_LibertyReadString(p, pFunc->Head);
+    {
+        char * pFormula = Scl_LibertyReadString(p, pFunc->Head), * pCopy, * pCur;
+        int fOperand = 0;
+        if ( !strchr(pFormula, '^') )
+            return pFormula;
+        // Liberty gives XOR precedence over AND.  Parenthesize XOR groups so
+        // the formula keeps its meaning in GENLIB and in the serialized SCL.
+        pCopy = Abc_UtilStrsav( pFormula );
+        Vec_StrClear( p->vBuffer );
+        Vec_StrPush( p->vBuffer, '(' );
+        for ( pCur = pCopy; *pCur; )
+        {
+            char c = *pCur++;
+            if ( strchr(" \t\r\n", c) )
+                continue;
+            if ( strchr("*&+|", c) )
+            {
+                Vec_StrPush( p->vBuffer, ')' );
+                Vec_StrPush( p->vBuffer, c );
+                Vec_StrPush( p->vBuffer, '(' );
+                fOperand = 0;
+            }
+            else if ( c == '^' )
+            {
+                Vec_StrPush( p->vBuffer, c );
+                fOperand = 0;
+            }
+            else if ( c == ')' )
+            {
+                Vec_StrPrintStr( p->vBuffer, "))" );
+                fOperand = 1;
+            }
+            else if ( c == '\'' )
+                Vec_StrPush( p->vBuffer, c );
+            else
+            {
+                if ( fOperand ) // implicit AND between adjacent operands
+                    Vec_StrPrintStr( p->vBuffer, ")*(" );
+                if ( c == '(' )
+                    Vec_StrPrintStr( p->vBuffer, "((" );
+                else
+                    Vec_StrPush( p->vBuffer, c );
+                fOperand = (c != '(' && c != '!');
+                if ( fOperand )
+                    while ( *pCur && !strchr(" \t\r\n()!'^*&+|", *pCur) )
+                        Vec_StrPush( p->vBuffer, *pCur++ );
+            }
+        }
+        Vec_StrPrintStr( p->vBuffer, ")" );
+        Vec_StrPush( p->vBuffer, '\0' );
+        ABC_FREE( pCopy );
+        return Vec_StrArray( p->vBuffer );
+    }
     return NULL;
 }
 int Scl_LibertyReadCellIsThreeState( Scl_Tree_t * p, Scl_Item_t * pCell )
@@ -789,7 +891,7 @@ Vec_Str_t * Scl_LibertyReadGenlibStr( Scl_Tree_t * p, int fVerbose, SC_DontUse d
             Vec_StrPrintStr( vStr, " " );
             Vec_StrPrintStr( vStr, Scl_LibertyReadString(p, pOutput->Head) );
             Vec_StrPrintStr( vStr, "=" );
-            Vec_StrPrintStr( vStr, pFormula );
+            Vec_StrPrintStr( vStr, Scl_LibertyReadPinFormula(p, pOutput) );
             Vec_StrPrintStr( vStr, ";\n" );
             // iterate through input pins
             Scl_ItemForEachChildName( p, pCell, pInput, "pin" )
@@ -886,6 +988,19 @@ int Scl_LibertyReadTimeUnit( Scl_Tree_t * p )
     printf( "Liberty parser cannot read \"time_unit\".  Assuming   time_unit : \"1ns\".\n" );
     return 9;
 }
+float Scl_LibertyReadNomVoltage( Scl_Tree_t * p )
+{
+    Scl_Item_t * pItem;
+    Scl_ItemForEachChildName( p, Scl_LibertyRoot(p), pItem, "nom_voltage" )
+        return atof(Scl_LibertyReadString(p, pItem->Head));
+    Scl_ItemForEachChildName( p, Scl_LibertyRoot(p), pItem, "operating_conditions" )
+    {
+        Scl_Item_t * pChild;
+        Scl_ItemForEachChildName( p, pItem, pChild, "voltage" )
+            return atof(Scl_LibertyReadString(p, pChild->Head));
+    }
+    return 1.0;
+}
 void Scl_LibertyReadLoadUnit( Scl_Tree_t * p, Vec_Str_t * vOut )
 {
     Scl_Item_t * pItem;
@@ -893,13 +1008,19 @@ void Scl_LibertyReadLoadUnit( Scl_Tree_t * p, Vec_Str_t * vOut )
     {
         // expecting (1.00,ff) or (1, pf) ... 12 or 15 for 'pf' or 'ff'
         char * pHead   = Scl_LibertyReadString(p, pItem->Head);
-        float First    = atof(strtok(pHead, " \t\n\r\\\","));
-        char * pSecond = strtok(NULL, " \t\n\r\\\",");
-        Vec_StrPutF_( vOut, First );
-        if ( pSecond && !strcmp(pSecond, "pf") )
+        char * pSave   = NULL;
+        float First    = atof(Abc_UtilStrtok(pHead, " \t\n\r\\\",", &pSave));
+        char * pSecond = Abc_UtilStrtok(NULL, " \t\n\r\\\",", &pSave);
+        if ( pSecond && (!strcmp(pSecond, "pf") || !strcmp(pSecond, "pF")) )
+        {
+            Vec_StrPutF_( vOut, First );
             Vec_StrPutI_( vOut, 12 );
-        else if ( pSecond && !strcmp(pSecond, "ff") )
+        }
+        else if ( pSecond && (!strcmp(pSecond, "ff") || !strcmp(pSecond, "fF")) )
+        {
+            Vec_StrPutF_( vOut, First );
             Vec_StrPutI_( vOut, 15 );
+        }
         else break;
         return;
     }
@@ -925,8 +1046,9 @@ void Scl_LibertyReadWireLoad( Scl_Tree_t * p, Vec_Str_t * vOut )
         Scl_ItemForEachChildName( p, pItem, pChild, "fanout_length" )
         {
             char * pHead  = Scl_LibertyReadString(p, pChild->Head);
-            int    First  = atoi( strtok(pHead, " ,") );
-            float  Second = atof( strtok(NULL, " ") );
+            char * pSave  = NULL;
+            int    First  = atoi( Abc_UtilStrtok(pHead, " ,", &pSave) );
+            float  Second = atof( Abc_UtilStrtok(NULL, " ", &pSave) );
             Vec_StrPutI_( vOut, First );
             Vec_StrPutF_( vOut, Second );
             Vec_StrPut_( vOut );
@@ -949,9 +1071,10 @@ void Scl_LibertyReadWireLoadSelect( Scl_Tree_t * p, Vec_Str_t * vOut )
         Scl_ItemForEachChildName( p, pItem, pChild, "wire_load_from_area" )
         {
             char * pHead  = Scl_LibertyReadString(p, pChild->Head);
-            float  First  = atof( strtok(pHead, " ,") );
-            float  Second = atof( strtok(NULL, " ,") );
-            char * pThird = strtok(NULL, " ");
+            char * pSave  = NULL;
+            float  First  = atof( Abc_UtilStrtok(pHead, " ,", &pSave) );
+            float  Second = atof( Abc_UtilStrtok(NULL, " ,", &pSave) );
+            char * pThird = Abc_UtilStrtok(NULL, " ", &pSave);
             if ( pThird[0] == '\"' )
                 assert(pThird[strlen(pThird)-1] == '\"'), pThird[strlen(pThird)-1] = 0, pThird++;
             Vec_StrPutF_( vOut, First );
@@ -993,12 +1116,20 @@ float Scl_LibertyReadPinCap( Scl_Tree_t * p, Scl_Item_t * pPin, char * pName )
         return atof(Scl_LibertyReadString(p, pItem->Head));
     return 0;
 }
+static inline int Scl_LibertyHasPin( char * pPinList, const char * pNameIn )
+{
+    char * pTok, * pSave = NULL;
+    for ( ; (pTok = Abc_UtilStrtok(pPinList, " \t\n\r", &pSave)); pPinList = NULL )
+        if ( !strcmp(pTok, pNameIn) )
+            return 1;
+    return 0;
+}
 Scl_Item_t * Scl_LibertyReadPinTiming( Scl_Tree_t * p, Scl_Item_t * pPinOut, char * pNameIn )
 {
     Scl_Item_t * pTiming, * pPinIn;
     Scl_ItemForEachChildName( p, pPinOut, pTiming, "timing" )
         Scl_ItemForEachChildName( p, pTiming, pPinIn, "related_pin" )
-            if ( !strcmp(Scl_LibertyReadString(p, pPinIn->Head), pNameIn) )
+            if ( Scl_LibertyHasPin(Scl_LibertyReadString(p, pPinIn->Head), pNameIn) )
                 return pTiming;
     return NULL;
 }
@@ -1009,7 +1140,7 @@ Vec_Ptr_t * Scl_LibertyReadPinTimingAll( Scl_Tree_t * p, Scl_Item_t * pPinOut, c
     vTimings = Vec_PtrAlloc( 16 );
     Scl_ItemForEachChildName( p, pPinOut, pTiming, "timing" )
         Scl_ItemForEachChildName( p, pTiming, pPinIn, "related_pin" )
-            if ( !strcmp(Scl_LibertyReadString(p, pPinIn->Head), pNameIn) )
+            if ( Scl_LibertyHasPin(Scl_LibertyReadString(p, pPinIn->Head), pNameIn) )
                 Vec_PtrPush( vTimings, pTiming );
     return vTimings;
 }
@@ -1031,9 +1162,9 @@ int Scl_LibertyReadTimingSense( Scl_Tree_t * p, Scl_Item_t * pPin )
 }
 Vec_Flt_t * Scl_LibertyReadFloatVec( char * pName )
 {
-    char * pToken;
+    char * pToken, * pSave = NULL;
     Vec_Flt_t * vValues = Vec_FltAlloc( 100 );
-    for ( pToken = strtok(pName, " \t\n\r\\\","); pToken; pToken = strtok(NULL, " \t\n\r\\\",") )
+    for ( pToken = Abc_UtilStrtok(pName, " \t\n\r\\\",", &pSave); pToken; pToken = Abc_UtilStrtok(NULL, " \t\n\r\\\",", &pSave) )
         Vec_FltPush( vValues, atof(pToken) );
     return vValues;
 }
@@ -1061,6 +1192,24 @@ void Scl_LibertyDumpTables( Vec_Str_t * vOut, Vec_Flt_t * vInd1, Vec_Flt_t * vIn
             Vec_StrPut_( vOut );
     }
     // dump approximations
+    Vec_StrPut_( vOut );
+    for ( i = 0; i < 3; i++ )
+        Vec_StrPutF_( vOut, 0 );
+    for ( i = 0; i < 4; i++ )
+        Vec_StrPutF_( vOut, 0 );
+    for ( i = 0; i < 6; i++ )
+        Vec_StrPutF_( vOut, 0 );
+    Vec_StrPut_( vOut );
+    Vec_StrPut_( vOut );
+}
+void Scl_LibertyDumpEmptyTable( Vec_Str_t * vOut )
+{
+    int i;
+    Vec_StrPutI_( vOut, 0 );
+    Vec_StrPut_( vOut );
+    Vec_StrPutI_( vOut, 0 );
+    Vec_StrPut_( vOut );
+    Vec_StrPut_( vOut );
     Vec_StrPut_( vOut );
     for ( i = 0; i < 3; i++ ) 
         Vec_StrPutF_( vOut, 0 );
@@ -1152,6 +1301,19 @@ int Scl_LibertyScanTable( Scl_Tree_t * p, Vec_Ptr_t * vOut, Scl_Item_t * pTiming
         // check the template style
         vInd1 = (Vec_Flt_t *)Vec_PtrEntry( vTemples, iPlace + 2 ); // slew
         vInd2 = (Vec_Flt_t *)Vec_PtrEntry( vTemples, iPlace + 3 ); // load
+        if ( vInd2 == NULL )
+        {
+            assert( !vIndex1 || Vec_FltSize(vIndex1) == Vec_FltSize(vInd1) );
+            vInd1 = vIndex1 ? vIndex1 : vInd1;
+            vInd2 = Vec_FltAlloc( 1 );
+            Vec_FltPush( vInd2, 0 );
+            assert( Vec_FltSize(vInd1) == Vec_FltSize(vValues) );
+            // write entries
+            Vec_PtrPush( vOut, Vec_FltDup(vInd1) );
+            Vec_PtrPush( vOut, vInd2 );
+            Vec_PtrPush( vOut, Vec_FltDup(vValues) );
+        }
+        else
         if ( Vec_PtrEntry(vTemples, iPlace + 1) == NULL ) // normal order (vIndex1 is slew; vIndex2 is load)
         {
             assert( !vIndex1 || Vec_FltSize(vIndex1) == Vec_FltSize(vInd1) );
@@ -1232,6 +1394,43 @@ int Scl_LibertyComputeWorstCase( Vec_Ptr_t * vTables, Vec_Flt_t ** pvInd0, Vec_F
     *pvInd1 = vInd1;
     *pvValues = vValues;
     return 1;
+}
+Vec_Ptr_t * Scl_LibertyReadPinPowerAll( Scl_Tree_t * p, Scl_Item_t * pPinOut, char * pNameIn )
+{
+    Vec_Ptr_t * vPowers = Vec_PtrAlloc( 4 );
+    Scl_Item_t * pPower, * pPinIn;
+    Scl_ItemForEachChildName( p, pPinOut, pPower, "internal_power" )
+    Scl_ItemForEachChildName( p, pPower, pPinIn, "related_pin" )
+        if ( Scl_LibertyHasPin(Scl_LibertyReadString(p, pPinIn->Head), pNameIn) )
+            Vec_PtrPush( vPowers, pPower );
+    return vPowers;
+}
+void Scl_LibertyWritePowerTable( Scl_Tree_t * p, Vec_Str_t * vOut, Vec_Ptr_t * vPowers, char * pName1, char * pName2, Vec_Ptr_t * vTemples )
+{
+    Scl_Item_t * pPower;
+    Vec_Ptr_t * vTables = Vec_PtrAlloc( 16 );
+    Vec_Flt_t * vInd0, * vInd1, * vValues;
+    int i;
+    Vec_PtrForEachEntry( Scl_Item_t *, vPowers, pPower, i )
+        if ( !Scl_LibertyScanTable( p, vTables, pPower, pName1, vTemples ) && pName2 )
+            Scl_LibertyScanTable( p, vTables, pPower, pName2, vTemples );
+    if ( Vec_PtrSize(vTables) == 0 )
+    {
+        Vec_PtrFree( vTables );
+        Scl_LibertyDumpEmptyTable( vOut );
+        return;
+    }
+    if ( !Scl_LibertyComputeWorstCase( vTables, &vInd0, &vInd1, &vValues ) )
+    {
+        Vec_VecFree( (Vec_Vec_t *)vTables );
+        Scl_LibertyDumpEmptyTable( vOut );
+        return;
+    }
+    Vec_VecFree( (Vec_Vec_t *)vTables );
+    Scl_LibertyDumpTables( vOut, vInd0, vInd1, vValues );
+    Vec_FltFree( vInd0 );
+    Vec_FltFree( vInd1 );
+    Vec_FltFree( vValues );
 }
 
 int Scl_LibertyReadTable( Scl_Tree_t * p, Vec_Str_t * vOut, Scl_Item_t * pTiming, char * pName, Vec_Ptr_t * vTemples )
@@ -1406,10 +1605,12 @@ Vec_Ptr_t * Scl_LibertyReadTemplates( Scl_Tree_t * p )
     Vec_Flt_t * vIndex1, * vIndex2;
     Scl_Item_t * pTempl, * pItem;
     char * pVar1, * pVar2;
-    int fFlag0, fFlag1;
+    int fFlag0, fFlag1, fVar1Slew, fVar2Slew;
     vRes = Vec_PtrAlloc( 100 );
-    Scl_ItemForEachChildName( p, Scl_LibertyRoot(p), pTempl, "lu_table_template" )
+    Scl_ItemForEachChild( p, Scl_LibertyRoot(p), pTempl )
     {
+        if ( Scl_LibertyCompare(p, pTempl->Key, "lu_table_template") && Scl_LibertyCompare(p, pTempl->Key, "power_lut_template") )
+            continue;
         pVar1 = pVar2 = NULL;
         vIndex1 = vIndex2 = NULL;
         Scl_ItemForEachChild( p, pTempl, pItem )
@@ -1423,7 +1624,7 @@ Vec_Ptr_t * Scl_LibertyReadTemplates( Scl_Tree_t * p )
             else if ( !Scl_LibertyCompare(p, pItem->Key, "variable_2") )
                 assert(pVar2 == NULL), pVar2 = Abc_UtilStrsav( Scl_LibertyReadString(p, pItem->Head) );
         }
-        if ( pVar1 == NULL || pVar2 == NULL )
+        if ( pVar1 == NULL )
         {
             ABC_FREE( pVar1 );  
             ABC_FREE( pVar2 );
@@ -1431,9 +1632,11 @@ Vec_Ptr_t * Scl_LibertyReadTemplates( Scl_Tree_t * p )
             Vec_FltFreeP( &vIndex2 );
             continue;
         }
-        assert( pVar1 != NULL && pVar2 != NULL );
-        fFlag0 = (!strcmp(pVar1, "input_net_transition") && !strcmp(pVar2, "total_output_net_capacitance"));
-        fFlag1 = (!strcmp(pVar2, "input_net_transition") && !strcmp(pVar1, "total_output_net_capacitance"));
+        assert( pVar1 != NULL );
+        fVar1Slew = !strcmp(pVar1, "input_net_transition") || !strcmp(pVar1, "input_transition_time") || !strcmp(pVar1, "related_pin_transition");
+        fVar2Slew = pVar2 && (!strcmp(pVar2, "input_net_transition") || !strcmp(pVar2, "input_transition_time") || !strcmp(pVar2, "related_pin_transition"));
+        fFlag0 = fVar1Slew && (pVar2 == NULL || !strcmp(pVar2, "total_output_net_capacitance"));
+        fFlag1 = fVar2Slew && !strcmp(pVar1, "total_output_net_capacitance");
         ABC_FREE( pVar1 );  
         ABC_FREE( pVar2 );
         if ( !fFlag0 && !fFlag1 )
@@ -1454,7 +1657,7 @@ Vec_Ptr_t * Scl_LibertyReadTemplates( Scl_Tree_t * p )
 //    Scl_LibertyPrintTemplates( vRes );
     return vRes;
 }
-Vec_Str_t * Scl_LibertyReadSclStr( Scl_Tree_t * p, int fVerbose, int fVeryVerbose, SC_DontUse dont_use )
+Vec_Str_t * Scl_LibertyReadSclStr( Scl_Tree_t * p, int fVerbose, int fVeryVerbose, SC_DontUse dont_use, int fSkipMultiOuts )
 {
     int fUseFirstTable = 0;
     Vec_Str_t * vOut;
@@ -1463,7 +1666,7 @@ Vec_Str_t * Scl_LibertyReadSclStr( Scl_Tree_t * p, int fVerbose, int fVeryVerbos
     Vec_Wrd_t * vTruth;
     char * pFormula, * pName;
     int i, k, Counter, nOutputs, nCells;
-    int nSkipped[4] = {0};
+    int nSkipped[6] = {0};
 
     // read delay-table templates
     vTemples = Scl_LibertyReadTemplates( p );
@@ -1480,6 +1683,7 @@ Vec_Str_t * Scl_LibertyReadSclStr( Scl_Tree_t * p, int fVerbose, int fVeryVerbos
     Vec_StrPutF_( vOut, Scl_LibertyReadDefaultMaxTrans(p) );
     Vec_StrPutI_( vOut, Scl_LibertyReadTimeUnit(p) );
     Scl_LibertyReadLoadUnit( p, vOut );
+    Vec_StrPutF_( vOut, Scl_LibertyReadNomVoltage(p) );
     Vec_StrPut_( vOut );
     Vec_StrPut_( vOut );
 
@@ -1515,6 +1719,18 @@ Vec_Str_t * Scl_LibertyReadSclStr( Scl_Tree_t * p, int fVerbose, int fVeryVerbos
             nSkipped[2]++;
             continue;
         }
+        if ( Counter > 2 )
+        {
+            if ( fVeryVerbose )  printf( "Scl_LibertyReadGenlib() skipped cell \"%s\" with more than two outputs.\n", Scl_LibertyReadString(p, pCell->Head) );
+            nSkipped[4]++;
+            continue;
+        }
+        if ( fSkipMultiOuts && Counter > 1 )
+        {
+            if ( fVeryVerbose )  printf( "Scl_LibertyReadGenlib() skipped cell \"%s\" with two outputs.\n", Scl_LibertyReadString(p, pCell->Head) );
+            nSkipped[5]++;
+            continue;
+        }
         nCells++;
     }
     // read cells
@@ -1530,6 +1746,10 @@ Vec_Str_t * Scl_LibertyReadSclStr( Scl_Tree_t * p, int fVerbose, int fVeryVerbos
         if ( Scl_LibertyReadCellIsThreeState(p, pCell) )
             continue;
         if ( (Counter = Scl_LibertyReadCellOutputNum(p, pCell)) == 0 )
+            continue;
+        if ( Counter > 2 )
+            continue;
+        if ( fSkipMultiOuts && Counter > 1 )
             continue;
         // top level information
         Vec_StrPutS_( vOut, Scl_LibertyReadString(p, pCell->Head) );
@@ -1598,6 +1818,7 @@ Vec_Str_t * Scl_LibertyReadSclStr( Scl_Tree_t * p, int fVerbose, int fVeryVerbos
             {
                 Vec_PtrForEachEntry( char *, vNameIns, pName, i )
                 {
+                    Vec_Ptr_t * vPowers;
                     pTiming = Scl_LibertyReadPinTiming( p, pPin, pName );
                     Vec_StrPutS_( vOut, pName );
                     Vec_StrPutI_( vOut, (int)(pTiming != NULL) );
@@ -1619,6 +1840,10 @@ Vec_Str_t * Scl_LibertyReadSclStr( Scl_Tree_t * p, int fVerbose, int fVeryVerbos
                     if ( !Scl_LibertyReadTable( p, vOut, pTiming, "fall_transition",     vTemples ) )
                         if ( !Scl_LibertyReadTable( p, vOut, pTiming, "rise_transition", vTemples ) )
                                 { printf( "Table cannot be found\n" ); return NULL; }  
+                    vPowers = Scl_LibertyReadPinPowerAll( p, pPin, pName );
+                    Scl_LibertyWritePowerTable( p, vOut, vPowers, "rise_power", "power", vTemples );
+                    Scl_LibertyWritePowerTable( p, vOut, vPowers, "fall_power", "power", vTemples );
+                    Vec_PtrFree( vPowers );
                 }
                 continue;
             }
@@ -1627,7 +1852,7 @@ Vec_Str_t * Scl_LibertyReadSclStr( Scl_Tree_t * p, int fVerbose, int fVeryVerbos
             Vec_PtrForEachEntry( char *, vNameIns, pName, i )
             {
                 Vec_Ptr_t * vTables[4];
-                Vec_Ptr_t * vTimings;
+                Vec_Ptr_t * vTimings, * vPowers;
                 vTimings = Scl_LibertyReadPinTimingAll( p, pPin, pName );
                 Vec_StrPutS_( vOut, pName );
                 Vec_StrPutI_( vOut, (int)(Vec_PtrSize(vTimings) != 0) );
@@ -1671,6 +1896,10 @@ Vec_Str_t * Scl_LibertyReadSclStr( Scl_Tree_t * p, int fVerbose, int fVeryVerbos
                     Vec_FltFree( vInd1 );
                     Vec_FltFree( vValues );
                 }
+                vPowers = Scl_LibertyReadPinPowerAll( p, pPin, pName );
+                Scl_LibertyWritePowerTable( p, vOut, vPowers, "rise_power", "power", vTemples );
+                Scl_LibertyWritePowerTable( p, vOut, vPowers, "fall_power", "power", vTemples );
+                Vec_PtrFree( vPowers );
             }
         }
         Vec_StrPut_( vOut );
@@ -1696,13 +1925,14 @@ Vec_Str_t * Scl_LibertyReadSclStr( Scl_Tree_t * p, int fVerbose, int fVeryVerbos
     {
         printf( "Library \"%s\" from \"%s\" has %d cells ", 
             Scl_LibertyReadString(p, Scl_LibertyRoot(p)->Head), p->pFileName, nCells );
-        printf( "(%d skipped: %d seq; %d tri-state; %d no func; %d dont_use).  ", 
-            nSkipped[0]+nSkipped[1]+nSkipped[2], nSkipped[0], nSkipped[1], nSkipped[2], nSkipped[3] );
+        printf( "(%d skipped: %d seq; %d tri-state; %d no func; %d dont_use; %d with 2 outputs; %d with 3+ outputs).  ", 
+            nSkipped[0]+nSkipped[1]+nSkipped[2]+nSkipped[3]+nSkipped[4]+nSkipped[5], 
+            nSkipped[0],nSkipped[1],nSkipped[2],nSkipped[3],nSkipped[5],nSkipped[4] );
         Abc_PrintTime( 1, "Time", Abc_Clock() - p->clkStart );
     }
     return vOut;
 }
-SC_Lib * Abc_SclReadLiberty( char * pFileName, int fVerbose, int fVeryVerbose, SC_DontUse dont_use )
+SC_Lib * Abc_SclReadLiberty( char * pFileName, int fVerbose, int fVeryVerbose, SC_DontUse dont_use, int fSkipMultiOuts )
 {
     SC_Lib * pLib;
     Scl_Tree_t * p;
@@ -1712,7 +1942,7 @@ SC_Lib * Abc_SclReadLiberty( char * pFileName, int fVerbose, int fVeryVerbose, S
         return NULL;
 //    Scl_LibertyParseDump( p, "temp_.lib" );
     // collect relevant data
-    vStr = Scl_LibertyReadSclStr( p, fVerbose, fVeryVerbose, dont_use );
+    vStr = Scl_LibertyReadSclStr( p, fVerbose, fVeryVerbose, dont_use, fSkipMultiOuts );
     Scl_LibertyStop( p, fVeryVerbose );
     if ( vStr == NULL )
         return NULL;
@@ -1751,7 +1981,7 @@ void Scl_LibertyTest()
         return;
 //    Scl_LibertyParseDump( p, "temp_.lib" );
     SC_DontUse dont_use = {0};
-    vStr = Scl_LibertyReadSclStr( p, fVerbose, fVeryVerbose, dont_use);
+    vStr = Scl_LibertyReadSclStr( p, fVerbose, fVeryVerbose, dont_use, 0);
     Scl_LibertyStringDump( "test_scl.lib", vStr );
     Vec_StrFree( vStr );
     Scl_LibertyStop( p, fVerbose );
@@ -1763,4 +1993,3 @@ void Scl_LibertyTest()
 
 
 ABC_NAMESPACE_IMPL_END
-

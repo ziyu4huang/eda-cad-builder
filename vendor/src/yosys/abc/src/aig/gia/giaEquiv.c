@@ -68,27 +68,36 @@ void Gia_ManOrigIdsRemap( Gia_Man_t * p, Gia_Man_t * pNew )
 }
 // input is a set of equivalent node pairs in any order
 // output is the mapping of each node into the equiv node with the smallest ID
-void Gia_ManOrigIdsRemapPairsInsert( Vec_Int_t * vMap, int One, int Two )
-{
-    int Smo = One < Two ? One : Two;
-    int Big = One < Two ? Two : One;
-    assert( Smo != Big );
-    if ( Vec_IntEntry(vMap, Big) == -1 )
-        Vec_IntWriteEntry( vMap, Big, Smo );
-    else
-        Gia_ManOrigIdsRemapPairsInsert( vMap, Smo, Vec_IntEntry(vMap, Big) );
-}
 int Gia_ManOrigIdsRemapPairsExtract( Vec_Int_t * vMap, int One )
 {
-    if ( Vec_IntEntry(vMap, One) == -1 )
-        return One;
-    return Gia_ManOrigIdsRemapPairsExtract( vMap, Vec_IntEntry(vMap, One) );
+    int Root = One, Next;
+    while ( (Next = Vec_IntEntry(vMap, Root)) != -1 )
+        Root = Next;
+    // Compress the path without recursion, even for long chains of pairs.
+    while ( One != Root )
+    {
+        Next = Vec_IntEntry( vMap, One );
+        Vec_IntWriteEntry( vMap, One, Root );
+        One = Next;
+    }
+    return Root;
+}
+void Gia_ManOrigIdsRemapPairsInsert( Vec_Int_t * vMap, int One, int Two )
+{
+    One = Gia_ManOrigIdsRemapPairsExtract( vMap, One );
+    Two = Gia_ManOrigIdsRemapPairsExtract( vMap, Two );
+    if ( One != Two )
+        Vec_IntWriteEntry( vMap, Abc_MaxInt(One, Two), Abc_MinInt(One, Two) );
 }
 Vec_Int_t * Gia_ManOrigIdsRemapPairs( Vec_Int_t * vEquivPairs, int nObjs )
 {
     Vec_Int_t * vMapResult;
     Vec_Int_t * vMap2Smaller;
     int i, One, Two;
+    // Verification may finish without recording any equivalence pairs.
+    if ( vEquivPairs == NULL )
+        return Vec_IntStartFull( nObjs );
+    assert( (Vec_IntSize(vEquivPairs) & 1) == 0 );
     // map bigger into smaller one
     vMap2Smaller = Vec_IntStartFull( nObjs );
     Vec_IntForEachEntryDouble( vEquivPairs, One, Two, i )
@@ -137,6 +146,9 @@ Gia_Man_t * Gia_ManOrigIdsReduce( Gia_Man_t * p, Vec_Int_t * vPairs )
     for ( i = 0; i < Gia_ManObjNum(p); i++ )
         Gia_ObjSetRepr( p, i, GIA_VOID );
     Gia_ManFillValue(pNew);
+    // A reduced AND may be a primary input, including its complement.
+    Gia_ManForEachCi( p, pObj, i )
+        Gia_ManObj( pNew, Abc_Lit2Var(pObj->Value) )->Value = Gia_ObjId(p, pObj);
     Gia_ManForEachAnd( p, pObj, i )
     {
         int iRepr = Abc_Lit2Var(pObj->Value);
@@ -308,6 +320,39 @@ void Gia_ManDeriveReprs( Gia_Man_t * p )
         for ( iObj = p->pNexts[i]; iObj; iObj = p->pNexts[iObj] )
             p->pReprs[iObj].iRepr = i;
     }
+}
+
+/**Function*************************************************************
+
+  Synopsis    [Given pSibls, derives original representitives and nexts.]
+
+  Description []
+               
+  SideEffects []
+
+  SeeAlso     []
+
+***********************************************************************/
+
+void Gia_ManDeriveReprsFromSibls( Gia_Man_t *p )
+{
+    
+    int i, iObj;
+    assert( !p->pReprs && p->pSibls );
+    p->pReprs = ABC_CALLOC( Gia_Rpr_t, Gia_ManObjNum(p) );
+    for ( i = 0; i < Gia_ManObjNum(p); i++ )
+        Gia_ObjSetRepr( p, i, GIA_VOID );
+    for ( i = 0; i < Gia_ManObjNum(p); i++ )
+    {
+        if ( p->pSibls[i] == 0 )
+            continue;
+        if ( p->pReprs[i].iRepr != GIA_VOID )
+            continue;
+        for ( iObj = p->pSibls[i]; iObj; iObj = p->pSibls[iObj] )
+            p->pReprs[iObj].iRepr = i;
+    }
+    ABC_FREE( p->pNexts );
+    p->pNexts = Gia_ManDeriveNexts( p );
 }
 
 /**Function*************************************************************
@@ -2068,6 +2113,57 @@ int Gia_ManCountChoiceNodes( Gia_Man_t * p )
 
 /**Function*************************************************************
 
+  Synopsis    [Estimates fanout use without counting alternatives simultaneously.]
+
+  Description [Split a reachable class equally among its alternatives. Accumulate
+  expected fanout use and cap reachability at one. Siblings precede their
+  representatives. These weights guide area flow, not equivalence or timing.
+  The caller owns the returned array, indexed by GIA object ID.]
+
+  SideEffects []
+
+  SeeAlso     []
+
+***********************************************************************/
+float * Gia_ManChoiceRefs( Gia_Man_t * p )
+{
+    float * pRefs = ABC_CALLOC( float, Gia_ManObjNum(p) );
+    float * pReach = ABC_CALLOC( float, Gia_ManObjNum(p) );
+    int * pCount = ABC_CALLOC( int, Gia_ManObjNum(p) );
+    Gia_Obj_t * pObj;
+    int i, k, Id, Sibl;
+    float Weight;
+    Gia_ManForEachAnd( p, pObj, i )
+        pCount[i] = 1 + (Gia_ObjSibl(p, i) ? pCount[Gia_ObjSibl(p, i)] : 0);
+    Gia_ManForEachCo( p, pObj, i )
+    {
+        Id = Gia_ObjFaninId0p( p, pObj );
+        pRefs[Id] += 1;
+        pReach[Id] = 1;
+    }
+    Gia_ManForEachAndReverse( p, pObj, i )
+    {
+        Weight = pReach[i];
+        Sibl = Gia_ObjSibl( p, i );
+        if ( Sibl )
+        {
+            pReach[Sibl] += Weight * (float)(pCount[i] - 1) / (float)pCount[i];
+            Weight /= pCount[i];
+        }
+        for ( k = 0; k < (Gia_ObjIsMux(p, pObj) ? 3 : 2); k++ )
+        {
+            Id = k == 2 ? Gia_ObjFaninId2(p, i) : k ? Gia_ObjFaninId1(pObj, i) : Gia_ObjFaninId0(pObj, i);
+            pRefs[Id] += Weight;
+            pReach[Id] = Abc_MinFloat( 1.0f, pReach[Id] + Weight );
+        }
+    }
+    ABC_FREE( pReach );
+    ABC_FREE( pCount );
+    return pRefs;
+}
+
+/**Function*************************************************************
+
   Synopsis    [Counts the number of choices]
 
   Description []
@@ -2732,6 +2828,60 @@ void Gia_ManTransferTest( Gia_Man_t * p )
     Gia_ManStop( pNew );
 }
 
+/**Function*************************************************************
+
+  Synopsis    [Transfer from new to old.]
+
+  Description []
+               
+  SideEffects []
+
+  SeeAlso     []
+
+***********************************************************************/
+void Gia_ManTransferEquivs2( Gia_Man_t * p, Gia_Man_t * pOld )
+{
+    Gia_Obj_t * pObj;
+    Vec_Int_t * vClass;
+    int i, k, iNode, iRepr;
+    assert( p->pReprs != NULL );
+    assert( p->pNexts != NULL );
+    assert( pOld->pReprs == NULL );
+    assert( pOld->pNexts == NULL );
+    // create map
+    Gia_ManFillValue( p );
+    Gia_ManForEachObj( pOld, pObj, i )
+        if ( ~pObj->Value )
+            Gia_ManObj(p, Abc_Lit2Var(pObj->Value))->Value = Abc_Var2Lit(i, 0);
+    // start representatives
+    assert( Gia_ManObjNum(pOld) > 0 );
+    if ( Gia_ManObjNum(pOld) <= 0 ) abort();
+    pOld->pReprs = ABC_CALLOC( Gia_Rpr_t, Gia_ManObjNum(pOld) );
+    for ( i = 0; i < Gia_ManObjNum(pOld); i++ )
+        Gia_ObjSetRepr( pOld, i, GIA_VOID );
+    // iterate over constant candidates
+    Gia_ManForEachConst( p, i )
+        if ( ~Gia_ManObj(p, i)->Value )
+            Gia_ObjSetRepr( pOld, Abc_Lit2Var(Gia_ManObj(p, i)->Value), 0 );
+    // iterate over class candidates
+    vClass = Vec_IntAlloc( 100 );
+    Gia_ManForEachClass( p, i )
+    {
+        Vec_IntClear( vClass );
+        Gia_ClassForEachObj( p, i, k )
+            if ( (int)Gia_ManObj(p, k)->Value >= 0 )
+                Vec_IntPushUnique( vClass, Abc_Lit2Var(Gia_ManObj(p, k)->Value) );
+        if ( Vec_IntSize( vClass ) <= 1 )
+            continue;
+        assert( Vec_IntSize( vClass ) > 1 );
+        Vec_IntSort( vClass, 0 );
+        iRepr = Vec_IntEntry( vClass, 0 );
+        Vec_IntForEachEntryStart( vClass, iNode, k, 1 )
+            Gia_ObjSetRepr( pOld, iNode, iRepr );
+    }
+    Vec_IntFree( vClass );
+    pOld->pNexts = Gia_ManDeriveNexts( pOld );
+}
 
 /**Function*************************************************************
 

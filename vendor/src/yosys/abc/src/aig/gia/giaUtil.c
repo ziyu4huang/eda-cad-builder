@@ -48,8 +48,8 @@ ABC_NAMESPACE_IMPL_START
 ***********************************************************************/
 unsigned Gia_ManRandom( int fReset )
 {
-    static unsigned int m_z = NUMBER1;
-    static unsigned int m_w = NUMBER2;
+    static ABC_THREAD_LOCAL unsigned int m_z = NUMBER1;
+    static ABC_THREAD_LOCAL unsigned int m_w = NUMBER2;
     if ( fReset )
     {
         m_z = NUMBER1;
@@ -100,7 +100,7 @@ void Gia_ManRandomInfo( Vec_Ptr_t * vInfo, int iInputStart, int iWordStart, int 
 ***********************************************************************/
 char * Gia_TimeStamp()
 {
-    static char Buffer[100];
+    static ABC_THREAD_LOCAL char Buffer[100];
     char * TimeStamp;
     time_t ltime;
     // get the current time
@@ -124,7 +124,7 @@ char * Gia_TimeStamp()
 ***********************************************************************/
 char * Gia_FileNameGenericAppend( char * pBase, char * pSuffix )
 {
-    static char Buffer[1000];
+    static ABC_THREAD_LOCAL char Buffer[1000];
     char * pDot;
     strcpy( Buffer, pBase );
     if ( (pDot = strrchr( Buffer, '.' )) )
@@ -133,6 +133,42 @@ char * Gia_FileNameGenericAppend( char * pBase, char * pSuffix )
     if ( (pDot = strrchr( Buffer, '\\' )) || (pDot = strrchr( Buffer, '/' )) )
         return pDot+1;
     return Buffer;
+}
+
+/**Function*************************************************************
+
+  Synopsis    []
+
+  Description []
+               
+  SideEffects []
+
+  SeeAlso     []
+
+***********************************************************************/
+Vec_Ptr_t * Gia_GetFakeNames( int nNames, int fCaps )
+{
+    Vec_Ptr_t * vNames;
+    char Buffer[5];
+    int i;
+
+    vNames = Vec_PtrAlloc( nNames );
+    for ( i = 0; i < nNames; i++ )
+    {
+        if ( nNames < 26 )
+        {
+            Buffer[0] = (fCaps ? 'A' : 'a') + i;
+            Buffer[1] = 0;
+        }
+        else
+        {
+            Buffer[0] = (fCaps ? 'A' : 'a') + i%26;
+            Buffer[1] = '0' + i/26;
+            Buffer[2] = 0;
+        }
+        Vec_PtrPush( vNames, Extra_UtilStrsav(Buffer) );
+    }
+    return vNames;
 }
 
 /**Function*************************************************************
@@ -753,6 +789,23 @@ void Gia_ManCreateRefs( Gia_Man_t * p )
         }
         else if ( Gia_ObjIsCo(pObj) )
             Gia_ObjRefFanin0Inc( p, pObj );
+    }
+}
+void Gia_ManCreateLitRefs( Gia_Man_t * p )  
+{
+    Gia_Obj_t * pObj;
+    int i;
+    assert( p->pRefs == NULL );
+    p->pRefs = ABC_CALLOC( int, 2*Gia_ManObjNum(p) );
+    Gia_ManForEachObj( p, pObj, i )
+    {
+        if ( Gia_ObjIsAnd(pObj) )
+        {
+            p->pRefs[Gia_ObjFaninLit0(pObj, i)]++;
+            p->pRefs[Gia_ObjFaninLit1(pObj, i)]++;
+        }
+        else if ( Gia_ObjIsCo(pObj) )
+            p->pRefs[Gia_ObjFaninLit0(pObj, i)]++;
     }
 }
 
@@ -2142,6 +2195,7 @@ void Gia_AigerWriteLut( Gia_Man_t * p, char * pFileName )
         {
             int nSize1 = nLuts * sizeof(Gia_MapLut_t);
             int nSize2 = fwrite( pLuts, 1, nSize1, pFile );
+            (void)nSize2;
             assert( nSize1 == nSize2 );
             printf( "Successfully dumped %d bytes of binary data.\n", nSize1 );
         }
@@ -2795,6 +2849,7 @@ void Gia_ManDumpSuppFile( Vec_Str_t * p, char * pFileName )
         int nIns  = Vec_StrSize(p)/Vec_StrCountEntry(p, '\n') - 1;
         int nSize1 = Vec_StrSize(p) - 1;
         int nSize2 = fwrite( Vec_StrArray(p), 1, nSize1, pFile );
+        (void)nSize2;
         assert( nSize1 == nSize2 );
         printf( "Successfully dumped file \"%s\" with support data for %d outputs and %d inputs.\n", pFileName, nOuts, nIns );
     }
@@ -3274,10 +3329,670 @@ void Gia_ManTestProblem()
     }
 }
 
+/**Function*************************************************************
+
+  Synopsis    [Returns 1 if this window has a topo error (forward path from an output to an input).]
+
+  Description []
+
+  SideEffects []
+
+  SeeAlso     []
+
+***********************************************************************/
+int Gia_ManWindowCheckTopoError_rec( Gia_Man_t * p, Gia_Obj_t * pObj )
+{
+    if ( !Gia_ObjIsAnd(pObj) )
+        return 0;
+    if ( Gia_ObjIsTravIdPrevious(p, pObj) )
+        return 1; // there is an error
+    if ( Gia_ObjIsTravIdCurrent(p, pObj) )
+        return 0; // there is no error; visited this node before
+    Gia_ObjSetTravIdPrevious(p, pObj);
+    if ( Gia_ManWindowCheckTopoError_rec(p, Gia_ObjFanin0(pObj)) || Gia_ManWindowCheckTopoError_rec(p, Gia_ObjFanin1(pObj)) )
+        return 1;
+    Gia_ObjSetTravIdCurrent(p, pObj);
+    return 0;
+}
+int Gia_ManWindowCheckTopoError( Gia_Man_t * p, Vec_Int_t * vIns, Vec_Int_t * vOuts )
+{
+    Gia_Obj_t * pObj; int i, fError = 0;
+    // outputs should be internal nodes
+    Gia_ManForEachObjVec( vOuts, p, pObj, i )
+        assert(Gia_ObjIsAnd(pObj));
+    // mark outputs
+    Gia_ManIncrementTravId( p );
+    Gia_ManForEachObjVec( vOuts, p, pObj, i )
+        Gia_ObjSetTravIdCurrent(p, pObj);
+    // start from inputs and make sure we do not reach any of the outputs
+    Gia_ManIncrementTravId( p );
+    Gia_ManForEachObjVec( vIns, p, pObj, i )
+        fError |= Gia_ManWindowCheckTopoError_rec(p, pObj);
+    return fError;
+}
+
+/**Function*************************************************************
+
+  Synopsis    [Updates the AIG after multiple windows have been optimized.]
+
+  Description []
+
+  SideEffects []
+
+  SeeAlso     []
+
+***********************************************************************/
+int Gia_ManDupInsertWindows_rec( Gia_Man_t * pNew, Gia_Man_t * p, Gia_Obj_t * pObj, Vec_Int_t * vMap, Vec_Ptr_t * vvIns, Vec_Ptr_t * vvOuts, Vec_Ptr_t * vWins )
+{
+    if ( ~pObj->Value )
+        return pObj->Value;
+    assert( Gia_ObjIsAnd(pObj) );
+    if ( Vec_IntEntry(vMap, Gia_ObjId(p, pObj)) == -1 ) // this is a regular node
+    {
+        Gia_ManDupInsertWindows_rec( pNew, p, Gia_ObjFanin0(pObj), vMap, vvIns, vvOuts, vWins );
+        Gia_ManDupInsertWindows_rec( pNew, p, Gia_ObjFanin1(pObj), vMap, vvIns, vvOuts, vWins );
+        return pObj->Value = Gia_ManHashAnd( pNew, Gia_ObjFanin0Copy(pObj), Gia_ObjFanin1Copy(pObj) );
+    }
+    // this node is an output of a window
+    int iWin = Vec_IntEntry(vMap, Gia_ObjId(p, pObj));
+    Vec_Int_t * vIns  = (Vec_Int_t *)Vec_PtrEntry(vvIns, iWin);
+    Vec_Int_t * vOuts = (Vec_Int_t *)Vec_PtrEntry(vvOuts, iWin);
+    Gia_Man_t * pWin  = (Gia_Man_t *)Vec_PtrEntry(vWins, iWin);
+    // build transinvite fanins of window inputs
+    Gia_Obj_t * pNode; int i;
+    Gia_ManConst0(pWin)->Value = 0;
+    Gia_ManForEachObjVec( vIns, p, pNode, i )
+        Gia_ManPi(pWin, i)->Value = Gia_ManDupInsertWindows_rec( pNew, p, pNode, vMap, vvIns, vvOuts, vWins );
+    // add window nodes
+    Gia_ManForEachAnd( pWin, pNode, i )
+        pNode->Value = Gia_ManHashAnd( pNew, Gia_ObjFanin0Copy(pNode), Gia_ObjFanin1Copy(pNode) );
+    // transfer to window outputs
+    Gia_ManForEachObjVec( vOuts, p, pNode, i )
+        pNode->Value = Gia_ObjFanin0Copy(Gia_ManPo(pWin, i));
+    assert( ~pObj->Value );
+    return pObj->Value;
+}
+Gia_Man_t * Gia_ManDupInsertWindows( Gia_Man_t * p, Vec_Ptr_t * vvIns, Vec_Ptr_t * vvOuts, Vec_Ptr_t * vWins )
+{
+    // check consistency of input data
+    Gia_Man_t * pNew, * pTemp; Gia_Obj_t * pObj; int i, k, iNode;
+    Vec_PtrForEachEntry( Gia_Man_t *, vWins, pTemp, i ) {
+        Vec_Int_t * vIns  = (Vec_Int_t *)Vec_PtrEntry(vvIns, i);
+        (void)vIns;
+        Vec_Int_t * vOuts = (Vec_Int_t *)Vec_PtrEntry(vvOuts, i);
+        (void)vOuts;
+        assert( Vec_IntSize(vIns)  == Gia_ManPiNum(pTemp) );
+        assert( Vec_IntSize(vOuts) == Gia_ManPoNum(pTemp) );
+        assert( !Gia_ManWindowCheckTopoError(p, vIns, vOuts) );        
+    }
+    // create mapping of window outputs into window IDs
+    Vec_Int_t * vMap = Vec_IntStartFull( Gia_ManObjNum(p) ), * vOuts;
+    Vec_PtrForEachEntry( Vec_Int_t *, vvOuts, vOuts, i )
+        Vec_IntForEachEntry( vOuts, iNode, k )
+            Vec_IntWriteEntry( vMap, iNode, i );
+    // create the resulting AIG by performing DFS from the POs of the original AIG
+    // it goes recursively through original nodes and windows until it reaches the PIs of the original AIG
+    pNew = Gia_ManStart( Gia_ManObjNum(p) );
+    pNew->pName = Abc_UtilStrsav( p->pName );
+    pNew->pSpec = Abc_UtilStrsav( p->pSpec );
+    Gia_ManHashAlloc( pNew );    
+    Gia_ManFillValue( p );
+    Gia_ManConst0(p)->Value = 0;
+    Gia_ManForEachCi( p, pObj, i )
+        pObj->Value = Gia_ManAppendCi(pNew);
+    Gia_ManForEachCo( p, pObj, i )
+        Gia_ManDupInsertWindows_rec( pNew, p, Gia_ObjFanin0(pObj), vMap, vvIns, vvOuts, vWins );
+    Gia_ManForEachCo( p, pObj, i )
+        Gia_ManAppendCo( pNew, Gia_ObjFanin0Copy(pObj) );
+    // cleanup and return
+    Vec_IntFree( vMap );
+    pNew = Gia_ManCleanup( pTemp = pNew );
+    Gia_ManStop( pTemp );
+    //Gia_ManPrint( pNew );
+    return pNew;
+}
+
+/**Function*************************************************************
+
+  Synopsis    [Computing equivalent nodes across the two AIGs.]
+
+  Description [Assumes that both AIGs are structurally hashed without dandling nodes.]
+
+  SideEffects []
+
+  SeeAlso     []
+
+***********************************************************************/
+Gia_Man_t * Gia_ManCreateDualOutputMiter( Gia_Man_t * p0, Gia_Man_t * p1 )
+{
+    Gia_Man_t * pNew; Gia_Obj_t * pObj; int i;
+    assert( Gia_ManCiNum(p0) == Gia_ManCiNum(p1) );
+    assert( Gia_ManCoNum(p0) == Gia_ManCoNum(p1) );
+    // start the manager
+    pNew = Gia_ManStart( Gia_ManObjNum(p0) + Gia_ManObjNum(p1) );
+    pNew->pName = Abc_UtilStrsav( "miter" );
+    Gia_ManFillValue( p0 );
+    Gia_ManFillValue( p1 );
+    // map combinational inputs
+    Gia_ManConst0(p0)->Value = 0;
+    Gia_ManConst0(p1)->Value = 0;
+    Gia_ManForEachCi( p0, pObj, i )
+        Gia_ManCi(p1, i)->Value = pObj->Value = Gia_ManAppendCi( pNew );
+    // map internal nodes and outputs
+    Gia_ManHashAlloc( pNew );
+    Gia_ManForEachAnd( p0, pObj, i )
+        pObj->Value = Gia_ManHashAnd( pNew, Gia_ObjFanin0Copy(pObj), Gia_ObjFanin1Copy(pObj) );
+    assert( Gia_ManAndNum(pNew) == Gia_ManAndNum(p0) ); // the input AIG p0 is structurally hashed
+    Gia_ManForEachAnd( p1, pObj, i )
+        pObj->Value = Gia_ManHashAnd( pNew, Gia_ObjFanin0Copy(pObj), Gia_ObjFanin1Copy(pObj) );
+    // add the outputs
+    Gia_ManForEachCo( p0, pObj, i )
+        pObj->Value = Gia_ManAppendCo( pNew, Gia_ObjFanin0Copy(pObj) );
+    Gia_ManForEachCo( p1, pObj, i )
+        pObj->Value = Gia_ManAppendCo( pNew, Gia_ObjFanin0Copy(pObj) );
+    printf( "The two AIGs have %d structurally equivalent nodes.\n", Gia_ManAndNum(p0) + Gia_ManAndNum(p1) - Gia_ManAndNum(pNew) );
+    // there should be no dangling nodes (otherwise, the second AIG may not be structurally hashed)
+    int nDangling = Gia_ManMarkDangling(pNew);
+    (void)nDangling;
+    assert( nDangling == 0 );
+    Gia_ManCleanMark01(pNew);
+    return pNew;
+}
+Vec_Int_t * Gia_ManFindMutualEquivs( Gia_Man_t * p0, Gia_Man_t * p1, int nConflictLimit, int fVerbose )
+{
+    Vec_Int_t * vPairs = Vec_IntAlloc( 100 );
+    // derive the miter
+    Gia_Man_t * pMiter = Gia_ManCreateDualOutputMiter( p0, p1 );
+    //Gia_ManPrintStats( pMiter, NULL );
+    //Gia_AigerWrite( pMiter, "out.aig", 0, 0, 0 );
+    // perform SAT sweeping
+    extern Gia_Man_t * Cec4_ManSimulateTest3( Gia_Man_t * p, int nBTLimit, int fVerbose );
+    Gia_Man_t * pNew = Cec4_ManSimulateTest3( pMiter, nConflictLimit, fVerbose );
+    Gia_ManStop( pNew );
+    // now, pMiter is annotated with the equiv class info
+
+    // here we collect AIG node pairs with the following properties:
+    // - the first node belongs to p0; the second node belongs to p1
+    // - both nodes are internal nodes of p0 and p1 (not primary inputs/outputs)
+    // - these nodes are combinationally equivalent (possibly up to the complement)
+    // - these nodes are "singleton" equivalences (no other nodes in p0 and p1 are equivalent to them)
+    // - these nodes are not structurally equivalent (that is, they have structurally different TFI logic cones)
+
+    // count the number of nodes in each equivalence class
+    Vec_Int_t * vCounts = Vec_IntStart( Gia_ManObjNum(pMiter) );
+    Gia_Obj_t * pObj; int i, k;
+    Gia_ManForEachClass( pMiter, i ) 
+        Gia_ClassForEachObj( pMiter, i, k )
+            Vec_IntAddToEntry( vCounts, i, 1 );
+
+    // map each miter node coming from p1 into the corresponding node in p1
+    Vec_Int_t * vMap = Vec_IntStartFull( Gia_ManObjNum(pMiter) );
+    int iStartP1 = 1 + Gia_ManPiNum(p0) + Gia_ManAndNum(p0);
+    Gia_ManForEachAnd( p1, pObj, i )
+        if ( Abc_Lit2Var(pObj->Value) >= iStartP1 ) // node from p1 (not from p0)
+            Vec_IntWriteEntry( vMap, Abc_Lit2Var(pObj->Value), i );
+
+    // go through functionally (not structurally!) equivalent nodes in the second AIG
+    // and collect those node pairs from p0 and p1 whose equivalence class contains exactly two nodes
+    for ( i = iStartP1; i < Gia_ManObjNum(pMiter) - Gia_ManCoNum(pMiter); i++ ) {
+        assert( Gia_ObjIsAnd(Gia_ManObj(pMiter, i)) );
+        int Repr = Gia_ObjRepr(pMiter, i);
+        if ( Repr == GIA_VOID || Repr >= iStartP1 || Vec_IntEntry(vCounts, Repr) != 2 )
+            continue;
+        assert( Repr < iStartP1 );           // node in p0
+        assert( Vec_IntEntry(vMap, i) > 0 ); // node in p1
+        Vec_IntPushTwo( vPairs, Repr, Vec_IntEntry(vMap, i) );
+    }
+    // cleanup
+    Vec_IntFree( vMap );
+    Vec_IntFree( vCounts );
+    Gia_ManStop( pMiter );
+    return vPairs;
+}
+void Gia_ManFindMutualEquivsTest()
+{
+    Gia_Man_t * p0 = Gia_AigerRead( "p0.aig", 0, 0, 0 );
+    Gia_Man_t * p1 = Gia_AigerRead( "p1.aig", 0, 0, 0 );    
+    Vec_Int_t * vPairs = Gia_ManFindMutualEquivs( p0, p1, 0, 0 );
+    printf( "Pair     Aig0 node     Aig1 node\n" );
+    int i, Obj0, Obj1;
+    Vec_IntForEachEntryDouble( vPairs, Obj0, Obj1, i )
+        printf( "%3d      %6d       %6d\n", i/2, Obj0, Obj1 );
+    Gia_ManStop( p0 );
+    Gia_ManStop( p1 );
+    Vec_IntFree( vPairs );
+}
+
+
+/**Function*************************************************************
+
+  Synopsis    [Prints longest combinational paths between seq endpoints.]
+
+  Description []
+
+  SideEffects []
+
+  SeeAlso     []
+
+***********************************************************************/
+static char * Gia_ManPrintPathNameFallback( Gia_Man_t * p, int fCi, int iTerm, char * pBuffer )
+{
+    if ( fCi )
+    {
+        if ( iTerm < Gia_ManPiNum(p) )
+            sprintf( pBuffer, "pi%d", iTerm );
+        else
+            sprintf( pBuffer, "ro%d", iTerm - Gia_ManPiNum(p) );
+    }
+    else
+    {
+        if ( iTerm < Gia_ManPoNum(p) )
+            sprintf( pBuffer, "po%d", iTerm );
+        else
+            sprintf( pBuffer, "ri%d", iTerm - Gia_ManPoNum(p) );
+    }
+    return pBuffer;
+}
+static int Gia_ManPrintPathNameBufferSize( Gia_Man_t * p )
+{
+    Vec_Ptr_t * vNames;
+    char * pName;
+    int i, nSize = 64;
+    vNames = p->vNamesIn;
+    if ( vNames )
+        Vec_PtrForEachEntry( char *, vNames, pName, i )
+            if ( pName )
+                nSize = Abc_MaxInt( nSize, (int)strlen(pName) + 64 );
+    vNames = p->vNamesOut;
+    if ( vNames )
+        Vec_PtrForEachEntry( char *, vNames, pName, i )
+            if ( pName )
+                nSize = Abc_MaxInt( nSize, (int)strlen(pName) + 64 );
+    return nSize;
+}
+static void Gia_ManPrintPathCopyToken( char * pBuffer, char * pBeg, char * pEnd )
+{
+    int nChars = pEnd ? (int)(pEnd - pBeg) : (int)strlen(pBeg);
+    memcpy( pBuffer, pBeg, nChars );
+    pBuffer[nChars] = 0;
+}
+static char * Gia_ManPrintPathName( Gia_Man_t * p, int fCi, int iTerm, char * pBuffer, int fFull, int fLeaf )
+{
+    Vec_Ptr_t * vNames = fCi ? p->vNamesIn : p->vNamesOut;
+    char * pName = vNames && iTerm < Vec_PtrSize(vNames) ? (char *)Vec_PtrEntry(vNames, iTerm) : NULL;
+    char * pBeg, * pEnd, * pFirst, * pFirstEnd;
+    if ( pName == NULL )
+        return Gia_ManPrintPathNameFallback( p, fCi, iTerm, pBuffer );
+    if ( fFull )
+        return pName;
+    if ( fLeaf )
+    {
+        pBeg = strrchr( pName, ' ' );
+        return pBeg ? pBeg + 1 : pName;
+    }
+    pFirst = pName;
+    pFirstEnd = strchr( pFirst, ' ' );
+    for ( pBeg = pName; pBeg && *pBeg; pBeg = pEnd ? pEnd + 1 : NULL )
+    {
+        pEnd = strchr( pBeg, ' ' );
+        if ( strstr( pBeg, "reg_" ) && (pEnd == NULL || pEnd > strstr( pBeg, "reg_" )) )
+        {
+            Gia_ManPrintPathCopyToken( pBuffer, pBeg, pEnd );
+            return pBuffer;
+        }
+    }
+    Gia_ManPrintPathCopyToken( pBuffer, pFirst, pFirstEnd );
+    return pBuffer;
+}
+static char * Gia_ManPrintPathKind( Gia_Man_t * p, int fCi, int iTerm )
+{
+    if ( fCi )
+        return iTerm < Gia_ManPiNum(p) ? (char *)"PI" : (char *)"RO";
+    return iTerm < Gia_ManPoNum(p) ? (char *)"PO" : (char *)"RI";
+}
+static int Gia_ManPrintPathTermIndex( Gia_Man_t * p, int fCi, int iTerm )
+{
+    if ( fCi )
+        return iTerm < Gia_ManPiNum(p) ? iTerm : iTerm - Gia_ManPiNum(p);
+    return iTerm < Gia_ManPoNum(p) ? iTerm : iTerm - Gia_ManPoNum(p);
+}
+static int Gia_ManPrintPathParseBit( char * pName, char * pBase, int * pBit, char * pSuffix )
+{
+    char * pLeft = strrchr( pName, '[' );
+    char * pRight = pLeft ? strchr( pLeft, ']' ) : NULL;
+    char * pTemp;
+    if ( pLeft == NULL || pRight == NULL )
+        return 0;
+    for ( pTemp = pLeft + 1; pTemp < pRight; pTemp++ )
+        if ( *pTemp < '0' || *pTemp > '9' )
+            return 0;
+    Gia_ManPrintPathCopyToken( pBase, pName, pLeft );
+    Gia_ManPrintPathCopyToken( pSuffix, pRight + 1, NULL );
+    *pBit = atoi( pLeft + 1 );
+    return 1;
+}
+static void Gia_ManPrintPathFormatTermRange( char * pBuffer, char * pKind, int iBeg, int iEnd )
+{
+    if ( iBeg == iEnd )
+        sprintf( pBuffer, "%s[%d]", pKind, iBeg );
+    else
+        sprintf( pBuffer, "%s[%d..%d]", pKind, iBeg, iEnd );
+}
+static void Gia_ManPrintPathFormatNameRange( char * pBuffer, char * pNameBeg, char * pNameEnd, int nNameSize )
+{
+    char * BaseBeg, * BaseEnd, * SuffixBeg, * SuffixEnd;
+    int BitBeg, BitEnd;
+    if ( !strcmp(pNameBeg, pNameEnd) )
+    {
+        sprintf( pBuffer, "%s", pNameBeg );
+        return;
+    }
+    BaseBeg   = ABC_ALLOC( char, nNameSize );
+    BaseEnd   = ABC_ALLOC( char, nNameSize );
+    SuffixBeg = ABC_ALLOC( char, nNameSize );
+    SuffixEnd = ABC_ALLOC( char, nNameSize );
+    if ( Gia_ManPrintPathParseBit(pNameBeg, BaseBeg, &BitBeg, SuffixBeg) &&
+         Gia_ManPrintPathParseBit(pNameEnd, BaseEnd, &BitEnd, SuffixEnd) &&
+         !strcmp(BaseBeg, BaseEnd) && !strcmp(SuffixBeg, SuffixEnd) )
+        sprintf( pBuffer, "%s[%d..%d]%s", BaseBeg, BitBeg, BitEnd, SuffixBeg );
+    else
+        sprintf( pBuffer, "%s..%s", pNameBeg, pNameEnd );
+    ABC_FREE( BaseBeg );
+    ABC_FREE( BaseEnd );
+    ABC_FREE( SuffixBeg );
+    ABC_FREE( SuffixEnd );
+}
+static int Gia_ManPrintPathCanGroup( Gia_Man_t * p, int Level0, int Source0, int Sink0, int Level1, int Source1, int Sink1, int nNameSize )
+{
+    char * pStore, * Buffer0, * Buffer1, * Buffer2, * Buffer3, * Base0, * Base1, * Suffix0, * Suffix1;
+    int Bit0, Bit1;
+    int RetValue;
+    if ( Level0 != Level1 || Source0 != Source1 )
+        return 0;
+    if ( (Sink0 < Gia_ManPoNum(p)) != (Sink1 < Gia_ManPoNum(p)) )
+        return 0;
+    if ( Gia_ManPrintPathTermIndex(p, 0, Sink1) != Gia_ManPrintPathTermIndex(p, 0, Sink0) + 1 )
+        return 0;
+    pStore = ABC_ALLOC( char, 8 * nNameSize );
+    Buffer0 = pStore + 0 * nNameSize;
+    Buffer1 = pStore + 1 * nNameSize;
+    Buffer2 = pStore + 2 * nNameSize;
+    Buffer3 = pStore + 3 * nNameSize;
+    Base0   = pStore + 4 * nNameSize;
+    Base1   = pStore + 5 * nNameSize;
+    Suffix0 = pStore + 6 * nNameSize;
+    Suffix1 = pStore + 7 * nNameSize;
+    Gia_ManPrintPathName( p, 1, Source0, Buffer0, 0, 0 );
+    Gia_ManPrintPathName( p, 1, Source1, Buffer1, 0, 0 );
+    if ( strcmp(Buffer0, Buffer1) )
+    {
+        ABC_FREE( pStore );
+        return 0;
+    }
+    Gia_ManPrintPathName( p, 1, Source0, Buffer0, 0, 1 );
+    Gia_ManPrintPathName( p, 1, Source1, Buffer1, 0, 1 );
+    if ( strcmp(Buffer0, Buffer1) )
+    {
+        ABC_FREE( pStore );
+        return 0;
+    }
+    Gia_ManPrintPathName( p, 0, Sink0, Buffer2, 0, 0 );
+    Gia_ManPrintPathName( p, 0, Sink1, Buffer3, 0, 0 );
+    if ( !Gia_ManPrintPathParseBit(Buffer2, Base0, &Bit0, Suffix0) ||
+         !Gia_ManPrintPathParseBit(Buffer3, Base1, &Bit1, Suffix1) )
+    {
+        ABC_FREE( pStore );
+        return 0;
+    }
+    RetValue = !strcmp(Base0, Base1) && !strcmp(Suffix0, Suffix1) && Bit1 == Bit0 + 1;
+    ABC_FREE( pStore );
+    return RetValue;
+}
+static int Gia_ManPrintPathCandBetter( int Level0, int Source0, int Sink0, int Level1, int Source1, int Sink1 )
+{
+    if ( Level0 != Level1 )
+        return Level0 > Level1;
+    if ( Source0 != Source1 )
+        return Source0 < Source1;
+    return Sink0 < Sink1;
+}
+static int Gia_ManPrintPathFaninBetter( int Level0, int Source0, int Level1, int Source1 )
+{
+    if ( Source0 < 0 )
+        return 0;
+    if ( Source1 < 0 )
+        return 1;
+    if ( Level0 != Level1 )
+        return Level0 > Level1;
+    return Source0 < Source1;
+}
+static void Gia_ManPrintPathInsert( int * pLevels, int * pSources, int * pSinks, int * pDrivers, int * pnPaths, int nPathsMax, int Level, int Source, int Sink, int Driver )
+{
+    int i, k, nPaths = *pnPaths;
+    if ( Source < 0 )
+        return;
+    for ( i = 0; i < nPaths; i++ )
+        if ( Gia_ManPrintPathCandBetter(Level, Source, Sink, pLevels[i], pSources[i], pSinks[i]) )
+            break;
+    if ( i == nPathsMax )
+        return;
+    if ( nPaths < nPathsMax )
+        nPaths++;
+    for ( k = nPaths - 1; k > i; k-- )
+    {
+        pLevels[k]  = pLevels[k-1];
+        pSources[k] = pSources[k-1];
+        pSinks[k]   = pSinks[k-1];
+        pDrivers[k] = pDrivers[k-1];
+    }
+    pLevels[i]  = Level;
+    pSources[i] = Source;
+    pSinks[i]   = Sink;
+    pDrivers[i] = Driver;
+    *pnPaths = nPaths;
+}
+static void Gia_ManPrintPathOne( Gia_Man_t * p, Vec_Int_t * vPreds, int Source, int Sink, int Driver, int nNameSize )
+{
+    Vec_Int_t * vPath = Vec_IntAlloc( 100 );
+    char * pBuffer = ABC_ALLOC( char, 2 * nNameSize );
+    char * pBuffer0 = pBuffer;
+    char * pBuffer1 = pBuffer + nNameSize;
+    int i, Id;
+    for ( Id = Driver; Id > 0 && !Gia_ObjIsCi(Gia_ManObj(p, Id)); Id = Vec_IntEntry(vPreds, Id) )
+    {
+        Vec_IntPush( vPath, Id );
+        if ( Vec_IntEntry(vPreds, Id) < 0 )
+            break;
+    }
+    printf( "    %s[%d] %s", Gia_ManPrintPathKind(p, 1, Source), Gia_ManPrintPathTermIndex(p, 1, Source), Gia_ManPrintPathName(p, 1, Source, pBuffer0, 1, 0) );
+    Vec_IntForEachEntryReverse( vPath, Id, i )
+        printf( " -> AND %d", Id );
+    printf( " -> %s[%d] %s\n", Gia_ManPrintPathKind(p, 0, Sink), Gia_ManPrintPathTermIndex(p, 0, Sink), Gia_ManPrintPathName(p, 0, Sink, pBuffer1, 1, 0) );
+    ABC_FREE( pBuffer );
+    Vec_IntFree( vPath );
+}
+void Gia_ManPrintPath( Gia_Man_t * p, int nPathsMax, int fVerbose, int fSummary )
+{
+    Vec_Int_t * vLevels, * vSources, * vPreds;
+    Vec_Int_t * vGroupStarts, * vGroupEnds;
+    Gia_Obj_t * pObj;
+    int * pLevels, * pSources, * pSinks, * pDrivers;
+    int nGroupsMax = nPathsMax;
+    int nPathsAlloc, nNameSize, nLineSize, nSourceTermW, nSourceNameW, nSinkTermW;
+    int nPaths = 0, Counts[4] = {0}, MaxLevels[4] = {0};
+    int i, k, Id, FanId, Level, Source, Sink, Driver, Cost, LevelBest, SourceBest, FanBest, nGroups, iBeg, iEnd;
+    char * Buffer0, * Buffer1, * Buffer2, * Buffer3, * Buffer4, * Buffer5, * Buffer6, * Buffer7, * Buffer8, * Buffer9, * Buffer10;
+    if ( nPathsMax < 1 )
+        nPathsMax = 1;
+    nGroupsMax = nPathsMax;
+    nPathsAlloc = Abc_MinInt( Gia_ManCoNum(p), Abc_MaxInt(32 * nGroupsMax, nGroupsMax) );
+    nNameSize = Gia_ManPrintPathNameBufferSize( p );
+    nLineSize = 4 * nNameSize + 100;
+    Buffer0  = ABC_ALLOC( char, nNameSize );
+    Buffer1  = ABC_ALLOC( char, nNameSize );
+    Buffer2  = ABC_ALLOC( char, nNameSize );
+    Buffer3  = ABC_ALLOC( char, nNameSize );
+    Buffer4  = ABC_ALLOC( char, nNameSize );
+    Buffer5  = ABC_ALLOC( char, nNameSize );
+    Buffer6  = ABC_ALLOC( char, nNameSize );
+    Buffer7  = ABC_ALLOC( char, nLineSize );
+    Buffer8  = ABC_ALLOC( char, nLineSize );
+    Buffer9  = ABC_ALLOC( char, nLineSize );
+    Buffer10 = ABC_ALLOC( char, nLineSize );
+    vGroupStarts = Vec_IntAlloc( nGroupsMax );
+    vGroupEnds   = Vec_IntAlloc( nGroupsMax );
+    vLevels  = Vec_IntStart( Gia_ManObjNum(p) );
+    vSources = Vec_IntStartFull( Gia_ManObjNum(p) );
+    vPreds   = Vec_IntStartFull( Gia_ManObjNum(p) );
+    Gia_ManForEachObj( p, pObj, i )
+    {
+        Id = Gia_ObjId( p, pObj );
+        if ( Gia_ObjIsCi(pObj) )
+        {
+            Vec_IntWriteEntry( vLevels, Id, 0 );
+            Vec_IntWriteEntry( vSources, Id, Gia_ObjCioId(pObj) );
+            continue;
+        }
+        if ( !Gia_ObjIsAnd(pObj) )
+            continue;
+        Cost = (!p->fGiaSimple && Gia_ObjIsBuf(pObj)) ? 0 : (Gia_ObjIsMux(p, pObj) || Gia_ObjIsXor(pObj) ? 2 : 1);
+        LevelBest = SourceBest = FanBest = -1;
+        for ( k = 0; k < Gia_ObjFaninNum(p, pObj); k++ )
+        {
+            FanId = k == 2 ? Gia_ObjFaninId2(p, Id) : Gia_ObjFaninId(pObj, Id, k);
+            Level  = Vec_IntEntry( vLevels, FanId );
+            Source = Vec_IntEntry( vSources, FanId );
+            if ( Gia_ManPrintPathFaninBetter(Level, Source, LevelBest, SourceBest) )
+                LevelBest = Level, SourceBest = Source, FanBest = FanId;
+        }
+        Vec_IntWriteEntry( vLevels,  Id, LevelBest + Cost );
+        Vec_IntWriteEntry( vSources, Id, SourceBest );
+        Vec_IntWriteEntry( vPreds,   Id, FanBest );
+    }
+    pLevels  = ABC_ALLOC( int, nPathsAlloc );
+    pSources = ABC_ALLOC( int, nPathsAlloc );
+    pSinks   = ABC_ALLOC( int, nPathsAlloc );
+    pDrivers = ABC_ALLOC( int, nPathsAlloc );
+    Gia_ManForEachCo( p, pObj, i )
+    {
+        Driver = Gia_ObjFaninId0p( p, pObj );
+        Level  = Vec_IntEntry( vLevels, Driver );
+        Source = Vec_IntEntry( vSources, Driver );
+        Sink   = Gia_ObjCioId( pObj );
+        if ( Source >= 0 )
+        {
+            k = (Source >= Gia_ManPiNum(p) ? 2 : 0) + (Sink >= Gia_ManPoNum(p) ? 1 : 0);
+            Counts[k]++;
+            MaxLevels[k] = Abc_MaxInt( MaxLevels[k], Level );
+        }
+        Gia_ManPrintPathInsert( pLevels, pSources, pSinks, pDrivers, &nPaths, nPathsAlloc, Level, Source, Sink, Driver );
+    }
+    for ( i = 0, nGroups = 0; i < nPaths && nGroups < nGroupsMax; i = iEnd + 1, nGroups++ )
+    {
+        iBeg = iEnd = i;
+        while ( iEnd + 1 < nPaths && Gia_ManPrintPathCanGroup(p, pLevels[iEnd], pSources[iEnd], pSinks[iEnd], pLevels[iEnd+1], pSources[iEnd+1], pSinks[iEnd+1], nNameSize) )
+            iEnd++;
+        Vec_IntPush( vGroupStarts, iBeg );
+        Vec_IntPush( vGroupEnds,   iEnd );
+    }
+    nSourceTermW = (int)strlen( "source" );
+    nSourceNameW = 0;
+    nSinkTermW   = (int)strlen( "sink" );
+    Vec_IntForEachEntry( vGroupStarts, iBeg, i )
+    {
+        char * pSourceName, * pSourceLeaf, * pSinkNameBeg, * pSinkNameEnd, * pSinkLeafBeg, * pSinkLeafEnd;
+        iEnd = Vec_IntEntry( vGroupEnds, i );
+        pSourceName = Gia_ManPrintPathName(p, 1, pSources[iBeg], Buffer0, 0, 0);
+        pSourceLeaf = Gia_ManPrintPathName(p, 1, pSources[iBeg], Buffer1, 0, 1);
+        pSinkNameBeg = Gia_ManPrintPathName(p, 0, pSinks[iBeg], Buffer2, 0, 0);
+        pSinkNameEnd = Gia_ManPrintPathName(p, 0, pSinks[iEnd], Buffer3, 0, 0);
+        pSinkLeafBeg = Gia_ManPrintPathName(p, 0, pSinks[iBeg], Buffer4, 0, 1);
+        pSinkLeafEnd = Gia_ManPrintPathName(p, 0, pSinks[iEnd], Buffer5, 0, 1);
+        Gia_ManPrintPathFormatTermRange( Buffer6, Gia_ManPrintPathKind(p, 1, pSources[iBeg]), Gia_ManPrintPathTermIndex(p, 1, pSources[iBeg]), Gia_ManPrintPathTermIndex(p, 1, pSources[iBeg]) );
+        sprintf( Buffer7, "%s", pSourceName );
+        if ( strcmp(pSourceName, pSourceLeaf) )
+            sprintf( Buffer7 + strlen(Buffer7), "->%s", pSourceLeaf );
+        Gia_ManPrintPathFormatTermRange( Buffer8, Gia_ManPrintPathKind(p, 0, pSinks[iBeg]), Gia_ManPrintPathTermIndex(p, 0, pSinks[iBeg]), Gia_ManPrintPathTermIndex(p, 0, pSinks[iEnd]) );
+        Gia_ManPrintPathFormatNameRange( Buffer9, pSinkNameBeg, pSinkNameEnd, nNameSize );
+        if ( strcmp(pSinkLeafBeg, pSinkLeafEnd) )
+            Gia_ManPrintPathFormatNameRange( Buffer10, pSinkLeafBeg, pSinkLeafEnd, nNameSize );
+        else
+            sprintf( Buffer10, "%s", pSinkLeafBeg );
+        if ( strcmp(Buffer9, Buffer10) )
+            sprintf( Buffer9 + strlen(Buffer9), "<-%s", Buffer10 );
+        nSourceTermW = Abc_MaxInt( nSourceTermW, (int)strlen(Buffer6) );
+        nSourceNameW = Abc_MaxInt( nSourceNameW, (int)strlen(Buffer7) );
+        nSinkTermW   = Abc_MaxInt( nSinkTermW,   (int)strlen(Buffer8) );
+    }
+    printf( "Grouped critical combinational paths:\n" );
+    printf( " rank paths   lev    %-*s %-*s   %-*s %s\n", nSourceTermW, "source", nSourceNameW, "", nSinkTermW, "sink", "" );
+    Vec_IntForEachEntry( vGroupStarts, iBeg, i )
+    {
+        char * pSourceName, * pSourceLeaf, * pSinkNameBeg, * pSinkNameEnd, * pSinkLeafBeg, * pSinkLeafEnd;
+        iEnd = Vec_IntEntry( vGroupEnds, i );
+        pSourceName = Gia_ManPrintPathName(p, 1, pSources[iBeg], Buffer0, 0, 0);
+        pSourceLeaf = Gia_ManPrintPathName(p, 1, pSources[iBeg], Buffer1, 0, 1);
+        pSinkNameBeg = Gia_ManPrintPathName(p, 0, pSinks[iBeg], Buffer2, 0, 0);
+        pSinkNameEnd = Gia_ManPrintPathName(p, 0, pSinks[iEnd], Buffer3, 0, 0);
+        pSinkLeafBeg = Gia_ManPrintPathName(p, 0, pSinks[iBeg], Buffer4, 0, 1);
+        pSinkLeafEnd = Gia_ManPrintPathName(p, 0, pSinks[iEnd], Buffer5, 0, 1);
+        Gia_ManPrintPathFormatTermRange( Buffer6, Gia_ManPrintPathKind(p, 1, pSources[iBeg]), Gia_ManPrintPathTermIndex(p, 1, pSources[iBeg]), Gia_ManPrintPathTermIndex(p, 1, pSources[iBeg]) );
+        sprintf( Buffer7, "%s", pSourceName );
+        if ( strcmp(pSourceName, pSourceLeaf) )
+            sprintf( Buffer7 + strlen(Buffer7), "->%s", pSourceLeaf );
+        Gia_ManPrintPathFormatTermRange( Buffer8, Gia_ManPrintPathKind(p, 0, pSinks[iBeg]), Gia_ManPrintPathTermIndex(p, 0, pSinks[iBeg]), Gia_ManPrintPathTermIndex(p, 0, pSinks[iEnd]) );
+        Gia_ManPrintPathFormatNameRange( Buffer9, pSinkNameBeg, pSinkNameEnd, nNameSize );
+        if ( strcmp(pSinkLeafBeg, pSinkLeafEnd) )
+            Gia_ManPrintPathFormatNameRange( Buffer10, pSinkLeafBeg, pSinkLeafEnd, nNameSize );
+        else
+            sprintf( Buffer10, "%s", pSinkLeafBeg );
+        if ( strcmp(Buffer9, Buffer10) )
+            sprintf( Buffer9 + strlen(Buffer9), "<-%s", Buffer10 );
+        if ( iBeg == iEnd )
+            sprintf( Buffer4, "%d", iBeg + 1 );
+        else
+            sprintf( Buffer4, "%d..%d", iBeg + 1, iEnd + 1 );
+        printf( "%5d %-7s %3d    %-*s %-*s   %-*s %s\n", i + 1, Buffer4, pLevels[iBeg], nSourceTermW, Buffer6, nSourceNameW, Buffer7, nSinkTermW, Buffer8, Buffer9 );
+    }
+    if ( fVerbose )
+    {
+        printf( "\nAIG paths:\n" );
+        Vec_IntForEachEntry( vGroupStarts, iBeg, i )
+            Gia_ManPrintPathOne( p, vPreds, pSources[iBeg], pSinks[iBeg], pDrivers[iBeg], nNameSize );
+    }
+    if ( fSummary )
+    {
+        printf( "\nEndpoint summary:\n" );
+        printf( "  PI->PO : paths = %7d  max levels = %6d\n", Counts[0], MaxLevels[0] );
+        printf( "  PI->RI : paths = %7d  max levels = %6d\n", Counts[1], MaxLevels[1] );
+        printf( "  RO->PO : paths = %7d  max levels = %6d\n", Counts[2], MaxLevels[2] );
+        printf( "  RO->RI : paths = %7d  max levels = %6d\n", Counts[3], MaxLevels[3] );
+    }
+    ABC_FREE( pLevels );
+    ABC_FREE( pSources );
+    ABC_FREE( pSinks );
+    ABC_FREE( pDrivers );
+    ABC_FREE( Buffer0 );
+    ABC_FREE( Buffer1 );
+    ABC_FREE( Buffer2 );
+    ABC_FREE( Buffer3 );
+    ABC_FREE( Buffer4 );
+    ABC_FREE( Buffer5 );
+    ABC_FREE( Buffer6 );
+    ABC_FREE( Buffer7 );
+    ABC_FREE( Buffer8 );
+    ABC_FREE( Buffer9 );
+    ABC_FREE( Buffer10 );
+    Vec_IntFree( vLevels );
+    Vec_IntFree( vSources );
+    Vec_IntFree( vPreds );
+    Vec_IntFreeP( &vGroupStarts );
+    Vec_IntFreeP( &vGroupEnds );
+}
+
 ////////////////////////////////////////////////////////////////////////
 ///                       END OF FILE                                ///
 ////////////////////////////////////////////////////////////////////////
 
 
 ABC_NAMESPACE_IMPL_END
-

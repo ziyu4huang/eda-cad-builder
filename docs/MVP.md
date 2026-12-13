@@ -24,7 +24,7 @@ Verilog → yosys (綜合) → OpenSTA (時序分析, sta binary)
 
 | 組件 | 角色 | 來源 pin |
 |---|---|---|
-| yosys + ABC | RTL 綜合(核心) | git tag `yosys-0.44`(abc submodule 隨之) |
+| yosys + ABC | RTL 綜合(核心;內建 sv-elab `read_slang`)| git tag `v0.71`(abc submodule 隨之;abc/.gitcommit 須為 hex gitlink)|
 | nextpnr (ice40) | 布局繞線 | `main` HEAD(見 MANIFEST;pin 0.11.1 吃不到 icestorm 新 chipdb 欄位) |
 | icestorm | ICE40 chipdb 資料 + icepack/iceprog | `main` HEAD(見 MANIFEST) |
 | iverilog | Verilog 事件驅動模擬器 | git tag `v13_0` |
@@ -80,9 +80,9 @@ amaranth / migen (python HDL) → ( elaboration ) → yosys
 | btor2tools | Btor2 前後端庫 | tag `1.0.4` |
 | boolector(+btormc) | SMT/Btor solver(smtbmc + sby btor 引擎) | tag `3.2.4` |
 | bitwuzla | SMT solver(meson;symfpu+lemon+CaDiCaL+GMP) | tag `0.9.1`(symfpu pin `40bdec00`) |
-| sby(SymbiYosys) | 形式驗證前端(bmc/induction/prove) | tag `yosys-0.44`(與 yosys 同步) |
-| eqy | 等價檢查前端 | tag `yosys-0.44` |
-| mcy | 突變覆蓋前端 | tag `yosys-0.44` |
+| sby(SymbiYosys) | 形式驗證前端(bmc/induction/prove) | tag `v0.71`(與 yosys 同步;上游自 0.45 起 tag 慣例改 `v0.x`)|
+| eqy | 等價檢查前端 | tag `v0.71`(與 yosys 同步)|
+| mcy | 突變覆蓋前端 | tag `v0.71`(與 yosys 同步)|
 | prjtrellis(+database) | ECP5 架構庫 + chipdb 資料 | `main` pin `2b85dc46`(database submodule 隨之) |
 | nextpnr (ecp5) | ECP5 布局繞線(同一 nextpnr 樹第二 arch) | (與 ice40 同 source) |
 | ecppack/ecpunpack/ecppll | ECP5 位元流/PLL 工具(prjtrellis) | (prjtrellis 一併安裝) |

@@ -22,7 +22,7 @@ list of cells from that module:
     foobar_pm pm(module, module->selected_cells());
 
 The caller must make sure that none of the cells in the 2nd argument are
-deleted for as long as the patter matcher instance is used.
+deleted for as long as the pattern matcher instance is used.
 
 At any time it is possible to disable cells, preventing them from showing
 up in any future matches:
@@ -34,8 +34,8 @@ for the pattern`<pattern_name>` and calls the callback function for each found
 match:
 
     pm.run_foobar([&](){
-        log("found matching 'foo' cell: %s\n", log_id(pm.st.foo));
-        log("          with 'bar' cell: %s\n", log_id(pm.st.bar));
+        log("found matching 'foo' cell: %s\n", pm.st.foo);
+        log("          with 'bar' cell: %s\n", pm.st.bar);
     });
 
 The `.pmg` file declares matcher state variables that are accessible via the
@@ -158,7 +158,7 @@ in `select` lines.
 
 Index lines are using the `index <type> expr1 === expr2` syntax.  `expr1` is
 evaluated during matcher initialization and the same restrictions apply as for
-`select` expressions. `expr2` is evaluated when the match is calulated. It is a
+`select` expressions. `expr2` is evaluated when the match is calculated. It is a
 function of any state variables assigned to by previous blocks. Both expression
 are converted to the given type and compared for equality. Only cells for which
 all `index` statements in the block pass are considered by the match.

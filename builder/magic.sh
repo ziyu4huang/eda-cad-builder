@@ -11,6 +11,13 @@ export LDFLAGS="-L$LIBS_ROOT/zlib/lib ${LDFLAGS:-}"
 # darwin:static libtcl8.6.a 的 tclMacOSXNotify 引用 CoreFoundation/CoreServices(與 yosys/OpenSTA 同坑)
 [ "$ARCH_BASE" = "darwin" ] && export LDFLAGS="-framework CoreFoundation -framework CoreServices $LDFLAGS"
 
+# 裸機(無系統 python3)時 configure 有兩處退化,同根因一起修:
+# ①MCPP:s/scripts/configure 找不到 PYTHON3 就 fallback 成 "$CPP -x c" — cpp 吃不了
+#   magic tech 檔的 `#` 註解(scmos/minimum.tech 生成即炸;2026-12-13 Linux docker 實證,
+#   darwin 因系統有 python 蒙混過)。以絕對路徑覆寫 PYTHON3 → MCPP = preproc.py
+# ②@PYTHON3@:scripts/makedbh.in 的 shebang 被換成字面 "no" → make 第一步即死
+#   (configure 收到 PYTHON3 後本來就會指對;sed 留作雙保險)
+export PYTHON3="$STAGE_ROOT/bin/python3"
 ./configure --prefix=/ \
     --with-x=no \
     --with-interpreter=tcl \
@@ -18,8 +25,31 @@ export LDFLAGS="-L$LIBS_ROOT/zlib/lib ${LDFLAGS:-}"
     --with-opengl=no \
     --with-cairo=no \
     --disable-locking
-make -j"$NPROC"
-make DESTDIR="$OUTPUT_DIR" install
+# configure 在裸機(無系統 python3)時,AC_PATH_PROG 退化把 @PYTHON3@ 換成字面
+# "no" → 生成檔 scripts/makedbh 的 shebang 變 "#!no",make 第一步(生成
+# database/database.h)即死(2026-12-13 Linux docker 實證;darwin 因系統有 python
+# 而蒙混過)。生成 @PYTHON3@ 的檔只有 scripts/makedbh;上方已 export PYTHON3,
+# configure 應直接指對 — sed 為雙保險,shebang 直接指套件 python 絕對路徑
+sed_i "s|^#!.*$|#!$STAGE_ROOT/bin/python3|" scripts/makedbh
+grep -q "^#!$STAGE_ROOT/bin/python3" scripts/makedbh \
+    || { echo "magic: scripts/makedbh 的 shebang 修法未命中(configure 輸出變了)"; exit 1; }
+# configure 的 *-linux* 分支無條件 LDFLAGS=""(scripts/configure 的 SHLIB case)—
+# env 的 -L zlib 被丟掉,tclmagic.so / magicexec 連結 "-lz" 找不到 vendored libz
+# (2026-12-13 Linux docker 實證;darwin 分支保留 env LDFLAGS、且 macOS SDK 自帶
+# libz 蒙混)。linux 的 defs.mak LDFLAGS 為空 → make CLI 變數覆寫(自動傳給子
+# make)只補搜尋路徑,不動 tcl 等其他連結規格
+# 同理 ${LIBS} 在 linux 也為空,且 tclmagic.so 的規則尾只有 `-lc ${LIBS} ${LIB_SPECS}`
+# — ZLIB_FLAG 不在該規則上,`-lz` 得自己補:static libtcl8.6.a 的 exp/log/… 需要 -lm
+# (排在 -ltcl8.6 之後;darwin 的 libSystem 內建 libm 蒙混)、tclmagic.so 內的
+# calma/cif/ext2spice 引用 gzopen/gzdopen,要讓 ld 從 vendored libz.a 拉成員進 .so
+# (縮小實驗證實:有 --version-script 也會拉,只是被 `local: *;` 藏成 local — 內部
+# 引用照樣解析,不需要匯出)。⚠️ CLI 覆寫 LIBS 會蓋掉 defs.mak 的同名變數,兩個庫
+# 都要帶齊;2026-12-13 Linux docker run #9/#10 實證(只補 -lm → clean.log 報
+# "tclmagic.so: undefined symbol: gzopen")
+LDFLAGS_MAKE_ARGS=()
+[ "$ARCH_BASE" = "linux" ] && LDFLAGS_MAKE_ARGS=("LDFLAGS=-L$LIBS_ROOT/zlib/lib" "LIBS=-lm -lz")
+make -j"$NPROC" "${LDFLAGS_MAKE_ARGS[@]}"
+make DESTDIR="$OUTPUT_DIR" install "${LDFLAGS_MAKE_ARGS[@]}"
 # bin/{magic,ext2spice,ext2sim} 是 wrapper script:Tcl 目錄預設值 = configure 時的
 # prefix 絕對路徑(prefix=/ → "//lib/magic/tcl",搬遷後失效)。改成相對 wrapper 自身
 # 位置解析,並把 CAD_ROOT 匯出給 binary — magicdnull/magicexec 自己經

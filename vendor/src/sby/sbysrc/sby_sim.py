@@ -44,6 +44,8 @@ def sim_witness_trace(prefix, task, engine_idx, witness_file, *, append, inducti
         sim_args = ""
         if inductive:
             sim_args += " -noinitstate"
+        if task.opt_cycle_width != 10:
+            formats.append(f"-width {task.opt_cycle_width}")
         print(f"sim -hdlname -summary {trace_name}.json -append {append}{sim_args} -r {trace_name}.yw {' '.join(formats)}", file=f)
 
     def exit_callback(retval):
@@ -97,6 +99,7 @@ def sim_witness_trace(prefix, task, engine_idx, witness_file, *, append, inducti
         deps,
         f"""cd {task.workdir}/engine_{engine_idx}; {task.exe_paths["yosys"]} -ql {trace_name}.log {trace_name}.ys""",
     )
+    proc.checkretcode = True
     proc.noprintregex = re.compile(r"Warning: Assert .* failed.*")
     proc.register_exit_callback(exit_callback)
     return proc

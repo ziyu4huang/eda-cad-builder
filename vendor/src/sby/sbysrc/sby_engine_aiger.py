@@ -16,7 +16,7 @@
 # OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #
 
-import re, os, getopt, click
+import re, os, getopt, click, json
 from sby_core import SbyProc
 from sby_sim import sim_witness_trace
 
@@ -32,6 +32,7 @@ def run(mode, task, engine_idx, engine):
     status_2 = "UNKNOWN"
 
     model_variant = ""
+    json_output = False
 
     if solver_args[0] == "suprove":
         if mode not in ["live", "prove"]:
@@ -46,11 +47,36 @@ def run(mode, task, engine_idx, engine):
             task.error("The aiger solver 'avy' is only supported in prove mode.")
         solver_cmd = " ".join([task.exe_paths["avy"], "--cex", "-"] + solver_args[1:])
 
+    elif solver_args[0] == "rIC3":
+        if mode not in ["bmc", "prove"]:
+            task.error("The aiger solver 'rIC3' is only supported in bmc and prove mode.")
+        if mode == "prove":
+            solver_cmd = " ".join([task.exe_paths["rIC3"], "--witness"] + solver_args[1:])
+        if mode == "bmc":
+            solver_cmd = " ".join(
+                [
+                    task.exe_paths["rIC3"],
+                    "-e bmc",
+                    "--end {}".format(task.opt_depth - 1),
+                    "--witness",
+                ]
+                + solver_args[1:]
+            )
+            status_2 = "PASS"  # rIC3 outputs status 2 when BMC passes
+
     elif solver_args[0] == "aigbmc":
         if mode != "bmc":
             task.error("The aiger solver 'aigbmc' is only supported in bmc mode.")
         solver_cmd = " ".join([task.exe_paths["aigbmc"], str(task.opt_depth - 1)] + solver_args[1:])
         status_2 = "PASS"  # aigbmc outputs status 2 when BMC passes
+
+    elif solver_args[0] == "imctk-eqy-engine":
+        model_variant = "_fold"
+        json_output = True
+        if mode != "prove":
+            task.error("The aiger solver 'imctk-eqy-engine' is only supported in prove mode.")
+        args = ["--bmc-depth", str(task.opt_depth), "--jsonl-output"]
+        solver_cmd = " ".join([task.exe_paths["imctk-eqy-engine"], *args, *solver_args[1:]])
 
     else:
         task.error(f"Invalid solver command {solver_args[0]}.")
@@ -78,8 +104,10 @@ def run(mode, task, engine_idx, engine):
         f"cd {task.workdir}; {solver_cmd} model/design_aiger{model_variant}.aig",
         logfile=open(f"{task.workdir}/engine_{engine_idx}/logfile.txt", "w")
     )
-    if solver_args[0] not in ["avy"]:
+    if solver_args[0] not in ["avy", "rIC3"]:
         proc.checkretcode = True
+    if not json_output:
+        proc.preserve_whitespace = True
 
     proc_status = None
     produced_cex = False
@@ -90,6 +118,32 @@ def run(mode, task, engine_idx, engine):
         nonlocal proc_status
         nonlocal produced_cex
         nonlocal end_of_cex
+
+        if json_output:
+            # Forward log messages, but strip the prefix containing runtime and memory stats
+            if not line.startswith('{'):
+                print(line, file=proc.logfile, flush=True)
+                matched = re.match(r".*(TRACE|DEBUG|INFO|WARN|ERROR) (.*)", line)
+                if matched:
+                    if matched[1] == "INFO":
+                        task.log(matched[2])
+                    else:
+                        task.log(f"{matched[1]} {matched[2]}")
+                return None
+            event = json.loads(line)
+            if "aiw" in event:
+                print(event["aiw"], file=aiw_file)
+            if "status" in event:
+                if event["status"] == "pass":
+                    proc_status = "PASS"
+                elif event["status"] == "fail":
+                    proc_status = "FAIL"
+            return None
+
+        if solver_args[0] == "rIC3":
+            match = re.match(r".*all workers unexpectedly exited.*", line)
+            if match:
+                proc_status = "ERROR"
 
         if proc_status is not None:
             if not end_of_cex and not produced_cex and line.isdigit():
@@ -127,6 +181,9 @@ def aigsmt_exit_callback(task, engine_idx, proc_status, *, run_aigsmt, smtbmc_vc
     task.update_status(proc_status)
     task.summary.set_engine_status(engine_idx, proc_status)
     task.terminate()
+    if task.opt_mode == "live":
+        # we don't have any tools to process or visualize justice (lasso) witnesses
+        return
     if proc_status == "FAIL" and (not run_aigsmt or task.opt_aigsmt != "none"):
         aigsmt_trace_callback(task, engine_idx, proc_status, run_aigsmt=run_aigsmt, smtbmc_vcd=smtbmc_vcd, smtbmc_append=smtbmc_append, sim_append=sim_append)
 
@@ -140,6 +197,7 @@ def aigsmt_trace_callback(task, engine_idx, proc_status, *, run_aigsmt, smtbmc_v
         task, f"engine_{engine_idx}", [],
         f"cd {task.workdir}; {task.exe_paths['witness']} aiw2yw engine_{engine_idx}/{name}.aiw model/design_aiger.ywa engine_{engine_idx}/{name}{aiw2yw_suffix}.yw",
     )
+    witness_proc.checkretcode = True
     final_proc = witness_proc
 
     if run_aigsmt:
@@ -163,17 +221,26 @@ def aigsmt_trace_callback(task, engine_idx, proc_status, *, run_aigsmt, smtbmc_v
         proc2_status = None
 
         last_prop = []
+        recorded_last = False
         current_step = None
 
         def output_callback2(line):
             nonlocal proc2_status
             nonlocal last_prop
+            nonlocal recorded_last
             nonlocal current_step
 
             smt2_trans = {'\\':'/', '|':'/'}
 
+            def parse_mod_path(path_string):
+                # Match a path with . as delimiter, allowing escaped tokens in
+                # verilog `\name ` format
+                return [m[1] or m[0] for m in re.findall(r"(\\([^ ]*) |[^\.]+)(?:\.|$)", path_string)]
+
             match = re.match(r"^## [0-9: ]+ .* in step ([0-9]+)\.\.", line)
             if match:
+                last_prop = []
+                recorded_last = False
                 current_step = int(match[1])
                 return line
 
@@ -183,37 +250,39 @@ def aigsmt_trace_callback(task, engine_idx, proc_status, *, run_aigsmt, smtbmc_v
             match = re.match(r"^## [0-9: ]+ Status: PASSED", line)
             if match: proc2_status = "PASS"
 
-            match = re.match(r"^## [0-9: ]+ Assert failed in (\S+): (\S+)(?: \((\S+)\))?", line)
+            match = re.match(r"^## [0-9: ]+ Assert failed in ([^:]+): (\S+)(?: \((\S+)\))?", line)
             if match:
+                path = parse_mod_path(match[1])
                 cell_name = match[3] or match[2]
-                prop = task.design.hierarchy.find_property_by_cellname(cell_name, trans_dict=smt2_trans)
+                prop = task.design.hierarchy.find_property(path, cell_name, trans_dict=smt2_trans)
                 prop.status = "FAIL"
-                task.status_db.set_task_property_status(prop, data=dict(source="aigsmt", engine=f"engine_{engine_idx}"))
                 last_prop.append(prop)
                 return line
 
-            match = re.match(r"^## [0-9: ]+ Writing trace to VCD file: (\S+)", line)
+            match = re.match(r"^## [0-9: ]+ Writing trace to (VCD|Yosys witness) file: (\S+)", line)
             if match:
-                tracefile = match[1]
-                trace = os.path.basename(tracefile)[:-4]
+                tracefile = match[2]
+                trace, _ = os.path.splitext(os.path.basename(tracefile))
                 task.summary.add_event(engine_idx=engine_idx, trace=trace, path=tracefile)
-
-            if match and last_prop:
                 for p in last_prop:
                     task.summary.add_event(
                         engine_idx=engine_idx, trace=trace,
-                        type=p.celltype, hdlname=p.hdlname, src=p.location, step=current_step)
-                    p.tracefiles.append(tracefile)
-                last_prop = []
+                        type=p.celltype, hdlname=p.hdlname, src=p.location,
+                        step=current_step, prop=p,
+                    )
+                recorded_last = True
                 return line
 
             return line
 
         def exit_callback2(retcode):
+            nonlocal last_prop, recorded_last
             if proc2_status is None:
                 task.error(f"engine_{engine_idx}: Could not determine aigsmt status.")
             if proc2_status != "FAIL":
                 task.error(f"engine_{engine_idx}: Unexpected aigsmt status.")
+            if len(last_prop) and not recorded_last:
+                task.error(f"engine_{engine_idx}: Found properties without trace.")
 
         proc2.output_callback = output_callback2
         proc2.register_exit_callback(exit_callback2)

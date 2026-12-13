@@ -5,7 +5,7 @@ def derive(module, parameters):
 	assert module == r"python_inv"
 	if parameters.keys() != {r"\width"}:
 		raise ValueError("Invalid parameters")
-	return "ilang", r"""
+	return "rtlil", r"""
 module \impl
 	wire width {width:d} input 1 \i
 	wire width {width:d} output 2 \o
@@ -87,7 +87,7 @@ def main():
 		sock.bind(args.path)
 		try:
 			sock.listen(1)
-			ys_proc = subprocess.Popen(["../../yosys", "-ql", "unix.log", "-p", "connect_rpc -path {}; read_verilog design.v; hierarchy -top top; flatten; select -assert-count 1 t:$neg".format(args.path)])
+			ys_proc = subprocess.Popen([os.environ.get("YOSYS", "../../yosys"), "-ql", "unix.log", "-p", "connect_rpc -path {}; read_verilog design.v; hierarchy -top top; flatten; select -assert-count 1 t:$neg".format(args.path)])
 			conn, addr = sock.accept()
 			file = conn.makefile("rw")
 			while True:

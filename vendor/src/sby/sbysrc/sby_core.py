@@ -17,9 +17,11 @@
 #
 
 import os, re, sys, signal, platform, click
+import time
 if os.name == "posix":
     import resource, fcntl
 import subprocess
+from pathlib import Path
 from dataclasses import dataclass, field
 from collections import defaultdict
 from typing import Optional
@@ -43,12 +45,8 @@ signal.signal(signal.SIGINT, force_shutdown)
 signal.signal(signal.SIGTERM, force_shutdown)
 
 def process_filename(filename):
-    if filename.startswith("~/"):
-        filename = os.environ['HOME'] + filename[1:]
-
     filename = os.path.expandvars(filename)
-
-    return filename
+    return Path(filename).expanduser()
 
 def dress_message(workdir, logmessage):
     tm = localtime()
@@ -93,10 +91,12 @@ class SbyProc:
         self.noprintregex = None
         self.notify = []
         self.linebuffer = ""
+        self.preserve_whitespace = False
         self.logstderr = logstderr
         self.silent = silent
         self.wait = False
         self.job_lease = None
+        self.next_db = 0.0
 
         self.task.update_proc_pending(self)
 
@@ -126,7 +126,7 @@ class SbyProc:
             self.task.log(f"{click.style(self.info, fg='magenta')}: {line}")
 
     def handle_output(self, line):
-        if self.terminated or len(line) == 0:
+        if self.terminated or (len(line) == 0 and not self.preserve_whitespace):
             return
         if self.output_callback is not None:
             line = self.output_callback(line)
@@ -148,8 +148,8 @@ class SbyProc:
         if self.error_callback is not None:
             self.error_callback(retcode)
 
-    def terminate(self, timeout=False):
-        if (self.task.opt_wait or self.wait) and not timeout:
+    def terminate(self, force=False):
+        if (self.task.opt_wait or self.wait) and not force:
             return
         if self.running:
             if not self.silent:
@@ -164,6 +164,8 @@ class SbyProc:
         elif not self.finished and not self.terminated and not self.exited:
             self.task.update_proc_canceled(self)
         self.terminated = True
+        if self.job_lease:
+            self.job_lease.done()
 
     def poll(self, force_unchecked=False):
         if self.task.task_local_abort and not force_unchecked:
@@ -174,6 +176,36 @@ class SbyProc:
             return
         if self.finished or self.terminated or self.exited:
             return
+
+        for task in self.task.taskloop.tasks_done:
+            if task.name in self.task.cancelledby:
+                if not self.silent:
+                    self.task.log(f"Cancelled by {task.name!r} task")
+                self.task.cancel()
+                return
+
+        if self.task.status_cancels and time.time() >= self.next_db:
+            tasks_status = self.task.status_db.all_tasks_status()
+            for task_status in tasks_status.values():
+                if (task_status["status"] in ["PASS", "FAIL", "CANCELLED"] and
+                    task_status["name"] in self.task.cancelledby):
+                    if not self.silent:
+                        status_time = time.localtime(task_status["status_created"])
+                        if status_time.tm_yday == time.localtime().tm_yday:
+                            # same day, format time only
+                            time_format = r"%H:%M:%S"
+                        else:
+                            time_format = r"%x %H:%M:%S"
+                        self.task.log(
+                            f'Cancelled by {task_status["name"]!r} task '
+                            f'with status {task_status["status"]!r} '
+                            f'at {time.strftime(time_format, status_time)} '
+                            '(consider calling sby with --statusreset if this seems wrong)'
+                        )
+                    self.task.cancel()
+                    return
+            # don't hit the database every poll
+            self.next_db = time.time() + 10
 
         if not self.running:
             for dep in self.deps:
@@ -217,6 +249,10 @@ class SbyProc:
 
             if self.job_lease:
                 self.job_lease.done()
+
+            if self.terminated:
+                # task already terminated, do not finish
+                return
 
             if not self.silent:
                 self.task.log(f"{click.style(self.info, fg='magenta')}: finished (returncode={self.p.returncode})")
@@ -263,7 +299,11 @@ class SbyProc:
             if outs[-1] != '\n':
                 self.linebuffer += outs
                 break
-            outs = (self.linebuffer + outs).strip()
+            outs = self.linebuffer + outs
+            if self.preserve_whitespace:
+                outs = outs.rstrip("\r\n")
+            else:
+                outs = outs.strip()
             self.linebuffer = ""
             self.handle_output(outs)
 
@@ -282,6 +322,7 @@ class SbyConfig:
         self.autotune_config = None
         self.files = dict()
         self.verbatim_files = dict()
+        self.cancelledby = list()
         pass
 
     def parse_config(self, f):
@@ -403,6 +444,12 @@ class SbyConfig:
                     self.autotune_config = sby_autotune.SbyAutotuneConfig()
                     continue
 
+                if section == "cancelledby":
+                    mode = "cancelledby"
+                    if args is not None:
+                        self.error(f"sby file syntax error: '[cancelledby]' section does not accept any arguments. got {args}")
+                    continue
+
                 if section == "file":
                     mode = "file"
                     if args is None:
@@ -435,6 +482,12 @@ class SbyConfig:
 
             if mode == "autotune":
                 self.autotune_config.config_line(self, line)
+                continue
+
+            if mode == "cancelledby":
+                taskname = line.strip()
+                if taskname:
+                    self.cancelledby.append(taskname)
                 continue
 
             if mode == "engines":
@@ -529,7 +582,7 @@ class SbyConfig:
                     self.error(f"sby file syntax error: '[files]' section entry expects up to 2 arguments, {len(entries)} specified")
 
                 if len(entries) == 1:
-                    self.files[os.path.basename(entries[0])] = entries[0]
+                    self.files[Path(entries[0]).name] = entries[0]
                 elif len(entries) == 2:
                     self.files[entries[0]] = entries[1]
 
@@ -553,6 +606,7 @@ class SbyTaskloop:
         self.procs_pending = []
         self.procs_running = []
         self.tasks = []
+        self.tasks_done = []
         self.poll_now = False
         self.jobclient = jobclient
 
@@ -605,6 +659,7 @@ class SbyTaskloop:
                     self.tasks.append(task)
                 else:
                     task.exit_callback()
+                    self.tasks_done.append(task)
 
         for task in self.tasks:
             task.exit_callback()
@@ -631,6 +686,8 @@ class SbyTraceSummary:
     path: Optional[str] = field(default=None)
     engine_case: Optional[str] = field(default=None)
     events: dict = field(default_factory=lambda: defaultdict(lambda: defaultdict(list)))
+    trace_ids: dict[str, int] = field(default_factory=lambda: dict())
+    last_ext: Optional[str] = field(default=None)
 
     @property
     def kind(self):
@@ -682,42 +739,62 @@ class SbySummary:
 
         if update_status:
             status_metadata = dict(source="summary_event", engine=engine.engine)
+        if event.step:
+            status_metadata["step"] = event.step
 
+        add_trace = False
         if event.prop:
-            if event.type == "$assert":
+            if event.type is None:
+                event.type = event.prop.celltype
+            elif event.type == "$assert":
                 event.prop.status = "FAIL"
-                if event.path:
-                    event.prop.tracefiles.append(event.path)
-                    if update_status:
-                        self.task.status_db.add_task_property_data(
-                            event.prop,
-                            "trace",
-                            data=dict(path=event.path, step=event.step, **status_metadata),
-                        )
-        if event.prop:
-            if event.type == "$cover":
+                add_trace = True
+            elif event.type == "$cover":
                 event.prop.status = "PASS"
-                if event.path:
-                    event.prop.tracefiles.append(event.path)
-                    if update_status:
-                        self.task.status_db.add_task_property_data(
-                            event.prop,
-                            "trace",
-                            data=dict(path=event.path, step=event.step, **status_metadata),
-                        )
+                add_trace = True
+
+        trace_id = None
+        trace_path = None
+        if event.trace:
+            # get or create trace summary
+            try:
+                trace_summary = engine.traces[event.trace]
+            except KeyError:
+                trace_summary = SbyTraceSummary(event.trace, path=event.path, engine_case=event.engine_case)
+                engine.traces[event.trace] = trace_summary
+
+            if event.path:
+                trace_path = Path(event.path)
+                trace_ext = trace_path.suffix
+                trace_summary.last_ext = trace_ext
+                try:
+                    # use existing tracefile for this extension
+                    trace_id = trace_summary.trace_ids[trace_ext]
+                except KeyError:
+                    # add tracefile to database
+                    trace_id = self.task.status_db.add_task_trace(event.trace, event.path, trace_ext[1:], event.engine_case)
+                    trace_summary.trace_ids[trace_ext] = trace_id
+            elif trace_summary.path:
+                # use existing tracefile for last extension
+                trace_path = Path(trace_summary.path)
+                trace_ext = trace_summary.last_ext
+                trace_id = trace_summary.trace_ids[trace_ext]
+
+            if event.type:
+                by_type = trace_summary.events[event.type]
+                if event.hdlname:
+                    by_type[event.hdlname].append(event)
+
         if event.prop and update_status:
+            # update property status in database
             self.task.status_db.set_task_property_status(
                 event.prop,
-                data=status_metadata
+                trace_id=trace_id,
+                data=status_metadata,
             )
 
-        if event.trace not in engine.traces:
-            engine.traces[event.trace] = SbyTraceSummary(event.trace, path=event.path, engine_case=event.engine_case)
-
-        if event.type:
-            by_type = engine.traces[event.trace].events[event.type]
-            if event.hdlname:
-                by_type[event.hdlname].append(event)
+        if trace_path and add_trace:
+            event.prop.tracefiles.append(str(trace_path))
 
     def set_engine_status(self, engine_idx, status, case=None):
         engine_summary = self.engine_summary(engine_idx)
@@ -759,10 +836,21 @@ class SbySummary:
                     break
                 case_suffix = f" [{trace.engine_case}]" if trace.engine_case else ""
                 if trace.path:
-                    if short:
-                        yield f"{trace.kind}{case_suffix}: {self.task.workdir}/{trace.path}"
-                    else:
-                        yield f"{trace.kind}{case_suffix}: {trace.path}"
+                    # print single preferred trace
+                    preferred_exts = [".fst", ".vcd"]
+                    if trace.last_ext not in preferred_exts: preferred_exts.append(trace.last_ext)
+                    for ext in trace.trace_ids.keys():
+                        if ext not in preferred_exts: preferred_exts.append(ext)
+                    for ext in preferred_exts:
+                        if ext not in trace.trace_ids:
+                            continue
+                        if short:
+                            path = Path(self.task.workdir) / trace.path
+                        else:
+                            path = Path(trace.path)
+                        yield f"{trace.kind}{case_suffix}: {path.with_suffix(ext)}"
+                        if short:
+                            break
                 else:
                     yield f"{trace.kind}{case_suffix}: <{trace.trace}>"
                 produced_traces = True
@@ -785,15 +873,18 @@ class SbySummary:
                             break
 
                         event = same_events[0]
-                        steps = sorted(e.step for e in same_events)
+                        # uniquify steps and ignore events with missing steps
+                        steps = sorted(set(e.step for e in same_events if e.step))
                         if short and len(steps) > step_limit:
                             excess = len(steps) - step_limit
                             steps = [str(step) for step in steps[:step_limit]]
                             omitted_excess = True
                             steps[-1] += f" and {excess} further step{'s' if excess != 1 else ''}"
 
-                        steps = f"step{'s' if len(steps) > 1 else ''} {', '.join(map(str, steps))}"
-                        yield f"  {desc} {event.hdlname} at {event.src} in {steps}"
+                        event_string = f"  {desc} {hdlname} at {event.src}"
+                        if steps:
+                            event_string += f" step{'s' if len(steps) > 1 else ''} {', '.join(map(str, steps))}"
+                        yield event_string
 
             if not produced_traces:
                 yield f"{engine.engine} did not produce any traces"
@@ -801,7 +892,7 @@ class SbySummary:
         if self.unreached_covers is None and self.task.opt_mode == 'cover' and self.task.status != "PASS" and self.task.design:
             self.unreached_covers = []
             for prop in self.task.design.hierarchy:
-                if prop.type == prop.Type.COVER and prop.status == "UNKNOWN":
+                if prop.type == prop.Type.COVER and prop.status in ["UNKNOWN", "FAIL"]:
                     self.unreached_covers.append(prop)
 
         if self.unreached_covers:
@@ -825,12 +916,15 @@ class SbySummary:
 
 
 class SbyTask(SbyConfig):
-    def __init__(self, sbyconfig, workdir, early_logs, reusedir, taskloop=None, logfile=None):
+    def __init__(self, sbyconfig, workdir, early_logs, reusedir, status_cancels=False, taskloop=None, logfile=None, name=None, live_formats=[]):
         super().__init__()
         self.used_options = set()
         self.models = dict()
         self.workdir = workdir
         self.reusedir = reusedir
+        self.status_cancels = status_cancels
+        self.name = name
+        self.live_formats = live_formats
         self.status = "UNKNOWN"
         self.total_time = 0
         self.expect = list()
@@ -849,8 +943,11 @@ class SbyTask(SbyConfig):
             "suprove": os.getenv("SUPROVE", "suprove"),
             "aigbmc": os.getenv("AIGBMC", "aigbmc"),
             "avy": os.getenv("AVY", "avy"),
+            "rIC3": os.getenv("RIC3", "rIC3"),
             "btormc": os.getenv("BTORMC", "btormc"),
             "pono": os.getenv("PONO", "pono"),
+            "imctk-eqy-engine": os.getenv("IMCTK_EQY_ENGINE", "imctk-eqy-engine"),
+            "itp-bmc": os.getenv("ITP_BMC", "itp-bmc"),
         }
 
         self.taskloop = taskloop or SbyTaskloop()
@@ -940,35 +1037,44 @@ class SbyTask(SbyConfig):
         raise SbyAbort(logmessage)
 
     def makedirs(self, path):
-        if self.reusedir and os.path.isdir(path):
+        path = Path(path)
+        if self.reusedir and path.is_dir():
             rmtree(path, ignore_errors=True)
-        if not os.path.isdir(path):
-            os.makedirs(path)
+        path.mkdir(parents=True, exist_ok=True)
 
-    def copy_src(self):
-        self.makedirs(self.workdir + "/src")
+    def copy_src(self, linkmode=False):
+        outdir = Path(self.workdir) / "src"
+        self.makedirs(outdir)
 
         for dstfile, lines in self.verbatim_files.items():
-            dstfile = self.workdir + "/src/" + dstfile
-            self.log(f"Writing '{dstfile}'.")
+            dstfile = outdir / dstfile
+            self.log(f"Writing '{dstfile.absolute()}'.")
+            dstfile.parent.mkdir(parents=True, exist_ok=True)
 
             with open(dstfile, "w") as f:
                 for line in lines:
                     f.write(line)
 
         for dstfile, srcfile in self.files.items():
-            if dstfile.startswith("/") or dstfile.startswith("../") or ("/../" in dstfile):
+            dstfile = Path(dstfile)
+            if dstfile.is_absolute() or ".." in dstfile.parts:
                 self.error(f"destination filename must be a relative path without /../: {dstfile}")
-            dstfile = self.workdir + "/src/" + dstfile
+            dstfile = outdir / dstfile
 
             srcfile = process_filename(srcfile)
 
-            basedir = os.path.dirname(dstfile)
-            if basedir != "" and not os.path.exists(basedir):
-                os.makedirs(basedir)
+            basedir = dstfile.parent
+            basedir.mkdir(parents=True, exist_ok=True)
 
-            self.log(f"Copy '{os.path.abspath(srcfile)}' to '{os.path.abspath(dstfile)}'.")
-            if os.path.isdir(srcfile):
+            if linkmode:
+                verb = "Link"
+            else:
+                verb = "Copy"
+            self.log(f"{verb} '{srcfile.absolute()}' to '{dstfile.absolute()}'.")
+
+            if linkmode:
+                os.symlink(srcfile.resolve(), dstfile)
+            elif srcfile.is_dir():
                 copytree(srcfile, dstfile, dirs_exist_ok=True)
             else:
                 copyfile(srcfile, dstfile)
@@ -997,13 +1103,13 @@ class SbyTask(SbyConfig):
             self.__dict__["opt_" + option_name] = default_value
 
     def make_model(self, model_name):
-        if not os.path.isdir(f"{self.workdir}/model"):
-            os.makedirs(f"{self.workdir}/model")
+        modeldir = Path(self.workdir) / "model"
+        modeldir.mkdir(exist_ok=True)
 
         if model_name == "prep":
-            with open(f"""{self.workdir}/model/design_prep.ys""", "w") as f:
-                print(f"# running in {self.workdir}/model/", file=f)
-                print(f"""read_ilang design.il""", file=f)
+            with open(modeldir / "design_prep.ys", "w") as f:
+                print(f"# running in {modeldir}/", file=f)
+                print(f"""read_rtlil design.il""", file=f)
                 if not self.opt_skip_prep:
                     print("scc -select; simplemap; select -clear", file=f)
                     print("memory_nordff", file=f)
@@ -1018,7 +1124,10 @@ class SbyTask(SbyConfig):
                     if self.opt_mode in ["bmc", "prove"]:
                         print("chformal -live -fair -cover -remove", file=f)
                     if self.opt_mode == "cover":
-                        print("chformal -live -fair -remove", file=f)
+                        if self.opt_cover_assert:
+                            print("chformal -live -fair -remove", file=f)
+                        else:
+                            print("chformal -live -fair -assert -remove", file=f)
                     if self.opt_mode == "live":
                         print("chformal -assert2assume", file=f)
                         print("chformal -cover -remove", file=f)
@@ -1043,7 +1152,7 @@ class SbyTask(SbyConfig):
             return [proc]
 
         if model_name == "base":
-            with open(f"""{self.workdir}/model/design.ys""", "w") as f:
+            with open(modeldir / "design.ys", "w") as f:
                 print(f"# running in {self.workdir}/src/", file=f)
                 for cmd in self.script:
                     print(cmd, file=f)
@@ -1065,7 +1174,7 @@ class SbyTask(SbyConfig):
 
             def instance_hierarchy_callback(retcode):
                 if self.design == None:
-                    with open(f"{self.workdir}/model/design.json") as f:
+                    with open(modeldir / "design.json") as f:
                         self.design = design_hierarchy(f)
                         self.status_db.create_task_properties([
                             prop for prop in self.design.properties_by_path.values()
@@ -1081,9 +1190,9 @@ class SbyTask(SbyConfig):
             return [proc]
 
         if re.match(r"^smt2(_syn)?(_nomem)?(_stbv|_stdt)?$", model_name):
-            with open(f"{self.workdir}/model/design_{model_name}.ys", "w") as f:
-                print(f"# running in {self.workdir}/model/", file=f)
-                print(f"""read_ilang design_prep.il""", file=f)
+            with open(modeldir / f"design_{model_name}.ys", "w") as f:
+                print(f"# running in {modeldir}/", file=f)
+                print(f"""read_rtlil design_prep.il""", file=f)
                 print("hierarchy -smtcheck", file=f)
                 print("delete */t:$print", file=f)
                 print("formalff -assume", file=f)
@@ -1115,9 +1224,9 @@ class SbyTask(SbyConfig):
             return [proc]
 
         if re.match(r"^btor(_syn)?(_nomem)?$", model_name):
-            with open(f"{self.workdir}/model/design_{model_name}.ys", "w") as f:
-                print(f"# running in {self.workdir}/model/", file=f)
-                print(f"""read_ilang design_prep.il""", file=f)
+            with open(modeldir / f"design_{model_name}.ys", "w") as f:
+                print(f"# running in {modeldir}/", file=f)
+                print(f"""read_rtlil design_prep.il""", file=f)
                 print("hierarchy -simcheck", file=f)
                 print("delete */t:$print", file=f)
                 print("formalff -assume", file=f)
@@ -1137,8 +1246,8 @@ class SbyTask(SbyConfig):
                 print("delete -output", file=f)
                 print("dffunmap", file=f)
                 print("stat", file=f)
-                print("write_btor {}-i design_{m}.info -ywmap design_btor.ywb design_{m}.btor".format("-c " if self.opt_mode == "cover" else "", m=model_name), file=f)
-                print("write_btor -s {}-i design_{m}_single.info -ywmap design_btor_single.ywb design_{m}_single.btor".format("-c " if self.opt_mode == "cover" else "", m=model_name), file=f)
+                print("write_btor {}-i design_{m}.info -ywmap design_{m}.ywb design_{m}.btor".format("-c " if self.opt_mode == "cover" else "", m=model_name), file=f)
+                print("write_btor -s {}-i design_{m}_single.info -ywmap design_{m}_single.ywb design_{m}_single.btor".format("-c " if self.opt_mode == "cover" else "", m=model_name), file=f)
 
             proc = SbyProc(
                 self,
@@ -1151,9 +1260,9 @@ class SbyTask(SbyConfig):
             return [proc]
 
         if model_name == "aig":
-            with open(f"{self.workdir}/model/design_aiger.ys", "w") as f:
-                print(f"# running in {self.workdir}/model/", file=f)
-                print("read_ilang design_prep.il", file=f)
+            with open(modeldir / "design_aiger.ys", "w") as f:
+                print(f"# running in {modeldir}/", file=f)
+                print("read_rtlil design_prep.il", file=f)
                 print("delete */t:$print", file=f)
                 print("hierarchy -simcheck", file=f)
                 print("formalff -assume", file=f)
@@ -1168,7 +1277,7 @@ class SbyTask(SbyConfig):
                 print("formalff -clk2ff -ff2anyinit", file=f)
                 print("simplemap", file=f)
                 print("dffunmap", file=f)
-                print("abc -g AND -fast", file=f)
+                print("aigmap", file=f)
                 print("opt_clean", file=f)
                 print("stat", file=f)
                 print(f"write_aiger -I -B -zinit -no-startoffset {'-vmap' if self.opt_aigvmap else '-map'} design_aiger.aim" +
@@ -1178,7 +1287,7 @@ class SbyTask(SbyConfig):
                 self,
                 "aig",
                 self.model("prep"),
-                f"""cd {self.workdir}/model; {self.exe_paths["yosys"]} -ql design_aiger.log design_aiger.ys"""
+                f"""cd {modeldir}; {self.exe_paths["yosys"]} -ql design_aiger.log design_aiger.ys"""
             )
             proc.checkretcode = True
 
@@ -1189,8 +1298,8 @@ class SbyTask(SbyConfig):
                 self,
                 model_name,
                 self.model("aig"),
-                f"""cd {self.workdir}/model; {self.exe_paths["abc"]} -c 'read_aiger design_aiger.aig; fold{" -s" if self.opt_aigfolds else ""}; strash; write_aiger design_aiger_fold.aig'""",
-                logfile=open(f"{self.workdir}/model/design_aiger_fold.log", "w")
+                f"""cd {modeldir}; {self.exe_paths["abc"]} -c 'read_aiger design_aiger.aig; fold{" -s" if self.opt_aigfolds else ""}; strash; write_aiger design_aiger_fold.aig'""",
+                logfile=open(f"{modeldir}/design_aiger_fold.log", "w")
             )
             proc.checkretcode = True
 
@@ -1203,25 +1312,39 @@ class SbyTask(SbyConfig):
             self.models[model_name] = self.make_model(model_name)
         return self.models[model_name]
 
-    def terminate(self, timeout=False):
+    def terminate(self, timeout=False, cancel=False):
         if timeout:
             self.timeout_reached = True
         for proc in list(self.procs_running):
-            proc.terminate(timeout=timeout)
+            proc.terminate(timeout or cancel)
         for proc in list(self.procs_pending):
-            proc.terminate(timeout=timeout)
+            proc.terminate(timeout or cancel)
+        if timeout:
+            self.update_unknown_props(dict(source="timeout"))
+
+    def cancel(self):
+        self.terminate(cancel=True)
+        self.update_status("CANCELLED")
 
     def proc_failed(self, proc):
         # proc parameter used by autotune override
         self.status = "ERROR"
         self.terminate()
 
+    def update_unknown_props(self, data):
+        for prop in self.design.hierarchy:
+            if prop.status != "UNKNOWN":
+                continue
+            if ((prop.type == prop.Type.ASSERT and self.opt_mode in ["bmc", "prove"]) or
+                (prop.type == prop.Type.COVER and self.opt_mode == "cover")):
+                self.status_db.set_task_property_status(prop, data=data)
+
     def pass_unknown_asserts(self, data):
         for prop in self.design.pass_unknown_asserts():
             self.status_db.set_task_property_status(prop, data=data)
 
-    def update_status(self, new_status):
-        assert new_status in ["PASS", "FAIL", "UNKNOWN", "ERROR"]
+    def update_status(self, new_status, step = None):
+        assert new_status in ["PASS", "FAIL", "UNKNOWN", "ERROR", "CANCELLED"]
         self.status_db.set_task_status(new_status)
 
         if new_status == "UNKNOWN":
@@ -1234,7 +1357,10 @@ class SbyTask(SbyConfig):
             assert self.status != "FAIL"
             self.status = "PASS"
             if self.opt_mode in ("bmc", "prove") and self.design:
-                self.pass_unknown_asserts(dict(source="task_status"))
+                data = {"source": "task_status"}
+                if step:
+                    data["step"] = step
+                self.pass_unknown_asserts(data)
 
         elif new_status == "FAIL":
             assert self.status != "PASS"
@@ -1242,6 +1368,9 @@ class SbyTask(SbyConfig):
 
         elif new_status == "ERROR":
             self.status = "ERROR"
+
+        elif new_status == "CANCELLED":
+            self.status = "CANCELLED"
 
         else:
             assert 0
@@ -1252,7 +1381,9 @@ class SbyTask(SbyConfig):
 
         self.handle_str_option("mode", None)
 
-        if self.opt_mode not in ["bmc", "prove", "cover", "live", "prep"]:
+        if self.opt_mode is None:
+            self.error("Missing mode. Please specify a `mode` in the [options] section.")
+        elif self.opt_mode not in ["bmc", "prove", "cover", "live", "prep"]:
             self.error(f"Invalid mode: {self.opt_mode}")
 
         self.expect = ["PASS"]
@@ -1261,7 +1392,7 @@ class SbyTask(SbyConfig):
             self.used_options.add("expect")
 
         for s in self.expect:
-            if s not in ["PASS", "FAIL", "UNKNOWN", "ERROR", "TIMEOUT"]:
+            if s not in ["PASS", "FAIL", "UNKNOWN", "ERROR", "TIMEOUT", "CANCELLED"]:
                 self.error(f"Invalid expect value: {s}")
 
         if self.opt_mode != "live":
@@ -1274,6 +1405,9 @@ class SbyTask(SbyConfig):
         self.handle_bool_option("vcd", True)
         self.handle_bool_option("vcd_sim", False)
         self.handle_bool_option("fst", False)
+        self.handle_int_option("cycle_width", 10)
+        if self.opt_cycle_width < 2 or self.opt_cycle_width % 2 != 0:
+                self.error(f"cycle_width option must be an even number >= 2, but is {self.opt_cycle_width}")
 
         self.handle_bool_option("witrename", True)
         self.handle_bool_option("aigfolds", False)
@@ -1293,6 +1427,9 @@ class SbyTask(SbyConfig):
 
         self.handle_bool_option("assume_early", True)
 
+        if self.opt_mode == "cover":
+            self.handle_bool_option("cover_assert", False)
+
     def setup_status_db(self, status_path=None):
         if hasattr(self, 'status_db'):
             return
@@ -1304,9 +1441,9 @@ class SbyTask(SbyConfig):
             except FileNotFoundError:
                 status_path = f"{self.workdir}/status.sqlite"
 
-        self.status_db = SbyStatusDb(status_path, self)
+        self.status_db = SbyStatusDb(status_path, self, live_formats=self.live_formats)
 
-    def setup_procs(self, setupmode):
+    def setup_procs(self, setupmode, linkmode=False):
         self.handle_non_engine_options()
         if self.opt_smtc is not None:
             for engine_idx, engine in self.engine_list():
@@ -1327,7 +1464,7 @@ class SbyTask(SbyConfig):
         if self.reusedir:
             rmtree(f"{self.workdir}/model", ignore_errors=True)
         else:
-            self.copy_src()
+            self.copy_src(linkmode)
 
         if setupmode:
             self.retcode = 0
@@ -1398,7 +1535,7 @@ class SbyTask(SbyConfig):
             else:
                 self.log("summary: " + click.style(line, fg="green" if self.status in self.expect else "red", bold=True))
 
-        assert self.status in ["PASS", "FAIL", "UNKNOWN", "ERROR", "TIMEOUT"]
+        assert self.status in ["PASS", "FAIL", "UNKNOWN", "ERROR", "TIMEOUT", "CANCELLED"]
 
         if self.status in self.expect:
             self.retcode = 0
@@ -1408,6 +1545,7 @@ class SbyTask(SbyConfig):
             if self.status == "UNKNOWN": self.retcode = 4
             if self.status == "TIMEOUT": self.retcode = 8
             if self.status == "ERROR": self.retcode = 16
+            if self.status == "CANCELLED": self.retcode = 32
 
     def write_summary_file(self):
         with open(f"{self.workdir}/{self.status}", "w") as f:

@@ -41,7 +41,7 @@ RSC=rc.exe
 # PROP Intermediate_Dir "ReleaseLib"
 # PROP Target_Dir ""
 # ADD BASE CPP /nologo /W3 /GX /O2 /D "WIN32" /D "NDEBUG" /D "_MBCS" /D "_LIB" /YX /FD /c
-# ADD CPP /nologo /MD /W3 /GX /O2 /I "src" /D "WIN32" /D "WINDOWS" /D "NDEBUG" /D "_CONSOLE" /D "_MBCS" /D ABC_DLL=ABC_DLLEXPORT /D "_CRT_SECURE_NO_DEPRECATE" /D "ABC_USE_PTHREADS" /D "ABC_USE_CUDD" /FR /YX /FD /c
+# ADD CPP /nologo /MD /W3 /GX /O2 /I "src" /D "WIN32" /D "WINDOWS" /D "NDEBUG" /D "_CONSOLE" /D "_MBCS" /D ABC_DLL=ABC_DLLEXPORT /D "_CRT_SECURE_NO_DEPRECATE" /D "ABC_USE_PTHREADS" /D "ABC_USE_CUDD" /D "HAVE_STRUCT_TIMESPEC" /D "_WINSOCKAPI_" /FR /YX /FD /c
 # ADD BASE RSC /l 0x409 /d "NDEBUG"
 # ADD RSC /l 0x409 /d "NDEBUG"
 BSC32=bscmake.exe
@@ -64,7 +64,7 @@ LIB32=link.exe -lib
 # PROP Intermediate_Dir "DebugLib"
 # PROP Target_Dir ""
 # ADD BASE CPP /nologo /W3 /Gm /GX /ZI /Od /D "WIN32" /D "_DEBUG" /D "_MBCS" /D "_LIB" /YX /FD /GZ /c
-# ADD CPP /nologo /MDd /W3 /Gm /GX /ZI /Od /I "src" /D "WIN32" /D "WINDOWS" /D "_DEBUG" /D "_CONSOLE" /D "_MBCS" /D ABC_DLL=ABC_DLLEXPORT /D "_CRT_SECURE_NO_DEPRECATE" /D "ABC_USE_PTHREADS" /D "ABC_USE_CUDD" /FR /YX /FD /GZ /c
+# ADD CPP /nologo /MDd /W3 /Gm /GX /ZI /Od /I "src" /D "WIN32" /D "WINDOWS" /D "_DEBUG" /D "_CONSOLE" /D "_MBCS" /D ABC_DLL=ABC_DLLEXPORT /D "_CRT_SECURE_NO_DEPRECATE" /D "ABC_USE_PTHREADS" /D "ABC_USE_CUDD" /D "HAVE_STRUCT_TIMESPEC" /D "_WINSOCKAPI_" /FR /YX /FD /GZ /c
 # ADD BASE RSC /l 0x409 /d "_DEBUG"
 # ADD RSC /l 0x409 /d "_DEBUG"
 BSC32=bscmake.exe
@@ -190,13 +190,112 @@ SOURCE=.\src\base\abc\abcSop.c
 SOURCE=.\src\base\abc\abcUtil.c
 # End Source File
 # End Group
-# Begin Group "abci"
+# Begin Group "abcc"
 
 # PROP Default_Filter ""
 # Begin Source File
 
-SOURCE=.\src\base\abci\abc.c
+SOURCE=.\src\base\abcc\abc.c
+# ADD CPP /Fo"$(INTDIR)\abcc_abc.obj"
 # End Source File
+# Begin Source File
+
+SOURCE=.\src\base\abcc\abcPrint.c
+# ADD CPP /Fo"$(INTDIR)\abcc_abcPrint.obj"
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\abcc\abcIo.c
+# ADD CPP /Fo"$(INTDIR)\abcc_abcIo.obj"
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\abcc\abcNet.c
+# ADD CPP /Fo"$(INTDIR)\abcc_abcNet.obj"
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\abcc\abcLogic.c
+# ADD CPP /Fo"$(INTDIR)\abcc_abcLogic.obj"
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\abcc\abcRewrite.c
+# ADD CPP /Fo"$(INTDIR)\abcc_abcRewrite.obj"
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\abcc\abcResub.c
+# ADD CPP /Fo"$(INTDIR)\abcc_abcResub.obj"
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\abcc\abcSweep.c
+# ADD CPP /Fo"$(INTDIR)\abcc_abcSweep.obj"
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\abcc\abcMapLut.c
+# ADD CPP /Fo"$(INTDIR)\abcc_abcMapLut.obj"
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\abcc\abcMapCell.c
+# ADD CPP /Fo"$(INTDIR)\abcc_abcMapCell.obj"
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\abcc\abcSeq.c
+# ADD CPP /Fo"$(INTDIR)\abcc_abcSeq.obj"
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\abcc\abcCec.c
+# ADD CPP /Fo"$(INTDIR)\abcc_abcCec.obj"
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\abcc\abcVerify.c
+# ADD CPP /Fo"$(INTDIR)\abcc_abcVerify.obj"
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\abcc\abcAbstract.c
+# ADD CPP /Fo"$(INTDIR)\abcc_abcAbstract.obj"
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\abcc\abcSat.c
+# ADD CPP /Fo"$(INTDIR)\abcc_abcSat.obj"
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\abcc\abcExact.c
+# ADD CPP /Fo"$(INTDIR)\abcc_abcExact.obj"
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\abcc\abcArith.c
+# ADD CPP /Fo"$(INTDIR)\abcc_abcArith.obj"
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\abcc\abcSim.c
+# ADD CPP /Fo"$(INTDIR)\abcc_abcSim.obj"
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\abcc\abcGen.c
+# ADD CPP /Fo"$(INTDIR)\abcc_abcGen.obj"
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\abcc\abcc.h
+# End Source File
+# End Group
+# Begin Group "abci"
+
+# PROP Default_Filter ""
 # Begin Source File
 
 SOURCE=.\src\base\abci\abcAttach.c
@@ -280,6 +379,10 @@ SOURCE=.\src\base\abci\abcExact.c
 # Begin Source File
 
 SOURCE=.\src\base\abci\abcExtract.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\abci\abcLutAbsorb.c
 # End Source File
 # Begin Source File
 
@@ -443,6 +546,10 @@ SOURCE=.\src\base\abci\abcResub.c
 # End Source File
 # Begin Source File
 
+SOURCE=.\src\base\abci\abcRmInverters.c
+# End Source File
+# Begin Source File
+
 SOURCE=.\src\base\abci\abcRewrite.c
 # End Source File
 # Begin Source File
@@ -513,6 +620,10 @@ SOURCE=.\src\base\abci\abcVerify.c
 
 SOURCE=.\src\base\abci\abcXsim.c
 # End Source File
+# Begin Source File
+
+SOURCE=.\src\base\abci\abcTopo.c
+# End Source File
 # End Group
 # Begin Group "cmd"
 
@@ -575,7 +686,7 @@ SOURCE=.\src\base\io\io.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\src\base\io\ioabc.h
+SOURCE=.\src\base\io\ioAbc.h
 # End Source File
 # Begin Source File
 
@@ -691,6 +802,10 @@ SOURCE=.\src\base\io\ioWriteGml.c
 # End Source File
 # Begin Source File
 
+SOURCE=.\src\base\io\ioWriteHMetis.c
+# End Source File
+# Begin Source File
+
 SOURCE=.\src\base\io\ioWriteList.c
 # End Source File
 # Begin Source File
@@ -704,6 +819,10 @@ SOURCE=.\src\base\io\ioWriteSmv.c
 # Begin Source File
 
 SOURCE=.\src\base\io\ioWriteVerilog.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\io\ioJsonc.c
 # End Source File
 # End Group
 # Begin Group "main"
@@ -902,138 +1021,6 @@ SOURCE=.\src\base\pla\plaSimple.c
 SOURCE=.\src\base\pla\plaWrite.c
 # End Source File
 # End Group
-# Begin Group "bac"
-
-# PROP Default_Filter ""
-# Begin Source File
-
-SOURCE=.\src\base\bac\bac.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\bac\bac.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\bac\bacBac.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\bac\bacBlast.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\bac\bacCom.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\bac\bacLib.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\bac\bacNtk.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\bac\bacOper.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\bac\bacPrs.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\bac\bacPrsBuild.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\bac\bacPrsTrans.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\bac\bacPtr.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\bac\bacPtrAbc.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\bac\bacReadBlif.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\bac\bacReadSmt.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\bac\bacReadVer.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\bac\bacWriteBlif.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\bac\bacWriteSmt.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\bac\bacWriteVer.c
-# End Source File
-# End Group
-# Begin Group "cba"
-
-# PROP Default_Filter ""
-# Begin Source File
-
-SOURCE=.\src\base\cba\cba.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\cba\cba.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\cba\cbaBlast.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\cba\cbaCba.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\cba\cbaCom.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\cba\cbaNtk.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\cba\cbaPrs.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\cba\cbaReadBlif.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\cba\cbaReadVer.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\cba\cbaTypes.h
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\cba\cbaWriteBlif.c
-# End Source File
-# Begin Source File
-
-SOURCE=.\src\base\cba\cbaWriteVer.c
-# End Source File
-# End Group
 # Begin Group "exor"
 
 # PROP Default_Filter ""
@@ -1087,10 +1074,6 @@ SOURCE=.\src\base\acb\acbAig.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\src\base\acb\acbCom.c
-# End Source File
-# Begin Source File
-
 SOURCE=.\src\base\acb\acbFunc.c
 # End Source File
 # Begin Source File
@@ -1123,6 +1106,14 @@ SOURCE=.\src\base\acb\acbUtil.c
 # End Source File
 # End Group
 # Begin Group "wln"
+
+SOURCE=.\src\base\acb\acbXec.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\acb\acbXec.h
+# End Source File
+# Begin Source File
 
 # PROP Default_Filter ""
 # Begin Source File
@@ -1171,15 +1162,215 @@ SOURCE=.\src\base\wln\wlnRetime.c
 # End Source File
 # Begin Source File
 
-SOURCE=.\src\base\wln\wlnRtl.c
-# End Source File
-# Begin Source File
-
 SOURCE=.\src\base\wln\wlnWlc.c
 # End Source File
 # Begin Source File
 
 SOURCE=.\src\base\wln\wlnWriteVer.c
+# End Source File
+# End Group
+# Begin Group "parter"
+
+# PROP Default_Filter ""
+# Begin Source File
+
+SOURCE=.\src\base\parter\parterCoarse.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\parter\parterRun.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\parter\parterRun.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\parter\parterFm.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\parter\parterExtract.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\parter\parterExtract.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\parter\parterSn.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\parter\parterSn.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\parter\parter.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\parter\parterInt.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\parter\parterGraph.c
+# End Source File
+# End Group
+# Begin Group "sn"
+
+# PROP Default_Filter ""
+# Begin Source File
+
+SOURCE=.\src\base\sn\snAigCost.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snAigCost.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\sn.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snBlast.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snBoundary.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snCheck.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snClock.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snCom.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snExpr.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snGia.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snGia.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snLiberty.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snLibrary.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snLowerMem.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snMapAdd.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snMapCell.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snMapDff.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snMapDsp.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snMapFf.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snMapLut.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snMapMem.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snMapTech.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snMiniAig.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snMiniGate.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snMiniLut.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snMio.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snMux.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snNtk.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snPth.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snRead.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snRead.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snRetime.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snRetime.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snSec.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snSec.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snSeq.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snStitch.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\base\sn\snTech.h
 # End Source File
 # End Group
 # End Group
@@ -1192,6 +1383,10 @@ SOURCE=.\src\base\wln\wlnWriteVer.c
 # Begin Source File
 
 SOURCE=.\src\bdd\extrab\extraBdd.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\bdd\extrab\extraLutCas.h
 # End Source File
 # Begin Source File
 
@@ -2051,6 +2246,14 @@ SOURCE=.\src\sat\bmc\bmcBmcS.c
 # End Source File
 # Begin Source File
 
+SOURCE=.\src\sat\bmc\bmcCas.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\bmc\bmcCasDec2.c
+# End Source File
+# Begin Source File
+
 SOURCE=.\src\sat\bmc\bmcCexCare.c
 # End Source File
 # Begin Source File
@@ -2123,6 +2326,10 @@ SOURCE=.\src\sat\bmc\bmcMaj2.c
 # End Source File
 # Begin Source File
 
+SOURCE=.\src\sat\bmc\bmcTwo.c
+# End Source File
+# Begin Source File
+
 SOURCE=.\src\sat\bmc\bmcMaj3.c
 # End Source File
 # Begin Source File
@@ -2144,6 +2351,18 @@ SOURCE=.\src\sat\bmc\bmcMulti.c
 # Begin Source File
 
 SOURCE=.\src\sat\bmc\bmcUnroll.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\bmc\bmcMaj7.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\bmc\bmcMaj8.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\bmc\bmcMaj9.c
 # End Source File
 # End Group
 # Begin Group "bsat2"
@@ -2510,6 +2729,870 @@ SOURCE=.\src\sat\glucose2\Vec.h
 SOURCE=.\src\sat\glucose2\XAlloc.h
 # End Source File
 # End Group
+# Begin Group "glucose3"
+
+# PROP Default_Filter ""
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\AbcGlucose3.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\AbcGlucose3.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\Alg.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\Alloc.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\BoundedQueue.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\CGlucose.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\CGlucoseCore.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\Constants.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\Dimacs.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\Glucose3.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\Heap.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\Heap2.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\IntTypes.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\Map.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\Options.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\Options3.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\ParseUtils.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\Queue.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\SimpSolver.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\SimpSolver3.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\Solver.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\SolverTypes.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\Sort.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\System.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\System3.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\Vec.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\XAlloc.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\glucose3\pstdint.h
+# End Source File
+# End Group
+# Begin Group "kissat"
+
+# PROP Default_Filter ""
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\allocate.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\analyze.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\ands.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\arena.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\assign.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\averages.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\backbone.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\backtrack.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\build.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\bump.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\check.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\classify.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\clause.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\collect.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\colors.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\compact.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\config.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\congruence.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\decide.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\deduce.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\definition.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\dense.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\dump.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\eliminate.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\equivalences.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\error.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\extend.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\factor.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\fastel.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\file.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\flags.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\format.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\forward.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\gates.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\heap.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\ifthenelse.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\import.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\internal.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\kimits.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\kissatSolver.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\kissatTest.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\kitten.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\kptions.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\krite.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\kucky.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\learn.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\logging.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\minimize.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\mode.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\phases.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\preprocess.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\print.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\probe.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\profile.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\promote.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\proof.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\propbeyond.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\propdense.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\propinitially.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\proprobe.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\propsearch.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\queue.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\reduce.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\reluctant.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\reorder.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\rephase.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\report.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\resize.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\resolve.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\resources.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\restart.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\search.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\shrink.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\smooth.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\sort.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\stack.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\statistics.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\strengthen.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\substitute.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\sweep.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\terminate.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\tiers.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\trail.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\transitive.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\utilities.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\vector.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\vivify.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\walk.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\warmup.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\watch.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\kissat\weaken.c
+# End Source File
+# End Group
+# Begin Group "cadical"
+
+# PROP Default_Filter ""
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_kitten.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_analyze.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_arena.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_assume.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_averages.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_backbone.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_backtrack.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_backward.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_bins.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_block.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_ccadical.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_checker.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_clause.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_collect.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_compact.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_condition.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_config.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_congruence.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_constrain.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_contract.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_cover.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_decide.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_decompose.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_deduplicate.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_definition.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_drattracer.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_elim.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_elimfast.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_ema.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_extend.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_external.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_external_propagate.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_factor.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_file.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_flags.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_flip.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_format.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_frattracer.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_gates.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_idruptracer.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_instantiate.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_internal.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_ipasir.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_lidruptracer.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_limit.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_logging.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_lookahead.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_lratchecker.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_lrattracer.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_lucky.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_message.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_minimize.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_occs.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_options.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_parse.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_phases.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_probe.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_profile.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_proof.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_propagate.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_queue.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_random.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_reap.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_reduce.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_rephase.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_report.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_resources.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_restart.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_restore.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_score.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_shrink.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_signal.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_solution.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_solver.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_stable.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_stats.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_subsume.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_sweep.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_terminal.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_ternary.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_tier.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_transred.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_unstable.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_util.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_var.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_veripbtracer.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_version.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_vivify.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_walk.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_walk_full_occs.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_warmup.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadical_watch.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadicalSolver.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\sat\cadical\cadicalTest.c
+# End Source File
+# End Group
 # End Group
 # Begin Group "opt"
 
@@ -2572,6 +3655,97 @@ SOURCE=.\src\opt\fxu\fxuSingle.c
 # Begin Source File
 
 SOURCE=.\src\opt\fxu\fxuUpdate.c
+# End Source File
+# Begin Group "untk"
+
+# PROP Default_Filter ""
+# Begin Source File
+
+SOURCE=.\src\opt\untk\NtkCmd.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\untk\Netlist.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\untk\NtkNtk.cpp
+# End Source File
+# End Group
+# Begin Group "ufar"
+
+# PROP Default_Filter ""
+# Begin Source File
+
+SOURCE=.\src\opt\ufar\UfarCmd.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\ufar\UfarMgr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\ufar\UfarPth.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\ufar\UfarPth.h
+# End Source File
+# End Group
+# Begin Group "util"
+
+# PROP Default_Filter ""
+# Begin Source File
+
+SOURCE=.\src\opt\util\util.cpp
+# End Source File
+# End Group
+# Begin Group "rar"
+
+# PROP Default_Filter ""
+# Begin Source File
+
+SOURCE=.\src\opt\rar\rewireMap.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rar\rewireMiaig.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rar\rewireRar.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rar\rewireRng.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rar\rewireTime.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rar\rewireTt.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rar\rewireVec.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rar\rewireMap.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rar\rewireMiaig.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rar\rewireRar.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rar\rewireRng.c
 # End Source File
 # End Group
 # Begin Group "rwr"
@@ -3006,6 +4180,26 @@ SOURCE=.\src\opt\dar\darResub.c
 SOURCE=.\src\opt\dar\darScript.c
 # End Source File
 # End Group
+# Begin Group "drw"
+
+# PROP Default_Filter ""
+# Begin Source File
+
+SOURCE=.\src\opt\drw\drw.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\drw\drwInt.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\drw\drwCore.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\drw\drwData.c
+# End Source File
+# End Group
 # Begin Group "rwt"
 
 # PROP Default_Filter ""
@@ -3322,6 +4516,194 @@ SOURCE=.\src\opt\sbd\sbdSat.c
 SOURCE=.\src\opt\sbd\sbdWin.c
 # End Source File
 # End Group
+# Begin Group "eslim"
+
+# PROP Default_Filter ""
+# Begin Source File
+
+SOURCE=.\src\opt\eslim\areaEngine.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim\areaEngine.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim\cadicalSolver.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim\delayEngine.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim\delayEngine.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim\eSLIM.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim\eSLIM.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim\eslimCirMan.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim\eslimCirMan.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim\eSLIMMan.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim\relationGeneration.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim\relationGeneration.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim\relationSynthesiser.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim\relationSynthesiser.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim\selectionStrategies.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim\subcircuit.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim\subcircuit.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim\synthesisEngines.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim\tabooList.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim\utils.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim\windowMan.hpp
+# End Source File
+# End Group
+# Begin Group "eslim2"
+
+# PROP Default_Filter ""
+# Begin Source File
+
+SOURCE=.\src\opt\eslim2\eslim2Area.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim2\areaEngine.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim2\cadicalSolver.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim2\eslim2Delay.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim2\delayEngine.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim2\eSLIM2.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim2\eSLIM2.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim2\eSLIM2Man.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim2\eSLIM2Man.tpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim2\eslim2CirMan.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim2\eslim2CirMan.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim2\eslim2Relation.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim2\relationGeneration.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim2\eslim2Synth.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim2\relationSynthesiser.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim2\selectionStrategies.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim2\selectionStrategies.tpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim2\eslim2Subcircuit.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim2\subcircuit.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim2\synthesisEngines.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim2\tabooList.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim2\utils.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim2\windowMan.hpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\eslim2\windowMan.tpp
+# End Source File
+# End Group
 # End Group
 # Begin Group "map"
 
@@ -3601,6 +4983,14 @@ SOURCE=.\src\map\if\acd\ac_wrapper.cpp
 
 SOURCE=.\src\map\if\ifUtil.c
 # End Source File
+# Begin Source File
+
+SOURCE=.\src\map\if\ifTrace.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\map\if\ifDecJ.c
+# End Source File
 # End Group
 # Begin Group "amap"
 
@@ -3836,6 +5226,22 @@ SOURCE=.\src\map\mpm\mpmTruth.c
 # Begin Source File
 
 SOURCE=.\src\map\mpm\mpmUtil.c
+# End Source File
+# End Group
+# Begin Group "emap"
+
+# PROP Default_Filter ""
+# Begin Source File
+
+SOURCE=.\src\map\emap\emap.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\map\emap\emap.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\map\emap\emapCore.c
 # End Source File
 # End Group
 # End Group
@@ -4107,6 +5513,10 @@ SOURCE=.\src\misc\util\utilBridge.c
 # End Source File
 # Begin Source File
 
+SOURCE=.\src\misc\util\utilBSet.c
+# End Source File
+# Begin Source File
+
 SOURCE=.\src\misc\util\utilCex.c
 # End Source File
 # Begin Source File
@@ -4151,6 +5561,14 @@ SOURCE=.\src\misc\util\utilNam.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\src\misc\util\utilPth.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\misc\util\utilPrefix.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\src\misc\util\utilSignal.c
 # End Source File
 # Begin Source File
@@ -4164,6 +5582,30 @@ SOURCE=.\src\misc\util\utilSort.c
 # Begin Source File
 
 SOURCE=.\src\misc\util\utilTruth.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\misc\util\utilBipart.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\misc\util\utilLinear.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\misc\util\utilMiniver.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\misc\util\utilMulSim.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\misc\util\utilAigSim.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\misc\util\utilNet.c
 # End Source File
 # End Group
 # Begin Group "nm"
@@ -4444,6 +5886,30 @@ SOURCE=.\src\misc\parse\parseInt.h
 # Begin Source File
 
 SOURCE=.\src\misc\parse\parseStack.c
+# End Source File
+# End Group
+# Begin Group "btor"
+
+# PROP Default_Filter ""
+# Begin Source File
+
+SOURCE=.\src\misc\btor\btor2mem.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\misc\btor\btor2parser.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\misc\btor\btor2parser.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\misc\btor\btor2stack.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\misc\btor\catbtor.c
 # End Source File
 # End Group
 # End Group
@@ -4871,6 +6337,38 @@ SOURCE=.\src\aig\saig\saigWnd.c
 # PROP Default_Filter ""
 # Begin Source File
 
+SOURCE=.\src\aig\gia\giaIf2.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\aig\gia\giaIf3.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\aig\gia\giaNf2.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\aig\gia\giaNf2Lib.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\aig\gia\giaNf3.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\aig\gia\giaDrf.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\aig\gia\giaDrf.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\aig\gia\giaRsb.c
+# End Source File
+# Begin Source File
+
 SOURCE=.\src\aig\gia\gia.c
 # End Source File
 # Begin Source File
@@ -4912,6 +6410,10 @@ SOURCE=.\src\aig\gia\giaBidec.c
 # Begin Source File
 
 SOURCE=.\src\aig\gia\giaBound.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\aig\gia\giaBsFind.c
 # End Source File
 # Begin Source File
 
@@ -4964,6 +6466,22 @@ SOURCE=.\src\aig\gia\giaCTas.c
 # Begin Source File
 
 SOURCE=.\src\aig\gia\giaCut.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\aig\gia\giaDc3.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\aig\gia\giaDch2.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\aig\gia\giaEdit.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\aig\gia\giaEdit.h
 # End Source File
 # Begin Source File
 
@@ -5111,6 +6629,10 @@ SOURCE=.\src\aig\gia\giaMfs.c
 # End Source File
 # Begin Source File
 
+SOURCE=.\src\aig\gia\giaMfs3.c
+# End Source File
+# Begin Source File
+
 SOURCE=.\src\aig\gia\giaMini.c
 # End Source File
 # Begin Source File
@@ -5123,6 +6645,10 @@ SOURCE=.\src\aig\gia\giaMinLut2.c
 # End Source File
 # Begin Source File
 
+SOURCE=.\src\aig\gia\giaMulFind.c
+# End Source File
+# Begin Source File
+
 SOURCE=.\src\aig\gia\giaMuxes.c
 # End Source File
 # Begin Source File
@@ -5132,6 +6658,10 @@ SOURCE=.\src\aig\gia\giaNewBdd.h
 # Begin Source File
 
 SOURCE=.\src\aig\gia\giaNewTt.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\aig\gia\giaNewTt2.h
 # End Source File
 # Begin Source File
 
@@ -5192,6 +6722,78 @@ SOURCE=.\src\aig\gia\giaRetime.c
 # Begin Source File
 
 SOURCE=.\src\aig\gia\giaRex.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\aig\gia\giaRrr.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\aig\gia\giaRrr2.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rrr2\rrr2.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rrr2\rrr2Abc.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rrr2\rrr2Analyzer.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rrr2\rrr2AndNetwork.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rrr2\rrr2BddAnalyzer.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rrr2\rrr2BddManager.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rrr2\rrr2BddMspfAnalyzer.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rrr2\rrr2LevelBasePartitioner.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rrr2\rrr2Optimizer.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rrr2\rrr2Parameter.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rrr2\rrr2Partitioner.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rrr2\rrr2SatSolver.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rrr2\rrr2Scheduler.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rrr2\rrr2Simulator.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rrr2\rrr2Types.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\opt\rrr2\rrr2Utils.h
 # End Source File
 # Begin Source File
 
@@ -5343,11 +6945,43 @@ SOURCE=.\src\aig\gia\giaTranStoch.c
 # End Source File
 # Begin Source File
 
+SOURCE=.\src\aig\gia\giaTransduction2.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\aig\gia\giaTransduction2.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\aig\gia\giaTranStoch2.c
+# End Source File
+# Begin Source File
+
 SOURCE=.\src\aig\gia\giaUnate.c
 # End Source File
 # Begin Source File
 
 SOURCE=.\src\aig\gia\giaUtil.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\aig\gia\giaDecGraph.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\aig\gia\giaDecGraph2.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\aig\gia\giaAgi.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\aig\gia\giaLutCas.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\aig\gia\giaMulFind3.c
 # End Source File
 # End Group
 # Begin Group "miniaig"
@@ -5368,14 +7002,6 @@ SOURCE=.\src\aig\miniaig\minilut.h
 # Begin Source File
 
 SOURCE=.\src\aig\miniaig\ndr.h
-# End Source File
-# End Group
-# Begin Group "uap"
-
-# PROP Default_Filter ""
-# Begin Source File
-
-SOURCE=.\src\aig\uap\uap.h
 # End Source File
 # End Group
 # End Group
@@ -5444,6 +7070,42 @@ SOURCE=.\src\bool\dec\decUtil.c
 # Begin Source File
 
 SOURCE=.\src\bool\deco\deco.h
+# End Source File
+# End Group
+# Begin Group "decpla"
+
+# PROP Default_Filter ""
+# Begin Source File
+
+SOURCE=.\src\bool\decpla\decpla.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\bool\decpla\decplaCom.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\bool\decpla\decplaCore.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\bool\decpla\decplaDec.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\bool\decpla\decplaInt.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\bool\decpla\decplaRead.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\bool\decpla\decplaSupp.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\bool\decpla\decplaVerify.c
 # End Source File
 # End Group
 # Begin Group "kit"
@@ -5519,6 +7181,54 @@ SOURCE=.\src\bool\kit\kitTruth.c
 # PROP Default_Filter ""
 # Begin Source File
 
+SOURCE=.\src\bool\lms\lms.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\bool\lms\lmsBuiltin.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\bool\lms\lmsBuiltinData.inc
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\bool\lms\lmsCollect.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\bool\lms\lmsCuts.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\bool\lms\lmsEval.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\bool\lms\lmsGen.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\bool\lms\lmsInt.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\bool\lms\lmsKernel.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\bool\lms\lmsLib.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\bool\lms\lmsTarget.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\bool\lms\lmsXor.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\src\bool\lucky\lucky.c
 # End Source File
 # Begin Source File
@@ -5590,7 +7300,6 @@ SOURCE=.\src\bool\rpo\rpo.c
 SOURCE=.\src\bool\rpo\rpo.h
 # End Source File
 # End Group
-# End Group
 # Begin Group "prove"
 
 # PROP Default_Filter ""
@@ -5620,6 +7329,38 @@ SOURCE=.\src\proof\cec\cecCore.c
 # Begin Source File
 
 SOURCE=.\src\proof\cec\cecCorr.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\proof\cec\cecCorr2.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\proof\cec\cecCorr3.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\proof\cec\cecCorr4.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\proof\cec\cecCorrCert.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\proof\cec\cecCorrDyn.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\proof\cec\cecCorrIncr.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\proof\cec\cecCorrIncrSim.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\proof\cec\cecTrans.c
 # End Source File
 # Begin Source File
 
@@ -5659,6 +7400,14 @@ SOURCE=.\src\proof\cec\cecSatG3.c
 # End Source File
 # Begin Source File
 
+SOURCE=.\src\proof\cec\cecSatU.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\proof\cec\cecSatZ.c
+# End Source File
+# Begin Source File
+
 SOURCE=.\src\proof\cec\cecSeq.c
 # End Source File
 # Begin Source File
@@ -5685,6 +7434,7 @@ SOURCE=.\src\proof\cec\cecSweep.c
 
 SOURCE=.\src\proof\cec\cecSynth.c
 # End Source File
+# End Group
 # End Group
 # Begin Group "dch"
 
@@ -5975,6 +7725,46 @@ SOURCE=.\src\proof\live\monotone.c
 # PROP Default_Filter ""
 # Begin Source File
 
+SOURCE=.\src\proof\pdr\gipsat\gipAnalyze.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\proof\pdr\gipsat\gipCdb.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\proof\pdr\gipsat\gipDomain.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\proof\pdr\gipsat\gipMain.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\proof\pdr\gipsat\gipMan.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\proof\pdr\gipsat\gipProp.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\proof\pdr\gipsat\gipSearch.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\proof\pdr\gipsat\gipSimp.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\proof\pdr\gipsat\gipVsids.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\proof\pdr\gipsat\gipsat.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\src\proof\pdr\pdr.h
 # End Source File
 # Begin Source File
@@ -6024,6 +7814,34 @@ SOURCE=.\src\proof\pdr\pdrTsim3.c
 # Begin Source File
 
 SOURCE=.\src\proof\pdr\pdrUtil.c
+# End Source File
+# End Group
+# Begin Group "pdr2"
+
+# PROP Default_Filter ""
+# Begin Source File
+
+SOURCE=.\src\proof\pdr2\pdr2.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\proof\pdr2\pdr2Abs.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\proof\pdr2\pdr2Core.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\proof\pdr2\pdr2Int.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\proof\pdr2\pdr2Man.c
+# End Source File
+# Begin Source File
+
+SOURCE=.\src\proof\pdr2\pdr2Sat.c
 # End Source File
 # End Group
 # Begin Group "ssw"
@@ -6329,12 +8147,14 @@ SOURCE=.\src\proof\acec\acecUtil.c
 
 SOURCE=.\src\proof\acec\acecXor.c
 # End Source File
-# End Group
+
 # End Group
 # End Group
 # Begin Group "Header Files"
 
 # PROP Default_Filter "h;hpp;hxx;hm;inl"
+# End Group
+# End Group
 # End Group
 # End Target
 # End Project

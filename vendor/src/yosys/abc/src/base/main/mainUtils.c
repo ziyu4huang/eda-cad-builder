@@ -18,6 +18,13 @@
 
 ***********************************************************************/
 
+#ifdef WIN32
+#include <process.h> 
+#include <io.h>
+#else
+#include <unistd.h>
+#endif
+
 #include "base/abc/abc.h"
 #include "mainInt.h"
 
@@ -51,12 +58,11 @@ static char * DateReadFromDateString( char * datestr );
 ***********************************************************************/
 char * Abc_UtilsGetVersion( Abc_Frame_t * pAbc )
 {
-    static char Version[1000];
 #if __GNUC__
     #pragma GCC diagnostic push
     #pragma GCC diagnostic ignored "-Wdate-time"
 #endif
-    sprintf(Version, "%s (compiled %s %s)", ABC_VERSION, __DATE__, __TIME__);
+    static char Version[] = ABC_VERSION " (compiled " __DATE__ " " __TIME__ ")";
 #if __GNUC__
     #pragma GCC diagnostic pop
 #endif
@@ -76,11 +82,11 @@ char * Abc_UtilsGetVersion( Abc_Frame_t * pAbc )
 ***********************************************************************/
 char * Abc_UtilsGetUsersInput( Abc_Frame_t * pAbc )
 {
-    static char Prompt[5000];
+    static ABC_THREAD_LOCAL char Prompt[5000];
     sprintf( Prompt, "abc %02d> ", pAbc->nSteps );
 #ifdef ABC_USE_READLINE
     {
-    static char * line = NULL;
+    static ABC_THREAD_LOCAL char * line = NULL;
     if (line != NULL) ABC_FREE(line);
     line = readline(Prompt);  
     if (line == NULL){ printf("***EOF***\n"); exit(0); }
@@ -91,7 +97,13 @@ char * Abc_UtilsGetUsersInput( Abc_Frame_t * pAbc )
     {
     char * pRetValue;
     fprintf( pAbc->Out, "%s", Prompt );
+    fflush( pAbc->Out );
     pRetValue = fgets( Prompt, 5000, stdin );
+    if ( pRetValue == NULL ) { exit(0); }
+    if ( !isatty( fileno(stdin) ) ) {
+        fputs( Prompt, pAbc->Out );
+        fflush( pAbc->Out );
+    }
     return Prompt;
     }
 #endif
@@ -261,7 +273,7 @@ void Abc_UtilsSource( Abc_Frame_t * pAbc )
 ******************************************************************************/
 char * DateReadFromDateString( char * datestr )
 {
-  static char result[100];
+  static ABC_THREAD_LOCAL char result[100];
   char        day[10];
   char        month[10];
   char        zone[10];
@@ -291,7 +303,63 @@ char * DateReadFromDateString( char * datestr )
   }
 }
 
+/**Function********************************************************************
 
+  Synopsis    []
+
+  Description []
+
+  SideEffects []
+
+******************************************************************************/
+void Abc_FrameStoreStop( Abc_Frame_t * pAbc )
+{
+    if ( pAbc->pHash ) 
+        Hsh_VecManStop( pAbc->pHash );
+    pAbc->pHash = NULL;
+}
+void Abc_FrameStoreStart( Abc_Frame_t * pAbc )
+{
+    Abc_FrameStoreStop( pAbc );
+    pAbc->pHash = Hsh_VecManStart( 1000 );
+    pAbc->pHash->vEntry = Vec_IntAlloc( 1000 );
+    pAbc->pHash->vValue = Vec_IntAlloc( 1000 );    
+}
+void Abc_FrameStoreAdd( Abc_Frame_t * pAbc, Gia_Man_t * pGia )
+{
+    if ( pAbc->pHash == NULL )
+        Abc_FrameStoreStart( pAbc );
+    Gia_Man_t * p = Gia_ManIsoCanonicize( pGia, 0 );
+    Vec_IntClear( pAbc->pHash->vEntry );
+    Vec_IntPush( pAbc->pHash->vEntry, 0 );
+    Vec_IntPush( pAbc->pHash->vEntry, Gia_ManPiNum(p) );
+    Vec_IntPush( pAbc->pHash->vEntry, Gia_ManPoNum(p) );
+    Vec_IntPush( pAbc->pHash->vEntry, Gia_ManRegNum(p) );
+    Gia_Obj_t * pObj; int i;
+    Gia_ManForEachAnd( p, pObj, i )
+        Vec_IntPushTwo( pAbc->pHash->vEntry, Gia_ObjFaninLit0(pObj, i), Gia_ObjFaninLit1(pObj, i) );
+    int iEntry = Hsh_VecManAdd( pAbc->pHash, pAbc->pHash->vEntry );
+    if ( Vec_IntSize(pAbc->pHash->vValue) == iEntry )
+        Vec_IntPush( pAbc->pHash->vValue, 0 );
+    Vec_IntAddToEntry( pAbc->pHash->vValue, iEntry, 1 );
+    assert( Vec_IntSize(pAbc->pHash->vValue) == Hsh_VecSize(pAbc->pHash) );
+    Gia_ManStop( p );
+}
+void Abc_FrameStorePrint( Abc_Frame_t * pAbc )
+{
+    if ( pAbc->pHash == NULL )
+        Abc_FrameStoreStart( pAbc );
+    int i, Entry, nAll = 0, Max = Vec_IntFindMax( pAbc->pHash->vValue );
+    Vec_Int_t * vCounts = Vec_IntStart( Max+1 );
+    Vec_IntForEachEntry( pAbc->pHash->vValue, Entry, i )
+        Vec_IntAddToEntry( vCounts, Entry, 1 );
+    printf( "Distribution of %d stored items by reference count (<ref_count>=<num_items>): ", Hsh_VecSize(pAbc->pHash) );
+    Vec_IntForEachEntry( vCounts, Entry, i )
+        if ( Entry )
+            printf( "%d=%d ", i, Entry ), nAll += i * Entry;
+    printf( "ALL=%d\n", nAll );
+    Vec_IntFree( vCounts );
+}
 
 ////////////////////////////////////////////////////////////////////////
 ///                       END OF FILE                                ///

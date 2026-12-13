@@ -58,7 +58,6 @@ void Sfm_ParSetDefault( Sfm_Par_t * pPars )
     pPars->fAllBoxes    =    0;  // enable preserving all boxes
     pPars->fVerbose     =    0;  // enable basic stats
     pPars->fVeryVerbose =    0;  // enable detailed stats
-    pPars->fTestReimport =   0;  // enable testing of re-import
 }
 
 /**Function*************************************************************
@@ -77,6 +76,8 @@ void Sfm_NtkPrintStats( Sfm_Ntk_t * p )
     p->timeOther = p->timeTotal - p->timeWin - p->timeDiv - p->timeCnf - p->timeSat;
     printf( "Nodes = %d. Try = %d. Resub = %d. Div = %d (ave = %d). SAT calls = %d. Timeouts = %d. MaxDivs = %d.\n",
         Sfm_NtkNodeNum(p), p->nNodesTried, p->nRemoves + p->nResubs, p->nTotalDivs, p->nTotalDivs/Abc_MaxInt(1, p->nNodesTried), p->nSatCalls, p->nTimeOuts, p->nMaxDivs );
+    if ( p->vBoxPins )
+        printf( "Box order: rejected %d divisor candidates.\n", p->nBoxRejects );
 
     printf( "Attempts :   " );
     printf( "Remove %6d out of %6d (%6.2f %%)   ", p->nRemoves, p->nTryRemoves, 100.0*p->nRemoves/Abc_MaxInt(1, p->nTryRemoves) );
@@ -115,8 +116,9 @@ int Sfm_NodeResubSolve( Sfm_Ntk_t * p, int iNode, int f, int fRemoveOnly )
     int fSkipUpdate  = 0;
     int fVeryVerbose = 0;//p->pPars->fVeryVerbose && Vec_IntSize(p->vDivs) < 200;// || pNode->Id == 556;
     int i, iFanin, iVar = -1;
-    int iFaninRem = -1;
+    int iFaninRem = -1, iFaninSkip = -1;
     int nFanins = Sfm_ObjFaninNum(p, iNode); 
+    (void)nFanins;
     word uTruth, uSign, uMask;
     abctime clk;
     assert( Sfm_ObjIsNode(p, iNode) );
@@ -138,6 +140,9 @@ int Sfm_NodeResubSolve( Sfm_Ntk_t * p, int iNode, int f, int fRemoveOnly )
         else
             iFaninRem = iFanin;
     assert( iFaninRem != -1 );
+    // find fanin to skip 
+    if ( Sfm_ObjIsFixed(p, iFaninRem) && Sfm_ObjFaninNum(p, iFaninRem) == 1 )
+        iFaninSkip = Sfm_ObjFanin(p, iFaninRem, 0);
 clk = Abc_Clock();
     uTruth = Sfm_ComputeInterpolant( p );
 p->timeSat += Abc_Clock() - clk;
@@ -167,16 +172,18 @@ p->timeSat += Abc_Clock() - clk;
         {
             printf( "%3d: %3d ", p->nCexes, iVar );
             Vec_WrdForEachEntry( p->vDivCexes, uSign, i )
-                printf( "%d", Abc_InfoHasBit((unsigned *)&uSign, p->nCexes-1) );
+                printf( "%d", Abc_TtGetBit(&uSign, p->nCexes-1) );
             printf( "\n" );
         }
         // find the next divisor to try
         uMask = (~(word)0) >> (64 - p->nCexes);
         Vec_WrdForEachEntry( p->vDivCexes, uSign, iVar )
-            if ( uSign == uMask && !Sfm_ObjIsDenied(p, Vec_IntEntry(p->vDivs, iVar)) )
+            if ( uSign == uMask && Vec_IntEntry(p->vDivs, iVar) != iFaninSkip &&
+                 (!p->vBoxPins || Sfm_NtkCheckBoxOrder(p, Vec_IntEntry(p->vDivs, iVar))) )
                 break;
         if ( iVar == Vec_IntSize(p->vDivs) )
             return 0;
+        assert( Vec_IntEntry(p->vDivs, iVar) != iFaninSkip );
         // try replacing the critical fanin
         Vec_IntPush( p->vDivIds, Sfm_ObjSatVar(p, Vec_IntEntry(p->vDivs, iVar)) );
 clk = Abc_Clock();
@@ -285,10 +292,6 @@ p->timeSat += Abc_Clock() - clk;
 int Sfm_NodeResub( Sfm_Ntk_t * p, int iNode )
 {
     int i, iFanin;
-
-    if (Sfm_NodeReadFixed(p, iNode))
-        return 0;
-
     p->nNodesTried++;
     // prepare SAT solver
     if ( !Sfm_NtkCreateWindow( p, iNode, p->pPars->fVeryVerbose ) )
@@ -367,7 +370,7 @@ void Sfm_NtkPrint( Sfm_Ntk_t * p )
 ***********************************************************************/
 int Sfm_NtkPerform( Sfm_Ntk_t * p, Sfm_Par_t * pPars )
 {
-    int i, k, Counter = 0, CounterLarge = 0;
+    int i, k, Counter = 0, CounterLarge = 0, nNodesTried = 0;
     //Sfm_NtkPrint( p );
     p->timeTotal = Abc_Clock();
     if ( pPars->fVerbose )
@@ -402,7 +405,7 @@ int Sfm_NtkPerform( Sfm_Ntk_t * p, Sfm_Par_t * pPars )
 //            break;
         }
         Counter += (k > 0);
-        if ( pPars->nNodesMax && Counter >= pPars->nNodesMax )
+        if ( pPars->nNodesMax && ++nNodesTried >= pPars->nNodesMax )
             break;
     }
     p->nTotalNodesEnd = Vec_WecSizeUsedLimits( &p->vFanins, Sfm_NtkPiNum(p), Vec_WecSize(&p->vFanins) - Sfm_NtkPoNum(p) );
@@ -422,4 +425,3 @@ int Sfm_NtkPerform( Sfm_Ntk_t * p, Sfm_Par_t * pPars )
 
 
 ABC_NAMESPACE_IMPL_END
-

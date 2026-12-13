@@ -60,9 +60,10 @@ static void printlits(lit* begin, lit* end)
 static inline double drand(double* seed) {
     int q;
     *seed *= 1389796;
-    q = (int)(*seed / 2147483647);
+    q = (int)(*seed * 4.6566128752457969e-10); // 1.0/2147483647.0;
     *seed -= (double)q * 2147483647;
-    return *seed / 2147483647; }
+    return *seed * 4.6566128752457969e-10; // 1.0/2147483647.0
+}
 
 
 // Returns a random integer 0 <= x < size. Seed must never be 0.
@@ -1521,14 +1522,15 @@ int sat_solver_simplify(sat_solver* s)
 
 void sat_solver_reducedb(sat_solver* s)
 {
-    static abctime TimeTotal = 0;
-    abctime clk = Abc_Clock();
+    int fVerbose = s->fVerbose;
+    abctime clk;
     Sat_Mem_t * pMem = &s->Mem;
     int nLearnedOld = veci_size(&s->act_clas);
     int * act_clas = veci_begin(&s->act_clas);
     int * pPerm, * pArray, * pSortValues, nCutoffValue;
     int i, k, j, Id, Counter, CounterStart, nSelected;
     clause * c;
+    ABC_TIME_START(fVerbose, clk);
 
     assert( s->nLearntMax > 0 );
     assert( nLearnedOld == Sat_MemEntryNum(pMem, 1) );
@@ -1628,12 +1630,12 @@ void sat_solver_reducedb(sat_solver* s)
     assert( Counter == (int)s->stats.learnts );
 
     // report the results
-    TimeTotal += Abc_Clock() - clk;
-    if ( s->fVerbose )
+    ABC_TIME_STOP(fVerbose, s->timeReduceDb, clk);
+    if ( fVerbose )
     {
     Abc_Print(1, "reduceDB: Keeping %7d out of %7d clauses (%5.2f %%)  ",
         s->stats.learnts, nLearnedOld, 100.0 * s->stats.learnts / nLearnedOld );
-    Abc_PrintTime( 1, "Time", TimeTotal );
+    Abc_PrintTime( 1, "Time", s->timeReduceDb );
     }
 }
 
@@ -1643,8 +1645,6 @@ void sat_solver_rollback( sat_solver* s )
 {
     Sat_Mem_t * pMem = &s->Mem;
     int i, k, j;
-    static int Count = 0;
-    Count++;
     assert( s->iVarPivot >= 0 && s->iVarPivot <= s->size );
     assert( s->iTrailPivot >= 0 && s->iTrailPivot <= s->qtail );
     // reset implication queue
@@ -1843,7 +1843,16 @@ static lbool sat_solver_search(sat_solver* s, ABC_INT64_T nof_conflicts)
             act_var_bump_global(s, s->act_vars.ptr[i]);
 
     for (;;){
-        int hConfl = sat_solver_propagate(s);
+        int hConfl;
+        // Multi-stage clients need an exact shared budget. The historical
+        // default checks only after a conflict-free propagation and may exceed it.
+        if (s->fExactConfLimit && s->nConfLimit && s->stats.conflicts >= s->nConfLimit){
+            s->progress_estimate = sat_solver_progress(s);
+            sat_solver_canceluntil(s,s->root_level);
+            veci_delete(&learnt_clause);
+            return l_Undef;
+        }
+        hConfl = sat_solver_propagate(s);
         if (hConfl != 0){
             // CONFLICT
             int blevel;
@@ -1954,12 +1963,12 @@ int sat_solver_solve_internal(sat_solver* s)
 
     while (status == l_Undef){
         ABC_INT64_T nof_conflicts;
-        double Ratio = (s->stats.learnts == 0)? 0.0 :
-            s->stats.learnts_literals / (double)s->stats.learnts;
         if ( s->nRuntimeLimit && Abc_Clock() > s->nRuntimeLimit )
             break;
         if (s->verbosity >= 1)
         {
+            double Ratio = (s->stats.learnts == 0)? 0.0 :
+                s->stats.learnts_literals / (double)s->stats.learnts;
             printf("| %9.0f | %7.0f %8.0f | %7.0f %7.0f %8.0f %7.1f | %6.3f %% |\n", 
                 (double)s->stats.conflicts,
                 (double)s->stats.clauses, 
@@ -1974,7 +1983,7 @@ int sat_solver_solve_internal(sat_solver* s)
         nof_conflicts = (ABC_INT64_T)( 100 * luby(2, restart_iter++) );
         status = sat_solver_search(s, nof_conflicts);
         // quit the loop if reached an external limit
-        if ( s->nConfLimit && s->stats.conflicts > s->nConfLimit )
+        if ( s->nConfLimit && (s->fExactConfLimit ? s->stats.conflicts >= s->nConfLimit : s->stats.conflicts > s->nConfLimit) )
             break;
         if ( s->nInsLimit  && s->stats.propagations > s->nInsLimit )
             break;
@@ -2321,6 +2330,7 @@ int sat_solver_minimize_assumptions2( sat_solver* s, int * pLits, int nLits, int
             {
                 int LitNot = Abc_LitNot(pLits[i]);
                 int RetValue = sat_solver_addclause( s, &LitNot, &LitNot+1 );
+                (void)RetValue;
                 assert( RetValue );
             }
 
@@ -2351,6 +2361,7 @@ int sat_solver_minimize_assumptions2( sat_solver* s, int * pLits, int nLits, int
             {
                 int LitNot = Abc_LitNot(pLits[i]);
                 int RetValue = sat_solver_addclause( s, &LitNot, &LitNot+1 );
+                (void)RetValue;
                 assert( RetValue );
             }
 
@@ -2430,4 +2441,3 @@ void * sat_solver_store_release( sat_solver * s )
 
 
 ABC_NAMESPACE_IMPL_END
-

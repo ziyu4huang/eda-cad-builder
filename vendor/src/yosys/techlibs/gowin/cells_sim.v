@@ -25,7 +25,7 @@ module LUT3(output F, input I0, I1, I2);
 		(I0 => F) = (1054, 1486);
 		(I1 => F) = (867, 1184);
 		(I2 => F) = (555, 902);
-	endspecify	
+	endspecify
 	wire [ 3: 0] s2 = I2 ? INIT[ 7: 4] : INIT[ 3: 0];
 	wire [ 1: 0] s1 = I1 ?   s2[ 3: 2] :   s2[ 1: 0];
 	assign F = I0 ? s1[1] : s1[0];
@@ -39,7 +39,7 @@ module LUT4(output F, input I0, I1, I2, I3);
 		(I1 => F) = (1053, 1583);
 		(I2 => F) = (867, 1184);
 		(I3 => F) = (555, 902);
-	endspecify	
+	endspecify
 	wire [ 7: 0] s3 = I3 ? INIT[15: 8] : INIT[ 7: 0];
 	wire [ 3: 0] s2 = I2 ?   s3[ 7: 4] :   s3[ 3: 0];
 	wire [ 1: 0] s1 = I1 ?   s2[ 3: 2] :   s2[ 1: 0];
@@ -54,7 +54,7 @@ module __APICULA_LUT5(output F, input I0, I1, I2, I3, M0);
 		(I2 => F) = (995, 1371);
 		(I3 => F) = (808, 1116);
 		(M0 => F) = (486, 680);
-	endspecify	
+	endspecify
 endmodule
 
 (* abc9_lut=4 *)
@@ -66,7 +66,7 @@ module __APICULA_LUT6(output F, input I0, I1, I2, I3, M0, M1);
 		(I3 => F) = (808 + 136, 1116 + 255);
 		(M0 => F) = (486 + 136, 680 + 255);
 		(M1 => F) = (478, 723);
-	endspecify	
+	endspecify
 endmodule
 
 (* abc9_lut=8 *)
@@ -79,7 +79,7 @@ module __APICULA_LUT7(output F, input I0, I1, I2, I3, M0, M1, M2);
 		(M0 => F) = (486 + 136 + 136, 680 + 255 + 255);
 		(M1 => F) = (478 + 136, 723 + 255);
 		(M2 => F) = (478, 723);
-	endspecify	
+	endspecify
 endmodule
 
 (* abc9_lut=16 *)
@@ -93,7 +93,7 @@ module __APICULA_LUT8(output F, input I0, I1, I2, I3, M0, M1, M2, M3);
 		(M1 => F) = (478 + 136 + 136, 723 + 255 + 255);
 		(M2 => F) = (478 + 136, 723 + 255);
 		(M3 => F) = (478, 723);
-		endspecify	
+		endspecify
 	endmodule
 
 module MUX2 (O, I0, I1, S0);
@@ -212,7 +212,7 @@ module DFFS (output reg Q, input D, CLK, SET);
     if (SET)
       Q <= 1'b1;
     else
-      Q <= D;	
+      Q <= D;
   end
 endmodule // DFFS (positive clock edge; synchronous set)
 
@@ -388,7 +388,7 @@ endmodule // DFFNE (negative clock edge; clock enable)
 module DFFNS (output reg Q, input D, CLK, SET);
   parameter [0:0] INIT = 1'b1;
   initial Q = INIT;
-  
+
 	specify
 		(negedge CLK => (Q : D)) = (480, 660);
 		$setup(D, negedge CLK, 576);
@@ -399,7 +399,7 @@ module DFFNS (output reg Q, input D, CLK, SET);
     if (SET)
       Q <= 1'b1;
     else
-      Q <= D;	
+      Q <= D;
   end
 endmodule // DFFNS (negative clock edge; synchronous set)
 
@@ -485,7 +485,7 @@ endmodule // DFFNP (negative clock edge; asynchronous preset)
 module DFFNPE (output reg Q, input D, CLK, CE, PRESET);
   parameter [0:0] INIT = 1'b1;
   initial Q = INIT;
-  
+
 	specify
 		if (CE) (negedge CLK => (Q : D)) = (480, 660);
 		(PRESET => Q) = (1800, 2679);
@@ -539,6 +539,101 @@ module DFFNCE (output reg Q, input D, CLK, CE, CLEAR);
       Q <= D;
   end
 endmodule // DFFNCE (negative clock edge; asynchronous clear; clock enable)
+
+// Latch sim cells
+// Gate signal uses CLK port name to match the physical DFF BEL pin
+
+module DL (output reg Q, input D, CLK);
+  parameter [0:0] INIT = 1'b0;
+  initial Q = INIT;
+  always @*
+    if (CLK) Q <= D;
+endmodule
+
+module DLN (output reg Q, input D, CLK);
+  parameter [0:0] INIT = 1'b0;
+  initial Q = INIT;
+  always @*
+    if (!CLK) Q <= D;
+endmodule
+
+module DLE (output reg Q, input D, CLK, CE);
+  parameter [0:0] INIT = 1'b0;
+  initial Q = INIT;
+  always @*
+    if (CLK && CE) Q <= D;
+endmodule
+
+module DLNE (output reg Q, input D, CLK, CE);
+  parameter [0:0] INIT = 1'b0;
+  initial Q = INIT;
+  always @*
+    if (!CLK && CE) Q <= D;
+endmodule
+
+module DLC (output reg Q, input D, CLK, CLEAR);
+  parameter [0:0] INIT = 1'b0;
+  initial Q = INIT;
+  always @*
+    if (CLEAR) Q <= 1'b0;
+    else if (CLK) Q <= D;
+endmodule
+
+module DLCE (output reg Q, input D, CLK, CE, CLEAR);
+  parameter [0:0] INIT = 1'b0;
+  initial Q = INIT;
+  always @*
+    if (CLEAR) Q <= 1'b0;
+    else if (CLK && CE) Q <= D;
+endmodule
+
+module DLNC (output reg Q, input D, CLK, CLEAR);
+  parameter [0:0] INIT = 1'b0;
+  initial Q = INIT;
+  always @*
+    if (CLEAR) Q <= 1'b0;
+    else if (!CLK) Q <= D;
+endmodule
+
+module DLNCE (output reg Q, input D, CLK, CE, CLEAR);
+  parameter [0:0] INIT = 1'b0;
+  initial Q = INIT;
+  always @*
+    if (CLEAR) Q <= 1'b0;
+    else if (!CLK && CE) Q <= D;
+endmodule
+
+module DLP (output reg Q, input D, CLK, PRESET);
+  parameter [0:0] INIT = 1'b0;
+  initial Q = INIT;
+  always @*
+    if (PRESET) Q <= 1'b1;
+    else if (CLK) Q <= D;
+endmodule
+
+module DLPE (output reg Q, input D, CLK, CE, PRESET);
+  parameter [0:0] INIT = 1'b0;
+  initial Q = INIT;
+  always @*
+    if (PRESET) Q <= 1'b1;
+    else if (CLK && CE) Q <= D;
+endmodule
+
+module DLNP (output reg Q, input D, CLK, PRESET);
+  parameter [0:0] INIT = 1'b0;
+  initial Q = INIT;
+  always @*
+    if (PRESET) Q <= 1'b1;
+    else if (!CLK) Q <= D;
+endmodule
+
+module DLNPE (output reg Q, input D, CLK, CE, PRESET);
+  parameter [0:0] INIT = 1'b0;
+  initial Q = INIT;
+  always @*
+    if (PRESET) Q <= 1'b1;
+    else if (!CLK && CE) Q <= D;
+endmodule
 
 // TODO add more DFF sim cells
 
@@ -618,6 +713,21 @@ module OSER4(D3, D2, D1, D0, TX1, TX0, FCLK, PCLK, RESET, Q1, Q0);
 	parameter HWL = "false";
 endmodule
 
+module OSER4_MEM (Q0, Q1, D0, D1, D2, D3, TX0, TX1, PCLK, FCLK, TCLK, RESET)  ;
+    parameter GSREN = "";
+    parameter LSREN = "";
+    parameter HWL = "";
+    parameter TCLK_SOURCE = "";
+    parameter TXCLK_POL = "";
+
+    input D0, D1, D2, D3;
+    input TX0, TX1;
+    input PCLK, FCLK, TCLK, RESET;
+    output  Q0,  Q1;
+
+    parameter ID = "";
+endmodule
+
 module OSER8(D7, D6, D5, D4, D3, D2, D1, D0, TX3, TX2, TX1, TX0, FCLK, PCLK, RESET, Q1, Q0);
 	output Q1;
 	output Q0;
@@ -683,7 +793,7 @@ module OVIDEO(D6, D5, D4, D3, D2, D1, D0, FCLK, PCLK, RESET, Q);
 	parameter LSREN = "true";
 endmodule
 
-module OSER16(D15, D14, D13, D12, D11, D10, 
+module OSER16(D15, D14, D13, D12, D11, D10,
 D9, D8, D7, D6, D5, D4, D3, D2, D1, D0, FCLK, PCLK,
 RESET, Q);
 	output Q;
@@ -727,6 +837,21 @@ RESET, CALIB, D);
 
 	parameter GSREN = "false";
 	parameter LSREN = "true";
+endmodule
+
+module IDES4_MEM (Q0, Q1, Q2, Q3, D, WADDR,
+RADDR, CALIB, PCLK, FCLK, ICLK, RESET)  ;
+parameter GSREN = "";
+parameter LSREN = "";
+
+input D, ICLK, FCLK, PCLK;
+input [2:0] WADDR;
+input [2:0] RADDR;
+input CALIB, RESET;
+
+output Q0,Q1,Q2,Q3;
+
+parameter ID = "";
 endmodule
 
 module IDES8(Q7, Q6, Q5, Q4, Q3, Q2, Q1, Q0, FCLK, PCLK,
@@ -793,7 +918,7 @@ RESET, CALIB, D);
 	parameter LSREN = "true";
 endmodule
 
-module IDES16(Q15, Q14, Q13, Q12, Q11, Q10, 
+module IDES16(Q15, Q14, Q13, Q12, Q11, Q10,
 Q9, Q8, Q7, Q6, Q5, Q4, Q3, Q2, Q1, Q0, FCLK, PCLK,
 RESET, CALIB, D);
 	input D;
@@ -840,6 +965,28 @@ module IDDRC(D, CLK, CLEAR, Q0, Q1);
 	output Q1;
 	parameter Q0_INIT = 1'b0;
 	parameter Q1_INIT = 1'b0;
+endmodule
+
+module DQS(DQSR90, DQSW0, DQSW270, RPOINT, WPOINT, RVALID, RBURST, RFLAG,
+WFLAG, DQSIN, DLLSTEP, WSTEP, READ, RLOADN, RMOVE, RDIR, WLOADN, WMOVE, WDIR,
+HOLD, RCLKSEL, PCLK, FCLK, RESET) ;
+    input DQSIN,PCLK,FCLK,RESET;
+    input [3:0] READ;
+    input [2:0] RCLKSEL;
+    input [7:0] DLLSTEP;
+    input [7:0] WSTEP;
+    input RLOADN, RMOVE, RDIR, WLOADN, WMOVE, WDIR, HOLD;
+
+    output DQSR90, DQSW0, DQSW270;
+    output [2:0] RPOINT, WPOINT;
+    output RVALID,RBURST, RFLAG, WFLAG;
+
+    parameter FIFO_MODE_SEL = "";
+    parameter RD_PNTR = "";
+    parameter DQS_MODE = "";
+    parameter HWL = "";
+    parameter GSREN = "";
+    parameter ID = "";
 endmodule
 
 (* blackbox *)
@@ -953,7 +1100,7 @@ always @* begin
 			C = I0;
 		end
 		MULT: begin
-			S = I0 & I1;
+			S = (I0 & I1) ^ I3;
 			C = I0 & I1;
 		end
 	endcase
@@ -1907,12 +2054,100 @@ parameter REGULATOR_EN = 1'b0;
 endmodule
 
 (* blackbox *)
-module DCS (CLK0, CLK1, CLK2, CLK3, CLKSEL, SELFORCE, CLKOUT);
-input CLK0, CLK1, CLK2, CLK3, SELFORCE;
-input [3:0] CLKSEL;
-output CLKOUT;
-parameter DCS_MODE = "RISING";
+module EMCU (
+  input          FCLK,
+  input          PORESETN,
+  input          SYSRESETN,
+  input          RTCSRCCLK,
+  output  [15:0] IOEXPOUTPUTO,
+  output  [15:0] IOEXPOUTPUTENO,
+  input   [15:0] IOEXPINPUTI,
+  output         UART0TXDO,
+  output         UART1TXDO,
+  output         UART0BAUDTICK,
+  output         UART1BAUDTICK,
+  input          UART0RXDI,
+  input          UART1RXDI,
+  output         INTMONITOR,
+  output         MTXHRESETN,
+  output  [12:0] SRAM0ADDR,
+  output   [3:0] SRAM0WREN,
+  output  [31:0] SRAM0WDATA,
+  output         SRAM0CS,
+  input   [31:0] SRAM0RDATA,
+  output         TARGFLASH0HSEL,
+  output  [28:0] TARGFLASH0HADDR,
+  output   [1:0] TARGFLASH0HTRANS,
+  output   [2:0] TARGFLASH0HSIZE,
+  output   [2:0] TARGFLASH0HBURST,
+  output         TARGFLASH0HREADYMUX,
+  input   [31:0] TARGFLASH0HRDATA,
+  input    [2:0] TARGFLASH0HRUSER,
+  input          TARGFLASH0HRESP,
+  input          TARGFLASH0EXRESP,
+  input          TARGFLASH0HREADYOUT,
+  output         TARGEXP0HSEL,
+  output  [31:0] TARGEXP0HADDR,
+  output   [1:0] TARGEXP0HTRANS,
+  output         TARGEXP0HWRITE,
+  output   [2:0] TARGEXP0HSIZE,
+  output   [2:0] TARGEXP0HBURST,
+  output   [3:0] TARGEXP0HPROT,
+  output   [1:0] TARGEXP0MEMATTR,
+  output         TARGEXP0EXREQ,
+  output   [3:0] TARGEXP0HMASTER,
+  output  [31:0] TARGEXP0HWDATA,
+  output         TARGEXP0HMASTLOCK,
+  output         TARGEXP0HREADYMUX,
+  output         TARGEXP0HAUSER,
+  output   [3:0] TARGEXP0HWUSER,
+  input   [31:0] TARGEXP0HRDATA,
+  input          TARGEXP0HREADYOUT,
+  input          TARGEXP0HRESP,
+  input          TARGEXP0EXRESP,
+  input    [2:0] TARGEXP0HRUSER,
+  output  [31:0] INITEXP0HRDATA,
+  output         INITEXP0HREADY,
+  output         INITEXP0HRESP,
+  output         INITEXP0EXRESP,
+  output   [2:0] INITEXP0HRUSER,
+  input          INITEXP0HSEL,
+  input   [31:0] INITEXP0HADDR,
+  input    [1:0] INITEXP0HTRANS,
+  input          INITEXP0HWRITE,
+  input    [2:0] INITEXP0HSIZE,
+  input    [2:0] INITEXP0HBURST,
+  input    [3:0] INITEXP0HPROT,
+  input    [1:0] INITEXP0MEMATTR,
+  input          INITEXP0EXREQ,
+  input    [3:0] INITEXP0HMASTER,
+  input   [31:0] INITEXP0HWDATA,
+  input          INITEXP0HMASTLOCK,
+  input          INITEXP0HAUSER,
+  input    [3:0] INITEXP0HWUSER,
+  output   [3:0] APBTARGEXP2PSTRB,
+  output   [2:0] APBTARGEXP2PPROT,
+  output         APBTARGEXP2PSEL,
+  output         APBTARGEXP2PENABLE,
+  output  [11:0] APBTARGEXP2PADDR,
+  output         APBTARGEXP2PWRITE,
+  output  [31:0] APBTARGEXP2PWDATA,
+  input   [31:0] APBTARGEXP2PRDATA,
+  input          APBTARGEXP2PREADY,
+  input          APBTARGEXP2PSLVERR,
+  input    [3:0] MTXREMAP,
+  output         DAPTDO,
+  output         DAPJTAGNSW,
+  output         DAPNTDOEN,
+  input          DAPSWDITMS,
+  input          DAPTDI,
+  input          DAPNTRST,
+  input          DAPSWCLKTCK,
+  output   [3:0] TPIUTRACEDATA,
+  output         TPIUTRACECLK,
+  input    [4:0] GPINT,
+  input          FLASHERR,
+  input          FLASHINT
+
+ );
 endmodule
-
-
-

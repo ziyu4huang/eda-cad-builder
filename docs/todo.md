@@ -5,23 +5,28 @@
 
 ## A. 補上現代 SystemVerilog 前端(Ibex 能模擬、不能綜合)
 
-現況:yosys 0.44 與 iverilog v13_0 的內建 SV 前端不支援 port / parameter 宣告裡的
-套件限定型別(`ibex_pkg::alu_op_e`;第一個錯誤點 `ibex_alu.sv:10`),只有 Verilator
-吃得下 Ibex → Ibex 沒有綜合路徑,也就進不了 yosys → OpenROAD。
+現況(2026-12-13 已消解):舊 pin yosys 0.44 的內建 SV 前端不吃套件限定型別
+(`ibex_pkg::alu_op_e`,第一錯點 `ibex_alu.sv:10`)→ **升級 yosys v0.71**(sby/eqy/mcy
+同 tag 鎖步),v0.67 起內建 sv-elab(`read_slang`;slang 核心 v12.1)。決定紀錄與
+旗標對照 = [sv-frontend.md](sv-frontend.md)。
 
-- [ ] A1 盤點兩個候選並擇一(`docs/` 落一段決定紀錄)
-  - [ ] `yosys-slang` 外掛(slang 為 C++ 原始碼):量來源與安裝體積、確認 yosys 0.44
-        相容的 release、是否需要 yosys 以共享函式庫形式建置、兩平台自建可行性
-  - [ ] sv2v:Haskell;官方預建檔無 Linux arm64、原始碼建置需 GHC → 與離線自建契約衝突
-        (只作對照,除非有新的取得方式)
-- [ ] A2 vendor 選定者(`tools/vendor.sh` + `vendor/MANIFEST.txt` pin)
-- [ ] A3 `builder/<name>.sh`(離線、兩平台;沿用 common.sh 慣例)
-- [ ] A4 `builder/components.tsv` 接線(group、unit、sources、deps)+ `tools/build.sh --check`
-- [ ] A5 verify gate:yosys 經新前端讀進 Ibex 並 `synth -top ibex_core`(stat 有 cell 數)
-- [ ] A6 既有設計不退步:SERV / XLS mac16 / counter 走新舊兩種讀法結果一致(等價或 cell 數相符)
-- [ ] A7 Ibex 進 OpenROAD:asap7 或 sky130hd P&R e2e(DRC 0)→ 第二個「RTL → GDS」真設計基線
-- [ ] A8 兩平台驗證(verify / regression / audit + Linux docker 斷網)+ baseline doc + pitfalls
-- [ ] A9 回頭更新差異清單(agent-benchmarks.md §3.3 該列標為已消解)與 README 現況表
+- [x] A1 決定紀錄落檔 `docs/sv-frontend.md`(read_slang × vendored Ibex 實驗:12,537
+      generic cells、3 秒、零 patch)
+- [x] A2 vendor 四件換 pin:yosys/sby/eqy/mcy → v0.71(上游 tag 慣例已改 `v0.x`)
+- [x] A3 `builder/yosys.sh` 改寫 CMake(prefix 特例、`abc/.gitcommit` 改 hex gitlink、
+      vendored .pc 接線、autotest.sh mkdir 鎖);eqy.sh 適配 v0.71 yosys-config;
+      smtio bitwuzla patch 不再需要(v0.71 原生)
+- [x] A4 組件接線不變(yosys 名稱/group 相同),兩平台離線建置驗證
+- [x] A5 verify 72 項:新增 `read_slang` 綜合 Ibex gate;SERV / mac16 / counter /
+      asap7 全鏈不退步(兩平台 regression 對照綠)
+- [x] A7 兩平台驗證:Linux docker 斷網(verify 72/0/0 + regression 64/0/0 + audit)+
+      darwin baseline;pitfalls 更新(`write_smt2` 需 async2sync、bitwuzla patch 消解、
+      magic Linux 連環雷、sby v0.71 click/timeout、yosys 生成式測試 Makefile)
+- [x] A8 文件同步:MVP / offline-rebuild / agent-benchmarks §3.3(標已消解)/
+      regression driver 移植(MK_TEST_DIRS → make prep → `make all summary`)
+- [ ] A6 Ibex 進 OpenROAD:sky130hd 或 asap7 P&R e2e(DRC 0)→ 第二個「RTL → GDS」真設計基線
+- [ ] A8 文件同步:MVP.md 四列 tag、offline-rebuild.md、agent-benchmarks.md §3.3 標已消解、
+      README 現況表
 
 ## B. Phase 7:ORFS + sky130 + KLayout 消費端
 
@@ -34,14 +39,16 @@
 - [ ] B5 `klayout` 命令列執行檔的取得方式(ORFS 內附 DRC deck 需要;wheel 不含)
 - [ ] B6 external mirror 缺漏時的建置行為(全量模式是否強制、audit 如何記 SKIP)
 
-## C. Linux 驗證收尾(2026-12-13 起)
+## C. Linux 驗證收尾(2026-12-13)— ✅ 完成
 
-- [ ] C0 已修的兩顆 fresh-tree 雷(Cython/Tests package、numpy 15 個 tests/ 子套件;含一次「還原路徑少一層」的二過)— 詳 docs/pitfalls.md「slim 規則的潛伏雷」
-- [ ] C1 docker 斷網全量:verify 71 項(含 Magic / netgen / Ibex 新增 10 項)、regression、audit
-      (第 5 次續跑中:/tmp/eda-linux-test,/tmp/linux-p68e.log,START=pypkgs;前四次分別倒在
-       Cython/Tests、numpy tests ×2、還原路徑少一層)
-- [ ] C2 `docs/regression-baseline-linux-arm64.md` 重產並 commit
-- [ ] C3 README 的「Linux 驗證進行中」註記移除
+- [x] C0 fresh-tree 雷(Cython/Tests package、numpy 15 個 tests/ 子套件;含一次「還原路徑
+      少一層」的二過)— 詳 docs/pitfalls.md「slim 規則的潛伏雷」
+- [x] C1 docker 斷網全量:verify 71/0/0 + regression 54/0/0 + audit PASS(run #11;
+      共 11 跑 — 前四次倒在 pypkgs slim 雷,再四次倒在 magic 的 Linux 裸機雷:
+      makedbh shebang、MCPP 退化成 cpp、LDFLAGS 被清空、tclmagic.so 的 `-lm -lz`,
+      全進 pitfalls「magic 連環雷」段)
+- [x] C2 `docs/regression-baseline-linux-arm64.md` 重產(git 欄記 a4bbff062 容器樹來源)
+- [x] C3 README 的「Linux 驗證進行中」註記改為現況表述
 
 ## D. Phase 9:RISC-V 軟體工具(由小到大)
 

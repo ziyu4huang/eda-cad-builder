@@ -135,33 +135,48 @@ MAXJOBS=$(( NPROC > 8 ? 8 : NPROC ))
 echo "平行度: $MAXJOBS"
 
 # --- yosys 上游回歸(建置樹;序列執行 = 上游 make test 的語意,跨 suite 平行會踩共享暫存)---
+# v0.71 起 tests 改「生成式 Makefile」:tests/Makefile 的 MK_TEST_DIRS 逐目錄
+# generate_mk.py 產 Makefile,再逐目錄 make test(common.mk 的 YOSYS/ABC/SBY ?= 吃
+# env override → 指向 stage)。排除:verific(專有庫)、vloghtb(需網路)、arch/* vendor
+# 子目錄(只跑頂層 arch,與 0.44 時代一致)、abc_new(需上游新 ABC 整合與外部工具)、
+# functional(上游預設關)、errors/lut/pyosys/smv/sva/tools/unit(上游自標 not-run 或
+# CMake unit tests)
 YOSYS_TREE="$BUILDS_ROOT/yosys/yosys"
 if [ -d "$YOSYS_TREE/tests" ]; then
-    # 排除:verific(需專有 Verific 庫)、vloghtb(需網路抓 vloghammer)
-    suites=$(grep -oE '\+cd tests/[a-z_0-9]+' vendor/src/yosys/Makefile | awk '{print $2}' | sort -u \
-        | grep -v -E '^tests/(verific|vloghtb)$')
-    n_yosys=0
-    for s in $suites; do
-        s=${s#tests/}          # Makefile 萃取值帶 tests/ 前綴
-        d="$YOSYS_TREE/tests/$s"
-        [ -d "$d" ] || continue
-        if [ "$(suite_selected "yosys/$s")" = notrun ]; then
-            printf 'NOTRUN      yosys/%s\n' "$s" >> "$SUMMARY"
-            continue
-        fi
-        # 環境相依 suite:缺依賴 → 帶理由 SKIP(不是建置問題,是測試機工具)
-        if [ "$s" = "arch" ] && ! bash -c 'declare -A a=([k]=v)' 2>/dev/null; then
-            printf 'SKIP      yosys/%s(需 bash >= 4 的 associative array;macOS 系統 bash 為 3.2)\n' "$s" >> "$SUMMARY"
-            continue
-        fi
-        if [ "$s" = "memories" ] && ! command -v gawk >/dev/null 2>&1; then
-            printf 'SKIP      yosys/%s(需要 gawk;測試機未安裝)\n' "$s" >> "$SUMMARY"
-            continue
-        fi
-        n_yosys=$((n_yosys+1))
-        suite "yosys/$s" "$d" bash run-test.sh
-    done
-    echo "yosys suites: $n_yosys"
+    suites=$(grep -oE '^MK_TEST_DIRS \+= \./[a-z_0-9/]+' "$YOSYS_TREE/tests/Makefile" | awk '{print $3}' | sed 's|^\./||' | sort -u \
+        | grep -v -E '^(verific|vloghtb|arch/.+|abc_new.*|functional|errors|lut|pyosys|smv|sva|tools|unit)$')
+    # ⚠️ summary 掃目錄下「所有」.result — 上輪殘留(slim 掉的測試、舊 run)會變幽靈
+    #    判決;prep 前清空(common.mk clean 的最小化版)
+    if ( cd "$YOSYS_TREE/tests" && find . -name '*.result' -delete && \
+            YOSYS="$STAGE_ROOT/bin/yosys" ABC="$STAGE_ROOT/bin/yosys-abc" \
+            SBY="$STAGE_ROOT/bin/sby" make prep >/dev/null 2>&1 ); then
+        n_yosys=0
+        for s in $suites; do
+            d="$YOSYS_TREE/tests/$s"
+            [ -d "$d" ] || continue
+            if [ "$(suite_selected "yosys/$s")" = notrun ]; then
+                printf 'NOTRUN      yosys/%s\n' "$s" >> "$SUMMARY"
+                continue
+            fi
+            # 環境相依 suite:缺依賴 → 帶理由 SKIP(不是建置問題,是測試機工具)
+            if [ "$s" = "arch" ] && ! bash -c 'declare -A a=([k]=v)' 2>/dev/null; then
+                printf 'SKIP      yosys/%s(需 bash >= 4 的 associative array;macOS 系統 bash 為 3.2)\n' "$s" >> "$SUMMARY"
+                continue
+            fi
+            if [ "$s" = "memories" ] && ! command -v gawk >/dev/null 2>&1; then
+                printf 'SKIP      yosys/%s(需要 gawk;測試機未安裝)\n' "$s" >> "$SUMMARY"
+                continue
+            fi
+            n_yosys=$((n_yosys+1))
+            # 生成的 per-dir Makefile:`all` 跑測試(失敗不中斷,寫 .result)、
+            # `summary` 給總判決(有 FAIL 時 exit 非 0)— 兩個一起下,順序執行
+            suite "yosys/$s" "$d" env YOSYS="$STAGE_ROOT/bin/yosys" ABC="$STAGE_ROOT/bin/yosys-abc" \
+                SBY="$STAGE_ROOT/bin/sby" make all summary
+        done
+        echo "yosys suites: $n_yosys"
+    else
+        printf 'SKIP      yosys/_all(tests 生成失敗 — make prep;見 %s/tests 下的生成 log)\n' "$YOSYS_TREE" >> "$SUMMARY"
+    fi
 else
     printf 'SKIP      yosys/_all(找不到 %s — 先跑 tools/build.sh)\n' "$YOSYS_TREE" >> "$SUMMARY"
 fi
@@ -351,10 +366,12 @@ if [ -z "${SUITES:-}" ]; then
     echo
     echo "## 說明"
     echo
-    echo "- \`yosys/*\`:yosys-0.44 上游回歸(suite 清單取自 Makefile \`test:\` 目標,建於 _builds 建置樹;"
-    echo "  序列執行 = 上游 make test 語意;排除 verific(專有庫)與 vloghtb(需網路);"
+    echo "- \`yosys/*\`:yosys v0.71 上游回歸(suite 清單取自 tests/Makefile 的 MK_TEST_DIRS;"
+    echo "  v0.71 起為生成式 Makefile — 先 make prep 逐目錄 generate_mk.py,再逐 suite make test;"
+    echo "  YOSYS/ABC/SBY 以 env 指向 stage;序列執行 = 上游 make test 語意;排除 verific(專有庫)、"
+    echo "  vloghtb(需網路)、arch/* vendor 子目錄、abc_new(需外部工具)、上游自標 not-run 的 dirs;"
     echo "  arch 需 bash>=4、memories 需 gawk — 測試機缺依賴時記 SKIP)"
-    echo "- \`sby/*\`:SymbiYosys BMC(prove/induction)與 per-solver 引擎;upstream-tests 為 sby 自帶測試(缺依賴自動跳過)"
+    echo "- \`sby/*\`:SymbiYosys BMC(prove/induction)與 per-solver 引擎;upstream-tests 為 sby 自帶測試(缺依賴自動跳過;v0.71 起 slim 掉硬性依賴 GNU timeout 的 regression/jobserver_timeout — 見 vendor.sh)"
     echo "- \`sby/serv_alu-yices\`:SERV 真設計基線 — serv_alu bool 路徑組合性質(xor/or/and/zero)"
     echo "- \`sby/bmc-btormc\`:sby 的 btor 引擎(boolector btormc)"
     echo "- \`solver/*\`:SMT2 known-answer battery(sat + unsat)"

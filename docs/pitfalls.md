@@ -27,12 +27,27 @@
 | `-lxxx` 在 configure 檢測判 no | static archive 的依賴(pthread/dl)順序在它前面 | 依賴寫進 .pc 的 `Libs:`(sqlite3.pc:-lsqlite3 -lpthread -ldl -lm) |
 | yices 判 static gmp「not usable」 | configure 的 AC_RUN_IFELSE 檢測沒帶 `-I` 找不到 gmp.h | `CPPFLAGS="-I$LIBS_ROOT/gmp/include"` + `--with-static-gmp=<libgmp.a>` |
 
+## magic 在 Linux 裸機的連環雷(2026-12-13,runs #5–#10 實證;darwin 全被系統庫蒙混)
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| `./scripts/makedbh: cannot execute: required file not found`(make 第一步) | configure 的 `AC_PATH_PROG(PYTHON3)` 找不到 python3 → `@PYTHON3@` 被換成字面 `no` → 生成檔 shebang `#!no`;darwin 因系統有 python 蒙混 | `export PYTHON3="$STAGE_ROOT/bin/python3"` 再 configure(configure 有使用者覆寫路徑);builder 另有 shebang sed 雙保險 |
+| `minimum.tech.in:36: invalid preprocessing directive #mzrouter` | 找不到 python 時 MCPP 退化成 `$CPP -x c`,而 cpp 吃不了 magic tech 檔的 `#` 註解(scmos tech 由 preproc.py 生成) | 同上:PYTHON3 覆寫後 `MCPP = python3 preproc.py`,cpp 路徑不再被踩 |
+| `cannot find -lz`(tclmagic.so / magicexec 連結) | configure 的 `*-linux*` SHLIB 分支**無條件 `LDFLAGS=""`**,env 的 `-L zlib` 被丟掉;darwin 分支保留 env、且 macOS SDK 自帶 libz 蒙混 | make CLI 變數覆寫 `LDFLAGS=-L$LIBS_ROOT/zlib/lib`(defs.mak 的 LDFLAGS 在 linux 為空,CLI 覆寫自動傳子 make,不碰 tcl 連結規格) |
+| `tclmagic.so: undefined symbol: gzopen`(runtime;verify 第一步 magic -dnull 即死) | tclmagic.so 的規則尾只有 `-lc ${LIBS} ${LIB_SPECS}`(ZLIB_FLAG 不在該規則上);`${LIBS}` 在 linux 為空 → `-lz` 沒進連結 → gzopen/gzdopen 留 UND。縮小實驗:ld 對 `-shared` + 靜態 libz.a **會**拉成員(即使 `--version-script local: *;` 把它藏成 local,內部引用照樣解析),前提是 `-lz` 有上台面 | make CLI 覆寫 `LIBS="-lm -lz"`(兩個都要:`-lm` 給 static libtcl8.6.a 的 exp/log…、`-lz` 給 .so 的 calma/cif/ext2spice)。⚠️ 只補 `-lm` 會蓋掉同名變數原有的 `-lz`(run #10 的二過) |
+
+**通則重申**:magic 這類 autotools 老專案的「darwin 綠」不代表 Linux 綠 — 系統 SDK
+(libz.dylib、libSystem 的 libm、dyld 的 bundle 符號解析)各矇掉一層,四顆雷要靠
+Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也藉此補了 `|| true`
+(工具崩潰必須判 `bad`,不是殺死整個 verify)。
+
 ## 上游怪癖(版本綁定)
 
 | 症狀 | 根因 | 修法 |
 |---|---|---|
 | bitwuzla configure 試圖上網抓 cadical | meson wrap 的 subproject 目錄名由 wrap 的 `directory = <name>` 決定(非 subproject 名);有 wrap-file 時還要 `.meson-subproject-wrap-hash.txt` | 置放來源到 wrap 指定的目錄名 + 寫入 wrap 檔 sha256;bitwuzla 0.9.1 pin cadical **rel-2.1.2**(master 已是 3.0.1,勿混用 packagefiles) |
-| sby 呼叫 bitwuzla 報 `invalid option '--smt2'` | yosys-0.44 smtio 用舊旗標;bitwuzla ≥0.8 移除 `--smt2`/`-i` | yosys.sh 安裝後 patch smtio.py(bitwuzla 專屬無旗標 branch;boolector 仍需 `--smt2 -i`) |
+| yosys v0.71 `write_smt2` 報 `Unsupported cell type $check`(0.44 時代 `prep` 完直接寫即可)| v0.71 拒收 assert/assume(`$check` cell)— 要求先過 `async2sync`(或 `clk2fflogic`)把 formal 性質落地;sby 前端不受影響(它自己按 mode 插前置)| 直接驅動 yosys-smtbmc 的流程在 `prep` 之後補 `async2sync`(verify.sh smtbmc gate 已改)|
+| sby 呼叫 bitwuzla 報 `invalid option '--smt2'` | **已隨 yosys v0.71 消解**:新版 smtio(backends/smt2/smtio.py)原生探測 `--lang`、無旗標驅動 bitwuzla;0.44 時代的「安裝後 patch smtio.py」已自 builder/yosys.sh 拿掉 | (歷史修法:0.44 的 smtio 用舊旗標,安裝後 patch bitwuzla 專屬無旗標 branch) |
 | `./iverilog-產物` 無法直接執行(空 `#! ` shebang) | vvp.conf 的 `flag:VVP_EXECUTABLE` 被刪(prefix=/ 的絕對路徑不可用) | 改寫成 `flag:VVP_EXECUTABLE=/usr/bin/env vvp`(PATH 式可搬遷);yosys 測試 bram/fmt/sim/various 依賴此行為 |
 | iverilog `FST support disabled since zlib not available` | configure 偵測不到 zlib(裸 Linux);且命令列 `LDFLAGS=` 會**覆蓋 env LDFLAGS** | 餵 vendored zlib;Linux 的 `--allow-multiple-definition` 要把 `-L` 併進同一個命令列 LDFLAGS |
 | libffi make 在 doc/ 掛 makeinfo | git tree 無預生成 info;`MAKEINFO=true` 擋不住子目錄規則 | build 前 `touch doc/libffi.info` |

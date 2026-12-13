@@ -8,7 +8,7 @@ EOT
 cat > $1.ys <<EOT
 echo on
 
-read_ilang $1.il
+read_rtlil $1.il
 hierarchy; proc; opt
 rename -top uut
 design -save gold
@@ -30,4 +30,3 @@ set -ex
 ../../yosys -l $1.log -q $1.ys
 NuSMV -bmc $1.smv >> $1.log
 grep "^-- invariant .* is true" $1.log
-

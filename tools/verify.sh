@@ -181,8 +181,11 @@ fi
 
 echo "== formal(sby/smtbmc)smoke =="
 # yosys write_smt2 → yosys-smtbmc(直接驅動,不經 sby)
+# ⚠️ v0.71 起前置流程需要 async2sync:write_smt2 拒收 $check(assert/assume)cell
+#    — 0.44 時代 prep 完直接寫即可,升級後不加會 "Unsupported cell type $check"
+#    (sby 前端不受影響:sby 自己按 mode 插 formal 前置)
 guard yosys,yices
-if yosys -p "read_verilog -formal tests/formal/counter_fv.v; prep -top counter_fv; write_smt2 -wires $WORK/counter_fv.smt2" >/dev/null 2>&1 \
+if yosys -p "read_verilog -formal tests/formal/counter_fv.v; prep -top counter_fv; async2sync; write_smt2 -wires $WORK/counter_fv.smt2" >/dev/null 2>&1 \
    && yosys-smtbmc -s yices -t 6 "$WORK/counter_fv.smt2" > "$WORK/smtbmc.log" 2>&1 \
    && grep -qi "pass" "$WORK/smtbmc.log"; then
     ok "yosys write_smt2 → yosys-smtbmc(yices)-t 6 ($WORK/smtbmc.log)"
@@ -517,8 +520,11 @@ guard magic; run "magic"       magic --version
 guard netgen; run "netgen-lvs" netgen-lvs -batch --version
 guard magic,netgen
 # (1) 乾淨版圖:DRC 0 違規類
+# ⚠️ 這些 run 子 shell 是「裸呼叫」:工具崩潰(nonzero exit)在 set -e 下會殺死整個
+#    verify 而不是判 bad — 判定一律走下面的 grep,故加 || true(2026-12-13 Linux
+#    docker run #9 實證:tclmagic.so gzopen 崩潰直接終結 verify)
 cat "$PV/nfet_draw.tcl" "$PV/nfet_flow.tcl" > "$PV/clean.in"
-( cd "$PV" && magic -dnull -noconsole < clean.in > clean.log 2>&1 )
+( cd "$PV" && magic -dnull -noconsole < clean.in > clean.log 2>&1 ) || true
 if grep -q "^DRC_TYPES=0$" "$PV/clean.log"; then
     ok "Magic DRC:SCMOS nfet 版圖零違規(drc check + listall)"
 else
@@ -537,14 +543,14 @@ else
     bad "GDS 讀回(見 $PV/clean.log)"
 fi
 # (4)(5) netgen LVS:版圖網表 vs 原理圖 — 正確要比對成功、錯誤網表必須被拒
-( cd "$PV" && LVS_SCH=nfet_sch.spice LVS_LOG=lvs.log netgen-lvs -batch source lvs.tcl > lvs.out 2>&1 )
+( cd "$PV" && LVS_SCH=nfet_sch.spice LVS_LOG=lvs.log netgen-lvs -batch source lvs.tcl > lvs.out 2>&1 ) || true
 if grep -q "Netlists match uniquely" "$PV/lvs.log" 2>/dev/null \
    && grep -q "Final result: Circuits match uniquely" "$PV/lvs.log"; then
     ok "netgen LVS:版圖網表 = 原理圖(Netlists match uniquely;ports 與屬性皆符)"
 else
     bad "netgen LVS 正向比對(見 $PV/lvs.out / lvs.log)"
 fi
-( cd "$PV" && LVS_SCH=nfet_sch_wrong.spice LVS_LOG=lvs_wrong.log netgen-lvs -batch source lvs.tcl > lvs_wrong.out 2>&1 )
+( cd "$PV" && LVS_SCH=nfet_sch_wrong.spice LVS_LOG=lvs_wrong.log netgen-lvs -batch source lvs.tcl > lvs_wrong.out 2>&1 ) || true
 if grep -q "Netlists do not match" "$PV/lvs_wrong.log" 2>/dev/null; then
     ok "netgen LVS 負向:串聯兩顆的原理圖被拒(比對有鑑別力)"
 else
@@ -554,7 +560,7 @@ fi
 #    (在子目錄跑:負向版圖的萃取會覆寫 nfet.spice/.ext,不可污染上面的 LVS 產物)
 PVB="$PV/bad"; mkdir -p "$PVB"
 cat "$PV/nfet_bad.tcl" "$PV/nfet_flow.tcl" > "$PVB/bad.in"
-( cd "$PVB" && magic -dnull -noconsole < bad.in > bad.log 2>&1 )
+( cd "$PVB" && magic -dnull -noconsole < bad.in > bad.log 2>&1 ) || true
 if [ "$(grep "^DRC_TYPES=" "$PVB/bad.log" | cut -d= -f2)" -gt 0 ] 2>/dev/null \
    && grep -q "^DRC_WHY: Diffusion spacing must be at least 3" "$PVB/bad.log"; then
     ok "Magic DRC 負向:2λ diffusion 間距被抓到(偵測有鑑別力)"
@@ -579,7 +585,10 @@ else
     bad "Verilator lint Ibex(見 $IW/lint.log)"
 fi
 # verilator 的 -j 上限 16,且 5.x 要寫成 "-j N"(帶空格;"-j18"/"-j16" 皆報 Invalid option)
-IJ=$NPROC; [ "$IJ" -gt 16 ] && IJ=16
+# ⚠️ set -e 下不可寫 `[ … ] && …` 單行:NPROC ≤ 16 時條件為假 → 整個 verify 被殺
+#    (與 common.sh bash3.2 GROUPS 教訓同類;用 if 形式)
+IJ=$NPROC
+if [ "$IJ" -gt 16 ]; then IJ=16; fi
 if ( cd "$IW" && verilator --binary -j "$IJ" -O1 --timing -Wno-fatal $IBEX_INC $IBEX_FILES \
         "$REPO_ROOT/tests/ibex/tb_ibex_core.sv" --top-module tb_ibex_core > build.log 2>&1 ) \
    && ( cd "$IW" && ./obj_dir/Vtb_ibex_core > sim.log 2>&1 ) \
@@ -587,6 +596,18 @@ if ( cd "$IW" && verilator --binary -j "$IJ" -O1 --timing -Wno-fatal $IBEX_INC $
     ok "Ibex 執行程式:RV32I 加法 → store 寫出 42(Verilator --binary,$(grep -o 'after [0-9]* cycles' "$IW/sim.log"))"
 else
     bad "Ibex 執行程式(見 $IW/build.log / sim.log)"
+fi
+
+# yosys 內建 sv-elab(read_slang;v0.71 起):Ibex 的綜合路徑 — 0.44 的內建 Verilog
+# 前端在 ibex_alu.sv:10(套件限定型別)即炸;決定紀錄與旗標對照 = docs/sv-frontend.md
+guard yosys
+if yosys -p "read_slang --top ibex_core $IBEX_INC $IBEX_FILES; synth -top ibex_core; stat" \
+        > "$IW/slang_synth.log" 2>&1 \
+   && grep -q "^=== ibex_core ===$" "$IW/slang_synth.log" \
+   && grep -qE "^ +[0-9]+ cells$" "$IW/slang_synth.log"; then
+    ok "yosys read_slang 綜合 Ibex(RV32IMC → generic netlist,$(grep -E '^ +[0-9]+ cells$' "$IW/slang_synth.log" | head -1 | tr -d ' ') from stat)"
+else
+    bad "yosys read_slang 綜合 Ibex(見 $IW/slang_synth.log)"
 fi
 
 echo "== summary: $pass pass, $fail fail, $skip skip =="

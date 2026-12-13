@@ -460,18 +460,6 @@ void Experiment2( BFunc * pFunc )
 ///                       SINGLE OUTPUT FUNCTION                     ///
 ////////////////////////////////////////////////////////////////////////
 
-// the bit count for the first 256 integer numbers
-//static unsigned char BitCount8[256] = {
-//    0,1,1,2,1,2,2,3,1,2,2,3,2,3,3,4,1,2,2,3,2,3,3,4,2,3,3,4,3,4,4,5,
-//    1,2,2,3,2,3,3,4,2,3,3,4,3,4,4,5,2,3,3,4,3,4,4,5,3,4,4,5,4,5,5,6,
-//    1,2,2,3,2,3,3,4,2,3,3,4,3,4,4,5,2,3,3,4,3,4,4,5,3,4,4,5,4,5,5,6,
-//    2,3,3,4,3,4,4,5,3,4,4,5,4,5,5,6,3,4,4,5,4,5,5,6,4,5,5,6,5,6,6,7,
-//    1,2,2,3,2,3,3,4,2,3,3,4,3,4,4,5,2,3,3,4,3,4,4,5,3,4,4,5,4,5,5,6,
-//    2,3,3,4,3,4,4,5,3,4,4,5,4,5,5,6,3,4,4,5,4,5,5,6,4,5,5,6,5,6,6,7,
-//    2,3,3,4,3,4,4,5,3,4,4,5,4,5,5,6,3,4,4,5,4,5,5,6,4,5,5,6,5,6,6,7,
-//    3,4,4,5,4,5,5,6,4,5,5,6,5,6,6,7,4,5,5,6,5,6,6,7,5,6,6,7,6,7,7,8
-//};
-
 /////////////////////////////////////////////////////////////
 static int s_SuppSize[MAXOUTPUTS];
 int CompareSupports( int *ptrX, int *ptrY )
@@ -602,8 +590,8 @@ DdNode * GetSingleOutputFunction( DdManager * dd, DdNode ** pbOuts, int nOuts, D
 DdNode * GetSingleOutputFunctionRemapped( DdManager * dd, DdNode ** pOutputs, int nOuts, DdNode ** pbVarsEnc, int nVarsEnc )
 // returns the ADD of the remapped function
 {
-    static int Permute[MAXINPUTS];
-    static DdNode * pRemapped[MAXOUTPUTS];
+    static ABC_THREAD_LOCAL int Permute[MAXINPUTS];
+    static ABC_THREAD_LOCAL DdNode * pRemapped[MAXOUTPUTS];
 
     DdNode * bSupp, * bTemp;
     int i, Counter;
@@ -660,10 +648,10 @@ DdNode * GetSingleOutputFunctionRemapped( DdManager * dd, DdNode ** pOutputs, in
 DdNode * GetSingleOutputFunctionRemappedNewDD( DdManager * dd, DdNode ** pOutputs, int nOuts, DdManager ** DdNew )
 // returns the ADD of the remapped function
 {
-    static int Permute[MAXINPUTS];
-    static DdNode * pRemapped[MAXOUTPUTS];
+    static ABC_THREAD_LOCAL int Permute[MAXINPUTS];
+    static ABC_THREAD_LOCAL DdNode * pRemapped[MAXOUTPUTS];
 
-    static DdNode * pbVarsEnc[MAXINPUTS];
+    static ABC_THREAD_LOCAL DdNode * pbVarsEnc[MAXINPUTS];
     int nVarsEnc;
 
     DdManager * ddnew;
@@ -1262,4 +1250,3 @@ cuddBddTransferPermuteRecur( DdManager * ddS,
 
 
 ABC_NAMESPACE_IMPL_END
-

@@ -62,7 +62,7 @@ int * Abc_SclHashLookup( SC_Lib * p, char * pName )
     assert( 0 );
     return NULL;
 }
-void Abc_SclHashCells( SC_Lib * p )
+int Abc_SclHashCells( SC_Lib * p )
 {
     SC_Cell * pCell;
     int i, * pPlace;
@@ -72,11 +72,14 @@ void Abc_SclHashCells( SC_Lib * p )
     SC_LibForEachCell( p, pCell, i )
     {
         pPlace = Abc_SclHashLookup( p, pCell->pName );
-        if ( *pPlace != -1 && pCell->pName )
+        if ( *pPlace != -1 )
+        {
             printf( "There are two standard cells with the same name (%s).\n", pCell->pName );
-        assert( *pPlace == -1 );
+            return 0;
+        }
         *pPlace = i;
     }
+    return 1;
 }
 int Abc_SclCellFind( SC_Lib * p, char * pName )
 {
@@ -609,7 +612,7 @@ float Abc_SclComputeAreaClass( SC_Cell * pRepr )
 void Abc_SclMarkSkippedCells( SC_Lib * p )
 {
     char FileName[1000];
-    char Buffer[1000], * pName;
+    char Buffer[1000], * pName, * pSave;
     SC_Cell * pCell;
     FILE * pFile;
     int CellId, nSkipped = 0;
@@ -619,7 +622,8 @@ void Abc_SclMarkSkippedCells( SC_Lib * p )
         return;
     while ( fgets( Buffer, 999, pFile ) != NULL )
     {
-        pName = strtok( Buffer, "\r\n\t " );
+        pSave = NULL;
+        pName = Abc_UtilStrtok( Buffer, "\r\n\t ", &pSave );
         if ( pName == NULL )
             continue;
         CellId = Abc_SclCellFind( p, pName );
@@ -747,6 +751,14 @@ void Abc_SclLibNormalizeSurface( SC_Surface * p, float Time, float Load )
         Vec_FltForEachEntry( vArray, Entry, i ) // delay/slew
             Vec_FltWriteEntry( vArray, i, Time * Entry );
 }
+void Abc_SclLibNormalizeSurfaceIndex( SC_Surface * p, float Time, float Load )
+{
+    int i; float Entry;
+    Vec_FltForEachEntry( &p->vIndex0, Entry, i ) // slew
+        Vec_FltWriteEntry( &p->vIndex0, i, Time * Entry );
+    Vec_FltForEachEntry( &p->vIndex1, Entry, i ) // load
+        Vec_FltWriteEntry( &p->vIndex1, i, Load * Entry );
+}
 void Abc_SclLibNormalize( SC_Lib * p )
 {
     SC_WireLoad * pWL;
@@ -780,6 +792,8 @@ void Abc_SclLibNormalize( SC_Lib * p )
             Abc_SclLibNormalizeSurface( &pTiming->pCellFall, Time, Load );
             Abc_SclLibNormalizeSurface( &pTiming->pRiseTrans, Time, Load );
             Abc_SclLibNormalizeSurface( &pTiming->pFallTrans, Time, Load );
+            Abc_SclLibNormalizeSurfaceIndex( &pTiming->pRisePower, Time, Load );
+            Abc_SclLibNormalizeSurfaceIndex( &pTiming->pFallPower, Time, Load );
         }
     }
 }
@@ -846,7 +860,7 @@ Mio_Library_t * Abc_SclDeriveGenlibSimple( void * pScl )
 {
     SC_Lib * p = (SC_Lib *)pScl;
     Vec_Str_t * vStr = Abc_SclProduceGenlibStrSimple( p );
-    Mio_Library_t * pLib = Mio_LibraryRead( p->pFileName, Vec_StrArray(vStr), NULL, 0 );  
+    Mio_Library_t * pLib = Mio_LibraryRead( p->pFileName, Vec_StrArray(vStr), NULL, 0, 0 );  
     Vec_StrFree( vStr );
     if ( pLib )
         printf( "Derived GENLIB library \"%s\" with %d gates.\n", p->pName, SC_LibCellNum(p) );
@@ -867,13 +881,13 @@ Mio_Library_t * Abc_SclDeriveGenlibSimple( void * pScl )
   SeeAlso     []
 
 ***********************************************************************/
-Vec_Str_t * Abc_SclProduceGenlibStr( SC_Lib * p, float Slew, float Gain, int nGatesMin, int * pnCellCount )
+Vec_Str_t * Abc_SclProduceGenlibStr( SC_Lib * p, float Slew, float Gain, int nGatesMin, int fUseAll, int * pnCellCount )
 {
     char Buffer[200];
     Vec_Str_t * vStr;
     SC_Cell * pRepr;
-    SC_Pin * pPin;
-    int i, k, Count = 2, nClassMax = 0;
+    SC_Pin * pPin, * pPinOut;
+    int i, j, k, Count = 2, nClassMax = 0;
     // find the largest number of cells in a class
     SC_LibForEachCellClass( p, pRepr, i )
         if ( pRepr->n_outputs == 1 )
@@ -886,38 +900,95 @@ Vec_Str_t * Abc_SclProduceGenlibStr( SC_Lib * p, float Slew, float Gain, int nGa
     vStr = Vec_StrAlloc( 1000 );
     Vec_StrPrintStr( vStr, "GATE _const0_            0.00 z=CONST0;\n" );
     Vec_StrPrintStr( vStr, "GATE _const1_            0.00 z=CONST1;\n" );
-    SC_LibForEachCellClass( p, pRepr, i )
+    if ( fUseAll )
     {
-        if ( pRepr->n_inputs == 0 )
-            continue;
-        if ( pRepr->n_outputs > 1 )
-            continue;
-        if ( nGatesMin && pRepr->n_inputs > 2 && Abc_SclClassCellNum(pRepr) < nGatesMin )
-            continue;
-        assert( strlen(pRepr->pName) < 200 );
-        Vec_StrPrintStr( vStr, "GATE " );
-        sprintf( Buffer, "%-16s", pRepr->pName );
-        Vec_StrPrintStr( vStr, Buffer );
-        Vec_StrPrintStr( vStr, " " );
-//        sprintf( Buffer, "%7.2f", Abc_SclComputeAreaClass(pRepr) );
-        sprintf( Buffer, "%7.2f", pRepr->area );
-        Vec_StrPrintStr( vStr, Buffer );
-        Vec_StrPrintStr( vStr, " " );
-        Vec_StrPrintStr( vStr, SC_CellPinName(pRepr, pRepr->n_inputs) );
-        Vec_StrPrintStr( vStr, "=" );
-        Vec_StrPrintStr( vStr, SC_CellPinOutFunc(pRepr, 0) ? SC_CellPinOutFunc(pRepr, 0) : "?" );
-        Vec_StrPrintStr( vStr, ";\n" );
-        SC_CellForEachPinIn( pRepr, pPin, k )
+        SC_LibForEachCell( p, pRepr, i )
         {
-            float Delay = Abc_SclComputeDelayClassPin( p, pRepr, k, Slew, Gain );
-            assert( Delay > 0 );
-            Vec_StrPrintStr( vStr, "         PIN " );
-            sprintf( Buffer, "%-4s", pPin->pName );
-            Vec_StrPrintStr( vStr, Buffer );
-            sprintf( Buffer, " UNKNOWN  1  999  %7.2f  0.00  %7.2f  0.00\n", Delay, Delay );
-            Vec_StrPrintStr( vStr, Buffer );
+            if ( pRepr->n_inputs == 0 )
+                continue;
+            //if ( pRepr->n_outputs > 1 )
+            //    continue;
+            if ( nGatesMin && pRepr->n_inputs > 2 && Abc_SclClassCellNum(pRepr) < nGatesMin )
+                continue;
+            SC_CellForEachPinOut( pRepr, pPinOut, j )
+            {
+                SC_CellForEachPinIn( pRepr, pPin, k )
+                {
+                    float Delay = Abc_SclComputeDelayClassPin( p, pRepr, k, Slew, Gain );
+                    if ( Delay <= 0 ) {
+                        printf( "Cell %s cannot be used because delay of a pin is <= 0.\n", pRepr->pName );
+                        break;
+                    }
+                }
+                if ( k < pRepr->n_inputs )
+                    break;
+            }
+            if ( j < pRepr->n_outputs )
+                continue;
+            SC_CellForEachPinOut( pRepr, pPinOut, j )
+            {
+                assert( strlen(pRepr->pName) < 200 );
+                Vec_StrPrintStr( vStr, "GATE " );
+                sprintf( Buffer, "%-16s", pRepr->pName );
+                Vec_StrPrintStr( vStr, Buffer );
+                Vec_StrPrintStr( vStr, " " );
+        //        sprintf( Buffer, "%7.2f", Abc_SclComputeAreaClass(pRepr) );
+                sprintf( Buffer, "%7.2f", pRepr->area );
+                Vec_StrPrintStr( vStr, Buffer );
+                Vec_StrPrintStr( vStr, " " );
+                Vec_StrPrintStr( vStr, SC_CellPinName(pRepr, j) );
+                Vec_StrPrintStr( vStr, "=" );
+                Vec_StrPrintStr( vStr, SC_CellPinOutFunc(pRepr, j-pRepr->n_inputs) ? SC_CellPinOutFunc(pRepr, j-pRepr->n_inputs) : "?" );
+                Vec_StrPrintStr( vStr, ";\n" );
+                SC_CellForEachPinIn( pRepr, pPin, k )
+                {
+                    float Delay = Abc_SclComputeDelayClassPin( p, pRepr, k, Slew, Gain );
+                    assert( Delay > 0 );
+                    Vec_StrPrintStr( vStr, "         PIN " );
+                    sprintf( Buffer, "%-4s", pPin->pName );
+                    Vec_StrPrintStr( vStr, Buffer );
+                    sprintf( Buffer, " UNKNOWN  1  999  %7.2f  0.00  %7.2f  0.00\n", Delay, Delay );
+                    Vec_StrPrintStr( vStr, Buffer );
+                }
+                Count++;
+            }
         }
-        Count++;
+    }
+    else
+    {
+        SC_LibForEachCellClass( p, pRepr, i )
+        {
+            if ( pRepr->n_inputs == 0 )
+                continue;
+            if ( pRepr->n_outputs > 1 )
+                continue;
+            if ( nGatesMin && pRepr->n_inputs > 2 && Abc_SclClassCellNum(pRepr) < nGatesMin )
+                continue;
+            assert( strlen(pRepr->pName) < 200 );
+            Vec_StrPrintStr( vStr, "GATE " );
+            sprintf( Buffer, "%-16s", pRepr->pName );
+            Vec_StrPrintStr( vStr, Buffer );
+            Vec_StrPrintStr( vStr, " " );
+    //        sprintf( Buffer, "%7.2f", Abc_SclComputeAreaClass(pRepr) );
+            sprintf( Buffer, "%7.2f", pRepr->area );
+            Vec_StrPrintStr( vStr, Buffer );
+            Vec_StrPrintStr( vStr, " " );
+            Vec_StrPrintStr( vStr, SC_CellPinName(pRepr, pRepr->n_inputs) );
+            Vec_StrPrintStr( vStr, "=" );
+            Vec_StrPrintStr( vStr, SC_CellPinOutFunc(pRepr, 0) ? SC_CellPinOutFunc(pRepr, 0) : "?" );
+            Vec_StrPrintStr( vStr, ";\n" );
+            SC_CellForEachPinIn( pRepr, pPin, k )
+            {
+                float Delay = Abc_SclComputeDelayClassPin( p, pRepr, k, Slew, Gain );
+                assert( Delay > 0 );
+                Vec_StrPrintStr( vStr, "         PIN " );
+                sprintf( Buffer, "%-4s", pPin->pName );
+                Vec_StrPrintStr( vStr, Buffer );
+                sprintf( Buffer, " UNKNOWN  1  999  %7.2f  0.00  %7.2f  0.00\n", Delay, Delay );
+                Vec_StrPrintStr( vStr, Buffer );
+            }
+            Count++;
+        }
     }
     Vec_StrPrintStr( vStr, "\n.end\n" );
     Vec_StrPush( vStr, '\0' );
@@ -1012,7 +1083,7 @@ void Abc_SclDumpGenlib( char * pFileName, SC_Lib * p, float SlewInit, float Gain
         printf( "Cannot open file \"%s\" for writing.\n", FileName );
         return;
     }
-    vStr = Abc_SclProduceGenlibStr( p, Slew, Gain, nGatesMin, &nCellCount );
+    vStr = Abc_SclProduceGenlibStr( p, Slew, Gain, nGatesMin, 0, &nCellCount );
     fprintf( pFile, "%s", Vec_StrArray(vStr) );
     Vec_StrFree( vStr );
     fclose( pFile );
@@ -1026,10 +1097,10 @@ Mio_Library_t * Abc_SclDeriveGenlib( void * pScl, void * pMio, float SlewInit, f
     Vec_Str_t * vStr;
     Mio_Library_t * pLib;
     if ( pMio == NULL )
-        vStr = Abc_SclProduceGenlibStr( p, Slew, Gain, nGatesMin, &nCellCount );
+        vStr = Abc_SclProduceGenlibStr( p, Slew, Gain, nGatesMin, 0, &nCellCount );
     else
         vStr = Abc_SclProduceGenlibStrProfile( p, (Mio_Library_t *)pMio, Slew, Gain, nGatesMin, &nCellCount );
-    pLib = Mio_LibraryRead( p->pFileName, Vec_StrArray(vStr), NULL, 0 );  
+    pLib = Mio_LibraryRead( p->pFileName, Vec_StrArray(vStr), NULL, 0, 0 );  
     Vec_StrFree( vStr );
     if ( !pLib )
         printf( "Reading library has filed.\n" );
@@ -1049,7 +1120,7 @@ Mio_Library_t * Abc_SclDeriveGenlib( void * pScl, void * pMio, float SlewInit, f
   SeeAlso     []
 
 ***********************************************************************/
-void Abc_SclInstallGenlib( void * pScl, float SlewInit, float Gain, int nGatesMin )
+void Abc_SclInstallGenlib( void * pScl, float SlewInit, float Gain, int fUseAll, int nGatesMin )
 {
     SC_Lib * p = (SC_Lib *)pScl;
     Vec_Str_t * vStr, * vStr2;
@@ -1058,7 +1129,7 @@ void Abc_SclInstallGenlib( void * pScl, float SlewInit, float Gain, int nGatesMi
     if ( Gain == 0 )
         vStr = Abc_SclProduceGenlibStrSimple(p);
     else
-        vStr = Abc_SclProduceGenlibStr( p, Slew, Gain, nGatesMin, &nGateCount );
+        vStr = Abc_SclProduceGenlibStr( p, Slew, Gain, nGatesMin, fUseAll, &nGateCount );
     vStr2 = Vec_StrDup( vStr );
     RetValue = Mio_UpdateGenlib2( vStr, vStr2, p->pName, 0 );
     Vec_StrFree( vStr );
@@ -1077,4 +1148,3 @@ void Abc_SclInstallGenlib( void * pScl, float SlewInit, float Gain, int nGatesMi
 
 
 ABC_NAMESPACE_IMPL_END
-

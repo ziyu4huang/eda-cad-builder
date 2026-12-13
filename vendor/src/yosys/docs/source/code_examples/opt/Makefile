@@ -1,20 +1,18 @@
-PROGRAM_PREFIX :=
-
-YOSYS ?= ../../../../$(PROGRAM_PREFIX)yosys
+include ../../../common.mk
 
 DOT_NAMES = opt_share opt_muxtree opt_merge opt_expr
 
 DOTS := $(addsuffix .dot,$(DOT_NAMES))
 
-all: dots
+.PHONY: all dots examples
+all: dots examples
 dots: $(DOTS)
+examples:
 
-%_full.dot: %.ys
-	$(YOSYS) $<
-
-%.dot: %_full.dot
-	gvpack -u $*_full.dot -o $@
+%.dot: %.ys
+	@$(YOSYS) $< >/dev/null 2>&1
+	@gvpack -u -o $@ $*_full.dot >/dev/null 2>&1
 
 .PHONY: clean
 clean:
-	rm -f *.dot
+	@rm -f *.dot

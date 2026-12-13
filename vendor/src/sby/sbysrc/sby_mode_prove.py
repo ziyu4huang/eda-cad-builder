@@ -42,9 +42,17 @@ def run(task):
             import sby_engine_aiger
             sby_engine_aiger.run("prove", task, engine_idx, engine)
 
+        elif engine[0] == "btor":
+            import sby_engine_btor
+            sby_engine_btor.run("prove", task, engine_idx, engine)
+
         elif engine[0] == "abc":
             import sby_engine_abc
             sby_engine_abc.run("prove", task, engine_idx, engine)
+
+        elif engine[0] == "itp":
+            import sby_engine_itp
+            sby_engine_itp.run("prove", task, engine_idx, engine)
 
         elif engine[0] == "none":
             pass

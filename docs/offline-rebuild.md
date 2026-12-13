@@ -97,7 +97,7 @@ grep -rEn "curl |wget |git clone|git fetch|git pull|https?://" tools/build.sh bu
 | nextpnr-ice40 | cmake | 兩段式:`icestorm-bba`(chipdb.py 產 .bba)→ import(bbasm embed) |
 | prjtrellis | cmake | 套件 python 編 pytrellis(建置期);ecppack/ecpunpack/ecppll 進套件 bin;share/trellis(database/misc/util/timing)進套件 — ecppack 以「相對執行檔」解析 database,天然可搬遷 |
 | nextpnr-ecp5 | cmake | `-DTRELLIS_INSTALL_PREFIX`;chipdb 由 trellis_import.py(pytrellis)產 .bba → bbasm embed;裝置 25k/45k/85k |
-| yosys(0.44) | Makefile | `config-clang`/`config-gcc`;樹內 ABC;**ENABLE_TCL=1(vendored tcl)+ ENABLE_PLUGINS=1(vendored libffi)** |
+| yosys(v0.71) | CMake(v0.71 捨 GNUmakefile)| 內建 sv-elab(`read_slang`;slang 核心 v12.1);`-DCMAKE_INSTALL_PREFIX=/usr`(GNUInstallDirs 對 prefix=/ 會加 usr/ 前綴)→ install 期 `--prefix /`;`YOSYS_WITHOUT_READLINE=ON` 兩平台、`YOSYS_ENABLE_UNIT_TESTS=OFF`、slang 開;vendored zlib/libffi/tcl 走 PKG_CONFIG_PATH(`.pc`);darwin frameworks 走 LDFLAGS;樹內 ABC(`abc/.gitcommit` 須寫 hex gitlink);bison ≥3.6 來 _toolchain — 旗標對照表見 [sv-frontend.md](sv-frontend.md) |
 | iverilog | autoconf | git tree 需要 `autoconf.sh`(gperf + autoconf) |
 | verilator | autoconf | git tree 需要 `autoconf` |
 | ngspice | autotools | `--with-readline=no`(內建 tecla,免 curses 依賴鏈)`--enable-xspice`(47 的 cktsopt.c 無條件引用 XSPICE-only enum,disable 必炸)`--enable-relpath` 可搬遷 |

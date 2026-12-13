@@ -198,9 +198,14 @@ struct value : public expr_base<value<Bits>> {
 	value<NewBits> trunc() const {
 		static_assert(NewBits <= Bits, "trunc() may not increase width");
 		value<NewBits> result;
-		for (size_t n = 0; n < result.chunks; n++)
-			result.data[n] = data[n];
-		result.data[result.chunks - 1] &= result.msb_mask;
+		if (chunks == 1 && result.chunks == 1) {
+			// DCE loop as early as possible in common case
+			result.data[0] = data[0] & result.msb_mask;
+		} else {
+			for (size_t n = 0; n < result.chunks; n++)
+				result.data[n] = data[n];
+			result.data[result.chunks - 1] &= result.msb_mask;
+		}
 		return result;
 	}
 
@@ -209,8 +214,13 @@ struct value : public expr_base<value<Bits>> {
 	value<NewBits> zext() const {
 		static_assert(NewBits >= Bits, "zext() may not decrease width");
 		value<NewBits> result;
-		for (size_t n = 0; n < chunks; n++)
-			result.data[n] = data[n];
+		if (chunks == 1 && result.chunks == 1) {
+			// DCE loop as early as possible in common case
+			result.data[0] = data[0];
+		} else {
+			for (size_t n = 0; n < chunks; n++)
+				result.data[n] = data[n];
+		}
 		return result;
 	}
 
@@ -219,8 +229,13 @@ struct value : public expr_base<value<Bits>> {
 	value<NewBits> sext() const {
 		static_assert(NewBits >= Bits, "sext() may not decrease width");
 		value<NewBits> result;
-		for (size_t n = 0; n < chunks; n++)
-			result.data[n] = data[n];
+		if (chunks == 1 && result.chunks == 1) {
+			// DCE loop as early as possible in common case
+			result.data[0] = data[0];
+		} else {
+			for (size_t n = 0; n < chunks; n++)
+				result.data[n] = data[n];
+		}
 		if (is_neg()) {
 			result.data[chunks - 1] |= ~msb_mask;
 			for (size_t n = chunks; n < result.chunks; n++)
@@ -237,15 +252,20 @@ struct value : public expr_base<value<Bits>> {
 		value<NewBits> result;
 		constexpr size_t shift_chunks = (Bits - NewBits) / chunk::bits;
 		constexpr size_t shift_bits   = (Bits - NewBits) % chunk::bits;
-		chunk::type carry = 0;
-		if (shift_chunks + result.chunks < chunks) {
-			carry = (shift_bits == 0) ? 0
-				: data[shift_chunks + result.chunks] << (chunk::bits - shift_bits);
-		}
-		for (size_t n = result.chunks; n > 0; n--) {
-			result.data[n - 1] = carry | (data[shift_chunks + n - 1] >> shift_bits);
-			carry = (shift_bits == 0) ? 0
-				: data[shift_chunks + n - 1] << (chunk::bits - shift_bits);
+		if (chunks == 1 && result.chunks == 1) {
+			// DCE loop as early as possible in common case
+			result.data[0] = data[0] >> shift_bits;
+		} else {
+			chunk::type carry = 0;
+			if (shift_chunks + result.chunks < chunks) {
+				carry = (shift_bits == 0) ? 0
+					: data[shift_chunks + result.chunks] << (chunk::bits - shift_bits);
+			}
+			for (size_t n = result.chunks; n > 0; n--) {
+				result.data[n - 1] = carry | (data[shift_chunks + n - 1] >> shift_bits);
+				carry = (shift_bits == 0) ? 0
+					: data[shift_chunks + n - 1] << (chunk::bits - shift_bits);
+			}
 		}
 		return result;
 	}
@@ -257,14 +277,19 @@ struct value : public expr_base<value<Bits>> {
 		value<NewBits> result;
 		constexpr size_t shift_chunks = (NewBits - Bits) / chunk::bits;
 		constexpr size_t shift_bits   = (NewBits - Bits) % chunk::bits;
-		chunk::type carry = 0;
-		for (size_t n = 0; n < chunks; n++) {
-			result.data[shift_chunks + n] = (data[n] << shift_bits) | carry;
-			carry = (shift_bits == 0) ? 0
-				: data[n] >> (chunk::bits - shift_bits);
+		if (chunks == 1 && result.chunks == 1) {
+			// DCE loop as early as possible in common case
+			result.data[0] = data[0] << shift_bits;
+		} else {
+			chunk::type carry = 0;
+			for (size_t n = 0; n < chunks; n++) {
+				result.data[shift_chunks + n] = (data[n] << shift_bits) | carry;
+				carry = (shift_bits == 0) ? 0
+					: data[n] >> (chunk::bits - shift_bits);
+			}
+			if (shift_chunks + chunks < result.chunks)
+				result.data[shift_chunks + chunks] = carry;
 		}
-		if (shift_chunks + chunks < result.chunks)
-			result.data[shift_chunks + chunks] = carry;
 		return result;
 	}
 
@@ -498,6 +523,11 @@ struct value : public expr_base<value<Bits>> {
 		return result;
 	}
 
+	CXXRTL_ALWAYS_INLINE
+	value<Bits> bwmux(const value<Bits> &b, const value<Bits> &s) const {
+		return (bit_and(s.bit_not())).bit_or(b.bit_and(s));
+	}
+
 	template<size_t ResultBits, size_t SelBits>
 	value<ResultBits> demux(const value<SelBits> &sel) const {
 		static_assert(Bits << SelBits == ResultBits, "invalid sizes used in demux()");
@@ -609,7 +639,7 @@ struct value : public expr_base<value<Bits>> {
 		int64_t divisor_shift = divisor.ctlz() - dividend.ctlz();
 		assert(divisor_shift >= 0);
 		divisor = divisor.shl(value<Bits>{(chunk::type) divisor_shift});
-		for (size_t step = 0; step <= divisor_shift; step++) {
+		for (size_t step = 0; step <= (uint64_t) divisor_shift; step++) {
 			quotient = quotient.shl(value<Bits>{1u});
 			if (!dividend.ucmp(divisor)) {
 				dividend = dividend.sub(divisor);
@@ -1114,7 +1144,7 @@ struct fmt_part {
 
 			case STRING: {
 				buf.reserve(Bits/8);
-				for (int i = 0; i < Bits; i += 8) {
+				for (size_t i = 0; i < Bits; i += 8) {
 					char ch = 0;
 					for (int j = 0; j < 8 && i + j < int(Bits); j++)
 						if (val.bit(i + j))
@@ -1127,7 +1157,7 @@ struct fmt_part {
 			}
 
 			case UNICHAR: {
-				uint32_t codepoint = val.template get<uint32_t>();
+				uint32_t codepoint = val.template zcast<32>().template get<uint32_t>();
 				if (codepoint >= 0x10000)
 					buf += (char)(0xf0 |  (codepoint >> 18));
 				else if (codepoint >= 0x800)
@@ -1289,6 +1319,7 @@ struct debug_item : ::cxxrtl_object {
 		DRIVEN_SYNC = CXXRTL_DRIVEN_SYNC,
 		DRIVEN_COMB = CXXRTL_DRIVEN_COMB,
 		UNDRIVEN    = CXXRTL_UNDRIVEN,
+		GENERATED = CXXRTL_GENERATED,
 	};
 
 	debug_item(const ::cxxrtl_object &object) : cxxrtl_object(object) {}
@@ -1764,7 +1795,7 @@ value<BitsY> shr_uu(const value<BitsA> &a, const value<BitsB> &b) {
 template<size_t BitsY, size_t BitsA, size_t BitsB>
 CXXRTL_ALWAYS_INLINE
 value<BitsY> shr_su(const value<BitsA> &a, const value<BitsB> &b) {
-	return a.shr(b).template scast<BitsY>();
+	return a.template scast<BitsY>().shr(b);
 }
 
 template<size_t BitsY, size_t BitsA, size_t BitsB>
@@ -2005,7 +2036,7 @@ std::pair<value<BitsY>, value<BitsY>> divmod_uu(const value<BitsA> &a, const val
 	value<Bits> quotient;
 	value<Bits> remainder;
 	value<Bits> dividend = a.template zext<Bits>();
-	value<Bits> divisor = b.template zext<Bits>();
+	value<Bits> divisor  = b.template trunc<BitsB>().template zext<Bits>();
 	std::tie(quotient, remainder) = dividend.udivmod(divisor);
 	return {quotient.template trunc<BitsY>(), remainder.template trunc<BitsY>()};
 }

@@ -21,6 +21,11 @@
 #include "abc.h"
 #include "bool/kit/kit.h"
 
+#ifdef _MSC_VER
+#  include <intrin.h>
+#  define __builtin_popcount __popcnt
+#endif
+
 ABC_NAMESPACE_IMPL_START
 
 
@@ -931,6 +936,13 @@ int Abc_SopCheckReadTruth( Vec_Ptr_t * vRes, char * pToken, int fHex )
         Vec_PtrShrink( vRes, 0 );
         return 0;
     }
+    if ( strspn(pToken, fHex ? "0123456789abcdefABCDEF" : "01") != strlen(pToken) )
+    {
+        printf( "String %s does not look like a %s representation of the truth table.\n", pToken, fHex ? "hexadecimal" : "binary" );
+        Vec_PtrFreeData( vRes );
+        Vec_PtrShrink( vRes, 0 );
+        return 0;
+    }
     if ( Vec_PtrSize(vRes) == 0 )
         return 1;
     pBase = (char *)Vec_PtrEntry( vRes, 0 );
@@ -1079,6 +1091,7 @@ char * Abc_SopFromTruthHex( char * pTruth )
             Digit = 10 + pTruth[i] - 'A';
         else
         {
+            Vec_IntFree( vMints );
             printf( "String %s does not look like a hexadecimal representation of the truth table.\n", pTruth );
             return NULL;
         }
@@ -1126,12 +1139,39 @@ Vec_Ptr_t * Abc_SopFromTruthsHex( char * pTruth )
     char * pToken = strtok( pCopy, " \r\n\t|" );
     while ( pToken )
     {
+        if ( pToken[0] == '0' && pToken[1] == 'x' )
+            pToken += 2;
         if ( !Abc_SopCheckReadTruth( vRes, pToken, 1 ) )
             break;
         Vec_PtrPush( vRes, Abc_SopFromTruthHex(pToken) );
         pToken = strtok( NULL, " \r\n\t|" );
     }
     ABC_FREE( pCopy );
+    return vRes;
+}
+
+Vec_Ptr_t * Abc_SopGenerateCounters( int nVars )
+{
+    int m, i, o, nOuts = Abc_Base2Log( nVars + 1 );
+    Vec_Ptr_t * vRes = Vec_PtrAlloc( nOuts );
+    for ( o = 0; o < nOuts; o++ ) 
+    {
+        Vec_Str_t * vStr = Vec_StrAlloc( 1000 );
+        for ( m = 0; m < (1 << nVars); m++ ) {
+            int nOnes = __builtin_popcount(m);
+            if ( !((nOnes >> o) & 1) )
+                continue;
+            for ( i = 0; i < nVars; i++ )
+                Vec_StrPush( vStr, ((m >> i) & 1) ? '1' : '0' );
+            Vec_StrPush( vStr, ' ' );
+            Vec_StrPush( vStr, '1' );
+            Vec_StrPush( vStr, '\n' );
+        }
+        Vec_StrPush( vStr, '\0' );
+        //printf( "%s\n", Vec_StrArray(vStr) );
+        Vec_PtrPush( vRes, Vec_StrReleaseArray(vStr) );
+        Vec_StrFree( vStr );
+    }
     return vRes;
 }
 
@@ -1170,6 +1210,7 @@ char * Abc_SopEncoderLog( Mem_Flex_t * pMan, int iBit, int nValues )
     char * pResult;
     Vec_Str_t * vSop;
     int v, Counter, fFirst = 1, nBits = Abc_Base2Log(nValues);
+    (void)nBits;
     assert( iBit < nBits );
     // count the number of literals
     Counter = 0;
@@ -1438,4 +1479,3 @@ void Abc_SopToTruthBig( char * pSop, int nInputs, word ** pVars, word * pCube, w
 
 
 ABC_NAMESPACE_IMPL_END
-

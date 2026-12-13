@@ -32,9 +32,9 @@ extern int Kit_TruthToGia( Gia_Man_t * pMan, unsigned * pTruth, int nVars, Vec_I
 
 #define DAU_DSD_MAX_VAR 12
 
-static int m_Calls = 0;
-static int m_NonDsd = 0;
-static int m_Non1Step = 0;
+static ABC_THREAD_LOCAL int m_Calls = 0;
+static ABC_THREAD_LOCAL int m_NonDsd = 0;
+static ABC_THREAD_LOCAL int m_Non1Step = 0;
 
 ////////////////////////////////////////////////////////////////////////
 ///                     FUNCTION DEFINITIONS                         ///
@@ -444,7 +444,7 @@ int Dsm_ManTruthToGia( void * p, word * pTruth, Vec_Int_t * vLeaves, Vec_Int_t *
     int fDelayBalance = 1;
     Gia_Man_t * pGia = (Gia_Man_t *)p;
     int nSizeNonDec;
-    char pDsd[1000];
+    char pDsd[DAU_MAX_STR];
     word pTruthCopy[DAU_MAX_WORD];
     Abc_TtCopy( pTruthCopy, pTruth, Abc_TtWordNum(Vec_IntSize(vLeaves)), 0 );
     m_Calls++;
@@ -576,4 +576,3 @@ void * Dsm_ManDeriveGia( void * pGia, int fUseMuxes )
 
 
 ABC_NAMESPACE_IMPL_END
-

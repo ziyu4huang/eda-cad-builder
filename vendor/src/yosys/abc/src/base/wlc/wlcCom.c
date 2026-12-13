@@ -32,6 +32,7 @@ ABC_NAMESPACE_IMPL_START
 
 static int  Abc_CommandReadWlc    ( Abc_Frame_t * pAbc, int argc, char ** argv );
 static int  Abc_CommandWriteWlc   ( Abc_Frame_t * pAbc, int argc, char ** argv );
+static int  Abc_CommandGenWlc     ( Abc_Frame_t * pAbc, int argc, char ** argv );
 static int  Abc_CommandPs         ( Abc_Frame_t * pAbc, int argc, char ** argv );
 static int  Abc_CommandCone       ( Abc_Frame_t * pAbc, int argc, char ** argv );
 static int  Abc_CommandAbs        ( Abc_Frame_t * pAbc, int argc, char ** argv );
@@ -79,6 +80,7 @@ void Wlc_Init( Abc_Frame_t * pAbc )
 {
     Cmd_CommandAdd( pAbc, "Word level", "%read",        Abc_CommandReadWlc,    0 );
     Cmd_CommandAdd( pAbc, "Word level", "%write",       Abc_CommandWriteWlc,   0 );
+    Cmd_CommandAdd( pAbc, "Word level", "%gen",         Abc_CommandGenWlc,     0 );
     Cmd_CommandAdd( pAbc, "Word level", "%ps",          Abc_CommandPs,         0 );
     Cmd_CommandAdd( pAbc, "Word level", "%cone",        Abc_CommandCone,       0 );
     Cmd_CommandAdd( pAbc, "Word level", "%abs",         Abc_CommandAbs,        0 );
@@ -302,6 +304,134 @@ usage:
     Abc_Print( -2, "\t-f     : toggle skipping flops when writing file [default = %s]\n",fNoFlops? "yes": "no" );
     Abc_Print( -2, "\t-v     : toggle printing verbose information [default = %s]\n",    fVerbose? "yes": "no" );
     Abc_Print( -2, "\t-h     : print the command usage\n");
+    return 1;
+}
+
+
+/**Function********************************************************************
+
+  Synopsis    []
+
+  Description []
+
+  SideEffects []
+
+  SeeAlso     []
+
+******************************************************************************/
+int Abc_CommandGenWlc( Abc_Frame_t * pAbc, int argc, char ** argv )
+{
+    extern int miniver_translate(const char *input, char *out, size_t cap, int fShort);
+    char * pFileName = NULL;
+    int fShort       =    1;
+    int c, fVerbose  =    0;
+    Extra_UtilGetoptReset();
+    while ( ( c = Extra_UtilGetopt( argc, argv, "Fsvh" ) ) != EOF )
+    {
+        switch ( c )
+        {
+        case 'F':
+            if ( globalUtilOptind >= argc )
+            {
+                Abc_Print( -1, "Command line switch \"-L\" should be followed by a file name.\n" );
+                goto usage;
+            }
+            pFileName = argv[globalUtilOptind];
+            globalUtilOptind++;
+            break;
+        case 's':
+            fShort ^= 1;
+            break;
+        case 'v':
+            fVerbose ^= 1;
+            break;
+        case 'h':
+            goto usage;
+        default:
+            goto usage;
+        }
+    }
+    if ( argc != globalUtilOptind + 1 ) {
+        printf( "The input string is not given on the command line.\n" );
+        goto usage;
+    }
+    else {
+        int Size = 10000;
+        char * pStr = argv[globalUtilOptind];
+        char * pOutStr = ABC_CALLOC( char, Size+1 );
+        int RetValue = miniver_translate( pStr, pOutStr, Size, fShort );
+        if ( !RetValue ) {
+            if ( fVerbose ) 
+                printf( "Entered Verilog design:\n%s", pOutStr );
+            if ( pFileName ) {
+                FILE * pFile = fopen( pFileName, "wb" );
+                if ( pFile == NULL ) 
+                    printf( "Cannot open output file \"%s\".\n", pFileName );
+                else {
+                    fprintf( pFile, "// Design generated from mini-Verilog string: %s\n\n%s\n", pStr, pOutStr );
+                    fclose( pFile );
+                    printf( "Dumped the design generated from mini-Verilog string \"%s\" into file \"%s\".\n", pStr, pFileName );
+                }
+            }
+            else {
+                if ( fVerbose ) 
+                    printf( "Reading generated Verilog using using command %%read...\n" );
+                Wlc_Ntk_t * pNtk = Wlc_ReadVer( NULL, pOutStr, 0 );
+                if ( pNtk )
+                    Wlc_AbcUpdateNtk( pAbc, pNtk );
+                else {
+                    printf( "The following design in Verilog, which was generated from string \"%s\",\n", pStr );
+                    printf( "cannot be read into ABC due to the known limitations of command \"%%read\".\n" );
+                    printf( "Please try the following \"%%gen -F <file.v> <string>; @slang <file.v>; @blast; &ps\".\n" );
+                    printf( "Generated design:\n%s\n", pOutStr );
+                }
+            }
+        }
+        ABC_FREE( pOutStr );
+    }    
+    return 0;
+usage:
+    Abc_Print( -2, "\nusage: %%gen [-F file] [-svh] \"<mini_verilog_string>\"\n" );
+    Abc_Print( -2, "\t          generates the design from a mini-Verilog string\n" );
+    Abc_Print( -2, "\t-F file : optional file name to save the design in standard Verilog [default = unused]\n" );
+    Abc_Print( -2, "\t         (if a file name is provided, Verilog is dumped into a file and not read into ABC)\n" );
+    Abc_Print( -2, "\t-s      : prints Verilog using a shorter format [default = %s]\n", fShort ? "yes": "no" );
+    Abc_Print( -2, "\t-v      : toggle printing verbose information [default = %s]\n", fVerbose? "yes": "no" );
+    Abc_Print( -2, "\t-h      : print the command usage\n");
+    Abc_Print( -2, "\n" );
+    Abc_Print( -2, "A mini-Verilog design is a single string. Any spaces/tabs/newlines are ignored\n" );
+    Abc_Print( -2, "(handled internally). The string is split into clauses by semicolons ';'.\n" );
+    Abc_Print( -2, "\n" );
+    Abc_Print( -2, "Clause types (first character):\n" );
+    Abc_Print( -2, "  - 'm<name>'                         : module name (appear once)\n" );
+    Abc_Print( -2, "  - '{i|o|w}[s]<number><id_list>'     : input/output/wire declarations\n" );
+    Abc_Print( -2, "     where optional 's' = signed, <number> = bit-width (>0), <id_list> = id[,id]*\n" );
+    Abc_Print( -2, "      Examples: i4a,b       -> input  [3:0] a, b;\n" );
+    Abc_Print( -2, "                is8x,y      -> input  signed [7:0] x, y;\n" );
+    Abc_Print( -2, "                w1t         -> wire t;              (width 1 prints without [0:0])\n" );
+    Abc_Print( -2, "  - '{o|w}[s]<number><id>=<expr>'     : declaration with assignment\n" );
+    Abc_Print( -2, "      Examples: o8z=a*b     -> output [7:0] z; assign z = a*b;\n" );
+    Abc_Print( -2, "                w4t=a+b     -> wire   [3:0] t; assign t = a+b;\n" );
+    Abc_Print( -2, "\n" );
+    Abc_Print( -2, "Default names:\n" );
+    Abc_Print( -2, "  - Outputs: if an 'o...' assignment omits a name (e.g., 'o8=<expr>'), the output name defaults to 'o'.\n" );
+    Abc_Print( -2, "  - Inputs: if an 'i...' clause omits names (e.g., 'i4'), a single input is declared with an\n" );
+    Abc_Print( -2, "    auto-generated unsigned name 'a', then 'b', then 'c', ... in the order of appearance (skipping\n" );
+    Abc_Print( -2, "    names already used). This allows for specifying a 4-bit multiplier 'mul' as: \"mmul;i4;i4;o8=a*b\".\n" );
+    Abc_Print( -2, "\n" );
+    Abc_Print( -2, "Notes:\n" );
+    Abc_Print( -2, "  * Only a single, non-hierarchical, combinational module is supported.\n" );
+    Abc_Print( -2, "  * RHS expressions are passed through verbatim or with added spaces (must be in valid Verilog).\n" );
+    Abc_Print( -2, "  * For the design to be readable into ABC, make sure each RHS has only one operator,\n" );
+    Abc_Print( -2, "    with constant definition, bit-slicing, and concatenation being considered operators.\n" );
+    Abc_Print( -2, "  * Alternatively, use any RHS style, which make have several operator per line,\n" );
+    Abc_Print( -2, "    write the design by specifying the file name \"-F file\", and read it back using @slang.\n" );
+    Abc_Print( -2, "    Example: \"mtest;i4a,b,c;o4z=a*b+c\" is not readable into ABC directly but readable via @slang:\n\n" );
+    Abc_Print( -2, "    abc 01> %%gen \"mtest;i4a,b,c;o4z=a*b+c\"\n" );
+    Abc_Print( -2, "    Warning: Trailing symbols \"+ c \" in line 6.\n\n" );
+    Abc_Print( -2, "    abc 01> %%gen -F test.v \"mtest;i4a,b,c;o4z=a*b+c\"; @slang test.v; @blast; &ps\n" );
+    Abc_Print( -2, "    Dumped the design generated from mini-Verilog string \"mtest;i4a,b,c;o4z=a*b+c\" into file \"test.v\".\n" );
+    Abc_Print( -2, "    test     : i/o =     12/      4  and =      61  lev =   15 (9.00)  mem = 0.00 MB\n" );
     return 1;
 }
 
@@ -1046,7 +1176,7 @@ int Abc_CommandBlast( Abc_Frame_t * pAbc, int argc, char ** argv )
     Wlc_BstParDefault( pPar );
     pPar->nOutputRange = 2;
     Extra_UtilGetoptReset();
-    while ( ( c = Extra_UtilGetopt( argc, argv, "ORAMcombqaydestrnizvh" ) ) != EOF )
+    while ( ( c = Extra_UtilGetopt( argc, argv, "ORAMcombpwqaydestrfnizvh" ) ) != EOF )
     {
         switch ( c )
         {
@@ -1106,6 +1236,12 @@ int Abc_CommandBlast( Abc_Frame_t * pAbc, int argc, char ** argv )
         case 'b':
             pPar->fBooth ^= 1;
             break;
+        case 'p':
+            pPar->fBoothOld ^= 1;
+            break;
+        case 'w':
+            pPar->fWallace ^= 1;
+            break;
         case 'q':
             pPar->fNonRest ^= 1;
             break;
@@ -1131,9 +1267,12 @@ int Abc_CommandBlast( Abc_Frame_t * pAbc, int argc, char ** argv )
         case 'r':
             fReorder ^= 1;
             break;
-        case 'n':
+        case 'f':
             fDumpNames ^= 1;
             break;
+        case 'n':
+            pPar->fBlastNew ^= 1;
+            break;            
         case 'i': 
             fPrintInputInfo ^= 1; 
             break;
@@ -1222,7 +1361,7 @@ int Abc_CommandBlast( Abc_Frame_t * pAbc, int argc, char ** argv )
     Abc_FrameUpdateGia( pAbc, pNew );
     return 0;
 usage:
-    Abc_Print( -2, "usage: %%blast [-ORAM num] [-combqaydestrnizvh]\n" );
+    Abc_Print( -2, "usage: %%blast [-ORAM num] [-combpwqaydestrfnizvh]\n" );
     Abc_Print( -2, "\t         performs bit-blasting of the word-level design\n" );
     Abc_Print( -2, "\t-O num : zero-based index of the first word-level PO to bit-blast [default = %d]\n", pPar->iOutput );
     Abc_Print( -2, "\t-R num : the total number of word-level POs to bit-blast [default = %d]\n",          pPar->nOutputRange );
@@ -1231,16 +1370,19 @@ usage:
     Abc_Print( -2, "\t-c     : toggle using AIG w/o const propagation and strashing [default = %s]\n",     pPar->fGiaSimple? "yes": "no" );
     Abc_Print( -2, "\t-o     : toggle using additional POs on the word-level boundaries [default = %s]\n", pPar->fAddOutputs? "yes": "no" );
     Abc_Print( -2, "\t-m     : toggle creating boxes for all multipliers in the design [default = %s]\n",  pPar->fMulti? "yes": "no" );
-    Abc_Print( -2, "\t-b     : toggle generating radix-4 Booth multipliers [default = %s]\n",              pPar->fBooth? "yes": "no" );
+    Abc_Print( -2, "\t-b     : toggle generating radix-4 Booth multipliers with arrival-driven reduction (adapted from Yeh-Jen) [default = %s]\n", pPar->fBooth? "yes": "no" );
+    Abc_Print( -2, "\t-p     : toggle generating radix-4 Booth multipliers with the previous fixed-order reduction [default = %s]\n", pPar->fBoothOld? "yes": "no" );
+    Abc_Print( -2, "\t-w     : toggle generating Wallace-tree multipliers with arrival-driven reduction [default = %s]\n", pPar->fWallace? "yes": "no" );
     Abc_Print( -2, "\t-q     : toggle generating non-restoring square root and divider [default = %s]\n",  pPar->fNonRest? "yes": "no" );
-    Abc_Print( -2, "\t-a     : toggle generating carry-look-ahead adder [default = %s]\n",                 pPar->fCla? "yes": "no" );
+    Abc_Print( -2, "\t-a     : toggle generating fast adders (carry-look-ahead; arrival-driven with -b, -p, -w) [default = %s]\n", pPar->fCla? "yes": "no" );
     Abc_Print( -2, "\t-y     : toggle creating different divide-by-0 condition [default = %s]\n",          pPar->fDivBy0? "yes": "no" );
     Abc_Print( -2, "\t-d     : toggle creating dual-output multi-output miter [default = %s]\n",           pPar->fCreateMiter? "yes": "no" );
     Abc_Print( -2, "\t-e     : toggle creating miter with output word bits combined [default = %s]\n",     pPar->fCreateWordMiter? "yes": "no" );
     Abc_Print( -2, "\t-s     : toggle creating decoded MUXes [default = %s]\n",                            pPar->fDecMuxes? "yes": "no" );
     Abc_Print( -2, "\t-t     : toggle creating regular multi-output miter [default = %s]\n",               fMiter? "yes": "no" );
     Abc_Print( -2, "\t-r     : toggle using interleaved variable ordering [default = %s]\n",               fReorder? "yes": "no" );
-    Abc_Print( -2, "\t-n     : toggle dumping signal names into a text file [default = %s]\n",             fDumpNames? "yes": "no" );
+    Abc_Print( -2, "\t-f     : toggle dumping signal names into a text file [default = %s]\n",             fDumpNames? "yes": "no" );
+    Abc_Print( -2, "\t-n     : toggle using improved bit-blasting procedures [default = %s]\n",            pPar->fBlastNew? "yes": "no" );
     Abc_Print( -2, "\t-i     : toggle to print input names after blasting [default = %s]\n",               fPrintInputInfo ? "yes": "no" );
     Abc_Print( -2, "\t-z     : toggle saving flop names after blasting [default = %s]\n",                  pPar->fSaveFfNames ? "yes": "no" );
     Abc_Print( -2, "\t-v     : toggle printing verbose information [default = %s]\n",                      pPar->fVerbose? "yes": "no" );
@@ -1353,7 +1495,7 @@ usage:
 ******************************************************************************/
 int Abc_CommandRetime( Abc_Frame_t * pAbc, int argc, char ** argv )
 {
-    extern void Wln_NtkRetimeTest( char * pFileName, int fIgnoreIO, int fSkipSimple, int fDump, int fVerbose );
+    extern int Wln_NtkRetimeTest( char * pFileName, int fIgnoreIO, int fSkipSimple, int fDump, int fVerbose );
     FILE * pFile;
     char * pFileName = NULL;
     int fIgnoreIO = 0;
@@ -1386,12 +1528,12 @@ int Abc_CommandRetime( Abc_Frame_t * pAbc, int argc, char ** argv )
     {
         Vec_Int_t * vMoves;
         Wln_Ntk_t * pNtk = Wln_NtkFromNdr( pAbc->pNdr, fDump );
-        Wln_NtkRetimeCreateDelayInfo( pNtk );
         if ( pNtk == NULL )
         {
-            printf( "Transforming NDR into internal represnetation has failed.\n" );
-            return 0;
+            printf( "Transforming NDR into internal representation has failed.\n" );
+            return 1;
         }
+        Wln_NtkRetimeCreateDelayInfo( pNtk );
         vMoves = Wln_NtkRetime( pNtk, fIgnoreIO, fSkipSimple, fVerbose );
         Wln_NtkFree( pNtk );
         ABC_FREE( pAbc->pNdrArray );
@@ -1402,7 +1544,7 @@ int Abc_CommandRetime( Abc_Frame_t * pAbc, int argc, char ** argv )
     if ( argc != globalUtilOptind + 1 )
     {
         printf( "Abc_CommandRetime(): Input file name should be given on the command line.\n" );
-        return 0;
+        return 1;
     }
     // get the file name
     pFileName = argv[globalUtilOptind];
@@ -1412,16 +1554,15 @@ int Abc_CommandRetime( Abc_Frame_t * pAbc, int argc, char ** argv )
         if ( (pFileName = Extra_FileGetSimilarName( pFileName, ".ndr", NULL, NULL, NULL, NULL )) )
             Abc_Print( 1, "Did you mean \"%s\"?", pFileName );
         Abc_Print( 1, "\n" );
-        return 0;
+        return 1;
     }
     fclose( pFile );
-    Wln_NtkRetimeTest( pFileName, fIgnoreIO, fSkipSimple, fDump, fVerbose );
-    return 0;
+    return !Wln_NtkRetimeTest( pFileName, fIgnoreIO, fSkipSimple, fDump, fVerbose );
 usage:
-    Abc_Print( -2, "usage: %%retime [-isdvh]\n" );
+    Abc_Print( -2, "usage: %%retime [-isdvh] [file.ndr]\n" );
     Abc_Print( -2, "\t         performs retiming for the NDR design\n" );
     Abc_Print( -2, "\t-i     : toggle ignoring delays of IO paths [default = %s]\n", fIgnoreIO? "yes": "no" );
-    Abc_Print( -2, "\t-s     : toggle printing simple nodes [default = %s]\n", !fSkipSimple? "yes": "no" );
+    Abc_Print( -2, "\t-s     : toggle skipping simple nodes in recorded moves [default = %s]\n", fSkipSimple? "yes": "no" );
     Abc_Print( -2, "\t-d     : toggle dumping the network in Verilog [default = %s]\n", fDump? "yes": "no" );
     Abc_Print( -2, "\t-v     : toggle printing verbose information [default = %s]\n", fVerbose? "yes": "no" );
     Abc_Print( -2, "\t-h     : print the command usage\n");
@@ -2000,4 +2141,3 @@ usage:
 
 
 ABC_NAMESPACE_IMPL_END
-

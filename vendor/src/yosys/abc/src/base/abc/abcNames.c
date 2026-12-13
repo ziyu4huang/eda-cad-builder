@@ -85,7 +85,7 @@ char * Abc_ObjAssignName( Abc_Obj_t * pObj, char * pName, char * pSuffix )
 ***********************************************************************/
 char * Abc_ObjNamePrefix( Abc_Obj_t * pObj, char * pPrefix )
 {
-    static char Buffer[2000];
+    static ABC_THREAD_LOCAL char Buffer[2000];
     sprintf( Buffer, "%s%s", pPrefix, Abc_ObjName(pObj) );
     return Buffer;
 }
@@ -103,7 +103,7 @@ char * Abc_ObjNamePrefix( Abc_Obj_t * pObj, char * pPrefix )
 ***********************************************************************/
 char * Abc_ObjNameSuffix( Abc_Obj_t * pObj, char * pSuffix )
 {
-    static char Buffer[2000];
+    static ABC_THREAD_LOCAL char Buffer[2000];
     sprintf( Buffer, "%s%s", Abc_ObjName(pObj), pSuffix );
     return Buffer;
 }
@@ -121,8 +121,15 @@ char * Abc_ObjNameSuffix( Abc_Obj_t * pObj, char * pSuffix )
 ***********************************************************************/
 char * Abc_ObjNameDummy( char * pPrefix, int Num, int nDigits )
 {
-    static char Buffer[2000];
-    sprintf( Buffer, "%s%0*d", pPrefix, nDigits, Num );
+    static ABC_THREAD_LOCAL char Buffer[2000];
+    int Length = snprintf( Buffer, sizeof(Buffer), "%s%0*d", pPrefix, nDigits, Num );
+    if ( Length < 0 || (size_t)Length >= sizeof(Buffer) ) abort();
+    return Buffer;
+}
+char * Abc_ObjNameChar( int Num, int fCap )
+{
+    static ABC_THREAD_LOCAL char Buffer[2000];
+    sprintf( Buffer, "%c", (fCap ? 'A':'a') + Num );
     return Buffer;
 }
 
@@ -494,6 +501,12 @@ void Abc_NtkAddDummyPiNames( Abc_Ntk_t * pNtk )
     Abc_NtkForEachPi( pNtk, pObj, i )
         Abc_ObjAssignName( pObj, Abc_ObjNameDummy("pi", i, nDigits), NULL );
 }
+void Abc_NtkAddCharPiNames( Abc_Ntk_t * pNtk )
+{
+    Abc_Obj_t * pObj; int i;
+    Abc_NtkForEachPi( pNtk, pObj, i )
+        Abc_ObjAssignName( pObj, Abc_ObjNameChar(i, 0), NULL );
+}
 
 /**Function*************************************************************
 
@@ -513,6 +526,12 @@ void Abc_NtkAddDummyPoNames( Abc_Ntk_t * pNtk )
     nDigits = Abc_Base10Log( Abc_NtkPoNum(pNtk) );
     Abc_NtkForEachPo( pNtk, pObj, i )
         Abc_ObjAssignName( pObj, Abc_ObjNameDummy("po", i, nDigits), NULL );
+}
+void Abc_NtkAddCharPoNames( Abc_Ntk_t * pNtk )
+{
+    Abc_Obj_t * pObj; int i;
+    Abc_NtkForEachPo( pNtk, pObj, i )
+        Abc_ObjAssignName( pObj, Abc_ObjNameChar(i, 1), NULL );
 }
 
 /**Function*************************************************************
@@ -604,6 +623,14 @@ void Abc_NtkShortNames( Abc_Ntk_t * pNtk )
     pNtk->pManName = Nm_ManCreate( Abc_NtkCiNum(pNtk) + Abc_NtkCoNum(pNtk) + Abc_NtkBoxNum(pNtk) );
     Abc_NtkAddDummyPiNames( pNtk );
     Abc_NtkAddDummyPoNames( pNtk );
+    Abc_NtkAddDummyBoxNames( pNtk );
+}
+void Abc_NtkCharNames( Abc_Ntk_t * pNtk )
+{
+    Nm_ManFree( pNtk->pManName );
+    pNtk->pManName = Nm_ManCreate( Abc_NtkCiNum(pNtk) + Abc_NtkCoNum(pNtk) + Abc_NtkBoxNum(pNtk) );
+    Abc_NtkAddCharPiNames( pNtk );
+    Abc_NtkAddCharPoNames( pNtk );
     Abc_NtkAddDummyBoxNames( pNtk );
 }
 void Abc_NtkCleanNames( Abc_Ntk_t * pNtk )
@@ -810,4 +837,3 @@ void Abc_NtkUpdateNameIds( Abc_Ntk_t * p )
 
 
 ABC_NAMESPACE_IMPL_END
-

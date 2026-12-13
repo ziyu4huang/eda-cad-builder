@@ -133,71 +133,66 @@ static inline int   Sfm_ObjIsTravIdCurrent2( Sfm_Ntk_t * p, int Id )   { return 
   SeeAlso     []
 
 ***********************************************************************/
-void Sfm_NtkDfs_rec( Sfm_Ntk_t * p, int iNode, Vec_Int_t * vNodes, Vec_Wec_t * vGroups, Vec_Int_t * vGroupMap, Vec_Int_t * vBoxesLeft )
+static void Sfm_NtkDfs_rec( Sfm_Ntk_t * p, int iNode, Vec_Int_t * vNodes, Vec_Wec_t * vGroups, Vec_Int_t * vGroupMap, Vec_Int_t * vBoxesLeft, Vec_Int_t * vPiBoxes );
+static void Sfm_NtkDfsVisitGroup( Sfm_Ntk_t * p, int iGroup, Vec_Int_t * vNodes, Vec_Wec_t * vGroups, Vec_Int_t * vGroupMap, Vec_Int_t * vBoxesLeft, Vec_Int_t * vPiBoxes )
 {
-    int i, iFanin;
-    if ( Sfm_ObjIsPi(p, iNode) )
-        return;
+    int i, iFanin, k, Obj;
+    Vec_Int_t * vGroup = Vec_WecEntry( vGroups, iGroup );
+    Vec_IntForEachEntry( vGroup, Obj, i )
+        assert( Sfm_ObjIsNode(p, Obj) );
+    Vec_IntForEachEntry( vGroup, Obj, i )
+        Sfm_ObjSetTravIdCurrent( p, Obj );
+    Vec_IntForEachEntry( vGroup, Obj, i )
+        Sfm_ObjForEachFanin( p, Obj, iFanin, k )
+            Sfm_NtkDfs_rec( p, iFanin, vNodes, vGroups, vGroupMap, vBoxesLeft, vPiBoxes );
+    Vec_IntForEachEntry( vGroup, Obj, i )
+        Vec_IntPush( vNodes, Obj );
+    Vec_IntPush( vBoxesLeft, iGroup );
+}
+static void Sfm_NtkDfs_rec( Sfm_Ntk_t * p, int iNode, Vec_Int_t * vNodes, Vec_Wec_t * vGroups, Vec_Int_t * vGroupMap, Vec_Int_t * vBoxesLeft, Vec_Int_t * vPiBoxes )
+{
+    int i, iFanin, iGroup;
     if ( Sfm_ObjIsTravIdCurrent(p, iNode) )
         return;
-    if ( Vec_IntEntry(vGroupMap, iNode) >= 0 )
+    iGroup = Vec_IntEntry(vGroupMap, iNode);
+    if ( iGroup >= 0 )
     {
-        int iGroup = Abc_Lit2Var(Vec_IntEntry(vGroupMap, iNode));
-        Vec_Int_t * vGroup = Vec_WecEntry(vGroups, iGroup);
-        assert(Abc_LitIsCompl(Vec_IntEntry(vGroupMap, iNode)));
-        Vec_IntPush(vBoxesLeft, iGroup);
-        Vec_IntForEachEntry(vGroup, iNode, i)
+        Sfm_NtkDfsVisitGroup( p, Abc_Lit2Var(iGroup), vNodes, vGroups, vGroupMap, vBoxesLeft, vPiBoxes );
+        return;
+    }
+    if ( Sfm_ObjIsPi(p, iNode) )
+    {
+        if ( vPiBoxes && iNode < Vec_IntSize(vPiBoxes) )
         {
-            // ignore inputs
-            if ( !Abc_LitIsCompl(Vec_IntEntry(vGroupMap, iNode)))
-                continue;
-            assert(Sfm_ObjIsNode(p, iNode));
-            Sfm_ObjSetTravIdCurrent(p, iNode);
-            Vec_IntPush(vNodes, iNode);
+            int iBox = Vec_IntEntry( vPiBoxes, iNode );
+            if ( iBox >= 0 )
+            {
+                Sfm_ObjSetTravIdCurrent( p, iNode );
+                Sfm_NtkDfsVisitGroup( p, iBox, vNodes, vGroups, vGroupMap, vBoxesLeft, vPiBoxes );
+            }
         }
+        return;
     }
-    else
-    {
-        Sfm_ObjSetTravIdCurrent(p, iNode);
-        Sfm_ObjForEachFanin( p, iNode, iFanin, i )
-            Sfm_NtkDfs_rec( p, iFanin, vNodes, vGroups, vGroupMap, vBoxesLeft );
-        Vec_IntPush( vNodes, iNode );
-    }
+    Sfm_ObjSetTravIdCurrent(p, iNode);
+    Sfm_ObjForEachFanin( p, iNode, iFanin, i )
+        Sfm_NtkDfs_rec( p, iFanin, vNodes, vGroups, vGroupMap, vBoxesLeft, vPiBoxes );
+    Vec_IntPush( vNodes, iNode );
 }
-Vec_Int_t * Sfm_NtkDfs( Sfm_Ntk_t * p, Vec_Wec_t * vGroups, Vec_Int_t * vGroupMap, Vec_Int_t * vBoxesLeft, int fAllBoxes )
+Vec_Int_t * Sfm_NtkDfs( Sfm_Ntk_t * p, Vec_Wec_t * vGroups, Vec_Int_t * vGroupMap, Vec_Int_t * vBoxesLeft, int fAllBoxes, Vec_Int_t * vPiBoxes )
 {
     Vec_Int_t * vNodes;
     int i;
     Vec_IntClear( vBoxesLeft );
     vNodes = Vec_IntAlloc( p->nObjs );
     Sfm_NtkIncrementTravId( p );
-
-    assert(!fAllBoxes); // TODO
-
-    Sfm_NtkForEachPo( p, i ) {
-        int iFanin = Sfm_ObjFanin(p, i, 0);
-        // detect fake PO modeling blackbox input
-        if (Vec_IntEntry(vGroupMap, iFanin) >= 0 && !Abc_LitIsCompl(Vec_IntEntry(vGroupMap, iFanin)))
-            continue;
-        Sfm_NtkDfs_rec( p, iFanin, vNodes, vGroups, vGroupMap, vBoxesLeft );
-    }
-
-    for (i = 0; i < Vec_IntSize( vBoxesLeft ); i++)
+    if ( fAllBoxes )
     {
-        int k, j, iNode, iFanin;
-        int iGroup = Vec_IntEntry( vBoxesLeft, i );
-        Vec_Int_t * vGroup = Vec_WecEntry( vGroups, iGroup );
-        Vec_IntForEachEntry( vGroup, iNode, k )
-        {
-            // ignore outputs
-            if ( Abc_LitIsCompl( Vec_IntEntry(vGroupMap, iNode)) )
-                continue;
-            Sfm_ObjForEachFanin( p, iNode, iFanin, j )
-                Sfm_NtkDfs_rec( p, iFanin, vNodes, vGroups, vGroupMap, vBoxesLeft );
-            Vec_IntPush( vNodes, iNode );
-        }
+        Vec_Int_t * vGroup;
+        Vec_WecForEachLevel( vGroups, vGroup, i )
+            Sfm_NtkDfs_rec( p, Vec_IntEntry(vGroup, 0), vNodes, vGroups, vGroupMap, vBoxesLeft, vPiBoxes );
     }
-
+    Sfm_NtkForEachPo( p, i )
+        Sfm_NtkDfs_rec( p, Sfm_ObjFanin(p, i, 0), vNodes, vGroups, vGroupMap, vBoxesLeft, vPiBoxes );
     return vNodes;
 }
 
@@ -357,6 +352,54 @@ int Sfm_NtkCollectTfi_rec( Sfm_Ntk_t * p, int iNode, Vec_Int_t * vNodes )
     Vec_IntPush( vNodes, iNode );
     return p->pPars->nWinSizeMax && (Vec_IntSize(vNodes) > p->pPars->nWinSizeMax);
 }
+/**Function*************************************************************
+
+  Synopsis    [Checks new divisors against the physical order of boxes.]
+
+  Description [Fanout limits are maintained incrementally. The candidate
+  dependency cache is refreshed for each window after resubstitution.]
+
+  SideEffects []
+
+  SeeAlso     []
+
+***********************************************************************/
+static int Sfm_NtkBoxOrder_rec( Sfm_Ntk_t * p, int iObj )
+{
+    int i, iFan, Pin = Vec_IntEntry(p->vBoxPins, iObj);
+    int Mark = Vec_IntEntry(p->vBoxMarks, iObj);
+    if ( Pin < 0 )
+        return -Pin < p->iBoxLimit;
+    if ( Mark == p->nBoxTravId || Mark == -p->nBoxTravId )
+        return Mark > 0;
+    Sfm_ObjForEachFanin( p, iObj, iFan, i )
+        if ( !Sfm_NtkBoxOrder_rec(p, iFan) )
+        {
+            Vec_IntWriteEntry( p->vBoxMarks, iObj, -p->nBoxTravId );
+            return 0;
+        }
+    Vec_IntWriteEntry( p->vBoxMarks, iObj, p->nBoxTravId );
+    return 1;
+}
+int Sfm_NtkCheckBoxOrder( Sfm_Ntk_t * p, int iDiv )
+{
+    if ( p->iBoxLimit == p->nObjs || Sfm_NtkBoxOrder_rec(p, iDiv) )
+        return 1;
+    p->nBoxRejects++;
+    return 0;
+}
+
+/**Function*************************************************************
+
+  Synopsis    [Collects the resubstitution window and eligible divisors.]
+
+  Description []
+
+  SideEffects []
+
+  SeeAlso     []
+
+***********************************************************************/
 int Sfm_NtkCreateWindow( Sfm_Ntk_t * p, int iNode, int fVerbose )
 {
     int i, k, iTemp;
@@ -364,6 +407,15 @@ int Sfm_NtkCreateWindow( Sfm_Ntk_t * p, int iNode, int fVerbose )
 
     assert( Sfm_ObjIsNode( p, iNode ) );
     p->iPivotNode = iNode;
+    if ( p->vBoxPins )
+    {
+        p->iBoxLimit = Vec_IntEntry( p->vBoxLimits, iNode );
+        if ( ++p->nBoxTravId == ABC_INFINITY )
+        {
+            Vec_IntFill( p->vBoxMarks, p->nObjs, 0 );
+            p->nBoxTravId = 1;
+        }
+    }
     Vec_IntClear( p->vNodes );  // internal
     Vec_IntClear( p->vDivs );   // divisors
     Vec_IntClear( p->vRoots );  // roots
@@ -498,4 +550,3 @@ void Sfm_NtkWindowTest( Sfm_Ntk_t * p, int iNode )
 
 
 ABC_NAMESPACE_IMPL_END
-

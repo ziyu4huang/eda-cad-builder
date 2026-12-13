@@ -90,8 +90,8 @@ void If_CutSortInputPins( If_Man_t * p, If_Cut_t * pCut, int * pPinPerm, float *
 ***********************************************************************/
 float If_CutDelay( If_Man_t * p, If_Obj_t * pObj, If_Cut_t * pCut )
 {
-    static int pPinPerm[IF_MAX_LUTSIZE];
-    static float pPinDelays[IF_MAX_LUTSIZE];
+    static ABC_THREAD_LOCAL int pPinPerm[IF_MAX_LUTSIZE];
+    static ABC_THREAD_LOCAL float pPinDelays[IF_MAX_LUTSIZE];
     char * pPerm = If_CutPerm( pCut );
     If_Obj_t * pLeaf;
     float Delay, DelayCur;
@@ -131,6 +131,20 @@ float If_CutDelay( If_Man_t * p, If_Obj_t * pObj, If_Cut_t * pCut )
     }
     else
     {
+        if ( p->pPars->fEnableCheck07 && p->pPars->pCellLib )
+        {
+            int Intrinsic[IF_MAX_LUTSIZE];
+            if ( pCut->nLeaves == 0 )
+                return 0.0;
+            assert( pCut->nLeaves == 1 || pCut->Config != 0 );
+            If_CutComputeIntrinsicJ( p, pCut->Config, pCut->nLeaves, Intrinsic );
+            If_CutForEachLeaf( p, pCut, pLeaf, i )
+            {
+                DelayCur = If_ObjCutBest(pLeaf)->Delay + (float)Intrinsic[i];
+                Delay = IF_MAX( Delay, DelayCur );
+            }
+            return Delay;
+        }
         if ( pCut->fUser )
         {
             assert( !p->pPars->fLiftLeaves );
@@ -177,8 +191,8 @@ float If_CutDelay( If_Man_t * p, If_Obj_t * pObj, If_Cut_t * pCut )
 ***********************************************************************/
 void If_CutPropagateRequired( If_Man_t * p, If_Obj_t * pObj, If_Cut_t * pCut, float ObjRequired )
 {
-    static int pPinPerm[IF_MAX_LUTSIZE];
-    static float pPinDelays[IF_MAX_LUTSIZE];
+    static ABC_THREAD_LOCAL int pPinPerm[IF_MAX_LUTSIZE];
+    static ABC_THREAD_LOCAL float pPinDelays[IF_MAX_LUTSIZE];
     If_Obj_t * pLeaf;
     float * pLutDelays;
     float Required;
@@ -219,23 +233,37 @@ void If_CutPropagateRequired( If_Man_t * p, If_Obj_t * pObj, If_Cut_t * pCut, fl
     }
     else
     {
+        if ( p->pPars->fEnableCheck07 && p->pPars->pCellLib )
+        {
+            int Intrinsic[IF_MAX_LUTSIZE];
+            if ( pCut->nLeaves == 0 )
+                return;
+            assert( (pObj && pObj->Id == 0) || pCut->nLeaves == 1 || pCut->Config != 0 );
+            If_CutComputeIntrinsicJ( p, pCut->Config, pCut->nLeaves, Intrinsic );
+            If_CutForEachLeaf( p, pCut, pLeaf, i )
+                pLeaf->Required = IF_MIN( pLeaf->Required, ObjRequired - (float)Intrinsic[i] );
+            return;
+        }
         if ( pCut->fUser )
         {
             char Perm[IF_MAX_FUNC_LUTSIZE], * pPerm = Perm;
             if ( p->pPars->fDelayOpt )
             {
                 int Delay = If_CutSopBalancePinDelays( p, pCut, pPerm );
-                assert( Delay == (int)pCut->Delay );
+                (void)Delay;
+                assert( -Delay > IF_INFINITY/2 || Delay > IF_INFINITY/2 || Delay == (int)pCut->Delay );
             }
             else if ( p->pPars->fDelayOptLut )
             {
                 int Delay = If_CutLutBalancePinDelays( p, pCut, pPerm );
-                assert( Delay == (int)pCut->Delay );
+                (void)Delay;
+                assert( -Delay > IF_INFINITY/2 || Delay > IF_INFINITY/2 || Delay == (int)pCut->Delay );
             }
             else if ( p->pPars->fDsdBalance )
             {
                 int Delay = If_CutDsdBalancePinDelays( p, pCut, pPerm );
-                assert( Delay == (int)pCut->Delay );
+                (void)Delay;
+                assert( -Delay > IF_INFINITY/2 || Delay > IF_INFINITY/2 || Delay == (int)pCut->Delay );
             }
             else
                 pPerm = If_CutPerm(pCut);
@@ -313,7 +341,7 @@ float If_ManDelayMax( If_Man_t * p, int fSeq )
 void If_ManComputeRequired( If_Man_t * p )
 {
     If_Obj_t * pObj;
-    int i, Counter;
+    int i, iBox, Counter;
     float reqTime;
 
     // compute area, clean required times, collect nodes used in the mapping
@@ -361,7 +389,8 @@ void If_ManComputeRequired( If_Man_t * p )
                     if ( p->fNextRound == 0 )
                     {
                         p->fNextRound = 1;
-                        Abc_Print( 0, "Cannot meet the target required times (%4.2f). Mapping continues anyway.\n", p->pPars->DelayTarget );
+                        if ( !p->pPars->fNoDelayWarn )
+                            Abc_Print( 0, "Cannot meet the target required times (%4.2f). Mapping continues anyway.\n", p->pPars->DelayTarget );
                     }
                 }
                 else if ( p->RequiredGlo < p->pPars->DelayTarget - p->fEpsilon )
@@ -431,7 +460,8 @@ void If_ManComputeRequired( If_Man_t * p )
                 if ( p->fNextRound == 0 )
                 {
                     p->fNextRound = 1;
-                    Abc_Print( 0, "Cannot meet the target required times (%4.2f). Mapping continues anyway.\n", p->pPars->DelayTarget );
+                    if ( !p->pPars->fNoDelayWarn )
+                        Abc_Print( 0, "Cannot meet the target required times (%4.2f). Mapping continues anyway.\n", p->pPars->DelayTarget );
                 }
             }
             else if ( p->RequiredGlo < p->pPars->DelayTarget - p->fEpsilon )
@@ -452,7 +482,26 @@ void If_ManComputeRequired( If_Man_t * p )
             return;
         // set the required times for the POs
         Tim_ManIncrementTravId( p->pManTim );
-        if ( p->vCoAttrs )
+        if ( p->pPars->pTimesReq )
+        {
+            Counter = 0;
+            If_ManForEachPo( p, pObj, i )
+            {
+                reqTime = p->pPars->pTimesReq[i];
+                if ( If_ObjArrTime(If_ObjFanin0(pObj)) > reqTime + p->fEpsilon )
+                {
+                    reqTime = If_ObjArrTime(If_ObjFanin0(pObj));
+                    Counter++;
+                }
+                Tim_ManSetCoRequired( p->pManTim, i, reqTime );
+            }
+            if ( Counter && !p->fReqTimeWarn )
+            {
+                Abc_Print( 0, "Required times are exceeded at %d output%s. The earliest arrival times are used.\n", Counter, Counter > 1 ? "s":"" );
+                p->fReqTimeWarn = 1;
+            }
+        }
+        else if ( p->vCoAttrs )
         {
             assert( If_ManCoNum(p) == Vec_IntSize(p->vCoAttrs) );
             If_ManForEachCo( p, pObj, i )
@@ -507,6 +556,9 @@ void If_ManComputeRequired( If_Man_t * p )
             {
                 reqTime = pObj->Required;
                 Tim_ManSetCiRequired( p->pManTim, pObj->IdPio, reqTime );
+                iBox = Tim_ManBoxForCi( p->pManTim, pObj->IdPio );
+                if ( iBox >= 0 )
+                    Tim_ManSetPreviousTravIdBoxInputs( p->pManTim, iBox );
             }
             else if ( If_ObjIsCo(pObj) )
             {
@@ -528,4 +580,3 @@ void If_ManComputeRequired( If_Man_t * p )
 
 
 ABC_NAMESPACE_IMPL_END
-

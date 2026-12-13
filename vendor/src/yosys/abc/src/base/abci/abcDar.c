@@ -18,6 +18,9 @@
 
 ***********************************************************************/
 
+//#include <dirent.h>
+//#include <sys/stat.h>
+
 #include "base/abc/abc.h"
 #include "base/main/main.h"
 #include "aig/gia/giaAig.h"
@@ -34,8 +37,11 @@
 #include "proof/cec/cec.h"
 #include "opt/csw/csw.h"
 #include "proof/pdr/pdr.h"
+#include "proof/pdr2/pdr2.h"
 #include "sat/bmc/bmc.h"
+#include "misc/util/utilTruth.h"
 #include "map/mio/mio.h"
+#include "misc/vec/vecMem.h"
 
 ABC_NAMESPACE_IMPL_START
 
@@ -669,6 +675,45 @@ Abc_Ntk_t * Abc_NtkFromAigPhase( Aig_Man_t * pMan )
   SeeAlso     []
 
 ***********************************************************************/
+Aig_Man_t * Dar_ManResub( Aig_Man_t * pMan, int nCutsMax, int nNodesMax, int fUpdateLevel, int fUseZeros, int fVerbose )
+{
+    extern int Abc_NtkResubstitute( Abc_Ntk_t * pNtk, int nCutMax, int nStepsMax, int nMinSaved, int nLevelsOdc, int fUpdateLevel, int fVerbose, int fVeryVerbose, int Log2Probs, int Log2Divs );
+    Abc_Ntk_t * pNtk = Abc_NtkFromAigPhase( pMan );
+    Aig_Man_t * pRes = NULL;
+    char * pName = NULL, * pSpec = NULL;
+    int nMinSaved = fUseZeros ? 0 : 1;
+    if ( pMan->pName )
+        pName = Abc_UtilStrsav( pMan->pName );
+    if ( pMan->pSpec )
+        pSpec = Abc_UtilStrsav( pMan->pSpec );
+    if ( pName )
+    {
+        ABC_FREE( pNtk->pName );
+        pNtk->pName = pName;
+    }
+    if ( pSpec )
+    {
+        ABC_FREE( pNtk->pSpec );
+        pNtk->pSpec = pSpec;
+    }
+    if ( !Abc_NtkResubstitute( pNtk, nCutsMax, nNodesMax, nMinSaved, 0, fUpdateLevel, fVerbose, 0, 0, 0 ) )
+        Abc_Print( 0, "Dar_ManResub(): Resubstitution has failed.\n" );
+    pRes = Abc_NtkToDar( pNtk, 0, 1 );
+    Abc_NtkDelete( pNtk );
+    return pRes;
+}
+
+/**Function*************************************************************
+
+  Synopsis    []
+
+  Description []
+               
+  SideEffects []
+
+  SeeAlso     []
+
+***********************************************************************/
 int Abc_NtkFromGiaCollapse( Gia_Man_t * pGia )
 {
     Aig_Man_t * pMan = Gia_ManToAig( pGia, 0 ); int Res;
@@ -714,7 +759,7 @@ Hop_Obj_t * Abc_ObjHopFromGia_rec( Hop_Man_t * pHopMan, Gia_Man_t * p, int Id, V
     Vec_PtrWriteEntry( vCopies, Id, gFunc );
     return gFunc;
 }
-Hop_Obj_t * Abc_ObjHopFromGia( Hop_Man_t * pHopMan, Gia_Man_t * p, int GiaId, Vec_Ptr_t * vCopies )
+static Hop_Obj_t * Abc_ObjHopFromGia2( Hop_Man_t * pHopMan, Gia_Man_t * p, int GiaId, Vec_Ptr_t * vCopies, Vec_Bit_t * vCompls )
 {
     int k, iFan;
     assert( Gia_ObjIsLut(p, GiaId) );
@@ -723,9 +768,106 @@ Hop_Obj_t * Abc_ObjHopFromGia( Hop_Man_t * pHopMan, Gia_Man_t * p, int GiaId, Ve
     Gia_LutForEachFanin( p, GiaId, iFan, k )
     {
         Gia_ObjSetTravIdCurrentId(p, iFan);
-        Vec_PtrWriteEntry( vCopies, iFan, Hop_IthVar(pHopMan, k) );
+        Vec_PtrWriteEntry( vCopies, iFan, Hop_NotCond(Hop_IthVar(pHopMan, k), vCompls && Vec_BitEntry(vCompls, iFan)) );
     }
     return Abc_ObjHopFromGia_rec( pHopMan, p, GiaId, vCopies );
+}
+Hop_Obj_t * Abc_ObjHopFromGia( Hop_Man_t * pHopMan, Gia_Man_t * p, int GiaId, Vec_Ptr_t * vCopies )
+{
+    return Abc_ObjHopFromGia2( pHopMan, p, GiaId, vCopies, NULL );
+}
+
+static int Abc_Tt5HasAndDec( word Truth )
+{
+    int v;
+    for ( v = 0; v < 5; v++ )
+        if ( Abc_Tt6Cofactor0(Truth, v) == 0 || Abc_Tt6Cofactor1(Truth, v) == 0 )
+            return 1;
+    return 0;
+}
+static int Abc_Tt5AndDecPolarity( word Truth )
+{
+    if ( Abc_Tt5HasAndDec(Truth) )
+        return 0;
+    if ( Abc_Tt5HasAndDec(~Truth) )
+        return 1;
+    return -1;
+}
+static word Abc_Tt5CofactorTo4( word Truth, int iVar, int fCompl )
+{
+    word Result = 0;
+    int a, k;
+    for ( a = 0; a < 16; a++ )
+    {
+        int iMint = fCompl ? 0 : (1 << iVar);
+        for ( k = 0; k < 4; k++ )
+            if ( (a >> k) & 1 )
+                iMint |= 1 << (k < iVar ? k : k + 1);
+        if ( (Truth >> iMint) & 1 )
+            Result |= ((word)1) << a;
+    }
+    return Result;
+}
+static int Abc_Tt5FindAndDec( word Truth, int * piVar, int * pfCompl, word * pTruth4 )
+{
+    int v;
+    for ( v = 0; v < 5; v++ )
+    {
+        if ( Abc_Tt6Cofactor0(Truth, v) == 0 )
+        {
+            *piVar = v;
+            *pfCompl = 0;
+            *pTruth4 = Abc_Tt5CofactorTo4( Truth, v, 0 );
+            return 1;
+        }
+        if ( Abc_Tt6Cofactor1(Truth, v) == 0 )
+        {
+            *piVar = v;
+            *pfCompl = 1;
+            *pTruth4 = Abc_Tt5CofactorTo4( Truth, v, 1 );
+            return 1;
+        }
+    }
+    return 0;
+}
+static void Abc_NtkFromMappedGiaPrint5Decs( Abc_Ntk_t * pNtk )
+{
+    Hop_Man_t * pHopMan;
+    Abc_Obj_t * pObj;
+    Vec_Int_t * vTruth;
+    int i, nNodes5 = 0, nNodesOver5 = 0;
+    assert( Abc_NtkIsLogic(pNtk) && Abc_NtkHasAig(pNtk) );
+    Abc_NtkForEachNode( pNtk, pObj, i )
+    {
+        nNodes5 += Abc_ObjFaninNum(pObj) == 5;
+        nNodesOver5 += Abc_ObjFaninNum(pObj) > 5;
+    }
+    if ( nNodes5 == 0 || nNodesOver5 > 0 )
+        return;
+    pHopMan = (Hop_Man_t *)pNtk->pManFunc;
+    vTruth = Vec_IntAlloc( 64 );
+    Abc_Print( 1, "Top-level AND decompositions of 5-input nodes:\n" );
+    Abc_NtkForEachNode( pNtk, pObj, i )
+    {
+        word Truth, Truth4;
+        int iVar, fCompl;
+        if ( Abc_ObjFaninNum(pObj) != 5 )
+            continue;
+        Truth = (word)*Hop_ManConvertAigToTruth( pHopMan, (Hop_Obj_t *)pObj->pData, 5, vTruth, 0 );
+        if ( !Abc_Tt5FindAndDec( Truth, &iVar, &fCompl, &Truth4 ) )
+        {
+            Abc_Print( 1, "%05d : ", Abc_ObjId(pObj) );
+            Abc_TtPrintHexRev( stdout, &Truth, 5 );
+            Abc_Print( 1, " = <none>\n" );
+            continue;
+        }
+        Abc_Print( 1, "%05d : ", Abc_ObjId(pObj) );
+        Abc_TtPrintHexRev( stdout, &Truth, 5 );
+        Abc_Print( 1, " = %cx%d & ", fCompl ? '~' : ' ', iVar );
+        Abc_TtPrintHexRev( stdout, &Truth4, 4 );
+        Abc_Print( 1, "\n" );
+    }
+    Vec_IntFree( vTruth );
 }
 
 /**Function*************************************************************
@@ -761,14 +903,14 @@ Abc_Obj_t * Abc_NtkFromMappedGia_rec( Abc_Ntk_t * pNtkNew, Gia_Man_t * p, int iO
         pObjNew = Abc_NtkCreateNodeInv(pNtkNew, pObjNew);
     return pObjNew;
 }
-Abc_Ntk_t * Abc_NtkFromMappedGia( Gia_Man_t * p, int fFindEnables, int fUseBuffs )
+Abc_Ntk_t * Abc_NtkFromMappedGiaInt( Gia_Man_t * p, int fFindEnables, int fUseBuffs, int fCheckAnd5, int fVerbose )
 {
-    int fVerbose = 0;
     int fDuplicate = 0;
     Abc_Ntk_t * pNtkNew;
     Abc_Obj_t * pObjNew, * pObjNewLi, * pObjNewLo, * pConst0 = NULL;
     Gia_Obj_t * pObj, * pObjLi, * pObjLo;
     Vec_Ptr_t * vReflect;
+    Vec_Bit_t * vCompls = NULL;
     int i, k, iFan, nDupGates, nCountMux = 0; 
     assert( Gia_ManHasMapping(p) || p->pMuxes || fFindEnables );
     assert( !fFindEnables || !p->pMuxes );
@@ -777,6 +919,8 @@ Abc_Ntk_t * Abc_NtkFromMappedGia( Gia_Man_t * p, int fFindEnables, int fUseBuffs
     pNtkNew->pName = Extra_UtilStrsav(p->pName);
     pNtkNew->pSpec = Extra_UtilStrsav(p->pSpec);
     Gia_ManFillValue( p );
+    if ( fCheckAnd5 )
+        vCompls = Vec_BitStart( Gia_ManObjNum(p) );
     // create constant
     pConst0 = Abc_NtkCreateNodeConst0( pNtkNew );
     Gia_ManConst0(p)->Value = Abc_ObjId(pConst0);
@@ -874,6 +1018,7 @@ Abc_Ntk_t * Abc_NtkFromMappedGia( Gia_Man_t * p, int fFindEnables, int fUseBuffs
         vReflect = Vec_PtrStart( Gia_ManObjNum(p) );
         Gia_ManForEachLut( p, i )
         {
+            Hop_Obj_t * pFunc;
             pObj = Gia_ManObj(p, i);
             assert( pObj->Value == ~0 );
             if ( Gia_ObjLutSize(p, i) == 0 )
@@ -881,10 +1026,36 @@ Abc_Ntk_t * Abc_NtkFromMappedGia( Gia_Man_t * p, int fFindEnables, int fUseBuffs
                 pObj->Value = Abc_ObjId(pConst0);
                 continue;
             }
+            pFunc = Abc_ObjHopFromGia2( (Hop_Man_t *)pNtkNew->pManFunc, p, i, vReflect, vCompls );
+            if ( fCheckAnd5 && Gia_ObjLutSize(p, i) == 5 )
+            {
+                word Truth = Hop_ManComputeTruth6( (Hop_Man_t *)pNtkNew->pManFunc, pFunc, 5 );
+                int fCompl = Abc_Tt5AndDecPolarity( Truth );
+                if ( fCompl < 0 )
+                {
+                    Abc_Print( -1, "Abc_NtkFromMappedGia(): 5-input node %d does not have AND-decomposition in either polarity.\n", i );
+                    Vec_PtrFree( vReflect );
+                    Vec_BitFreeP( &vCompls );
+                    Abc_NtkDelete( pNtkNew );
+                    return NULL;
+                }
+                pFunc = Hop_NotCond( pFunc, fCompl );
+                Truth = fCompl ? ~Truth : Truth;
+                assert( Abc_Tt5HasAndDec(Truth) );
+                if ( !Abc_Tt5HasAndDec(Truth) )
+                {
+                    Abc_Print( -1, "Abc_NtkFromMappedGia(): Internal error: 5-input node %d failed AND-decomposition check.\n", i );
+                    Vec_PtrFree( vReflect );
+                    Vec_BitFreeP( &vCompls );
+                    Abc_NtkDelete( pNtkNew );
+                    return NULL;
+                }
+                Vec_BitWriteEntry( vCompls, i, fCompl );
+            }
             pObjNew = Abc_NtkCreateNode( pNtkNew );
             Gia_LutForEachFanin( p, i, iFan, k )
                 Abc_ObjAddFanin( pObjNew, Abc_NtkObj(pNtkNew, Gia_ObjValue(Gia_ManObj(p, iFan))) );
-            pObjNew->pData = Abc_ObjHopFromGia( (Hop_Man_t *)pNtkNew->pManFunc, p, i, vReflect );
+            pObjNew->pData = pFunc;
             pObjNew->fPersist = Gia_ObjLutIsMux(p, i) && Gia_ObjLutSize(p, i) == 3;
             pObj->Value = Abc_ObjId( pObjNew );
         }
@@ -896,8 +1067,12 @@ Abc_Ntk_t * Abc_NtkFromMappedGia( Gia_Man_t * p, int fFindEnables, int fUseBuffs
     if ( !fFindEnables )
     Gia_ManForEachCo( p, pObj, i )
     {
+        int iFanin = Gia_ObjFaninId0p(p, pObj);
+        int fCompl = Gia_ObjFaninC0(pObj) ^ (vCompls && Vec_BitEntry(vCompls, iFanin));
         pObjNew = Abc_NtkObj( pNtkNew, Gia_ObjValue(Gia_ObjFanin0(pObj)) );
-        Abc_ObjAddFanin( Abc_NtkCo(pNtkNew, i), Abc_ObjNotCond( pObjNew, Gia_ObjFaninC0(pObj) ) );
+        if ( fCheckAnd5 && fCompl && Gia_ObjIsLut(p, iFanin) && Gia_ObjLutSize(p, iFanin) == 5 )
+            pObjNew = Abc_NtkCreateNodeInv( pNtkNew, pObjNew ), fCompl = 0;
+        Abc_ObjAddFanin( Abc_NtkCo(pNtkNew, i), Abc_ObjNotCond( pObjNew, fCompl ) );
     }
     // create names
     Abc_NtkAddDummyPiNames( pNtkNew );
@@ -924,7 +1099,22 @@ Abc_Ntk_t * Abc_NtkFromMappedGia( Gia_Man_t * p, int fFindEnables, int fUseBuffs
     // check the resulting AIG
     if ( !Abc_NtkCheck( pNtkNew ) )
         Abc_Print( 1, "Abc_NtkFromMappedGia(): Network check has failed.\n" );
+    if ( fVerbose && Gia_ManHasMapping(p) )
+        Abc_NtkFromMappedGiaPrint5Decs( pNtkNew );
+    Vec_BitFreeP( &vCompls );
     return pNtkNew;
+}
+Abc_Ntk_t * Abc_NtkFromMappedGia2( Gia_Man_t * p, int fFindEnables, int fUseBuffs, int fCheckAnd5, int fVerbose )
+{
+    return Abc_NtkFromMappedGiaInt( p, fFindEnables, fUseBuffs, fCheckAnd5, fVerbose );
+}
+Abc_Ntk_t * Abc_NtkFromMappedGia( Gia_Man_t * p, int fFindEnables, int fUseBuffs )
+{
+    return Abc_NtkFromMappedGiaInt( p, fFindEnables, fUseBuffs, 0, 0 );
+}
+Abc_Ntk_t * Abc_NtkFromMappedGiaAnd5( Gia_Man_t * p, int fFindEnables, int fUseBuffs )
+{
+    return Abc_NtkFromMappedGiaInt( p, fFindEnables, fUseBuffs, 1, 0 );
 }
 
 /**Function*************************************************************
@@ -948,13 +1138,14 @@ static inline Abc_Obj_t * Abc_NtkFromCellRead( Abc_Ntk_t * p, Vec_Int_t * vCopyL
     int iObjNew = Vec_IntEntry( vCopyLits, Abc_Var2Lit(i, c) );
     if ( iObjNew >= 0 )
         return Abc_NtkObj(p, iObjNew);
-    // opposite phase should be already constructed
-    assert( 0 );
+    // Constant pins can first be encountered inside a mapped cell.
     if ( i == 0 )
         pObjNew = c ? Abc_NtkCreateNodeConst1(p) : Abc_NtkCreateNodeConst0(p);
     else
     {
-        iObjNew = Vec_IntEntry( vCopyLits, Abc_Var2Lit(i, !c) );   assert( iObjNew >= 0 );
+        // Preserve the opposite-polarity fallback for other mapped networks.
+        iObjNew = Vec_IntEntry( vCopyLits, Abc_Var2Lit(i, !c) );
+        assert( iObjNew >= 0 );
         pObjNew = Abc_NtkCreateNodeInv( p, Abc_NtkObj(p, iObjNew) );
     }
     Abc_NtkFromCellWrite( vCopyLits, i, c, Abc_ObjId(pObjNew) );
@@ -1221,6 +1412,8 @@ Abc_Ntk_t * Abc_NtkFromDarChoices( Abc_Ntk_t * pNtkOld, Aig_Man_t * pMan )
     Aig_ManForEachNode( pMan, pObj, i )
     {
         pObj->pData = Abc_AigAnd( (Abc_Aig_t *)pNtkNew->pManFunc, (Abc_Obj_t *)Aig_ObjChild0Copy(pObj), (Abc_Obj_t *)Aig_ObjChild1Copy(pObj) );
+    }
+    Aig_ManForEachNode( pMan, pObj, i ) {
         if ( (pTemp = Aig_ObjEquiv(pMan, pObj)) )
         {
             assert( pTemp->pData != NULL );
@@ -1558,7 +1751,11 @@ Abc_Ntk_t * Abc_NtkDRewrite( Abc_Ntk_t * pNtk, Dar_RwrPar_t * pPars )
         Vec_VecFree( vParts );
     }
 */
-    Dar_ManRewrite( pMan, pPars );
+    if ( !Dar_ManRewrite( pMan, pPars ) && pPars->nResubCutSize )
+    {
+        Aig_ManStop( pMan );
+        return NULL;
+    }
 //    pMan = Dar_ManBalance( pTemp = pMan, pPars->fUpdateLevel );
 //    Aig_ManStop( pTemp );
 
@@ -2894,6 +3091,7 @@ int Abc_NtkDarProve( Abc_Ntk_t * pNtk, Fra_Sec_t * pSecPar, int nBmcFramesMax, i
         if ( RetValue == 0  && (Abc_NtkLatchNum(pNtk) == 0) )
         {
             pNtk->pModel = pNtkComb->pModel; pNtkComb->pModel = NULL;
+            Abc_NtkDelete( pNtkComb );
             if ( pSecPar->fReportSolution )
                 Abc_Print( 1, "SOLUTION: FAIL       " );
             else
@@ -3055,6 +3253,71 @@ int Abc_NtkDarSec( Abc_Ntk_t * pNtk1, Abc_Ntk_t * pNtk2, Fra_Sec_t * pSecPar )
 
     // perform verification
     RetValue = Fra_FraigSec( pMan, pSecPar, NULL );
+    Aig_ManStop( pMan );
+    return RetValue;
+}
+
+/**Function*************************************************************
+
+  Synopsis    [Runs the second implementation of PDR.]
+
+  Description []
+
+  SideEffects []
+
+  SeeAlso     []
+
+***********************************************************************/
+int Abc_NtkDarPdr2( Abc_Ntk_t * pNtk, Pdr2_Par_t * pPars )
+{
+    int RetValue = -1;
+    abctime clk = Abc_Clock();
+    Aig_Man_t * pMan;
+    Abc_Obj_t * pLatch;
+    Vec_Int_t * vInit = Vec_IntAlloc( Abc_NtkLatchNum(pNtk) );
+    Vec_Ptr_t * vTypes = Vec_PtrAlloc( Abc_NtkLatchNum(pNtk) );
+    int i;
+    // pdr2 takes the initial values (0, 1, or 2 for don't-care) as they are: the latches are
+    // made 0-initialized for the conversion (which would complement those initialized to 1
+    // and set the don't-care values to 0), and their values are restored afterwards
+    Abc_NtkForEachLatch( pNtk, pLatch, i )
+    {
+        Vec_IntPush( vInit, Abc_LatchIsInit1(pLatch) ? 1 : Abc_LatchIsInitDc(pLatch) ? 2 : 0 );
+        Vec_PtrPush( vTypes, pLatch->pData );
+        Abc_LatchSetInit0( pLatch );
+    }
+    pMan = Abc_NtkToDar( pNtk, 0, 1 );
+    Abc_NtkForEachLatch( pNtk, pLatch, i )
+        pLatch->pData = Vec_PtrEntry( vTypes, i );
+    Vec_PtrFree( vTypes );
+    if ( pMan == NULL )
+    {
+        Abc_Print( 1, "Converting network into AIG has failed.\n" );
+        Vec_IntFree( vInit );
+        return -1;
+    }
+    RetValue = Pdr2_ManSolveInit( pMan, vInit, pPars );
+    Vec_IntFree( vInit );
+    if ( !pPars->fSilent )
+    {
+        if ( RetValue == 1 )
+            Abc_Print( 1, "Property proved.  " );
+        else if ( RetValue == 0 )
+        {
+            if ( pMan->pSeqModel == NULL )
+                Abc_Print( 1, "Abc_NtkDarPdr2(): Counter-example is not available.\n" );
+            else
+                Abc_Print( 1, "Output %d of miter \"%s\" was asserted in frame %d.  ", pMan->pSeqModel->iPo, pNtk->pName, pMan->pSeqModel->iFrame );
+        }
+        else if ( RetValue == -1 )
+            Abc_Print( 1, "Property UNDECIDED.  " );
+        else
+            assert( 0 );
+        ABC_PRT( "Time", Abc_Clock() - clk );
+    }
+    ABC_FREE( pNtk->pSeqModel );
+    pNtk->pSeqModel = pMan->pSeqModel;
+    pMan->pSeqModel = NULL;
     Aig_ManStop( pMan );
     return RetValue;
 }
@@ -3777,6 +4040,68 @@ Abc_Ntk_t * Abc_NtkDarTempor( Abc_Ntk_t * pNtk, int nFrames, int TimeOut, int nC
 
 /**Function*************************************************************
 
+  Synopsis    [Restores a temporal-decomposition counterexample.]
+
+  Description [Supports compact history inputs and the old dense layout.]
+
+  SideEffects []
+
+  SeeAlso     []
+
+***********************************************************************/
+Abc_Cex_t * Abc_NtkDarTemporCex( Abc_Ntk_t * pNtk, Abc_Cex_t * pCex )
+{
+    Aig_Man_t * pAig = Abc_NtkToDar( pNtk, 0, 1 );
+    Aig_Obj_t * pObj;
+    Abc_Cex_t * pNew = NULL;
+    int i, f, k, nFrames, nPisUsed = 0, nPis = Abc_NtkPiNum(pNtk);
+    if ( pAig == NULL )
+        return NULL;
+    if ( nPis == 0 || pCex->iPo < 0 || pCex->iPo >= Abc_NtkPoNum(pNtk) )
+    {
+        Aig_ManStop( pAig );
+        return NULL;
+    }
+    // First try the legacy layout when its dimensions match.
+    if ( pCex->iFrame > 0 && pCex->nPis >= nPis && pCex->nPis % nPis == 0 )
+    {
+        pNew = Abc_CexTransformTempor( pCex, nPis, Abc_NtkPoNum(pNtk), Abc_NtkLatchNum(pNtk) );
+        if ( !Saig_ManVerifyCex(pAig, pNew) )
+            Abc_CexFreeP( &pNew );
+    }
+    if ( pNew == NULL )
+    {
+        Saig_ManForEachPi( pAig, pObj, i )
+            nPisUsed += Aig_ObjRefs(pObj) > 0;
+        if ( pCex->nPis < nPis || (pCex->nPis - nPis) % Abc_MaxInt(1, nPisUsed) )
+        {
+            Aig_ManStop( pAig );
+            return NULL;
+        }
+        nFrames = (pCex->nPis - nPis) / Abc_MaxInt(1, nPisUsed);
+        pNew = Abc_CexAlloc( Abc_NtkLatchNum(pNtk), nPis, nFrames + pCex->iFrame + 1 );
+        pNew->iPo = pCex->iPo;
+        pNew->iFrame = nFrames + pCex->iFrame;
+        for ( f = 0, k = pCex->nRegs + nPis; f < nFrames; f++ )
+            Saig_ManForEachPi( pAig, pObj, i )
+                if ( Aig_ObjRefs(pObj) || (nPisUsed == 0 && i == 0) )
+                {
+                    if ( Abc_InfoHasBit(pCex->pData, k++) )
+                        Abc_InfoSetBit( pNew->pData, pNew->nRegs + f*nPis + i );
+                }
+        for ( f = 0; f <= pCex->iFrame; f++ )
+            for ( i = 0; i < nPis; i++ )
+                if ( Abc_InfoHasBit(pCex->pData, pCex->nRegs + f*pCex->nPis + i) )
+                    Abc_InfoSetBit( pNew->pData, pNew->nRegs + (nFrames+f)*nPis + i );
+        if ( !Saig_ManVerifyCex(pAig, pNew) )
+            Abc_CexFreeP( &pNew );
+    }
+    Aig_ManStop( pAig );
+    return pNew;
+}
+
+/**Function*************************************************************
+
   Synopsis    [Performs induction for property only.]
 
   Description []
@@ -3932,10 +4257,6 @@ void Abc_NtkInterFast( Abc_Ntk_t * pNtkOn, Abc_Ntk_t * pNtkOff, int fVerbose )
     Aig_ManStop( pManOff );
 }
 
-abctime timeCnf;
-abctime timeSat;
-abctime timeInt;
-
 /**Function*************************************************************
 
   Synopsis    [Interplates two networks.]
@@ -3951,7 +4272,7 @@ Abc_Ntk_t * Abc_NtkInter( Abc_Ntk_t * pNtkOn, Abc_Ntk_t * pNtkOff, int fRelation
 {
     Abc_Ntk_t * pNtkOn1, * pNtkOff1, * pNtkInter1, * pNtkInter;
     Abc_Obj_t * pObj;
-    int i; //, clk = Abc_Clock();
+    int i;
     if ( Abc_NtkCoNum(pNtkOn) != Abc_NtkCoNum(pNtkOff) )
     {
         Abc_Print( 1, "Currently works only for networks with equal number of POs.\n" );
@@ -3968,9 +4289,6 @@ Abc_Ntk_t * Abc_NtkInter( Abc_Ntk_t * pNtkOn, Abc_Ntk_t * pNtkOff, int fRelation
     Abc_NtkForEachPi( pNtkOn, pObj, i )
         Abc_NtkDupObj( pNtkInter, pObj, 1 );
     // process each POs separately
-timeCnf = 0;
-timeSat = 0;
-timeInt = 0;
     Abc_NtkForEachCo( pNtkOn, pObj, i )
     {
         pNtkOn1 = Abc_NtkCreateCone( pNtkOn, Abc_ObjFanin0(pObj), Abc_ObjName(pObj), 1 );
@@ -4000,11 +4318,6 @@ timeInt = 0;
         Abc_NtkDelete( pNtkOn1 );
         Abc_NtkDelete( pNtkOff1 );
     }
-//    ABC_PRT( "CNF", timeCnf );
-//    ABC_PRT( "SAT", timeSat );
-//    ABC_PRT( "Int", timeInt );
-//    ABC_PRT( "Slow interpolation time", Abc_Clock() - clk );
-
     // return the network
     if ( !Abc_NtkCheck( pNtkInter ) )
         Abc_Print( 1, "Abc_NtkAttachBottom(): Network check has failed.\n" );
@@ -4900,10 +5213,278 @@ Abc_Ntk_t * Abc_NtkDarTestNtk( Abc_Ntk_t * pNtk )
 
 }
 
+#if 0
+
+/**Function*************************************************************
+
+  Synopsis    []
+
+  Description []
+               
+  SideEffects []
+
+  SeeAlso     []
+
+***********************************************************************/
+int Data_ListDirsFilesCompareNames( char ** pp1, char ** pp2 )
+{
+    return strcmp( *pp1, *pp2 );
+}
+char ** Data_ListDirsFiles(const char *path, const char *ext) 
+{
+    int iItems = 0, nItems = 1000;
+    char ** pRes = (char **)calloc( sizeof(char*), nItems );    
+    DIR *dir;
+    struct dirent *entry;
+    struct stat statbuf;
+
+    // Open the directory
+    if ((dir = opendir(path)) == NULL) {
+        perror("opendir");
+        return NULL;
+    }
+
+    // Read each entry in the directory
+    while ((entry = readdir(dir)) != NULL) {
+        char full_path[1024];
+        snprintf(full_path, sizeof(full_path), "%s/%s", path, entry->d_name);
+
+        // Get the status of the entry
+        if (stat(full_path, &statbuf) == -1) {
+            perror("stat");
+            continue;
+        }
+
+        if (ext == NULL) {
+            // If no file extension is provided, list subdirectories
+            if (S_ISDIR(statbuf.st_mode)) {
+                // Skip "." and ".." directories
+                if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
+                    continue;
+                }
+
+                // Print the directory name
+                //printf("%s\n", entry->d_name);
+                assert( iItems < nItems );
+                pRes[iItems] = (char *)calloc( sizeof(char), strlen(entry->d_name)+1 ); 
+                memcpy( pRes[iItems++], entry->d_name, strlen(entry->d_name) );
+            }
+        } else {
+            // If file extension is provided, list files with that extension
+            if (S_ISREG(statbuf.st_mode)) { // Check if it's a regular file
+                const char *dot = strrchr(entry->d_name, '.');
+                if (dot && strcmp(dot + 1, ext) == 0) {
+                    // Print the file name
+                    //printf("%s\n", entry->d_name);
+                    assert( iItems <= nItems );
+                    if ( iItems == nItems ) {
+                        pRes = ABC_REALLOC( char *, pRes, nItems *= 2 );
+                        memset( pRes + nItems/2, 0, sizeof(char *) * nItems/2 );
+                    }
+                    pRes[iItems] = (char *)calloc( sizeof(char), strlen(entry->d_name)+1 ); 
+                    memcpy( pRes[iItems++], entry->d_name, strlen(entry->d_name) );
+                }
+            }
+        }
+    }
+
+    qsort( (void *)pRes, (size_t)iItems, sizeof(char *), (int (*)(const void *, const void *)) Data_ListDirsFilesCompareNames );
+
+    // Close the directory
+    closedir(dir);
+    if ( iItems == 0 )
+        ABC_FREE( pRes );
+    return pRes;
+}
+
+/**Function*************************************************************
+
+  Synopsis    []
+
+  Description []
+               
+  SideEffects []
+
+  SeeAlso     []
+
+***********************************************************************/
+Vec_Int_t * Gia_ManDeriveNodeClasses( Gia_Man_t * p, Vec_Wrd_t * vSims )
+{
+    abctime clkStart = Abc_Clock();
+    int nVars  = Gia_ManCiNum(p);
+    int nWords = Abc_Truth6WordNum( nVars );
+    Vec_Mem_t * vTtMem = Vec_MemAllocForTTSimple( nVars );   
+    Vec_Int_t * vRes = Vec_IntStartFull( Gia_ManObjNum(p) );
+    Gia_Obj_t * pObj; int i;
+    for ( i = 0; i <= nVars; i++ ) {
+        int iFunc = Vec_MemHashInsert( vTtMem, Vec_WrdEntryP(vSims, i*nWords) );
+        assert( iFunc == i );
+        Vec_IntWriteEntry( vRes, i, i );
+    }
+    Gia_ManForEachAnd( p, pObj, i )
+    {
+        word * pTruth = Vec_WrdEntryP( vSims, i*nWords );
+        if ( pTruth[0] & 1 ) 
+            for ( int k = 0; k < nWords; k++ )
+                pTruth[k] = ~pTruth[k];
+        int iFunc = Vec_MemHashInsert(vTtMem, pTruth);
+        //assert( iFunc > nVars );
+        Vec_IntWriteEntry( vRes, i, iFunc );
+    }
+    printf( "Detected %d unique functions among %d nodes. ", Vec_MemEntryNum(vTtMem) - nVars - 1, Gia_ManAndNum(p) );
+    Abc_PrintTime( 1, "Time", Abc_Clock() - clkStart );
+    Vec_MemFree( vTtMem );
+    return vRes;
+}
+int Gia_ManExploreNode_rec( Gia_Man_t * p, int Obj, int Repr, Vec_Int_t * vFuncs )
+{
+    if ( Obj == Repr || Vec_IntEntry(vFuncs, Obj) == -1 )
+        return 0;
+    if ( Obj < Repr )
+        return 1;
+    if ( Gia_ObjIsTravIdCurrentId(p, Obj) )
+        return 1;
+    Gia_ObjSetTravIdCurrentId(p, Obj);
+    Gia_Obj_t * pObj = Gia_ManObj(p, Obj);
+    if ( !Gia_ManExploreNode_rec( p, Gia_ObjFaninId0(pObj, Obj), Repr, vFuncs ) )
+        return 0;
+    if ( !Gia_ManExploreNode_rec( p, Gia_ObjFaninId1(pObj, Obj), Repr, vFuncs ) )
+        return 0;
+    if ( Vec_IntEntry(vFuncs, Obj) != Obj ) {
+        if ( !Gia_ManExploreNode_rec( p, Vec_IntEntry(vFuncs, Obj), Repr, vFuncs ) )
+            return 0;
+    }
+    return 1;
+}
+int Gia_ManChoiceCheck( Gia_Man_t * p, Gia_Obj_t * pObj, int i, Vec_Int_t * vFuncs )
+{
+    if ( Vec_IntEntry(vFuncs, Gia_ObjFaninId0p(p, pObj)) == -1 || Vec_IntEntry(vFuncs, Gia_ObjFaninId1p(p, pObj)) == -1 )
+        return 0;
+    if ( i == Vec_IntEntry(vFuncs, i) )
+        return 1;
+    assert( i > Vec_IntEntry(vFuncs, i) );
+    Gia_ManIncrementTravId( p );    
+    if ( !Gia_ManExploreNode_rec(p, i, Vec_IntEntry(vFuncs, i), vFuncs) )
+        return 0;
+    return 1;    
+}
+void Gia_ManChoicesClean( Gia_Man_t * p, Vec_Int_t * vFuncs )
+{
+    Gia_Obj_t * pObj; int i;
+    Gia_ManForEachAnd( p, pObj, i )
+        if ( Vec_IntEntry(vFuncs, i) <= Gia_ManCiNum(p) || !Gia_ManChoiceCheck(p, pObj, i, vFuncs) )
+            Vec_IntWriteEntry( vFuncs, i, -1 );
+}
+Gia_Man_t * Gia_ManTransformToChoices( Gia_Man_t * p )
+{
+    Vec_Wrd_t * Gia_ManDeriveNodeFuncs( Gia_Man_t * p );
+    Vec_Wrd_t * vSims  = Gia_ManDeriveNodeFuncs( p );
+    Vec_Int_t * vFuncs = Gia_ManDeriveNodeClasses( p, vSims );
+    Gia_ManChoicesClean( p, vFuncs );
+    Vec_WrdFree( vSims );
+
+    Gia_Man_t * pNew = Gia_ManStart( Gia_ManObjNum(p) );
+    pNew->pName = Abc_UtilStrsav( p->pName );
+    pNew->pSibls = ABC_CALLOC( int, Gia_ManObjNum(p) );
+    Gia_ManHashAlloc( pNew );
+    Gia_Obj_t * pObj; int i;
+    Gia_ManSetPhase(p);
+    Gia_ManConst0(p)->Value = 0;
+    Gia_ManForEachCi( p, pObj, i )
+        pObj->Value = Gia_ManAppendCi( pNew );
+    Gia_ManForEachAnd( p, pObj, i ) {
+        if ( Vec_IntEntry(vFuncs, i) == -1 )
+            continue;
+        else if ( Vec_IntEntry(vFuncs, i) == i )
+            pObj->Value = Gia_ManHashAnd( pNew, Gia_ObjFanin0Copy(pObj), Gia_ObjFanin1Copy(pObj) );
+        else {
+            int iFunc = Vec_IntEntry(vFuncs, i);
+            pNew->pSibls[i] = pNew->pSibls[iFunc];
+            pNew->pSibls[iFunc] = i;
+            pObj->Value = Abc_Var2Lit( iFunc, pObj->fPhase ^ Gia_ManObj(p, iFunc)->fPhase );
+            //printf( "Adding choice %d -> %d\n", iFunc, i );
+        }
+    }
+    Gia_ManForEachCo( p, pObj, i )
+        Gia_ManAppendCo( pNew, Gia_ObjFanin0Copy(pObj) );
+    Vec_IntFree( vFuncs );
+    return pNew;
+}
+void Gia_ManTestAppend( Gia_Man_t * pNew, Gia_Man_t * pTwo )
+{
+    Gia_Obj_t * pObj; int i;
+    assert( Gia_ManCiNum(pNew) == Gia_ManCiNum(pTwo) );
+    Gia_ManConst0(pTwo)->Value = 0;
+    Gia_ManForEachCand( pTwo, pObj, i )
+    {
+        if ( Gia_ObjIsAnd(pObj) )
+            pObj->Value = Gia_ManHashAnd( pNew, Gia_ObjFanin0Copy(pObj), Gia_ObjFanin1Copy(pObj) );
+        else if ( Gia_ObjIsCi(pObj) )
+            pObj->Value = Gia_Obj2Lit( pNew, Gia_ManCi( pNew, Gia_ObjCioId(pObj) ) );
+    }
+}
+Gia_Man_t * Abc_NtkDarTestFiles()
+{
+    char full_path[1024];
+    const char *directory_path = "temp";
+    const char *ext = "aig";
+    char ** pItems = Data_ListDirsFiles(directory_path, ext);
+    if ( pItems == NULL ) {
+        printf( "There are no files in directory \"%s\".\n", directory_path );
+        return NULL;
+    }
+
+    //for ( i = 0; pItems[i]; i++ )
+    //    printf( "%d : %s\n", i, pItems[i] );
+
+    Gia_Obj_t * pObj; int i;
+    Gia_Man_t * pNew = NULL;
+    Gia_Man_t * pTemp = NULL;
+    for ( i = 0; pItems[i]; i++ )
+    {
+        snprintf(full_path, sizeof(full_path), "%s/%s", directory_path, pItems[i]);
+        Gia_Man_t * pTwo = Gia_AigerRead( full_path, 0, 0, 0 );
+        if ( i == 0 ) {
+            pNew = Gia_ManStart( 10000 );
+            pNew->pName = Abc_UtilStrsav( pTwo->pName );
+            pNew->pSpec = Abc_UtilStrsav( pTwo->pSpec );
+            for ( int k = 0; k < Gia_ManCiNum(pTwo); k++ )
+                Gia_ManAppendCi( pNew );
+        }
+        Gia_ManTestAppend( pNew, pTwo );
+        if ( i == 0 )
+            pTemp = pTwo;
+        else 
+            Gia_ManStop( pTwo );
+        if ( i < 4 )
+            printf( "%d : %s\n", i, pItems[i] );
+    }
+    printf( "Finished reading %d files.\n", i );
+    Gia_ManForEachCo( pTemp, pObj, i )
+        Gia_ManAppendCo( pNew, Gia_ObjFanin0Copy(pObj) );
+    Gia_ManStop( pTemp );
+    
+    Gia_ManPrintStats( pNew, NULL );
+
+    pNew = Gia_ManTransformToChoices( pTemp = pNew );
+    Gia_ManStop( pTemp );
+
+    Gia_ManPrintStats( pNew, NULL );
+
+    for ( i = 0; pItems[i]; i++ )
+        free( pItems[i] );
+    free( pItems );
+
+    //Gia_AigerWrite( pNew, "all.aig", 0, 0, 0 );
+    //Gia_ManStop( pNew );
+    return pNew;
+}
+
+#endif
+
 ////////////////////////////////////////////////////////////////////////
 ///                       END OF FILE                                ///
 ////////////////////////////////////////////////////////////////////////
 
 #include "abcDarUnfold2.c"
 ABC_NAMESPACE_IMPL_END
-

@@ -118,7 +118,7 @@ tech 檔。GDS 不再是終點:`def2gds.py` 產物要能被讀回、驗、萃取
 
 | 差異 | 類別 | 現況 | 消解方向 |
 |---|---|---|---|
-| yosys 0.44 與 iverilog v13_0 的內建 SV 前端不吃「port/parameter 宣告裡的套件限定型別」(`ibex_pkg::alu_op_e`;第一個錯誤點 `ibex_alu.sv:10`)| (a) 工具能力 | 只有 Verilator 5.054 吃得下;Ibex 的 lint/模擬走 Verilator,**綜合路徑不通**(上游與 ORFS 都先過 sv2v)。發現於 2026-12-13 Ibex 基線 | 評估二選一:yosys + `yosys-slang` 外掛(slang 為 C++ 原始碼,符合離線自建契約)或 vendored sv2v(Haskell;官方預建檔只有 Linux x86_64 / macOS / Windows,**沒有 Linux arm64**,原始碼建置需 GHC)。傾向前者 |
+| yosys 0.44 與 iverilog v13_0 的內建 SV 前端不吃「port/parameter 宣告裡的套件限定型別」(`ibex_pkg::alu_op_e`;第一個錯誤點 `ibex_alu.sv:10`)| (a) 工具能力 | **已消解(2026-12-13)**:yosys 升 v0.71 — v0.67 起內建 sv-elab(`read_slang`;slang 核心 v12.1),vendored Ibex `synth -top ibex_core` = 12,537 generic cells、零 patch(決定紀錄與實驗 = [sv-frontend.md](sv-frontend.md);yosys-slang 外掛路線因現行 tag 只支援 yosys ≥0.52 而放棄、sv2v 因無 Linux arm64 預建 + GHC 衝突離線契約而排除)。模擬維持 Verilator;iverilog 的前端限制仍在,但不影響綜合路徑 | ~~評估二選一~~ 完成 |
 | cocotb 1.9.2 vs CVDP 要的 2.0.1 + pytest 8 | (b)/(c) | 未驗 | 並存鑑別 CVDP 公開題後決定:升 core 或 harness 相容層 |
 | Verilator / Yosys / Icarus 的其餘 pin 差 | 未分類 | 未驗 | 同上,逐 benchmark 鑑別 |
 

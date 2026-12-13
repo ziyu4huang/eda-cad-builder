@@ -18,7 +18,7 @@ detail in the :doc:`/getting_started/example_synth` document.
    The :file:`counter.ys` script includes the commands used to generate the
    images in this document.  Code snippets in this document skip these commands;
    including line numbers to allow the reader to follow along with the source.
-   
+
    To learn more about these commands, check out :ref:`interactive_show`.
 
 .. _example project: https://github.com/YosysHQ/yosys/tree/main/docs/source/code_examples/intro
@@ -37,7 +37,7 @@ First, let's quickly look at the design:
 This is a simple counter with reset and enable.  If the reset signal, ``rst``,
 is high then the counter will reset to 0.  Otherwise, if the enable signal,
 ``en``, is high then the ``count`` register will increment by 1 each rising edge
-of the clock, ``clk``.  
+of the clock, ``clk``.
 
 Loading the design
 ~~~~~~~~~~~~~~~~~~
@@ -54,7 +54,7 @@ Our circuit now looks like this:
    :class: width-helper invert-helper
    :name: counter-hierarchy
 
-   ``counter`` after :cmd:ref:`hierarchy`
+   ``counter`` after `hierarchy`
 
 Coarse-grain representation
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -82,7 +82,7 @@ Logic gate mapping
 .. figure:: /_images/code_examples/intro/counter_02.*
    :class: width-helper invert-helper
 
-   ``counter`` after :cmd:ref:`techmap`
+   ``counter`` after `techmap`
 
 Mapping to hardware
 ~~~~~~~~~~~~~~~~~~~
@@ -90,17 +90,19 @@ Mapping to hardware
 For this example, we are using a Liberty file to describe a cell library which
 our internal cell library will be mapped to:
 
+.. todo:: find a Liberty pygments style?
+
 .. literalinclude:: /code_examples/intro/mycells.lib
-   :language: Liberty
+   :language: text
    :linenos:
    :name: mycells-lib
    :caption: :file:`mycells.lib`
 
-Recall that the Yosys built-in logic gate types are ``$_NOT_``, ``$_AND_``,
-``$_OR_``, ``$_XOR_``, and ``$_MUX_`` with an assortment of dff memory types.
+Recall that the Yosys built-in logic gate types are `$_NOT_`, `$_AND_`, `$_OR_`,
+`$_XOR_`, and `$_MUX_` with an assortment of dff memory types.
 :ref:`mycells-lib` defines our target cells as ``BUF``, ``NOT``, ``NAND``,
 ``NOR``, and ``DFF``.  Mapping between these is performed with the commands
-:cmd:ref:`dfflibmap` and :cmd:ref:`abc` as follows:
+`dfflibmap` and `abc` as follows:
 
 .. literalinclude:: /code_examples/intro/counter.ys
    :language: yoscrypt
@@ -115,8 +117,8 @@ The final version of our ``counter`` module looks like this:
 
    ``counter`` after hardware cell mapping
 
-Before finally being output as a verilog file with :cmd:ref:`write_verilog`,
-which can then be loaded into another tool:
+Before finally being output as a verilog file with `write_verilog`, which can
+then be loaded into another tool:
 
 .. literalinclude:: /code_examples/intro/counter.ys
    :language: yoscrypt

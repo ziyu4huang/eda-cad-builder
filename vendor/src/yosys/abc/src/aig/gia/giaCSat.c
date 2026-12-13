@@ -64,6 +64,7 @@ struct Cbs_Man_t_
 {
     Cbs_Par_t     Pars;         // parameters
     Gia_Man_t *   pAig;         // AIG manager
+    int           nSyncedObjs;  // pAig objects already prepped (Value/marks/refs) for resident reuse
     Cbs_Que_t     pProp;        // propagation queue
     Cbs_Que_t     pJust;        // justification queue
     Cbs_Que_t     pClauses;     // clause queue
@@ -71,6 +72,9 @@ struct Cbs_Man_t_
     Vec_Int_t *   vLevReas;     // levels and decisions
     Vec_Int_t *   vModel;       // satisfying assignment
     Vec_Ptr_t *   vTemp;        // temporary storage
+    Vec_Int_t *   vOutLits;     // optional endpoint literals to sample before cancel
+    Vec_Int_t *   vOutVals;     // optional endpoint values by output
+    int           iOutVal;      // current output whose endpoints are sampled
     // SAT calls statistics
     int           nSatUnsat;    // the number of proofs
     int           nSatSat;      // the number of failure
@@ -137,6 +141,22 @@ void Cbs_SetDefaultParams( Cbs_Par_t * pPars )
 void Cbs_ManSetConflictNum( Cbs_Man_t * p, int Num )
 {
     p->Pars.nBTLimit = Num;
+}
+
+/**Function*************************************************************
+
+  Synopsis    [Returns the conflict count for the most recent SAT query.]
+
+  Description [Cbs_ManSolve and Cbs_ManSolve2 reset this count before solving.]
+
+  SideEffects []
+
+  SeeAlso     [Cbs_ManSolve Cbs_ManSolve2]
+
+***********************************************************************/
+int Cbs_ManReadConflictNum( Cbs_Man_t * p )
+{
+    return p->Pars.nBTThis;
 }
 
 /**Function*************************************************************
@@ -255,6 +275,29 @@ static inline void Cbs_ManSaveModelAll( Cbs_Man_t * p, Vec_Int_t * vCex )
     Cbs_QueForEachEntry( p->pProp, pVar, i )
         Vec_IntPush( vCex, Abc_Var2Lit(Gia_ObjId(p->pAig,pVar), !Cbs_VarValue(pVar)) );
 } 
+
+static inline int Cbs_ManLitValue( Cbs_Man_t * p, int iLit )
+{
+    Gia_Obj_t * pObj;
+    if ( iLit < 0 )
+        return -1;
+    if ( Abc_Lit2Var(iLit) == 0 )
+        return Abc_LitIsCompl(iLit);
+    pObj = Gia_ManObj( p->pAig, Abc_Lit2Var(iLit) );
+    if ( !Cbs_VarIsAssigned(pObj) )
+        return -1;
+    return Cbs_VarValue(pObj) ^ Abc_LitIsCompl(iLit);
+}
+
+static inline void Cbs_ManSaveOutVals( Cbs_Man_t * p, Vec_Int_t * vOutLits, Vec_Int_t * vOutVals, int Out )
+{
+    if ( vOutLits == NULL || vOutVals == NULL )
+        return;
+    if ( 2*Out + 1 >= Vec_IntSize(vOutLits) )
+        return;
+    Vec_IntWriteEntry( vOutVals, 2*Out,     Cbs_ManLitValue( p, Vec_IntEntry(vOutLits, 2*Out) ) );
+    Vec_IntWriteEntry( vOutVals, 2*Out + 1, Cbs_ManLitValue( p, Vec_IntEntry(vOutLits, 2*Out + 1) ) );
+}
 
 /**Function*************************************************************
 
@@ -491,8 +534,6 @@ static inline void Cbs_ManCancelUntil( Cbs_Man_t * p, int iBound )
     Vec_IntShrink( p->vLevReas, 3*iBound );
 }
 
-int s_Counter = 0;
-
 /**Function*************************************************************
 
   Synopsis    [Assigns the variables a value.]
@@ -518,8 +559,6 @@ static inline void Cbs_ManAssign( Cbs_Man_t * p, Gia_Obj_t * pObj, int Level, Gi
     Vec_IntPush( p->vLevReas, pRes0 ? pRes0-pObjR : 0 );
     Vec_IntPush( p->vLevReas, pRes1 ? pRes1-pObjR : 0 );
     assert( Vec_IntSize(p->vLevReas) == 3 * p->pProp.iTail );
-//    s_Counter++;
-//    s_Counter = Abc_MaxIntInt( s_Counter, Vec_IntSize(p->vLevReas)/3 );
 }
 
 
@@ -946,17 +985,85 @@ int Cbs_ManSolve_rec( Cbs_Man_t * p, int Level )
 ***********************************************************************/
 int Cbs_ManSolve( Cbs_Man_t * p, Gia_Obj_t * pObj )
 {
-    int RetValue = 0;
-    s_Counter = 0;
+    int iLit = Abc_Var2Lit( Gia_ObjId(p->pAig, Gia_Regular(pObj)),
+        Gia_IsComplement(pObj) );
+    return Cbs_ManSolveLits( p, &iLit, 1 );
+}
+int Cbs_ManSolveNoModel( Cbs_Man_t * p, Gia_Obj_t * pObj )
+{
+    int iLit = Abc_Var2Lit( Gia_ObjId(p->pAig, Gia_Regular(pObj)),
+        Gia_IsComplement(pObj) );
+    return Cbs_ManSolveLitsNoModel( p, &iLit, 1 );
+}
+
+/**Function*************************************************************
+
+  Synopsis    [Solves one conjunction of GIA literals without a query gate.]
+
+  Description [All literals in pLits are asserted true at decision level 0.
+  Returns 1 if the cube is unsatisfiable, 0 if satisfiable, and -1 if the
+  resource limit is reached.  Constants, duplicates, and contradictory
+  literal pairs are handled before entering the recursive solver.  This is
+  the candidate-directed interface used by sequential transduction to prove
+  implications such as a -> b and a -> c independently, without constructing
+  an XOR/miter node.]
+
+  SideEffects [The satisfying model contains CI literals, like Cbs_ManSolve.]
+
+  SeeAlso     []
+
+***********************************************************************/
+static int Cbs_ManSolveLitsInt( Cbs_Man_t * p, int const * pLits,
+    int nLits, int fSaveModel )
+{
+    int RetValue = 0, i, k, iLit, iVar, fSkip;
+    assert( nLits >= 0 );
     assert( !p->pProp.iHead && !p->pProp.iTail );
     assert( !p->pJust.iHead && !p->pJust.iTail );
     assert( p->pClauses.iHead == 1 && p->pClauses.iTail == 1 );
+    Cbs_ManSyncCore( p );
+    Vec_IntClear( p->vModel );
     p->Pars.nBTThis = p->Pars.nJustThis = p->Pars.nBTThisNc = 0;
-    Cbs_ManAssign( p, pObj, 0, NULL, NULL );
-    if ( !Cbs_ManSolve_rec(p, 0) && !Cbs_ManCheckLimits(p) )
-        Cbs_ManSaveModel( p, p->vModel );
-    else
-        RetValue = 1;
+    for ( i = 0; i < nLits; i++ )
+    {
+        iLit = pLits[i];
+        iVar = Abc_Lit2Var( iLit );
+        assert( iVar >= 0 && iVar < Gia_ManObjNum(p->pAig) );
+        if ( iVar == 0 )
+        {
+            if ( !Abc_LitIsCompl(iLit) )
+                RetValue = 1;
+            continue;
+        }
+        fSkip = 0;
+        for ( k = 0; k < i; k++ )
+            if ( Abc_Lit2Var(pLits[k]) == iVar )
+            {
+                if ( Abc_LitIsCompl(pLits[k]) != Abc_LitIsCompl(iLit) )
+                    RetValue = 1;
+                fSkip = 1;
+                break;
+            }
+        if ( RetValue )
+            break;
+        if ( !fSkip )
+            Cbs_ManAssign( p, Gia_ObjFromLit(p->pAig, iLit), 0, NULL, NULL );
+    }
+    if ( !RetValue && p->pProp.iTail )
+    {
+        if ( !Cbs_ManSolve_rec(p, 0) && !Cbs_ManCheckLimits(p) )
+        {
+            if ( fSaveModel == 2 )
+                Cbs_ManSaveModelAll( p, p->vModel );
+            else if ( fSaveModel == 1 )
+            {
+                Cbs_ManSaveModel( p, p->vModel );
+                Cbs_ManSaveOutVals( p, p->vOutLits, p->vOutVals, p->iOutVal );
+            }
+        }
+        else
+            RetValue = 1;
+    }
     Cbs_ManCancelUntil( p, 0 );
     p->pJust.iHead = p->pJust.iTail = 0;
     p->pClauses.iHead = p->pClauses.iTail = 1;
@@ -964,33 +1071,30 @@ int Cbs_ManSolve( Cbs_Man_t * p, Gia_Obj_t * pObj )
     p->Pars.nJustTotal = Abc_MaxInt( p->Pars.nJustTotal, p->Pars.nJustThis );
     if ( Cbs_ManCheckLimits( p ) )
         RetValue = -1;
-//    printf( "%d ", s_Counter );
     return RetValue;
+}
+int Cbs_ManSolveLits( Cbs_Man_t * p, int const * pLits, int nLits )
+{
+    return Cbs_ManSolveLitsInt( p, pLits, nLits, 1 );
+}
+int Cbs_ManSolveLitsNoModel( Cbs_Man_t * p, int const * pLits, int nLits )
+{
+    return Cbs_ManSolveLitsInt( p, pLits, nLits, 0 );
 }
 int Cbs_ManSolve2( Cbs_Man_t * p, Gia_Obj_t * pObj, Gia_Obj_t * pObj2 )
 {
-    int RetValue = 0;
-    s_Counter = 0;
-    assert( !p->pProp.iHead && !p->pProp.iTail );
-    assert( !p->pJust.iHead && !p->pJust.iTail );
-    assert( p->pClauses.iHead == 1 && p->pClauses.iTail == 1 );
-    p->Pars.nBTThis = p->Pars.nJustThis = p->Pars.nBTThisNc = 0;
-    Cbs_ManAssign( p, pObj, 0, NULL, NULL );
-    if ( pObj2 ) 
-    Cbs_ManAssign( p, pObj2, 0, NULL, NULL );
-    if ( !Cbs_ManSolve_rec(p, 0) && !Cbs_ManCheckLimits(p) )
-        Cbs_ManSaveModelAll( p, p->vModel );
-    else
-        RetValue = 1;
-    Cbs_ManCancelUntil( p, 0 );
-    p->pJust.iHead = p->pJust.iTail = 0;
-    p->pClauses.iHead = p->pClauses.iTail = 1;
-    p->Pars.nBTTotal += p->Pars.nBTThis;
-    p->Pars.nJustTotal = Abc_MaxInt( p->Pars.nJustTotal, p->Pars.nJustThis );
-    if ( Cbs_ManCheckLimits( p ) )
-        RetValue = -1;
-//    printf( "%d ", s_Counter );
-    return RetValue;
+    int Lits[2], nLits = 1;
+    Lits[0] = Abc_Var2Lit( Gia_ObjId(p->pAig, Gia_Regular(pObj)),
+        Gia_IsComplement(pObj) );
+    if ( pObj2 )
+        Lits[nLits++] = Abc_Var2Lit(
+            Gia_ObjId(p->pAig, Gia_Regular(pObj2)), Gia_IsComplement(pObj2) );
+    return Cbs_ManSolveLitsInt( p, Lits, nLits, 2 );
+}
+
+int Cbs_ManReadConflicts( Cbs_Man_t * p )
+{
+    return p->Pars.nBTThis;
 }
 
 /**Function*************************************************************
@@ -1034,16 +1138,22 @@ void Cbs_ManSatPrintStats( Cbs_Man_t * p )
   SeeAlso     []
 
 ***********************************************************************/
-Vec_Int_t * Cbs_ManSolveMiterNc( Gia_Man_t * pAig, int nConfs, Vec_Str_t ** pvStatus, int f0Proved, int fVerbose )
+Vec_Int_t * Cbs_ManSolveMiterNcOutVals( Gia_Man_t * pAig, int nConfs, Vec_Str_t ** pvStatus, int f0Proved, int fVerbose, Vec_Int_t * vOutLits, Vec_Int_t ** pvOutVals )
 {
     extern void Gia_ManCollectTest( Gia_Man_t * pAig );
     extern void Cec_ManSatAddToStore( Vec_Int_t * vCexStore, Vec_Int_t * vCex, int Out );
-    Cbs_Man_t * p; 
-    Vec_Int_t * vCex, * vVisit, * vCexStore;
+    // &scorr fine-grained profiling hooks (defined in cecCorr.c)
+    extern int     Cec_ScorrProfOn, Cec_ScorrProfCalls;
+    extern abctime Cec_ScorrProfSetup, Cec_ScorrProfSolve, Cec_ScorrProfMax;
+    extern ABC_INT64_T Cec_ScorrConfLimit, Cec_ScorrConfUsed;
+    extern int         Cec_ScorrConfStop;
+    Cbs_Man_t * p;
+    Vec_Int_t * vCex, * vVisit, * vCexStore, * vOutVals = NULL;
     Vec_Str_t * vStatus;
-    Gia_Obj_t * pRoot; 
+    Gia_Obj_t * pRoot;
     int i, status;
     abctime clk, clkTotal = Abc_Clock();
+    abctime clkHr = Cec_ScorrProfOn ? Abc_ClockHr() : 0;
     assert( Gia_ManRegNum(pAig) == 0 );
 //    Gia_ManCollectTest( pAig );
     // prepare AIG
@@ -1058,8 +1168,20 @@ Vec_Int_t * Cbs_ManSolveMiterNc( Gia_Man_t * pAig, int nConfs, Vec_Str_t ** pvSt
     // create resulting data-structures
     vStatus   = Vec_StrAlloc( Gia_ManPoNum(pAig) );
     vCexStore = Vec_IntAlloc( 10000 );
+    if ( pvOutVals )
+    {
+        *pvOutVals = NULL;
+        if ( vOutLits )
+            vOutVals = Vec_IntStartFull( 2 * Gia_ManPoNum(pAig) );
+    }
     vVisit    = Vec_IntAlloc( 100 );
     vCex      = Cbs_ReadModel( p );
+    if ( Cec_ScorrProfOn )
+    {
+        Cec_ScorrProfSetup = Abc_ClockHr() - clkHr;   // solver alloc + AIG prep
+        Cec_ScorrProfSolve = Cec_ScorrProfMax = 0;
+        Cec_ScorrProfCalls = 0;
+    }
     // solve for each output
     Gia_ManForEachCo( pAig, pRoot, i )
     {
@@ -1081,10 +1203,41 @@ Vec_Int_t * Cbs_ManSolveMiterNc( Gia_Man_t * pAig, int nConfs, Vec_Str_t ** pvSt
             }
             continue;
         }
+        if ( Cec_ScorrConfLimit > 0 && Cec_ScorrConfUsed >= Cec_ScorrConfLimit )
+        {
+            Cec_ScorrConfStop = 1;
+            Vec_StrPush( vStatus, -1 );
+            Cec_ManSatAddToStore( vCexStore, NULL, i );
+            continue;
+        }
+        p->Pars.nBTLimit = nConfs;
+        if ( Cec_ScorrConfLimit > 0 )
+        {
+            ABC_INT64_T nRemain = Cec_ScorrConfLimit - Cec_ScorrConfUsed;
+            if ( nConfs == 0 || nRemain < nConfs )
+                p->Pars.nBTLimit = (int)nRemain;
+        }
         clk = Abc_Clock();
+        clkHr = Cec_ScorrProfOn ? Abc_ClockHr() : 0;
         p->Pars.fUseHighest = 1;
         p->Pars.fUseLowest  = 0;
+        p->vOutLits = vOutLits;
+        p->vOutVals = vOutVals;
+        p->iOutVal  = i;
         status = Cbs_ManSolve( p, Gia_ObjChild0(pRoot) );
+        Cec_ScorrConfUsed += p->Pars.nBTThis;
+        if ( Cec_ScorrConfLimit > 0 && Cec_ScorrConfUsed >= Cec_ScorrConfLimit )
+            Cec_ScorrConfStop = 1;
+        p->vOutLits = NULL;
+        p->vOutVals = NULL;
+        p->iOutVal  = -1;
+        if ( Cec_ScorrProfOn )
+        {
+            abctime dHr = Abc_ClockHr() - clkHr;
+            Cec_ScorrProfSolve += dHr;
+            if ( dHr > Cec_ScorrProfMax ) Cec_ScorrProfMax = dHr;
+            Cec_ScorrProfCalls++;
+        }
 //        printf( "\n" );
 /*
         if ( status == -1 )
@@ -1126,10 +1279,157 @@ Vec_Int_t * Cbs_ManSolveMiterNc( Gia_Man_t * pAig, int nConfs, Vec_Str_t ** pvSt
 //    printf( "RecCalls = %8d.  RecClause = %8d.  RecNonChro = %8d.\n", p->nRecCall, p->nRecClause, p->nRecNonChro );
     Cbs_ManStop( p );
     *pvStatus = vStatus;
+    if ( pvOutVals )
+        *pvOutVals = vOutVals;
+    else
+        Vec_IntFreeP( &vOutVals );
 
 //    printf( "Total number of cex literals = %d. (Ave = %d)\n", 
 //         Vec_IntSize(vCexStore)-2*p->nSatUndec-2*p->nSatSat, 
 //        (Vec_IntSize(vCexStore)-2*p->nSatUndec-2*p->nSatSat)/p->nSatSat );
+    return vCexStore;
+}
+
+Vec_Int_t * Cbs_ManSolveMiterNc( Gia_Man_t * pAig, int nConfs, Vec_Str_t ** pvStatus, int f0Proved, int fVerbose )
+{
+    return Cbs_ManSolveMiterNcOutVals( pAig, nConfs, pvStatus, f0Proved, fVerbose, NULL, NULL );
+}
+
+/**Function*************************************************************
+
+  Synopsis    [Incrementally prepares newly appended objects of a persistent AIG.]
+
+  Description [The pAig of a resident manager is append-only across solve calls.
+  Cbs needs every unassigned object to carry Value=~0 and clean marks, and reads
+  Gia_ObjRefNum during branching.  After a clean solve Cbs restores Value/marks
+  of the nodes it touched, and freshly appended nodes are zero-initialized, so we
+  only have to prep the suffix [nSyncedObjs, ObjNum): set Value=~0, clear marks,
+  grow pRefs and bump each new AND's fanin refs (= the global fanout counts that
+  Gia_ManCreateRefs would produce, computed incrementally).  This replaces the
+  per-round O(|pAig|) refs/marks/value rebuild with O(newly appended).]
+
+  SideEffects [Allocates/grows pAig->pRefs (freed by Gia_ManStop).]
+
+  SeeAlso     []
+
+***********************************************************************/
+void Cbs_ManSyncCore( Cbs_Man_t * p )
+{
+    Gia_Man_t * pAig = p->pAig;
+    Gia_Obj_t * pObj;
+    int i, nObjs = Gia_ManObjNum( pAig );
+    assert( p->nSyncedObjs <= nObjs );
+    if ( p->nSyncedObjs == nObjs )
+        return;
+    pAig->pRefs = ABC_REALLOC( int, pAig->pRefs, nObjs );
+    memset( pAig->pRefs + p->nSyncedObjs, 0, sizeof(int) * (nObjs - p->nSyncedObjs) );
+    for ( i = p->nSyncedObjs; i < nObjs; i++ )
+    {
+        pObj = Gia_ManObj( pAig, i );
+        pObj->fMark0 = pObj->fMark1 = 0;
+        pObj->Value  = ~0;
+        if ( Gia_ObjIsAnd(pObj) )
+        {
+            pAig->pRefs[Gia_ObjFaninId0(pObj, i)]++;
+            pAig->pRefs[Gia_ObjFaninId1(pObj, i)]++;
+        }
+    }
+    p->nSyncedObjs = nObjs;
+}
+
+/**Function*************************************************************
+
+  Synopsis    [Solves a set of root literals directly on a persistent AIG.]
+
+  Description [Same prover as Cbs_ManSolveMiterNc, but each problem is a root
+  literal of p->pAig (no CO needed) instead of a CO of a freshly built view, and
+  the manager is resident: it is allocated once on the persistent COless pCore
+  and reused across rounds, only Cbs_ManSyncCore-ing the objects appended since
+  the last call - so neither the throwaway view (alloc + copy-all-CIs + cone
+  copy) nor the per-round whole-AIG prep is paid.  Output index i corresponds to
+  vRootLits[i]; vCexStore / vStatus format matches Cbs_ManSolveMiterNc.  CEX is
+  saved by CioId, which on pCore equals the view's CI numbering.]
+
+  SideEffects [Prepares newly appended objects via Cbs_ManSyncCore.]
+
+  SeeAlso     []
+
+***********************************************************************/
+Vec_Int_t * Cbs_ManSolveRoots( Cbs_Man_t * p, Vec_Int_t * vRootLits, Vec_Str_t ** pvStatus, int fVerbose )
+{
+    extern void Cec_ManSatAddToStore( Vec_Int_t * vCexStore, Vec_Int_t * vCex, int Out );
+    extern int     Cec_ScorrProfOn, Cec_ScorrProfCalls;
+    extern abctime Cec_ScorrProfSetup, Cec_ScorrProfSolve, Cec_ScorrProfMax;
+    Gia_Man_t * pAig = p->pAig;
+    Vec_Int_t * vCex, * vCexStore;
+    Vec_Str_t * vStatus;
+    int i, iLit, status;
+    abctime clk, clkTotal = Abc_Clock();
+    abctime clkHr = Cec_ScorrProfOn ? Abc_ClockHr() : 0;
+    assert( Gia_ManRegNum(pAig) == 0 );
+    Cbs_ManSyncCore( p ); // prep only objects appended since the last solve
+    vStatus   = Vec_StrAlloc( Vec_IntSize(vRootLits) );
+    vCexStore = Vec_IntAlloc( 10000 );
+    vCex      = Cbs_ReadModel( p );
+    if ( Cec_ScorrProfOn )
+    {
+        Cec_ScorrProfSetup = Abc_ClockHr() - clkHr;   // incremental sync of new objects
+        Cec_ScorrProfSolve = Cec_ScorrProfMax = 0;
+        Cec_ScorrProfCalls = 0;
+    }
+    Vec_IntForEachEntry( vRootLits, iLit, i )
+    {
+        Vec_IntClear( vCex );
+        if ( Abc_Lit2Var(iLit) == 0 ) // structural constant root
+        {
+            if ( Abc_LitIsCompl(iLit) ) // const 1: trivial counter-example
+            {
+                Cec_ManSatAddToStore( vCexStore, vCex, i );
+                Vec_StrPush( vStatus, 0 );
+            }
+            else                        // const 0: proved
+                Vec_StrPush( vStatus, 1 );
+            continue;
+        }
+        clk = Abc_Clock();
+        clkHr = Cec_ScorrProfOn ? Abc_ClockHr() : 0;
+        p->Pars.fUseHighest = 1;
+        p->Pars.fUseLowest  = 0;
+        status = Cbs_ManSolve( p, Gia_ObjFromLit(pAig, iLit) );
+        if ( Cec_ScorrProfOn )
+        {
+            abctime dHr = Abc_ClockHr() - clkHr;
+            Cec_ScorrProfSolve += dHr;
+            if ( dHr > Cec_ScorrProfMax ) Cec_ScorrProfMax = dHr;
+            Cec_ScorrProfCalls++;
+        }
+        Vec_StrPush( vStatus, (char)status );
+        if ( status == -1 )
+        {
+            p->nSatUndec++;
+            p->nConfUndec += p->Pars.nBTThis;
+            Cec_ManSatAddToStore( vCexStore, NULL, i ); // timeout
+            p->timeSatUndec += Abc_Clock() - clk;
+            continue;
+        }
+        if ( status == 1 )
+        {
+            p->nSatUnsat++;
+            p->nConfUnsat += p->Pars.nBTThis;
+            p->timeSatUnsat += Abc_Clock() - clk;
+            continue;
+        }
+        p->nSatSat++;
+        p->nConfSat += p->Pars.nBTThis;
+        Cec_ManSatAddToStore( vCexStore, vCex, i );
+        p->timeSatSat += Abc_Clock() - clk;
+    }
+    p->nSatTotal = Vec_IntSize( vRootLits );
+    p->timeTotal = Abc_Clock() - clkTotal;
+    if ( fVerbose )
+        Cbs_ManSatPrintStats( p );
+    // manager is resident: caller (Cec_DynSrm) owns its lifetime
+    *pvStatus = vStatus;
     return vCexStore;
 }
 
@@ -1140,4 +1440,3 @@ Vec_Int_t * Cbs_ManSolveMiterNc( Gia_Man_t * pAig, int nConfs, Vec_Str_t ** pvSt
 
 
 ABC_NAMESPACE_IMPL_END
-

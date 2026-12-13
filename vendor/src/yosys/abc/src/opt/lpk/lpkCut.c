@@ -141,7 +141,7 @@ unsigned * Lpk_CutTruth_rec( Hop_Man_t * pMan, Hop_Obj_t * pObj, int nVars, Vec_
     assert( !Hop_IsComplement(pObj) );
     if ( pObj->pData )
     {
-        assert( ((unsigned)(ABC_PTRUINT_T)pObj->pData) & 0xffff0000 );
+        assert( ((ABC_PTRUINT_T)pObj->pData) > 0xffff ); // catch small int values
         return (unsigned *)pObj->pData;
     }
     // get the plan for a new truth table
@@ -197,13 +197,18 @@ unsigned * Lpk_CutTruth( Lpk_Man_t * p, Lpk_Cut_t * pCut, int fInv )
         // set the initial truth tables at the fanins
         Abc_ObjForEachFanin( pObj, pFanin, k )
         {
-            assert( ((unsigned)(ABC_PTRUINT_T)pFanin->pCopy) & 0xffff0000 );
+            assert( ((ABC_PTRUINT_T)pFanin->pCopy) > 0xffff ); // catch small int values or NULL
             Hop_ManPi( pManHop, k )->pData = pFanin->pCopy;
         }
         // compute the truth table of internal nodes
         pTruth = Lpk_CutTruth_rec( pManHop, pObjHop, pCut->nLeaves, p->vTtNodes, &iCount );
         if ( Hop_IsComplement((Hop_Obj_t *)pObj->pData) )
-            Kit_TruthNot( pTruth, pTruth, pCut->nLeaves );
+        {
+            // A local inverter must not overwrite its driver's truth table.
+            unsigned * pTruthNew = Hop_ObjIsPi(pObjHop) ? (unsigned *)Vec_PtrEntry(p->vTtNodes, iCount++) : pTruth;
+            Kit_TruthNot( pTruthNew, pTruth, pCut->nLeaves );
+            pTruth = pTruthNew;
+        }
         // set the truth table at the node
         pObj->pCopy = (Abc_Obj_t *)pTruth;
     }

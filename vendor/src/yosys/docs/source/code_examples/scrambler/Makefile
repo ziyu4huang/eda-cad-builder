@@ -1,14 +1,13 @@
-PROGRAM_PREFIX :=
+include ../../../common.mk
 
-YOSYS ?= ../../../../$(PROGRAM_PREFIX)yosys
-
-.PHONY: all dots
-all: dots
+.PHONY: all dots examples
+all: dots examples
 dots: scrambler_p01.dot scrambler_p02.dot
+examples:
 
 scrambler_p01.dot scrambler_p02.dot: scrambler.ys scrambler.v
-	$(YOSYS) scrambler.ys
+	@$(YOSYS) scrambler.ys >/dev/null 2>&1
 
 .PHONY: clean
 clean:
-	rm -f *.dot
+	@rm -f *.dot

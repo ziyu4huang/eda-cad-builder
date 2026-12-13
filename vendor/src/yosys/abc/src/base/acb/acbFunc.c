@@ -52,7 +52,7 @@ typedef enum {
     ACB_XNOR,      // 13: "xnor"
     ACB_MUX,       // 14: "_HMUX"
     ACB_DC,        // 15: "_DC"
-    ACB_UNUSED     // 14: unused
+    ACB_UNUSED     // 16: unused
 } Acb_KeyWords_t; 
 
 static inline char * Acb_Num2Name( int i )
@@ -159,7 +159,7 @@ char * pLibStr2[25] = {
 };
 void Acb_IntallLibrary( int f2Ins )
 {
-    extern Mio_Library_t * Mio_LibraryReadBuffer( char * pBuffer, int fExtendedFormat, st__table * tExcludeGate, int fVerbose );
+    extern Mio_Library_t * Mio_LibraryReadBuffer( char * pBuffer, int fExtendedFormat, st__table * tExcludeGate, int nFaninLimit, int fVerbose );
     Mio_Library_t * pLib;
     int i;
     // create library string
@@ -169,7 +169,7 @@ void Acb_IntallLibrary( int f2Ins )
         Vec_StrAppend( vLibStr, ppLibStr[i] );
     Vec_StrPush( vLibStr, '\0' );
     // create library
-    pLib = Mio_LibraryReadBuffer( Vec_StrArray(vLibStr), 0, NULL, 0 );
+    pLib = Mio_LibraryReadBuffer( Vec_StrArray(vLibStr), 0, NULL, 0, 0 );
     Mio_LibrarySetName( pLib, Abc_UtilStrsav("iccad17.genlib") );
     Mio_UpdateGenlib( pLib );
     Vec_StrFree( vLibStr );
@@ -412,6 +412,7 @@ int Gia_FileSimpleParse_rec( Gia_Man_t * pNew, int Token, Vec_Int_t * vMapType, 
     nFanins = Vec_IntEntry(vTypes, Place+3) - Size - 1;
     pFanins = Vec_IntEntryP(vFanins, Size+1);
     assert( nFanins > 0 && nFanins < 16 );
+    if ( nFanins <= 0 || nFanins >= 16 ) abort();
     for ( i = 0; i < nFanins; i++ )
         Gia_FileSimpleParse_rec( pNew, pFanins[i], vMapType, vTypes, vFanins, vMap );
     for ( i = 0; i < nFanins; i++ )
@@ -3185,4 +3186,3 @@ void Acb_NtkRunEco( char * pFileNames[4], int nTimeout, int fCheck, int fRandom,
 
 
 ABC_NAMESPACE_IMPL_END
-

@@ -145,7 +145,27 @@ fetch_tar eigen      https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4
 fetch_tar boost       https://github.com/boostorg/boost/releases/download/boost-1.92.0/boost-1.92.0-b2-nodocs.tar.xz
 
 # ---------------- EDA tools ---------------------------------------------------
-fetch_git yosys            https://github.com/YosysHQ/yosys           yosys-0.44
+# yosys v0.71:內建 sv-elab(read_slang;slang 核心 v12.1)— Ibex 的套件限定型別
+# 只有這條前端吃得下(0.44 的建置法與根因見 docs/sv-frontend.md)。tag 慣例自 0.45
+# 起改 `v0.x`;sby/eqy/mcy 同 tag 鎖步(鐵則 E)
+fetch_git yosys            https://github.com/YosysHQ/yosys           v0.71
+# slim yosys v0.71(⚠️ root tests/ 不可刪 — regression.sh 的 yosys/* 上游回歸以它為來源,
+# 0.44 時代即保留;examples/ 同理 — tests/select/no_warn_prefixed_arg_memb.ys 引用
+# ../../examples/igloo2/example.v,刪了會炸(2026-12-13 實證)。slang core 的
+# tests/docs/bindings/pyslang 對應 SLANG_INCLUDE_TESTS/DOCS/PYLIB 預設 OFF、TOOLS 由
+# builder 顯式關閉;fork 樹只出 src/*.cc 與 third_party/hashlib 標頭 — third_party/{fmt,slang}
+# 是 fork standalone CMake 的消費品,yosys 的 slang core 來自 libs/slang)
+rm -rf "$V/yosys/libs/slang/tests" "$V/yosys/libs/slang/docs" "$V/yosys/libs/slang/bindings" \
+       "$V/yosys/libs/slang/pyslang" "$V/yosys/libs/slang/examples"
+rm -rf "$V/yosys/frontends/slang/lib/third_party/slang" \
+       "$V/yosys/frontends/slang/lib/third_party/fmt" \
+       "$V/yosys/frontends/slang/lib/tests" "$V/yosys/frontends/slang/lib/docs"
+# slim tests/sim 的 .vcd replay 測試(5 檔):v0.71 的 sim -r 讀 **.vcd** 會經 SPAWN 呼叫
+# 外部 `vcd2fst`(gtkwave 工具,本套件不帶;kernel/fstdata.cc 硬寫 shell-out)→ 必炸
+# (2026-12-13 兩平台實證;sim suite 其餘 20+ 例涵蓋 sim pass,replay .fst 的不受影響)
+rm -f "$V/yosys/tests/sim/undriven_replay.ys" "$V/yosys/tests/sim/undriven_replay_nocheck.ys" \
+      "$V/yosys/tests/sim/undriven_replay_warn.ys" \
+      "$V/yosys/tests/sim/assume_x_first_step.ys" "$V/yosys/tests/sim/vcd_var_reference_whitespace.ys"
 # nextpnr:icestorm 用 main 時,chipdb.py 的 FILTERIN 等新欄位只有 nextpnr main
 # 吃得到(pin 0.11.1 會 KeyError FILTERIN)
 fetch_git nextpnr          https://github.com/YosysHQ/nextpnr         main
@@ -174,10 +194,10 @@ fetch_tar yaml-cpp   https://github.com/jbeder/yaml-cpp/archive/refs/tags/0.8.0.
 fetch_git protobuf   https://github.com/protocolbuffers/protobuf  v31.1
 fetch_git re2        https://github.com/google/re2                2024-07-02
 fetch_git ortools    https://github.com/google/or-tools           v9.14
-# slim ortools:僅刪 testdata(BUILD_TESTING=OFF 不餵測試)。⚠️ examples 不可刪 —
-# 頂層 CMakeLists.txt :477-483 無條件 add_subdirectory(examples/...)(BUILD_EXAMPLES
-# 選項只閘子旗標,不閘這段),刪了 configure 直接炸 — Linux 全淨樹實證(2026-12-12)
-find "$V/ortools" -depth -type d -name testdata -exec rm -rf {} + 2>/dev/null || true
+# ortools:不 slim(⚠️ examples 不可刪 — 頂層 CMakeLists.txt :477-483 無條件
+# add_subdirectory(examples/...),刪了 configure 直接炸 — Linux 全淨樹實證 2026-12-12;
+# testdata 同屬 examples 樹,曾嘗試刪但與 committed 樹衝突(audit tracked/disk parity)，
+# 已於 2026-12-13 拔規則)
 # CUDD(OpenSTA 的 BDD 引擎;OpenROAD fork,cudd-3.0.0 需要 autoreconf)
 fetch_git cudd       https://github.com/The-OpenROAD-Project/cudd 3.0.0
 # OpenSTA = OpenROAD 26Q4 src/sta 子模組的確切 pin(ABI 相容保證)
@@ -233,10 +253,16 @@ fetch_git z3          https://github.com/Z3Prover/z3                z3-5.5.0
 rm -rf "$V/z3/examples" "$V/z3/doc"
 
 # ---------------- 形式驗證前端(python)--------------------------------------
-# sby/eqy/mcy 與 yosys 同步 tag:pin yosys-0.44 與本 repo 的 yosys 一致
-fetch_git sby         https://github.com/YosysHQ/sby                yosys-0.44
-fetch_git eqy         https://github.com/YosysHQ/eqy                yosys-0.44
-fetch_git mcy         https://github.com/YosysHQ/mcy                yosys-0.44
+# sby/eqy/mcy 與 yosys 同步 tag:pin v0.71 與本 repo 的 yosys 一致(上游自 0.45 起
+# tag 慣例改 `v0.x`,四 repo 同步)
+fetch_git sby         https://github.com/YosysHQ/sby                v0.71
+# slim sby tests:regression/jobserver_timeout.{sh,sby} 硬性依賴 GNU coreutils 的
+# `timeout`(darwin 裸機沒有;v0.71 起新增,regression.sh 的 sby/upstream-tests 會踩)。
+# 兩平台 suite 集合一致性優先於單一 timeout 測試 — 刪(2026-12-13 darwin 實證
+# `env: timeout: No such file or directory` → make test Error 127)
+rm -f "$V/sby/tests/regression/jobserver_timeout.sh" "$V/sby/tests/regression/jobserver_timeout.sby"
+fetch_git eqy         https://github.com/YosysHQ/eqy                v0.71
+fetch_git mcy         https://github.com/YosysHQ/mcy                v0.71
 # slim mcy:gui(Qt GUI,builder/mcy.sh 不裝)與 docs(examples 保留 — mcy suite 用)
 rm -rf "$V/mcy/gui" "$V/mcy/docs"
 
@@ -416,7 +442,9 @@ rm -rf "$V/boost/libs"/*/test "$V/boost/libs"/*/example "$V/boost/libs"/*/benchm
 rm -rf "$V/boost/status" "$V/boost/doc" "$V/boost/more"
 rm -rf "$V/boost/tools/boostbook" "$V/boost/tools/docca" "$V/boost/tools/quickbook" \
        "$V/boost/tools/boostlook" "$V/boost/tools/auto_index" "$V/boost/tools/bcp" \
-       "$V/boost/tools/boostdep" "$V/boost/tools/inspect" "$V/boost/tools/litre"
+       "$V/boost/tools/boostdep" "$V/boost/tools/inspect"
+# (tools/litre 曾在此刪,但它是 committed 樹的一部分 — vendor.sh 重跑會再刪一次,
+#  2026-12-13 拔出)
 rm -f "$V/boost/tools/index.html" "$V/boost/tools/make-cputime-page.pl"
 # --- B2:python 生態 sdist ---
 rm -rf "$V/okonomiyaki/okonomiyaki/utils/test_data"   # pypkgs 整包複製,不刪會進套件

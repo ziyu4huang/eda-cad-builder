@@ -22,7 +22,7 @@ import json, os, sys, shutil, tempfile, re
 from sby_cmdline import parser_func
 from sby_core import SbyConfig, SbyTask, SbyAbort, SbyTaskloop, process_filename, dress_message
 from sby_jobserver import SbyJobClient, process_jobserver_environment
-from sby_status import SbyStatusDb
+from sby_status import SbyStatusDb, remove_db, FileInUseError
 import time, platform, click
 
 release_version = 'unknown SBY version'
@@ -54,6 +54,7 @@ dump_taskinfo = args.dump_taskinfo
 dump_files = args.dump_files
 reusedir = False
 setupmode = args.setupmode
+linkmode = args.linkmode
 autotune = args.autotune
 autotune_config = args.autotune_config
 sequential = args.sequential
@@ -61,8 +62,17 @@ jobcount = args.jobcount
 init_config_file = args.init_config_file
 status_show = args.status
 status_reset = args.status_reset
+status_cancels = args.status_cancels
+task_status = args.task_status
+status_live_formats = args.live_formats
+status_format = args.status_format
+status_latest = args.status_latest
 
-if status_show or status_reset:
+if autotune and linkmode:
+    print("ERROR: --link flag currently not available with --autotune")
+    sys.exit(1)
+
+if status_show or status_reset or task_status or status_format:
     target = workdir_prefix or workdir or sbyfile
     if target is None:
         print("ERROR: Specify a .sby config file or working directory to use --status.")
@@ -85,15 +95,29 @@ if status_show or status_reset:
 
     status_db = SbyStatusDb(status_path, task=None)
 
-    if status_show:
-        status_db.print_status_summary()
-        sys.exit(0)
-
     if status_reset:
         status_db.reset()
+    elif status_db.test_schema():
+        print(f"ERROR: Status database does not match expected format.  Use --statusreset to reset.")
+        sys.exit(1)
+
+    if status_show:
+        status_db.print_status_summary(status_latest)
+
+    if status_format:
+        status_db.print_status_summary_fmt(tasknames, status_format, status_latest)
+
+    if task_status:
+        status_db.print_task_summary()
 
     status_db.db.close()
+
+    if status_live_formats:
+        print(f"WARNING: --live option found but not used.")
+
     sys.exit(0)
+elif status_latest:
+    print(f"WARNING: --latest flag found but not used.")
 
 
 if sbyfile is not None:
@@ -191,7 +215,7 @@ def read_sbyconfig(sbydata, taskname):
             tasks_section = False
 
         if task_skiping_blocks:
-            if line == "--":
+            if line.strip() == "--":
                 task_skip_block = False
                 task_skiping_blocks = False
                 return
@@ -341,7 +365,7 @@ if dump_files:
             find_files(taskname)
     else:
         find_files(None)
-    print("\n".join(file_set))
+    print("\n".join(str(f) for f in file_set))
     sys.exit(0)
 
 if dump_tags:
@@ -369,6 +393,7 @@ if dump_taskinfo:
             "mode": cfg.options.get("mode"),
             "engines": cfg.engines,
             "script": cfg.script,
+            "cancelledby": cfg.cancelledby,
         }
     print(json.dumps(taskinfo, indent=2))
     sys.exit(0)
@@ -450,6 +475,12 @@ def start_task(taskloop, taskname):
                 print("*", file=gitignore)
         with open(f"{my_workdir}/status.path", "w") as status_path:
             print(my_status_db, file=status_path)
+        if os.path.exists(f"{my_workdir}/{my_status_db}") and opt_force:
+            try:
+                remove_db(f"{my_workdir}/{my_status_db}")
+            except FileInUseError:
+                # don't delete an open database
+                pass
 
     junit_ts_name = os.path.basename(sbyfile[:-4]) if sbyfile is not None else workdir if workdir is not None else "stdin"
     junit_tc_name = taskname if taskname is not None else "default"
@@ -465,7 +496,7 @@ def start_task(taskloop, taskname):
     else:
         junit_filename = "junit"
 
-    task = SbyTask(sbyconfig, my_workdir, early_logmsgs, reusedir, taskloop)
+    task = SbyTask(sbyconfig, my_workdir, early_logmsgs, reusedir, status_cancels, taskloop, name=taskname, live_formats=status_live_formats)
 
     for k, v in exe_paths.items():
         task.exe_paths[k] = v
@@ -495,7 +526,7 @@ def start_task(taskloop, taskname):
     task.exit_callback = exit_callback
 
     if not autotune:
-        task.setup_procs(setupmode)
+        task.setup_procs(setupmode, linkmode)
         task.task_local_abort = not throw_err
 
     return task

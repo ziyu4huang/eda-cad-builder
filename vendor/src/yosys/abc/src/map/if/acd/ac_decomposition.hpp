@@ -40,10 +40,26 @@
 #include "kitty_operators.hpp"
 #include "kitty_static_tt.hpp"
 
+#ifdef _MSC_VER
+#  include <intrin.h>
+#  define __builtin_popcount __popcnt
+#endif
+
 ABC_NAMESPACE_CXX_HEADER_START
 
 namespace acd
 {
+
+// These masks contain 64 bits even on targets where unsigned long has 32.
+// Two 32-bit intrinsics also work with MSVC targets lacking __popcnt64.
+static inline uint32_t count_ones64( uint64_t value )
+{
+#ifdef _MSC_VER
+  return __popcnt( static_cast<uint32_t>( value ) ) + __popcnt( static_cast<uint32_t>( value >> 32 ) );
+#else
+  return static_cast<uint32_t>( __builtin_popcountll( value ) );
+#endif
+}
 
 /*! \brief Parameters for ac_decomposition */
 struct ac_decomposition_params
@@ -289,6 +305,7 @@ private:
       pst->num_luts = best_multiplicity <= 2 ? 2 : best_multiplicity <= 4 ? 3
                                                  : best_multiplicity <= 8 ? 4
                                                                           : 5;
+      pst->num_edges = ( pst->num_luts - 1 ) * ( num_vars - best_free_set ) + ( pst->num_luts - 1 ) + best_free_set;
     }
 
     return true;
@@ -329,13 +346,13 @@ private:
       }
     }
 
-    multiplicity = __builtin_popcountl( multiplicity_set[0] );
+    multiplicity = count_ones64( multiplicity_set[0] );
 
     if ( free_set_size == 3 )
     {
-      multiplicity += __builtin_popcountl( multiplicity_set[1] );
-      multiplicity += __builtin_popcountl( multiplicity_set[2] );
-      multiplicity += __builtin_popcountl( multiplicity_set[3] );
+      multiplicity += count_ones64( multiplicity_set[1] );
+      multiplicity += count_ones64( multiplicity_set[2] );
+      multiplicity += count_ones64( multiplicity_set[3] );
     }
 
     return multiplicity;
@@ -459,7 +476,7 @@ private:
     if ( free_set_size == offset )
     {
       best_cost = fn( tt );
-      return { tt, permutations, best_cost };
+      return std::make_tuple( tt, permutations, best_cost );
     }
 
     /* works up to 16 input truth tables */
@@ -476,6 +493,11 @@ private:
     for ( uint32_t i = 0; i < num_vars; ++i )
     {
       pComb[i] = pInvPerm[i] = i;
+      /* bestPerm is written only when some combination beats the initial
+       * best_cost.  When none does, the loop below still evaluates
+       * permutations[bestPerm[i]], which reads uninitialised stack and then
+       * indexes permutations[] with it.  Seed the identity permutation. */
+      bestPerm[i] = i;
     }
 
     /* early bail-out conditions */
@@ -506,15 +528,14 @@ private:
     } while ( combinations_offset_next( free_set_size, offset, pComb, pInvPerm, tt ) );
 
     std::array<uint32_t, max_num_vars> res_perm;
-    
-    if ( best_cost > ( 1 << ( ps.lut_size - free_set_size ) ) )
-    {
-      return std::make_tuple( local_best_tt, res_perm, UINT32_MAX );
-    }
-
     for ( uint32_t i = 0; i < num_vars; ++i )
     {
       res_perm[i] = permutations[bestPerm[i]];
+    }
+
+    if ( best_cost > ( 1 << ( ps.lut_size - free_set_size ) ) )
+    {
+      return std::make_tuple( local_best_tt, res_perm, UINT32_MAX );
     }
 
     return std::make_tuple( local_best_tt, res_perm, best_cost );
@@ -538,7 +559,11 @@ private:
     }
 
     /* enumerate combinations */
-    std::array<uint32_t, max_num_vars> res_perm;
+    std::array<uint32_t, max_num_vars> res_perm;    
+    for ( uint32_t i = 0; i < num_vars; ++i )
+    {
+      res_perm[i] = permutations[pComb[i]];
+    }
 
     do
     {
@@ -798,31 +823,43 @@ private:
         }
       }
       support_minimization_encodings = std::vector<std::array<uint32_t, 2>>( num_combs );
-      generate_support_minimization_encodings_rec<false, true>( 0, 0, 0, count );
+      generate_support_minimization_encodings_rec<false, true>( 0, 0, 0, count, best_multiplicity >> 1, true );
+      assert( count == num_combs );
+      return;
     }
-    else if ( best_multiplicity > 8 )
+
+    /* constraint the number of offset classes for a strict encoding */
+    int32_t min_set_size = 1;
+    if ( best_multiplicity <= 4 )
+      min_set_size = 2;
+    else if ( best_multiplicity <= 8 )
+      min_set_size = 4;
+    else
+      min_set_size = 8;
+    min_set_size = best_multiplicity - min_set_size;
+
+    if ( best_multiplicity > 8 )
     {
-      /* combinations are 2^(mu - 1) */
-      num_combs = 1u << ( best_multiplicity - 1 );
+      /* distinct elements in 2 indistinct bins with at least `min_set_size` elements in the indistinct bins */
+      uint32_t class_sizes[13] = { 3, 3, 15, 25, 35, 35, 255, 501, 957, 1749, 3003, 4719, 6435 };
+      num_combs = class_sizes[best_multiplicity - 3];
       support_minimization_encodings = std::vector<std::array<uint32_t, 2>>( num_combs );
-      generate_support_minimization_encodings_rec<false, false>( 0, 0, 0, count );
+      generate_support_minimization_encodings_rec<false, false>( 0, 0, 0, count, min_set_size, true );
     }
     else
     {
-      /* combinations are 2*3^(mu - 1) */
-      for ( uint32_t i = 1; i < best_multiplicity; ++i )
-      {
-        num_combs = ( num_combs << 1 ) + num_combs;
-      }
+      /* distinct elements in 3 bins, of which 2 are indistinct, and with at least `min_set_size` elements in the indistinct bins */
+      uint32_t class_sizes[13] = { 6, 3, 90, 130, 105, 35, 9330, 23436, 48708, 78474, 91377, 70785, 32175 };
+      num_combs = class_sizes[best_multiplicity - 3];
       support_minimization_encodings = std::vector<std::array<uint32_t, 2>>( num_combs );
-      generate_support_minimization_encodings_rec<true, false>( 0, 0, 0, count );
+      generate_support_minimization_encodings_rec<true, false>( 0, 0, 0, count, min_set_size, true );
     }
 
     assert( count == num_combs );
   }
 
   template<bool enable_dcset, bool equal_size_partition>
-  void generate_support_minimization_encodings_rec( uint32_t onset, uint32_t offset, uint32_t var, uint32_t& count )
+  void generate_support_minimization_encodings_rec( uint32_t onset, uint32_t offset, uint32_t var, uint32_t& count, int32_t min_set_size, bool first )
   {
     if ( var == best_multiplicity )
     {
@@ -834,6 +871,11 @@ private:
           return;
         }
       }
+      else if ( __builtin_popcount( onset ) < min_set_size || __builtin_popcount( offset ) < min_set_size )
+      {
+        /* ON-set and OFF-set must be populated with at least min_set_size elements */
+        return;
+      }
 
       support_minimization_encodings[count][0] = onset;
       support_minimization_encodings[count][1] = offset;
@@ -844,23 +886,23 @@ private:
     /* var in DCSET */
     if ( enable_dcset )
     {
-      generate_support_minimization_encodings_rec<enable_dcset, equal_size_partition>( onset, offset, var + 1, count );
+      generate_support_minimization_encodings_rec<enable_dcset, equal_size_partition>( onset, offset, var + 1, count, min_set_size, first );
     }
 
     /* move var in ONSET */
     onset |= 1 << var;
-    generate_support_minimization_encodings_rec<enable_dcset, equal_size_partition>( onset, offset, var + 1, count );
+    generate_support_minimization_encodings_rec<enable_dcset, equal_size_partition>( onset, offset, var + 1, count, min_set_size, false );
     onset &= ~( 1 << var );
 
     /* remove symmetries */
-    if ( var == 0 )
+    if ( first )
     {
       return;
     }
 
     /* move var in OFFSET */
     offset |= 1 << var;
-    generate_support_minimization_encodings_rec<enable_dcset, equal_size_partition>( onset, offset, var + 1, count );
+    generate_support_minimization_encodings_rec<enable_dcset, equal_size_partition>( onset, offset, var + 1, count, min_set_size, false );
     offset &= ~( 1 << var );
   }
 
@@ -1011,15 +1053,6 @@ private:
       uint32_t const onset = support_minimization_encodings[i][0];
       uint32_t const offset = support_minimization_encodings[i][1];
 
-      uint32_t ones_onset = __builtin_popcount( onset );
-      uint32_t ones_offset = __builtin_popcount( offset );
-
-      /* filter columns that do not distinguish pairs */
-      if ( ones_onset == 0 || ones_offset == 0 || ones_onset == best_multiplicity || ones_offset == best_multiplicity )
-      {
-        continue;
-      }
-
       /* compute function and distinguishable seed dichotomies */
       uint64_t column[2] = { 0, 0 };
       STT tt;
@@ -1079,11 +1112,11 @@ private:
       float sort_cost = 0;
       if ( UseHeuristic )
       {
-        sort_cost = 1.0f / ( __builtin_popcountl( column[0] ) + __builtin_popcountl( column[1] ) );
+        sort_cost = 1.0f / ( count_ones64( column[0] ) + count_ones64( column[1] ) );
       }
       else
       {
-        sort_cost = cost + ( ( combinations - __builtin_popcountl( column[0] + __builtin_popcountl( column[1] ) ) ) << num_vars );
+        sort_cost = cost + ( ( combinations - count_ones64( column[0] ) - count_ones64( column[1] ) ) << num_vars );
       }
 
       /* insert */
@@ -1138,7 +1171,7 @@ private:
             continue;
 
           /* check validity */
-          if ( __builtin_popcountl( matrix[i].column[0] | matrix[j].column[0] ) + __builtin_popcountl( matrix[i].column[1] | matrix[j].column[1] ) == combinations )
+          if ( count_ones64( matrix[i].column[0] | matrix[j].column[0] ) + count_ones64( matrix[i].column[1] | matrix[j].column[1] ) == combinations )
           {
             res[0] = i;
             res[1] = j;
@@ -1177,14 +1210,14 @@ private:
     /* get max number of BS's */
     uint32_t iter = 1;
 
-    while ( iter < ps.lut_size - best_free_set && __builtin_popcountl( column0 ) + __builtin_popcountl( column1 ) != combinations )
+    while ( iter < ps.lut_size - best_free_set && count_ones64( column0 ) + count_ones64( column1 ) != combinations )
     {
       /* select column that minimizes the cost */
       best = 0;
       best_cost = std::numeric_limits<float>::max();
       for ( uint32_t i = iter; i < matrix.size(); ++i )
       {
-        float local_cost = 1.0f / ( __builtin_popcountl( matrix[i].column[0] & ~column0 ) + __builtin_popcountl( matrix[i].column[1] & ~column1 ) );
+        float local_cost = 1.0f / ( count_ones64( matrix[i].column[0] & ~column0 ) + count_ones64( matrix[i].column[1] & ~column1 ) );
         if ( local_cost < best_cost )
         {
           best = i;
@@ -1198,7 +1231,7 @@ private:
       ++iter;
     }
 
-    if ( __builtin_popcountl( column0 ) + __builtin_popcountl( column1 ) == combinations )
+    if ( count_ones64( column0 ) + count_ones64( column1 ) == combinations )
     {
       for ( uint32_t i = 0; i < iter; ++i )
       {
@@ -1300,7 +1333,10 @@ private:
     {
       auto mask = *tt.begin();
 
-      for ( auto i = real_num_vars; i < num_vars; ++i )
+      /* Replicate within the word only.  Variables 6 and above are replicated by the
+       * std::fill below, and shifting a 64-bit word by (1 << i) for i >= 6 is undefined
+       * behaviour rather than a no-op. */
+      for ( auto i = real_num_vars; i < std::min( num_vars, 6u ); ++i )
       {
         mask |= ( mask << ( 1 << i ) );
       }
