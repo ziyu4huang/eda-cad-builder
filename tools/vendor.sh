@@ -123,6 +123,12 @@ fetch_tar zlib       https://github.com/madler/zlib/releases/download/v1.3.2/zli
 # ortoolsConfig.cmake 的 find_dependency)— 裸離線 Linux 無 libbz2-dev 直接爆;
 # vendored 靜態 libbz2.a 讓 openroad 靜態連結、免 runtime 依賴(builder/bzip2.sh)
 fetch_tar bzip2      https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz
+# expat:klayout 官方 manylinux wheel 的核心 .so 全部 DT_NEEDED libexpat.so.1
+# (libz/libstdc++ 映像必備,expat 不在 — manylinux 白名單不捆 expat;darwin
+# wheel 吃 macOS 內建 /usr/lib/libexpat.1.dylib)。Linux 建 shared .so.1 進
+# stage/lib(LD_LIBRARY_PATH 收斂)、static 進 _libs/expat(未來 B5 從源建
+# klayout CLI 的依賴;builder/expat.sh)
+fetch_tar expat      https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.gz
 # slim bzip2:manual/sample/win 專屬檔不進 repo(建置只需 .c/.h + Makefile)。
 # words0-3 是 Makefile 的建置依賴(各 .o 規則開頭 @cat words*)→ 必須保留
 rm -rf "$V/bzip2/manual.ps" "$V/bzip2/manual.pdf" "$V/bzip2/manual.html" \

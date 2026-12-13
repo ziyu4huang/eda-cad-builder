@@ -91,6 +91,10 @@ PyPI digest 的 `MANIFEST.sha256` + `install.sh`(以套件自己的 `python3 -m 
 - ✗ **沒有 `klayout` 命令列執行檔、GUI 應用程式、console entry point**。以
   `klayout -b -r deck.lydrc` 呼叫的現成 DRC deck(含 ORFS 內附者)需要 CLI binary —
   要嘛另備官方 binary、要嘛自建,同樣放這個 external repo,core 不背。
+- ⚠ **runtime 依賴由 core 補**:manylinux wheel 的核心 .so 全部 DT_NEEDED
+  `libexpat.so.1`(manylinux 白名單不捆 expat)→ core 以 vendored expat 在 Linux 佈
+  shared 進 `stage/lib`(builder/expat.sh);darwin wheel 指向 macOS 內建的
+  `/usr/lib/libexpat.1.dylib`,無需處理。
 
 ## 4. `eda-cad-builder-toolchain-riscv`
 

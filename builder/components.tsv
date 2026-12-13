@@ -12,6 +12,7 @@ toolchain	boot	A	autoconf,automake,bison,flex,gperf,help2man,libtool,m4,pkgconfi
 cmake	boot	A	cmake	-
 zlib	libs	A	zlib	-
 bzip2	libs	A	bzip2	-
+expat	libs	A	expat	-
 readline	libs	A	readline	-
 libffi	libs	A	libffi	-
 sqlite	libs	A	sqlite	-
@@ -66,5 +67,6 @@ netgen	asic,signoff	B	netgen	tcl,zlib
 orfs	asic,signoff	B	orfs	-
 # pdk-sky130:volare 預建 PDK(external repo mirror → share/pdk/sky130;純資料解壓)
 # klayout:0.30.14 預建 wheel(external repo mirror → site-packages + bin/klayout shim)
-klayout	signoff,asic	B	-	python
+# deps expat:wheel 核心 .so 的執行期依賴(Linux shared libexpat.so.1 → stage/lib)
+klayout	signoff,asic	B	-	expat,python
 pdk-sky130	asic,signoff	B	-	-

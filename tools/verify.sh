@@ -615,7 +615,7 @@ fi
 # ORFS 內建設計(sky130hd/gcd)以本 suite 的 yosys/openroad/klayout 跑完
 # synth → P&R → GDS,再以 Magic(DRC)與 netgen(LVS)對 sky130A 做 signoff。
 # work 全落在 $OW(WORK_HOME),不汙染 stage;e2e ~3-5 min(verify 最重的一項)。
-guard klayout
+guard expat,klayout
 run "klayout shim -v(KLayout 0.30.14 wheel + batch 介面)" klayout -v
 
 guard orfs,pdk-sky130,klayout,openroad,yosys,magic,netgen
