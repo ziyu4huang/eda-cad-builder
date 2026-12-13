@@ -143,5 +143,6 @@ tmux server 與 agent session 無關,重啟 ZCode 不影響;macOS 重開機才�
 | [docs/external-repos.md](docs/external-repos.md) | PDK / cross toolchain external repo 規則、介面契約、RISC-V toolchain 規劃 |
 | [docs/todo.md](docs/todo.md) | TODO 清單(逐項可勾;完成即刪列)|
 | [docs/agent-benchmarks.md](docs/agent-benchmarks.md) | agent IC 設計 benchmark 查證、差距矩陣、評測 harness / 自我改進迴圈設計 |
+| [docs/agent-ic-baseline.md](docs/agent-ic-baseline.md) | **Agent IC 自動化基線帳本**(have / can-have / out-of-wall;基線定義)|
 | [docs/regression-baseline-*.md](docs/regression-baseline-darwin-arm64.md) | 兩平台回歸 baseline |
 | [vendor/MANIFEST.txt](vendor/MANIFEST.txt) | 所有 vendored 來源的 pin 記錄 |
