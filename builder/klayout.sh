@@ -30,8 +30,12 @@ bash "$EXT/install.sh" "$OUTPUT_DIR"
 #     腳本面)。來源 = 源建(Qt+ruby+libgit2 全建,見 docs/external-repos.md §3b-1)
 CLI_DIR="$EXT/cli/$(uname -s | tr '[:upper:]' '[:lower:]')-$(uname -m)"
 if [ -d "$CLI_DIR/bin" ] && [ -f "$CLI_DIR/bin/klayout" ]; then
-    step "klayout CLI binary(mirror $CLI_DIR → stage bin;取代 shim)"
-    cp -Rp "$CLI_DIR"/bin/* "$OUTPUT_DIR/bin/"
+    step "klayout CLI binary(mirror $CLI_DIR → stage;取代 shim)"
+    # 佈署面:rpath = @loader_path/../lib → libklayout_* 進 stage/lib,klayout
+    # 本體 + strm* + db_plugins 進 stage/bin。brew qt/ruby/libgit2 = 機器級前提
+    # (darwin;linux 由容器內同名全建,見 docs/external-repos.md §3b-1)
+    cp -Rp "$CLI_DIR"/bin/libklayout_*.dylib* "$OUTPUT_DIR/lib/"
+    cp -Rp "$CLI_DIR"/bin/klayout "$CLI_DIR"/bin/strm* "$CLI_DIR"/bin/db_plugins "$OUTPUT_DIR/bin/"
 else
     step "klayout CLI binary(mirror 無 cli/ — 維持 python shim;Ruby deck 面不可用)"
 fi
