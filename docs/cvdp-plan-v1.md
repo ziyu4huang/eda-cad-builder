@@ -86,11 +86,28 @@ SERV 的定位(與摘要一致):SERV 不是 benchmark,是本 repo 的**工具鏈
 裝序 = flit_core → packaging → setuptools_scm → iniconfig → pluggy → pytest
 → cocotb2(PYTHONPATH 前綴讓每步看見已裝伙伴)。踩雷與修法 = pitfalls「E4a」兩列
 (setuptools 複製式安裝丟 entry_points.txt;scm 版本機制 + PEP 639 classifier)。
-**E4b 首批鑑別筆記**(fixture tests/cocotb2_variant/):
-1. runner 搬家:`cocotb.runner` → **`cocotb_tools.runner`**(套件拆分);
-2. runner API 改名:`sim_build` → **`build_dir`** + 新增 `test_dir`;
-3. makefile flow 在 2.0 的存續待驗(runner 為官方路)——其餘(API 觸發器語意、
-   X-traits、deprecation 面)隨轉錄題接觸逐筆補。
+**E4b 鑑別筆記**(fixture tests/cocotb2_variant/;2026-12-13 完整鑑別):
+
+| # | 差異 | 面向 | 歸類 |
+|---|---|---|---|
+| 1 | runner 搬家:`cocotb.runner` → **`cocotb_tools.runner`**(套件拆分)| runner import | 工具能力 |
+| 2 | runner API 改名:`sim_build` → **`build_dir`** + 新增 `test_dir`(results.xml 落 test_dir)| runner API | 工具能力 |
+| 3 | env 改名:`MODULE` → **`COCOTB_TEST_MODULES`**、`TOPLEVEL` → **`COCOTB_TOPLEVEL`**;**舊名 = 硬錯誤**(`RuntimeError: COCOTB_TEST_MODULES … not defined`),非無聲忽略;`TOPLEVEL_LANG` **不變** | 啟動契約 | 工具能力 |
+| 4 | 直譯器發現:**`PYGPI_PYTHON_BIN`**(新,必要)+ **`LIBPYTHON_LOC`(仍必要)** — runner 經 find_libpython 自動補,手動 vvp 流要自帶;缺任一 = bootstrap `dlopen("")` 炸(utils_dyn_open 空名)| 啟動契約 | 工具能力 |
+| 5 | **1.9 時代 TB 原碼零改寫相容**:counter(count_five)與 SERV(serv_add_sw,x3=12 @ cycle 141)兩真 fixture 於 2.0.1 全綠 — `@cocotb.test()`/`Clock`/`start_soon`/`Timer(units=)`/`BinaryValue.binstr` X-safe 技巧/`COCOTB_RESOLVE_X` 全不變 | TB API 面 | **題目側 = 零改寫** |
+| 6 | VPI 載入面不變:`vvp -M <libs> -m libcocotbvpi_icarus` 同 1.9;`.vpl` 副檔名兩版同名(非差異 — 初判「.so→.vpl」已排除)| sim 載入 | 無差異 |
+| 7 | 上游品質訊號:env 錯誤路徑有內部 bug(`RegressionManager` 無 `_running_test` → AttributeError 蓋掉原訊息);正常路徑不受影響 | 上游觀察 | 記錄 |
+
+**對手動流的結論**:cocotb 2.0.1 的經典 `iverilog → vvp -M … -m` 流**仍在**,只是
+env 契約換新(#3/#4)— 手動流契約 = `PYGPI_PYTHON_BIN` + `LIBPYTHON_LOC` +
+`COCOTB_TEST_MODULES`/`COCOTB_TOPLEVEL` + `TOPLEVEL_LANG` + `PYTHONPATH` 前綴
+variant。runner 為官方路(2.0 移除 Makefile flow)。
+
+**Pin 決策輸入(決策本體 = AB2 樣本轉錄後,§6 序 4)**:我們的 TB API 面在
+2.0 = 零改寫需求(#5),差異全在啟動契約(#1–#4)→ **variant/harness 層足以
+承載**;core pin 升級僅在「CVDP 題目 TB 用到 2.0-only API」時才成立 — 待 AB2
+分層樣本逐題驗證。harness 的 cocotb2 verifier 應走 runner 形態(官方路、
+results.xml 落 test_dir 可機判)。
 
 ## 4. 轉錄管線(鐵則 3)
 
@@ -120,7 +137,7 @@ SERV 的定位(與摘要一致):SERV 不是 benchmark,是本 repo 的**工具鏈
 | 序 | 事 | 產出 |
 |---|---|---|
 | 1 | E4a:vendor cocotb 2.0.1 + pytest 8.3.2(+依賴盤點)→ variant side-install | stage 可切換兩版本 |
-| 2 | E4b:既有 fixtures × 兩版本鑑別 + 最小 iverilog/VPI 驗證 | 差異清單(逐筆歸類) |
+| 2 | ~~E4b:既有 fixtures × 兩版本鑑別~~ ✅ 2026-12-13:counter + SERV 兩真 fixture × 2.0.1 全綠,差異清單 7 筆逐筆歸類(§3)| 差異清單 + pin 決策輸入 |
 | 3 | 轉錄樣本(每類 1–2 題)+ `make_cvdp_taskpack.sh` 管線 | taskpack/cvdp/ 種子 + 離線全跑 |
 | 4 | E4 消解決策(pin 升級 vs harness 層留用) | 決策紀錄進 sv-frontend 式文件或本檔 |
 | 5 | 全量轉錄 + 兩次 run 零差 + baseline 分數檔 | AB2 驗收達成 |

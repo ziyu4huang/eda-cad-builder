@@ -1,6 +1,6 @@
 # Agent IC 設計自動化基線(have / can-have / out-of-wall)
 
-> 2026-12-13 快照 @ `cb534c9ac`(main,已 push;本修訂隨後續 commit 入樹)。
+> 2026-12-13 快照 @ `914cfcb2f`(main,已 push;本修訂隨後續 commit 入樹)。
 > 定位:這份是「**agent 在本 repo 離線能做什麼**」的權威帳本 — 能力變更(新基線 /
 > 新 benchmark 落地 / 新缺口)當場改此檔並更新快照行。
 > 上位文件:[agent-benchmarks.md](agent-benchmarks.md)(逐項查證與更正;§5 =
@@ -63,7 +63,7 @@
 |---|---|---|
 | CLOSER 格式(自建) | **全齊**(ORFS sky130hd + Magic/netgen + KLayout shim)| 題目未建(AB3)|
 | Analog Design Bench | 工具在線(ngspice ✓、SKY130 models ✓;兩者合跑未驗,隔離 verifier 未建)| 題目未轉錄(AB4)|
-| CVDP | **variant 腳手架齊**(E4a;完整鑑別/消解 = E4b 後半)| 題目未轉錄(AB2;管線已設計)|
+| CVDP | **variant 腳手架齊 + 鑑別完成**(E4a + E4b:1.9 TB 原碼 × counter/SERV 兩真 fixture 於 2.0.1 全綠,差異 7 筆全在啟動契約 — 題目側零改寫)| 題目未轉錄(AB2;管線已設計)|
 
 > 現況一句話:**工具鏈層已到位,題目層 = 0** — harness 自檢用的 demo 題
 > (sum1to5)除外。第一個真題目集 = CVDP 分層樣本(AB2)。
@@ -73,7 +73,7 @@
 | 缺口 | 為何需要 | 取得路徑 | 前置 | 階段 |
 |---|---|---|---|---|
 | CVDP 題目轉錄 | 最流行開源 SV agent benchmark(783 題/13 類)| 鐵則 3 產生器(HF → committed taskpack)| E4a variant ✅(樣本轉錄先行,pin 決策隨後)| AB2 |
-| E4b 後半:完整鑑別 + pin 決策 | CVDP 題的實際 API 面;core pin 升級 vs harness 層留用 | fixtures 對照 → 差異歸類 → 決策紀錄 | — | E4b |
+| E4 消解決策(pin 升級 vs harness 層留用) | CVDP 題的實際 2.0-only API 面 | AB2 分層樣本逐題驗證 → 決策紀錄進 cvdp-plan | **E4b 鑑別 ✅**(cvdp-plan §3:TB 面 = 零改寫,variant 足以承載)| AB2 後 |
 | D1b:Ibex 側 rvasm TB | 組語程式的第二顆真機載體 | `tests/ibex/` TB 載 hex + rvasm e2e gate | rvasm ✅ | 後 |
 | AB3 自建後端題包 | CLOSER 格式 = 全流程評測標竿;命中我們最強鏈 | 自建題目工程(ORFS 設計 + 注入違規 + 預算分級)| 無(工具全齊)| AB3 |
 | Nangate45 | PlaceReasoner 類後端題 | ORFS platforms 子集 → core(10MB;asap7 先例)| 無 | AB3 後 |
@@ -118,7 +118,7 @@
 
 | 序 | 事 | 分階 |
 |---|---|---|
-| 1 | E4b 後半:完整鑑別 → pin 決策 | §4「E4b 後半」 |
+| 1 | E4 消解決策(鑑別 ✅;剩 AB2 樣本逐題驗證 → 決策)| §4 第一行 |
 | 2 | CVDP 分層樣本轉錄 → 全量可機判題 + 分數檔 | AB2 驗收 |
 | 3 | 自建 CLOSER 格式後端題包 | AB3 |
 | 4 | B5 klayout CLI → PDAgent analog suite → AB4(ADB 轉錄)→ 其餘按 §4 表 | B5/AB4 |

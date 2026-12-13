@@ -99,6 +99,9 @@ CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
 - [~] E4 cocotb 1.9.2 vs 2.0.1(+pytest 8.3.2)差異鑑別與消解 —
       CVDP 前置;**E4a 落地**(2026-12-13):組件 `cocotb2-variant` →
       `_variants/cocotb2/`(無 pip:build_meta/flit build wheel + zipfile;
-      踩雷與修法 = pitfalls「E4a」兩列);E4b 首支鑑別 fixture =
-      tests/cocotb2_variant/(runner × icarus,verify gate;鑑別筆記 =
-      [cvdp-plan-v1.md](cvdp-plan-v1.md) §3);**剩:完整差異清單 + 消解決策**
+      踩雷與修法 = pitfalls「E4a」兩列);**E4b 鑑別完成**(2026-12-13 深夜):
+      counter + SERV 兩真 fixture(1.9 TB 原碼)× 2.0.1 全綠,差異清單 7 筆
+      逐筆歸類([cvdp-plan-v1.md](cvdp-plan-v1.md) §3 — env 契約
+      PYGPI_PYTHON_BIN + LIBPYTHON_LOC + COCOTB_TEST_MODULES/COCOTB_TOPLEVEL,
+      TB API 面 = 零改寫);**剩:AB2 樣本逐題驗 2.0-only API → 消解決策
+      (傾向 variant/harness 層留用)**
