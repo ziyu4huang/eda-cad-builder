@@ -565,6 +565,14 @@ if "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
 else
     bad "ngspice-sky130 verifier good(見 $ABD/adb-good.log)"
 fi
+if "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
+        tools/agentbench/taskpack/adb/sky130-ahuja-compensated-two-stage-load-range-pvt \
+        tools/agentbench/taskpack/adb/sky130-ahuja-compensated-two-stage-load-range-pvt/selftest/good \
+        --agent gate --results "$ABD" > "$ABD/adb-ahuja.log" 2>&1; then
+    ok "ngspice-sky130 verifier:ADB ahuja OTA 8 電氣閘全過(4 階 fail-fast 簽核)"
+else
+    bad "ngspice-sky130 verifier ahuja good(見 $ABD/adb-ahuja.log)"
+fi
 if ! "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
         tools/agentbench/taskpack/adb/sky130-analog-input-mux-8to1-pvt \
         tools/agentbench/taskpack/adb/sky130-analog-input-mux-8to1-pvt/public/starter/circuit.spi \

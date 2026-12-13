@@ -51,7 +51,7 @@
 
 計數(平台分列;速度數字僅供相對對照,PASS/FAIL 才是判準):
 
-- **darwin(native)**:verify **88 pass / 0 fail / 0 skip**(2026-12-13 實測綠;core 82 + cocotb2 variant 鑑別 gate 1 + agentbench 三 verifier 對拍 5:cocotb2 demo good/bad、orfs-sky130 good 三閘/白名單拒收、ngspice-sky130 官方解 5 電氣閘/starter 拒收);
+- **darwin(native)**:verify **89 pass / 0 fail / 0 skip**(2026-12-13 實測綠;core 82 + cocotb2 variant 鑑別 gate 1 + agentbench 三 verifier 對拍 6:cocotb2 demo good/bad、orfs-sky130 good 三閘/白名單拒收、ngspice-sky130 mux 5 電氣閘 + ahuja 8 電氣閘/starter 拒收);
   regression **64 PASS / 0 FAIL / 2 SKIP**(共 66 suite);audit-offline PASS。
 - **linux(docker 斷網)**:全測綠 @ `0f27cf090`(A6 樹)= regression **66/0/0**
   + verify 77/0/0 + audit PASS;D1+E1+E4 之後的 58/83 樹 = 下輪 baseline linux,
