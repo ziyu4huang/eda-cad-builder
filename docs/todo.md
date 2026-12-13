@@ -3,6 +3,15 @@
 > 按「一件事一個勾」拆;完成即刪列並在 commit 說明。路線圖總覽見 README,
 > benchmark 面的差異清單見 [agent-benchmarks.md](agent-benchmarks.md) §3.3。
 
+## 下個 session 起點(2026-12-13 squash 後)
+
+**已收口**:yosys v0.71 升級(內建 sv-elab,Ibex 可綜合)+ C 段 Linux 收口,兩平台
+斷網全綠(verify 72、regression darwin 62/linux 64、audit;詳 [sv-frontend.md](sv-frontend.md))。
+**建議動線**:B1→B2→B3→B4(消費端接線是最短可見成效鏈;external repos 已備好、
+core 端 `vendor/EXTERNAL.txt` + `tools/fetch-external.sh` 已有)→ A6(Ibex 進
+OpenROAD,吃 B 段的 sky130hd)→ D1(RISC-V R0 組譯器,量小)→ E1(agent harness
+骨架)。動工前掃 pitfalls(v0.71 相關條目已入「上游怪癖」與「magic 連環雷」段)。
+
 ## A. 補上現代 SystemVerilog 前端(Ibex 能模擬、不能綜合)
 
 現況(2026-12-13 已消解):舊 pin yosys 0.44 的內建 SV 前端不吃套件限定型別
