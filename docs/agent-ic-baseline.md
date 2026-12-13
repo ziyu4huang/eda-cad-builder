@@ -63,10 +63,10 @@
 |---|---|---|
 | CLOSER 格式(自建) | **全齊**(ORFS sky130hd + Magic/netgen + KLayout shim)| 題目未建(AB3)|
 | Analog Design Bench | 工具在線(ngspice ✓、SKY130 models ✓;兩者合跑未驗,隔離 verifier 未建)| 題目未轉錄(AB4)|
-| CVDP | **variant 腳手架齊 + 鑑別完成**(E4a + E4b:1.9 TB 原碼 × counter/SERV 兩真 fixture 於 2.0.1 全綠,差異 7 筆全在啟動契約 — 題目側零改寫)| 題目未轉錄(AB2;管線已設計)|
+| CVDP | **variant 腳手架齊 + 鑑別完成**(E4a + E4b:1.9 TB 原碼 × counter/SERV 兩真 fixture 於 2.0.1 全綠,差異 7 筆全在啟動契約 — 題目側零改寫)| **分層樣本 16 題已轉錄**(AB2 種子,2026-12-13:cocotb2 verifier + good/bad 管線驗證綠;全量 302 題可機判面待轉錄)|
 
-> 現況一句話:**工具鏈層已到位,題目層 = 0** — harness 自檢用的 demo 題
-> (sum1to5)除外。第一個真題目集 = CVDP 分層樣本(AB2)。
+> 現況一句話:**工具鏈層已到位;題目層有了第一個真題目集** — CVDP 分層樣本
+> 16 題(管線驗證綠),全量轉錄與分數檔 = AB2 收尾;其餘 benchmark 仍未轉錄。
 
 ## 4. CAN-HAVE — 缺但可得(前置 + 取得路徑)
 

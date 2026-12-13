@@ -12,12 +12,16 @@ tools/agentbench/
   ab.py                    # 核心:task.yaml、validity 閘、verifier 編排、result.json
   taskpack/<bench>/<task>/ # task.yaml + public/(agent 可見)+ private/(verifier 專用)
   profiles.d/*.yaml        # 工具鏈 profile(現只有 core;variants 進來加檔不動舊檔)
-  verifiers/*.sh           # 每種指標一個可獨立執行的 verifier(現有 sim-iverilog)
+  verifiers/*.sh           # 每種指標一個可獨立執行的 verifier(sim-iverilog、cocotb2)
   results/                 # 每次 run 一個目錄(gitignored;摘要進 docs/ 由 report 產)
 ```
 
 `task.yaml` 欄位:`task/bench/profile/budget.seconds/verifiers[](tb、top、dut
-glob、expect)/validity[](glob)/hidden[]`。見 `taskpack/demo/sum1to5/task.yaml`。
+glob、expect;cocotb2 另吃 params/plusargs)/validity[](glob)/hidden[]`。
+見 `taskpack/demo/sum1to5/task.yaml`。題目集:`taskpack/cvdp/` = CVDP 分層樣本
+16 題(2026-12-13,`tools/make_cvdp_taskpack.sh` 產生;cocotb2 verifier =
+cocotb 2.0.1 variant × icarus runner,results.xml 機判,TB 吃 plusargs 時
+官方同款 sweep ×10、向量序列 seed 固定 = 兩次 run 零差)。
 
 ## 隔離規則(已實作)
 

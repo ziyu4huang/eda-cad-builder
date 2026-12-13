@@ -93,8 +93,13 @@ CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
       report 出 markdown);demo 題 sum1to5 + selftest 四斷言 = verify gate
       (81→82)。**AB1 的「轉錄 VerilogEval 公開集」= E1b,未做**(鐵則 3 產生器);
       工具呼叫計數 shim = AB1b
-- [ ] E2 轉錄 **CVDP 公開題**(VerilogEval 棄用 — 題型太簡單;計畫 =
-      [cvdp-plan-v1.md](cvdp-plan-v1.md):分層樣本 → 全量可機判題,鐵則 3 產生器)
+- [~] E2 轉錄 **CVDP 公開題**(VerilogEval 棄用 — 題型太簡單;計畫 =
+      [cvdp-plan-v1.md](cvdp-plan-v1.md))— **AB2 種子落地**(2026-12-13 深夜):
+      產生器 `tools/make_cvdp_taskpack.sh`(鐵則 3,決定性選題)+ **16 題分層
+      樣本**(8 桶 × 2;cid007 synth/lint 題型另立 verifier 再收)+
+      `verifiers/cocotb2.sh`(results.xml 機判 + seed 固定 sweep);管線驗證 =
+      penc good→PASS / bad→FAIL / 兩次零差 + 16qam 自含 TB 100 測例 PASS。
+      **剩:全量 302 題轉錄 + agent 端 run + 分數檔(兩次 run 零差)**
 - [ ] E3 版本漂移鑑別:暫時並存 variants,差異逐筆歸類(工具能力 / 題目側 / 我們的包裝)
 - [~] E4 cocotb 1.9.2 vs 2.0.1(+pytest 8.3.2)差異鑑別與消解 —
       CVDP 前置;**E4a 落地**(2026-12-13):組件 `cocotb2-variant` →

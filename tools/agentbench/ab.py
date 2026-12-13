@@ -78,6 +78,8 @@ def _run_verifiers(tp_dir, tp, rundir, budget_seconds):
             'AB_EXPECT': v.get('expect', '^PASS'),
             'AB_LOG': log,
             'AB_DUTS': ' '.join(duts),
+            'AB_PARAMS': v.get('params', ''),        # "K=V …" build parameters(cocotb2)
+            'AB_PLUSARGS': v.get('plusargs', ''),    # "NAME LO HI" 向量 sweep(cocotb2)
         })
         t0, verdict, err = time.time(), 'FAIL', None
         try:
