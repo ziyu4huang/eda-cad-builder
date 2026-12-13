@@ -59,22 +59,23 @@ EDA-env(UCSD,103 題 RL 環境)、Build-A-Chip-Bench、[Si2 LBC-bench](https://s
 
 | 需求 | 誰需要 | 本 suite 現況 | 結論 |
 |---|---|---|---|
-| Icarus / Verilator / Yosys / sby / z3 | 全部前端 + TicTac | ✓(v13_0 / v5.054 / 0.44)| 有,但 **pin 皆不同**(見 §3.3 多版本)|
+| Icarus / Verilator / Yosys / sby / z3 | 全部前端 + TicTac | ✓(v13_0 / v5.054 / 0.71)| 有,但 **pin 皆不同**(見 §3.3 多版本)|
 | OpenROAD + OpenSTA | 後端全部 | ✓ 26Q4 | 有 |
-| **ORFS flow scripts** | CLOSER、FluxBench、OpenLane 系 | **無**(只有 binary)| **最大缺口**:agent 要的是「一行指令跑完 flow 的腳本層」,不是裸 Tcl |
-| **sky130 HD**(LEF/lib/GDS/SPICE)| CLOSER、analog 三個 bench | 無(只有 asap7 trimmed)| 缺 → external repo `eda-cad-builder-pdk-sky130` |
+| **ORFS flow scripts** | CLOSER、FluxBench、OpenLane 系 | ✓ 26Q4 flow 子集(`share/orfs`;Phase 7)— sky130hd/gcd 與 **sky130hd/ibex(A6,read_slang 綜合)** 以套件工具鏈 e2e → GDS + Magic DRC 0 | ~~最大缺口~~ 已補(work HOME 隔離;`WORK_HOME` + `DESIGN_CONFIG` 一行跑完)|
+| **sky130 HD**(LEF/lib/GDS/SPICE)| CLOSER、analog 三個 bench | ✓ external `eda-cad-builder-pdk-sky130`(volare 子集 + ORFS platform;Phase 7)| 已補 |
 | Nangate45 | PDAgent 開放版 | 無 | 缺 → 同機制第二個 PDK repo |
-| **KLayout** | CLOSER、AnalogLayoutWorld | 無 | 缺 → external repo `eda-cad-builder-klayout`(wheel;CLI 另議)|
-| **Magic / netgen** | AnalogLayoutWorld(PEX、LVS)、DRC 閉環 | 無 | 缺 |
-| ngspice + SKY130 models | analog 全部 | ngspice ✓,models ✗ | models 隨 PDK repo 來 |
+| **KLayout** | CLOSER、AnalogLayoutWorld | ✓ wheel + `bin/klayout` shim(Phase 7);CLI binary 仍缺(B5)| 大半已補;deck 本尊待 B5 |
+| **Magic / netgen** | AnalogLayoutWorld(PEX、LVS)、DRC 閉環 | ✓ core(Phase 6;sky130 signoff 閉環)| 已補 |
+| ngspice + SKY130 models | analog 全部 | ngspice ✓,models ✓(隨 pdk-sky130)| 已補 |
 | gdsfactory | AnalogLayoutWorld、類比版圖 | 無 | 缺(python 套件,依賴重 — Phase 後段)|
 | **cocotb 2.0.1 + pytest** | CVDP | cocotb 1.9.2、無 pytest | 缺(與 1.9.2 並存)|
 | 隔離執行 + 預算計量 | CLOSER、CVDP、Analog Design Bench | 無 harness | 缺(§4)|
 | 等價檢查 | TicTac(LEC)、CLOSER(LEC)| sby/eqy ✓ | 有 |
 
-**結論**:工具面真正缺的是五件 — ORFS flow 層(core,~1 MB)、sky130、KLayout、Magic/netgen、
-cocotb 2 + pytest;其餘本 suite 已具備且兩平台離線可建。這五件同時也是「真實
-RTL→GDS→DRC/LVS 閉環」所需,所以 **agent 評測需求與工作流完整性需求是同一份清單**。
+**結論**:工具面已補上 ORFS flow 層、sky130、KLayout(wheel)、Magic/netgen(2026-12-13,
+Phase 6/7/8 + A6)— 「真實 RTL→GDS→DRC/LVS 閉環」已能以兩個真設計跑(SERV/asap7、
+Ibex/sky130hd);真正剩的是 cocotb 2 + pytest 與 gdsfactory。**agent 評測需求與工作流
+完整性需求是同一份清單** 的判斷不變。
 
 ## 3. 工具鏈層要做的事
 

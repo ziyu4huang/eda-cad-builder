@@ -1,7 +1,8 @@
 # SystemVerilog 前端決定紀錄(Ibex 可綜合之路)
 
-> **狀態:已落地(2026-12-13,升級 A 段完成;剩 A6 = Ibex 進 OpenROAD)。**
-> 兩平台斷網全綠:verify 72 項(read_slang gate 含)、regression 64/0/0(linux)、
+> **狀態:已落地(2026-12-13,升級 A 段完成;A6 = Ibex 進 OpenROAD 亦落地,
+> regression `e2e/orfs-ibex` × sky130hd)。**
+> 兩平台斷網全綠:verify 77 項(read_slang gate 含)、regression 64/0/0(linux)、
 > audit PASS。
 
 > 2026-12-13 盤點(todo A1)。問題:yosys 0.44 與 iverilog v13_0 的內建 SV 前端不吃
@@ -38,6 +39,17 @@ plugin ABI 綁定 — 與「單一 streamlined 工具鏈」的定位一致。實
 - **搬遷性**:`DESTDIR=… cmake --install build --prefix /` 佈出的樹,`bin/yosys` 自
   stage 位置執行 `-V`、`synth_ice40`(含 abc9)皆正常 — share 目錄與 0.44 同樣相對
   執行檔解析,既有 stage 樹契約不變
+
+## A6:ORFS slang 前端接線(2026-12-13)
+
+ORFS 26Q4 的 synth 前端是變數:`SYNTH_HDL_FRONTEND=slang` 時 `synth_preamble.tcl`
+走 `read_slang -D SYNTHESIS --keep-hierarchy --compat=vcs --ignore-assertions
+--top <DESIGN_NAME> -I… <檔案群>`(sv2v 在 26Q4 已不是 ibex 的路徑)。v0.71 內建
+sv-elab 的旗標面與上游 yosys-slang 同源,ORFS 的旗標組合原樣可用,**ORFS 樹零 patch**。
+接線:設計設定在 `tests/orfs/ibex/`(config/SDC/fastroute;RTL = vendored Ibex
+v2.1.0 經 `tests/ibex/ibex_core.f` 清單,builder/orfs.sh 建置期 materialize 進
+stage 的 `designs/{src,sky130hd}/ibex/`),regression `e2e/orfs-ibex`(-drc)逐平台
+追蹤 — 詳 tests/orfs/README.md。
 
 ## v0.71 建置介面變化(builder/yosys.sh 改寫依據)
 

@@ -64,7 +64,8 @@ magic	asic,signoff	B	magic	tcl
 netgen	asic,signoff	B	netgen	tcl,zlib
 # --- Phase 7:ORFS 相容層 + sky130 PDK + KLayout(external-backed;見 docs/external-repos.md)---
 # orfs:flow 腳本子集(vendor/src/orfs;純複製無編譯)→ share/orfs
-orfs	asic,signoff	B	orfs	-
+# srcs 含 ibex:A6 起 materialize vendored Ibex RTL 進 designs/src/ibex(builder/orfs.sh)
+orfs	asic,signoff	B	orfs,ibex	-
 # pdk-sky130:volare 預建 PDK(external repo mirror → share/pdk/sky130;純資料解壓)
 # klayout:0.30.14 預建 wheel(external repo mirror → site-packages + bin/klayout shim)
 # deps expat:wheel 核心 .so 的執行期依賴(Linux shared libexpat.so.1 → stage/lib)

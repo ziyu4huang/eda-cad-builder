@@ -7,10 +7,11 @@
 
 **已收口**:yosys v0.71 升級(內建 sv-elab,Ibex 可綜合)+ C 段 Linux 收口 + B 段消費端
 接線(ORFS + sky130 + KLayout;ORFS sky130hd/gcd e2e 全綠 + Magic DRC 0 + netgen LVS
-match),兩平台斷網全綠(verify 77、regression darwin 62/linux 64、audit;詳
+match)+ **A6 Ibex 進 OpenROAD(sky130hd e2e + Magic DRC 0;regression
+`e2e/orfs-ibex(-drc)`)**,兩平台斷網全綠(verify 77、audit;詳
 [sv-frontend.md](sv-frontend.md) 與 tests/orfs/README.md)。
-**建議動線**:A6(Ibex 進 OpenROAD,吃 B 段的 sky130hd platform)→ D1(RISC-V R0
-組譯器,量小)→ E1(agent harness 骨架)→ B5(klayout CLI)。動工前掃 pitfalls。
+**建議動線**:D1(RISC-V R0 組譯器,量小)→ E1(agent harness 骨架)→ B5(klayout
+CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
 
 ## A. 補上現代 SystemVerilog 前端(Ibex 能模擬、不能綜合)
 
@@ -33,7 +34,10 @@ match),兩平台斷網全綠(verify 77、regression darwin 62/linux 64、audit;�
       magic Linux 連環雷、sby v0.71 click/timeout、yosys 生成式測試 Makefile)
 - [x] A8 文件同步:MVP / offline-rebuild / agent-benchmarks §3.3(標已消解)/
       regression driver 移植(MK_TEST_DIRS → make prep → `make all summary`)
-- [ ] A6 Ibex 進 OpenROAD:sky130hd 或 asap7 P&R e2e(DRC 0)→ 第二個「RTL → GDS」真設計基線
+- [x] A6 Ibex 進 OpenROAD:sky130hd P&R e2e(read_slang 綜合 → P&R → GDS → Magic DRC 0)
+      → 第二個「RTL → GDS」真設計基線(regression `e2e/orfs-ibex`/`-drc`;設計 =
+      tests/orfs/ibex 三檔 + builder/orfs.sh materialize vendored Ibex v2.1.0,
+      ORFS 26Q4 原生 `SYNTH_HDL_FRONTEND=slang` 路徑,ORFS 樹零 patch)
 
 ## B. Phase 7:ORFS + sky130 + KLayout 消費端
 

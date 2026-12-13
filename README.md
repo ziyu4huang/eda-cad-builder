@@ -32,8 +32,8 @@
 | 真設計基線 | [SERV](https://github.com/olofk/serv) RV32E — synth / fusesoc / ECP5 / STA / P&R / cocotb / formal 全鏈 | ✅ |
 | spec → GDS | `tools/xls2gds.sh`(mac16) | ✅ MVP |
 | 物理驗證 | Magic 8.3(DRC / 萃取 / ext2spice)、netgen 1.5(LVS) | ✅ Phase 6(SCMOS 閉環 + sky130 signoff,見下)|
-| 第二真設計基線 | [Ibex](https://github.com/lowRISC/ibex) v2.1.0 RV32IMC — lint + Verilator 執行程式 + yosys `read_slang` 綜合(12.5k cells)| ✅ Phase 8(綜合經 yosys v0.71 內建 sv-elab)|
-| ORFS 相容層 | [ORFS](https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts) 26Q4 flow 子集(`share/orfs`)+ sky130hd platform + klayout shim — sky130hd/gcd e2e:套件工具鏈 synth→P&R→GDS,**Magic DRC 0、netgen LVS match uniquely** | ✅ Phase 7(消費端接線;signoff 走 Magic/netgen × sky130A)|
+| 第二真設計基線 | [Ibex](https://github.com/lowRISC/ibex) v2.1.0 RV32IMC — lint + Verilator 執行程式 + yosys `read_slang` 綜合(12.5k cells)+ **ORFS sky130hd P&R e2e → GDS、Magic DRC 0** | ✅ Phase 8(綜合經 yosys v0.71 內建 sv-elab;P&R 為 A6)|
+| ORFS 相容層 | [ORFS](https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts) 26Q4 flow 子集(`share/orfs`)+ sky130hd platform + klayout shim — sky130hd/gcd e2e:套件工具鏈 synth→P&R→GDS,**Magic DRC 0、netgen LVS match uniquely**;sky130hd/ibex(Ibex v2.1.0,slang 綜合)為第二設計 | ✅ Phase 7(消費端接線;signoff 走 Magic/netgen × sky130A)|
 
 驗收:verify **77 項**(兩平台;ORFS sky130hd/gcd e2e + Magic DRC 0 + netgen LVS 為
 最重的一項);regression darwin 52→61 PASS / linux 64 PASS、0 FAIL(yosys 上游回歸
@@ -43,7 +43,6 @@
 
 | 缺口 | 為何需要 | 規劃 |
 |---|---|---|
-| **Ibex 進 OpenROAD** | 第二個「RTL → GDS」真設計基線(吃 Phase 7 的 sky130hd platform)| Phase 8 收尾(A6)|
 | **klayout CLI 執行檔** | ORFS 內附的 sky130 klayout DSL deck(`.lydrc/.lylvs`)需要 CLI binary;wheel 只有 Python 模組(現以 Magic/netgen × sky130A 替代)| B5 |
 | **RISC-V 軟體工具**(組譯器起,必要才上 GCC cross) | 晶片要跑軟體;EDA 工具本身不需要 GCC cross。GCC cross 數百 MB → external、optional | Phase 9 |
 | cocotb 2 + pytest、多版本並存 | CVDP 等 benchmark 的工具 pin 與 core 不同 | Phase 10 |
@@ -61,7 +60,7 @@
 | 1–5 ✅ | ICE40 e2e、Python 工具鏈 + ECP5 + 形式、OpenROAD P&R + ngspice + cocotb、SERV 基線、XLS | 見 [docs/MVP.md](docs/MVP.md) |
 | **6** | 物理驗證閉環:Magic、netgen(core)+ KLayout(external `eda-cad-builder-klayout`)| 8 個 gate:DRC 正反、萃取 → SPICE、GDS 讀回、LVS 正反(✅ darwin;KLayout 與 sky130 版的回驗待 PDK repo)|
 | **7** | sky130(external `eda-cad-builder-pdk-sky130`)+ ORFS 相容層 | ✅ ORFS sky130hd/gcd e2e(套件工具鏈)+ **Magic DRC 0 + netgen LVS match**(signoff 走 Magic/netgen × sky130A;klayout DSL deck 待 CLI = B5)|
-| **8** | Ibex 基線:模擬 ✅(Verilator)/ 綜合 ✅(yosys v0.71 `read_slang`,12.5k cells)| 3 個 gate。舊發現「yosys 0.44/iverilog 內建前端不吃套件限定型別」已隨升級消解(見 [sv-frontend.md](docs/sv-frontend.md) 與 [agent-benchmarks.md](docs/agent-benchmarks.md) §3.3)|
+| **8** | Ibex 基線:模擬 ✅(Verilator)/ 綜合 ✅(yosys v0.71 `read_slang`,12.5k cells)/ **P&R ✅(A6:ORFS sky130hd e2e → GDS + Magic DRC 0;regression `e2e/orfs-ibex`)** | 3 個 gate + A6。舊發現「yosys 0.44/iverilog 內建前端不吃套件限定型別」已隨升級消解(見 [sv-frontend.md](docs/sv-frontend.md) 與 [agent-benchmarks.md](docs/agent-benchmarks.md) §3.3)|
 | **9** | RISC-V 軟體:RV32 組譯器 / binutils 起步;GCC cross + picolibc 為 optional external | SERV / Ibex 跑編譯出來的程式 |
 | **10** | Agent 評測 harness(`tools/agentbench/`)+ 工具鏈 variants | 轉錄的公開 benchmark 可重現評分 |
 | **11** | 自我改進迴圈:評測失敗 → 分類 → 修工具鏈 / 養 skill → 回歸 → 分數回升 | 一次完整紀錄進 docs |

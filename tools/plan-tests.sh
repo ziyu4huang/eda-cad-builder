@@ -36,6 +36,8 @@ e2e/ice40|yosys,nextpnr-ice40,icestorm
 e2e/ecp5|yosys,nextpnr-ecp5,prjtrellis
 e2e/serv-ecp5|yosys,nextpnr-ecp5,prjtrellis
 e2e/serv-pnr|yosys,opensta,openroad
+e2e/orfs-ibex-drc|orfs,pdk-sky130,klayout,openroad,yosys,magic
+e2e/orfs-ibex|orfs,pdk-sky130,klayout,openroad,yosys
 icebox/tools|icestorm
 pyhdl/amaranth|pypkgs
 pyhdl/migen|pypkgs
@@ -180,6 +182,9 @@ plan_for_paths() {
             tests/serv/*)
                 echo "BUILD=NONE"; echo "SUITES=e2e/serv-ecp5,e2e/serv-pnr,sby/serv_alu-yices"
                 echo "NOTE=tests/serv fixture → SERV 全鏈 suites"; return 0 ;;
+            tests/orfs/*|tests/ibex/*)
+                echo "BUILD=NONE"; echo "SUITES=e2e/orfs-ibex-drc,e2e/orfs-ibex"
+                echo "NOTE=ORFS/Ibex fixture(A6)→ ORFS-ibex suites;建置不受影響"; return 0 ;;
             tests/*|tools/xls2gds.sh|tools/def2gds.py)
                 echo "BUILD=NONE"; echo "SUITES=none"
                 echo "NOTE=純 fixture/工具($path);verify 相關 gate 手動挑"; return 0 ;;

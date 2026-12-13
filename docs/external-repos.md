@@ -189,10 +189,16 @@ ORFS 建置期依賴:python3 + pyyaml + jinja2(套件已有)、以及 `OPENROAD_
 是純腳本(無編譯):vendor 子集 → 佈進 `share/orfs`,`environment` 設變數,
 `make DESIGN_CONFIG=…` 即可用。
 
-**落地現況(2026-12-13,Phase 7)**:上表的 sky130hd 決策已執行 — platform 目錄
+**落地現況(2026-12-13,Phase 7 + A6)**:上表的 sky130hd 決策已執行 — platform 目錄
 (21 檔,3.2 MB tarball)進 pdk-sky130 external repo、其餘不取(hs/ram/io 需求
 未出現,維持「有需要再封裝」);ORFS 子集 = `vendor/src/orfs` 1.2 MB
 (`flow/{Makefile,scripts,util,test}` + `designs/src/{gcd,riscv32i}` +
 `designs/sky130hd/{gcd,riscv32i}`)。實績:sky130hd/gcd 以套件工具鏈
 e2e(synth→P&R→GDS)+ Magic DRC 0 + netgen LVS match(verify 77 項;
 signoff 走 Magic/netgen × sky130A,ORFS 內附 klayout DSL deck 需 CLI = B5)。
+A6 加了第二個設計:**Ibex v2.1.0 × sky130hd**(`SYNTH_HDL_FRONTEND=slang` = 套件
+yosys 內建 read_slang;ORFS 樹零 patch)— 設定三檔放 `tests/orfs/ibex/`、RTL 由
+`builder/orfs.sh` 建置期自 vendored ibex + `tests/ibex/ibex_core.f` materialize 進
+stage(不進 whitelist — vendor refresh 會蓋掉 authored 檔;詳 tests/orfs/README.md),
+regression `e2e/orfs-ibex(-drc)` 追蹤。上游 26Q4 的 designs/sky130hd/ibex 本尊不取:
+其 RTL 是上游自己的 ibex_sv 快照(與 vendored v2.1.0 重複),只參考其 config 數值。

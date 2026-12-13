@@ -45,6 +45,7 @@ SUITE_PREREQ='
 xls/gds|xls/synth-pnr
 xls/synth-pnr|xls/hls
 icebox/tools|e2e/ice40
+e2e/orfs-ibex-drc|e2e/orfs-ibex
 '
 
 case_match() { # case_match <name> <glob,csv> → 0 = 命中任一 glob
@@ -265,6 +266,30 @@ suite "e2e/serv-pnr" "$REPO_ROOT" bash -c '
     env REPO_ROOT=$REPO_ROOT WORK_DIR=$W openroad -no_splash -no_init -exit tests/serv/pnr_serv_flow.tcl > $W/serv_pnr_flow.log 2>&1 &&
     [ -f $W/serv_drc.rpt ] && [ ! -s $W/serv_drc.rpt ]'
 
+# --- Ibex 真設計基線(RV32IMC)× ORFS sky130hd platform(A6)---
+# 第二個「RTL → GDS」真設計基線:ORFS 流程(read_slang 綜合 → P&R → GDS)+
+# Magic DRC 零違規。工作樹 = WORK_HOME 隔離;design 由 builder/orfs.sh materialize
+# 進 stage(vendored Ibex v2.1.0 + tests/orfs/ibex 設定,見 builder/orfs.sh 檔頭)。
+suite "e2e/orfs-ibex" "$REPO_ROOT" bash -c '
+    OW=$BUILDS_ROOT/regression-work/orfs-ibex; mkdir -p $OW
+    export YOSYS_EXE=$STAGE_ROOT/bin/yosys OPENROAD_EXE=$STAGE_ROOT/bin/openroad
+    export OPENSTA_EXE=$STAGE_ROOT/bin/sta
+    export KLAYOUT_CMD=$STAGE_ROOT/bin/klayout KLAYOUT_EXE=$STAGE_ROOT/bin/klayout
+    export PDK_ROOT=$STAGE_ROOT/share/pdk
+    ( cd $STAGE_ROOT/share/orfs/flow && \
+      WORK_HOME=$OW make DESIGN_CONFIG=designs/sky130hd/ibex/config.mk all gds ) \
+      > $OW/flow.log 2>&1 &&
+    [ -s $OW/results/sky130hd/ibex/base/6_final.gds ]'
+
+suite "e2e/orfs-ibex-drc" "$REPO_ROOT" bash -c '
+    OW=$BUILDS_ROOT/regression-work/orfs-ibex
+    GDS=$OW/results/sky130hd/ibex/base/6_final.gds
+    TECH=$STAGE_ROOT/share/pdk/sky130/sky130A/libs.tech/magic/sky130A.tech
+    ( cd $OW && GDS_FILE=$GDS PDK_TECH=$TECH TOP=ibex_core \
+      $STAGE_ROOT/bin/magic -T $TECH -dnull -noconsole \
+      < $REPO_ROOT/tests/orfs/signoff_drc.tcl ) > $OW/drc.log 2>&1 &&
+    grep -q "^DRC-VIOLATIONS: 0$" $OW/drc.log'
+
 # --- XLS HLS 前端(Phase 5):DSLX spec → GDS 全鏈 ---
 # 序列相依(spec→IR→Verilog→synth→P&R→GDS),動線同 tools/xls2gds.sh;
 # 逐步切 suite,失敗點精確。綜合/P&R 參數語意見 verify.sh XLS 段與 pitfalls.md。
@@ -377,7 +402,9 @@ if [ -z "${SUITES:-}" ]; then
     echo "- \`solver/*\`:SMT2 known-answer battery(sat + unsat)"
     echo "- \`eqy/*\`:EQY plugin 測試(yosys plugin 機制)"
     echo "- \`mcy/*\`:MCY 突變覆蓋(模擬式 testbench,本 repo 最小範例)"
-    echo "- \`e2e/*\`:ICE40 與 ECP5 端到端(synth → PnR → bitstream);serv-* 為 SERV RV32E 真設計(ECP5 位元流 + asap7 P&R DRT 零 violation)"
+    echo "- \`e2e/*\`:ICE40 與 ECP5 端到端(synth → PnR → bitstream);serv-* 為 SERV RV32E 真設計(ECP5 位元流 + asap7 P&R DRT 零 violation);"
+    echo "  orfs-ibex 為 Ibex RV32IMC 真設計 × ORFS sky130hd(read_slang 綜合 → P&R → GDS;"
+    echo "  -drc = Magic sky130A DRC 零違規)— 第二個 RTL→GDS 真設計基線,詳 tests/orfs/README.md"
     echo "- \`xls/*\`:XLS HLS 前端(Phase 5)spec → GDS 全鏈:DSLX → IR → opt → combinational"
     echo "  Verilog → iverilog self-checking TB → asap7 綜合 → OpenROAD P&R(零 DRC)→ GDSII;"
     echo "  序列相依,動線同 tools/xls2gds.sh"

@@ -13,6 +13,28 @@ verify.sh 的 Phase 7 gate 群用(ORFS e2e → GDS → Magic DRC → netgen LVS)
 | `signoff_lvs.tcl` | netgen `model blackbox on` + `lvs`(gate 級比對)|
 | `gds_readback.py` | klayout.db 讀回 GDS(top cell / cells / layers 斷言)|
 
+## ibex 設定(A6;regression `e2e/orfs-ibex` / `e2e/orfs-ibex-drc` 用)
+
+第二個「RTL → GDS」真設計基線:Ibex(RV32IMC)× ORFS sky130hd platform,
+以套件 yosys 的內建 sv-elab 綜合(ORFS `SYNTH_HDL_FRONTEND=slang`;上游 26Q4
+同款路徑,但 RTL 換成自家的 vendored Ibex v2.1.0,非上游的 ibex_sv 快照)。
+回歸 suite 在 `tools/regression.sh`(e2e 全鏈 → GDS;`-drc` = Magic sky130A DRC
+零違規),baseline doc 逐平台追蹤。
+
+本目錄的 `ibex/` 三檔是 committed 真相,由 `builder/orfs.sh` 建置期 materialize
+進 stage(`designs/sky130hd/ibex/` + `designs/src/ibex/`):
+
+| 檔案 | 用途 |
+|---|---|
+| `ibex/config.mk` | 設計設定(VERILOG_FILES 由 files.f 驅動、slang 前端、utilization/density/CTS 群)|
+| `ibex/constraint.sdc` | 時序約束(clk_i 8ns;內容 = upstream 26Q4 同名設計)|
+| `ibex/fastroute.tcl` | 全域繞線 layer adjustment(上游同)|
+
+RTL 來源 = `tests/ibex/ibex_core.f` 清單(vendor/src/ibex v2.1.0)— builder 剝前綴
+複製到 `designs/src/ibex/` 並生成 `files.f`,include 目錄整棵複製(清單外的 `.svh`
+只被 `-I` 引用)。不進 vendor/src/orfs whitelist:vendor refresh 會以上游 tarball
+重生 whitelist 樹,authored 檔會被蓋掉 — 「fixture + 建置期 materialize」避開。
+
 ## LVS 為何是 gate 級(blackbox)
 
 sky130 的標準 cell 裡,串疊電晶體共用擴散;Magic 對這種幾何抽出的裝置表示
