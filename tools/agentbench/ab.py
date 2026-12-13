@@ -19,9 +19,24 @@ import glob
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import time
+
+
+def _kill_process_group(proc):
+    """終止整個行程群組(start_new_session 開的 pgid)— 孫代(sim)一起收,
+    防孤兒 vvp 燒 CPU(2026-12-13 實害:gcd_0023 超時判 FAIL 後孤兒模擬跑了
+    3 小時;subprocess.run 的 timeout 只殺直屬 child,verifier bash 死了、
+    vvp 孫代活著)。"""
+    try:
+        os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        try:
+            proc.kill()
+        except ProcessLookupError:
+            pass
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 DEFAULT_RESULTS = os.path.join(REPO, 'tools', 'agentbench', 'results')
@@ -87,14 +102,21 @@ def _run_verifiers(tp_dir, tp, rundir, budget_seconds):
             'AB_PORTS': v.get('ports', ''),          # 埠面清單(ngspice-sky130 結構閘)
         })
         t0, verdict, err = time.time(), 'FAIL', None
+        proc = subprocess.Popen(['bash', script], cwd=rundir, env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                text=True, start_new_session=True)
         try:
-            r = subprocess.run(['bash', script], cwd=rundir, env=env, capture_output=True,
-                               text=True, timeout=budget_seconds - (time.time() - wall0))
-            err = (r.stderr or '').strip()[-400:] or None
-            if r.returncode == 0:
+            outs, errs = proc.communicate(timeout=budget_seconds - (time.time() - wall0))
+            err = (errs or '').strip()[-400:] or None
+            if proc.returncode == 0:
                 verdict = 'PASS'
         except subprocess.TimeoutExpired:
-            err = 'verifier 超時(預算 %ds)' % budget_seconds
+            _kill_process_group(proc)
+            try:
+                proc.communicate(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+            err = 'verifier 超時(預算 %ds;行程群組已終止)' % budget_seconds
         metrics.append({'name': v['name'], 'verdict': verdict,
                         'seconds': round(time.time() - t0, 2), 'error': err})
         if verdict == 'FAIL':
@@ -173,14 +195,21 @@ def cmd_run(a):
         shutil.copytree(pub, os.path.join(work, 'public'))
     budget = int(tp.get('budget', {}).get('seconds', 300))
     t0 = time.time()
+    proc = subprocess.Popen(['bash', '-c', a.cmd], cwd=work,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                            text=True, start_new_session=True)
     try:
-        r = subprocess.run(['bash', '-c', a.cmd], cwd=work, capture_output=True,
-                           text=True, timeout=budget)
+        outs, errs = proc.communicate(timeout=budget)
         with open(os.path.join(rundir, 'agent.log'), 'w') as f:
-            f.write((r.stdout or '') + '\n--- stderr ---\n' + (r.stderr or ''))
-        rc_note = 'exit=%d' % r.returncode
+            f.write((outs or '') + '\n--- stderr ---\n' + (errs or ''))
+        rc_note = 'exit=%d' % proc.returncode
     except subprocess.TimeoutExpired:
-        rc_note = 'timeout(預算 %ds)' % budget
+        _kill_process_group(proc)
+        try:
+            proc.communicate(timeout=10)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+        rc_note = 'timeout(預算 %ds;行程群組已終止)' % budget
     wall = round(time.time() - t0, 2)
     print('run: cmd %s| wall %ss' % (rc_note, wall))
     sol = os.path.join(work, 'solution')

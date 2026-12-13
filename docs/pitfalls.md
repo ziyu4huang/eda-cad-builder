@@ -211,6 +211,9 @@ Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也�
 | ORFS 自建題的 base config 拿掉 `OPENROAD_HIERARCHICAL = 1` → synth_odb `load_design` 即炸 "SWAP_ARITH_OPERATORS require OPENROAD_HIERARCHICAL" | ORFS 原 gcd config 的 `SWAP_ARITH_OPERATORS = 1` 隱含依賴 `OPENROAD_HIERARCHICAL`;抄變數面時漏了隱含伴 | 從上游 config 裁變數時連隱含伴一起搬;錯誤訊息本身有講依賴,讀到就能修 |
 | ADB verify.py 的 `run_point` 替換鍵寫成裸模型路徑 → bench 變 `.lib .lib "…" tt tt`、ngspice "Could not find library file .lib" | str.replace 的**鍵 = bench 原文**(完整 `.lib "…" tt` 指令),只替換路徑子字串會殘留外層指令殼 | 文本替換的 key = 整行指令;改動處以「轉錄改動」註解(ADB checks.py 慣例)|
 
+| 部署出的 klayout binary 直接跑 = dyld `Library not loaded: @rpath/…` 立炸 | 源建產物兩層雷:①klayout 的 install name 是**裸相對名**(`libklayout_tl.0.dylib`,無 `@rpath` 前綴)— dyld 對裸名不走 rpath 搜尋;②本體在 `klayout.app/Contents/MacOS/`,rpath 字串 `@loader_path/../lib` 依「最終落點」解析 — 鏡像只放 `bin/` 一層 = `../lib` 不存在 | 佈署 = 自含兩層布局(`bin/` wrapper+本體+db_plugins、`lib/` dylib+libpython);全數 `install_name_tool -id/-change` 改 `@rpath/<name>` + `codesign -f -s -` 重簽;wrapper 帶 `DYLD_LIBRARY_PATH` 兜底 + `PYTHONHOME` 自動帶位。配方已固化 = `tools/make_klayout_cli.sh` |
+| harness 超時判 FAIL 後,模擬孤兒繼續燒 CPU(實害:vvp 孤兒 3 小時)| `subprocess.run(timeout=…)` 只殺**直屬 child**(verifier bash);bash 死後孫代(vvp)被 init 收養 = 超時監管形同虛設 | `Popen(start_new_session=True)` + 超時時 `os.killpg(pgid, SIGKILL)` 收整棵樹,再 `communicate(timeout=10)` 收屍(ab.py `_kill_process_group`;run/verify 兩路都套)。實證:gcd_0023 × 8s 預算 → 「行程群組已終止」+ 零殘留 vvp |
+
 ## 教訓(流程面)
 
 1. 新增組件前先 `grep -rn "python3\|pkg-config\|ZLIB\|Boost" <src>/CMakeLists.txt <src>/configure.ac` — 上游對系統標頭的隱性依賴幾乎都在這幾個關鍵字附近。

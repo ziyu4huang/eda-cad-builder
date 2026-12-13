@@ -148,8 +148,14 @@ if [ -d "$CLI_DIR/bin" ] && [ -f "$CLI_DIR/bin/klayout" ]; then
     # 佈署面:rpath = @loader_path/../lib → libklayout_* 進 stage/lib,klayout
     # 本體 + strm* + db_plugins 進 stage/bin。brew qt/ruby/libgit2 = 機器級前提
     # (darwin;linux 由容器內同名全建,見 docs/external-repos.md §3b-1)
-    cp -Rp "$CLI_DIR"/bin/libklayout_*.dylib* "$OUTPUT_DIR/lib/"
-    cp -Rp "$CLI_DIR"/bin/klayout "$CLI_DIR"/bin/db_plugins "$OUTPUT_DIR/bin/"
+    cp -Rp "$CLI_DIR"/lib/libklayout_*.dylib* "$OUTPUT_DIR/lib/"   # 布局 v2:dylib 在鏡像 lib/
+    # 鏡像自含布局:bin/klayout = wrapper(bin/klayout.real = 真本體)→ 兩份都進
+    # stage(bin/wrapper 的 ../lib 與 stage 佈署面一致;PYTHONHOME 走 stage 慣例)
+    cp -Rp "$CLI_DIR"/bin/klayout "$OUTPUT_DIR/bin/"
+    if [ -f "$CLI_DIR"/bin/klayout.real ]; then
+        cp -Rp "$CLI_DIR"/bin/klayout.real "$OUTPUT_DIR/bin/"
+    fi
+    cp -Rp "$CLI_DIR"/bin/db_plugins "$OUTPUT_DIR/bin/"
     # strm* 轉換工具(裸 install name,未經 @rpath 修整)= 選配;在才裝
     for st in "$CLI_DIR"/bin/strm*; do [ -e "$st" ] && cp -Rp "$st" "$OUTPUT_DIR/bin/"; done 2>/dev/null || true
 else

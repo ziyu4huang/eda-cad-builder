@@ -14,9 +14,11 @@
 #   python = 本 suite stage 的 CPython(-pyinc/-pylib;embed 用)
 #
 # 用法:tools/make_klayout_cli.sh [VERSION]   # 預設 0.30.14(與 wheel pin 對齊)
-# 產物:vendor/external/klayout/cli/<os>-<arch>/bin/
-#   klayout(.app/Contents/MacOS 攤平)+ libklayout_*.dylib + db_plugins/ + strm*
-#   — 全部經 install_name_tool 改寫為 @rpath 型 + ad-hoc 重簽(darwin)
+# 產物:vendor/external/klayout/cli/<os>-<arch>/
+#   bin/klayout(wrapper:帶 DYLD_LIBRARY_PATH/PYTHONHOME)+ bin/klayout.real(真本體,
+#   .app/Contents/MacOS 攤平)+ bin/db_plugins/ + lib/(libklayout_*.dylib + libpython3.12)
+#   — 全部經 install_name_tool 改寫為 @rpath 型 + ad-hoc 重簽(darwin);
+#   布局 = 自含可直接執行(rpath @loader_path/../lib = lib/;裸 bin/ 布局會 dyld 炸)
 set -e
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VER="${1:-0.30.14}"
@@ -49,11 +51,13 @@ RBPREFIX="$("$RUBY" -e 'puts RbConfig::CONFIG["prefix"]')"
 
 # 3) 攤平 + dyld 面修整(install name 改 @rpath 型 + ad-hoc 重簽)
 OSARCH="$(uname -s | tr '[:upper:]' '[:lower:]')-$(uname -m)"
-rm -rf "$MIRROR"; mkdir -p "$MIRROR/bin"
-cp -Rp "$OUT/libklayout_"*.dylib* "$OUT/db_plugins" "$OUT/strm"* "$MIRROR/bin/"
+rm -rf "$MIRROR"; mkdir -p "$MIRROR/bin" "$MIRROR/lib"
+cp -Rp "$OUT/libklayout_"*.dylib* "$MIRROR/lib/"
+cp -Rp "$OUT/db_plugins" "$MIRROR/bin/"
+cp "$OUT/strm"* "$MIRROR/bin/" 2>/dev/null || true
 KAPP="$OUT/klayout.app/Contents/MacOS/klayout"
 [ -f "$KAPP" ] || { echo "klayout 本體缺(預期 .app bundle)" >&2; exit 1; }
-cp "$KAPP" "$MIRROR/bin/klayout"
+cp "$KAPP" "$MIRROR/bin/klayout.real"
 if [ "$(uname -s)" = Darwin ]; then
     for f in "$MIRROR/bin"/libklayout_*.dylib "$MIRROR/bin"/db_plugins/*.dylib; do
         install_name_tool -id "@rpath/$(basename "$f" | sed 'E s/[.]0[.]30[.]14[.]dylib$/.dylib/; s/[.]0[.]30[.]dylib$/.dylib/')" "$f" 2>/dev/null || true
@@ -62,11 +66,24 @@ if [ "$(uname -s)" = Darwin ]; then
         done
         codesign -f -s - "$f"
     done
-    for dep in $(otool -L "$MIRROR/bin/klayout" | awk '/libklayout_/{print $1}'); do
-        install_name_tool -change "$dep" "@rpath/$(basename "$dep")" "$MIRROR/bin/klayout"
+    for dep in $(otool -L "$MIRROR/bin/klayout.real" | awk '/libklayout_/{print $1}'); do
+        install_name_tool -change "$dep" "@rpath/$(basename "$dep")" "$MIRROR/bin/klayout.real"
     done
-    codesign -f -s - "$MIRROR/bin/klayout"
+    codesign -f -s - "$MIRROR/bin/klayout.real"
+    cat > "$MIRROR/bin/klayout" <<'WRAP'
+#!/usr/bin/env bash
+# klayout CLI wrapper(自含):rpath = @loader_path/../lib → lib/;PYTHONHOME
+# 由環境帶入(stage 慣例)或 mirror 內 python-home/ 自帶
+d=$(cd "$(dirname "$0")" && pwd)
+export DYLD_LIBRARY_PATH="$d/../lib${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}"
+if [ -z "${PYTHONHOME:-}" ] && [ -d "$d/../python-home" ]; then
+    export PYTHONHOME="$d/../python-home"
 fi
+exec "$d/klayout.real" "$@"
+WRAP
+    chmod +x "$MIRROR/bin/klayout"
+fi
+cp "$REPO_ROOT/output/stage/lib/libpython3.12.dylib" "$MIRROR/lib/"
 
 # 4) 正典驗證:ORFS 自帶 deck × 本 suite GDS(可給 GDS;無 = 只驗 -v)
 "$MIRROR/bin/klayout" -v
