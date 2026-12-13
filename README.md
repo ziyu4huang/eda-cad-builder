@@ -62,7 +62,7 @@
 | 1–5 ✅ | ICE40 e2e、Python 工具鏈 + ECP5 + 形式、OpenROAD P&R + ngspice + cocotb、SERV 基線、XLS | 見 [docs/MVP.md](docs/MVP.md) |
 | **6** | 物理驗證閉環:Magic、netgen(core)+ KLayout(external `eda-cad-builder-klayout`)| 8 個 gate:DRC 正反、萃取 → SPICE、GDS 讀回、LVS 正反(✅ darwin;KLayout 與 sky130 版的回驗待 PDK repo)|
 | **7** | sky130(external `eda-cad-builder-pdk-sky130`)+ ORFS 相容層 | ORFS 內建設計在 sky130hd:DRC 0、LVS 0 |
-| **8** | Ibex 基線:模擬 ✅ / 綜合 ⏳;SV 前端壓力測試 | 2 個 gate(Verilator lint + 執行程式)。**發現**:yosys/iverilog 內建前端不吃套件限定型別,綜合需 `yosys-slang` 或 sv2v(見 [agent-benchmarks.md](docs/agent-benchmarks.md) §3.3)|
+| **8** | Ibex 基線:模擬 ✅ / 綜合 ⏳;SV 前端壓力測試 | 2 個 gate(Verilator lint + 執行程式)。**發現**:yosys/iverilog 內建前端不吃套件限定型別,綜合需 `yosys-slang` 或 sv2v(見 [agent-benchmarks.md](docs/agent-benchmarks.md) §3.3;逐項工作見 [docs/todo.md](docs/todo.md) A 段)|
 | **9** | RISC-V 軟體:RV32 組譯器 / binutils 起步;GCC cross + picolibc 為 optional external | SERV / Ibex 跑編譯出來的程式 |
 | **10** | Agent 評測 harness(`tools/agentbench/`)+ 工具鏈 variants | 轉錄的公開 benchmark 可重現評分 |
 | **11** | 自我改進迴圈:評測失敗 → 分類 → 修工具鏈 / 養 skill → 回歸 → 分數回升 | 一次完整紀錄進 docs |
@@ -151,6 +151,7 @@ yosys --version && nextpnr-ice40 --version && nextpnr-ecp5 --version \
 - [docs/pdk-evaluation.md](docs/pdk-evaluation.md) — 開源 PDK 評估(sky130/gf180 體積與成本)
 - [docs/external-repos.md](docs/external-repos.md) — PDK / cross toolchain 切 external repo 的規則、介面契約與 RISC-V toolchain 規劃
 - **External repos**:[eda-cad-builder-pdk-sky130](https://github.com/ziyu4huang/eda-cad-builder-pdk-sky130)(sky130 HD 家族,391 MB)、[eda-cad-builder-klayout](https://github.com/ziyu4huang/eda-cad-builder-klayout)(KLayout 0.30.14 wheel × 4 平台)— core 以 `vendor/EXTERNAL.txt` pin,`tools/fetch-external.sh`(網路機)取 mirror
+- [docs/todo.md](docs/todo.md) — **TODO 清單**(SV 前端 / ORFS / Linux 收尾 / RISC-V 軟體 / agent harness,逐項可勾)
 - [docs/agent-benchmarks.md](docs/agent-benchmarks.md) — AI agent IC 設計 benchmark 查證、差距矩陣、評測 harness 與自我改進迴圈設計
 - [docs/regression-baseline-darwin-arm64.md](docs/regression-baseline-darwin-arm64.md) /
   [docs/regression-baseline-linux-arm64.md](docs/regression-baseline-linux-arm64.md) —
