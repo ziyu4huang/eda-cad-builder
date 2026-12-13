@@ -1,11 +1,11 @@
 # Regression Baseline
 
-- 日期: 2026-12-12
-- git: d2c3bb663(squashed root; pre-squash 2c9ac74e4)
+- 日期: 2026-12-13
+- git: f29438005
 - 平台: darwin-arm64
 - 硬體: Apple M5 Max × 18 cores
 - 平行度: 8
-- 總耗時: 2085s(速度基線;times 隨硬體/負載浮動,FAIL/PASS 才是判準)
+- 總耗時: 609s(速度基線;times 隨硬體/負載浮動,FAIL/PASS 才是判準)
 
 ## 版本
 ```
@@ -24,16 +24,16 @@ Python 3.12.16
 ```
 SKIP      yosys/arch(需 bash >= 4 的 associative array;macOS 系統 bash 為 3.2)
 PASS      1s e2e/ecp5
-PASS      2s e2e/ice40
-PASS      5s e2e/serv-ecp5
-PASS    242s e2e/serv-pnr
-PASS      2s eqy/plugin-tests
+PASS      1s e2e/ice40
+PASS      3s e2e/serv-ecp5
+PASS     71s e2e/serv-pnr
+PASS      1s eqy/plugin-tests
 SKIP      yosys/memories(需要 gawk;測試機未安裝)
-PASS      3s icebox/tools
+PASS      2s icebox/tools
 PASS      1s mcy/counter-sim
 PASS      0s pyhdl/amaranth
-PASS      1s pyhdl/migen
-PASS      1s python/compileall
+PASS      0s pyhdl/migen
+PASS      0s python/compileall
 PASS      solver/bitwuzla(smt2 sat+unsat battery)
 PASS      solver/boolector(smt2 sat+unsat battery)
 PASS      solver/yices(smt2 sat+unsat battery)
@@ -45,37 +45,37 @@ PASS      1s sby/bmc-yices
 PASS      1s sby/bmc-z3
 PASS      1s sby/prove-yices
 PASS      1s sby/serv_alu-yices
-PASS    286s sby/upstream-tests
+PASS    124s sby/upstream-tests
 PASS      0s xls/gds
-PASS      1s xls/hls
-PASS     44s xls/synth-pnr
+PASS      0s xls/hls
+PASS      4s xls/synth-pnr
 PASS      1s yosys/aiger
-PASS     38s yosys/asicworld
+PASS     17s yosys/asicworld
 PASS      0s yosys/blif
-PASS     13s yosys/bram
-PASS     41s yosys/cxxrtl
-PASS     28s yosys/fmt
-PASS    366s yosys/fsm
-PASS     95s yosys/hana
-PASS      0s yosys/memfile
-PASS    270s yosys/memlib
-PASS      8s yosys/opt
-PASS     43s yosys/opt_share
+PASS      9s yosys/bram
+PASS     12s yosys/cxxrtl
+PASS      4s yosys/fmt
+PASS     32s yosys/fsm
+PASS     10s yosys/hana
+PASS      1s yosys/memfile
+PASS     92s yosys/memlib
+PASS      7s yosys/opt
+PASS     17s yosys/opt_share
 PASS      0s yosys/proc
-PASS     38s yosys/realmath
+PASS     29s yosys/realmath
 PASS      0s yosys/rpc
-PASS     11s yosys/sat
+PASS      3s yosys/sat
 PASS      0s yosys/select
-PASS      6s yosys/share
-PASS      2s yosys/sim
-PASS    124s yosys/simple
-PASS    144s yosys/simple_abc9
-PASS      2s yosys/svinterfaces
-PASS      2s yosys/svtypes
-PASS     17s yosys/techmap
-PASS     59s yosys/various
-PASS     43s yosys/verilog
-PASS    146s yosys/xprop
+PASS      2s yosys/share
+PASS      1s yosys/sim
+PASS     40s yosys/simple
+PASS     42s yosys/simple_abc9
+PASS      1s yosys/svinterfaces
+PASS      0s yosys/svtypes
+PASS      7s yosys/techmap
+PASS     15s yosys/various
+PASS     15s yosys/verilog
+PASS     45s yosys/xprop
 ```
 
 ## 說明

@@ -150,6 +150,7 @@ yosys --version && nextpnr-ice40 --version && nextpnr-ecp5 --version \
 - [docs/upstream-notes.md](docs/upstream-notes.md) — 上游架構學習筆記與取捨
 - [docs/pdk-evaluation.md](docs/pdk-evaluation.md) — 開源 PDK 評估(sky130/gf180 體積與成本)
 - [docs/external-repos.md](docs/external-repos.md) — PDK / cross toolchain 切 external repo 的規則、介面契約與 RISC-V toolchain 規劃
+- **External repos**:[eda-cad-builder-pdk-sky130](https://github.com/ziyu4huang/eda-cad-builder-pdk-sky130)(sky130 HD 家族,391 MB)、[eda-cad-builder-klayout](https://github.com/ziyu4huang/eda-cad-builder-klayout)(KLayout 0.30.14 wheel × 4 平台)— core 以 `vendor/EXTERNAL.txt` pin,`tools/fetch-external.sh`(網路機)取 mirror
 - [docs/agent-benchmarks.md](docs/agent-benchmarks.md) — AI agent IC 設計 benchmark 查證、差距矩陣、評測 harness 與自我改進迴圈設計
 - [docs/regression-baseline-darwin-arm64.md](docs/regression-baseline-darwin-arm64.md) /
   [docs/regression-baseline-linux-arm64.md](docs/regression-baseline-linux-arm64.md) —

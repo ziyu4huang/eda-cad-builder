@@ -4,6 +4,17 @@
 > 超過 ~100 MB 的重型產物切到 sibling repo,同一命名家族 `eda-cad-builder-*`。
 > core 以 commit pin 引用,offline builder 只讀本地 mirror。
 
+## 0. 現況(2026-12-13)
+
+| repo | 內容 | 體積 | pin(`vendor/EXTERNAL.txt`)|
+|---|---|---|---|
+| [eda-cad-builder-pdk-sky130](https://github.com/ziyu4huang/eda-cad-builder-pdk-sky130) | sky130 HD 家族(volare `sky130-c6d73a35`,2025-08-09):common、fd_pr、fd_pr_reram、fd_io、fd_sc_hd、fd_sc_hvl、sram_macros、ml_xx_hd | 391 MB(10 個分片)| `7691da00d599…` |
+| [eda-cad-builder-klayout](https://github.com/ziyu4huang/eda-cad-builder-klayout) | KLayout 0.30.14 cp312 wheel × 4 平台 + `install.sh` | 91 MB | `3b0ca775186e…` |
+
+core 端介面已落地:`vendor/EXTERNAL.txt`(pin)+ `tools/fetch-external.sh`(網路機取得 mirror
+到 `vendor/external/<name>/`,gitignored)。**消費端(builder/orfs 相容層)尚未接線** —
+那是 Phase 7 的工作。
+
 ## 1. 切分規則
 
 | 類別 | 判準 | 去處 |
@@ -25,9 +36,12 @@ core:
   builder/<consumer>.sh        # 從 vendor/external/<name> 取用,不觸網
 external repo:
   VERSION                      # 上游版本(如 volare / sky130 release tag)
-  MANIFEST.sha256              # 全檔 checksum(離線機驗完整性)
-  <資料本體,單層扁平、每檔 < 100 MB — GitHub 單檔上限>
+  SOURCE.md / MANIFEST.sha256  # 逐檔溯源(上游 URL + sha256)與本 repo 分片 checksum
+  <資料本體;每檔 < 100 MB — GitHub 單檔上限>
 ```
+
+`tools/fetch-external.sh`(網路機)依 pin 以 `--depth 1` 取單一 commit 到 mirror 並驗
+manifest;`EXTERNAL_UPDATE=1` 才會把 pin 推進到遠端 main 並寫回 `EXTERNAL.txt`。
 
 - `tools/audit-offline.sh` 對已 pin 但 mirror 缺失的 external 記 SKIP(帶理由),
   消費該 external 的元件即不在建置閉包;mirror 存在時驗 sha256。
@@ -46,35 +60,34 @@ external repo:
   都吃同一份;另有 gf180mcu、IHP SG13G2、Nangate45 排隊 — 同一個模子複製。
 - 更新節奏不同:PDK 幾個月一版,工具幾週一版;分開 pin 才不會互相綁架。
 
-### 3.2 內容規劃
+### 3.2 內容與格式(已落地)
 
-```
-eda-cad-builder-pdk-sky130/
-  VERSION                 # 例:sky130-20250729(volare release tag)
-  MANIFEST.sha256
-  sky130_fd_sc_hd/        # 標準單元主力庫:LEF / lib(全 corner)/ GDS / SPICE / verilog
-  sky130_fd_sc_hvl/       # 高壓單元
-  sky130_fd_pr/           # 基礎原件(PNP/MOS/電容…,Magic tech)
-  sky130_fd_io/           # PAD / IO
-  sky130_fd_sram/         # SRAM macro(sky130_sram_2kbyte_1rw1r_32x8_8)
-  sky130_generic/         # tech 匯縯、magicrc、layers、spice models(ngspice 用)
-```
+**格式:每個 library 一包 `.tar.gz`,切成 < 90 MB 的分片**,而不是解開的目錄樹:
 
-- 來源:volare(`chipfoundry/volare`)預建 tarball;或 `open_pdks` 的
-  `sky130A`/`sky130B` 安裝產物。**不自建 open_pdks**(40–50 GB 建置暫存)。
-- core 的消費者:`builder/pdk-sky130.sh`(資料性 component,只做驗 checksum +
-  佈進 `share/pdk/sky130`);ORFS platform 目錄以 symlink/複製指向同一份。
+- GitHub 單檔上限 100 MB → 分片切 90 MB(`sky130_fd_io`、`sky130_fd_sc_hd` 各 2 片)。
+- gzip 而非上游 `.tar.zst`:離線機不必裝 zstd,`cat <name>.part-* | tar -xz` 兩平台皆可。
+- repo 穩定在 391 MB、單一快照歷史;解開是 volare 原目錄
+  (`sky130A/`、`sky130B/` → `libs.ref/<library>/{lef,lib,gds,spice,verilog}`、`libs.tech/…`)。
+- 各 library 獨立成檔 → sparse/partial clone 可只取需要的(`common` 幾乎必取)。
 
-## 3b. `eda-cad-builder-klayout`
+溯源:上游資產以 volare release 的 asset sha256 驗過(8/8),轉檔來回逐位元組相同,
+記錄在 repo 的 `SOURCE.md` / `MANIFEST.sha256`。core 的消費者(Phase 7)只做
+「驗 manifest → 解到 `share/pdk/sky130`」。
 
-KLayout 原始碼 371 MB、自建需 Qt(或退而求其次的無 Qt 精簡建置)→ **不進 core**,與 PDK
-同機制:external repo 存各平台官方 wheel(macosx arm64/x64、manylinux aarch64/x86_64,
-每個 ~20 MB)+ sha256 + 安裝腳本;core 經 `vendor/EXTERNAL.txt` 引用,消費者
-`builder/klayout.sh` 只驗 checksum、把 wheel 裝進套件的 site-packages。
+## 3b. `eda-cad-builder-klayout`(已落地)
 
-已知限制(評估時要記):pip wheel 只提供 Python API(`klayout.db` 等),**不含 `klayout`
-命令列執行檔與 GUI 類別**;需要 CLI 的 deck(ORFS 的 KLayout DRC、CLOSER 的版圖檢查)
-要另備官方 binary 或自建 — 那也放這個 external repo,core 不背。
+KLayout 原始碼 371 MB、完整自建需 Qt → 不進 core。external repo 存四個平台的官方
+cp312 wheel(macOS arm64 / x86_64、manylinux aarch64 / x86_64,各 20–28 MB,未修改)+
+PyPI digest 的 `MANIFEST.sha256` + `install.sh`(以套件自己的 `python3 -m zipfile`
+解進 `<prefix>/lib/python3.12/site-packages`;不需要 pip,也不需要 unzip)。
+
+實測(0.30.14 / darwin arm64 / 裝進 eda-cad-builder 自建 CPython 3.12.16):
+
+- ✓ `klayout.db`(GDS/OASIS 讀寫、幾何、DRC 類 API)、`klayout.rdb`、`klayout.lib`(PEX)、
+  `klayout.lay`(`LayoutView` / `LayoutViewBase`)、`klayout.pya` 相容層。
+- ✗ **沒有 `klayout` 命令列執行檔、GUI 應用程式、console entry point**。以
+  `klayout -b -r deck.lydrc` 呼叫的現成 DRC deck(含 ORFS 內附者)需要 CLI binary —
+  要嘛另備官方 binary、要嘛自建,同樣放這個 external repo,core 不背。
 
 ## 4. `eda-cad-builder-toolchain-riscv`
 
