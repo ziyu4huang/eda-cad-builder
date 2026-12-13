@@ -61,12 +61,14 @@
 
 | benchmark | 工具層 | 題目層 |
 |---|---|---|
-| CLOSER 格式(自建) | **全齊**(ORFS sky130hd + Magic/netgen + KLayout shim)| 題目未建(AB3)|
-| Analog Design Bench | 工具在線(ngspice ✓、SKY130 models ✓;兩者合跑未驗,隔離 verifier 未建)| 題目未轉錄(AB4)|
+| CLOSER 格式(自建) | **全齊**(ORFS sky130hd + Magic/netgen + KLayout shim)+ `verifiers/orfs-sky130.sh`(三閘 = 全流程+DRC0+WNS≥0)| **AB3 seed 落地**(gcd-floorplan 一題:病態 floorplan 注入 + 白名單配置面;good CLOSE 3/3 校準;timing 題型撤下 = 0.9ns 不破預設,gcd 餘裕大)|
+| Analog Design Bench | **合跑已驗**(ngspice-47 × sky130A corner lib 冒煙:inverter vol≈0/voh=1.8V)+ `verifiers/ngspice-sky130.sh`(結構閘 + 官方 verify.py 轉錄 15 PVT×VCM 矩陣)| **AB4 seed 落地**(mux 8to1 一題:官方公開解 QA = PASS checks=5/5;reference 不入 repo)|
 | CVDP | **variant 腳手架齊 + 鑑別完成**(E4a + E4b:1.9 TB 原碼 × counter/SERV 兩真 fixture 於 2.0.1 全綠,差異 7 筆全在啟動契約 — 題目側零改寫;E4 決策 = 評測層常駐 variant,core pin 不動)| **AB2 完成**:全量 209 題轉錄(302 可機判面經契約過濾;93 題拒收全歸類)+ 兩次 run 零差(209/209 一致)+ 分數檔進 docs(agentbench-cvdp-baseline.md);手解正向控制 CLA_0005 PASS |
 
-> 現況一句話:**工具鏈層已到位;CVDP 題目層全量落地(209 題 + 分數檔 + 零差
-> 驗收 = AB2 完成)**;其餘 benchmark 仍未轉錄(AB3 自建題 = 工程中)。
+> 現況一句話:**四條 benchmark 線全部有第一個可機判題目集** — CVDP 全量 209 題
+> (AB2 完成:兩次 run 零差 + 分數檔)、CLOSER 格式自建 1 題(AB3 seed,校準綠)、
+> ADB 1 題(AB4 seed,官方解 QA 綠);工具呼叫計數 shim(AB1b)與污染 grep(AB5)
+> 仍缺;scaling(AB3/AB4 增題)= 後續工程。
 
 ## 4. CAN-HAVE — 缺但可得(前置 + 取得路徑)
 

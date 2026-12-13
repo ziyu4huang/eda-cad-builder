@@ -200,6 +200,17 @@ Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也�
 
 | 重跑 `tools/vendor.sh` 後 6 個已追蹤檔被刪(boost `tools/litre/*`、ortools `examples/python/testdata/*`) | 樹裡有既有 slim 規則「該刪而未刪」的殘留;重跑就套用 | 當下還原(保持與已驗收 commit 一致);要真套用須另開 commit + fresh-tree 驗證 |
 
+## Benchmark harness 與 klayout CLI(2026-12-13 AB2/AB3/AB4/B5)
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| sweep 進度行寫 `python3 ab.py … \| head -1` → sweep 在某題後整批死、孤兒 vvp 永掛吃滿 CPU | `head -1` 拿到首行就退出 → ab.py 寫第二行吃 SIGPIPE 被殺 → **timeout 監管者(ab.py subprocess.run timeout)跟著消失**,verifier 裡的 vvp 變孤兒;進度管線的早退 = 殺監管者 | 長跑進度行**不得對帶 timeout 責任的行程用 head/grep 早退**:全輸出導 detail log,進度行由外層 shell 自印(鐵則 5 的 SIGPIPE 面在此的新變體:受害的不是產能端而是監管端)|
+| mac 上 `grep -E '\s'` 全空(bad config 白名單檢查放行一切)| BSD grep 的 ERE 不支援 `\s`(Linux GNU grep 支援)→ 同一 verifier 兩平台行為分歧 | POSIX 字元類 `[[:space:]]` 全庫通用;**驗證「拒收路徑」時要看它真的拒了**(bad fixture 煙囪)|
+| calib 函式 `mkdir sol-$2` 但檔案建在 `sol-$3` → solution 永遠空目錄、validity 全 FAIL | shell 變數錯位($2=label vs $3=dir)在 wrapper 層;錯誤呈現 = 離行為一層的 validity,真兇難一眼見 | 多參數 wrapper 的路徑變數單一來源化;`bash -x` 追函式級展開最快 |
+| klayout `./build.sh -without-qt` 全綠但**沒有 `klayout` 執行檔**(只有 libs/pymod/strm*)| 0.30.14 的 `src/klayout.pro` 把 `klayout_main` 關在 `!equals(HAVE_QT,"0")` 內;`.lydrc/.lylvs` 的 drc/lvs DSL 引擎也被 `HAVE_RUBY` 開關控 — **without-qt = 沒有 CLI 本體**,wheel 只有 python 模組 | CLI binary 要 **Qt 全建**(qmake 當 Makefile 產生器,即使 batch 用途)+ brew ruby(drc/lvs)+ libgit2(tlGit.h);`-noruby/-nolibgit2` 可關 |
+| ORFS 自建題的 base config 拿掉 `OPENROAD_HIERARCHICAL = 1` → synth_odb `load_design` 即炸 "SWAP_ARITH_OPERATORS require OPENROAD_HIERARCHICAL" | ORFS 原 gcd config 的 `SWAP_ARITH_OPERATORS = 1` 隱含依賴 `OPENROAD_HIERARCHICAL`;抄變數面時漏了隱含伴 | 從上游 config 裁變數時連隱含伴一起搬;錯誤訊息本身有講依賴,讀到就能修 |
+| ADB verify.py 的 `run_point` 替換鍵寫成裸模型路徑 → bench 變 `.lib .lib "…" tt tt`、ngspice "Could not find library file .lib" | str.replace 的**鍵 = bench 原文**(完整 `.lib "…" tt` 指令),只替換路徑子字串會殘留外層指令殼 | 文本替換的 key = 整行指令;改動處以「轉錄改動」註解(ADB checks.py 慣例)|
+
 ## 教訓(流程面)
 
 1. 新增組件前先 `grep -rn "python3\|pkg-config\|ZLIB\|Boost" <src>/CMakeLists.txt <src>/configure.ac` — 上游對系統標頭的隱性依賴幾乎都在這幾個關鍵字附近。
