@@ -48,8 +48,12 @@ grep -q "^#!$STAGE_ROOT/bin/python3" scripts/makedbh \
 # "tclmagic.so: undefined symbol: gzopen")
 LDFLAGS_MAKE_ARGS=()
 [ "$ARCH_BASE" = "linux" ] && LDFLAGS_MAKE_ARGS=("LDFLAGS=-L$LIBS_ROOT/zlib/lib" "LIBS=-lm -lz")
-make -j"$NPROC" "${LDFLAGS_MAKE_ARGS[@]}"
-make DESTDIR="$OUTPUT_DIR" install "${LDFLAGS_MAKE_ARGS[@]}"
+# ⚠️ bash 3.2 + set -u:空陣列 "${arr[@]}" 直接展開 = unbound variable(4.4 前
+# 的既有行為;2026-12-14 darwin 冷建首測即炸 magic 8s — darwin 端此前從未走過
+# 全量冷路徑)。${arr[@]+…} = 展開前先測綁定:空陣列 → 零參數,非空 → 逐元素,
+# bash 3.2/5.x 兩平台皆安全
+make -j"$NPROC" ${LDFLAGS_MAKE_ARGS[@]+"${LDFLAGS_MAKE_ARGS[@]}"}
+make DESTDIR="$OUTPUT_DIR" install ${LDFLAGS_MAKE_ARGS[@]+"${LDFLAGS_MAKE_ARGS[@]}"}
 # bin/{magic,ext2spice,ext2sim} 是 wrapper script:Tcl 目錄預設值 = configure 時的
 # prefix 絕對路徑(prefix=/ → "//lib/magic/tcl",搬遷後失效)。改成相對 wrapper 自身
 # 位置解析,並把 CAD_ROOT 匯出給 binary — magicdnull/magicexec 自己經

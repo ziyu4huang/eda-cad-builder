@@ -35,6 +35,7 @@
 | `minimum.tech.in:36: invalid preprocessing directive #mzrouter` | 找不到 python 時 MCPP 退化成 `$CPP -x c`,而 cpp 吃不了 magic tech 檔的 `#` 註解(scmos tech 由 preproc.py 生成) | 同上:PYTHON3 覆寫後 `MCPP = python3 preproc.py`,cpp 路徑不再被踩 |
 | `cannot find -lz`(tclmagic.so / magicexec 連結) | configure 的 `*-linux*` SHLIB 分支**無條件 `LDFLAGS=""`**,env 的 `-L zlib` 被丟掉;darwin 分支保留 env、且 macOS SDK 自帶 libz 蒙混 | make CLI 變數覆寫 `LDFLAGS=-L$LIBS_ROOT/zlib/lib`(defs.mak 的 LDFLAGS 在 linux 為空,CLI 覆寫自動傳子 make,不碰 tcl 連結規格) |
 | `tclmagic.so: undefined symbol: gzopen`(runtime;verify 第一步 magic -dnull 即死) | tclmagic.so 的規則尾只有 `-lc ${LIBS} ${LIB_SPECS}`(ZLIB_FLAG 不在該規則上);`${LIBS}` 在 linux 為空 → `-lz` 沒進連結 → gzopen/gzdopen 留 UND。縮小實驗:ld 對 `-shared` + 靜態 libz.a **會**拉成員(即使 `--version-script local: *;` 把它藏成 local,內部引用照樣解析),前提是 `-lz` 有上台面 | make CLI 覆寫 `LIBS="-lm -lz"`(兩個都要:`-lm` 給 static libtcl8.6.a 的 exp/log…、`-lz` 給 .so 的 calma/cif/ext2spice)。⚠️ 只補 `-lm` 會蓋掉同名變數原有的 `-lz`(run #10 的二過) |
+| `LDFLAGS_MAKE_ARGS[@]: unbound variable`(**darwin 冷建** magic 8s 即死;2026-12-14 首次全量冷建實測抓到) | bash 3.2(macOS 系統 bash)+ `set -u` 下,空陣列 `"${arr[@]}"` 展開 = unbound variable(4.4 前的既有行為);`LDFLAGS_MAKE_ARGS` 只在 linux 分支賦非空值 → darwin 恆空恆炸;此前 darwin 端從未走過全量冷路徑(暖樹時代 magic 未入 components.tsv / 走的是已建樹),冷建基線量測第一次把它帶上場 | `${arr[@]+"${arr[@]}"}` 展開前先測綁定:空陣列 → 零參數、非空 → 逐元素,bash 3.2/5.x 皆安全(magic.sh 兩處 make 已改)。通則:**組件進 components.tsv 當輪就跑一次 `ONLY=<comp>` 從零冷路徑驗證**,別等下一次全量冷建才現形 |
 
 **通則重申**:magic 這類 autotools 老專案的「darwin 綠」不代表 Linux 綠 — 系統 SDK
 (libz.dylib、libSystem 的 libm、dyld 的 bundle 符號解析)各矇掉一層,四顆雷要靠
