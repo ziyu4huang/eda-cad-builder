@@ -421,7 +421,15 @@ rm -f "$V/boost/tools/index.html" "$V/boost/tools/make-cputime-page.pl"
 # --- B2:python 生態 sdist ---
 rm -rf "$V/okonomiyaki/okonomiyaki/utils/test_data"   # pypkgs 整包複製,不刪會進套件
 rm -rf "$V/meson/test cases"                          # builder 只複製 meson.py + mesonbuild
-find "$V/numpy" -depth -type d -name tests -exec rm -rf {} + 2>/dev/null || true
+# numpy 1.26:各子套件的 setup.py 以 add_subpackage('tests') 綁定 tests/ 目錄 —
+# 刪了 setup 報 "ValueError: 'numpy/array_api/tests' is not a directory"
+# (2026-12-13 Linux fresh-tree 實證;暖樹不會現形)。只刪「沒有被綁定」的 tests/
+NUMPY_KEEP_TESTS="tests array_api/tests compat/tests core/tests distutils/tests f2py/tests \
+    fft/tests lib/tests linalg/tests ma/tests matrixlib/tests polynomial/tests \
+    random/tests testing/tests typing/tests"
+( cd "$V/numpy" && find numpy -depth -type d -name tests | while read -r d; do
+      case " $NUMPY_KEEP_TESTS " in *" ${d#numpy/} "*) ;; *) rm -rf "$d" ;; esac
+  done )
 # slim cython:頂層 Tests/(測試腳本)與 Demos/ 不是 package,可刪。
 # ⚠️ Cython/Tests/(package 'Cython.Tests')絕不可刪 — setup.py 的 packages 綁定,
 # 刪了報 "package directory 'Cython/Tests' does not exist"(2026-12-13 Linux fresh-tree
