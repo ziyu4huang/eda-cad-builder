@@ -73,6 +73,7 @@ Analog Design Bench、AnalogLayoutWorld…)幾乎都跑在
 Yosys + OpenROAD/ORFS + sky130 + KLayout/Magic/netgen + ngspice 上 — 也就是上面
 Phase 6–7 要補的東西。完整查證(各 benchmark 的工具 pin、評分方式、授權、與二手
 摘要的出入)與 harness 設計見 **[docs/agent-benchmarks.md](docs/agent-benchmarks.md)**。
+現況帳本(have/can-have/out-of-wall)見 **[docs/agent-ic-baseline.md](docs/agent-ic-baseline.md)**。
 
 要點:
 
@@ -153,6 +154,7 @@ yosys --version && nextpnr-ice40 --version && nextpnr-ecp5 --version \
 - **External repos**:[eda-cad-builder-pdk-sky130](https://github.com/ziyu4huang/eda-cad-builder-pdk-sky130)(sky130 HD 家族,391 MB)、[eda-cad-builder-klayout](https://github.com/ziyu4huang/eda-cad-builder-klayout)(KLayout 0.30.14 wheel × 4 平台)— core 以 `vendor/EXTERNAL.txt` pin,`tools/fetch-external.sh`(網路機)取 mirror
 - [docs/todo.md](docs/todo.md) — **TODO 清單**(SV 前端 / ORFS / Linux 收尾 / RISC-V 軟體 / agent harness,逐項可勾)
 - [docs/agent-benchmarks.md](docs/agent-benchmarks.md) — AI agent IC 設計 benchmark 查證、差距矩陣、評測 harness 與自我改進迴圈設計
+- [docs/agent-ic-baseline.md](docs/agent-ic-baseline.md) — **Agent IC 自動化基線帳本**(工具鏈 / 真設計 / benchmark 覆蓋:have・can-have・out-of-wall + 基線定義)
 - [docs/regression-baseline-darwin-arm64.md](docs/regression-baseline-darwin-arm64.md) /
   [docs/regression-baseline-linux-arm64.md](docs/regression-baseline-linux-arm64.md) —
   兩平台回歸 baseline(`tools/regression.sh` 產出,含速度/硬體表頭)
