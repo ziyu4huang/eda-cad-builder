@@ -57,11 +57,18 @@ tools/regression.sh                # 上游回歸 → docs/regression-baseline-<
                                    # 過濾模式不寫 baseline doc — 全量才構成基準)
 tools/audit-offline.sh             # 離線性稽核(零網路 + vendor 完整)
 tools/baseline.sh                  # 統一 baseline 入口:local=三件套+doc 重生+逐 suite diff;
-                                   # linux=docker 斷網全測+doc 搬回;report=baseline 新鮮度(動線見
-                                   # .zcode/skills/eda-baseline/)
+                                   # linux=docker 斷網全測+doc 搬回(標準環境 = ubuntu 22.04
+                                   # + gcc-13,對齊公司落地機;映像 oss-eda-ubuntu-prereq-
+                                   # u22gcc13:1、樹 volume eda-linux-u22gcc13 暖用不冷跑;
+                                   # REBUILD_IMAGE=1 映像從頭重建;LINUX_TARGET=u24 退回
+                                   # 24.04 舊基準;BASELINE_LINUX_TREE=bind 退路;
+                                   # USE_CCACHE=1 迭代加速、判準全測勿開);report=baseline
+                                   # 新鮮度(動線見 .zcode/skills/eda-baseline/)
 tools/vendor.sh                    # (網路機)抓來源 + 更新 MANIFEST;skip-existing,重跑安全
 tools/pack.sh                      # 打包搬遷 tarball
-tools/test-linux-docker.sh         # Linux 斷網驗證(階段一備映像 → 階段二 network none)
+tools/test-linux-docker.sh         # Linux 斷網驗證(階段一備映像 → 階段二 network none);
+                                   # WORKDIR=volume:<name> 掛 volume、PHASES/BUILD_ONLY 可
+                                   # 只跑建置段、USE_CCACHE=1 開 ccache 衍生映像
 ```
 
 **長跑(>10 分:baseline、Linux 全測、全量建置)一律掛 tmux**,不要用 agent session 的

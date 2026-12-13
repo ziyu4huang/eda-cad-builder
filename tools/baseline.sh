@@ -8,8 +8,14 @@
 #   tools/baseline.sh local    audit → verify → regression,重生本平台 baseline doc
 #   tools/baseline.sh linux    驅動 tools/test-linux-docker.sh(斷網全測),完成後把
 #                              linux baseline doc 搬回 docs/(自動補 git sha)。
-#                              BUILD_START=<comp> 可續建;測試樹預設 /tmp/eda-linux-test
-#                              (BASELINE_LINUX_TREE 可覆寫),git archive HEAD 同步。
+#                              BUILD_START=<comp> 可續建;CCACHE=1 迭代加速(判準全測勿開)。
+#                              標準環境 = ubuntu 22.04 + gcc-13(LINUX_TARGET 預設
+#                              u22gcc13,對齊公司落地機;映像 prereq-u22gcc13:1、樹
+#                              volume eda-linux-u22gcc13 暖用,REBUILD_IMAGE=1 從頭重建
+#                              映像;LINUX_TARGET=u24 退回 24.04 舊基準)。
+#                              git archive HEAD 串流進容器解包;標準樹保留、ad-hoc
+#                              volume 全綠後自動清(KEEP_LINUX_TREE=1/0 明示)。
+#                              BASELINE_LINUX_TREE=<path> 覆寫為 bind 模式。
 #   tools/baseline.sh report   只讀:兩平台 baseline doc 現況 + 過時偵測
 #                              (doc 記的 git 是否 HEAD 祖先)
 #
@@ -124,21 +130,59 @@ cmd_local() {
 
 cmd_linux() {
     command -v docker >/dev/null 2>&1 || die "需要 docker"
-    local tree="${BASELINE_LINUX_TREE:-/tmp/eda-linux-test}"
-    local host_arch
-    host_arch=$(git rev-parse --short HEAD 2>/dev/null || echo n/a)
+    # 標準測試環境(2026-12-14 使用者指示)= ubuntu 22.04 + gcc-13:對齊公司落地機
+    # 約束(Ubuntu 22 / glibc 2.35),映像 oss-eda-ubuntu-prereq-u22gcc13:1。
+    # 從頭重建路徑:bash .zcode/skills/eda-linux-docker/make-u22gcc13-image.sh --force
+    # (或 REBUILD_IMAGE=1;動線與雷點見 .zcode/skills/eda-linux-docker/SKILL.md)。
+    # LINUX_TARGET=u24 退回 ubuntu 24.04 舊基準(oss-eda-ubuntu-prereq:5,gcc 13.3)。
+    local target="${LINUX_TARGET:-u22gcc13}"
+    local image staged std_vol
+    case "$target" in
+        u22gcc13) image=ubuntu:22.04; staged=oss-eda-ubuntu-prereq-u22gcc13:1; std_vol=eda-linux-u22gcc13 ;;
+        u24)      image=ubuntu:24.04; staged=oss-eda-ubuntu-prereq:5;          std_vol=eda-linux-u24 ;;
+        *) die "未知 LINUX_TARGET=$target(u22gcc13|u24;自訂組合請直接驅動 test-linux-docker.sh)" ;;
+    esac
+    # 測試樹:預設 named volume(容器 VM 內原生 ext4;bind mount 跨 virtiofs 慢,
+    # 且 OrbStack 共享目錄曾有檔案層損毀 — docs/pitfalls.md「Linux VM 驗證遇 header
+    # EBADF」)。BASELINE_LINUX_TREE 給定時退回 bind 模式(macOS 側要直接翻樹時用)。
+    local vol="${BASELINE_LINUX_VOLUME:-$std_vol}"
+    local tree="${BASELINE_LINUX_TREE:-}"
+    # LINUX_SRC_REF:同步來源 ref(預設 HEAD = 驗當前工作樹;可指 origin/main 驗已推主線)
+    local src_ref="${LINUX_SRC_REF:-HEAD}"
+    local host_arch workdir_spec doc_rel="docs/regression-baseline-linux-arm64.md" src dst
+    host_arch=$(git rev-parse --short "$src_ref" 2>/dev/null || echo n/a)
+    dst="$DOCS_DIR/regression-baseline-linux-arm64.md"
 
-    mkdir -p "$tree"
-    echo "== 同步測試樹(git archive HEAD → $tree;保留 _builds/output 供續建)=="
-    git archive HEAD | tar -x -C "$tree"
+    if [ -n "${REBUILD_IMAGE:-}" ]; then
+        echo "== REBUILD_IMAGE=1:刪除 $staged,階段一將從 base 從頭重建 =="
+        docker rmi -f "$staged" >/dev/null
+    fi
+
+    if [ -n "$tree" ]; then
+        mkdir -p "$tree"
+        echo "== 同步測試樹(bind:$tree;git archive $src_ref,保留 _builds/output 供續建)=="
+        git archive "$src_ref" | tar -x -C "$tree"
+        workdir_spec="$tree"
+    else
+        echo "== 同步測試樹進 docker volume:$vol(git archive $src_ref 串流進容器解包;保留 _builds/output 供續建)=="
+        git archive "$src_ref" | docker run --rm -i -v "$vol:/work" "$image" tar -x -C /work
+        workdir_spec="volume:$vol"
+    fi
 
     echo "== 驅動 tools/test-linux-docker.sh(斷網全測:build → verify → regression → audit)=="
-    echo "(長跑;建議用 run_in_background 執行本模式)"
-    BUILD_START="${BUILD_START:-}" WORKDIR="$tree" tools/test-linux-docker.sh
+    echo "(target=$target image=$staged;長跑,建議 tmux)"
+    IMAGE="$image" STAGED="$staged" USE_CCACHE="${USE_CCACHE:-}" BUILD_START="${BUILD_START:-}" \
+        WORKDIR="$workdir_spec" tools/test-linux-docker.sh
 
     echo "== 搬回 linux baseline doc(補 git sha=$host_arch)=="
-    local src="$tree/docs/regression-baseline-linux-arm64.md" dst="$DOCS_DIR/regression-baseline-linux-arm64.md"
-    [ -f "$src" ] || die "容器樹內沒有產出 $src — 檢查容器 log"
+    if [ -n "$tree" ]; then
+        src="$tree/$doc_rel"
+        [ -f "$src" ] || die "容器樹內沒有產出 $src — 檢查容器 log"
+    else
+        src="$WORK/linux-arm64.md"
+        docker run --rm -v "$vol:/work" "$image" cat "/work/$doc_rel" > "$src" \
+            || die "volume $vol 內沒有產出 $doc_rel — 檢查容器 log"
+    fi
     # 容器樹無 .git → doc 的 git 欄是 n/a;測試樹剛以 git archive HEAD 同步,回填 host sha 為真
     sed "s/^- git: n\/a\$/- git: $host_arch/" "$src" > "$dst"
 
@@ -152,6 +196,20 @@ cmd_linux() {
     if [ "$local_diff_ok" -ne 1 ]; then
         echo "VERDICT: RED(linux suite 相對 commit 版翻壞 — 見上方 diff)"
         exit 1
+    fi
+    # 磁碟治理:標準環境 volume 保留暖用(2026-12-14 指示「不每次從頭重建」;ccache
+    # volume 同樣保留,未變組件重建多為 cache hit)。非標準/ad-hoc volume
+    # (BASELINE_LINUX_VOLUME 指向別名)GREEN 後自動清,只留報告 — RED 走不到這
+    # (上方任一 exit 1 / test-linux-docker.sh 非零時 set -e 先中斷)→ 樹保留供診斷。
+    # KEEP_LINUX_TREE=1 一律保留;=0 一律清(含標準);bind 模式不清(使用者自選路徑)。
+    if [ -z "$tree" ] && [ "${KEEP_LINUX_TREE:-auto}" != "1" ]; then
+        if [ "$vol" != "$std_vol" ] || [ "${KEEP_LINUX_TREE:-auto}" = "0" ]; then
+            { docker volume rm "$vol" >/dev/null \
+                && echo "== 已清理測試樹 volume:$vol(只留報告:docs/ doc + 驅動端 log)=="; } \
+                || echo "警告:volume $vol 清理失敗(可手動 docker volume rm)"
+        else
+            echo "== 標準環境 volume:$vol 保留暖用(KEEP_LINUX_TREE=0 可清)=="
+        fi
     fi
     echo "VERDICT: GREEN(容器內 audit/verify/regression 任一失敗時 test-linux-docker.sh 已先行中斷)"
 }

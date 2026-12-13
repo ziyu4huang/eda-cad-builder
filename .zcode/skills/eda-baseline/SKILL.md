@@ -14,7 +14,7 @@ description: 統一 baseline workflow — 驗收三件套(audit/verify/regressio
 |---|---|---|---|
 | `report` | 只讀:兩平台 doc 的 git/結果/新鮮度(doc git 是否 HEAD 祖先) | session 開頭、commit 前檢查 | 秒級 |
 | `local` | audit → verify → regression → 重生本平台 doc → 與 commit 版逐 suite diff | 改了 builder/tests/regression.sh、升級上游、重生 baseline | 約 20–40 分 |
-| `linux` | `git archive HEAD` 同步測試樹 → docker 斷網全測(build→verify→regression→audit)→ doc 搬回 + 補 git sha | 兩平台判準、更新 linux baseline | 全量數小時 |
+| `linux` | `git archive HEAD` 同步測試樹進標準 volume `eda-linux-u22gcc13`(ubuntu 22.04 + gcc-13,對齊公司落地機;`LINUX_TARGET=u24` 退回 24.04 舊基準)→ docker 斷網全測(build→verify→regression→audit)→ doc 搬回 + 補 git sha | 兩平台判準、更新 linux baseline | 標準樹暖用不冷跑;`BUILD_START` 續建可中斷重來 |
 
 ```bash
 tools/baseline.sh report                      # 隨時可跑
@@ -26,9 +26,32 @@ BUILD_START=<comp> tools/baseline.sh linux    # 續建中斷的 docker 建置
 
 - **`linux` 模式一律 `run_in_background`**(數小時);`local` 可前台但逾時上限 10 分鐘時
   也建議背景跑,完成後看最後的 `VERDICT:` 行。
-- **`linux` 的測試樹絕不指向 darwin 建置樹**:預設 `/tmp/eda-linux-test`
-  (`BASELINE_LINUX_TREE` 可覆寫),腳本用 `git archive HEAD` 同步 tracked 檔、保留
+- **`linux` 的測試樹絕不指向 darwin 建置樹**:標準環境 = named volume `eda-linux-u22gcc13`
+  (ubuntu 22.04 + gcc-13,映像 `oss-eda-ubuntu-prereq-u22gcc13:1`;`REBUILD_IMAGE=1` 或
+  `bash .zcode/skills/eda-linux-docker/make-u22gcc13-image.sh --force` 從頭重建映像;
+  `LINUX_TARGET=u24` 退回 24.04 舊基準;`BASELINE_LINUX_VOLUME` 換名、
+  `BASELINE_LINUX_TREE=<path>` 退回 bind —
+  virtiofs 慢且 OrbStack 共享目錄有損毀事故,見 docs/pitfalls.md)。腳本用
+  `git archive HEAD` 同步 tracked 檔(串流進容器解包,不落 macOS 盤)、保留
   `_builds/`/`output/` 供續建 — Linux ELF 汙染 macOS `_toolchain` 是既有事故(AGENTS 鐵則 4)。
+- **磁碟治理(2026-12-14 使用者指示)**:**標準環境 volume 保留暖用**(每次全測不從頭
+  浪費時間);非標準/ad-hoc volume(`BASELINE_LINUX_VOLUME` 指向別名)GREEN 後自動清,
+  只留報告(baseline doc 已搬回 docs/ + 驅動端 log)。`KEEP_LINUX_TREE=1` 一律保留、
+  `=0` 一律清。RED 時樹保留供診斷/續建(清理在 GREEN 判定後才發生)。ccache volume
+  不清理 — 0.x GB 級,未變組件重建多為 cache hit。直接驅動 `test-linux-docker.sh` 的
+  自訂流程,清理由驅動端自行負責(容器退出後先撈報告再 `docker volume rm <vol>`)。
+
+### 迭代加速(linux 模式;判準全測不適用)
+
+- `BUILD_START=<comp> tools/baseline.sh linux` — 暖 volume 續建(全量乾淨建置數小時,
+  續建單組件後續鏈數分鐘級)
+- `USE_CCACHE=1 tools/baseline.sh linux` — 開 ccache(volume `eda-linux-ccache`,cc/c++/gcc/g++
+  masquerade;**判準全測勿開**,baseline「乾淨全量建置」語意要保留)
+- 細粒度迭代直接驅動 `tools/test-linux-docker.sh`(注意:標準映像要明確給 —
+  `IMAGE=ubuntu:22.04 STAGED=oss-eda-ubuntu-prereq-u22gcc13:1`,不給會用 24.04 預設、
+  ABI 與標準樹不符):`IMAGE=ubuntu:22.04 STAGED=oss-eda-ubuntu-prereq-u22gcc13:1
+  PHASES=build BUILD_ONLY=<comp> WORKDIR=volume:eda-linux-u22gcc13
+  tools/test-linux-docker.sh`(只跑建置段單組件)
 - **退出碼即判準**:0 = GREEN;非 0 = 有 FAIL 或 suite 相對 commit 版翻壞(diff 段列出)。
 - 動工前掃 `docs/pitfalls.md` 症狀索引;環境一律 bash + `source builder/common.sh`。
 
