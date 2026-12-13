@@ -422,7 +422,11 @@ rm -f "$V/boost/tools/index.html" "$V/boost/tools/make-cputime-page.pl"
 rm -rf "$V/okonomiyaki/okonomiyaki/utils/test_data"   # pypkgs 整包複製,不刪會進套件
 rm -rf "$V/meson/test cases"                          # builder 只複製 meson.py + mesonbuild
 find "$V/numpy" -depth -type d -name tests -exec rm -rf {} + 2>/dev/null || true
-find "$V/cython" -maxdepth 1 -type d \( -name Tests -o -name Demos \) -exec rm -rf {} + 2>/dev/null || true
+# slim cython:頂層 Tests/(測試腳本)與 Demos/ 不是 package,可刪。
+# ⚠️ Cython/Tests/(package 'Cython.Tests')絕不可刪 — setup.py 的 packages 綁定,
+# 刪了報 "package directory 'Cython/Tests' does not exist"(2026-12-13 Linux fresh-tree
+# 實證;暖樹不會現形)
+rm -rf "$V/cython/Tests" "$V/cython/tests" "$V/cython/Demos"
 # --- B3:tests(建置開關已 OFF 或未綁)---
 rm -rf "$V/boolector/test"      # CMakeLists: if(TESTING) add_subdirectory(test);--no-testing 關閉
 rm -rf "$V/bitwuzla/tests"      # meson -Dtesting=disabled

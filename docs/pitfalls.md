@@ -155,7 +155,15 @@
 | TB 記憶體索引錯位 | SV 的加法優先於移位:`a >> 2 + 1` = `a >> 3` | 先算 `RESET_WORD = RESET_VEC >> 2` 再 `+ n` |
 | verilator `--binary -j18` / `-j16`:`Invalid option` | `-j` 上限 16,且 5.x 要寫 `-j N`(帶空格) | `IJ=min(NPROC,16)`;`-j "$IJ"` |
 | Ibex RTL `include "dv_fcov_macros.svh"` 找不到 | trim 把 `vendor/lowrisc_ip/dv` 整個刪了,但 ibex RTL 依賴 `lowrisc:dv:dv_fcov_macros`(DV_FCOV 宏,非驗證程式) | vendor.sh 刪 dv 後,依 `lowrisc_ip.lock.hjson` 的 pin 從 opentitan 取回 `hw/dv/sv/dv_utils/dv_fcov_macros.svh` 到 `dv/sva/` |
-| vendor.sh 重跑後 6 個已追蹤檔被刪(boost `tools/litre/*`、ortools `examples/python/testdata/*`) | 樹裡有 vendor.sh 既有 slim 規則「該刪而未刪」的殘留;重跑就套用 | 還原以保持與已驗收 commit 一致;要真套用須另開 commit 並做 fresh-tree 驗證(見 docs/repo-layout.md) |
+
+## slim 規則的潛伏雷(2026-12-13 Linux fresh-tree 抓到)
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| 全新樹建 pypkgs:`error: package directory 'Cython/Tests' does not exist`(darwin 暖樹全綠) | 既有 slim 規則刪了 `vendor/src/cython/Cython/Tests/`(package `Cython.Tests`),但 `setup.py` 的 `packages` 綁定它。刪除早已進 commit,暖樹(python 生態早已建好)永不重跑 → 潛伏到下一次 fresh build | 還原 `Cython/Tests/`(sdist 原檔);只刪頂層 `Tests/`(測試腳本)與 `Demos/`。**通則:每條 slim 規則都要有「刪後的 fresh-tree 建置」背書**,暖樹驗證不算 |
+| macOS 上「還原」目錄後 git 內容還是不對 | macOS 檔案系統大小寫不敏感:`Tests`/`tests` 是同一個目錄,`find -name`/`cp`/`rm` 的結果與 Linux 不同(本輪第一個修法就是這樣做出錯的 commit,已退回) | 改 vendor 樹的目錄名或補目錄後,一律以 `git ls-tree -r --name-only HEAD` 的**索引視圖**驗證,不以 `ls` 為準;並在 Linux fresh tree 實建 |
+
+| 重跑 `tools/vendor.sh` 後 6 個已追蹤檔被刪(boost `tools/litre/*`、ortools `examples/python/testdata/*`) | 樹裡有既有 slim 規則「該刪而未刪」的殘留;重跑就套用 | 當下還原(保持與已驗收 commit 一致);要真套用須另開 commit + fresh-tree 驗證 |
 
 ## 教訓(流程面)
 
