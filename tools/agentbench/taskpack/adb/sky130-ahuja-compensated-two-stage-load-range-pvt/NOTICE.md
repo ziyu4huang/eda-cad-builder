@@ -13,5 +13,7 @@
 - 評分:4 階 fail-fast 閘(nominal 20pF → 20pF PVT 矩陣 → 63pF guard + 200pF
   PVT + load-range 穩定度 → 200pF 安定)+ 5 電氣閘(open-loop gain ≥58dB /
   UGB ≥6.5MHz / PM ≥60° ×2 / offset ≤6mV / power ≤2mW / 安定 ≤2µs+6mV)
-- 已知口徑差:模型 = 本 suite 的 sky130A corner lib(官方 = /opt/sky130/continuous
-  變體);ngspice 47(官方 pin 在其容器)
+- 模型口徑:本 suite 的 sky130A `libs.tech/combined/continuous/sky130.lib.spice`
+  (= 官方 verifier 的 /opt/sky130/continuous 同族連續模型,來自同一 PDK 樹;
+  超寬裝置 w=128µm 需連續模型,binned lib 查無箱);ngspice 47(官方 pin 在其
+  容器)。官方解 QA = 8/8 電氣閘全過
