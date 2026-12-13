@@ -64,6 +64,18 @@ tools/pack.sh                      # 打包搬遷 tarball
 tools/test-linux-docker.sh         # Linux 斷網驗證(階段一備映像 → 階段二 network none)
 ```
 
+**長跑(>10 分:baseline、Linux 全測、全量建置)一律掛 tmux**,不要用 agent session 的
+背景 job(session 重啟會殺掉它;2026-12-13 實證打斷 baseline):
+
+```bash
+tmux new-session -d -s eda-<what> "cd $(git rev-parse --show-toplevel) && \
+  { <cmd> >> _builds/<what>.log 2>&1; echo \"EXIT=\$?\" >> _builds/<what>.log; }"
+tmux ls; tail -20 _builds/<what>.log   # 查進度;log 尾的 EXIT 行 = 完成標記
+```
+
+tmux server 與 agent session 無關,重啟 ZCode 不影響;macOS 重開機才會殺(log 恆存,
+重啟後以 log + EXIT 行判斷要不要重跑)。docker 長跑(baseline linux)同樣在 tmux 內跑。
+
 **sparse/partial clone 樹**(見 [docs/repo-layout.md](docs/repo-layout.md) §3):
 `baseline.sh local` 拒跑、audit 對未 checkout 來源記 SKIP;`git archive`/`git diff`
 讀缺 blob 會觸網(lazy fetch)。Linux 斷網全測一律用全量 hydrate 樹。
