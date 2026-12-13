@@ -123,4 +123,5 @@
 | 1 | ~~E4 消解決策~~ ✅ 2026-12-13:CVDP 評測面走 variant(評測層常駐 pin),core pin 1.9.2 不動(cvdp-plan §3)| §4 第一行 |
 | 2 | ~~CVDP 全量轉錄 + 分數檔~~ ✅ 2026-12-13:209 題 + 兩次 run 零差 + 分數檔(agentbench-cvdp-baseline.md)| AB2 驗收 ✅ |
 | 3 | 自建 CLOSER 格式後端題包 = AB3 seed:sky130hd/gcd floorplan-rescue(病態 util/density → agent 白名單配置面收斂;verifier orfs-sky130 三閘;good CLOSE 3/3 已校準)— timing 題型撤下(0.9ns 不破預設配置 = gcd 餘裕大,注違規需更深工程,校準發現記 AB3 段)| AB3(seed)|
-| 4 | B5 klayout CLI → PDAgent analog suite → AB4(ADB 轉錄)→ 其餘按 §4 表 | B5/AB4 |
+| 4 | B5 klayout CLI ✅(源建 + ORFS .lydrc 正典驗證)→ PDAgent analog suite(候選;gdsfactory 未開源 = 暫緩)→ AB4 ✅(ADB 兩題 seed)| B5/AB4 |
+| 5 | **自我改進迴圈**(AB5)= 計畫 [self-improve-plan-v1.md](self-improve-plan-v1.md)(反思 §1 / 失敗分類學 §2 / 迴圈 §3 / SL0–SL5 迭代表 §4)— 測量儀 = 本帳本 §3 的已收 benchmark 面 | AB5 |

@@ -116,3 +116,20 @@ CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
       TB API 面 = 零改寫);**E4 決策定案**(2026-12-13):CVDP 評測面走
       variant(cocotb2 verifier)= 評測層常駐 pin,core pin 1.9.2 不動
       (§3「Pin 決策」;執行驗證 = E4b fixtures + AB2 種子控制組)
+
+## F. 自我改進迴圈(AB5;計畫 = [self-improve-plan-v1.md](self-improve-plan-v1.md))
+
+迴圈 = 固定測量面(CVDP 209 零差基線 + AB3/AB4 seed)→ run ×2 → 逐題 diff 歸類 →
+修一個變因 → 三件套回歸 → 分數檔入帳。反思與分類學見計畫 §1/§2。
+
+- [ ] SL0 分類感測:result.json `class` 欄位(validity/compile-error/tb-fail/
+      timeout/harness-error)+ report 聚合 + 分數檔重產(209 題 verdict 零差)
+- [ ] SL1 chaos 閘 ×4 進 verify(掛死→行程群組終止零殘留/白名單拒收/stub 無產物
+      拒收/SIGPIPE 全量落盤)
+- [ ] SL2 轉錄時自檢:公開解正向控制(ADB 類)+ stub 煙囪「sim 有跑」(CVDP 類)
+      + 萃取器合成樣本自檢;重生 pack 零差
+- [ ] SL3 解鎖桶:cid007 synth/lint verifier(+37)、計算型參數(+21)、
+      NONDET seed 重判(+11)→ pack 209 → ~270
+- [ ] SL4 A/B harness diff 協議(變更即逐題 diff 文檔)
+- [ ] SL5 agent-in-loop:確定性 agent + 回饋重試 → 第一個能力分數(PASS > stub 0/209)
+      + 工具呼叫計數 shim(AB1b)
