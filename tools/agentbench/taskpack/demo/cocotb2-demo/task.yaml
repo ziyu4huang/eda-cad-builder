@@ -1,0 +1,17 @@
+# cocotb2 verifier 的自含 demo 題(verify gate 用;零 benchmark 依賴)
+# good/bad 解在 selftest/;斷言 = cocotb2 verifier 三態(PASS/FAIL/機判行)
+task: cocotb2-demo
+bench: demo
+profile: core
+budget:
+  seconds: 120
+verifiers:
+  - name: cocotb2
+    tb: private/tb
+    top: demo_counter
+    dut: solution/*.sv
+    expect: "^PASS tests="
+validity:
+  - glob: solution/*.sv
+hidden:
+  - private/tb/test_demo_counter.py

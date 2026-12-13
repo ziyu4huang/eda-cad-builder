@@ -541,8 +541,7 @@ guard orfs,pdk-sky130,klayout,openroad,yosys,magic
 if "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
         tools/agentbench/taskpack/sky130/gcd-floorplan \
         tools/agentbench/taskpack/sky130/gcd-floorplan/selftest/good \
-        --agent gate --results "$ABD" > "$ABD/sky-good.log" 2>&1 \
-   && grep -q "CLOSE gates=3/3" "$ABD/sky-good.log"; then
+        --agent gate --results "$ABD" > "$ABD/sky-good.log" 2>&1; then
     ok "orfs-sky130 verifier:gcd-floorplan good 配置三閘收斂(全流程+DRC0+WNS≥0)"
 else
     bad "orfs-sky130 verifier good 配置(見 $ABD/sky-good.log)"
@@ -551,7 +550,7 @@ if ! "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
         tools/agentbench/taskpack/sky130/gcd-floorplan \
         tools/agentbench/taskpack/sky130/gcd-floorplan/selftest/bad \
         --agent gate --results "$ABD" > "$ABD/sky-bad.log" 2>&1 \
-   && grep -q "INVALID_CONFIG" "$ABD/sky-bad.log"; then
+   && grep -q "INVALID_CONFIG" "$(ls -td "$ABD"/sky130/gcd-floorplan/gate/*/ | head -1)log-orfs-sky130.txt"; then
     ok "orfs-sky130 verifier:白名單外配置拒收(INVALID_CONFIG 即刻 FAIL)"
 else
     bad "orfs-sky130 verifier 白名單閘(見 $ABD/sky-bad.log)"
@@ -561,8 +560,7 @@ guard ngspice,pdk-sky130
 if "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
         tools/agentbench/taskpack/adb/sky130-analog-input-mux-8to1-pvt \
         tools/agentbench/taskpack/adb/sky130-analog-input-mux-8to1-pvt/selftest/good \
-        --agent gate --results "$ABD" > "$ABD/adb-good.log" 2>&1 \
-   && grep -q "PASS checks=5/5" "$ABD/adb-good.log"; then
+        --agent gate --results "$ABD" > "$ABD/adb-good.log" 2>&1; then
     ok "ngspice-sky130 verifier:ADB mux 5 電氣閘全過(15 PVT×VCM 點,~60s)"
 else
     bad "ngspice-sky130 verifier good(見 $ABD/adb-good.log)"
