@@ -168,6 +168,13 @@ chmod +x "$OUTPUT_DIR/bin/f2py"
 step "cocotb: sdist setup.py install(連結 shared libpython)"
 (cd "$BUILD_DIR/cocotb" && "$STAGE_ROOT/bin/python3" setup.py \
     install --prefix="$OUTPUT_DIR" >/dev/null)
+# setup.py install 在 setuptools 79 下落成 .egg 目錄(非 flat);verify.sh 的 cocotb 閘
+# 以 -M "$SITE/cocotb/libs" 直驅 VPI → 補 site 層相容連結。fresh 冷樹才會現形的雷:
+# 暖樹殘留舊時代 flat 安裝會掩護(u22gcc13 標準樹首跑實錄,見 docs/pitfalls.md)
+egg_dir="$(ls -d "$SITE"/cocotb-*.egg 2>/dev/null | head -1)"
+if [ -n "$egg_dir" ] && [ ! -e "$SITE/cocotb" ]; then
+    ln -s "$(basename "$egg_dir")/cocotb" "$SITE/cocotb"
+fi
 # setup.py install(legacy)未產出 console script → 手寫 bin/fusesoc shim
 # (sby/eqy 同款手寫模式;shebang 用 env python3,搬遷後靠 PATH)
 # (cocotb 1.9.2 本身不產 entry script,驗證以 vvp -m 直驅 VPI 模組)
