@@ -6,10 +6,11 @@
 - 授權:題目文字/instruction = CC-BY-NC-4.0;代碼(TB/verifier)= Apache-2.0
   (dataset LICENSES/ 下雙授權;本 taskpack 的 private/checks.py、utils.py、
   benches/*.spi 為官方 Apache-2.0 檔的轉錄,改動處以「轉錄改動」註解標記)
-- 轉錄:鐵則 3;**官方 reference solution(solution/circuit.spi)與
-  results/reference.json 不入 repo**(out-of-wall:任何 benchmark 的
-  reference 解永不進 repo)— 管線驗證用官方 solution 只存在 gitignored
-  _builds/ 測試夾具
+- 轉錄:鐵則 3。**官方 solution 的定位**:本 dataset 的 `solution/` 是**公開
+  交付物**(CC-BY-NC-4.0,上游未抽掉)— 與 CVDP 的「官方抽空 reference」不同,
+  不在 out-of-wall 之列;取其一份作 `selftest/good/circuit.spi`(verify 閘的
+  正向控制,attribution 同上)。`results/reference.json`(官方量測值)不入
+  repo;CVDP 式「官方抽空的 reference」仍適用 out-of-wall(見帳本 §5)
 - 評分:private/benches/tb_mux.spi(隱藏評分 testbench,verbatim)+ 5 電氣閘
   (selected_gain ±0.001dB / crosstalk_dc ≤−80dB / crosstalk_1mhz ≤−80dB /
   bandwidth ≥5MHz / supply_current ≤5µA;15 PVT×VCM 點取最壞)
