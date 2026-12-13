@@ -1,0 +1,96 @@
+# CVDP 轉錄計畫(v1)— VerilogEval 的替代與 E4 前置
+
+> 2026-12-13 初稿。**決策:VerilogEval 放棄**(題型 = 太簡單的 code completion;
+> CVDP 是同一 NVlabs 的直系後繼,2025 公開後已是開源 SV agent benchmark 的事實
+> 標準)。本計畫回答:(1) 為什麼是 CVDP、備選為何不選;(2) E4(cocotb 2.0.1 +
+> pytest 8.3.2)的落地形態;(3) 轉錄管線與選題;(4) 分數重現。
+>
+> 上位文件:[agent-benchmarks.md](agent-benchmarks.md) §1.1(CVDP 查證)、§3.3
+> (variants 守則)、§5(AB1/AB2 分階)、[../tools/agentbench/README.md]
+> (../tools/agentbench/README.md)(harness 契約)、[todo.md](todo.md)(E2/E4)。
+
+## 0. 心智模型(一句話)
+
+> 題目資料 = 網路機抓 → 鐵則 3 產生器 → committed taskpack;**執行與評分完全離
+> 線**。cocotb 2 只以 variant 腳手架進場,鑑別消解後拆(§3.3:多版本並存只是暫時
+> 工具,單一 streamlined 工具鏈不變)。
+
+## 1. 為什麼是 CVDP(決策紀錄 + 備選對照)
+
+| 備選 | 判決 | 理由 |
+|---|---|---|
+| VerilogEval | **放棄** | 題型太簡單(組合/時序小 module completion);CVDP 是其直系後繼 |
+| **CVDP** | **主線** | 783 題 / 13 類 + heavy agentic 集;Apache-2.0;HF 公開;pin 恰好貼我們的 stack(見 §2);分數可與公開榜對照 |
+| CLOSER-Bench | 格式標竿,不轉錄 | **repo 未公開**(僅 arXiv)— 沒得轉;其預算分級 + G 閘格式由 AB3 自建 sky130 任務包沿用 |
+| VeriScope | 後備 | NeurIPS 2026、568 題公開;但 40% 權重是 LLM 評審(永在離線圍外),只收 60% 功能面 |
+| PDAgent-Bench | 低優先 | 公開但主榜 = 單輪問答/腳本,非 agentic;全流程部分靠 PlaceReasoner/analog suite |
+| Analog Design Bench | 後段 | HF 公開、ngspice+SKY130 近可跑;等前端線收口 |
+
+## 2. 已查證事實(agent-benchmarks.md §1.1)
+
+- 規模:783 題 / 13 類(生成、驗證、除錯、重用、規格對齊…);另有 heavy agentic
+  集(真 repo 以 git bundle 交付,agentic 在 docker 內動檔案)。
+- 評分:Pass@1(多重取樣)、Pass@k;理解題用 BLEU/ROUGE + LLM 評分。
+- 工具鏈 pin:**Icarus v13_0(= 我們的 pin)、Verilator v5.038(我們 5.x)、
+  Yosys 0.40(我們 v0.71 更新)、cocotb 2.0.1、pytest 8.3.2**;商業題需 Xcelium。
+- 授權/來源:Apache-2.0;HF `nvidia/cvdp-benchmark-dataset`(抽掉 20 題、reference
+  不公開);repo `NVlabs/cvdp_benchmark`;arXiv 2506.14074。
+
+## 3. E4:cocotb 2.0.1 + pytest 8.3.2 的落地形態
+
+- **variants 並存(§3.3)**:cocotb 2.0.1 + pytest 8.3.2 side-install 到 stage 獨立
+  目錄(如 `share/python-variants/cocotb2/`),以 `PYTHONPATH` 前綴切換;**不動 core
+  pin(cocotb 1.9.2)**。既有 cocotb gates 全走 1.9.2,行為零變。
+- **vendor 面**:cocotb 2.0.1 + pytest 8.3.2(+ pytest 依賴 iniconfig/pluggy/
+  packaging 等,先盤點)進 `tools/vendor.sh` + MANIFEST;安裝寫新 builder 腳本或
+  pypkgs.sh 加段(variant 目錄不進 pack 主體,作為鑑別腳手架)。
+- **鑑別測試**:既有 cocotb fixtures(verify 的 counter 1..5、SERV cocotb gate)
+  在兩版本下各跑一遍,差異逐筆歸類(工具能力 / 題目側 / 我們的包裝)— 同 E3 方法。
+- **消解決策點**:CVDP 轉錄若證明 2.0.1 為必要(pytest runner 形態、API 面)→
+  「升 core pin」例外條件成立(§3.3 守則「不為單一 benchmark 改 core pin」的例外 =
+  benchmark 本身是主線目標,即本計畫);否則 variant 留在 harness 層。
+- **已知風險**:cocotb 2 的 runner 重寫(pytest 整合)與 iverilog VPI 註冊面變化 —
+  先用一支最小 fixture 在 2.0.1 + iverilog 下驗通再展開。
+
+## 4. 轉錄管線(鐵則 3)
+
+- **產生器**:`tools/make_cvdp_taskpack.sh`(比照 `make_asap7_pnr_fixture.sh`:
+  網路機抓 → trim → 成品 commit;來源快取 `vendor/src/cvdp-fixture/`)。
+  HF 抓取用 `huggingface_hub snapshot_download`(網路機需求,離線端零觸網)。
+- **選題策略 v1**:分層樣本先行 — 每類 1–2 題、只收非 Xcelium、可機判的功能題
+  (~15–30 題)驗整條管線;管線綠後全量(783 中可離線機判者)。
+- **taskpack 對應**:CVDP 題 → `tools/agentbench/taskpack/cvdp/<id>/`:
+  `task.yaml`(verifier:`sim-iverilog` 或新 `cocotb2` verifier;private = CVDP
+  testbench/reference;public = 題目 statement)、`hidden[]` 記 private 輸入清單
+  (污染檢查用)。
+- **不做**:Xcelium 商業題;LLM-judge 權重題(BLEU/ROUGE 機械可算,但評分口徑與
+  官方不一致 → 不收理解題,只收功能可判題);私有題/reference 永不進 repo。
+- **pass@k 與取樣**:harness 對同一 solution 的評分是確定的;多重取樣屬 agent 端
+  eval loop(叫 N 次 agent、各存一個 run 目錄),harness 只負責逐 run 判 PASS/FAIL
+  與 `report` 聚合 — 口徑寫進 agentbench README,避免「harness 內做取樣」的污染。
+
+## 5. 分數重現與 baseline(AB2 驗收)
+
+- 兩次 run 零差 = 重現;差異逐筆歸類(工具能力/題目側/包裝)。
+- baseline 分數檔(逐題 PASS/FAIL + 題數 + toolchain sha)落 `docs/`,與
+  regression baseline 同規則:改動後重跑對照,PASS→FAIL 一律視為迴歸。
+
+## 6. 執行順序
+
+| 序 | 事 | 產出 |
+|---|---|---|
+| 1 | E4a:vendor cocotb 2.0.1 + pytest 8.3.2(+依賴盤點)→ variant side-install | stage 可切換兩版本 |
+| 2 | E4b:既有 fixtures × 兩版本鑑別 + 最小 iverilog/VPI 驗證 | 差異清單(逐筆歸類) |
+| 3 | 轉錄樣本(每類 1–2 題)+ `make_cvdp_taskpack.sh` 管線 | taskpack/cvdp/ 種子 + 離線全跑 |
+| 4 | E4 消解決策(pin 升級 vs harness 層留用) | 決策紀錄進 sv-frontend 式文件或本檔 |
+| 5 | 全量轉錄 + 兩次 run 零差 + baseline 分數檔 | AB2 驗收達成 |
+| 6 | (後段)heavy agentic 集(git bundle、docker 內動檔) | 另立計畫 |
+
+## 7. v1 已知不足(給 v2)
+
+- HF dataset 實際格式(目錄結構/題目檔形/jsonl?)未實查。
+- CVDP 題目實際用到的 cocotb 2 API 面、pytest runner vs cocotb runner 形態未驗。
+- pytest 依賴樹(iniconfig/pluggy/packaging…)未盤點。
+- 783 題中可離線機判的比例(Xcelium 題、LLM-judge 題佔比)未盤點。
+- cocotb 2.0.1 × iverilog VPI 相容性未驗(2.0 的 VPI 週邊改動)。
+- 磁碟:主碟剩 ~43GB;HF 快取與 vendor 樹的空間預算未列。

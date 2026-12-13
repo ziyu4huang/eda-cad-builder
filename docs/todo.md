@@ -92,6 +92,9 @@ CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
       report 出 markdown);demo 題 sum1to5 + selftest 四斷言 = verify gate
       (81→82)。**AB1 的「轉錄 VerilogEval 公開集」= E1b,未做**(鐵則 3 產生器);
       工具呼叫計數 shim = AB1b
-- [ ] E2 轉錄 VerilogEval / CVDP 公開題(不自創題)
+- [ ] E2 轉錄 **CVDP 公開題**(VerilogEval 棄用 — 題型太簡單;計畫 =
+      [cvdp-plan-v1.md](cvdp-plan-v1.md):分層樣本 → 全量可機判題,鐵則 3 產生器)
 - [ ] E3 版本漂移鑑別:暫時並存 variants,差異逐筆歸類(工具能力 / 題目側 / 我們的包裝)
-- [ ] E4 cocotb 1.9.2 vs 2.0.1 的差異鑑別與消解
+- [ ] E4 cocotb 1.9.2 vs 2.0.1(+pytest 8.3.2)差異鑑別與消解 —
+      CVDP 前置;形態 = variant side-install(計畫 =
+      [cvdp-plan-v1.md](cvdp-plan-v1.md) §3)

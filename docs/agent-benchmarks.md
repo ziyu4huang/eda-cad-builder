@@ -189,7 +189,7 @@ VeriScope 公開 bundle),不自創題目 — 這樣分數才能與公開 leaderb
 |---|---|---|
 | AB0 | ORFS 相容層 + sky130 external repo + KLayout(external)/Magic/netgen(= 工作流 Phase 6–7)| ORFS 內建設計 sky130hd:DRC 0、LVS 0 |
 | AB1 | harness 骨架:`run/verify/report`、task.yaml、profile、預算計量、結果目錄 | 轉錄 VerilogEval 公開集,跑出逐題 PASS/FAIL 與 baseline 檔 |
-| AB2 | 版本漂移鑑別(暫時並存 variants,§3.3)+ CVDP 公開集(cocotb 2 + pytest)| CVDP non-commercial 公開題可跑,分數可重現(兩次 run 零差);差異清單每筆有歸類與狀態 |
+| AB2 | 版本漂移鑑別(暫時並存 variants,§3.3)+ CVDP 公開集(cocotb 2 + pytest)— 計畫 = [cvdp-plan-v1.md](cvdp-plan-v1.md)(VerilogEval 棄用)| CVDP non-commercial 公開題可跑,分數可重現(兩次 run 零差);差異清單每筆有歸類與狀態 |
 | AB3 | 後端任務包:以 CLOSER 的「RTL→GDS、預算分級、G 閘」格式自建 sky130 任務(輸入用 ORFS 設計 + 注入的時序違規)| TicTac 式 WNS 指標與 PPA 可量;DRC/LVS 閘有作用 |
 | AB4 | 類比:ngspice + SKY130 models + 隔離 verifier(schematic 級)| 可跑 Analog Design Bench 公開題格式 |
 | AB5 | 自我改進迴圈 A/B 接線 + 私有題污染檢查 | 一次完整的「失敗→分類→修工具鏈→回歸→分數回升」紀錄進 `docs/` |
