@@ -36,6 +36,33 @@
 - 授權/來源:Apache-2.0;HF `nvidia/cvdp-benchmark-dataset`(抽掉 20 題、reference
   不公開);repo `NVlabs/cvdp_benchmark`;arXiv 2506.14074。
 
+## 2.5 其他 Agent IC 設計 benchmark 的接續路線(計畫覆蓋面)
+
+本計畫的轉錄主線 = CVDP,但 harness(taskpack 契約 + verifier 插件制)是
+**benchmark-agnostic** — 每個新 benchmark = 新 taskpack 目錄 + 新 verifier 檔,
+不改 harness 本體。各家的接續與前置:
+
+| benchmark | 接續 | 前置 | 預定階段 |
+|---|---|---|---|
+| **CVDP** | 本計畫主線 | E4(cocotb 2 + pytest) | AB1b/AB2 |
+| **CLOSER-Bench** | **repo 未公開** → 只當格式標竿;自建 sky130 任務包(ORFS 設計 + 注入時序違規,預算分級 + G 閘) | ORFS sky130hd ✅、Magic/netgen ✅ | AB3 |
+| **PDAgent-Bench 主榜** | **不做** — 主榜是單輪問答/腳本(非 agentic),且 vendor 題(Innovus/ICC2)在離線圍外 | — | — |
+| PlaceReasoner(PDAgent 的 agentic 部分) | 轉錄候選 | Nangate45(先 core 10MB 子集,split-plan #3) | AB3 後 |
+| PDAgent analog layout suite(22 顆 SKY130 電路) | 轉錄候選 | B5 klayout CLI、netgen ✅、ngspice+SKY130 models ✅ | B5 之後 |
+| **VeriScope** | 部分轉錄 — 60% 功能面可離線;40% LLM 評審永在圍外 | 同 CVDP 管線 | AB1b 之後 |
+| **TicTacBench** | 僅匿名 repo → 轉錄受限,候選 | LibreLane(split-plan #2)、sby ✅ | LibreLane 落地後 |
+| **Analog Design Bench** | 轉錄候選(HF 公開) | ngspice + SKY130 models ✅、隔離 verifier | AB4 |
+| **ICLayout-Bench** | 92 公開題可轉錄 | 開源 PDK 子集(sky130/gf180)、klayout CLI? | 後段 |
+| **AnalogLayoutWorld** | 暫緩 — **repo 未開源**;開源後接 | gdsfactory(wheel-external)、B5 | 開源後 |
+
+與二手摘要的出入(查證更正,詳 agent-benchmarks.md §1.4):PDAgent-Bench 現為
+**343 題**且主榜**非 agentic**(無「10 個全流程專案 TinyRISCV/AES-256」);ICLayout-Bench
+是 **165 題 / 13 PDK**(92 公開),不是「92 題 / 4 PDK」;CLOSER-Bench 與
+AnalogLayoutWorld 的 **repo 都尚未公開** —「能轉錄」與「想轉錄」要分開。
+
+SERV 的定位(與摘要一致):SERV 不是 benchmark,是本 repo 的**工具鏈載體**
+(真設計基線);在 CLOSER 格式的自建任務裡它可以當被測 DUT,兩個角色不衝突。
+
 ## 3. E4:cocotb 2.0.1 + pytest 8.3.2 的落地形態
 
 - **variants 並存(§3.3)**:cocotb 2.0.1 + pytest 8.3.2 side-install 到 stage 獨立
