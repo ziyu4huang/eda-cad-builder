@@ -5,12 +5,12 @@
 
 ## 下個 session 起點(2026-12-13 squash 後)
 
-**已收口**:yosys v0.71 升級(內建 sv-elab,Ibex 可綜合)+ C 段 Linux 收口,兩平台
-斷網全綠(verify 72、regression darwin 62/linux 64、audit;詳 [sv-frontend.md](sv-frontend.md))。
-**建議動線**:B1→B2→B3→B4(消費端接線是最短可見成效鏈;external repos 已備好、
-core 端 `vendor/EXTERNAL.txt` + `tools/fetch-external.sh` 已有)→ A6(Ibex 進
-OpenROAD,吃 B 段的 sky130hd)→ D1(RISC-V R0 組譯器,量小)→ E1(agent harness
-骨架)。動工前掃 pitfalls(v0.71 相關條目已入「上游怪癖」與「magic 連環雷」段)。
+**已收口**:yosys v0.71 升級(內建 sv-elab,Ibex 可綜合)+ C 段 Linux 收口 + B 段消費端
+接線(ORFS + sky130 + KLayout;ORFS sky130hd/gcd e2e 全綠 + Magic DRC 0 + netgen LVS
+match),兩平台斷網全綠(verify 77、regression darwin 62/linux 64、audit;詳
+[sv-frontend.md](sv-frontend.md) 與 tests/orfs/README.md)。
+**建議動線**:A6(Ibex 進 OpenROAD,吃 B 段的 sky130hd platform)→ D1(RISC-V R0
+組譯器,量小)→ E1(agent harness 骨架)→ B5(klayout CLI)。動工前掃 pitfalls。
 
 ## A. 補上現代 SystemVerilog 前端(Ibex 能模擬、不能綜合)
 
@@ -34,19 +34,29 @@ OpenROAD,吃 B 段的 sky130hd)→ D1(RISC-V R0 組譯器,量小)→ E1(agent ha
 - [x] A8 文件同步:MVP / offline-rebuild / agent-benchmarks §3.3(標已消解)/
       regression driver 移植(MK_TEST_DIRS → make prep → `make all summary`)
 - [ ] A6 Ibex 進 OpenROAD:sky130hd 或 asap7 P&R e2e(DRC 0)→ 第二個「RTL → GDS」真設計基線
-- [ ] A8 文件同步:MVP.md 四列 tag、offline-rebuild.md、agent-benchmarks.md §3.3 標已消解、
-      README 現況表
 
 ## B. Phase 7:ORFS + sky130 + KLayout 消費端
 
-- [ ] B1 ORFS 26Q4 的 `flow/{scripts,Makefile,util,test}` + 小設計子集進 core(~1–30 MB)
-- [ ] B2 sky130 消費端:`builder/pdk-sky130.sh`(驗 manifest → 解到 `share/pdk/sky130`);
-      ORFS 的 sky130hd/hs/ram/io platform 目錄歸屬與取得方式
-- [ ] B3 KLayout 消費端:`builder/klayout.sh`(呼叫 external repo 的 `install.sh`)+ GDS 讀回 gate
-- [ ] B4 `environment` 設 `OPENROAD_EXE` / `YOSYS_EXE` / `KLAYOUT_EXE`;ORFS 內建設計在
-      sky130hd 跑出 DRC 0 / LVS 0
-- [ ] B5 `klayout` 命令列執行檔的取得方式(ORFS 內附 DRC deck 需要;wheel 不含)
-- [ ] B6 external mirror 缺漏時的建置行為(全量模式是否強制、audit 如何記 SKIP)
+- [x] B1 ORFS 26Q4 的 `flow/{Makefile,scripts,util,test}` + 小設計子集進 core
+      (`vendor/src/orfs` 1.2 MB;whitelist = gcd/riscv32i × src/sky130hd;platforms 歸 external)
+- [x] B2 sky130 消費端:`builder/pdk-sky130.sh`(驗 manifest → volare 解到 `share/pdk/sky130`
+      + ORFS sky130hd platform 解到 `share/orfs/flow/platforms/`;platform 打包進 external repo
+      = 單一 commit `0469eab4b`,upstream 的懸空 symlink `rcx_patterns.rules → sky130hs/`
+      以實體檔取代)
+- [x] B3 KLayout 消費端:`builder/klayout.sh`(external repo `install.sh` 裝 wheel 0.30.14
+      + `bin/klayout` shim:`-b/-v/-r <py>/-rd` 支援 def2stream 全鏈)+ GDS 讀回 gate
+- [x] B4 `environment` 設 `YOSYS_EXE` / `OPENROAD_EXE` / `OPENSTA_EXE` / `KLAYOUT_CMD` /
+      `KLAYOUT_EXE` / `PDK_ROOT`;ORFS sky130hd/gcd e2e 全綠,**Magic DRC 0**,
+      **netgen LVS "Netlists match uniquely"**(gate 級 blackbox 配方,見 tests/orfs/README.md;
+      裝置級 = 已知限制)
+- [x] B6 external mirror 缺漏時的建置行為:builder 對 mirror 缺失 **die 帶補救指引**
+      (不靜默少料);audit-offline.sh 對 pins 獨立檢查(mirror 在 = 驗 commit+manifest,
+      缺 = SKIP 帶理由)
+- [ ] B5 `klayout` 命令列執行檔的取得方式(ORFS 內附 klayout DSL deck `.lydrc/.lylvs`
+      需要 CLI binary;wheel 只有 Python 模組。現況:DRC/LVS 走 Magic/netgen × sky130A
+      替代;若要 deck 本尊:external repo 另備 binary 或源建 without-Qt — 評估中)
+- [ ] B7 LVS 裝置級比對(magic 合併多腳裝置 vs CDL 逐一裝置;候選:OpenLane 特調
+      setup / 源碼級調研)— 非 signoff 阻塞(gate 級已 match uniquely)
 
 ## C. Linux 驗證收尾(2026-12-13)— ✅ 完成
 

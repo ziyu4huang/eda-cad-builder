@@ -171,6 +171,16 @@ Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也�
 | verilator `--binary -j18` / `-j16`:`Invalid option` | `-j` 上限 16,且 5.x 要寫 `-j N`(帶空格) | `IJ=min(NPROC,16)`;`-j "$IJ"` |
 | Ibex RTL `include "dv_fcov_macros.svh"` 找不到 | trim 把 `vendor/lowrisc_ip/dv` 整個刪了,但 ibex RTL 依賴 `lowrisc:dv:dv_fcov_macros`(DV_FCOV 宏,非驗證程式) | vendor.sh 刪 dv 後,依 `lowrisc_ip.lock.hjson` 的 pin 從 opentitan 取回 `hw/dv/sv/dv_utils/dv_fcov_macros.svh` 到 `dv/sva/` |
 
+## Phase 7(ORFS + sky130 + KLayout 消費端)
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| ORFS `make -n all`(乾跑 smoke)在 floorplan 斷鏈:`No rule to make target …/2_1_floorplan.sdc` | ORFS 的步驟副產物(`1_2_yosys.sdc`、`2_1_floorplan.sdc`)沒有獨立 rule — 靠 `do-floorplan` 這種 .phony 編排器**依序執行**時寫上磁碟;`make -n` 不執行 → 副產物不存在 → 依賴圖評估必炸 | 乾跑只 `-n` 到 `.phony` 進入點(`do-1_synth do-gds`);真正的 e2e 驗證放 verify.sh(builder/pdk-sky130.sh 註解有完整說明)|
+| `klayout shim: 缺 -r <script>`(ORFS `make gds` 的 merge 步驟必炸)| ORFS 的 `scripts/klayout.sh` **先**跑 `$KLAYOUT_CMD -v` 版本探測、**後**跑 merge;shim 沒支援 `-v` → 探測即死(錯誤訊息誤導向 merge 呼叫);`variables.mk` 解析期也用 `-v` 取版號 | shim 支援 `-v`(輸出 `KLayout <ver> …`,第二欄必為版號 — variables.mk 用 `grep KLayout \| cut -d' ' -f2`);`-zz`/`-nc` 吞掉不轉發(builder/klayout.sh)|
+| `sky130hd platform 缺 rcx_patterns.rules`(builder 檢查炸;`find -type f` 卻也沒這檔)| 上游 ORFS 的 `sky130hd/rcx_patterns.rules` 是**跨平台 symlink**(`→ ../sky130hs/rcx_patterns.rules`,hd/hs 共用);外部 repo 只封裝 hd → 解開即懸空;`find -type f` 天生排除 symlink,第一輪盤點因此誤判 | 外部 repo 封裝時以 `sky130hs` 的實體檔原樣取代 symlink(SOURCE.md 註記);盤點樹時 `find -type f -o -type l` |
+| netgen 裝置級 LVS 全線 mismatch(dfxtp 等每顆 cell 的 device 對不上)| ORFS platform 的 `cdl/sky130hd.cdl` 把 PDK 的 `special_nfet_01v8`/`special_pfet_01v8_hvt` **改寫成一般 `nfet_01v8`** — 與真實幾何(magic 抽出 `sky130_fd_pr__*`)不符;且 magic 對共用擴散的串疊電晶體用合併多腳裝置表示,CDL 逐一裝置 — 需要 OpenLane 特調 setup 才能裝置級全比 | LVS 走 **gate 級(blackbox)**:兩側 cell 砍成空 subckt + netgen `model blackbox on`、剝頂層 VDD/VSS(magic 電源命名 vs CDL 隱式 net)、濾 tapvpwrvgnd(純 well-tie 無電晶體;ORFS `REMOVE_CELLS_FOR_LEC` 同款)→ `Netlists match uniquely`。配方與已知限制 = tests/orfs/README.md;裝置級 = todo B7 |
+| fetch-external.sh `name已: unbound variable` | bash 把 CJK 字元當識別字元:`"$name已"` 被解析成變數 `name已`(set -u 直接炸)| 變數名後接非 ASCII 文字一律 `${name} 已`(花括號隔離)|
+
 ## slim 規則的潛伏雷(2026-12-13 Linux fresh-tree 抓到)
 
 | 症狀 | 根因 | 修法 |

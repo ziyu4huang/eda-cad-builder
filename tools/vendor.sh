@@ -430,6 +430,25 @@ mkdir -p "$V/ibex/vendor/lowrisc_ip/dv/sva"
 curl -sSL --retry 3 -o "$V/ibex/vendor/lowrisc_ip/dv/sva/dv_fcov_macros.svh" \
     "https://raw.githubusercontent.com/lowRISC/opentitan/$IBEX_IP_REV/hw/dv/sv/dv_utils/dv_fcov_macros.svh"
 
+# ---------------- Phase 7:ORFS(OpenROAD-flow-scripts)相容層 ----------------
+# pin tag 26Q4(與 vendored OpenROAD 同 release)。上游解壓 ~1.0GB,九成是
+# platforms/(793MB,PDK 資料)與大設計 — 只留「flow 本體」與本 suite 有平台的
+# 小設計(whitelist 見下;切分規則 = docs/external-repos.md §5):
+#   flow/{Makefile,README.md,scripts,util,test} + designs/src/{gcd,riscv32i}
+#   + designs/sky130hd/{gcd,riscv32i}
+# platforms/sky130hd(20MB)歸 external eda-cad-builder-pdk-sky130 — builder/pdk-sky130.sh
+# 解到 share/orfs/flow/platforms/sky130hd(ORFS 以 $(FLOW_HOME)/platforms/<name> 尋址)。
+# 其餘 platform(asap7/nangate45/gf180/ihp…)與大設計(ariane/bp/coyote/microwatt…)
+# 不進;ibex 設計需 sv2v 轉換(ORFS 路線),本 suite 的 Ibex 綜合走 read_slang,A6 另案。
+fetch_tar orfs https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts/archive/refs/tags/26Q4.tar.gz
+ORFS_KEEP="flow/Makefile flow/README.md flow/scripts flow/util flow/test \
+    flow/designs/src/gcd flow/designs/src/riscv32i \
+    flow/designs/sky130hd/gcd flow/designs/sky130hd/riscv32i"
+mkdir -p "$V/orfs.keep"
+# whitelist 複製用 tar(macOS BSD cp 無 --parents;tar 兩平台皆有且保目錄結構)
+tar -cf - -C "$V/orfs" $ORFS_KEEP | tar -xf - -C "$V/orfs.keep"
+rm -rf "$V/orfs" && mv "$V/orfs.keep" "$V/orfs"
+
 # ============ B2/B3 樹 slim(2026-12-12;docs/repo-layout.md)=================
 # 原則(pitfalls「slim 刪 vendor 目錄」):每個目標先驗建置綁定才動手。
 # 已驗「不可刪」:gmp/mpfr/bison tests(SUBDIRS/ac_config 綁定)、swig Doc/Manual

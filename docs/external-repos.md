@@ -8,12 +8,15 @@
 
 | repo | 內容 | 體積 | pin(`vendor/EXTERNAL.txt`)|
 |---|---|---|---|
-| [eda-cad-builder-pdk-sky130](https://github.com/ziyu4huang/eda-cad-builder-pdk-sky130) | sky130 HD 家族(volare `sky130-c6d73a35`,2025-08-09):common、fd_pr、fd_pr_reram、fd_io、fd_sc_hd、fd_sc_hvl、sram_macros、ml_xx_hd | 391 MB(10 個分片)| `7691da00d599…` |
+| [eda-cad-builder-pdk-sky130](https://github.com/ziyu4huang/eda-cad-builder-pdk-sky130) | sky130 HD 家族(volare `sky130-c6d73a35`,2025-08-09):common、fd_pr、fd_pr_reram、fd_io、fd_sc_hd、fd_sc_hvl、sram_macros、ml_xx_hd + **ORFS sky130hd platform**(`tarballs/orfs-platform-sky130hd.tar.gz`,26Q4;upstream 的懸空 symlink `rcx_patterns.rules→sky130hs` 以實體檔取代)| 391 MB(11 個分片)| `0469eab4bbd6…` |
 | [eda-cad-builder-klayout](https://github.com/ziyu4huang/eda-cad-builder-klayout) | KLayout 0.30.14 cp312 wheel × 4 平台 + `install.sh` | 91 MB | `3b0ca775186e…` |
 
 core 端介面已落地:`vendor/EXTERNAL.txt`(pin)+ `tools/fetch-external.sh`(網路機取得 mirror
-到 `vendor/external/<name>/`,gitignored)。**消費端(builder/orfs 相容層)尚未接線** —
-那是 Phase 7 的工作。
+到 `vendor/external/<name>/`,gitignored)。**消費端已接線(Phase 7,2026-12-13)**:
+`builder/pdk-sky130.sh`(volare → `share/pdk/sky130` + platform → `share/orfs/flow/platforms/`)、
+`builder/klayout.sh`(wheel → site-packages + `bin/klayout` shim)、`builder/orfs.sh`
+(ORFS flow 子集 → `share/orfs`)。mirror 缺失時 builder **die 帶補救指引**;audit-offline.sh
+對 pins 獨立檢查(mirror 在 = 驗 commit+manifest,缺 = SKIP 帶理由)。
 
 ## 1. 切分規則
 
@@ -181,3 +184,11 @@ ORFS 建置期依賴:python3 + pyyaml + jinja2(套件已有)、以及 `OPENROAD_
 `YOSYS_EXE` / `KLAYOUT_EXE` 三個環境變數指向本 suite 的 binary。core 的 ORFS component
 是純腳本(無編譯):vendor 子集 → 佈進 `share/orfs`,`environment` 設變數,
 `make DESIGN_CONFIG=…` 即可用。
+
+**落地現況(2026-12-13,Phase 7)**:上表的 sky130hd 決策已執行 — platform 目錄
+(21 檔,3.2 MB tarball)進 pdk-sky130 external repo、其餘不取(hs/ram/io 需求
+未出現,維持「有需要再封裝」);ORFS 子集 = `vendor/src/orfs` 1.2 MB
+(`flow/{Makefile,scripts,util,test}` + `designs/src/{gcd,riscv32i}` +
+`designs/sky130hd/{gcd,riscv32i}`)。實績:sky130hd/gcd 以套件工具鏈
+e2e(synth→P&R→GDS)+ Magic DRC 0 + netgen LVS match(verify 77 項;
+signoff 走 Magic/netgen × sky130A,ORFS 內附 klayout DSL deck 需 CLI = B5)。

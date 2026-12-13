@@ -103,4 +103,39 @@ else
     echo "PASS: vendor/src 無建置產物殘留"
 fi
 
+# external repo pins(vendor/EXTERNAL.txt;契約 docs/external-repos.md §2):
+# mirror 在 → 驗 commit 對齊 pin + repo 自帶 manifest;缺 → SKIP 帶理由
+# (mirror 是 gitignored 的本地實體,離線機以 tar/bundle 搬入;缺漏時消費組件
+#  [pdk-sky130/klayout] 不在建置閉包 — builder 對缺失直接 die,這裡只記 SKIP)
+ext_total=0; ext_skip=0; ext_check=0
+while read -r name url commit; do
+    case "$name" in ''|\#*) continue ;; esac
+    ext_total=$((ext_total+1))
+    d="vendor/external/$name"
+    if [ ! -d "$d" ]; then
+        echo "SKIP: external $name mirror 缺失(pin $url @ ${commit:0:9})— 消費組件不在建置閉包;網路機 tools/fetch-external.sh 後搬入"
+        ext_skip=$((ext_skip+1))
+        continue
+    fi
+    if command -v git >/dev/null 2>&1 && git -C "$d" rev-parse HEAD >/dev/null 2>&1; then
+        cur=$(git -C "$d" rev-parse HEAD 2>/dev/null)
+        if [ "$cur" != "$commit" ]; then
+            echo "FAIL: external $name mirror @ ${cur:0:9} ≠ pin ${commit:0:9}(網路機跑 tools/fetch-external.sh 更新)"
+            fails=1
+            continue
+        fi
+    fi
+    if [ -f "$d/MANIFEST.sha256" ]; then
+        (cd "$d" && shasum -a 256 -c --quiet MANIFEST.sha256 >/dev/null 2>&1) \
+            || (cd "$d" && shasum -a 256 -c MANIFEST.sha256 >/dev/null 2>&1) \
+            || { echo "FAIL: external $name 的 MANIFEST.sha256 驗證失敗"; fails=1; continue; }
+    fi
+    ext_check=$((ext_check+1))
+done < vendor/EXTERNAL.txt
+if [ "$ext_check" -gt 0 ]; then
+    echo "PASS: external pins(commit 對齊 + manifest)($ext_check/$ext_total 個 mirror 驗證)"
+elif [ "$ext_skip" -gt 0 ]; then
+    echo "SKIP: external pins 全數 mirror 缺失($ext_skip/$ext_total)— 建置不含 external 消費組件"
+fi
+
 exit $fails

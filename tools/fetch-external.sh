@@ -38,7 +38,7 @@ while read -r name url commit; do
         git -C "$dir" checkout -q --detach FETCH_HEAD
         git -C "$dir" gc -q --prune=now
     else
-        echo "==> [external] $name已是 pin 的 commit(${commit:0:9})"
+        echo "==> [external] ${name} 已是 pin 的 commit(${commit:0:9})"
     fi
     # 完整性:repo 自帶的 manifest(有的話)
     if [ -f "$dir/MANIFEST.sha256" ]; then

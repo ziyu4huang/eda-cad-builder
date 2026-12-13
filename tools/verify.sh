@@ -610,6 +610,69 @@ else
     bad "yosys read_slang 綜合 Ibex(見 $IW/slang_synth.log)"
 fi
 
+# ============ Phase 7:ORFS 相容層 + sky130(KLayout / GDS / DRC / LVS)============
+# ORFS(share/orfs)+ volare sky130(share/pdk/sky130)+ klayout shim 三組件合流:
+# ORFS 內建設計(sky130hd/gcd)以本 suite 的 yosys/openroad/klayout 跑完
+# synth → P&R → GDS,再以 Magic(DRC)與 netgen(LVS)對 sky130A 做 signoff。
+# work 全落在 $OW(WORK_HOME),不汙染 stage;e2e ~3-5 min(verify 最重的一項)。
+guard klayout
+run "klayout shim -v(KLayout 0.30.14 wheel + batch 介面)" klayout -v
+
+guard orfs,pdk-sky130,klayout,openroad,yosys,magic,netgen
+OW="$WORK/orfs"; mkdir -p "$OW"
+OF="$STAGE_ROOT/share/orfs/flow"
+# 結果樹全部導向 WORK_HOME(ORFS 的 WORK_HOME 契約)— stage share/orfs 只放腳本,
+# 驗證不在 stage 內寫任何產物(鐵則 2:stage 樹共用)
+export YOSYS_EXE="$STAGE_ROOT/bin/yosys" OPENROAD_EXE="$STAGE_ROOT/bin/openroad"
+export OPENSTA_EXE="$STAGE_ROOT/bin/sta"
+export KLAYOUT_CMD="$STAGE_ROOT/bin/klayout" KLAYOUT_EXE="$STAGE_ROOT/bin/klayout"
+export PDK_ROOT="$STAGE_ROOT/share/pdk"
+# ⚠️ goal 位置吃不到 makefile 變數(make 在讀 makefile 前就展開命令列目標)→
+# 6_final.cdl 用 WORK_HOME 下的絕對路徑指名(make all/gds 先寫盤,byproduct 時序安全)
+if ( cd "$OF" && WORK_HOME="$OW" make DESIGN_CONFIG=designs/sky130hd/gcd/config.mk \
+        all gds "$OW/results/sky130hd/gcd/base/6_final.cdl" ) > "$OW/flow.log" 2>&1; then
+    ok "ORFS e2e:sky130hd/gcd 以套件工具鏈跑完 synth→P&R→GDS→CDL(make all gds + 6_final.cdl)"
+else
+    bad "ORFS e2e sky130hd/gcd(見 $OW/flow.log)"
+fi
+# GDS 讀回(klayout.db;對 ORFS 產物本身,非 fixture)
+GDS="$OW/results/sky130hd/gcd/base/6_final.gds"
+if [ -f "$GDS" ] \
+   && "$STAGE_ROOT/bin/python3" "$REPO_ROOT/tests/orfs/gds_readback.py" "$GDS" gcd 50 10 \
+        > "$OW/gds_read.log" 2>&1; then
+    ok "klayout.db 讀回 ORFS GDS($(grep -o 'top=gcd cells=[0-9]* layers=[0-9]*' "$OW/gds_read.log"))"
+else
+    bad "klayout.db 讀回 ORFS GDS(見 $OW/gds_read.log)"
+fi
+# Magic DRC(sky130A 全規則;26Q4 ORFS 自己的 DRC 走 klayout deck,需 CLI = B5 缺口)
+if ( cd "$OW" && GDS_FILE="$GDS" \
+        PDK_TECH="$PDK_ROOT/sky130/sky130A/libs.tech/magic/sky130A.tech" TOP=gcd \
+        magic -T "$PDK_ROOT/sky130/sky130A/libs.tech/magic/sky130A.tech" \
+        -dnull -noconsole < "$REPO_ROOT/tests/orfs/signoff_drc.tcl" > drc.log 2>&1 ) \
+   && grep -q "^DRC-VIOLATIONS: 0$" "$OW/drc.log"; then
+    ok "Magic DRC(sky130A):ORFS routed GDS 零違規"
+else
+    bad "Magic DRC sky130A(見 $OW/drc.log)"
+fi
+# netgen LVS(gate 級;配方見 tests/orfs/lvs_prep.py 的註解 — 裝置級為已知限制)
+if ( cd "$OW" && GDS_FILE="$GDS" \
+        PDK_TECH="$PDK_ROOT/sky130/sky130A/libs.tech/magic/sky130A.tech" TOP=gcd \
+        magic -T "$PDK_ROOT/sky130/sky130A/libs.tech/magic/sky130A.tech" \
+        -dnull -noconsole < "$REPO_ROOT/tests/orfs/signoff_extract.tcl" > extract.log 2>&1 ) \
+   && "$STAGE_ROOT/bin/python3" "$REPO_ROOT/tests/orfs/lvs_prep.py" \
+        "$OW/gcd.spice" "$OW/results/sky130hd/gcd/base/6_final.cdl" \
+        "$PDK_ROOT/sky130/sky130A/libs.ref/sky130_fd_sc_hd/cdl/sky130_fd_sc_hd.cdl" \
+        "$OW" >> "$OW/lvs_prep.log" 2>&1 \
+   && ( cd "$OW" && LVS_LAY="$OW/gcd_bb.spice" LVS_SCH="$OW/gate_nb.cdl" TOP=gcd \
+        PDK_NETGEN_SETUP="$PDK_ROOT/sky130/sky130A/libs.tech/netgen/sky130A_setup.tcl" \
+        LVS_LOG="$OW/lvs.log" \
+        netgen-lvs -batch source "$REPO_ROOT/tests/orfs/signoff_lvs.tcl" > lvs.out 2>&1 ) \
+   && grep -q "Netlists match uniquely" "$OW/lvs.out" "$OW/lvs.log" 2>/dev/null; then
+    ok "netgen LVS(sky130A):ORFS 版圖萃取 vs gate 網表 — Netlists match uniquely"
+else
+    bad "netgen LVS sky130A(見 $OW/lvs.out / lvs_prep.log / extract.log)"
+fi
+
 echo "== summary: $pass pass, $fail fail, $skip skip =="
 if [ "$fail" -ne 0 ]; then exit 1; fi
 # 全量建置(marker 缺席 = 全建或 P3a 前的舊 stage)→ SKIP 必須為 0(守衛誤傷在此現形)

@@ -50,7 +50,7 @@ tools/build.sh                     # 全量離線建置 → output/stage
 # GROUP=<g1,g2> / STAGE=<stage>    # 選擇性建置(群組閉包 / 階段前綴;單一真相表 =
 #                                  # builder/components.tsv;與 ONLY/START 互斥)
 # tools/build.sh --list / --check / --list-sources   # 乾跑 / 校驗 / 來源食譜
-tools/verify.sh                    # 72 項煙囪驗證(全綠 = 建置可信)
+tools/verify.sh                    # 77 項煙囪驗證(全綠 = 建置可信)
 tools/xls2gds.sh                   # MVP:XLS DSLX spec → GDS 全鏈(mac16)
 tools/regression.sh                # 上游回歸 → docs/regression-baseline-<os>-<arch>.md(自動重產)
                                    # SUITES='<glob>' 可選擇性執行(前置鏈自動帶入;未選記 NOTRUN;
@@ -105,7 +105,7 @@ tools/test-linux-docker.sh         # Linux 斷網驗證(階段一備映像 → �
 ## 驗收標準(改動完成 = 全部成立)
 
 1–3 可用 `tools/baseline.sh local` 一鍵跑完並自動對 commit 版 baseline 做 suite diff:
-1. `tools/verify.sh` 全綠(目前 **72 項**,兩平台)。
+1. `tools/verify.sh` 全綠(目前 **77 項**,兩平台)。
 2. `tools/regression.sh` 兩平台 0 FAIL(重跑與 baseline 一致;速度數字僅供相對對照)。
    baseline doc(`docs/regression-baseline-<os>-<arch>.md`)隨改動一起 commit — doc git 欄
    記當時 commit,`tools/baseline.sh report` 可查新鮮度。
