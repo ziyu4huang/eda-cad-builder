@@ -6,9 +6,11 @@
 # 用法:tools/make_cvdp_taskpack.sh [PER_BUCKET]   # 每 (cid,difficulty) 桶取前 N
 #       題;全量 = tools/make_cvdp_taskpack.sh 999(2026-12-13 AB2 = 999)
 # 選題 = 決定性:桶內按 id 排序取前 N 個通過過濾的題 — 同 cache 重跑必產同 pack。
-# 過濾(nonagentic no_commercial 面;cid007 synth/lint 另立 verifier 再收):
-#   1. harness 有 cocotb TB(官方 .env MODULE 清單;無 MODULE 欄 = 全部 test_*.py);
-#      無 synth.py/lint.py/Dockerfile.synth
+# 過濾(nonagentic no_commercial 面):
+#   1. harness 有 cocotb TB(官方 .env MODULE 清單;無 MODULE 欄 = 全部 test_*.py)。
+#      cid007 的 synth / lint 面(官方 docker-compose 第二 service)自 SL3-B 起經
+#      cid007-synth / cid007-lint verifier 轉錄收題(見下方「cid007 face 面」);
+#      face 提取失敗仍歸 cid007_synthlint 拒收
 #   2. reference 必為空(官方抽掉;非空 = 汙染,拒收)
 #   3. build parameters 可全萃為整數(test_runner 的 parameter/parameters = {…};
 #      預設值來源 = 函式簽名 / os.getenv 預設 / parametrize 單值 / plain 常數
@@ -44,13 +46,39 @@
 #      sweep_env_collapsed = 已記差異);無預設值 → sweep_env_gap
 #   S5 plusargs 面:verifier 只支援單一 plusarg sweep 且與 param_sweep 互斥 —
 #      TB 讀多個 plusargs → plusargs_gap;與 param_sweep 併存 → plusargs_sweep
-#   動態(SELFTEST=1;需 stage python + _variants/cocotb2 + iverilog 已建置):
+# cid007 face 面(SL3-B;2026-12-14)— 官方判準 = docker-compose 兩 service 都過:
+#   sanity(pytest test_runner.py)+ synth(pytest synth.py)| lint(pytest lint.py)。
+#   face 以 compose 的 service 為準、不以 src/ 內的檔案為準(v1.1.0 實測:9 題的
+#   synth.py 是未接線殘留 — compose 只跑 lint)。任一面提取失敗 = 整題回退
+#   cid007_synthlint 拒收(gap 記在 note),不硬湊。
+#   synth:判準軸逐題自 synth.py「代碼內容」解析(先剝註解)— MODE = percent(每鍵都
+#      須下降且降幅 ≥ PERCENT_鍵)| any-pct(任一鍵達門檻)| any(任一鍵下降)| none
+#      (改善段整段註解掉 = 只看 log 無 error)× STRICT_REGEX × ASSERT_RC;已知形外
+#      = 拒收。src/synth.tcl 原文只改路徑前綴(/code/rtl→rtl、/code/rundir→rundir、
+#      /code/scripts→scripts),判準零改動;before = context 快照(private/face/before)。
+#      已記差異:.env 的 CELLS/WIRES 是官方 yosys(版本不可考)的絕對值,本工具鏈
+#      (0.71+)的 stat 是緊湊格式且數值不同 → verifier 當場重綜合 before 設計當基線,
+#      官方值只記進 private/face/synth.judge(OFFICIAL_*)供查。
+#   lint :lint_config.vlt(verilator_config waiver)原樣;官方指令原樣
+#      (verilator --lint-only -Wall -Wno-EOFNEWLINE);verilator 版本差異(-Wall 規則
+#      集、waiver 的 -match 措辭)= 已記差異。
+#   MODULE 非 test_ 前綴的 lint 題(FACE_ONLY_LINT 白名單,嚴格限 v1.1.0 實測的 3 題):
+#      官方 cocotb runner 接受任意 module 名,但 cocotb2 verifier 的 test_*.py glob
+#      模組面不收 → sim 面不轉錄,僅收 lint 面 = 已記差異(note face_only_lint)。
+# 動態(SELFTEST=1;需 stage python + _variants/cocotb2 + iverilog 已建置;D3 另需
+#   yosys / verilator):
 #   D1 TB 動態 import(cocotb2 variant 環境,暖機後):ModuleNotFoundError → tb_import
 #   D2 stub 煙囪(stub-copy 跑 cocotb2 verifier,預算 SELFTEST_BUDGET 秒;class 由
 #      ab.py 判):harness-error → smoke_harness-error;compile-error 只放行「stub
-#      本質不可編譯」兩形 = 題目要求改名/新增 top(top-rename)或引入參數
-#      (param-introduce)— 編譯錯誤僅此一形才放行,計 smoke_inherent;其餘 →
-#      smoke_compile-error。validity(無起點檔)/ tb-fail / timeout / pass = sim 有跑
+#      本質不可編譯」三形 = 題目要求改名/新增 top(top-rename)、引入參數
+#      (param-introduce)、lint 題的起點設計帶 iverilog 硬錯(lint-hard-error:SL3-B,
+#      該題 lint 面的隔離煙囪對同一份起點設計報 verilator %Error-<RULE> 才算)—
+#      編譯錯誤僅此三形才放行,計 smoke_inherent;其餘 → smoke_compile-error。
+#      validity(無起點檔)/ tb-fail / timeout / pass = sim 有跑
+#   D3 cid007 face 隔離煙囪:主煙囪在首個 FAIL 即停(sim 不過的題輪不到 face
+#      verifier)→ 每支 face verifier 以「只含該條目」的 task.yaml 另跑 stub:必須
+#      跑到判決(class ∈ tb-fail / pass 且 log 無 HARNESS 行)— before 設計在本工具鏈
+#      綜合失敗 / lint 工具自身炸 = smoke_face_<verifier> 拒收
 # pack 目錄 = 產生器輸出的唯一真相:逐題原子替換(舊版產生器不再輸出的檔案不
 # 殘留 — 殘留的 test_*.py 仍會被 verifier glob 吃到)+ 本輪未取的題目目錄清除
 # (CVDP_PACK_DIR 尾碼為 cvdp 時才清;共用 stage 樹與此無關)。
@@ -1110,13 +1138,281 @@ def top_file_of(top, files, ctx_base):
     return None
 
 
+# ── SL3-B:cid007 synth / lint 面(官方 docker-compose 第二 service 的忠實轉錄)─────
+# 官方判準 = sanity + (synth | lint) 兩 service 都過。face 以 compose 的 service 為準:
+# v1.1.0 實測 src/ 內的 synth.py 有 9 題是未接線殘留(compose 只跑 lint;該 synth.py
+# 無對應 synth.tcl、.env 基線為 0、assert(error == 0) 的 error 是 os.remove 的回傳值)
+# — 不構成判準,不轉錄、也不進 private/tb。
+FACE_ONLY_LINT = frozenset((
+    'cvdp_copilot_car_parking_management_0031',
+    'cvdp_copilot_elevator_control_0033',
+    'cvdp_copilot_elevator_control_0036',
+))
+# 已知形(官方 synth.py 11 版 / lint.py 4 版的全部語義變體;正規化空白後逐字比對)
+_SYNTH_STRICT = r"re.search(r'\berror\b[:;.\s]', line.lower())"
+_SYNTH_LOOSE = '"error" in line.lower()'
+_SYNTH_THR = 'difference < 0 and variation >= percent_limit'
+_SYNTH_NOTHR = 'difference < 0'
+_SYNTH_FIXED = (                # (軸名, 必須出現的官方形;缺 = 已知形外)
+    ('cmd', r'cmd\s*=\s*"yosys -s (?:/src|/code/scripts)/synth\.tcl'
+            r' -l /code/rundir/synth\.log"'),
+    ('log', r'log_file\s*=\s*"/code/rundir/synth\.log"'),
+    ('stats', r'stats_after\[f"Number of \{key\}"\]'),
+    ('baseline', r'value_before\s*=\s*int\(os\.environ\.get\(up_key\)\)'),
+    ('up_key', r'up_key\s*=\s*str\(key\)\.upper\(\)'),
+    ('diff', r'difference\s*=\s*value_after\s*-\s*value_before'),
+    ('variation', r'variation\s*=\s*\(\(value_before\s*-\s*value_after\)\s*/\s*'
+                  r'value_before\)\s*\*\s*100'),
+)
+_SYNTH_IMPROVE_FORMS = frozenset(('stats', 'baseline', 'up_key', 'diff', 'variation'))
+_LINT_CMD = ('verilator --lint-only -Wall -Wno-EOFNEWLINE /src/lint_config.vlt '
+             '$VERILOG_SOURCES > lint_results.log 2>&1')
+
+
+class _FaceGap(Exception):
+    """face 提取遇已知形外 / 官方自身不可跑 — 回退原桶(cid007_synthlint)拒收。"""
+
+
+def compose_services(dc):
+    """docker-compose.yml → {service: {key: value}}(service = 縮排 2 的 `name:`;
+    其下縮排 key: value;list 項 `- …` 不取)。"""
+    svc, cur = {}, None
+    for line in dc.splitlines():
+        m = re.match(r'^  (\w+):\s*$', line)
+        if m:
+            cur = svc.setdefault(m.group(1), {})
+        elif cur is not None:
+            kv = re.match(r'^\s+([\w-]+)\s*:\s*(.*?)\s*$', line)
+            if kv:
+                cur[kv.group(1)] = kv.group(2)
+    return svc
+
+
+def face_services(files):
+    """官方 compose 的第二 service → ({'synth': 'src/synth.py', 'lint': 'src/lint.py'},
+    異常清單)。service 在、但 command 不是 `pytest /src/<x>.py [-s] -v` 或對應檔
+    不在 harness = 異常(呼叫端整題拒收)。"""
+    svc = compose_services(files.get('docker-compose.yml', ''))
+    out, bad = {}, []
+    for name in ('synth', 'lint'):
+        if name not in svc:
+            continue
+        cmd = ' '.join(svc[name].get('command', '').split())
+        path = 'src/%s.py' % name
+        if re.fullmatch(r'pytest /src/%s\.py(?: -s)? -v' % name, cmd) and path in files:
+            out[name] = path
+        else:
+            bad.append('compose_%s:%s' % (name, cmd or '(無 command)'))
+    return out, bad
+
+
+def _synth_axes(code):
+    r"""官方 synth.py 的語義軸 — 逐題從「代碼內容」解析(先剝註解:上游有整段改善
+    邏輯被註解掉的版本,字串比對 `'percent_limit' in code` 會誤判)。
+
+    MODE         percent  每鍵都須 after < before 且降幅 ≥ PERCENT_鍵(全過才過;
+                          官方 `improvement_status[key] = True` + `all(...)`)
+                 any-pct  任一鍵 after < before 且降幅 ≥ PERCENT_鍵 即過
+                 any      任一鍵 after < before 即過(無門檻)
+                 none     不比改善(改善段整段註解掉;log 無 error 即過)
+    STRICT_REGEX 1 = `re.search(r'\berror\b[:;.\s]', line.lower())`;
+                 0 = `"error" in line.lower()`(子串,更嚴)
+    ASSERT_RC    1 = `X = synth()` 之後緊接 `assert X == 0`(yosys rc 入判準)
+    已知形外一律 _FaceGap(不猜)。
+    """
+    c = _nocomment(code)
+    for name, pat in _SYNTH_FIXED:
+        if name in _SYNTH_IMPROVE_FORMS:
+            continue          # 改善段的形:只在改善段有作用時才要求(none 模式整段註解掉)
+        if not re.search(pat, c):
+            raise _FaceGap('synth_%s 形未知' % name)
+    axes = {}
+    m = re.search(r'(?m)^[ \t]*if\s+(.+?)\s*:\s*\n[ \t]*has_error\s*=\s*True', c)
+    cond = ' '.join(m.group(1).split()) if m else ''
+    if cond == _SYNTH_STRICT:
+        axes['strict_regex'] = 1
+    elif cond == _SYNTH_LOOSE:
+        axes['strict_regex'] = 0
+    else:
+        raise _FaceGap('synth_error_scan 未知形(%s)' % (cond[:60] or '無 has_error'))
+    loop = re.search(r'(?m)^([ \t]*)for\s+\w+\s+in\s+improvs\s*:', c)
+    lines = c.split('\n')
+    if not loop:
+        if re.search(r'\b(improvement_found|percent_limit|improvs)\b', c):
+            raise _FaceGap('synth_improvement 未知形(無 for-in-improvs 迴圈)')
+        axes['mode'] = 'none'
+    else:
+        i0 = c.count('\n', 0, loop.start())
+        depth = len(loop.group(1))
+        cond2 = stmt = None
+        for j in range(i0 + 1, len(lines)):
+            l = lines[j]
+            if l.strip() and len(l) - len(l.lstrip()) <= depth:
+                break                          # 去縮排 = 迴圈結束
+            mi = re.match(r'^\s*if\s+(.+?)\s*:\s*$', l)
+            if mi:
+                cond2 = ' '.join(mi.group(1).split())
+                k = j + 1
+                while k < len(lines) and not lines[k].strip():
+                    k += 1
+                stmt = ' '.join(lines[k].split()) if k < len(lines) else ''
+                break
+        all_agg = bool(re.search(r'improvement_found\s*=\s*all\(', c))
+        for name, pat in _SYNTH_FIXED:     # 改善段有作用 → 其構成形的官方形都要在
+            if name in _SYNTH_IMPROVE_FORMS and not re.search(pat, c):
+                raise _FaceGap('synth_%s 形未知' % name)
+        thr = cond2 == _SYNTH_THR
+        if cond2 is None or not (thr or cond2 == _SYNTH_NOTHR):
+            raise _FaceGap('synth_improvement 未知形(%s)' % cond2)
+        if thr and not re.search(r'int\(\s*os\.environ\.get\(\s*f"PERCENT_\{up_key\}",\s*"0"\s*\)\s*\)', c):
+            raise _FaceGap('synth_percent_limit 無定義')
+        if thr and stmt == 'improvement_status[key] = True' and all_agg:
+            axes['mode'] = 'percent'
+        elif stmt == 'improvement_found = True' and not all_agg:
+            axes['mode'] = 'any-pct' if thr else 'any'
+        else:
+            raise _FaceGap('synth_improvement 未知形(%s / %s)' % (cond2, stmt))
+    ma = re.search(r'(?m)^[ \t]*(\w+)\s*=\s*synth\(\)[ \t]*\n(?:[ \t]*\n)*[ \t]*assert\b[^\n]*\b\1\b', c)
+    axes['assert_rc'] = 1 if ma else 0
+    return axes
+
+
+def _synth_face(files, env, ctx, top):
+    """synth 面 → {'top','mode','strict_regex','assert_rc','keys','pct','official',
+    'tcl','srcs','before'};不可忠實轉錄 = _FaceGap。"""
+    axes = _synth_axes(files['src/synth.py'])
+    if 'ERROR' in env:
+        raise _FaceGap('synth_ERROR 環境變數分支(官方 before 有 error 的形)')
+    tcl = files.get('src/synth.tcl')
+    if tcl is None:
+        raise _FaceGap('synth_tcl_missing(src/ 無 synth.tcl)')
+    # 僅路徑前綴改寫(官方容器掛載點 → verifier 的相對佈局),判準零改動
+    tcl = re.sub(r'(?<![\w/])/code/(rtl|rundir|scripts)\b', r'\1', tcl)
+    if re.search(r'(?<![\w/])/(?:code|src)/', tcl):
+        raise _FaceGap('synth_tcl_abs_path(改寫後仍含容器絕對路徑)')
+    mt = re.search(r'(?m)^\s*hierarchy\s+-check\s+-top\s+(\w+)\s*$', tcl)
+    if not top or not mt or mt.group(1) != top:
+        raise _FaceGap('synth_top_mismatch(tcl hierarchy -top %s vs .env TOPLEVEL %s)'
+                       % (mt.group(1) if mt else '(無)', top))
+    ms = re.search(r'(?m)^\s*synth\s+(?:-\S+\s+)*-top\s+(\w+)', tcl)
+    if ms and ms.group(1) != top:
+        raise _FaceGap('synth_top_mismatch(tcl synth -top %s vs .env TOPLEVEL %s)'
+                       % (ms.group(1), top))
+    # read_verilog 的檔案引數(旗標略過):glob 或逐檔,皆須在 rtl/ 下(DUT 佈局)
+    srcs = []
+    for line in tcl.splitlines():
+        mr = re.match(r'^\s*read_verilog\b(.*)$', line)
+        if mr:
+            srcs += [tok for tok in mr.group(1).split() if not tok.startswith('-')]
+    if not srcs:
+        raise _FaceGap('synth_src_missing(tcl 無 read_verilog 檔案引數)')
+    ctx_base = {os.path.basename(k) for k in ctx}
+    for tok in srcs:
+        if not tok.startswith('rtl/') or tok.endswith('/'):
+            raise _FaceGap('synth_src_layout(%s 不在 rtl/)' % tok)
+        if not re.search(r'[*?\[]', tok) and tok[4:] not in ctx_base:
+            raise _FaceGap('synth_src_not_in_context(逐檔引數 %s)' % tok)
+    before = {}
+    for k, v in ctx.items():
+        base = os.path.basename(k)
+        if base in before and before[base] != v:
+            raise _FaceGap('synth_before_collision(context 檔名撞車 %s)' % base)
+        before[base] = v
+    if not before:
+        raise _FaceGap('synth_before_empty(context 空)')
+    keys = env.get('IMPROVEMENTS', '').split()
+    official, pct = {}, {}
+    for k in keys:
+        if not re.fullmatch(r'[a-z][a-z_]*', k):
+            raise _FaceGap('synth_key_unknown(%s)' % k)
+        v = env.get(k.upper())
+        p = (env.get('PERCENT_' + k.upper()) or '').strip()
+        if axes['mode'] == 'none':
+            # 不比改善:基線 / 門檻只是記錄(官方程式碼也不讀)
+            if _int(v or '') is not None:
+                official[k] = _int(v)
+            continue
+        if _int(v or '') is None:
+            raise _FaceGap('synth_baseline(%s=%r 非整數)' % (k.upper(), v))
+        official[k] = _int(v)
+        if p and _int(p) is None:
+            raise _FaceGap('synth_percent(PERCENT_%s=%r 非整數)' % (k.upper(), p))
+        pct[k] = _int(p) if p else 0
+    if axes['mode'] != 'none' and not keys:
+        raise _FaceGap('synth_improvements_empty(.env 無 IMPROVEMENTS)')
+    return {'top': top, 'mode': axes['mode'], 'strict_regex': axes['strict_regex'],
+            'assert_rc': axes['assert_rc'], 'keys': keys, 'pct': pct,
+            'official': official, 'tcl': tcl, 'srcs': srcs, 'before': before}
+
+
+def _lint_face(files, env):
+    """lint 面 → {'vlt'(原樣), 'sources'(官方 VERILOG_SOURCES 順序)};不可轉錄 = _FaceGap。"""
+    code = files.get('src/lint.py', '')
+    cmds = [' '.join(m.split()) for m in re.findall(r'cmd\s*=\s*"([^"]*)"', code)]
+    if cmds != [_LINT_CMD]:
+        raise _FaceGap('lint_cmd_unknown(%s)' % (cmds[:1] or ['無 cmd']))
+    if not re.search(r'assert\s+subprocess\.run\(cmd,\s*shell=True\)\.returncode\s*==\s*0', code):
+        raise _FaceGap('lint_assert_unknown')
+    if 'src/lint_config.vlt' not in files:
+        raise _FaceGap('lint_vlt_missing(src/ 無 lint_config.vlt)')
+    if not env.get('VERILOG_SOURCES', '').split():
+        raise _FaceGap('lint_sources_empty(.env 無 VERILOG_SOURCES)')
+    return {'vlt': files['src/lint_config.vlt'], 'sources': env['VERILOG_SOURCES'].split()}
+
+
+def _extract_face(files, env, ctx, svc):
+    """官方 compose 的 synth / lint service → ([(verifier 名, 轉錄內容)], gap 清單)。
+
+    verifier 名 = tools/agentbench/verifiers/<名>.sh;順序 synth → lint(官方 compose 的
+    service 序;兩者並存 = 兩支都跑)。gap 非空 = 該面不可忠實轉錄。
+    """
+    faces, gaps = [], []
+    if 'synth' in svc:
+        try:
+            faces.append(('cid007-synth', _synth_face(files, env, ctx, env.get('TOPLEVEL'))))
+        except _FaceGap as e:
+            gaps.append(str(e))
+    if 'lint' in svc:
+        try:
+            faces.append(('cid007-lint', _lint_face(files, env)))
+        except _FaceGap as e:
+            gaps.append(str(e))
+    return faces, gaps
+
+
+def synth_judge(spec):
+    """private/face/synth.judge:KEY=VALUE 判準軸(cid007-synth.sh 讀;`#` 行記官方基線)。"""
+    lines = [
+        '# cid007-synth 判決檔(tools/make_cvdp_taskpack.sh 產生;非上游內容)= 逐題轉錄官方',
+        '# synth.py 的語義軸 + src/.env。verifier = tools/agentbench/verifiers/cid007-synth.sh。',
+        '# 已記差異:.env 基線是官方 yosys(版本不可考)的絕對值;本工具鏈的 stat 是緊湊格式',
+        '# 且數值不同 → 判準 = 當場重綜合 private/face/before(起點設計)vs agent 解的 stats;',
+        '# 官方值(OFFICIAL_*)僅供查,不作判準。',
+    ]
+    lines += ['#   OFFICIAL_%s=%d  PERCENT_%s=%s' % (
+        k.upper(), spec['official'][k], k.upper(),
+        spec['pct'][k] if spec['mode'] != 'none' else '(不比改善)')
+        for k in spec['keys'] if k in spec['official']]
+    lines += ['MODE=%s' % spec['mode'], 'STRICT_REGEX=%d' % spec['strict_regex'],
+              'ASSERT_RC=%d' % spec['assert_rc'],
+              'IMPROVEMENTS="%s"' % (' '.join(spec['keys']) if spec['mode'] != 'none' else '')]
+    if spec['mode'] != 'none':
+        lines += ['PCT_%s=%d' % (k.upper(), spec['pct'][k]) for k in spec['keys']]
+    lines += ['TOP=%s' % spec['top'], 'SRCS=%s' % ' '.join(spec['srcs'])]
+    if spec.get('topfile'):
+        lines.append('TOPFILE=%s' % spec['topfile'])   # 官方 toplevel 檔名(agent 單檔 → 改名成它)
+    return '\n'.join(lines) + '\n'
+
+
 def transcribe(r, notes):
     """單題靜態轉錄分析。
 
-    回 dict:ok=False → reason(歸類鍵;多因並存取 REASONS 序先者)+ note(全部成因);
+    回 dict:ok=False → reason(歸類鍵;多因並存取 REASONS 序先者)+ note(全部成因)+
+    gaps(cid007 face 提取的 gap 明細;無 = []);
     ok=True → top / deps / params / sweep(str | None)/ py_names(進 private/tb 的
     harness 檔)/ need_shim / extra_tests(MODULE 外上游 test 檔)/ plusargs /
-    collapsed(S4 坍縮鍵)。
+    collapsed(S4 坍縮鍵)/ faces([(verifier 名, 轉錄內容)];cid007 第二 service 面)/
+    lint_only(僅 lint 面:sim 面未轉錄)。
     """
     files = r['harness']['files']
     tid = r['id']
@@ -1131,18 +1427,30 @@ def transcribe(r, notes):
     tr = files.get('src/test_runner.py', '')
     tr_code = re.sub(r'(?m)^\s*#.*$', '', tr)   # 註解行不構成 parametrize/參數面
     tb_names, extra_tests, bad_mods = module_list(env, files)
-    if not tb_names:
+    # cid007 face(SL3-B):官方 compose 的第二 service;face 以 service 為準、不以
+    # src/ 內的 synth.py / lint.py 檔案為準(可能是未接線殘留)
+    svc, svc_bad = face_services(files)
+    faces, face_gaps = _extract_face(files, env, ctx, svc) if svc else ([], [])
+    face_gaps = ['compose_service %s' % x for x in svc_bad] + face_gaps
+    if face_gaps:
+        bad('cid007_synthlint', ' + '.join(face_gaps))
+    # MODULE 非 test_ 前綴的白名單 lint 題:sim 面不轉錄(已記差異),僅收 lint 面
+    lint_only = 'lint' in svc and tid in FACE_ONLY_LINT and not tb_names
+    if not tb_names and not lint_only:
         bad('no_tb')
-    if any(n.endswith(('synth.py', 'lint.py', 'Dockerfile.synth')) for n in files):
-        bad('cid007_synthlint')   # 綜合/lint 題型:另立 verifier 再收
+    if lint_only:
+        # 無 TB 可轉錄:TB 模組面 / 參數面 / env 讀取 / plusargs 面皆不適用
+        tb_names, extra_tests, bad_mods, tr_code = [], [], [], ''
     out = r.get('output') or {}
     if (out.get('response') or '').strip() or any(
             (v or '').strip() for v in (out.get('context') or {}).values()):
         bad('ref_leak')   # reference 非空 = 官方形態變了,拒收(汙染防線)
     if bad_mods:
         bad('module_missing', ','.join(bad_mods))
-    py_names = sorted(n for n in files if n.startswith('src/') and n.endswith('.py')
-                      and n != 'src/test_runner.py' and n not in extra_tests)
+    py_names = [] if lint_only else sorted(
+        n for n in files if n.startswith('src/') and n.endswith('.py')
+        and n != 'src/test_runner.py' and n not in extra_tests
+        and os.path.basename(n) not in ('synth.py', 'lint.py'))   # face 腳本不是 TB
     need_shim, bad_use, import_errs = tb_import_closure(files, py_names)
     if bad_use:
         bad('tb_needs_runner')
@@ -1168,6 +1476,11 @@ def transcribe(r, notes):
         tf = top_file_of(top, files, ctx_base)
         if tf is None:
             bad('top_ambig')
+    for _name, fx in faces:
+        # 官方 = 原地改 /code/rtl/<top 檔>:verifier 讓 before / after 的檔名字串一致
+        # (路徑字串會進 yosys 的自動命名物件,檔名不同 → 計數微差)
+        if tf is not None:
+            fx['topfile'] = tf
     deps = [os.path.basename(p) for p in env.get('VERILOG_SOURCES', '').split()]
     deps = [p for p in deps if p != tf]
     if [p for p in deps if p not in ctx_base]:
@@ -1195,7 +1508,7 @@ def transcribe(r, notes):
         order = [x for x in REASONS if x in found]
         if ev.why and order[0] in ('ambig_sweep', 'bad_params'):
             notes.append((tid, 'eval_unsolved', ' + '.join(ev.why[:3])))   # 白名單外的卡點
-        return {'ok': False, 'reason': order[0], 'gap': gap,
+        return {'ok': False, 'reason': order[0], 'gap': gap, 'gaps': face_gaps,
                 'note': ' + '.join('%s(%s)' % (x, found[x]) if found[x] else x
                                    for x in order),
                 'reasons': order}
@@ -1212,14 +1525,19 @@ def transcribe(r, notes):
             'sweep': sweep, 'py_names': py_names, 'need_shim': need_shim,
             'extra_tests': extra_tests, 'plusargs': plusargs,
             'collapsed': collapsed, 'gap': gap, 'ctx': ctx,
-            'ctx_roots': sorted({m for v in ctx.values() for m in ROOT_RE.findall(v)})}
+            'ctx_roots': sorted({m for v in ctx.values() for m in ROOT_RE.findall(v)}),
+            'faces': faces, 'lint_only': lint_only, 'module': env.get('MODULE')}
 
 
-def build_task(r, t):
-    """組 taskpack 檔案表 {相對路徑: 內容}(尚未落盤)+ hidden 清單。"""
+def build_task(r, t, only=None):
+    """組 taskpack 檔案表 {相對路徑: 內容}(尚未落盤)+ hidden 清單。
+
+    only = 只寫入該 verifier 條目(cid007 face 的隔離煙囪用;None = 全部條目)。
+    """
     files = r['harness']['files']
     tid, top, deps = t['id'], t['top'], t['deps']
     params, sweep, ctx = t['params'], t['sweep'], t['ctx']
+    faces, lint_only = t.get('faces') or [], t.get('lint_only')
     out = {}
     # public:spec.md(題目聲明)+ context 檔(agent 的起點 / 固定依賴)
     spec = ['%s' % r['input']['prompt'].strip(), '']
@@ -1240,6 +1558,10 @@ def build_task(r, t):
             spec += fixed + ['']
     spec.append('## 交付')
     spec.append('- RTL 檔放 `solution/*.sv`(module 名 `%s`)— 檔名不拘,toplevel 以參數為準。' % top)
+    if any(n == 'cid007-lint' for n, _fx in faces):
+        # 官方 -Wall 含 DECLFILENAME:本 harness 的交付檔名對 lint 題不適用「檔名不拘」
+        spec.append('- 本題另有官方 lint 判準(`verilator --lint-only -Wall`):交付檔名須與其內的'
+                    ' module 名一致(DECLFILENAME — 上一則「檔名不拘」的例外),且不得有 lint 警告。')
     out['public/spec.md'] = '\n'.join(spec)
     # private:tb(官方 MODULE 的 cocotb test modules + helper py;test_runner.py /
     # docker-compose 是 CVDP infra 的 pytest 包裝 — 本 harness 以 cocotb2 verifier 的
@@ -1252,6 +1574,19 @@ def build_task(r, t):
     if t['need_shim']:
         out['private/tb/test_runner/__init__.py'] = SHIM
         hidden.append('private/tb/test_runner/__init__.py')
+    # private/face(cid007 第二 service 面):官方 synth.tcl(僅路徑前綴改寫)/ 判決檔 /
+    # before 快照;lint_config.vlt 原樣
+    for name, fx in faces:
+        if name == 'cid007-synth':
+            out['private/face/synth.tcl'] = fx['tcl']
+            out['private/face/synth.judge'] = synth_judge(fx)
+            hidden += ['private/face/synth.tcl', 'private/face/synth.judge']
+            for base in sorted(fx['before']):
+                out['private/face/before/%s' % base] = fx['before'][base]
+                hidden.append('private/face/before/%s' % base)
+        else:
+            out['private/face/lint_config.vlt'] = fx['vlt']
+            hidden.append('private/face/lint_config.vlt')
     extra_lines = ''
     if params:
         extra_lines += '\n    params: %s' % ' '.join(
@@ -1263,21 +1598,41 @@ def build_task(r, t):
             sorted('public/deps/%s' % p for p in deps))
     if t['plusargs']:
         extra_lines += '\n    plusargs: "%s"' % t['plusargs']
-    task_yaml = f"""# CVDP 轉錄題(鐵則 3;tools/make_cvdp_taskpack.sh 產生)— 來源 {tid}
-# 授權:dataset 非代碼 CC BY 4.0 / TB 代碼 Apache-2.0(見 NOTICE.md);
-# reference 官方抽空,評分 = cocotb TB pass/fail(results.xml 機判,seed 固定)。
+    # verifier 條目:cocotb2(sim 面)在前,face 面依官方 compose 的 service 序在後
+    # (ab.py 逐支跑、首個 FAIL 即停);lint-only 題只有 lint 條目;face 條目的 srcs =
+    # 同一份固定依賴(AB_SRCS)。
+    srcs_line = '\n    srcs: %s' % ' '.join(sorted('public/deps/%s' % p for p in deps)) \
+        if deps else ''
+    entries = [] if lint_only else [('cocotb2', f"""  - name: cocotb2
+    tb: private/tb
+    top: {top}
+    dut: solution/*.sv
+    expect: "^PASS tests="{extra_lines}
+""")]
+    entries += [(name, '  - name: %s\n    tb: private/face\n    top: %s\n'
+                 '    dut: solution/*.sv%s\n' % (name, top, srcs_line))
+                for name, _fx in faces]
+    if only:
+        entries = [e for e in entries if e[0] == only]
+    head = ['# CVDP 轉錄題(鐵則 3;tools/make_cvdp_taskpack.sh 產生)— 來源 %s' % tid,
+            '# 授權:dataset 非代碼 CC BY 4.0 / TB 代碼 Apache-2.0(見 NOTICE.md);']
+    if lint_only:
+        head.append('# reference 官方抽空,評分 = 官方 lint 面(cid007-lint);sim 面未轉錄'
+                    '(MODULE 非 test_ 前綴 = 已記差異)。')
+    else:
+        head.append('# reference 官方抽空,評分 = cocotb TB pass/fail(results.xml 機判,seed 固定)。')
+    if faces:
+        head.append('# 另含官方 docker-compose 第二 service 面(cid007;SL3-B):%s — '
+                    'tools/agentbench/verifiers/<名>.sh,判準軸見 private/face/。' %
+                    ' + '.join(name for name, _fx in faces))
+    task_yaml = '\n'.join(head) + f"""
 task: {tid}
 bench: cvdp
 profile: core
 budget:
   seconds: 300
 verifiers:
-  - name: cocotb2
-    tb: private/tb
-    top: {top}
-    dut: solution/*.sv
-    expect: "^PASS tests="{extra_lines}
-validity:
+""" + ''.join(text for _name, text in entries) + """validity:
   - glob: solution/*.sv
 hidden:
 """
@@ -1374,12 +1729,38 @@ def inherent_form(log, top, ctx_roots, keys):
     return None
 
 
-def selftest_task(out, t):
-    """動態自檢(D1 + D2),於 scratch 副本上跑(pack 目錄不落任何副產物)。
+def _stub_smoke(d, tid, budget):
+    """scratch taskpack d 上跑 stub-copy(= 分數檔 stub-copy agent;預算 budget 秒)→
+    (result.json dict | None, task.yaml verifiers 首個條目的 log 文字)。"""
+    res = d + '.res'
+    run_group([STAGE_PY, AB, 'run', d, '--cmd', STUB, '--agent', 'sl2-smoke',
+               '--results', res], budget + 60)
+    runs = sorted(glob.glob(os.path.join(res, '*', tid, 'sl2-smoke', '*', 'result.json')))
+    if not runs:
+        return None, ''
+    with open(runs[-1]) as f:
+        r = json.load(f)
+    with open(os.path.join(d, 'task.yaml')) as f:
+        first = re.search(r'(?m)^verifiers:\n  - name: (\S+)', f.read())
+    logp = os.path.join(os.path.dirname(runs[-1]), 'log-%s.txt' % first.group(1))
+    log = ''
+    if os.path.isfile(logp):
+        with open(logp, errors='replace') as f:
+            log = f.read()
+    return r, log
+
+
+def selftest_task(r, out, t):
+    """動態自檢(D1 + D2 + D3),於 scratch 副本上跑(pack 目錄不落任何副產物)。
 
     回 (verdict, class, 秒數, 說明):verdict ∈ ok / ok-inherent / reject。
-    class:ok → ab.py 的 class;ok-inherent → top-rename | param-introduce;
-    reject → tb_import / smoke_compile / smoke_harness_error / smoke_no_result。
+    class:ok → ab.py 的 class;ok-inherent → top-rename | param-introduce |
+    lint-hard-error;reject → tb_import / smoke_compile / smoke_harness_error /
+    smoke_no_result / smoke_face_<verifier>(D3)。
+    D3(SL3-B):cid007 face verifier 逐支隔離煙囪 — 主煙囪在首個 FAIL 即停(sim 不過
+    的題輪不到 face verifier),故每支 face 以「只含該條目」的 task.yaml 另跑 stub:
+    必須跑到判決(class ∈ tb-fail / pass 且 log 無 HARNESS 行)= before 設計在本工具鏈
+    可綜合、lint 工具自身可跑;stub 本身無改善 / lint 不乾淨屬預期(tb-fail)。
     """
     tmp = tempfile.mkdtemp(prefix='cvdp-smoke-')
     try:
@@ -1390,43 +1771,75 @@ def selftest_task(out, t):
                                     files['task.yaml'], count=1)
         write_files(files, d)
         t0 = time.time()
-        # D1:TB 動態 import(cocotb2 variant 環境)
+        # D1:TB 動態 import(cocotb2 variant 環境;無 test 模組 = 僅 lint 面的題 → 跳過)
         env = dict(os.environ)
         env['PYTHONPATH'] = VARIANT
         mods = [os.path.basename(p)[:-3] for p in out
                 if re.match(r'private/tb/test_[^/]*\.py$', p)]
-        _, o = run_group([STAGE_PY, '-c', IMPORT_PROBE,
-                          os.path.join(d, 'private', 'tb')] + mods, 60, env)
-        miss = [l for l in o.splitlines()
-                if l.startswith('IMPORT_FAIL') and 'ModuleNotFoundError' in l]
-        if miss:
-            return 'reject', 'tb_import', round(time.time() - t0, 2), miss[0][:200]
+        if mods:
+            _, o = run_group([STAGE_PY, '-c', IMPORT_PROBE,
+                              os.path.join(d, 'private', 'tb')] + mods, 60, env)
+            miss = [l for l in o.splitlines()
+                    if l.startswith('IMPORT_FAIL') and 'ModuleNotFoundError' in l]
+            if miss:
+                return 'reject', 'tb_import', round(time.time() - t0, 2), miss[0][:200]
         # D2:stub 煙囪(= 分數檔 stub-copy agent,短預算)
-        res = os.path.join(tmp, 'res')
-        run_group([STAGE_PY, AB, 'run', d, '--cmd', STUB, '--agent', 'sl2-smoke',
-                   '--results', res], SMOKE_BUDGET + 60)
+        res, log = _stub_smoke(d, t['id'], SMOKE_BUDGET)
         wall = round(time.time() - t0, 2)
-        runs = sorted(glob.glob(os.path.join(res, '*', t['id'], 'sl2-smoke', '*',
-                                             'result.json')))
-        if not runs:
+        if res is None:
             return 'reject', 'smoke_no_result', wall, 'ab.py 未產 result.json'
-        with open(runs[-1]) as f:
-            cls = json.load(f).get('class')
-        logp = os.path.join(os.path.dirname(runs[-1]), 'log-cocotb2.txt')
-        log = ''
-        if os.path.isfile(logp):
-            with open(logp, errors='replace') as f:
-                log = f.read()
-        if cls in ('validity', 'tb-fail', 'timeout', 'pass'):
-            return 'ok', cls, wall, ''
+        cls = res.get('class')
+        faces = [] if t.get('lint_only') else t.get('faces') or []   # 僅 lint 面:主煙囪即它
+        done = {}                     # D3 已跑過的 face:name → (ok, 說明)
+
+        def face_run(name):
+            """D3:face verifier 隔離煙囪(只含該條目的 task.yaml + stub)→
+            (ok, 說明, log 文字);ok 時累計 smoke['face_isolated']。"""
+            fo, _h = build_task(r, t, only=name)
+            fb = max(SMOKE_BUDGET, 60)   # face = 工具本體(yosys ×2 / verilator)— 預算給足
+            fo['task.yaml'] = re.sub(r'(?m)^  seconds: \d+$', '  seconds: %d' % fb,
+                                     fo['task.yaml'], count=1)
+            fd = os.path.join(tmp, 'face-' + name)
+            write_files(fo, fd)
+            fres, flog = _stub_smoke(fd, t['id'], fb)
+            fcls = (fres or {}).get('class')
+            if fres is None or fcls not in ('tb-fail', 'pass') or 'HARNESS ' in flog:
+                line = next((l.strip()[:200] for l in flog.splitlines()
+                             if l.startswith('HARNESS ')), fcls or 'ab.py 未產 result.json')
+                return False, line, flog
+            smoke['face_isolated'][name] = smoke['face_isolated'].get(name, 0) + 1
+            return True, '', flog
+
+        form = None
         if cls == 'compile-error':
             keys = set(t['params']) | {kv.split('=')[0] for s in (t['sweep'] or '').split()
                                        for kv in s.split(',')}
             form = inherent_form(log, t['top'], t['ctx_roots'], keys)
-            if form:
-                return 'ok-inherent', form, wall, ''
-        first = next((l.strip()[:200] for l in log.splitlines() if 'error' in l.lower()), '')
-        return 'reject', 'smoke_%s' % (cls or 'unknown'), wall, first
+            if form is None and any(n == 'cid007-lint' for n, _fx in faces):
+                # lint 題的第三形 lint-hard-error:起點設計的 iverilog 硬錯 = 題目要求修的
+                # lint 錯誤(procedural assignment to wire / assigning to input 這類同時是
+                # 編譯錯誤)— 以 lint 隔離煙囪佐證:verilator 對同一份起點設計報
+                # %Error-<RULE> 硬錯才算(只憑 class 不放行)。
+                okl, why, flog = face_run('cid007-lint')
+                done['cid007-lint'] = (okl, why)
+                if okl and re.search(r'(?m)^  \| %Error-[A-Z0-9]+:', flog):
+                    form = 'lint-hard-error'
+        if (cls == 'compile-error' and form is None) or \
+                (cls != 'compile-error' and cls not in ('validity', 'tb-fail', 'timeout', 'pass')):
+            first = next((l.strip()[:200] for l in log.splitlines() if 'error' in l.lower()), '')
+            return 'reject', 'smoke_%s' % (cls or 'unknown'), wall, first
+        # D3:每支 face verifier 都必須跑到判決(已跑過的沿用;inherent 形也要過)
+        for name, _fx in faces:
+            if name in done:
+                ok, why = done[name]
+            else:
+                ok, why, _flog = face_run(name)
+            wall = round(time.time() - t0, 2)
+            if not ok:
+                return 'reject', 'smoke_face_%s' % name, wall, why
+        if form:
+            return 'ok-inherent', form, wall, ''
+        return 'ok', cls, wall, ''
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -1456,7 +1869,10 @@ def extractor_selftest():
     randint 單值 / 多值 ③ choice 條件鏈 ④ math.ceil(log2()) 名字鏈 ⑤ int(//)
     ⑥ pow(含 2**VAR + getrandbits)⑦ random tuple 對清單 ⑧ 迴圈建 list 負樣本 +
     白名單外負樣本)。SL3 正解樣本的期望值 = Random(SEED) 逐式先算後硬編碼,並斷言
-    seeded_random notes;負樣本必須維持原桶拒收。回失敗清單(空 = 全綠)。
+    seeded_random notes;負樣本必須維持原桶拒收。SL3-B 另含 cid007 face 判準解析樣本
+    (官方 synth.py 11 版的 MODE × STRICT_REGEX × ASSERT_RC 全部語義變體、lint 面、
+    lint-only 白名單題、以及已知形外負樣本 = 必須維持 cid007_synthlint 並記 gap)。
+    回失敗清單(空 = 全綠)。
     """
     TB_PLAIN = 'import cocotb\n@cocotb.test()\nasync def t(dut):\n    pass\n'
     ENV = ('SIM = icarus\nTOPLEVEL_LANG = verilog\nVERILOG_SOURCES = /code/rtl/top.sv\n'
@@ -1858,6 +2274,235 @@ def extractor_selftest():
              + RUN % ('', '{"W": (1).__class__}'),
              reason='bad_params', seeded=[]),
     ] if x]
+
+    # ── SL3-B:cid007 face 判準解析樣本 — 官方 synth.py 11 版 / lint.py 4 版的全部語義
+    #    變體(已知形,逐題代碼解析)+ 已知形外負樣本(必須維持 cid007_synthlint 拒收、gap
+    #    記明)。合成樣本照官方結構逐行拼(synth.py 的改善段 = 迴圈條件 × 聚合 × 門檻來源)。
+    TCL = ('read_verilog -sv /code/rtl/*.sv\nhierarchy -check -top top\n'
+           'check -noinit -initdrv -assert\nproc; opt; fsm; opt; memory; opt\n'
+           'techmap; opt\nsynth -top top\nclean\nwrite_verilog -noattr /code/rundir/netlist.v\n')
+    LINT_PY = ('import subprocess\n\ndef test_lint():\n    cmd = "%s"\n'
+               '    assert subprocess.run(cmd, shell=True).returncode == 0, '
+               '"Linting return errors."\n' % _LINT_CMD)
+    VLT = '`verilator_config\nlint_off -rule DECLFILENAME\n'
+    FENV = ENV + 'IMPROVEMENTS = cells wires\nCELLS = 10\nWIRES = 12\nPERCENT_CELLS = 5\n'
+
+    def compose(second, target):
+        return ('services:\n  sanity:\n    image: __OSS_SIM_IMAGE__\n'
+                '    command     : pytest /src/test_runner.py -s -v '
+                '-o cache_dir=/rundir/harness/.cache\n\n'
+                '  %s:\n    image: __OSS_SIM_IMAGE__\n    command: pytest /src/%s -s -v\n'
+                % (second, target))
+
+    def synth_py(mode='percent', strict=True, rc=False, off=False, scripts=False):
+        """合成官方形 synth.py:mode ∈ percent | any-pct | any;strict = 正則 error 掃描
+        (否則子串);rc = `X = synth()` 後緊接 assert;off = 改善段整段註解掉(none);
+        scripts = tcl 掛 /code/scripts(未接線殘留那兩版的 cmd 形)。"""
+        code = ['import os', 'import re', 'import subprocess', '', 'def synth():',
+                '    cmd = "yosys -s %s -l /code/rundir/synth.log"' % (
+                    '/code/scripts/synth.tcl' if scripts else '/src/synth.tcl'),
+                '    return subprocess.run(cmd, shell=True).returncode', '',
+                'def parse_yosys_log(log_path):', '    stats = {}', '    has_error = False',
+                "    with open(log_path, 'r') as file:", '        for line in file:']
+        code.append(r"            if re.search(r'\berror\b[:;.\s]', line.lower()):"
+                    if strict else '            if "error" in line.lower():')
+        code += ['                has_error = True', '    return stats, has_error', '',
+                 'def test_yosys():', '    log_file = "/code/rundir/synth.log"',
+                 '    stats_after, error_after = parse_yosys_log(log_file)']
+        code[-1:-1] = (['    synth_error = synth()',
+                        '    assert synth_error == 0, "Error to run synthesis"']
+                       if rc else ['    synth()'])
+        cond, body = {'percent': (_SYNTH_THR, 'improvement_status[key] = True'),
+                      'any-pct': (_SYNTH_THR, 'improvement_found = True'),
+                      'any': (_SYNTH_NOTHR, 'improvement_found = True')}[mode]
+        tail = ['    improvs = os.environ.get("IMPROVEMENTS")', '    improvs = improvs.split(" ")',
+                '    improvement_status = {}', '    improvement_found = False',
+                '    for key in improvs:', '        up_key = str(key).upper()',
+                '        value_before = int(os.environ.get(up_key))',
+                '        value_after = stats_after[f"Number of {key}"]',
+                '        difference = value_after - value_before',
+                '        percent_limit = int(os.environ.get(f"PERCENT_{up_key}", "0"))',
+                '        variation = ((value_before - value_after) / value_before) * 100',
+                '        if %s:' % cond, '            %s' % body]
+        if mode == 'percent':
+            tail.append('    improvement_found = all(improvement_status.values())')
+        tail.append('    assert improvement_found, "Optimization failed."')
+        if off:
+            tail = ['    #' + l[4:] for l in tail]
+        return '\n'.join(code + tail) + '\n'
+
+    def fcheck(name, files, ctx=CTX, tid=None, faces=None, axes=None, reason=None, gap=None,
+               lint_only=False, entries=None, out_has=(), yaml_has=()):
+        """face 樣本斷言:reason/gap = 期望拒收(原桶 + gap 明細;gap '' = 只比歸類);
+        faces/axes/lint_only/entries = 期望收題(verifier 名單 / synth 面軸 / 僅 lint 面 /
+        task.yaml 條目序);out_has / yaml_has = 輸出檔 / task.yaml 必含的內容。"""
+        row = {'id': tid or 'syn_%s' % name, 'harness': {'files': files},
+               'input': {'context': ctx, 'prompt': 'face sample prompt'},
+               'categories': ['cid007', 'easy']}
+        t = transcribe(row, [])
+        if reason is not None:
+            gap_ok = gap == '' or any(gap in g for g in t.get('gaps', []))
+            if t['ok'] or t['reason'] != reason or not gap_ok:
+                return '%s: want reject %s[%s], got %s' % (
+                    name, reason, gap, 'ok' if t['ok'] else '%s %s' % (t['reason'], t['note']))
+            return None
+        if not t['ok']:
+            return '%s: want ok, got %s [%s]' % (name, t['reason'], t['note'])
+        got = [n for n, _fx in t['faces']]
+        if got != faces or t['lint_only'] != lint_only:
+            return '%s: want faces %s lint_only=%s, got %s lint_only=%s' % (
+                name, faces, lint_only, got, t['lint_only'])
+        out, _hidden = build_task(row, t)
+        y = out['task.yaml']
+        ents = re.findall(r'(?m)^  - name: (\S+)', y)
+        if ents != (entries or ([] if lint_only else ['cocotb2']) + faces):
+            return '%s: verifier 條目 want %s, got %s' % (name, entries, ents)
+        if any(p in out for p in ('private/tb/synth.py', 'private/tb/lint.py')):
+            return '%s: face 腳本誤進 private/tb' % name
+        if any(p not in out for p in out_has) or any(s not in y for s in yaml_has):
+            return '%s: 輸出缺 %s / task.yaml 缺 %s' % (
+                name, [p for p in out_has if p not in out], [s for s in yaml_has if s not in y])
+        for n in faces:
+            oo, _h = build_task(row, t, only=n)      # 隔離煙囪用的單條目形
+            if re.findall(r'(?m)^  - name: (\S+)', oo['task.yaml']) != [n]:
+                return '%s: only=%s 的條目不唯一' % (name, n)
+        if 'cid007-synth' in faces:
+            fx = t['faces'][0][1]
+            got_ax = {'mode': fx['mode'], 'strict_regex': fx['strict_regex'],
+                      'assert_rc': fx['assert_rc'], 'pct': fx['pct'], 'keys': fx['keys']}
+            if got_ax != axes:
+                return '%s: axes want %r, got %r' % (name, axes, got_ax)
+            if (re.search(r'/code/|/src/', fx['tcl'])
+                    or 'read_verilog -sv rtl/*.sv' not in fx['tcl']
+                    or 'write_verilog -noattr rundir/netlist.v' not in fx['tcl']):
+                return '%s: synth.tcl 路徑改寫不全:%r' % (name, fx['tcl'][:200])
+            if out.get('private/face/synth.tcl') != fx['tcl'] \
+                    or out.get('private/face/before/top.sv') != CTX['rtl/top.sv']:
+                return '%s: private/face 的 synth.tcl / before 快照不符' % name
+            j = out['private/face/synth.judge']
+            want_j = ['MODE=%s' % axes['mode'], 'STRICT_REGEX=%d' % axes['strict_regex'],
+                      'ASSERT_RC=%d' % axes['assert_rc'], 'TOP=top', 'SRCS=rtl/*.sv',
+                      'TOPFILE=top.sv']
+            if any(not re.search(r'(?m)^%s$' % re.escape(w), j) for w in want_j) \
+                    or '#   OFFICIAL_CELLS=10' not in j or '#   OFFICIAL_WIRES=12' not in j:
+                return '%s: synth.judge 缺 %s / OFFICIAL_* 註解:%s' % (name, want_j, j)
+        if 'cid007-lint' in faces and out.get('private/face/lint_config.vlt') != VLT:
+            return '%s: lint_config.vlt 非原樣' % name
+        return None
+
+    def synth_files(**over):
+        files = {'src/.env': FENV, 'src/test_runner.py': RUN % ('', '{}'),
+                 'src/test_top.py': TB_PLAIN, 'docker-compose.yml': compose('synth', 'synth.py'),
+                 'src/synth.py': synth_py(), 'src/synth.tcl': TCL}
+        for k, v in over.items():
+            if v is None:
+                files.pop(k, None)
+            else:
+                files[k] = v
+        return files
+
+    def lint_files(**over):
+        files = {'src/.env': ENV, 'src/test_runner.py': RUN % ('', '{}'),
+                 'src/test_top.py': TB_PLAIN, 'docker-compose.yml': compose('lint', 'lint.py'),
+                 'src/lint.py': LINT_PY, 'src/lint_config.vlt': VLT}
+        for k, v in over.items():
+            if v is None:
+                files.pop(k, None)
+            else:
+                files[k] = v
+        return files
+
+    PCT = {'mode': 'percent', 'strict_regex': 1, 'assert_rc': 0, 'keys': ['cells', 'wires']}
+    fails += [x for x in [
+        fcheck('face-percent-all-strict',       # 36a91ca1 形:每鍵都須達門檻、正則掃 error、不 assert rc
+               synth_files(), faces=['cid007-synth'],
+               axes=dict(PCT, pct={'cells': 5, 'wires': 0})),
+        fcheck('face-percent-all-strict-rc',    # 32fd3a9e 形:`synth_error = synth()` 後緊接 assert
+               synth_files(**{'src/synth.py': synth_py(rc=True)}), faces=['cid007-synth'],
+               axes=dict(PCT, assert_rc=1, pct={'cells': 5, 'wires': 0})),
+        fcheck('face-any-pct-loose',            # 74f68ba9 / 3d229408 / bff61b77 / f12f5dd0 形:
+               synth_files(**{'src/synth.py': synth_py('any-pct', strict=False)}),   # 任一鍵達門檻
+               faces=['cid007-synth'],
+               axes={'mode': 'any-pct', 'strict_regex': 0, 'assert_rc': 0,
+                     'keys': ['cells', 'wires'], 'pct': {'cells': 5, 'wires': 0}}),
+        fcheck('face-any-loose-scripts',        # 5735aa24 / 97267fc7 形:任一鍵下降、子串掃 error
+               synth_files(**{'src/synth.py': synth_py('any', strict=False, scripts=True)}),
+               faces=['cid007-synth'],
+               axes={'mode': 'any', 'strict_regex': 0, 'assert_rc': 0,
+                     'keys': ['cells', 'wires'], 'pct': {'cells': 5, 'wires': 0}}),
+        fcheck('face-none-commented',           # e274c9ae 形:改善段整段註解掉 = 只看 log 無 error
+               synth_files(**{'src/synth.py': synth_py(off=True)}), faces=['cid007-synth'],
+               axes={'mode': 'none', 'strict_regex': 1, 'assert_rc': 0,
+                     'keys': ['cells', 'wires'], 'pct': {}}),
+        fcheck('face-lint-with-tb',             # lint 面 + sim 面:條目序 cocotb2 → cid007-lint
+               lint_files(), faces=['cid007-lint']),
+        fcheck('face-lint-leftover-synth',      # v1.1.0 實測 9 題形:compose 只跑 lint,
+               lint_files(**{'src/synth.py': synth_py('any', strict=False, scripts=True),   # src/ 的
+                             'src/Dockerfile.synth': 'FROM x\n'}),                          # synth.py 是殘留
+               faces=['cid007-lint']),
+        fcheck('face-file-unwired',             # compose 無 synth / lint service = 非 face 題
+               {'src/.env': ENV, 'src/test_runner.py': RUN % ('', '{}'),
+                'src/test_top.py': TB_PLAIN,
+                'docker-compose.yml': compose('direct', 'test_runner.py'),
+                'src/synth.py': synth_py()},
+               faces=[]),
+        fcheck('face-lint-only-notb',           # MODULE 非 test_ 前綴的白名單題:僅 lint 面
+               lint_files(**{'src/.env': ENV.replace('MODULE = test_top', 'MODULE = ctrl'),
+                             'src/ctrl.py': TB_PLAIN, 'src/test_top.py': None}),
+               tid='cvdp_copilot_car_parking_management_0031', faces=['cid007-lint'], lint_only=True),
+        fcheck('face-lint-only-notb-deps',      # 同上的多檔形(elevator_control_0033 形):deps → srcs
+               lint_files(**{'src/.env': ENV.replace(
+                   'VERILOG_SOURCES = /code/rtl/top.sv',
+                   'VERILOG_SOURCES = /code/rtl/sub.sv /code/rtl/top.sv').replace(
+                   'MODULE = test_top', 'MODULE = ctrl'),
+                   'src/ctrl.py': TB_PLAIN, 'src/test_top.py': None}),
+               ctx={'rtl/top.sv': 'module top(input logic clk); endmodule',
+                    'rtl/sub.sv': 'module sub; endmodule'},
+               tid='cvdp_copilot_elevator_control_0033', faces=['cid007-lint'], lint_only=True,
+               out_has=['public/deps/sub.sv'], yaml_has=['    srcs: public/deps/sub.sv']),
+        # 負樣本:已知形外 / 官方自身不可跑 → 維持原桶拒收
+        fcheck('face-lint-only-notb-outside-whitelist',
+               lint_files(**{'src/.env': ENV.replace('MODULE = test_top', 'MODULE = ctrl'),
+                             'src/ctrl.py': TB_PLAIN, 'src/test_top.py': None}),
+               reason='no_tb', gap=''),
+        fcheck('face-tcl-missing', synth_files(**{'src/synth.tcl': None}),
+               reason='cid007_synthlint', gap='synth_tcl_missing'),
+        fcheck('face-top-mismatch', synth_files(**{'src/synth.tcl': TCL.replace(
+            'hierarchy -check -top top', 'hierarchy -check -top other')}),
+            reason='cid007_synthlint', gap='synth_top_mismatch'),
+        fcheck('face-baseline-bad', synth_files(**{'src/.env': FENV.replace('CELLS = 10', 'CELLS = x')}),
+               reason='cid007_synthlint', gap='synth_baseline'),
+        fcheck('face-improve-cond-unknown',
+               synth_files(**{'src/synth.py': synth_py('any').replace(
+                   'if difference < 0:', 'if difference <= 0:')}),
+               reason='cid007_synthlint', gap='synth_improvement 未知形'),
+        fcheck('face-improve-agg-unknown',
+               synth_files(**{'src/synth.py': synth_py().replace(
+                   '    improvement_found = all(improvement_status.values())\n', '')}),
+               reason='cid007_synthlint', gap='synth_improvement 未知形'),
+        fcheck('face-improve-form-unknown',   # 改善段有作用,但構成行的官方形被改(降幅分母)
+               synth_files(**{'src/synth.py': synth_py().replace(
+                   'variation = ((value_before - value_after) / value_before) * 100',
+                   'variation = ((value_before - value_after) / value_after) * 100')}),
+               reason='cid007_synthlint', gap='synth_variation 形未知'),
+        fcheck('face-stats-lookup-unknown',   # stats 查鍵的寫法換形(語義可能同、但不猜)
+               synth_files(**{'src/synth.py': synth_py().replace(
+                   'value_after = stats_after[f"Number of {key}"]',
+                   'value_after = stats_after["Number of " + key]')}),
+               reason='cid007_synthlint', gap='synth_stats 形未知'),
+        fcheck('face-scan-unknown',
+               synth_files(**{'src/synth.py': synth_py().replace(
+                   "if re.search(r'\\berror\\b[:;.\\s]', line.lower()):", 'if "ERROR" in line.upper():')}),
+               reason='cid007_synthlint', gap='synth_error_scan 未知形'),
+        fcheck('face-lint-cmd-unknown', lint_files(**{'src/lint.py': LINT_PY.replace('-Wall ', '')}),
+               reason='cid007_synthlint', gap='lint_cmd_unknown'),
+        fcheck('face-lint-sources-empty', lint_files(**{'src/.env': ENV.replace(
+            'VERILOG_SOURCES = /code/rtl/top.sv', 'VERILOG_SOURCES = ')}),
+            reason='cid007_synthlint', gap='lint_sources_empty'),
+        fcheck('face-compose-unknown',
+               synth_files(**{'docker-compose.yml': compose('synth', 'other.py')}),
+               reason='cid007_synthlint', gap='compose_synth'),
+    ] if x]
     return fails
 
 
@@ -1877,12 +2522,13 @@ stats = {'total': len(rows), 'no_tb': 0, 'cid007_synthlint': 0, 'ref_leak': 0,
 for k in NEW_REASONS:
     stats[k] = 0
 stats.update({'selftest_unit': 'PASS', 'smoke_reject': 0, 'module_extra_dropped': 0,
-              'tb_shim': 0, 'sweep_env_collapsed': 0, 'nondet_tail': 0})
+              'tb_shim': 0, 'sweep_env_collapsed': 0, 'nondet_tail': 0,
+              'face_synth': 0, 'face_lint': 0, 'face_both': 0, 'face_only_lint': 0})
 rows_by_id = {r['id']: r for r in rows}
 notes = []            # (題名, 類, 說明)— SL2 新歸類與已記差異的逐題明細
 picks = {}
 smoke = {'ok': 0, 'ok-inherent': 0, 'reject': 0, 'unverified': 0, 'seconds': 0.0,
-         'inherent': {}, 'detail': []}
+         'inherent': {}, 'detail': [], 'face_isolated': {}}
 
 for r in rows:
     t = transcribe(r, notes)
@@ -1890,14 +2536,15 @@ for r in rows:
         stats[t['reason']] += 1
         for n in t['gap']:
             stats['env_gap_names'][n] = stats['env_gap_names'].get(n, 0) + 1
-        if t['reason'] not in OLD_REASONS or len(t['reasons']) > 1:
+        if (t['reason'] not in OLD_REASONS or len(t['reasons']) > 1
+                or t.get('gaps')):   # cid007 face 提取的 gap 逐題留痕
             notes.append((r['id'], t['reason'], t['note']))
         continue
     if SELFTEST:
         if ONLY is None or ONLY.search(r['id']):
             # 動態自檢於 scratch 副本;失敗 = 拒收(不進 picks)
             out, _hidden = build_task(r, t)
-            verdict, cls, secs, note = selftest_task(out, t)
+            verdict, cls, secs, note = selftest_task(r, out, t)
             smoke['seconds'] += secs
             smoke['detail'].append({'id': r['id'], 'verdict': verdict, 'class': cls,
                                     'seconds': secs, 'note': note})
@@ -1931,6 +2578,25 @@ for t in chosen:
     if t['extra_tests']:
         notes.append((t['id'], 'module_extra_dropped',
                       ' '.join(os.path.basename(n) for n in t['extra_tests'])))
+    # SL3-B:cid007 face 面 — 形態與已記差異逐題留痕(判準軸 = private/face/synth.judge)
+    stats['face_synth'] += any(n == 'cid007-synth' for n, _fx in t['faces'])
+    stats['face_lint'] += any(n == 'cid007-lint' for n, _fx in t['faces'])
+    stats['face_both'] += len(t['faces']) == 2
+    for name, fx in t['faces']:
+        if name == 'cid007-synth':
+            notes.append((t['id'], 'face_synth', 'mode=%s regex=%s rc_assert=%d keys=%s pct=%s '
+                          'official=%s(僅供查;基線 = 當場重綜合 before)' % (
+                              fx['mode'], 'strict' if fx['strict_regex'] else 'substring',
+                              fx['assert_rc'], ','.join(fx['keys']) or '-',
+                              ','.join('%s=%d' % (k, v) for k, v in fx['pct'].items()) or '-',
+                              ','.join('%s=%d' % (k, v) for k, v in fx['official'].items()) or '-')))
+        else:
+            notes.append((t['id'], 'face_lint', 'verilator --lint-only -Wall + lint_config.vlt 原樣'
+                          '(版本差異 = 已記差異)'))
+    if t['lint_only']:
+        stats['face_only_lint'] += 1
+        notes.append((t['id'], 'face_only_lint', 'MODULE=%s 非 test_ 前綴 → sim 面未轉錄'
+                      '(cocotb2 的 test_*.py glob 模組面不收)= 已記差異' % t['module']))
     stats['taken'] += 1
 chosen_ids = {t['id'] for t in chosen}
 stats['nondet_tail'] = len({n[0] for n in notes

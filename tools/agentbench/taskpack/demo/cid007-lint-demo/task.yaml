@@ -1,0 +1,19 @@
+# cid007-lint verifier 的自含 demo 題(verify gate 用;零 benchmark 依賴)
+# good/bad 解在 selftest/;斷言 = cid007-lint verifier 的 rc 判準:
+# good = verilator --lint-only -Wall 乾淨 → PASS;bad = 寬度截斷 → FAIL。
+# private/face/lint_config.vlt = CVDP cid007 lint 面的轉錄形(官方 verilator_config
+# waiver 原樣)。
+task: cid007-lint-demo
+bench: demo
+profile: core
+budget:
+  seconds: 120
+verifiers:
+  - name: cid007-lint
+    tb: private/face
+    top: demo_lint
+    dut: solution/*.sv
+validity:
+  - glob: solution/*.sv
+hidden:
+  - private/face/lint_config.vlt

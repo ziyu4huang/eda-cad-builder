@@ -214,10 +214,14 @@ verifier(variant 路徑)達成。
   stub 煙囪 — 以**分數檔同一個 stub-copy agent** 跑 cocotb2 verifier,class 由 ab.py
   判:`harness-error` → 拒收;`compile-error` 只放行「stub 本質不可編譯」兩形
   (`top-rename` = 題目要求改名/新增 top;`param-introduce` = 題目要求引入參數 —
-  編譯錯誤僅此一形才放行);其餘 class = sim 有跑。自檢失敗 = 該題拒收並計入統計,
-  不中止產生器。`SELFTEST_ONLY=<regex>` 限題、`SELFTEST_BUDGET`(預設 30s)、
-  `CVDP_PACK_DIR` 輸出覆寫(決定性對拍用)。pack 目錄 = 產生器輸出的唯一真相:
-  逐題原子替換 + 未取題目目錄清除。
+  編譯錯誤僅此一形才放行;SL3-B 增第三形 `lint-hard-error` = cid007 lint 併
+  cocotb2 題的起點設計在 iverilog 即硬錯(async_filo_0025 / binary_to_gray_0013 /
+  elastic_buffer_0005 / one_hot_address_0001),另增 D3 face 隔離煙囪 — ab.py 首
+  FAIL 即停,sim 不過的題 face verifier 輪不到 → stub 必須單獨把 face verifier
+  跑到判決且不得出 `HARNESS` 行);其餘 class = sim 有跑。自檢失敗 = 該題拒收並
+  計入統計,不中止產生器。`SELFTEST_ONLY=<regex>` 限題、`SELFTEST_BUDGET`
+  (預設 30s)、`CVDP_PACK_DIR` 輸出覆寫(決定性對拍用)。pack 目錄 = 產生器
+  輸出的唯一真相:逐題原子替換 + 未取題目目錄清除。
 - **SL0 的 13 題判定**(1 harness-error + 12 compile-error;「本質」= stub 的結構性
   失敗,轉錄忠實,非壞題):
 

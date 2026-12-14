@@ -1,0 +1,28 @@
+# CVDP 轉錄題(鐵則 3;tools/make_cvdp_taskpack.sh 產生)— 來源 cvdp_copilot_gaussian_rounding_div_0023
+# 授權:dataset 非代碼 CC BY 4.0 / TB 代碼 Apache-2.0(見 NOTICE.md);
+# reference 官方抽空,評分 = cocotb TB pass/fail(results.xml 機判,seed 固定)。
+# 另含官方 docker-compose 第二 service 面(cid007;SL3-B):cid007-synth — tools/agentbench/verifiers/<名>.sh,判準軸見 private/face/。
+task: cvdp_copilot_gaussian_rounding_div_0023
+bench: cvdp
+profile: core
+budget:
+  seconds: 300
+verifiers:
+  - name: cocotb2
+    tb: private/tb
+    top: divider
+    dut: solution/*.sv
+    expect: "^PASS tests="
+    param_sweep: "WIDTH=2 WIDTH=3 WIDTH=4 WIDTH=5 WIDTH=8 WIDTH=12 WIDTH=16"
+  - name: cid007-synth
+    tb: private/face
+    top: divider
+    dut: solution/*.sv
+validity:
+  - glob: solution/*.sv
+hidden:
+  - private/tb/harness_library.py
+  - private/tb/test_divider.py
+  - private/face/synth.tcl
+  - private/face/synth.judge
+  - private/face/before/divider.sv

@@ -537,6 +537,52 @@ else
     bad "cocotb2 verifier demo 對拍(見 $ABD/c2-good.log c2-bad.log)"
 fi
 
+# == SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)=============
+# cid007-synth = CVDP synth 面轉錄形(官方 synth.tcl 僅路徑前綴改寫;同一份 tcl 綜合
+# before 快照 / agent 解,比最後一個 stat 區塊):good = 面積下降 → PASS / bad = 與起點
+# 同 → 無改善 → FAIL。cid007-lint = 官方 verilator -Wall + lint_config.vlt:good 乾淨
+# → PASS / bad 寬度截斷 → FAIL。bad 另斷言 class = tb-fail(harness-error 造成的 FAIL
+# 不算過 — 那是 verifier 自己壞)。verdict 翻轉 = verifier 或工具鏈行為改變。
+guard yosys
+if "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
+        tools/agentbench/taskpack/demo/cid007-synth-demo \
+        tools/agentbench/taskpack/demo/cid007-synth-demo/selftest/good.sv \
+        --agent gate --results "$ABD" > "$ABD/c7s-good.log" 2>&1 \
+   && ! "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
+        tools/agentbench/taskpack/demo/cid007-synth-demo \
+        tools/agentbench/taskpack/demo/cid007-synth-demo/selftest/bad.sv \
+        --agent gate-bad --results "$ABD" > "$ABD/c7s-bad.log" 2>&1 \
+   && "$STAGE_ROOT/bin/python3" - "$ABD/demo/cid007-synth-demo/gate-bad" <<'PYEOF'
+import glob, json, sys
+rjs = glob.glob(sys.argv[1] + "/*/result.json")
+sys.exit(0 if len(rjs) == 1 and json.load(open(rjs[0])).get("class") == "tb-fail" else 1)
+PYEOF
+then
+    ok "cid007-synth verifier:demo 題 good→PASS / bad(無改善)→FAIL(官方 synth.tcl before/after stats 對比)"
+else
+    bad "cid007-synth verifier demo 對拍(見 $ABD/c7s-good.log c7s-bad.log)"
+fi
+
+guard verilator
+if "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
+        tools/agentbench/taskpack/demo/cid007-lint-demo \
+        tools/agentbench/taskpack/demo/cid007-lint-demo/selftest/good.sv \
+        --agent gate --results "$ABD" > "$ABD/c7l-good.log" 2>&1 \
+   && ! "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
+        tools/agentbench/taskpack/demo/cid007-lint-demo \
+        tools/agentbench/taskpack/demo/cid007-lint-demo/selftest/bad.sv \
+        --agent gate-bad --results "$ABD" > "$ABD/c7l-bad.log" 2>&1 \
+   && "$STAGE_ROOT/bin/python3" - "$ABD/demo/cid007-lint-demo/gate-bad" <<'PYEOF'
+import glob, json, sys
+rjs = glob.glob(sys.argv[1] + "/*/result.json")
+sys.exit(0 if len(rjs) == 1 and json.load(open(rjs[0])).get("class") == "tb-fail" else 1)
+PYEOF
+then
+    ok "cid007-lint verifier:demo 題 good→PASS / bad→FAIL(verilator --lint-only -Wall + lint_config.vlt)"
+else
+    bad "cid007-lint verifier demo 對拍(見 $ABD/c7l-good.log c7l-bad.log)"
+fi
+
 guard orfs,pdk-sky130,klayout,openroad,yosys,magic
 if "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
         tools/agentbench/taskpack/sky130/gcd-floorplan \

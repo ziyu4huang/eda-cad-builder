@@ -1,0 +1,6 @@
+// cid007-lint demo:最小 waiver(官方 lint_config.vlt 同形 = `verilator_config 區塊)。
+// DECLFILENAME:demo 的 good/bad 解檔名(good.sv / bad.sv)與 module 名脫鉤 — 真題的
+// 交付檔名須與 module 名一致(見 tools/agentbench/verifiers/cid007-lint.sh 表頭)。
+`verilator_config
+
+lint_off -rule DECLFILENAME

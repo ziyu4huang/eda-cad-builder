@@ -12,7 +12,8 @@ tools/agentbench/
   ab.py                    # 核心:task.yaml、validity 閘、verifier 編排、result.json
   taskpack/<bench>/<task>/ # task.yaml + public/(agent 可見)+ private/(verifier 專用)
   profiles.d/*.yaml        # 工具鏈 profile(現只有 core;variants 進來加檔不動舊檔)
-  verifiers/*.sh           # 每種指標一個可獨立執行的 verifier(sim-iverilog、cocotb2)
+  verifiers/*.sh           # 每種指標一個可獨立執行的 verifier(sim-iverilog、cocotb2、
+                           # cid007-synth、cid007-lint;各支表頭 = env 契約與判準)
   results/                 # 每次 run 一個目錄(gitignored;摘要進 docs/ 由 report 產)
 ```
 
@@ -21,14 +22,29 @@ glob、expect;cocotb2 另吃 params/param_sweep/plusargs/srcs、ngspice-sky130
 另吃 ports、orfs-sky130 另吃 srcs)/validity[](glob)/hidden[]`。
 見 `taskpack/demo/sum1to5/task.yaml`。題目集:
 
-- `taskpack/cvdp/` = **CVDP 全量 208 題**(2026-12-13 轉錄 209 題;2026-12-14 SL2 轉錄自檢後 209→208:新拒 7 + 解鎖 6,`tools/make_cvdp_taskpack.sh`
-  決定性轉錄;302 題可機判面經契約過濾,93 題拒收全歸類;cocotb2 verifier =
-  cocotb 2.0.1 variant × icarus runner,results.xml 機判;**AB2 驗收 = stub-copy
-  SL2 後兩次 run 208/208 零差 + 分數檔 docs/agentbench-cvdp-baseline.md**)
+- `taskpack/cvdp/` = **CVDP 全量 268 題**(2026-12-13 轉錄 209 題;2026-12-14 SL2
+  轉錄自檢 209→208(新拒 7 + 解鎖 6)→ SL3 解鎖 208→268:決定性評估器 +20 題
+  (seeded RNG 固定展開 + 白名單算式,SEED=20261214)+ cid007 synth/lint face
+  +40 題(synth 16 / lint 21 併 cocotb2 / lint-only 3;`tools/make_cvdp_taskpack.sh`
+  決定性轉錄;302 題可機判面,34 題拒收全歸類;cocotb2 verifier =
+  cocotb 2.0.1 variant × icarus runner,results.xml 機判;cid007-synth/lint =
+  官方 compose 第二 service 的轉錄,before 重 synth 基線對策 = 已記差異;
+  **AB2 驗收 = stub-copy 兩次 run 零差 + 分數檔 docs/agentbench-cvdp-baseline.md**)
 - `taskpack/sky130/` = AB3 自建題(CLOSER 格式;ORFS sky130hd/gcd 後端收斂,
   orfs-sky130 verifier = 全流程 + Magic DRC + WNS 三閘)
 - `taskpack/adb/` = AB4 轉錄題(Analog Design Bench;ngspice-sky130 verifier =
   結構閘 + 官方 verify.py 轉錄的 15 PVT×VCM 電氣矩陣)
+
+cid007 面(CVDP 官方 docker-compose 第二 service 的轉錄;SL3-B)— verifier 契約:
+
+- `cid007-synth` — `tb: private/face`(synth.tcl 官方原文僅路徑前綴改寫 +
+  synth.judge 逐題判準軸 + before/ 起點快照)+ `srcs`(固定依賴);同一份 tcl 以
+  本工具鏈綜合 before / agent 解,比最後一個 stat 區塊(MODE percent / any-pct /
+  any / none;`.env` 官方基線僅供查 = 已記差異);log 行 `PASS cid007-synth …` /
+  `FAIL: cid007-synth …`(tb-fail)/ `HARNESS cid007-synth …`(harness-error)。
+- `cid007-lint` — `tb: private/face`(lint_config.vlt 官方 waiver 原樣)+ `srcs`;
+  官方指令原樣 `verilator --lint-only -Wall -Wno-EOFNEWLINE`,rc 判準(verilator
+  版本差異 = 已記差異);log 行 `PASS cid007-lint` / `FAIL: cid007-lint verilator rc=<n>`。
 
 ## 隔離規則(已實作)
 
@@ -48,3 +64,6 @@ result.json;工具呼叫計數 shim(sim/synth/pnr 次數)= AB1b。
 `agentbench.sh selftest` = good 解 → PASS、bad 解 → FAIL、run 無產物 → validity
 FAIL、report 計數正確 — 四斷言,吃 `taskpack/demo/sum1to5/selftest/{good,bad}.v`。
 結果丟 `_builds/agentbench-selftest/`(不汙染 results/)。
+
+各 verifier 另有 committed 對拍 demo(`taskpack/demo/{cocotb2,cid007-synth,cid007-lint}-demo`;
+`tools/verify.sh` 的 good→PASS / bad→FAIL 閘,bad 另斷言 class = tb-fail)。

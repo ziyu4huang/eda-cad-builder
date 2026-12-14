@@ -1,0 +1,26 @@
+# CVDP 轉錄題(鐵則 3;tools/make_cvdp_taskpack.sh 產生)— 來源 cvdp_copilot_gcd_0040
+# 授權:dataset 非代碼 CC BY 4.0 / TB 代碼 Apache-2.0(見 NOTICE.md);
+# reference 官方抽空,評分 = cocotb TB pass/fail(results.xml 機判,seed 固定)。
+# 另含官方 docker-compose 第二 service 面(cid007;SL3-B):cid007-lint — tools/agentbench/verifiers/<名>.sh,判準軸見 private/face/。
+task: cvdp_copilot_gcd_0040
+bench: cvdp
+profile: core
+budget:
+  seconds: 300
+verifiers:
+  - name: cocotb2
+    tb: private/tb
+    top: lcm_3_ip
+    dut: solution/*.sv
+    expect: "^PASS tests="
+    param_sweep: "WIDTH=5 WIDTH=6 WIDTH=7 WIDTH=8"
+  - name: cid007-lint
+    tb: private/face
+    top: lcm_3_ip
+    dut: solution/*.sv
+validity:
+  - glob: solution/*.sv
+hidden:
+  - private/tb/harness_library.py
+  - private/tb/test_lcm_top.py
+  - private/face/lint_config.vlt
