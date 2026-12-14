@@ -173,7 +173,7 @@ VeriScope 公開 bundle),不自創題目 — 這樣分數才能與公開 leaderb
 | 迴圈 | 輸入 | 改什麼 | 守門 |
 |---|---|---|---|
 | **A. 工具鏈改進** | benchmark 失敗裡「工具造成的失敗」:前端吃不了的 SV、flow 在某類設計炸掉、錯誤訊息不足以讓 agent 修對 | builder/patches/ORFS wrapper、錯誤訊息包裝、`docs/pitfalls.md` | 既有回歸三件套(verify / regression / audit)+ 該 benchmark 重跑不得退步 |
-| **B. Agent 技能改進** | 通過驗證的軌跡(哪些步驟真的把 DRC/WNS 修掉) | skill 函式庫(`.zcode/skills/`)、任務指引、few-shot 範例 | 在 **held-out 私有題**上評分;公開題分數只作開發訊號 |
+| **B. Agent 技能改進** | 通過驗證的軌跡(哪些步驟真的把 DRC/WNS 修掉) | skill 函式庫(`.agents/skills/`)、任務指引、few-shot 範例 | 在 **held-out 私有題**上評分;公開題分數只作開發訊號 |
 
 兩條迴圈共用同一份結果存檔,所以「工具鏈變更 → agent 分數變化」可被量測:
 工具鏈 commit、agent 版本、模型、profile 全部記在 run 目錄裡,`report` 子命令輸出

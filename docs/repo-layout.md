@@ -139,7 +139,7 @@ OrbStack(`tools/baseline.sh local` / `linux`)。
 | `tests/serv/**` | NONE | e2e/serv-ecp5、e2e/serv-pnr、sby/serv_alu-yices |
 | 其他 `tests/**`、`tools/xls2gds.sh`、`tools/def2gds.py` | NONE | none(verify gate 手動挑)|
 | harness 腳本自身(verify/regression/baseline/audit/pack) | NONE | none(跑該腳本自身)|
-| `docs/**`、`README.md`、`AGENTS.md`、`.zcode/**` | NONE | none |
+| `docs/**`、`README.md`、`AGENTS.md`、`.agents/**`(agent skill) | NONE | none |
 | 未知路徑 | **FULL**(保守)| all |
 
 

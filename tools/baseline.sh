@@ -132,8 +132,8 @@ cmd_linux() {
     command -v docker >/dev/null 2>&1 || die "需要 docker"
     # 標準測試環境(2026-12-14 使用者指示)= ubuntu 22.04 + gcc-13:對齊公司落地機
     # 約束(Ubuntu 22 / glibc 2.35),映像 oss-eda-ubuntu-prereq-u22gcc13:1。
-    # 從頭重建路徑:bash .zcode/skills/eda-linux-docker/make-u22gcc13-image.sh --force
-    # (或 REBUILD_IMAGE=1;動線與雷點見 .zcode/skills/eda-linux-docker/SKILL.md)。
+    # 從頭重建路徑:bash .agents/skills/eda-linux-docker/make-u22gcc13-image.sh --force
+    # (或 REBUILD_IMAGE=1;動線與雷點見 .agents/skills/eda-linux-docker/SKILL.md)。
     # LINUX_TARGET=u24 退回 ubuntu 24.04 舊基準(oss-eda-ubuntu-prereq:5,gcc 13.3)。
     local target="${LINUX_TARGET:-u22gcc13}"
     local image staged std_vol

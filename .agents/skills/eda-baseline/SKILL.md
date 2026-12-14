@@ -28,7 +28,7 @@ BUILD_START=<comp> tools/baseline.sh linux    # 續建中斷的 docker 建置
   也建議背景跑,完成後看最後的 `VERDICT:` 行。
 - **`linux` 的測試樹絕不指向 darwin 建置樹**:標準環境 = named volume `eda-linux-u22gcc13`
   (ubuntu 22.04 + gcc-13,映像 `oss-eda-ubuntu-prereq-u22gcc13:1`;`REBUILD_IMAGE=1` 或
-  `bash .zcode/skills/eda-linux-docker/make-u22gcc13-image.sh --force` 從頭重建映像;
+  `bash .agents/skills/eda-linux-docker/make-u22gcc13-image.sh --force` 從頭重建映像;
   `LINUX_TARGET=u24` 退回 24.04 舊基準;`BASELINE_LINUX_VOLUME` 換名、
   `BASELINE_LINUX_TREE=<path>` 退回 bind —
   virtiofs 慢且 OrbStack 共享目錄有損毀事故,見 docs/pitfalls.md)。腳本用

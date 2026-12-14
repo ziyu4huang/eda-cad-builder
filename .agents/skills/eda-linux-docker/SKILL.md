@@ -25,7 +25,7 @@ description: Linux 離線建置驗證的容器層 — 前置映像產製(階段�
 | `u22gcc13`(**標準**,對齊公司落地機 Ubuntu 22)| ubuntu:22.04 | gcc-13.4(PPA)| `oss-eda-ubuntu-prereq-u22gcc13:1` | `eda-linux-u22gcc13`(**暖用**)|
 | `u24`(舊基準退路)| ubuntu:24.04 | gcc-13.3 | `oss-eda-ubuntu-prereq:5` | ad-hoc |
 
-- **從頭重建映像**:`bash .zcode/skills/eda-linux-docker/make-u22gcc13-image.sh --force`
+- **從頭重建映像**:`bash .agents/skills/eda-linux-docker/make-u22gcc13-image.sh --force`
   (重現路徑,隨 skill 走、進 commit)或 `REBUILD_IMAGE=1 tools/baseline.sh linux`
 - **gcc-11(jammy 預設)實證不可行(2026-12-14)**:54/57 組件可建(含 openroad/yosys/
   ortools),唯 **xls 必炸** — abseil `NoDestructor` brace-init overload ambiguous

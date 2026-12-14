@@ -195,7 +195,7 @@ plan_for_paths() {
                 echo "NOTE=harness 變更($path)→ 跑該腳本自身"; return 0 ;;
         esac
         case "$path" in
-            docs/*|README.md|AGENTS.md|.zcode/*) continue ;;
+            docs/*|README.md|AGENTS.md|.agents/*|.zcode/*) continue ;;
         esac
         echo "BUILD=FULL"; echo "SUITES=all"
         echo "NOTE=未知路徑($path)→ 保守全量"; return 0

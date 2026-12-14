@@ -38,7 +38,7 @@ esac
 # bootstrap;openroad 上游 CMP0144 需 cmake ≥ 3.27,host 版本不可控)
 # v5:補 gawk — yosys memories suite 需要它(ubuntu 預設只有 mawk,上輪 SKIP)
 # v6(2026-12-14):標準環境 = ubuntu:22.04 + gcc-13(toolchain PPA;glibc 2.35 對齊公司
-# 落地機)— 映像配方與三雷見 .zcode/skills/eda-linux-docker/;STAGED 由上方 LINUX_TARGET
+# 落地機)— 映像配方與三雷見 .agents/skills/eda-linux-docker/;STAGED 由上方 LINUX_TARGET
 # case 給定,此處不再預設(gcc-11 實證:jammy 預設編譯器建不動 xls,見同 skill)
 # ccache 衍生映像(僅 CCACHE=1 時用;與 staged 分家,離線前置驗證語意不被稀釋)
 CCACHE_IMAGE="oss-eda-ubuntu-ccache:1"

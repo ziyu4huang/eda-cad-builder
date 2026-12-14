@@ -25,8 +25,9 @@
    (避免 Linux ELF 汙染 macOS 的 `_toolchain`),長跑前先 rsync 同步最新 `tests/`、`tools/`。
 5. **`common.sh` 開 `pipefail`**:`cmd | grep -q` 的早退會讓 cmd 吃 SIGPIPE(141)
    蓋掉判定 → 產物寫檔,再對檔案 grep(verify.sh 全部遵守此模式,照抄即可)。
-6. 動 git 前 `git status` 確認;`.zcode/`、`results.xml`(cocotb 暫存)不進 commit
-   (唯一例外:`.zcode/skills/` 是專案 agent skill,要 commit)。
+6. 動 git 前 `git status` 確認;`.zcode/`、`results.xml`(cocotb 暫存)不進 commit。
+   **`.agents/skills/` = 專案 agent 技能,通用 harness 慣例(與 `~/.agents/skills/`
+   同構),要 commit**(2026-12-14 自 `.zcode/skills/` 移入,各 harness 皆可讀)。
 
 ## 環境(每個 shell 都要)
 
@@ -63,7 +64,7 @@ tools/baseline.sh                  # 統一 baseline 入口:local=三件套+doc 
                                    # REBUILD_IMAGE=1 映像從頭重建;LINUX_TARGET=u24 退回
                                    # 24.04 舊基準;BASELINE_LINUX_TREE=bind 退路;
                                    # USE_CCACHE=1 迭代加速、判準全測勿開);report=baseline
-                                   # 新鮮度(動線見 .zcode/skills/eda-baseline/)
+                                   # 新鮮度(動線見 .agents/skills/eda-baseline/)
 tools/vendor.sh                    # (網路機)抓來源 + 更新 MANIFEST;skip-existing,重跑安全
 tools/pack.sh                      # 打包搬遷 tarball
 tools/test-linux-docker.sh         # Linux 斷網驗證(階段一備映像 → 階段二 network none);
