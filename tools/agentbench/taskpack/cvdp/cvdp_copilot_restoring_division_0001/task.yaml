@@ -12,7 +12,7 @@ verifiers:
     top: restoring_division
     dut: solution/*.sv
     expect: "^PASS tests="
-    params: WIDTH=0
+    param_sweep: "WIDTH=3 WIDTH=4 WIDTH=6 WIDTH=9 WIDTH=15"
 validity:
   - glob: solution/*.sv
 hidden:

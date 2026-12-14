@@ -12,7 +12,8 @@ verifiers:
     top: coffee_machine
     dut: solution/*.sv
     expect: "^PASS tests="
-    params: NBW_BEANS=2 NBW_DLY=2 NS_BEANS=4
+    params: NS_BEANS=4
+    param_sweep: "NBW_DLY=2,NBW_BEANS=1 NBW_DLY=2,NBW_BEANS=2 NBW_DLY=5,NBW_BEANS=1 NBW_DLY=5,NBW_BEANS=2"
 validity:
   - glob: solution/*.sv
 hidden:

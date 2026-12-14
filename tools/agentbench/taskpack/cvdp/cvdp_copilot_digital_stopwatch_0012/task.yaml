@@ -12,7 +12,7 @@ verifiers:
     top: dig_stopwatch
     dut: solution/*.sv
     expect: "^PASS tests="
-    params: CLK_FREQ=200
+    param_sweep: "CLK_FREQ=3 CLK_FREQ=50 CLK_FREQ=63"
 validity:
   - glob: solution/*.sv
 hidden:

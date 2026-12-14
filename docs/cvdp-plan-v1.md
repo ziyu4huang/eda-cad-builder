@@ -201,6 +201,69 @@ verifier(variant 路徑)達成。
   (bug 集:FF23/24↔FF25/26 管線操作數對調、FF31/32 結果組裝對調、
   `carry1=C[WIDTH]`、done 鏈吃 `start`、CLA 內 C 鏈組合化 — 原設計 C 鏈
   逐位暫存 = 1 bit/cycle 漣漪,100% 吞吐下逐輸入必錯)。
+  (2026-12-14 更正:種子期的 `params: N=4` 在 2026-12-13 全量重生後實為 `N=2` —
+  萃取器截斷 bug 的症狀,見下方 SL2 紀錄 R5;SL2 後為 `param_sweep: "N=2 N=4"`。)
+
+**SL2 轉錄時自檢落地紀錄(2026-12-14;[self-improve-plan-v1.md](self-improve-plan-v1.md) §4)— pack 209 → 208**:
+
+- **產生器內建自檢**(`tools/make_cvdp_taskpack.sh`,檔頭 S0–S5 / D1–D2)。S0 萃取器
+  單元自檢**恆開**(34 個合成 runner 樣本 = F1 各形 + 本輪新增形;突變測試把 7 種
+  舊 bug / 退化植回,7/7 被攔 — 不過即中止,產出不可信)。S1–S5 靜態契約檢查恆開。
+  `SELFTEST=1` 開動態自檢(需 stage python + cocotb2 variant + iverilog):D1 = TB
+  於 variant 環境動態 import(暖機後;`ModuleNotFoundError` → `tb_import`),D2 =
+  stub 煙囪 — 以**分數檔同一個 stub-copy agent** 跑 cocotb2 verifier,class 由 ab.py
+  判:`harness-error` → 拒收;`compile-error` 只放行「stub 本質不可編譯」兩形
+  (`top-rename` = 題目要求改名/新增 top;`param-introduce` = 題目要求引入參數 —
+  編譯錯誤僅此一形才放行);其餘 class = sim 有跑。自檢失敗 = 該題拒收並計入統計,
+  不中止產生器。`SELFTEST_ONLY=<regex>` 限題、`SELFTEST_BUDGET`(預設 30s)、
+  `CVDP_PACK_DIR` 輸出覆寫(決定性對拍用)。pack 目錄 = 產生器輸出的唯一真相:
+  逐題原子替換 + 未取題目目錄清除。
+- **SL0 的 13 題判定**(1 harness-error + 12 compile-error;「本質」= stub 的結構性
+  失敗,轉錄忠實,非壞題):
+
+  | 題 | 根因 | 處置(產生器)| stub class 修前 → 修後 |
+  |---|---|---|---|
+  | fsm_seq_detector_0023 | TB `import test_runner`(R1)| package shim | harness-error → **tb-fail**(`FAIL tests=6 failures=4`)|
+  | barrel_shifter_0037 / binary_to_BCD_0010 / gcd_0009 / gcd_0015 / gf_multiplier_0013 / run_length_0007 / word_reducer_0008 | 上游「改名/新增 top」題:prompt 明定新 module 名,`.env TOPLEVEL` 同名,起點檔 root module 是舊名 → stub 逐字複製必 `Unable to find the root module`(本質 top-rename)| 煙囪放行(top-rename);其中 5 題另補回被丟的 sweep(R3)| compile-error → compile-error |
+  | cdc_pulse_synchronizer_0013 / cont_adder_0006 / cont_adder_0023 / digital_dice_roller_0004 | prompt 要求引入參數,起點檔無該 parameter → `-P` 必 `parameter not found`(本質 param-introduce)| 煙囪放行(param-introduce);參數面修正:cdc `NUM_CHANNELS` 4 → 8(R3 空白形)、cont_adder_0006 1 → 24 組態、digital_dice 1 → 4 組態、cont_adder_0023 的 ACCUM_MODE sweep 坍縮(R7)| compile-error → compile-error |
+  | ping_pong_buffer_0001 | 固定依賴同時在 `public/src/` 與 `srcs`(R9)| 依賴改放 `public/deps/` | compile-error → **validity**(無起點檔可複製)|
+
+- **自檢抓出的根因(原 209 題內;SL0 的 class 分布只看得到 R1 的 1 題)**:
+
+  | # | 根因 | 影響 | 處置 |
+  |---|---|---|---|
+  | R1 | TB `import test_runner`(CVDP pytest 包裝,不複製)。上游 `test_runner.py` 原文放進 private/tb 反而無效:verifier 的 `test_*.py` glob 把它當 test module,模組層 `os.getenv("VERILOG_SOURCES").split()` 即炸(實測仍 `FAIL tests=0`) | 2(fsm_seq_detector_0001 / 0023;0001 無起點檔,stub 下是 validity,SL0 看不到)| 僅「未使用成員的 import」以 package shim 滿足;有成員使用 → `tb_needs_runner` |
+  | R2 | 官方 `.env MODULE` ≠ harness 的 test_*.py 全集:上游多帶的 test 檔被 verifier 一併執行 | 1(generic_nbit_counter_0036 的 `test_ring.py`)| 模組面 = MODULE;MODULE 外的 test 檔不複製 |
+  | R3 | 萃取器的 list-literal parametrize **從未生效**(`_lits` 未去方括號 → `[4,6,8]` 切成 `['[4','6','8]']` → 非整數 → 靜默無 sweep);多 decorator 只看第一個;`parametrize (` 空白形不匹配 | 40 題的官方 sweep 面沒轉進去(其中 7 題以函式簽名預設 0 建 build:nbit_swizzling ×3、prbs_gen_0003、restoring_division_0001、rs_232_0001、run_length_0001)+ **6 題被誤拒** bad_params | 去括號 + 逐 decorator 一維度取笛卡兒積;38 題補回 sweep(2 題轉 R4 拒收)、6 題解鎖 |
+  | R4 | 行內隨機清單在非首個 decorator 漏判(舊碼只看首 decorator)→ 取函式簽名預設 | 2(axi_tap_0001 / 0009:`ADDR_WIDTH=0 DATA_WIDTH=0` 退化組態)| `ambig_sweep` 拒收(規則 3 一致化)|
+  | R5 | `[a] + [b] + [random…]`(上游「最小值 + 預設值 + 隨機」慣用)被 regex 截成首段 → 只測最小值 | 13 題(7 題前綴 ≥ 2 值 → 升為 sweep)| 取決定性前綴;隨機尾段 = 已記差異(`nondet_tail`)|
+  | R6 | 規則 5 白名單把 runner 的 `os.environ[X] = …` 當「可匯出」,但 cocotb2 driver 不匯出 → TB 無預設讀取必炸 | 2(fsm_seq_detector_0001、manchester_enc_0005:永遠不可過;後者 class 是 `tb-fail` — TB 自身的 TypeError 也計入 failures)| 白名單只認 driver 真的匯出的面 → `tb_env_gap` 拒收 |
+  | R7 | cocotb2 driver 在 sweep 路徑**不匯出 sweep 鍵的 env**(實測;`run_once` 的 `export_env(None)` 只帶靜態 params)→ TB 讀 `PARAM_<sweep 鍵>` 會回落自己的預設值,與 build 值錯位 | 1(cont_adder_0023 `PARAM_ACCUM_MODE`)| 該維度坍縮為 TB 預設值(單一組態);無預設 → `sweep_env_gap` |
+  | R8 | plusargs 面:TB 讀 3 個 plusargs(官方逐組態傳矩陣資料),verifier 只支援單一 plusarg sweep 且與 param_sweep 互斥 → 必 KeyError | 3(matrix_multiplier_0001 / 0007 / 0010:永遠不可過)| `plusargs_gap` 拒收 |
+  | R9 | 固定依賴同時在 `public/src/` 與 `srcs` → stub 複製後同檔編譯兩次 | 1(ping_pong_buffer_0001)| 依賴改放 `public/deps/` |
+
+- **拒收歸類新帳(302 → 取 208 / 拒 94)**:無 TB 23、cid007 synth/lint 37、官方不可
+  重現/契約外 17(11 + 4 自 bad_params 移入 + 2 新)、參數不可解 11(21 − 6 解鎖 − 4
+  移出)、缺依賴 1、runner 私傳 env 2、plusargs 面 3。對拍舊判定(302 題逐題):舊拒
+  → 新取 6(R3 誤拒);舊取 → 新拒 7(axi_tap_0001 / 0009、fsm_seq_detector_0001、
+  manchester_enc_0005、matrix_multiplier_0001 / 0007 / 0010);舊拒內主歸類搬動 4
+  (modified_booth_mul_0002 / prim_max_0001 / square_root_0003 / word_reducer_0001:
+  bad_params → ambig_sweep)。
+- **參數面變更 47 題(task.yaml;verdict 不變)**:sweep 補回 35、決定性前綴升 sweep 7、
+  TB 讀 sweep 鍵而坍縮 1、單值修正 1(cdc `NUM_CHANNELS` 4 → 8)、deps 改路徑 1、
+  檔案面 2(shim / MODULE 外 test 檔)。帶起點檔的 26 題 stub before → after 對帳:
+  overall 0 變;class 僅 fsm_seq_detector_0023(harness-error → tb-fail)與
+  ping_pong_buffer_0001(compile-error → validity)。
+- **成本實測(2026-12-14 darwin;61 題 = 47 變更 + 6 解鎖 + 5 抽樣 + 13 判定題)**:
+  SELFTEST 42.4s — 無起點檔 0.054s/題、帶起點檔均值 0.41s(中位 0.25s、最大 2.1s)、
+  掛死題 = 預算上限 30s;外推全 208 題 ≈ 64s。D1 單獨對全 208 題探測 17s、208 OK。
+- **已記差異(SL2 起)**:R5 隨機尾段不入面;R7 的維度縮為單一組態;plusargs 隨機
+  向量改固定 seed(既有)。
+- **待決(verifier 端;產生器不得越界,改了要回頭放寬對應的 S 規則)**:①
+  `cocotb2.sh` 的 `run_once` 讓 `export_env` 帶當輪 build_params → sweep 鍵 env 可
+  匯出(解鎖 R7 坍縮);② 多 plusargs + 逐組態資料向量(解鎖 matrix_multiplier ×3、
+  manchester 的 `TEST_SEQUENCE`);③ 資料向量 decorator 內的整數參數(manchester
+  `N ∈ {6, 8, 31, 29}`)。
 
 ## 5. 分數重現與 baseline(AB2 驗收)
 

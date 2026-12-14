@@ -12,7 +12,7 @@ verifiers:
     top: Bit_Difference_Counter
     dut: solution/*.sv
     expect: "^PASS tests="
-    params: BIT_WIDTH=4
+    param_sweep: "BIT_WIDTH=4 BIT_WIDTH=10 BIT_WIDTH=3 BIT_WIDTH=20"
 validity:
   - glob: solution/*.sv
 hidden:

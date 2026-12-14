@@ -12,8 +12,7 @@ verifiers:
     top: continuous_adder
     dut: solution/*.sv
     expect: "^PASS tests="
-    params: DATA_WIDTH=32 SIGNED_INPUTS=1 THRESHOLD_VALUE_1=50 THRESHOLD_VALUE_2=100 WEIGHT=2
-    param_sweep: "ACCUM_MODE=0 ACCUM_MODE=1"
+    params: ACCUM_MODE=0 DATA_WIDTH=32 SIGNED_INPUTS=1 THRESHOLD_VALUE_1=50 THRESHOLD_VALUE_2=100 WEIGHT=2
 validity:
   - glob: solution/*.sv
 hidden:

@@ -12,7 +12,7 @@ verifiers:
     top: FILO_RTL
     dut: solution/*.sv
     expect: "^PASS tests="
-    params: DATA_WIDTH=8 FILO_DEPTH=8
+    param_sweep: "DATA_WIDTH=10,FILO_DEPTH=12 DATA_WIDTH=10,FILO_DEPTH=16 DATA_WIDTH=12,FILO_DEPTH=12 DATA_WIDTH=12,FILO_DEPTH=16"
 validity:
   - glob: solution/*.sv
 hidden:

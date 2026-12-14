@@ -12,7 +12,7 @@ verifiers:
     top: digital_dice_roller
     dut: solution/*.sv
     expect: "^PASS tests="
-    params: DICE_MAX=6 NUM_DICE=2
+    param_sweep: "DICE_MAX=6,NUM_DICE=2 DICE_MAX=6,NUM_DICE=3 DICE_MAX=8,NUM_DICE=2 DICE_MAX=8,NUM_DICE=3"
 validity:
   - glob: solution/*.sv
 hidden:

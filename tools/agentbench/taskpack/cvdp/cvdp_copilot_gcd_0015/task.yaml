@@ -12,7 +12,7 @@ verifiers:
     top: lcm_3_ip
     dut: solution/*.sv
     expect: "^PASS tests="
-    params: WIDTH=5
+    param_sweep: "WIDTH=5 WIDTH=6 WIDTH=7 WIDTH=8"
 validity:
   - glob: solution/*.sv
 hidden:

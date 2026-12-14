@@ -12,7 +12,7 @@ verifiers:
     top: gray_to_binary
     dut: solution/*.sv
     expect: "^PASS tests="
-    params: DEBUG_MODE=0 WIDTH=4
+    param_sweep: "DEBUG_MODE=0,WIDTH=4 DEBUG_MODE=0,WIDTH=5 DEBUG_MODE=1,WIDTH=4 DEBUG_MODE=1,WIDTH=5"
 validity:
   - glob: solution/*.sv
 hidden:

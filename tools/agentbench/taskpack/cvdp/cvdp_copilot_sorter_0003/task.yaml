@@ -12,7 +12,7 @@ verifiers:
     top: sorting_engine
     dut: solution/*.sv
     expect: "^PASS tests="
-    params: N=4 WIDTH=5
+    param_sweep: "WIDTH=4,N=4 WIDTH=4,N=8 WIDTH=4,N=12 WIDTH=4,N=16 WIDTH=8,N=4 WIDTH=8,N=8 WIDTH=8,N=12 WIDTH=8,N=16 WIDTH=12,N=4 WIDTH=12,N=8 WIDTH=12,N=12 WIDTH=12,N=16 WIDTH=16,N=4 WIDTH=16,N=8 WIDTH=16,N=12 WIDTH=16,N=16"
 validity:
   - glob: solution/*.sv
 hidden:

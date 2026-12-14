@@ -102,7 +102,7 @@
 |---|---|---|---|
 | **SL0 分類感測** ✅(2026-12-14,`ce0bbbc62`) | ab.py 寫 `class` 欄位(§2 判準);`agentbench report` 按 class 聚合;分數檔重產含 class 分布 | CVDP 209(現有 result.json 重判)| 分數檔含 class 表;209 題 verdict 與現檔零差;五桶首份計數落 `baseline-metrics.md`(**構面 ②③**)|
 | **SL1 chaos 閘**(監管者自保)✅(2026-12-14,`050d4b870`) | 4 支閘進 verify:①掛死題 × 短預算 → 行程群組終止 + 零殘留(實證同款);②白名單外 config 拒收;③stub 無副產物 → validity 拒收;④SIGPIPE 場景(detail log 全量落盤)| demo/cocotb2-demo + sky130 selftest | verify 89→93 全綠;chaos 閘本身跑 <60s(**構面 ②④**) |
-| **SL2 轉錄時自檢**(殺靜默壞題)| 產生器在寫完 taskpack 後自跑:①公開解正向控制(ADB 類);②CVDP 類 = stub(context 複製)跑 verifier → 判「sim 有跑」(非 harness-error)才收題;③萃取器單元自檢(合成 runner 樣本 = §1.2 F1 的每個形)| CVDP 產生器 + ADB 產生器 | 重生 pack 後:209 題 verdict 與分數檔零差(改變僅限 harness-error 減少);合成樣本自檢全綠(**構面 ②③④**) |
+| **SL2 轉錄時自檢**(殺靜默壞題)✅(2026-12-14;實測:`harness-error` 1→0、overall 交集 202 題零差;**測量面 209→208**(新拒 7 + 解鎖 6,超出原驗收字面 — 轉錄正確性演進,詳 baseline-metrics §6)| 產生器在寫完 taskpack 後自跑:①公開解正向控制(ADB 類);②CVDP 類 = stub(context 複製)跑 verifier → 判「sim 有跑」(非 harness-error)才收題;③萃取器單元自檢(合成 runner 樣本 = §1.2 F1 的每個形)| CVDP 產生器 + ADB 產生器 | 重生 pack 後:209 題 verdict 與分數檔零差(改變僅限 harness-error 減少);合成樣本自檢全綠(**構面 ②③④**) |
 | **SL3 解鎖桶**(coverage 迴圈)| ①cid007 synth/lint verifier(+37 題);②計算型參數安全算式評估(+21);③NONDET 題以 seed 固定 RNG 重判(+11)| CVDP 全集 | pack 209 → ~270;解鎖題各有 stub 煙囪;其餘題零差(**構面 ②③⑤**) |
 | **SL4 A/B harness diff**(= AB5)| harness 變更 = 舊版 vs 新版各跑全量 → 逐題 verdict diff 進 docs(變更即 diff,不 leap of faith)| CVDP 209 全集 | 每次迭代階段的 diff 摘要落 `baseline-metrics.md`(附 build wall-time 對照);兩版零差 = 行為不變證明(**構面 ①②③④**) |
 | **SL5 agent-in-loop**(能力分數)| `--cmd` 指向確定性 agent(含 harness 回饋的重試腳本)→ 第一次**高於 stub 基線**的能力分數;工具呼叫計數 shim(AB1b)量效率 | CVDP 209 + AB3 + AB4 | 分數檔新增 agent 欄;PASS 數 > 0 並附逐題失敗分類(`harness-error=0`);兩次 run 零差仍成立(**構面 ②③⑤**) |
@@ -115,7 +115,7 @@
 | **② 品質更穩** | 209 題零差驗證 | verify 89→93 全綠 | 重生 pack 209 題零差 | 既有 209 題零差 + 新題煙囪 | 兩版全量零差證明 | 兩次 agent run 零差 |
 | **③ 錯誤更少** | `class` 5 桶感測落地 | — *(防錯機制落 ④)* | 殺靜默壞題(`harness-error` 降) | 收斂萃取/verifier 缺口 | 逐題 class 翻轉對帳 | 失敗按 class 歸因(`harness-error=0`) |
 | **④ 流程更順** | — | 4 支 chaos/收屍閘進 verify | 轉錄流程內建三類自檢 | — | 變更即 diff 落檔(禁盲改) | — |
-| **⑤ Agent 解題** | — | — | 正向控制確保題目可解 | 測量面 209→~270 題 | — | 首次 PASS > stub 基線(AB2+AB3+AB4) + AB1b |
+| **⑤ Agent 解題** | — | — | 正向控制確保題目可解 | 測量面 208→~270 題 | — | 首次 PASS > stub 基線(AB2+AB3+AB4) + AB1b |
 
 > 覆蓋缺口備註:SL0–SL5 主軸是測量系統與 agent 迴圈,**未設 ① 建置提速專屬階段**(僅於 SL4 納入 build wall-time 回歸門禁)。① 的主動優化須先補齊 `builder/common.sh` `run_component` 逐組件計時基線(見 §4b),再以同一套「量測 → 改單一變因 → 回歸 → diff 入帳」迴圈另排迭代。
 

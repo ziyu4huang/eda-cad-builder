@@ -12,7 +12,7 @@ verifiers:
     top: binary_to_gray
     dut: solution/*.sv
     expect: "^PASS tests="
-    params: WIDTH=4
+    param_sweep: "WIDTH=4 WIDTH=5"
 validity:
   - glob: solution/*.sv
 hidden:

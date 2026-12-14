@@ -12,7 +12,7 @@ verifiers:
     top: qam16_mapper_interpolated
     dut: solution/*.sv
     expect: "^PASS tests="
-    params: N=2
+    param_sweep: "N=2 N=4"
 validity:
   - glob: solution/*.sv
 hidden:

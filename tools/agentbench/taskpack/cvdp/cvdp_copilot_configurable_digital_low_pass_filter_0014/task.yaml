@@ -12,7 +12,7 @@ verifiers:
     top: fsm_linear_reg
     dut: solution/*.sv
     expect: "^PASS tests="
-    params: DATA_WIDTH=2
+    param_sweep: "DATA_WIDTH=2 DATA_WIDTH=16"
 validity:
   - glob: solution/*.sv
 hidden:

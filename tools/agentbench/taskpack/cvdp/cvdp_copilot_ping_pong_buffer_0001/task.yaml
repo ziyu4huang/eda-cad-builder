@@ -12,7 +12,7 @@ verifiers:
     top: ping_pong_buffer
     dut: solution/*.sv
     expect: "^PASS tests="
-    srcs: public/src/dual_port_memory.sv
+    srcs: public/deps/dual_port_memory.sv
 validity:
   - glob: solution/*.sv
 hidden:

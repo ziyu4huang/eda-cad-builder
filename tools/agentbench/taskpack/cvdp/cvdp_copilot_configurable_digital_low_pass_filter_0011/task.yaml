@@ -12,7 +12,7 @@ verifiers:
     top: sgd_linear_regression
     dut: solution/*.sv
     expect: "^PASS tests="
-    params: DATA_WIDTH=2 LEARNING_RATE=1
+    param_sweep: "DATA_WIDTH=2,LEARNING_RATE=0 DATA_WIDTH=2,LEARNING_RATE=1 DATA_WIDTH=2,LEARNING_RATE=2 DATA_WIDTH=16,LEARNING_RATE=0 DATA_WIDTH=16,LEARNING_RATE=1 DATA_WIDTH=16,LEARNING_RATE=2"
 validity:
   - glob: solution/*.sv
 hidden:

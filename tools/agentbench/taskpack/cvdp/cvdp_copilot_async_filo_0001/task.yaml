@@ -12,7 +12,7 @@ verifiers:
     top: async_filo
     dut: solution/*.sv
     expect: "^PASS tests="
-    params: DATA_WIDTH=8 DEPTH=16
+    param_sweep: "DATA_WIDTH=8,DEPTH=8 DATA_WIDTH=8,DEPTH=16 DATA_WIDTH=12,DEPTH=8 DATA_WIDTH=12,DEPTH=16"
 validity:
   - glob: solution/*.sv
 hidden:

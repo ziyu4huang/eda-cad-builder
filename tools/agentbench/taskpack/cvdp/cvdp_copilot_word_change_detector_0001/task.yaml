@@ -12,7 +12,7 @@ verifiers:
     top: Word_Change_Pulse
     dut: solution/*.sv
     expect: "^PASS tests="
-    params: DATA_WIDTH=8
+    param_sweep: "DATA_WIDTH=3 DATA_WIDTH=8 DATA_WIDTH=10 DATA_WIDTH=11 DATA_WIDTH=16 DATA_WIDTH=18 DATA_WIDTH=20"
 validity:
   - glob: solution/*.sv
 hidden:

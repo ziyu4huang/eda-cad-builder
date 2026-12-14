@@ -78,8 +78,8 @@ module ping_pong_buffer (
 endmodule
 ```
 
-## 固定依賴檔(`src/`;不需修改 — verifier 自動一併編譯)
-- `src/dual_port_memory.sv`
+## 固定依賴檔(`deps/`;不需修改、不要複製進 `solution/` — verifier 自動一併編譯)
+- `deps/dual_port_memory.sv`
 
 ## 交付
 - RTL 檔放 `solution/*.sv`(module 名 `ping_pong_buffer`)— 檔名不拘,toplevel 以參數為準。
