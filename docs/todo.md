@@ -124,13 +124,11 @@ CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
 (①建置更快 / ②品質更穩 / ③錯誤更少 / ④流程更順 / ⑤agent 解題)baseline → 新值
 對照表見計畫 §4b,跨迭代彙總帳本落 [baseline-metrics.md](baseline-metrics.md)。
 
-- [ ] [基線 ①] 實測 linux 全量冷建與暖重跑 wall time(darwin 已入帳 2026-12-14:
-      冷建 **2121s** / 暖 **1820s**,`docs/baseline-metrics.md` §1;計時點
-      `run_component` 印 `(Ns)`;不開 ccache 為全測判準)
+- [ ] [基線 ①] linux 暖重跑 wall time 補測(冷建已入帳 2026-12-14:**1648s**,
+      58/58 全綠 + 容器內 verify 93/0/0 + reg 66/0/0,`docs/baseline-metrics.md`
+      §1/§2;darwin 冷/暖 = 2121s/1820s 已入帳)
 - [ ] [基線 ②⑤] AB3(`sky130/gcd-floorplan` 1 題)與 AB4(`adb/mux` + `ahuja`
       2 題)補跑 stub 兩次 run 零差基線,補齊 `docs/baseline-metrics.md` ⑤ 下限
-- [ ] SL1 chaos 閘 ×4 進 verify `[②④]`(掛死→行程群組終止零殘留/白名單拒收/stub
-      無產物拒收/SIGPIPE 全量落盤;verify 89→93,<60s)
 - [ ] SL2 轉錄時自檢 `[②③④]`:公開解正向控制(ADB 類)+ stub 煙囪「sim 有跑」
       (CVDP 類)+ 萃取器合成樣本自檢;重生 pack 零差(僅允許 `harness-error` 降)
 - [ ] SL3 解鎖桶 `[②③⑤]`:cid007 synth/lint verifier(+37)、計算型參數(+21)、
