@@ -236,6 +236,7 @@ Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也�
 | SL3 評估器把上游指派拿去 eval 直接語法錯:幾乎每行都帶行尾 `# 註解` | `_rhs()` 的回傳值含行尾註解原文;eval 前沒剝 | 定義表全程在去註解碼上計算(`_nocomment` 後再切塊;`_rhs` 邏輯不動)|
 | 衍生 sweep 鍵算成 0(例:`ADDR_WIDTH = ceil(log2(DATA_WIDTH))` 得 ADDR_WIDTH=0)| sweep 變數在函式簽名帶預設值(`DATA_WIDTH: int = 0`)→ literal 路徑把它當「靜態可解」,依賴它的衍生鍵以 0 計 | sweep 變數**即使有簽名預設也優先視為依賴葉**(逐組態帶值);literal 預設只留給真靜態名 |
 | seeded 展開的清單含重複組態時,抽樣值被合併(10 組態相異僅 6,照官方應逐次重抽)| memo 以 `(運算式, 組態)` 為鍵 → 同組態第二次出現命中快取,不重抽 rng | memo 鍵加叫用序(`'#inv'` 非識別字、不可能被引用)→ 重複組態也逐次抽(官方每次叫用 test 都重抽)|
+| tmux/新 shell 裡跑 CVDP sweep,大量題 class 變 harness-error(SL2 首輪實測 64 題)| 新 shell 沒有 stage 環境:ab.py 呼叫的 cocotb2 verifier 找不到 `vvp`/`iverilog`/stage python(LD 缺)→ verifier 全炸 = **harness-error 桶被汙染,分數面整批作廢** | 跑 sweep 前必 `export PATH="$PWD/output/stage/bin:$PATH"` + `export LD_LIBRARY_PATH="$PWD/output/stage/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"`(tmux 每個新 session 都要;單題驗證同理)|
 
 ## 教訓(流程面)
 
