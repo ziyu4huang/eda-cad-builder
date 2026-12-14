@@ -38,7 +38,7 @@
 | 迭代 / git | 平台 | verify(pass/fail/skip) | regression(PASS/FAIL/SKIP,總耗時) | audit-offline | benchmark 兩次 run 零差 | 原始出處 |
 |---|---|---|---|---|---|---|
 | Iter 0(`7d94963bb`–`eebd442f6`) | darwin-arm64 | **89 / 0 / 0**(兩輪實測綠,含 klayout CLI) | **64 / 0 / 2**(1666s @ `7d94963bb`) | **PASS** | CVDP **209/209 零差**;AB3/AB4 **待測** | `docs/agent-ic-baseline.md:54-55`、`docs/regression-baseline-darwin-arm64.md`、`docs/agentbench-cvdp-baseline.md:7-8` |
-| Iter 0(`0f27cf090`,A6 樹) | linux-arm64(docker 斷網) | **77 / 0 / 0** *(現行 89-gate 樹 **待測**)* | **66 / 0 / 0**(2667s @ `0f27cf090`) | **PASS** | **待測**(下輪 `tools/baseline.sh linux`) | `docs/agent-ic-baseline.md:56-57`、`docs/regression-baseline-linux-arm64.md` |
+| Iter 0(`0f27cf090`,A6 樹) | linux-arm64(docker 斷網) | **77 / 0 / 0** *(現行 89-gate 樹 **待測**)* | **66 / 0 / 0**(2667s @ `0f27cf090`;doc 已於 12-14 隨 `4477af538` 重產:`6124f42b8` 同 **66/0/0** 判準零差,2216s 速度僅相對對照) | **PASS** | **待測**(下輪 `tools/baseline.sh linux`) | `docs/agent-ic-baseline.md:56-57`、`docs/regression-baseline-linux-arm64.md` |
 
 ---
 
@@ -59,7 +59,7 @@
 | 迭代 / 日期 | pitfalls 累計列數 | 本迭代新增列數 | harness/klayout 節列數 | 舊坑復發次數 | 備註 / 出處 |
 |---|---|---|---|---|---|
 | Iter 0(2026-12-14 快照) | **129** | *(基線盤點,未按迭代拆)* | **8**(含兩輪 agentbench 新增:SIGPIPE 殺監管者、BSD grep `\s`、變數錯位、孤兒收屍等) | **待測** *(自 SL0 起逐迭代計)* | `docs/pitfalls.md`(全檔表列 + 第 203–216 行) |
-| SL0/基線① 迭代(2026-12-14) | **131** | **+2**(magic bash 3.2 空陣列冷路徑炸 `555ded056`;cocotb legacy install 落 egg → VPI 鏈斷)— **兩坑皆由「冷建/冷路徑首次實測」抓出,暖樹時代被殘留產物蒙混** | 8(不變) | **0** | `docs/pitfalls.md`(magic 連環雷節 +1、pypkgs 節 +1) |
+| SL0/基線① 迭代(2026-12-14) | **135** | **+6**(本線 darwin 2:magic bash 3.2 空陣列冷路徑炸 `555ded056`、cocotb legacy install 落 egg → VPI 鏈斷;同期另一線 linux u22gcc13 標準樹首跑 4,其中 cocotb egg 坑與本線同根因雙記)— **冷路徑首次實測家族:暖樹殘留產物蒙混全數現形** | 8(不變) | **0** | `docs/pitfalls.md`(magic 連環雷節 +1、python 節 +1、linux-docker 節 +4) |
 
 ---
 
@@ -67,7 +67,7 @@
 
 | 迭代 / 日期 | SL1 chaos 閘覆蓋數 | 孤兒進程事件(F3 類) | 長跑打斷 / 未落盤事故數 | 實證與出處 |
 |---|---|---|---|---|
-| 歷史實害(2026-12-13,修前) | 0/4 | **1 次**(`gcd_0023` 孤兒 vvp 燒 3h) | 已記案(背景 job 打斷 baseline、平行 session 清 untracked 檔 ×2、長跑中編輯腳本) | `docs/pitfalls.md:188,207,215`、`docs/self-improve-plan-v1.md:40,43`、`AGENTS.md:67` |
+| 歷史實害(2026-12-13,修前) | 0/4 | **1 次**(`gcd_0023` 孤兒 vvp 燒 3h) | 已記案(背景 job 打斷 baseline、平行 session 清 untracked 檔 ×2、長跑中編輯腳本) | `docs/pitfalls.md:190,213,221`、`docs/self-improve-plan-v1.md:40,43`、`AGENTS.md:74` |
 | Iter 0 / 第一圈實證(2026-12-14,`87544b0eb`) | **0/4** *(註:既有 verify 89 閘另含 3 筆拒收對拍 — selftest 無產物、orfs 白名單、ngspice starter)* | **0 殘留**(實證:`gcd_0023 × 8s` 預算 → `killpg` 終止行程群組 + 零殘留 vvp) | **待測** *(自 SL0 起每迭代歸零追蹤)* | `tools/agentbench/ab.py:28-39,105-119,198-212`、`docs/self-improve-plan-v1.md:52-63`、`tools/verify.sh:499-583` |
 
 ---
