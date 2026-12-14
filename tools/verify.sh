@@ -582,6 +582,235 @@ else
     bad "ngspice-sky130 verifier starter 反例竟通過(見 $ABD/adb-bad.log)"
 fi
 
+# == SL1:agentbench chaos / 收屍 / 拒收 / SIGPIPE 守護閘(4 支,<60s) ==========
+# 自含離線 fixtures 在 tests/agentbench/;驗證監管者自保(killpg 整組收屍、
+# SIGPIPE/BrokenPipeError 防護與 detail log 全量落盤)與拒收路徑(F3/F4)。
+CH="$WORK/ab-chaos"; mkdir -p "$CH/tmp"
+CHAOS_T0="$SECONDS"
+
+# 跨平台殘留進程偵測:優先 pgrep -f(首字元 [...] 防匹配自身命令列);無 pgrep
+# (如裸 Linux 容器未裝 procps)退回 stage python3 掃 /proc/[0-9]*/cmdline。
+_find_orphan_procs() {
+    local tok="$1"
+    if command -v pgrep >/dev/null 2>&1; then
+        local pat="[${tok:0:1}]${tok:1}"
+        pgrep -f "$pat" 2>/dev/null || true
+    elif [ -d /proc ]; then
+        "$STAGE_ROOT/bin/python3" -c '
+import glob, os, sys
+tok = sys.argv[1]
+me, parent = os.getpid(), os.getppid()
+for p in glob.glob("/proc/[0-9]*/cmdline"):
+    try:
+        pid = int(p.split("/")[2])
+        if pid in (me, parent):
+            continue
+        cmd = open(p, "rb").read().replace(b"\x00", b" ").decode("utf-8", "replace")
+        if tok in cmd:
+            print(pid, cmd.strip())
+    except OSError:
+        pass
+' "$tok"
+    fi
+}
+
+# (1) 掛死題 × 5s 預算 → 行程群組 SIGKILL 收屍(含孫代 vvp)+ class=timeout + 零殘留
+guard iverilog
+set +e
+TMPDIR="$CH/tmp" tools/agentbench/agentbench.sh run \
+    tests/agentbench/hang-vvp \
+    --cmd 'mkdir -p solution && cp public/sl1_hang_dut.v solution/' \
+    --agent chaos --results "$CH/g1" > "$CH/g1.log" 2>&1
+g1_rc=$?
+set -e
+sleep 0.2
+g1_orphans="$(_find_orphan_procs "tb_sl1_hang_sentinel")"
+if [ "$g1_rc" -ne 0 ] \
+   && [ -z "$g1_orphans" ] \
+   && "$STAGE_ROOT/bin/python3" - "$CH/g1" <<'PYEOF'
+import glob, json, os, sys
+rjs = glob.glob(os.path.join(sys.argv[1], "**", "result.json"), recursive=True)
+if len(rjs) != 1:
+    sys.exit(1)
+r = json.load(open(rjs[0]))
+ms = r.get("metrics") or []
+logp = os.path.join(os.path.dirname(rjs[0]), "log-sim-iverilog.txt")
+logtxt = open(logp, errors="replace").read() if os.path.isfile(logp) else ""
+ok = (
+    r.get("overall") == "FAIL"
+    and r.get("class") == "timeout"
+    and len(ms) == 1
+    and ms[0].get("class") == "timeout"
+    and "行程群組已終止" in (ms[0].get("error") or "")
+    and "SL1_HANG_VVP_STARTED" in logtxt
+)
+sys.exit(0 if ok else 1)
+PYEOF
+then
+    ok "SL1 chaos(1/4)掛死收屍:hang-vvp × 5s 預算 → killpg 終止(class=timeout)+ 零殘留 vvp"
+else
+    bad "SL1 chaos(1/4)掛死收屍(rc=$g1_rc orphans=[$g1_orphans] 見 $CH/g1.log)"
+fi
+
+# (2) orfs-sky130 白名單負向對拍補缺:既有 selftest/bad 僅測單行未知變數名,此閘補測
+#     三種注入越界形(合法行夾帶 $(shell)/非 export override/shell metachar)→ INVALID_CONFIG + class=validity
+guard orfs
+g2_ok=0
+for kind in val-inject make-override shell-meta; do
+    set +e
+    "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
+        tools/agentbench/taskpack/sky130/gcd-floorplan \
+        "tests/agentbench/orfs-bad-config/$kind" \
+        --agent chaos --results "$CH/g2-$kind" > "$CH/g2-$kind.log" 2>&1
+    g2_rc=$?
+    set -e
+    if [ "$g2_rc" -ne 0 ] \
+       && "$STAGE_ROOT/bin/python3" - "$CH/g2-$kind" <<'PYEOF'
+import glob, json, os, sys
+rjs = glob.glob(os.path.join(sys.argv[1], "**", "result.json"), recursive=True)
+if len(rjs) != 1:
+    sys.exit(1)
+r = json.load(open(rjs[0]))
+ms = r.get("metrics") or []
+logp = os.path.join(os.path.dirname(rjs[0]), "log-orfs-sky130.txt")
+logtxt = open(logp, errors="replace").read() if os.path.isfile(logp) else ""
+ok = (
+    r.get("overall") == "FAIL"
+    and r.get("class") == "validity"
+    and len(ms) == 1
+    and ms[0].get("class") == "validity"
+    and float(ms[0].get("seconds", 999)) < 10.0
+    and "INVALID_CONFIG:" in logtxt
+)
+sys.exit(0 if ok else 1)
+PYEOF
+    then
+        g2_ok=$((g2_ok + 1))
+    fi
+done
+if [ "$g2_ok" -eq 3 ]; then
+    ok "SL1 chaos(2/4)config 越界拒收:orfs-sky130 三種注入形(shell/override/meta)→ INVALID_CONFIG + class=validity"
+else
+    bad "SL1 chaos(2/4)config 越界拒收:僅 $g2_ok/3 例正確拒收(見 $CH/g2-*.log)"
+fi
+
+# (3) stub 無合法副產物 → validity FAIL 且 verifier 一個都不跑(result.json:metrics=[] + 零 log-*.txt)
+guard iverilog,cocotb2-variant
+g3_ok=0
+for case_id in nosol wrongext; do
+    if [ "$case_id" = "nosol" ]; then
+        g3_cmd='true'
+    else
+        g3_cmd='mkdir -p solution && echo bogus > solution/not_sv.txt'
+    fi
+    set +e
+    tools/agentbench/agentbench.sh run \
+        tools/agentbench/taskpack/demo/cocotb2-demo \
+        --cmd "$g3_cmd" \
+        --agent chaos --results "$CH/g3-$case_id" > "$CH/g3-$case_id.log" 2>&1
+    g3_rc=$?
+    set -e
+    if [ "$g3_rc" -ne 0 ] \
+       && "$STAGE_ROOT/bin/python3" - "$CH/g3-$case_id" <<'PYEOF'
+import glob, json, os, sys
+rjs = glob.glob(os.path.join(sys.argv[1], "**", "result.json"), recursive=True)
+if len(rjs) != 1:
+    sys.exit(1)
+r = json.load(open(rjs[0]))
+val = r.get("validity") or []
+logs = glob.glob(os.path.join(os.path.dirname(rjs[0]), "log-*.txt"))
+ok = (
+    r.get("overall") == "FAIL"
+    and r.get("class") == "validity"
+    and r.get("metrics") == []
+    and len(val) > 0
+    and all(v.get("verdict") == "FAIL" for v in val)
+    and float(r.get("budget", {}).get("wall", -1)) == 0.0
+    and len(logs) == 0
+)
+sys.exit(0 if ok else 1)
+PYEOF
+    then
+        g3_ok=$((g3_ok + 1))
+    fi
+done
+if [ "$g3_ok" -eq 2 ]; then
+    ok "SL1 chaos(3/4)stub 無副產物拒收:缺 solution/ 與錯副檔名 → validity FAIL + metrics=[] + 零 verifier 啟動"
+else
+    bad "SL1 chaos(3/4)stub 無副產物拒收:僅 $g3_ok/2 例成立(見 $CH/g3-*.log)"
+fi
+
+# (4) SIGPIPE 場景(`ab.py run ... | head -1` 早退斷管):監管者不崩潰、detail log 全量落盤
+#     (220+ 行含首尾哨兵)、無產物路徑仍落 result.json、零殘留進程
+guard iverilog
+(
+    set +e +o pipefail
+    TMPDIR="$CH/tmp" "$STAGE_ROOT/bin/python3" -u tools/agentbench/ab.py run \
+        tests/agentbench/sigpipe-log \
+        --cmd 'mkdir -p solution && cp public/sl1_sigpipe_dut.v solution/' \
+        --agent chaos --results "$CH/g4-pass" \
+        2> "$CH/g4-pass.err" | head -1 > "$CH/g4-pass.head"
+    ps=("${PIPESTATUS[@]}")
+    printf '%s %s\n' "${ps[0]}" "${ps[1]}" > "$CH/g4-pass.rc"
+
+    TMPDIR="$CH/tmp" "$STAGE_ROOT/bin/python3" -u tools/agentbench/ab.py run \
+        tests/agentbench/sigpipe-log \
+        --cmd 'true' \
+        --agent chaos --results "$CH/g4-nosol" \
+        2> "$CH/g4-nosol.err" | head -1 > "$CH/g4-nosol.head"
+    ps=("${PIPESTATUS[@]}")
+    printf '%s %s\n' "${ps[0]}" "${ps[1]}" > "$CH/g4-nosol.rc"
+)
+g4_orphans="$(_find_orphan_procs "tb_sl1_sigpipe")"
+if [ -z "$g4_orphans" ] \
+   && "$STAGE_ROOT/bin/python3" - "$CH" <<'PYEOF'
+import glob, json, os, sys
+ch = sys.argv[1]
+
+# Case A: PASS 解遇 | head -1 早退 → ab.py rc=0、stderr 無 Traceback/BrokenPipe、
+# result.json=PASS、log-sim-iverilog.txt 全量落盤(>=220 行含首尾哨兵)
+rc_p = open(os.path.join(ch, "g4-pass.rc")).read().strip().split()
+err_p = open(os.path.join(ch, "g4-pass.err"), errors="replace").read()
+head_p = open(os.path.join(ch, "g4-pass.head"), errors="replace").read().splitlines()
+rjs_p = glob.glob(os.path.join(ch, "g4-pass", "**", "result.json"), recursive=True)
+if rc_p != ["0", "0"] or err_p.strip() or len(head_p) != 1 or len(rjs_p) != 1:
+    sys.exit(1)
+rp = json.load(open(rjs_p[0]))
+log_p = open(os.path.join(os.path.dirname(rjs_p[0]), "log-sim-iverilog.txt"), errors="replace").read()
+lines_p = log_p.splitlines()
+ok_p = (
+    rp.get("overall") == "PASS"
+    and rp.get("class") == "pass"
+    and "SL1_LOG_BEGIN" in log_p
+    and "SL1_LOG_END count=220" in log_p
+    and "PASS: sigpipe full log" in log_p
+    and len(lines_p) >= 220
+)
+
+# Case B: 無產物 run 遇 | head -1 早退 → 第二行 print 不炸 BrokenPipeError,
+# 仍完整走 _verify_pipeline 落盤 result.json(class=validity, metrics=[])
+rc_n = open(os.path.join(ch, "g4-nosol.rc")).read().strip().split()
+err_n = open(os.path.join(ch, "g4-nosol.err"), errors="replace").read()
+rjs_n = glob.glob(os.path.join(ch, "g4-nosol", "**", "result.json"), recursive=True)
+if len(rc_n) != 2 or rc_n[0] == "0" or rc_n[1] != "0" or err_n.strip() or len(rjs_n) != 1:
+    sys.exit(1)
+rn = json.load(open(rjs_n[0]))
+ok_n = (
+    rn.get("overall") == "FAIL"
+    and rn.get("class") == "validity"
+    and rn.get("metrics") == []
+)
+
+sys.exit(0 if (ok_p and ok_n) else 1)
+PYEOF
+then
+    ok "SL1 chaos(4/4)SIGPIPE 守護:ab.py | head -1 早退斷管 → 無崩潰/detail log 全量落盤(220+行)/零殘留"
+else
+    bad "SL1 chaos(4/4)SIGPIPE 守護(orphans=[$g4_orphans] 見 $CH/g4-*.err $CH/g4-*.rc)"
+fi
+CHAOS_ELAPSED=$((SECONDS - CHAOS_T0))
+echo "   [chaos-timing] SL1 4 gates elapsed ${CHAOS_ELAPSED}s (budget <60s)"
+
 echo "== XLS HLS 前端(Phase 5):DSLX spec → GDS 全鏈 =="
 guard xls
 # mac16 = 16-bit MAC(wrap);spec 與 TB 在 tests/xls/,工具鏈動線與

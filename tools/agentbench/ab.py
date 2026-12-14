@@ -39,6 +39,22 @@ def _kill_process_group(proc):
         except ProcessLookupError:
             pass
 
+
+def _safe_print(*args, **kwargs):
+    """對 stdout 安全輸出並 flush;遇 BrokenPipeError(如呼叫端寫 `ab.py … | head -1`
+    早退斷管)時將 fd 1 重導向 /dev/null 並吞掉異常,防止監管者在落盤 result.json /
+    執行 verifier / 收屍前被 SIGPIPE 異常打斷或吐 Traceback 改變退出碼。"""
+    try:
+        print(*args, **kwargs)
+        sys.stdout.flush()
+    except BrokenPipeError:
+        try:
+            devnull = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(devnull, sys.stdout.fileno())
+            os.close(devnull)
+        except OSError:
+            pass
+
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 DEFAULT_RESULTS = os.path.join(REPO, 'tools', 'agentbench', 'results')
 AB_DIR = os.path.join(REPO, 'tools', 'agentbench')
@@ -185,6 +201,13 @@ def _run_verifiers(tp_dir, tp, rundir, budget_seconds):
             except subprocess.TimeoutExpired:
                 proc.kill()
             err = 'verifier 超時(預算 %ds;行程群組已終止)' % budget_seconds
+        except BaseException:
+            _kill_process_group(proc)
+            try:
+                proc.communicate(timeout=5)
+            except Exception:
+                pass
+            raise
         m = {'name': v['name'], 'verdict': verdict,
              'seconds': round(time.time() - t0, 2), 'error': err}
         m['class'] = _classify_metric(m, rundir)
@@ -238,10 +261,10 @@ def _verify_pipeline(tp_dir, tp, solution, agent, results_dir, notes=None):
     with open(os.path.join(rundir, 'result.json'), 'w') as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
     line = ' '.join('%s=%s' % (m['name'], m['verdict']) for m in metrics) or fail_reason
-    print('%s/%s/%s: %s(%s| wall %ss)%s' % (
+    _safe_print('%s/%s/%s: %s(%s| wall %ss)%s' % (
         bench, task, agent, overall, line, wall,
         '' if not fail_reason else ' ← %s' % fail_reason))
-    print('run dir: %s' % rundir)
+    _safe_print('run dir: %s' % rundir)
     return 0 if overall == 'PASS' else 1
 
 
@@ -281,11 +304,18 @@ def cmd_run(a):
         except subprocess.TimeoutExpired:
             proc.kill()
         rc_note = 'timeout(預算 %ds;行程群組已終止)' % budget
+    except BaseException:
+        _kill_process_group(proc)
+        try:
+            proc.communicate(timeout=5)
+        except Exception:
+            pass
+        raise
     wall = round(time.time() - t0, 2)
-    print('run: cmd %s| wall %ss' % (rc_note, wall))
+    _safe_print('run: cmd %s| wall %ss' % (rc_note, wall))
     sol = os.path.join(work, 'solution')
     if not os.path.isdir(sol):
-        print('run: work/solution 不存在 — verify 以 validity FAIL 收')
+        _safe_print('run: work/solution 不存在 — verify 以 validity FAIL 收')
         os.makedirs(os.path.join(rundir, 'empty'), exist_ok=True)
         return _verify_pipeline(tp_dir, tp, os.path.join(rundir, 'empty'), a.agent,
                                 results_dir, notes='cmd: %s(%s)' % (a.cmd, rc_note))
@@ -303,25 +333,31 @@ def cmd_report(a):
         rows.append((r['bench'], r['task'], r['agent'], r['ts'], r['overall'], cls,
                      r['budget']['wall'],
                      ','.join('%s=%s' % (m['name'], m['verdict']) for m in r['metrics'])))
-    print('| bench | task | agent | ts | overall | class | wall(s) | metrics |')
-    print('|---|---|---|---|---|---|---|---|')
+    _safe_print('| bench | task | agent | ts | overall | class | wall(s) | metrics |')
+    _safe_print('|---|---|---|---|---|---|---|---|')
     for row in rows:
-        print('| %s | %s | %s | %s | **%s** | %s | %s | %s |' % row)
+        _safe_print('| %s | %s | %s | %s | **%s** | %s | %s | %s |' % row)
     npass = sum(1 for r in rows if r[4] == 'PASS')
-    print('\n%d run:%d PASS / %d FAIL' % (len(rows), npass, len(rows) - npass))
+    _safe_print('\n%d run:%d PASS / %d FAIL' % (len(rows), npass, len(rows) - npass))
     counts = {c: 0 for c in FAIL_CLASSES}
     for row in rows:
         if row[5] in counts:
             counts[row[5]] += 1
-    print('\n### class 分布(五桶)')
-    print('| class | count |')
-    print('|---|---|')
+    _safe_print('\n### class 分布(五桶)')
+    _safe_print('| class | count |')
+    _safe_print('|---|---|')
     for c in FAIL_CLASSES:
-        print('| %s | %d |' % (c, counts[c]))
+        _safe_print('| %s | %d |' % (c, counts[c]))
     return 0
 
 
+def _on_sigterm(signum, _frame):
+    # 轉為 SystemExit 以觸發上層 except BaseException 收乾淨子行程群組
+    raise SystemExit(128 + signum)
+
+
 def main(argv=None):
+    signal.signal(signal.SIGTERM, _on_sigterm)
     ap = argparse.ArgumentParser(description='agentbench harness 核心(E1 骨架)')
     sub = ap.add_subparsers(dest='cmd', required=True)
     v = sub.add_parser('verify', help='對 solution 跑 taskpack 的 verifier 們')
