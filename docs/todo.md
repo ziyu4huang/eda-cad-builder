@@ -124,17 +124,8 @@ CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
 (①建置更快 / ②品質更穩 / ③錯誤更少 / ④流程更順 / ⑤agent 解題)baseline → 新值
 對照表見計畫 §4b,跨迭代彙總帳本落 [baseline-metrics.md](baseline-metrics.md)。
 
-- [ ] [基線 ①] linux 暖重跑 wall time 補測(冷建已入帳 2026-12-14:**1648s**,
-      58/58 全綠 + 容器內 verify 93/0/0 + reg 66/0/0,`docs/baseline-metrics.md`
-      §1/§2;darwin 冷/暖 = 2121s/1820s 已入帳)
-- [ ] [基線 ②⑤] AB3(`sky130/gcd-floorplan` 1 題)與 AB4(`adb/mux` + `ahuja`
-      2 題)補跑 stub 兩次 run 零差基線,補齊 `docs/baseline-metrics.md` ⑤ 下限
-- [ ] SL2 轉錄時自檢 `[②③④]`:公開解正向控制(ADB 類)+ stub 煙囪「sim 有跑」
-      (CVDP 類)+ 萃取器合成樣本自檢;重生 pack 零差(僅允許 `harness-error` 降)
-- [ ] SL3 解鎖桶 `[②③⑤]`:cid007 synth/lint verifier(+37)、計算型參數(+21)、
-      NONDET seed 重判(+11)→ pack 209 → ~270(其餘題零差)
 - [ ] SL4 A/B harness diff 協議 `[①②③④]`(變更即舊版 vs 新版逐題 diff +
       build wall-time 對照,摘要落 `docs/baseline-metrics.md`)
 - [ ] SL5 agent-in-loop `[②③⑤]`:確定性 agent + 回饋重試 → 第一個高於 stub 的
-      能力分數(CVDP 209 + AB3 + AB4;附逐題失敗 class 分布且 `harness-error=0`、
+      能力分數(CVDP 268 + AB3 + AB4;附逐題失敗 class 分布且 `harness-error=0`、
       兩次 run 零差)+ 工具呼叫計數 shim(AB1b)

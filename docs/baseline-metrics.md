@@ -11,10 +11,10 @@
 | 構面 | 核心機判指標 | Iter 0 基線現值 | 最新迭代 | 改進 / 退化判準 |
 |---|---|---|---|---|
 | **① 建置更快** | `tools/build.sh` 冷/暖 wall time(s)+ 逐組件耗時 | 冷/暖全量 **待測**(ccache 暖迭代槓桿已證 23×:`yosys` 229s→10s,全測判準不開) | 兩平台首測(2026-12-14):darwin 冷 **2121s**/暖 **1820s**;linux 冷 **1648s**/暖 **1967s**(NPROC=9 受限;−j18 撞 VM OOM)— 兩平台皆無跳過閘,暖迭代無實質節省;詳 §1 | 冷建或暖迭代 wall 降且三件套全綠 = 改進;無故變慢 = 退化調查 |
-| **② 品質更穩** | verify 閘數(0-FAIL/0-SKIP)、兩平台 regression 0-FAIL、兩次 run 零差 | darwin verify **89/0/0**(兩輪)、reg **64/0/2**;linux(A6)verify **77/0/0**、reg **66/0/0**(89-gate 樹待測);CVDP **209/209 零差** | SL0(`bd7541750`):CVDP 209 題重判與分數檔零差、sweep1≡sweep2 | 閘數單調不減、兩平台 0-FAIL、兩次 run 零差;任一 PASS→FAIL = 迴歸 |
-| **③ 錯誤更少** | `result.json` §2 5 桶 `class` 分布(`harness-error` 優先歸零)+ `pitfalls.md` 迭代新增/復發數 | `class` 分布 **待測**(SL0 未落地;現僅 gate 粗分:validity 142 / tb 66 / timeout 1);pitfalls 累計 **129 列**(harness/klayout 節 8 列) | SL0(`bd7541750`):validity **142** / compile-error **12** / tb-fail **53** / timeout **1** / harness-error **1**(詳 §3.1) | `harness-error` 單調降至 0(`>0` 禁宣稱能力分數);舊坑復發 = 退化(目標 0) |
+| **② 品質更穩** | verify 閘數(0-FAIL/0-SKIP)、兩平台 regression 0-FAIL、兩次 run 零差 | darwin verify **89/0/0**(兩輪)、reg **64/0/2**;linux(A6)verify **77/0/0**、reg **66/0/0**(89-gate 樹待測);CVDP **209/209 零差** | SL3(`65c483a81`):verify **95/0/0 兩平台**(93→95);CVDP **268/268 兩輪零差**;regression 未重跑(本輪不觸工具鏈;上值 66/0/0)| 閘數單調不減、兩平台 0-FAIL、兩次 run 零差;任一 PASS→FAIL = 迴歸 |
+| **③ 錯誤更少** | `result.json` §2 5 桶 `class` 分布(`harness-error` 優先歸零)+ `pitfalls.md` 迭代新增/復發數 | `class` 分布 **待測**(SL0 未落地;現僅 gate 粗分:validity 142 / tb 66 / timeout 1);pitfalls 累計 **129 列**(harness/klayout 節 8 列) | SL3(`65c483a81`):validity **157** / compile-error **17** / tb-fail **93** / timeout **1** / harness-error **0**(詳 §3.1;舊 208 題桶與 SL2 基線完全一致);pitfalls 累計 **143 列**(harness 節 12)| `harness-error` 單調降至 0(`>0` 禁宣稱能力分數);舊坑復發 = 退化(目標 0) |
 | **④ 流程更順** | SL1 chaos 閘覆蓋數(0→4)+ 孤兒進程/長跑打斷事故數/迭代 | chaos 閘 **0/4**(既有 verify 另含 3 筆拒收對拍);F3 孤兒歷史 1 次 → 第一圈實證 `gcd_0023 × 8s` **0 殘留**;事故計數自 SL0 起記 | **SL1(`050d4b870`):chaos 閘 **4/4** 進 verify(89→93,chaos 段實測 **5–6s** < 60s);掛死收屍零殘留、三形 config 越界拒收、stub 無副產物物理零啟動、`ab.py \| head` 斷管守護(detail log 220 行全量落盤)| chaos 閘 4/4 進 verify;F3 類孤兒與長跑打斷復發率 = **0** |
-| **⑤ Agent 解題** | AB2(208/解鎖後)+ AB3(1)+ AB4(2)之 PASS 數(stub 下限 → agent 分數)+ 失敗 class 分布 | stub:AB2 **0/208**(SL2 後 208 題,兩輪零差)、AB3 **0/1**(兩次 run 零差 ✅)、AB4 **0/2**(兩次 run 零差 ✅);正向控制:CVDP 3 PASS、AB3 3/3、AB4 mux 5/5 & ahuja 8/8;agent **待測**(SL5) | — | `harness-error = 0` 且兩次 run 零差前提下,PASS 數高於 stub 基線且逐迭代上升 |
+| **⑤ Agent 解題** | AB2(208/解鎖後)+ AB3(1)+ AB4(2)之 PASS 數(stub 下限 → agent 分數)+ 失敗 class 分布 | stub:AB2 **0/208**(SL2 後 208 題,兩輪零差)、AB3 **0/1**(兩次 run 零差 ✅)、AB4 **0/2**(兩次 run 零差 ✅);正向控制:CVDP 3 PASS、AB3 3/3、AB4 mux 5/5 & ahuja 8/8;agent **待測**(SL5) | SL3(`65c483a81`):測量面 208→**268**(解鎖 60);stub AB2 **0/268**(兩輪零差,五桶 harness-error = 0)| `harness-error = 0` 且兩次 run 零差前提下,PASS 數高於 stub 基線且逐迭代上升 |
 
 ---
 
@@ -40,19 +40,21 @@
 | Iter 0(`7d94963bb`–`eebd442f6`) | darwin-arm64 | **89 / 0 / 0**(兩輪實測綠,含 klayout CLI) | **64 / 0 / 2**(1666s @ `7d94963bb`) | **PASS** | CVDP 兩輪零差(SL2 後 **208 題**,sweep1≡sweep2 ✅);AB3/AB4 stub 兩次 run 零差 ✅ | `docs/agent-ic-baseline.md:54-55`、`docs/regression-baseline-darwin-arm64.md`、`docs/agentbench-cvdp-baseline.md:7-8` |
 | Iter 0(`0f27cf090`,A6 樹) | linux-arm64(docker 斷網) | **77 / 0 / 0**(A6 樹) | **66 / 0 / 0**(2667s @ `0f27cf090`;doc 已於 12-14 隨 `4477af538` 重產:`6124f42b8` 同 **66/0/0** 判準零差,2216s 速度僅相對對照) | **PASS** | **待測**(下輪 `tools/baseline.sh linux`) | `docs/agent-ic-baseline.md:56-57`、`docs/regression-baseline-linux-arm64.md` |
 | **SL1 樹首測**(`39ea17a6f`,u22gcc13 標準環境,**冷建** ad-hoc volume) | linux-arm64(docker 斷網) | **93 / 0 / 0**(現行 93-gate 樹;**93 兩平台成立**) | **66 / 0 / 0**(1590s @ `39ea17a6f`,判準零差) | **PASS** | **待測** | 冷建全鏈實測:`BASELINE_LINUX_VOLUME=eda-linux-measure-cold tools/baseline.sh linux`(build→verify→regression→audit EXIT=0,鏈總 57:35) |
+| **SL3 樹**(`65c483a81`,u22gcc13 標準樹暖用) | 兩平台 | darwin **95 / 0 / 0** + linux 容器 **95 / 0 / 0**(93→95:+cid007-synth/cid007-lint demo 對拍閘;**95 兩平台成立**) | **未重跑**(本輪變更面 = CVDP 產生器/verifier/verify 閘,不觸工具鏈與 regression suites;上輪實測 66/0/0 @ SL1 樹,SL4 A/B 協議或下輪全測補) | **未重跑**(本輪無新網路抓取路徑;上游未動) | CVDP **268/268 兩輪零差** ✅(`_builds/sl3-full/`) | darwin:`tools/verify.sh` 全量;linux:`WORKDIR=volume:eda-linux-u22gcc13 PHASES=verify tools/test-linux-docker.sh`(git archive 同步;`_builds/sl3-linux-verify.log`)|
 
 ---
 
 ## 3. 構面 ③:Less Error(錯誤更少)
 
-### 3.1 失敗分類學 5 桶分布(CVDP;SL0 209 題 → SL2 208 題)
+### 3.1 失敗分類學 5 桶分布(CVDP;SL0 209 題 → SL2 208 題 → SL3 268 題)
 
 > `tools/agentbench/ab.py` 已於 SL0 落地 `class` 與 `metrics[].class` 欄位(判準見 `docs/self-improve-plan-v1.md` §2);`report` 對舊 artifacts 現場重判且不回寫既有 `result.json`。下表為 sweep1 實測值(與 `docs/agentbench-cvdp-baseline.md` gate 粗分 142 / 66 / 1 完全對帳)。
 
 | 迭代 / git | agent / 題數 | `validity` | `compile-error` | `tb-fail` | `timeout` | `harness-error` | 備註 / 出處 |
 |---|---|---|---|---|---|---|---|
-| SL0(`bd7541750`) | `stub-copy`(209) | **142** | **12** | **53** | **1**(`gcd_0023`) | **1**(`fsm_seq_detector_0023`) |
+| SL0(`bd7541750`) | `stub-copy`(209) | **142** | **12** | **53** | **1**(`gcd_0023`) | **1**(`fsm_seq_detector_0023`) | — |
 | SL2(`050d4b870`+`39ea17a6f` 產生器) | `stub-copy`(208) | **144** | **11** | **52** | **1**(`gcd_0023`) | **0** ✅ | harness-error 歸零(`fsm_seq_detector_0023` TB shim 修);209→208(拒 7 解鎖 6);交集 202 題 overall 零差;sweep1≡sweep2 | sweep2 對照 209/209 完全一致(零差);與 gate 粗分 142/66/1 完全對帳(12+53+1=66);量測:`output/stage/bin/python3 tools/agentbench/ab.py report --results _builds/ab2-full/sweep1`;明細見 `docs/agentbench-cvdp-baseline.md` |
+| SL3(`e07e854d4`+`65c483a81`) | `stub-copy`(268) | **157** | **17** | **93** | **1**(`gcd_0023`) | **0** ✅ | SL3-A 解鎖 20(評估器 13V/2C/5T)+ SL3-B face 40(4C/36T);**舊 208 題桶 = SL2 基線完全一致**(144/11/52/1 ✅ 機驗);兩輪 sweep 268/268 零差;量測:`_builds/sl3-full/sweep1`(tmux + stage PATH/LD)|
 
 ### 3.2 `docs/pitfalls.md` 坑數流量與舊坑復發追蹤
 
@@ -63,6 +65,7 @@
 | Iter 0(2026-12-14 快照) | **129** | *(基線盤點,未按迭代拆)* | **8**(含兩輪 agentbench 新增:SIGPIPE 殺監管者、BSD grep `\s`、變數錯位、孤兒收屍等) | **待測** *(自 SL0 起逐迭代計)* | `docs/pitfalls.md`(全檔表列 + 第 203–216 行) |
 | SL0/基線① 迭代(2026-12-14) | **135** | **+6**(本線 darwin 2:magic bash 3.2 空陣列冷路徑炸 `555ded056`、cocotb legacy install 落 egg → VPI 鏈斷;同期另一線 linux u22gcc13 標準樹首跑 4,其中 cocotb egg 坑與本線同根因雙記)— **冷路徑首次實測家族:暖樹殘留產物蒙混全數現形** | 8(不變) | **0** | `docs/pitfalls.md`(magic 連環雷節 +1、python 節 +1、linux-docker 節 +4) |
 | SL1/基線①-linux 迭代(2026-12-14) | **139** | **+3**(pipefail 反面雷:`ls -d glob*` 無匹配 + `var="$(…\| head -1)"` 賦值 rc=2 無聲死 — pypkgs 82s,`39ea17a6f`;SL1 修 ab.py 的 `BrokenPipeError`/`SIGTERM` 漏收屍;macOS `mktemp -d` 忽略 `TMPDIR` + `PIPESTATUS` 賦值重置;linux 容器 `-j18` 撞 OrbStack VM 15.66GiB OOM(`BUILD_NPROC` passthrough 應對)| 8(不變) | **0** | `docs/pitfalls.md`(magic 連環雷節 +1、harness 節 +2)|
+| SL3 解鎖桶迭代(2026-12-14) | **143** | **+4**(評估器三坑:`_rhs` 行尾註解入 eval 炸、sweep 變數簽名預設遮蔽衍生鍵算 0、memo `(運算式,組態)` 鍵合併重複組態逐次抽樣 `e07e854d4`;運營教訓 1:tmux/新 shell sweep 無 stage PATH/LD → cocotb2 大量 harness-error 汙染桶,SL2 首輪 64 題實證)| 8 → **12**(harness 節 +4:上述 4)| **0** | `docs/pitfalls.md`(harness 節 +4)|
 
 ---
 
@@ -81,7 +84,7 @@
 
 | Benchmark 線 | 題數 | stub 基線 PASS(下限) | 正向控制(可解性上限) | Agent PASS(SL5 起) | 失敗 `class` 分布 | 出處 / 量測指令 |
 |---|---|---|---|---|---|---|
-| **AB2 CVDP** | 208 *(SL3 目標 ~270)* | **0 / 208**(兩輪零差 ✅ SL2 後 208 題) | 3 題手解/手寫 PASS(`8x3_priority_encoder_0001`、`16qam_mapper_0001`、`Carry_Lookahead_Adder_0005` = CLA_0005)+ 1 錯解 FAIL(`scrambler_0001`) | **待測**(SL5) | **待測**(SL0→SL5) | `docs/agentbench-cvdp-baseline.md`;量測:`agentbench.sh run` 全集 ×2 |
+| **AB2 CVDP** | **268** *(SL3 解鎖完成:SL2 208 → SL3-A +20 評估器 → SL3-B +40 cid007 face;拒收 34 題全歸類)* | **0 / 268**(兩輪零差 ✅ SL3 後 `_builds/sl3-full/`,五桶 157/17/93/1/**0**) | 3 題手解/手寫 PASS(`8x3_priority_encoder_0001`、`16qam_mapper_0001`、`Carry_Lookahead_Adder_0005` = CLA_0005)+ 1 錯解 FAIL(`scrambler_0001`) | **待測**(SL5) | validity 157 / compile 17 / tb-fail 93 / timeout 1 / harness-error **0** | `docs/agentbench-cvdp-baseline.md`;量測:`agentbench.sh run` 全集 ×2(tmux + stage PATH/LD)|
 | **AB3 sky130**(`gcd-floorplan`) | 1 | **0 / 1**(stub 兩次 run 零差 ✅ 2026-12-14:`--cmd true` → validity FAIL(config.mk 缺),`class=validity`;`_builds/ab34-stub/`)| good 解 **CLOSE 3/3**(全流程 + DRC 0 + WNS≥0) | **待測**(SL5) | **待測**(SL0→SL5) | `docs/agent-ic-baseline.md:64`、`tools/verify.sh:541-557` |
 | **AB4 ADB**(`mux-8to1-pvt` + `ahuja-pvt`) | 2 | **0 / 2**(stub 兩次 run 零差 ✅ 2026-12-14:兩題 validity FAIL(circuit.spi 缺),`class=validity`;`_builds/ab34-stub/`)| 官方公開解:`mux` **5/5**、`ahuja` **8/8** | **待測**(SL5) | **待測**(SL0→SL5) | `docs/agent-ic-baseline.md:54,65`、`tools/verify.sh:560-583` |
 
@@ -99,3 +102,5 @@
 | [基線 ①] darwin 冷建首測 + 兩個冷路徑修復(2026-12-14) | `555ded056`+ | 冷建量測本身(無代碼優化變因;順帶修 magic bash 3.2 空陣列 + cocotb egg 平鋪) | ①②③④ | 冷建 **2121s** / 58 組件全綠(run1 失敗點 2114s@53 抓 magic bug);暖重跑 **1820s**(僅 −14% = 無跳過閘的直接證據);新樹 verify **89/0/0** + regression **64/0/2 零差** + audit PASS;pitfalls **+2**(構面 ④:冷路徑首測兩雷) |
 | SL1 chaos 閘 + linux 冷建首測(2026-12-14) | `050d4b870`+`39ea17a6f` | SL1 四閘進 verify(89→93;單一變因 = 監管者自保/拒收覆蓋)+ pypkgs pipefail 無聲死修 | ②③④ | verify **93/0/0**(darwin 主 session 複跑 + linux 容器內,**兩平台**)、chaos 段 **5–6s**;linux 冷建 **1648s**(58/58,Top:xls 306/openroad 239/yosys 146)+ regression **66/0/0** + audit PASS(`39ea17a6f` 全鏈);pitfalls 135→**138**→**139**;linux 暖重跑 **1967s**(NPROC=9 受限:`-j18` 撞 15.66GiB VM OOM)— `[基線 ①]` 兩平台四數據點齊 |
 | SL2 轉錄時自檢(2026-12-14) | SL2 產生器自檢 + `fsm_seq_detector_0023`/12 題轉錄根因修 | ②③ | harness-error **1→0**;五桶 SL0(142/12/53/1/1)→ SL2(**144/11/52/1/0**);測量面 209→**208**(拒 7 解鎖 6);交集 202 overall 零差、sweep1≡sweep2;`[基線 ②⑤]` AB3/AB4 stub 兩次 run 零差(0/3)|
+| SL3-A 決定性評估器(2026-12-14) | `e07e854d4` | seed 固定 RNG 展開(SEED=20261214)+ 白名單算式評估;literal 快路徑不變 | ②③⑤ | 測量面 208→**228**(解鎖 20:ambig_sweep 17→4、bad_params 11→4);**既有 208 題 byte-identical**;官方 runner oracle 對拍 20/20;S0 樣本 34→56;煙囪 20/20(reject 0);pitfalls +3(§3.2)|
+| SL3-B cid007 face(2026-12-14) | `65c483a81` | cid007 synth/lint face 轉錄 + `cid007-synth`/`cid007-lint` verifier + demo 對拍閘(verify 93→**95**)| ②③⑤ | 測量面 228→**268**(face 40:synth 16 併 cocotb2 + lint 21 併 + lint-only 3);五桶 SL2(144/11/52/1/0)→ SL3(**157/17/93/1/0**,harness-error 維持 0;分解 = 舊 208 桶完全一致 ✅ + 評估器 13/2/5 + face 4/36);兩輪 sweep **268/268 零差**;darwin verify **95/0/0**;SELFTEST 全量 268 reject=0(含 D3 face 隔離煙囪)|
