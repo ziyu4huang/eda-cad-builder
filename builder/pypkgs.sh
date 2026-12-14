@@ -154,7 +154,10 @@ PYEOF
      exec(compile(open('setup.py').read(), 'setup.py', 'exec'))" >/dev/null)
 # 新 setuptools 的 install 在 numpy.distutils 的 scripts copy 上會炸
 # (cannot copy tree build/scripts.*)→ 繞過 install:手動複製 build 產物
-NUMPY_LIB="$(ls -d "$BUILD_DIR/numpy/build/lib."* | head -1)"
+# (pipefail 防禦同上:`|| true` 防 glob 無匹配的無聲死;此處 glob 理論必匹配,
+#  但 numpy build 失敗時的錯誤路徑不該死在賦值行)
+NUMPY_LIB="$(ls -d "$BUILD_DIR/numpy/build/lib."* 2>/dev/null | head -1 || true)"
+[ -n "$NUMPY_LIB" ] || { echo "pypkgs: numpy build 產物目錄不存在(build/lib.*)" >&2; exit 1; }
 rm -rf "$SITE/numpy"
 cp -R "$NUMPY_LIB/numpy" "$SITE/"
 # f2py script(install command 會裝的東西;手補 + env python3 契約)
@@ -177,7 +180,11 @@ step "cocotb: sdist setup.py install(連結 shared libpython;平鋪非 egg)"
 # 縱深防禦:若未來 setuptools 行為回退、install 又落 .egg 目錄(2026-12-14 兩樹
 # 各自實證的雷 — darwin 冷建斷 VPI、u22gcc13 標準樹同型,見 docs/pitfalls.md),
 # 補 site 層相容連結兜住 -M "$SITE/cocotb/libs";平鋪直裝成功時此段自然 no-op
-egg_dir="$(ls -d "$SITE"/cocotb-*.egg 2>/dev/null | head -1)"
+# ⚠️ 管線收尾必須 `|| true`:common.sh 的 pipefail 之下,平鋪路徑(無 .egg)會讓
+# `ls -d` glob 無匹配 → rc=2 → 賦值 rc=2 → set -e **無聲死**(ls 的 stderr 已被
+# 2>/dev/null 棄;2026-12-14 linux 冷建 pypkgs 82s 死、trace 尾停在 egg_dir=
+# 賦值 — bash -x 實錄)。同型:下方 NUMPY_LIB 的 `ls -d …* | head -1`
+egg_dir="$(ls -d "$SITE"/cocotb-*.egg 2>/dev/null | head -1 || true)"
 if [ -n "$egg_dir" ] && [ ! -e "$SITE/cocotb" ]; then
     ln -s "$(basename "$egg_dir")/cocotb" "$SITE/cocotb"
 fi
