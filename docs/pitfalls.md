@@ -233,6 +233,9 @@ Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也�
 | 自檢把 4 題誤判 reject:比對 iverilog `parameter … not found` 的 regex 永遠不中 | iverilog 該訊息的引號是**兩個 ASCII backtick**(``parameter `X` not found``),終端機渲染讓收尾看起來像 `'` → 手寫 pattern 以 `'` 收尾 | 以位元組印出 log 行再寫 pattern(或沿用 ab.py `_COMPILE_ERR_RE` 的 `` `[^`]+` `` 形)|
 | 診斷腳本 `source builder/common.sh` 後無聲結束、零輸出 | common.sh 的 `set -euo pipefail` 進了呼叫腳本;`ab.py` 對 FAIL 題回 rc=1 → `set -e` 直接殺掉腳本 | source 後補 `set +e +o pipefail`,或以 `cmd \|\| rc=$?` 接預期中的非零退出 |
 | 任務書指定的實物證據 `_builds/ab2-full/sweep1/…` 不在樹裡 | 診斷產物放在 gitignored 目錄、文件只記路徑 → 換 session / 清樹後不可考 | 修前基準改以 `git archive HEAD <pack> \| tar -x` 取 pristine pack 現場重跑(可重現);要留證的 log 複製到會被保存的位置 |
+| SL3 評估器把上游指派拿去 eval 直接語法錯:幾乎每行都帶行尾 `# 註解` | `_rhs()` 的回傳值含行尾註解原文;eval 前沒剝 | 定義表全程在去註解碼上計算(`_nocomment` 後再切塊;`_rhs` 邏輯不動)|
+| 衍生 sweep 鍵算成 0(例:`ADDR_WIDTH = ceil(log2(DATA_WIDTH))` 得 ADDR_WIDTH=0)| sweep 變數在函式簽名帶預設值(`DATA_WIDTH: int = 0`)→ literal 路徑把它當「靜態可解」,依賴它的衍生鍵以 0 計 | sweep 變數**即使有簽名預設也優先視為依賴葉**(逐組態帶值);literal 預設只留給真靜態名 |
+| seeded 展開的清單含重複組態時,抽樣值被合併(10 組態相異僅 6,照官方應逐次重抽)| memo 以 `(運算式, 組態)` 為鍵 → 同組態第二次出現命中快取,不重抽 rng | memo 鍵加叫用序(`'#inv'` 非識別字、不可能被引用)→ 重複組態也逐次抽(官方每次叫用 test 都重抽)|
 
 ## 教訓(流程面)
 

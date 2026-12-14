@@ -1,0 +1,20 @@
+# CVDP 轉錄題(鐵則 3;tools/make_cvdp_taskpack.sh 產生)— 來源 cvdp_copilot_serial_in_parallel_out_0011
+# 授權:dataset 非代碼 CC BY 4.0 / TB 代碼 Apache-2.0(見 NOTICE.md);
+# reference 官方抽空,評分 = cocotb TB pass/fail(results.xml 機判,seed 固定)。
+task: cvdp_copilot_serial_in_parallel_out_0011
+bench: cvdp
+profile: core
+budget:
+  seconds: 300
+verifiers:
+  - name: cocotb2
+    tb: private/tb
+    top: sipo_top
+    dut: solution/*.sv
+    expect: "^PASS tests="
+    param_sweep: "DATA_WIDTH=4,CODE_WIDTH=7,SHIFT_DIRECTION=0 DATA_WIDTH=4,CODE_WIDTH=7,SHIFT_DIRECTION=1 DATA_WIDTH=8,CODE_WIDTH=12,SHIFT_DIRECTION=0 DATA_WIDTH=8,CODE_WIDTH=12,SHIFT_DIRECTION=1 DATA_WIDTH=16,CODE_WIDTH=21,SHIFT_DIRECTION=0 DATA_WIDTH=16,CODE_WIDTH=21,SHIFT_DIRECTION=1 DATA_WIDTH=32,CODE_WIDTH=38,SHIFT_DIRECTION=0 DATA_WIDTH=32,CODE_WIDTH=38,SHIFT_DIRECTION=1 DATA_WIDTH=64,CODE_WIDTH=71,SHIFT_DIRECTION=0 DATA_WIDTH=64,CODE_WIDTH=71,SHIFT_DIRECTION=1"
+validity:
+  - glob: solution/*.sv
+hidden:
+  - private/tb/harness_library.py
+  - private/tb/test_sipo.py
