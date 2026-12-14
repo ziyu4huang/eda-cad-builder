@@ -10,7 +10,7 @@
 
 | 構面 | 核心機判指標 | Iter 0 基線現值 | 最新迭代 | 改進 / 退化判準 |
 |---|---|---|---|---|
-| **① 建置更快** | `tools/build.sh` 冷/暖 wall time(s)+ 逐組件耗時 | 冷/暖全量 **待測**(ccache 暖迭代槓桿已證 23×:`yosys` 229s→10s,全測判準不開) | darwin 首測(2026-12-14):冷建 **2121s** / 暖重跑 **1820s**(僅 −14%,無跳過閘;詳 §1);計時點已補(`run_component` 印 `(Ns)`) | 冷建或暖迭代 wall 降且三件套全綠 = 改進;無故變慢 = 退化調查 |
+| **① 建置更快** | `tools/build.sh` 冷/暖 wall time(s)+ 逐組件耗時 | 冷/暖全量 **待測**(ccache 暖迭代槓桿已證 23×:`yosys` 229s→10s,全測判準不開) | 兩平台首測(2026-12-14):darwin 冷 **2121s**/暖 **1820s**;linux 冷 **1648s**/暖 **1967s**(NPROC=9 受限;−j18 撞 VM OOM)— 兩平台皆無跳過閘,暖迭代無實質節省;詳 §1 | 冷建或暖迭代 wall 降且三件套全綠 = 改進;無故變慢 = 退化調查 |
 | **② 品質更穩** | verify 閘數(0-FAIL/0-SKIP)、兩平台 regression 0-FAIL、兩次 run 零差 | darwin verify **89/0/0**(兩輪)、reg **64/0/2**;linux(A6)verify **77/0/0**、reg **66/0/0**(89-gate 樹待測);CVDP **209/209 零差** | SL0(`bd7541750`):CVDP 209 題重判與分數檔零差、sweep1≡sweep2 | 閘數單調不減、兩平台 0-FAIL、兩次 run 零差;任一 PASS→FAIL = 迴歸 |
 | **③ 錯誤更少** | `result.json` §2 5 桶 `class` 分布(`harness-error` 優先歸零)+ `pitfalls.md` 迭代新增/復發數 | `class` 分布 **待測**(SL0 未落地;現僅 gate 粗分:validity 142 / tb 66 / timeout 1);pitfalls 累計 **129 列**(harness/klayout 節 8 列) | SL0(`bd7541750`):validity **142** / compile-error **12** / tb-fail **53** / timeout **1** / harness-error **1**(詳 §3.1) | `harness-error` 單調降至 0(`>0` 禁宣稱能力分數);舊坑復發 = 退化(目標 0) |
 | **④ 流程更順** | SL1 chaos 閘覆蓋數(0→4)+ 孤兒進程/長跑打斷事故數/迭代 | chaos 閘 **0/4**(既有 verify 另含 3 筆拒收對拍);F3 孤兒歷史 1 次 → 第一圈實證 `gcd_0023 × 8s` **0 殘留**;事故計數自 SL0 起記 | **SL1(`050d4b870`):chaos 閘 **4/4** 進 verify(89→93,chaos 段實測 **5–6s** < 60s);掛死收屍零殘留、三形 config 越界拒收、stub 無副產物物理零啟動、`ab.py \| head` 斷管守護(detail log 220 行全量落盤)| chaos 閘 4/4 進 verify;F3 類孤兒與長跑打斷復發率 = **0** |
@@ -28,7 +28,7 @@
 |---|---|---|---|---|---|
 | run1(`b26bd842d`,修復前) | darwin-arm64(native,M5 Max,18) | **2114s(35:14)@ 53/58 組件 — 失敗點**:`magic` 8s 炸 `LDFLAGS_MAKE_ARGS[@]: unbound variable`(bash 3.2 + set -u 空陣列;冷路徑首測現形)→ `555ded056` 修 | — | xls 262 / openroad 200 / cmake 182 / toolchain 181 | 原始 log:`output/coldbuild-run1-20261214.log` |
 | **run2 = 正式基線**(`555ded056`) | darwin-arm64(native,M5 Max,18) | **2121s(35:21),58/58 全綠**(user 10279s,CPU 550%;逐組件 sum 2120s) | **1820s**(僅 −14%;sum 1812s;僅 2 組件 0s) | **xls 211 / toolchain 194 / cmake 188 / openroad 152 / z3 131 / boost 123 / yosys 106 / python 89 / ortools 85 / ngspice 72** | pypkgs 事後補平鋪修(cocotb egg → 見 §3.2 坑);新樹 verify **89/0/0** + regression **64/0/2 零差** + audit PASS |
-| linux-arm64(docker 斷網;u22gcc13 標準環境,ad-hoc 冷 volume) | **1648s**(sum,58/58 全綠 @ `39ea17a6f`;全鏈 build→verify→regression→audit EXIT=0,鏈總 57:35) | **計時中** *(標準暖樹 `PHASES=build` 重跑)* | **xls 306 / openroad 239 / yosys 146 / z3 136 / pypkgs 81 / nextpnr-ecp5 76 / ortools 75 / cmake 66 / verilator 51** | 首輪冷建踩 pypkgs pipefail 無聲死(82s,`39ea17a6f` 修);修後乾淨重測。容器內 verify **93/0/0** + regression **66/0/0** + audit PASS |
+| linux-arm64(docker 斷網;u22gcc13 標準環境,ad-hoc 冷 volume) | **1648s**(sum,58/58 全綠 @ `39ea17a6f`;全鏈 build→verify→regression→audit EXIT=0,鏈總 57:35) | **1967s**(32:47;NPROC=9 受限:標準 `-j18` 撞 OrbStack VM **15.66GiB** OOM `cc1plus Killed` — 滿併發暖重跑無法完成,**暖 > 冷** 為併發折半所致;無跳過閘 = 溢出即全量重編的第二重痛點)| **xls 306 / openroad 239 / yosys 146 / z3 136 / pypkgs 81 / nextpnr-ecp5 76 / ortools 75 / cmake 66 / verilator 51** | 首輪冷建踩 pypkgs pipefail 無聲死(82s,`39ea17a6f` 修);修後乾淨重測。容器內 verify **93/0/0** + regression **66/0/0** + audit PASS |
 | *(已證明加速槓桿 — 非全測基線)* | linux docker volume 樹(開 ccache) | — | `yosys` **229s → 10s**(23×,命中率 95–97%) | — | 任務書前期實測事實;全測判準不開 ccache,僅證暖迭代提速可行性 |
 
 ---
@@ -61,7 +61,7 @@
 |---|---|---|---|---|---|
 | Iter 0(2026-12-14 快照) | **129** | *(基線盤點,未按迭代拆)* | **8**(含兩輪 agentbench 新增:SIGPIPE 殺監管者、BSD grep `\s`、變數錯位、孤兒收屍等) | **待測** *(自 SL0 起逐迭代計)* | `docs/pitfalls.md`(全檔表列 + 第 203–216 行) |
 | SL0/基線① 迭代(2026-12-14) | **135** | **+6**(本線 darwin 2:magic bash 3.2 空陣列冷路徑炸 `555ded056`、cocotb legacy install 落 egg → VPI 鏈斷;同期另一線 linux u22gcc13 標準樹首跑 4,其中 cocotb egg 坑與本線同根因雙記)— **冷路徑首次實測家族:暖樹殘留產物蒙混全數現形** | 8(不變) | **0** | `docs/pitfalls.md`(magic 連環雷節 +1、python 節 +1、linux-docker 節 +4) |
-| SL1/基線①-linux 迭代(2026-12-14) | **138** | **+3**(pipefail 反面雷:`ls -d glob*` 無匹配 + `var="$(…\| head -1)"` 賦值 rc=2 無聲死 — pypkgs 82s,`39ea17a6f`;SL1 修 ab.py 的 `BrokenPipeError`/`SIGTERM` 漏收屍;macOS `mktemp -d` 忽略 `TMPDIR` + `PIPESTATUS` 賦值重置)| 8(不變) | **0** | `docs/pitfalls.md`(magic 連環雷節 +1、harness 節 +2)|
+| SL1/基線①-linux 迭代(2026-12-14) | **139** | **+3**(pipefail 反面雷:`ls -d glob*` 無匹配 + `var="$(…\| head -1)"` 賦值 rc=2 無聲死 — pypkgs 82s,`39ea17a6f`;SL1 修 ab.py 的 `BrokenPipeError`/`SIGTERM` 漏收屍;macOS `mktemp -d` 忽略 `TMPDIR` + `PIPESTATUS` 賦值重置;linux 容器 `-j18` 撞 OrbStack VM 15.66GiB OOM(`BUILD_NPROC` passthrough 應對)| 8(不變) | **0** | `docs/pitfalls.md`(magic 連環雷節 +1、harness 節 +2)|
 
 ---
 
@@ -96,4 +96,4 @@
 | Iter 0 基線收口(2026-12-14) | `eebd442f6`+ | 建立五構面 baseline 彙總帳本與 §4b 對照表(未動工具鏈/harness 程式碼) | ①–⑤ | 盤點五構面現值與「待測」量測點,作為 SL0–SL5 迭代比對起點 |
 | SL0 + 建置計時點(2026-12-14) | `bd7541750`+ | `ab.py` 新增 `classify_result` / `class` 欄位 / `report` 五桶聚合 + `builder/common.sh` `run_component` 印 `(Ns)` | ①②③ | CVDP 209 題重判與分數檔零差(`sweep1≡sweep2`):validity **142** / compile-error **12** / tb-fail **53** / timeout **1** / harness-error **1**(抓出 `fsm_seq_detector_0023` TB 缺 `test_runner`);`run_component bzip2` 實測印 `(3s)` |
 | [基線 ①] darwin 冷建首測 + 兩個冷路徑修復(2026-12-14) | `555ded056`+ | 冷建量測本身(無代碼優化變因;順帶修 magic bash 3.2 空陣列 + cocotb egg 平鋪) | ①②③④ | 冷建 **2121s** / 58 組件全綠(run1 失敗點 2114s@53 抓 magic bug);暖重跑 **1820s**(僅 −14% = 無跳過閘的直接證據);新樹 verify **89/0/0** + regression **64/0/2 零差** + audit PASS;pitfalls **+2**(構面 ④:冷路徑首測兩雷) |
-| SL1 chaos 閘 + linux 冷建首測(2026-12-14) | `050d4b870`+`39ea17a6f` | SL1 四閘進 verify(89→93;單一變因 = 監管者自保/拒收覆蓋)+ pypkgs pipefail 無聲死修 | ②③④ | verify **93/0/0**(darwin 主 session 複跑 + linux 容器內,**兩平台**)、chaos 段 **5–6s**;linux 冷建 **1648s**(58/58,Top:xls 306/openroad 239/yosys 146)+ regression **66/0/0** + audit PASS(`39ea17a6f` 全鏈);pitfalls 135→**138** |
+| SL1 chaos 閘 + linux 冷建首測(2026-12-14) | `050d4b870`+`39ea17a6f` | SL1 四閘進 verify(89→93;單一變因 = 監管者自保/拒收覆蓋)+ pypkgs pipefail 無聲死修 | ②③④ | verify **93/0/0**(darwin 主 session 複跑 + linux 容器內,**兩平台**)、chaos 段 **5–6s**;linux 冷建 **1648s**(58/58,Top:xls 306/openroad 239/yosys 146)+ regression **66/0/0** + audit PASS(`39ea17a6f` 全鏈);pitfalls 135→**138**→**139**;linux 暖重跑 **1967s**(NPROC=9 受限:`-j18` 撞 15.66GiB VM OOM)— `[基線 ①]` 兩平台四數據點齊 |

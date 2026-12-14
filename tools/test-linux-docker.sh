@@ -113,6 +113,7 @@ docker run --rm \
     ${BUILD_GROUP:+-e GROUP="$BUILD_GROUP"} \
     ${BUILD_STAGE:+-e STAGE="$BUILD_STAGE"} \
     ${BUILD_ONLY:+-e ONLY="$BUILD_ONLY"} \
+    ${BUILD_NPROC:+-e NPROC="$BUILD_NPROC"} \
     -e "PHASES=$PHASES" \
     -e "USE_CCACHE=$USE_CCACHE" \
     -e "REGRESSION_GIT_SHA=$(git rev-parse --short HEAD 2>/dev/null || echo n/a)" \
