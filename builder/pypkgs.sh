@@ -165,12 +165,18 @@ chmod +x "$OUTPUT_DIR/bin/f2py"
 # ---- cocotb 1.9.2:sdist 原地編譯(setup.py install;VPI 模組連 shared libpython)
 # setuptools 79 的 install 會忽略 --root(--prefix=/ 會直接寫 /lib → Read-only FS),
 # 改以 --prefix=$OUTPUT_DIR 直裝:落位樹狀結構相同(output/stage 即最終打包根)
-step "cocotb: sdist setup.py install(連結 shared libpython)"
+# ⚠️ legacy install 預設走 **egg** 模式:2026-12-14 darwin 全量冷建首測現形 —
+# site-packages 只落 cocotb-1.9.2-py3.12-macosx-….egg/,無平鋪 cocotb/ →
+# verify.sh 的 vvp -M "$SITE/cocotb/libs" 找不到 libcocotbvpi_icarus.vpi(cocotb
+# e2e + SERV e2e 兩閘紅);暖樹時代靠 12-10 打包期的舊平鋪殘留蒙混。補
+# --single-version-externally-managed 強制平鋪直裝(該旗標必配 --record)
+step "cocotb: sdist setup.py install(連結 shared libpython;平鋪非 egg)"
 (cd "$BUILD_DIR/cocotb" && "$STAGE_ROOT/bin/python3" setup.py \
-    install --prefix="$OUTPUT_DIR" >/dev/null)
-# setup.py install 在 setuptools 79 下落成 .egg 目錄(非 flat);verify.sh 的 cocotb 閘
-# 以 -M "$SITE/cocotb/libs" 直驅 VPI → 補 site 層相容連結。fresh 冷樹才會現形的雷:
-# 暖樹殘留舊時代 flat 安裝會掩護(u22gcc13 標準樹首跑實錄,見 docs/pitfalls.md)
+    install --prefix="$OUTPUT_DIR" \
+    --single-version-externally-managed --record=/dev/null >/dev/null)
+# 縱深防禦:若未來 setuptools 行為回退、install 又落 .egg 目錄(2026-12-14 兩樹
+# 各自實證的雷 — darwin 冷建斷 VPI、u22gcc13 標準樹同型,見 docs/pitfalls.md),
+# 補 site 層相容連結兜住 -M "$SITE/cocotb/libs";平鋪直裝成功時此段自然 no-op
 egg_dir="$(ls -d "$SITE"/cocotb-*.egg 2>/dev/null | head -1)"
 if [ -n "$egg_dir" ] && [ ! -e "$SITE/cocotb" ]; then
     ln -s "$(basename "$egg_dir")/cocotb" "$SITE/cocotb"

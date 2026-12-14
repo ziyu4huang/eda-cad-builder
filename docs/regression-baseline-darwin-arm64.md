@@ -1,15 +1,15 @@
 # Regression Baseline
 
-- 日期: 2026-12-13
-- git: 7d94963bb
+- 日期: 2026-12-14
+- git: 555ded056
 - 平台: darwin-arm64
 - 硬體: Apple M5 Max × 18 cores
 - 平行度: 8
-- 總耗時: 1666s(速度基線;times 隨硬體/負載浮動,FAIL/PASS 才是判準)
+- 總耗時: 1545s(速度基線;times 隨硬體/負載浮動,FAIL/PASS 才是判準)
 
 ## 版本
 ```
-Yosys 0.71+ (git sha1 f91dda8cf-dirty, Release, AppleClang /usr/bin/c++ 21.0.0.21000401) [git@github.com:ziyu4huang/eda-cad-builder at main]
+Yosys 0.71+ (git sha1 555ded056-dirty, Release, AppleClang /usr/bin/c++ 21.0.0.21000401) [git@github.com:ziyu4huang/eda-cad-builder at main]
 Z3 version 5.5.0 - 64 bit
 Yices 2.8.0
 3.2.4
@@ -23,12 +23,12 @@ Python 3.12.16
 
 ```
 SKIP      yosys/arch(需 bash >= 4 的 associative array;macOS 系統 bash 為 3.2)
-PASS      0s e2e/ecp5
-PASS      1s e2e/ice40
-PASS   1092s e2e/orfs-ibex
-PASS      1s e2e/orfs-ibex-drc
+PASS      1s e2e/ecp5
+PASS      0s e2e/ice40
+PASS    999s e2e/orfs-ibex
+PASS      0s e2e/orfs-ibex-drc
 PASS      1s e2e/serv-ecp5
-PASS     23s e2e/serv-pnr
+PASS     21s e2e/serv-pnr
 PASS      1s eqy/plugin-tests
 SKIP      yosys/memories(需要 gawk;測試機未安裝)
 PASS      1s icebox/tools
@@ -47,47 +47,47 @@ PASS      0s sby/bmc-yices
 PASS      0s sby/bmc-z3
 PASS      0s sby/prove-yices
 PASS      0s sby/serv_alu-yices
-PASS     99s sby/upstream-tests
+PASS     97s sby/upstream-tests
 PASS      0s xls/gds
 PASS      1s xls/hls
 PASS      3s xls/synth-pnr
 PASS      0s yosys/aiger
-PASS      5s yosys/alumacc
+PASS      1s yosys/alumacc
 PASS     32s yosys/arith_tree
 PASS     15s yosys/asicworld
 PASS      0s yosys/blif
-PASS      5s yosys/bram
-PASS      2s yosys/bugpoint
+PASS     10s yosys/bram
+PASS      3s yosys/bugpoint
 PASS      0s yosys/check_mem
-PASS     15s yosys/cxxrtl
-PASS      2s yosys/fmt
-PASS     57s yosys/fsm
-PASS      6s yosys/hana
-PASS      0s yosys/liberty
-PASS      1s yosys/memfile
-PASS     60s yosys/memlib
+PASS     11s yosys/cxxrtl
+PASS     11s yosys/fmt
+PASS     34s yosys/fsm
+PASS      5s yosys/hana
+PASS      1s yosys/liberty
+PASS      0s yosys/memfile
+PASS     55s yosys/memlib
 PASS      5s yosys/opt
-PASS     28s yosys/opt_share
-PASS      1s yosys/peepopt
+PASS     22s yosys/opt_share
+PASS      0s yosys/peepopt
 PASS      1s yosys/proc
-PASS      4s yosys/realmath
+PASS     29s yosys/realmath
 PASS      0s yosys/rpc
 PASS      0s yosys/rtlil
 PASS      3s yosys/sat
 PASS      0s yosys/sdc
 PASS      0s yosys/select
 PASS      2s yosys/share
-PASS      1s yosys/sim
-PASS     28s yosys/simple
-PASS     35s yosys/simple_abc9
-PASS      1s yosys/svinterfaces
-PASS      0s yosys/svtypes
-PASS     52s yosys/symfpu
-PASS      8s yosys/techmap
-PASS     16s yosys/various
-PASS     17s yosys/verilog
-PASS      0s yosys/write_verilog
-PASS     37s yosys/xprop
+PASS      0s yosys/sim
+PASS     25s yosys/simple
+PASS     31s yosys/simple_abc9
+PASS      0s yosys/svinterfaces
+PASS      1s yosys/svtypes
+PASS     47s yosys/symfpu
+PASS      7s yosys/techmap
+PASS     14s yosys/various
+PASS     14s yosys/verilog
+PASS      1s yosys/write_verilog
+PASS     33s yosys/xprop
 ```
 
 ## 說明

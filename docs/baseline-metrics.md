@@ -10,7 +10,7 @@
 
 | 構面 | 核心機判指標 | Iter 0 基線現值 | 最新迭代 | 改進 / 退化判準 |
 |---|---|---|---|---|
-| **① 建置更快** | `tools/build.sh` 冷/暖 wall time(s)+ 逐組件耗時 | 冷/暖全量 **待測**(ccache 暖迭代槓桿已證 23×:`yosys` 229s→10s,全測判準不開) | 計時點已補(`builder/common.sh` `run_component` 印 `(Ns)`),冷/暖全量 wall 待實測 | 冷建或暖迭代 wall 降且三件套全綠 = 改進;無故變慢 = 退化調查 |
+| **① 建置更快** | `tools/build.sh` 冷/暖 wall time(s)+ 逐組件耗時 | 冷/暖全量 **待測**(ccache 暖迭代槓桿已證 23×:`yosys` 229s→10s,全測判準不開) | darwin 首測(2026-12-14):冷建 **2121s** / 暖重跑 **1820s**(僅 −14%,無跳過閘;詳 §1);計時點已補(`run_component` 印 `(Ns)`) | 冷建或暖迭代 wall 降且三件套全綠 = 改進;無故變慢 = 退化調查 |
 | **② 品質更穩** | verify 閘數(0-FAIL/0-SKIP)、兩平台 regression 0-FAIL、兩次 run 零差 | darwin verify **89/0/0**(兩輪)、reg **64/0/2**;linux(A6)verify **77/0/0**、reg **66/0/0**(89-gate 樹待測);CVDP **209/209 零差** | SL0(`bd7541750`):CVDP 209 題重判與分數檔零差、sweep1≡sweep2 | 閘數單調不減、兩平台 0-FAIL、兩次 run 零差;任一 PASS→FAIL = 迴歸 |
 | **③ 錯誤更少** | `result.json` §2 5 桶 `class` 分布(`harness-error` 優先歸零)+ `pitfalls.md` 迭代新增/復發數 | `class` 分布 **待測**(SL0 未落地;現僅 gate 粗分:validity 142 / tb 66 / timeout 1);pitfalls 累計 **129 列**(harness/klayout 節 8 列) | SL0(`bd7541750`):validity **142** / compile-error **12** / tb-fail **53** / timeout **1** / harness-error **1**(詳 §3.1) | `harness-error` 單調降至 0(`>0` 禁宣稱能力分數);舊坑復發 = 退化(目標 0) |
 | **④ 流程更順** | SL1 chaos 閘覆蓋數(0→4)+ 孤兒進程/長跑打斷事故數/迭代 | chaos 閘 **0/4**(既有 verify 另含 3 筆拒收對拍);F3 孤兒歷史 1 次 → 第一圈實證 `gcd_0023 × 8s` **0 殘留**;事故計數自 SL0 起記 | — | chaos 閘 4/4 進 verify;F3 類孤兒與長跑打斷復發率 = **0** |
@@ -21,12 +21,14 @@
 ## 1. 構面 ①:Toolchain Build Faster(建置更快)
 
 > 規則:全量離線驗收判準(`tools/baseline.sh` / `tools/test-linux-docker.sh`)**一律不開 ccache**;ccache 只作開發暖迭代加速槓桿,冷/暖指標分欄記錄、不得混比。
-> 量測缺口:計時點已補(見 `builder/common.sh` `run_component`,完成行印 `<name> 完成 (Ns)`,整數秒),wall time 待冷建實測(保留下表原量測指令)。
+> 計時點:`builder/common.sh` `run_component` 完成行印 `<name> 完成 (Ns)`(ce0bbbc62);「暖重跑」= 同 stage 樹再跑 `tools/build.sh`(組件腳本重跑,靠 make/configure 增量)。冷建量測指令:`rm -rf _builds _libs output/stage && time tools/build.sh`。
+> **2026-12-14 darwin 首測發現:現行 builder 無「組件已完成即跳過」閘 — 暖重跑只省 14%,xls/toolchain/cmake/openroad 的 configure+make 幾乎全量重做。任何跳過閘 / ccache-darwin 落地,以 1820s 為改進前對照點。**
 
-| 迭代 / git | 平台 / 硬體 / NPROC | 全量冷建 wall(s) | 暖迭代單組件參考 wall(s) | Top 慢組件(耗時) | 備註 / 驗證 |
+| 迭代 / git | 平台 / 硬體 / NPROC | 全量冷建 wall(s) | 暖重跑 wall(s) | Top 慢組件(耗時,冷) | 備註 / 驗證 |
 |---|---|---|---|---|---|
-| Iter 0(基線快照) | darwin-arm64(native) | **待測** *(量測:`rm -rf _builds _libs output/stage && time tools/build.sh`)* | **待測** | **待測** *(計時點已補,待冷建實測)* | 現有 `docs/regression-baseline-darwin-arm64.md` 1666s 為 regression 耗時,非 build 耗時 |
-| Iter 0(基線快照) | linux-arm64(docker 斷網) | **待測** *(量測:`tools/test-linux-docker.sh` 並記錄 `tools/build.sh` 起訖)* | **待測** | **待測** | — |
+| run1(`b26bd842d`,修復前) | darwin-arm64(native,M5 Max,18) | **2114s(35:14)@ 53/58 組件 — 失敗點**:`magic` 8s 炸 `LDFLAGS_MAKE_ARGS[@]: unbound variable`(bash 3.2 + set -u 空陣列;冷路徑首測現形)→ `555ded056` 修 | — | xls 262 / openroad 200 / cmake 182 / toolchain 181 | 原始 log:`output/coldbuild-run1-20261214.log` |
+| **run2 = 正式基線**(`555ded056`) | darwin-arm64(native,M5 Max,18) | **2121s(35:21),58/58 全綠**(user 10279s,CPU 550%;逐組件 sum 2120s) | **1820s**(僅 −14%;sum 1812s;僅 2 組件 0s) | **xls 211 / toolchain 194 / cmake 188 / openroad 152 / z3 131 / boost 123 / yosys 106 / python 89 / ortools 85 / ngspice 72** | pypkgs 事後補平鋪修(cocotb egg → 見 §3.2 坑);新樹 verify **89/0/0** + regression **64/0/2 零差** + audit PASS |
+| linux-arm64(docker 斷網) | — | **待測** *(量測:`tools/test-linux-docker.sh` 並記錄 `tools/build.sh` 起訖)* | **待測** | **待測** | — |
 | *(已證明加速槓桿 — 非全測基線)* | linux docker volume 樹(開 ccache) | — | `yosys` **229s → 10s**(23×,命中率 95–97%) | — | 任務書前期實測事實;全測判準不開 ccache,僅證暖迭代提速可行性 |
 
 ---
@@ -57,6 +59,7 @@
 | 迭代 / 日期 | pitfalls 累計列數 | 本迭代新增列數 | harness/klayout 節列數 | 舊坑復發次數 | 備註 / 出處 |
 |---|---|---|---|---|---|
 | Iter 0(2026-12-14 快照) | **129** | *(基線盤點,未按迭代拆)* | **8**(含兩輪 agentbench 新增:SIGPIPE 殺監管者、BSD grep `\s`、變數錯位、孤兒收屍等) | **待測** *(自 SL0 起逐迭代計)* | `docs/pitfalls.md`(全檔表列 + 第 203–216 行) |
+| SL0/基線① 迭代(2026-12-14) | **131** | **+2**(magic bash 3.2 空陣列冷路徑炸 `555ded056`;cocotb legacy install 落 egg → VPI 鏈斷)— **兩坑皆由「冷建/冷路徑首次實測」抓出,暖樹時代被殘留產物蒙混** | 8(不變) | **0** | `docs/pitfalls.md`(magic 連環雷節 +1、pypkgs 節 +1) |
 
 ---
 
@@ -90,3 +93,4 @@
 | 第一圈實證(2026-12-14) | `87544b0eb` | `ab.py` `Popen(start_new_session)` + `killpg(SIGKILL)` 收屍(F3 修復) | ②④ | 孤兒殘留:歷史 3h 孤兒 vvp → `gcd_0023 × 8s` 預算 **0 殘留**;darwin verify **89/0/0** 全綠(`docs/self-improve-plan-v1.md` §1.2b) |
 | Iter 0 基線收口(2026-12-14) | `eebd442f6`+ | 建立五構面 baseline 彙總帳本與 §4b 對照表(未動工具鏈/harness 程式碼) | ①–⑤ | 盤點五構面現值與「待測」量測點,作為 SL0–SL5 迭代比對起點 |
 | SL0 + 建置計時點(2026-12-14) | `bd7541750`+ | `ab.py` 新增 `classify_result` / `class` 欄位 / `report` 五桶聚合 + `builder/common.sh` `run_component` 印 `(Ns)` | ①②③ | CVDP 209 題重判與分數檔零差(`sweep1≡sweep2`):validity **142** / compile-error **12** / tb-fail **53** / timeout **1** / harness-error **1**(抓出 `fsm_seq_detector_0023` TB 缺 `test_runner`);`run_component bzip2` 實測印 `(3s)` |
+| [基線 ①] darwin 冷建首測 + 兩個冷路徑修復(2026-12-14) | `555ded056`+ | 冷建量測本身(無代碼優化變因;順帶修 magic bash 3.2 空陣列 + cocotb egg 平鋪) | ①②③④ | 冷建 **2121s** / 58 組件全綠(run1 失敗點 2114s@53 抓 magic bug);暖重跑 **1820s**(僅 −14% = 無跳過閘的直接證據);新樹 verify **89/0/0** + regression **64/0/2 零差** + audit PASS;pitfalls **+2**(構面 ④:冷路徑首測兩雷) |

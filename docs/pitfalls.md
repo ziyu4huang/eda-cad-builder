@@ -11,6 +11,7 @@
 | builder smoke 誤用 host python,import 不到套件內容 | run_component 的 PATH 沒有 stage bin;`#!/usr/bin/env python3` 解析到 host | smoke 明確用 `"$STAGE_ROOT/bin/python3"` 呼叫,不依賴 `env` |
 | CPython sysconfig `purelib` 回傳絕對路徑且含 stage 前綴 | DESTDIR 安裝的 python 由 argv0 推導 prefix | site-packages 路徑運算先判斷是否已含 stage 前綴(見 builder/pypkgs.sh) |
 | sby 需要 sqlite3 / mcy、sby 需要 click | CPython 純編譯沒有 `_sqlite3`(需 sqlite dev);前端有 PyPI 依賴 | vendor sqlite amalgamation(builder/sqlite.sh)+ click 進 pypkgs;**順序**:pypkgs 必須排在 sby 之前 |
+| `libcocotbvpi_icarus.vpi` 找不到(cocotb e2e + SERV e2e 兩 verify 閘紅;**2026-12-14 darwin 全量冷建首測抓到**) | setuptools 79 的 legacy `setup.py install` 預設走 **egg** 模式 → site-packages 只落 `cocotb-1.9.2-py3.12-macosx-….egg/cocotb/libs/`,無平鋪 `cocotb/`;verify.sh 的 `vvp -M "$SITE/cocotb/libs"` 找不到 VPI 模組。暖樹時代靠 12-10 打包期的**舊平鋪殘留**蒙混(`import cocotb` smoke 也照過 — egg 的 easy-install.pth 兜住 import 面),冷建清掉殘留才現形 | `install --prefix=… --single-version-externally-managed --record=/dev/null` 強制平鋪直裝(pypkgs.sh cocotb 段);通則:**smoke 只驗 import 面 — VPI/dylib 等實體檔要對路徑驗存在**;與 magic bash 3.2 坑同構:新組件/新安裝法上車當輪跑一次冷路徑驗證 |
 
 ## 靜態庫連結(兩平台行為不一致的高危區)
 
