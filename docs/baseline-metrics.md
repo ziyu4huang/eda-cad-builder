@@ -14,7 +14,7 @@
 | **② 品質更穩** | verify 閘數(0-FAIL/0-SKIP)、兩平台 regression 0-FAIL、兩次 run 零差 | darwin verify **89/0/0**(兩輪)、reg **64/0/2**;linux(A6)verify **77/0/0**、reg **66/0/0**(89-gate 樹待測);CVDP **209/209 零差** | SL0(`bd7541750`):CVDP 209 題重判與分數檔零差、sweep1≡sweep2 | 閘數單調不減、兩平台 0-FAIL、兩次 run 零差;任一 PASS→FAIL = 迴歸 |
 | **③ 錯誤更少** | `result.json` §2 5 桶 `class` 分布(`harness-error` 優先歸零)+ `pitfalls.md` 迭代新增/復發數 | `class` 分布 **待測**(SL0 未落地;現僅 gate 粗分:validity 142 / tb 66 / timeout 1);pitfalls 累計 **129 列**(harness/klayout 節 8 列) | SL0(`bd7541750`):validity **142** / compile-error **12** / tb-fail **53** / timeout **1** / harness-error **1**(詳 §3.1) | `harness-error` 單調降至 0(`>0` 禁宣稱能力分數);舊坑復發 = 退化(目標 0) |
 | **④ 流程更順** | SL1 chaos 閘覆蓋數(0→4)+ 孤兒進程/長跑打斷事故數/迭代 | chaos 閘 **0/4**(既有 verify 另含 3 筆拒收對拍);F3 孤兒歷史 1 次 → 第一圈實證 `gcd_0023 × 8s` **0 殘留**;事故計數自 SL0 起記 | **SL1(`050d4b870`):chaos 閘 **4/4** 進 verify(89→93,chaos 段實測 **5–6s** < 60s);掛死收屍零殘留、三形 config 越界拒收、stub 無副產物物理零啟動、`ab.py \| head` 斷管守護(detail log 220 行全量落盤)| chaos 閘 4/4 進 verify;F3 類孤兒與長跑打斷復發率 = **0** |
-| **⑤ Agent 解題** | AB2(209/解鎖後)+ AB3(1)+ AB4(2)之 PASS 數(stub 下限 → agent 分數)+ 失敗 class 分布 | stub:AB2 **0/209**(零差)、AB3 **0/1** *(正式 run 待測)*、AB4 **0/2** *(正式 run 待測)*;正向控制:CVDP 3 PASS、AB3 3/3、AB4 mux 5/5 & ahuja 8/8;agent **待測**(SL5) | — | `harness-error = 0` 且兩次 run 零差前提下,PASS 數高於 stub 基線且逐迭代上升 |
+| **⑤ Agent 解題** | AB2(209/解鎖後)+ AB3(1)+ AB4(2)之 PASS 數(stub 下限 → agent 分數)+ 失敗 class 分布 | stub:AB2 **0/209**(零差)、AB3 **0/1**(兩次 run 零差 ✅)、AB4 **0/2**(兩次 run 零差 ✅);正向控制:CVDP 3 PASS、AB3 3/3、AB4 mux 5/5 & ahuja 8/8;agent **待測**(SL5) | — | `harness-error = 0` 且兩次 run 零差前提下,PASS 數高於 stub 基線且逐迭代上升 |
 
 ---
 
@@ -81,8 +81,8 @@
 | Benchmark 線 | 題數 | stub 基線 PASS(下限) | 正向控制(可解性上限) | Agent PASS(SL5 起) | 失敗 `class` 分布 | 出處 / 量測指令 |
 |---|---|---|---|---|---|---|
 | **AB2 CVDP** | 209 *(SL3 目標 ~270)* | **0 / 209**(兩次 run 209/209 零差) | 3 題手解/手寫 PASS(`8x3_priority_encoder_0001`、`16qam_mapper_0001`、`Carry_Lookahead_Adder_0005` = CLA_0005)+ 1 錯解 FAIL(`scrambler_0001`) | **待測**(SL5) | **待測**(SL0→SL5) | `docs/agentbench-cvdp-baseline.md`;量測:`agentbench.sh run` 全集 ×2 |
-| **AB3 sky130**(`gcd-floorplan`) | 1 | **0 / 1** *(bad 白名單拒收已進 verify;正式 stub 兩次 run **待測**)* | good 解 **CLOSE 3/3**(全流程 + DRC 0 + WNS≥0) | **待測**(SL5) | **待測**(SL0→SL5) | `docs/agent-ic-baseline.md:64`、`tools/verify.sh:541-557` |
-| **AB4 ADB**(`mux` + `ahuja`) | 2 | **0 / 2** *(starter 拒收已進 verify;兩題完整 stub 兩次 run **待測**)* | 官方公開解:`mux` **5/5**、`ahuja` **8/8** | **待測**(SL5) | **待測**(SL0→SL5) | `docs/agent-ic-baseline.md:54,65`、`tools/verify.sh:560-583` |
+| **AB3 sky130**(`gcd-floorplan`) | 1 | **0 / 1**(stub 兩次 run 零差 ✅ 2026-12-14:`--cmd true` → validity FAIL(config.mk 缺),`class=validity`;`_builds/ab34-stub/`)| good 解 **CLOSE 3/3**(全流程 + DRC 0 + WNS≥0) | **待測**(SL5) | **待測**(SL0→SL5) | `docs/agent-ic-baseline.md:64`、`tools/verify.sh:541-557` |
+| **AB4 ADB**(`mux-8to1-pvt` + `ahuja-pvt`) | 2 | **0 / 2**(stub 兩次 run 零差 ✅ 2026-12-14:兩題 validity FAIL(circuit.spi 缺),`class=validity`;`_builds/ab34-stub/`)| 官方公開解:`mux` **5/5**、`ahuja` **8/8** | **待測**(SL5) | **待測**(SL0→SL5) | `docs/agent-ic-baseline.md:54,65`、`tools/verify.sh:560-583` |
 
 ---
 
