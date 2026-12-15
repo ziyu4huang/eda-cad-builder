@@ -79,7 +79,7 @@ stub 基線對照:CVDP 60 樣本的 stub 桶本為 0% 通過;**agent 分數 = 58
 |---|---|---|
 | **長考本體 = output-token-max 溢出** | 原案 agent 死因明示「response exceeded output token maximum」(VGA,2.9h;encoder 三派同型)| stall ≠ 掛死;單題 wall 預算設 **45 分**(P50 ≈ 28 分)|
 | 甦醒窗口 | 25–47 分(serial 23、mux 31、cache 30、barrel58 47)| 15 分 stall 不重派;**25–32 分零落檔才重派** |
-| **nudged 一次寫好 = 100% 交付**(類比題除外)| encoder 三試 ✓、gcd45 三試 ✓(兩者前兩派全零);**例外:AB4 兩題 4 派全死於 output-token-max** — 大起點網表類比題思考量必然爆量 | 重派必帶「一次寫好」指示;類比題另需 harness 級 token 上限/模擬迴圈(§4.5)|
+| **nudged 一次寫好 = 100% 交付**(大生成量題除外)| encoder 三試 ✓、gcd45 三試 ✓(兩者前兩派全零);**例外:AB4 兩題 + VGA 共 6 派全死於 output-token-max** — 大起點網表(類比)或大型時序邏輯(VGA)的思考量必然爆量 | 重派必帶「一次寫好」指示;此類題另需 harness 級 token 上限/分節生成(§4.5)|
 | 晚寫衝突 | 同題多派時晚醒者覆寫定稿檔(hebbian/nbit/hill/restoring/perf/gcd45)| 收兵令 + **settle = final-state 重驗**;owner 唯一化 |
 | token 成本 | 57 交付案中位 ~17 萬 token;最重 encoder 100 萬 / microcode 81 萬 | 滿 268 跑 = 數千萬 token 級;抽樣跑為主 |
 | 隔離 | agent 全程未觸 private/(prompt 禁令 + 抽查)| 契約維持;正式化加 `check` gate 擴掃 run 產物 |
