@@ -493,13 +493,25 @@ else
 fi
 
 # == E1:agentbench harness 骨架 selftest ======================================
-# 四斷言:good 解→PASS、bad 解→FAIL、run 無產物→validity FAIL、report 計數。
+# 五斷言:good 解→PASS、bad 解→FAIL、run 無產物→validity FAIL、report 計數、
+# check 污染檢查(乾淨→PASS/植入私有名→抓到)。
 # demo taskpack + 契約見 tools/agentbench/README.md(題目轉錄 AB1b 未做)。
 guard iverilog
 if tools/agentbench/agentbench.sh selftest > "$WORK/agentbench-selftest.log" 2>&1; then
-    ok "agentbench selftest:harness 四斷言(good→PASS/bad→FAIL/run 無產物→FAIL/report)"
+    ok "agentbench selftest:harness 五斷言(good→PASS/bad→FAIL/run 無產物→FAIL/report/check)"
 else
     bad "agentbench selftest(見 $WORK/agentbench-selftest.log)"
+fi
+
+# == AB5:私有題污染檢查(agentbench check)====================================
+# taskpack 的 hidden/private 識別字(檔名 + verilog module 名)對 .agents/skills
+# 全量 grep;零外洩才算綠 — 私有題不得進任何 skill / few-shot(§4.4;文件面
+# 靠收題人工把關)。掃描面破損(無 pack/無識別字/無目標)= FAIL 不放行。
+if "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py check \
+        > "$WORK/agentbench-check.log" 2>&1; then
+    ok "agentbench check:AB5 污染 grep(taskpack 私有識別字 × .agents/skills 零外洩)"
+else
+    bad "agentbench check(見 $WORK/agentbench-check.log)"
 fi
 
 # == E4b:cocotb 2.0.1 variant(variant side-install,core pin 1.9.2 不動)======

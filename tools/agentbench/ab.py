@@ -13,7 +13,11 @@
 #   run    <taskpack> --cmd 'SHELL CMD'  --agent <name> [--results DIR]
 #         (= 複製 public/ 到 work、限時執行 cmd、對 work/solution 走 verify)
 #   report [--results DIR]              (彙總 result.json → markdown 表)
-# 退出碼:verify/run = overall PASS 才 0;report 恆 0。
+#   check  [--roots DIR...] [--targets DIR...] [--min-len N]
+#         (= AB5 污染檢查:taskpack 私有題識別字(hidden 清單/private 樹的檔名
+#            與 verilog module 名)不得出現在 skills 等掃描目標)
+# 退出碼:verify/run = overall PASS 才 0;report 恆 0;check = 零外洩才 0
+# (掃描面破損 — 無 pack / 無識別字 / 無掃描目標 — 一律視 FAIL,不靜默放行)。
 import argparse
 import glob
 import json
@@ -351,6 +355,98 @@ def cmd_report(a):
     return 0
 
 
+# == AB5 污染檢查(docs/agent-benchmarks.md §4.4)==============================
+# 私有題識別字 = hidden 清單(缺列時退掃 private/ 樹)的檔名去副檔名 +
+# hidden .v/.sv 內的 module 宣告名。只抓識別字不抓內容: TB 內容若被抄進
+# skill,module 名必然伴隨出現;而通用詞(def/class 名)誤報面大,不收。
+
+def _check_pack_names(tp_dir, min_len):
+    """一個 taskpack 的私有識別字集合(檔名 base + hidden verilog module 名)。"""
+    names = set()
+    tpy = os.path.join(tp_dir, 'task.yaml')
+    if not os.path.isfile(tpy):
+        return names
+    tp = load_yaml(tpy)
+    hidden = tp.get('hidden') or []
+    if not hidden:
+        priv = os.path.join(tp_dir, 'private')
+        if os.path.isdir(priv):
+            for r, _dirs, fs in os.walk(priv):
+                hidden.extend(os.path.join(r, f) for f in fs)
+    for h in hidden:
+        p = h if os.path.isabs(h) else os.path.join(tp_dir, h)
+        base = os.path.splitext(os.path.basename(p))[0]
+        if len(base) >= min_len:
+            names.add(base)
+        if os.path.isfile(p) and p.endswith(('.v', '.sv')):
+            try:
+                with open(p, errors='replace') as f:
+                    txt = f.read()
+            except OSError:
+                continue
+            for m in re.finditer(r'(?m)^\s*module\s+([A-Za-z_]\w*)', txt):
+                if len(m.group(1)) >= min_len:
+                    names.add(m.group(1))
+    return names
+
+
+def cmd_check(a):
+    packs = []
+    for root in a.roots:
+        if os.path.isfile(os.path.join(root, 'task.yaml')):
+            packs.append(root)
+            continue
+        # 佈局支援兩種:roots 直指 pack、或 taskpack/<group>/<pack>/ —
+        # walk 到有 task.yaml 的目錄即算 pack,不再下探(pack 自含不嵌套)
+        for r, dirs, fs in os.walk(root):
+            if 'task.yaml' in fs:
+                packs.append(r)
+                dirs[:] = []
+            else:
+                dirs[:] = sorted(d for d in dirs if d not in ('.git', '__pycache__'))
+    packs = sorted(set(packs))
+    names = {}
+    for tp in packs:
+        for n in _check_pack_names(tp, a.min_len):
+            names.setdefault(n, []).append(os.path.basename(os.path.normpath(tp)))
+    if not packs:
+        _safe_print('check FAIL:roots 內找不到任何 taskpack(%s)' % ', '.join(a.roots))
+        return 1
+    if not names:
+        _safe_print('check FAIL:掃描面破損 — %d 個 pack 都沒有私有識別字' % len(packs))
+        return 1
+    if not a.targets:
+        _safe_print('check FAIL:無掃描目標(.agents/skills 不存在?)')
+        return 1
+    pat = re.compile(r'\b(' + '|'.join(re.escape(n) for n in
+                                       sorted(names, key=len, reverse=True)) + r')\b')
+    hits = []
+    for t in a.targets:
+        for r, dirs, fs in os.walk(t):
+            dirs[:] = [d for d in dirs if d not in ('.git', '__pycache__', 'results')]
+            for f in fs:
+                p = os.path.join(r, f)
+                try:
+                    with open(p, errors='replace') as fh:
+                        txt = fh.read()
+                except OSError:
+                    continue
+                if '\x00' in txt[:4096]:  # 二進位檔跳過
+                    continue
+                for m in pat.finditer(txt):
+                    hits.append((m.group(1), p, txt.count('\n', 0, m.start()) + 1))
+    if hits:
+        for n, p, ln in hits[:50]:
+            _safe_print('POLLUTE %s @ %s:%d' % (n, p, ln))
+        if len(hits) > 50:
+            _safe_print('... 共 %d 筆' % len(hits))
+        _safe_print('check FAIL:%d 個私有題識別字外洩於 %s' % (len(hits), ', '.join(a.targets)))
+        return 1
+    _safe_print('check PASS:%d 個 taskpack / %d 個私有識別字 × 目標 %s — 零外洩'
+                % (len(packs), len(names), ', '.join(a.targets)))
+    return 0
+
+
 def _on_sigterm(signum, _frame):
     # 轉為 SystemExit 以觸發上層 except BaseException 收乾淨子行程群組
     raise SystemExit(128 + signum)
@@ -376,6 +472,17 @@ def main(argv=None):
     p = sub.add_parser('report', help='彙總 results/ → markdown')
     p.add_argument('--results', default=DEFAULT_RESULTS)
     p.set_defaults(fn=cmd_report)
+    _repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    _skills = os.path.join(_repo, '.agents', 'skills')
+    c = sub.add_parser('check', help='AB5 污染檢查:私有題識別字 × skills 零外洩')
+    c.add_argument('--roots', nargs='+',
+                   default=[os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                         'taskpack')])
+    c.add_argument('--targets', nargs='+', default=[_skills],
+                   help='掃描目標目錄(預設 .agents/skills;§4.4 的「文件」面靠收題把關)')
+    c.add_argument('--min-len', type=int, default=8,
+                   help='識別字最小長度(濾掉 tb/top 這類通用短名)')
+    c.set_defaults(fn=cmd_check)
     a = ap.parse_args(argv)
     return a.fn(a)
 

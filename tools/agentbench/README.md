@@ -8,8 +8,9 @@
 
 ```
 tools/agentbench/
-  agentbench.sh            # 入口:verify / run / report / selftest(環境層)
-  ab.py                    # 核心:task.yaml、validity 閘、verifier 編排、result.json
+  agentbench.sh            # 入口:verify / run / report / check / selftest(環境層)
+  ab.py                    # 核心:task.yaml、validity 閘、verifier 編排、result.json、
+                           #      check(AB5 污染檢查)
   taskpack/<bench>/<task>/ # task.yaml + public/(agent 可見)+ private/(verifier 專用)
   profiles.d/*.yaml        # 工具鏈 profile(現只有 core;variants 進來加檔不動舊檔)
   verifiers/*.sh           # 每種指標一個可獨立執行的 verifier(sim-iverilog、cocotb2、
@@ -62,8 +63,18 @@ result.json;工具呼叫計數 shim(sim/synth/pnr 次數)= AB1b。
 ## selftest(verify gate)
 
 `agentbench.sh selftest` = good 解 → PASS、bad 解 → FAIL、run 無產物 → validity
-FAIL、report 計數正確 — 四斷言,吃 `taskpack/demo/sum1to5/selftest/{good,bad}.v`。
+FAIL、report 計數正確、check 汙染檢查(乾淨目標 → PASS、植入私有名 → 抓到)。
+五斷言,吃 `taskpack/demo/sum1to5/selftest/{good,bad}.v`。
 結果丟 `_builds/agentbench-selftest/`(不汙染 results/)。
+
+## check(AB5 汙染檢查,verify gate)
+
+`agentbench.sh check` = taskpack 的**私有題識別字**(hidden 清單缺列時退掃
+`private/` 樹的檔名去副檔名 + hidden `.v/.sv` 內的 module 宣告名;長度 ≥8 濾通用
+短名)對 `.agents/skills/` 全量 grep — 零外洩才算綠(`POLLUTE <name> @ <path>:<line>`
+逐筆點名)。掃描面破損(無 pack / 無識別字 / 無掃描目標)一律 FAIL,不靜默放行。
+「文件」面(§4.4 的 skill / few-shot / 文件三處)不在自動掃描內 — 收題時人工把關,
+避免機制文件合法提及檔名被誤報。全量 275 pack / 214 識別字約 0.2s。
 
 各 verifier 另有 committed 對拍 demo(`taskpack/demo/{cocotb2,cid007-synth,cid007-lint}-demo`;
 `tools/verify.sh` 的 good→PASS / bad→FAIL 閘,bad 另斷言 class = tb-fail)。
