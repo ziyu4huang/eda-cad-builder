@@ -35,7 +35,7 @@
 | 類比 | ngspice + SKY130 devices/models(兩者合跑未驗 = AB4 前置)|
 | 版圖資料 | klayout.db wheel + **CLI binary(B5 ✅:源建 Qt+ruby 全建;ORFS 自帶 sky130hd.lydrc 全套 DRC × gcd GDS = 0 items / 3.1s 實測,mirror cli/darwin-arm64;linux-aarch64 全建 + external 上架 = 後續)**・def2stream 全鏈・GDS 讀回 gate |
 | 軟體 | **R0 組譯器 `tools/rvasm.py`**(RV32I/E,金值手推 + SERV 真機 e2e)→ 組語程式跑在 SERV 上(Ibex 側 TB = D1b,未做);binutils/GCC = can-have(§4)|
-| 評測 harness | `tools/agentbench/`(verify/run/report/selftest、task.yaml 契約、public/private 隔離、validity 閘、預算 wall-clock、results 目錄);私有題 grep 汙染檢查 = AB5,未做 |
+| 評測 harness | `tools/agentbench/`(verify/run/report/check/selftest、task.yaml 契約、public/private 隔離、validity 閘、預算 wall-clock、results 目錄);私有題 grep 汙染檢查 = AB5 部件,**已落地(2026-12-15;`agentbench.sh check`,verify gate)** |
 
 外部 mirror(pin + manifest,audit 獨立驗):`pdk-sky130`(volare 預建)・
 `klayout wheel`。
@@ -67,8 +67,9 @@
 
 > 現況一句話:**四條 benchmark 線全部有第一個可機判題目集** — CVDP 全量 209 題
 > (AB2 完成:兩次 run 零差 + 分數檔)、CLOSER 格式自建 1 題(AB3 seed,校準綠)、
-> ADB 1 題(AB4 seed,官方解 QA 綠);工具呼叫計數 shim(AB1b)與污染 grep(AB5)
-> 仍缺;scaling(AB3/AB4 增題)= 後續工程。
+> ADB 1 題(AB4 seed,官方解 QA 綠);污染 grep(AB5 部件)已補(2026-12-15
+> `agentbench.sh check`);工具呼叫計數 shim(AB1b)仍缺;scaling(AB3/AB4 增題)
+> = 後續工程。
 
 ## 4. CAN-HAVE — 缺但可得(前置 + 取得路徑)
 
@@ -92,13 +93,37 @@
 | binutils(D2)/GCC cross(D3)| C 程式編譯執行(RISC-V 軟體)| binutils ~25MB 進 core 候選;GCC = external optional | rvasm ✅ | D2/D3 |
 | gf180 PDK | 第二開源 PDK | external mirror(比照 sky130)| — | 後 |
 
+### 4a. 收題判定表(2026-12-15;「先收集、統一化、再實測」的收集層收斂)
+
+> 查證底稿 = [agent-benchmarks.md](agent-benchmarks.md) §1(2026-12-13 一手查證)。
+> 本表 = 逐線轉錄判定:可機判面多大、要補哪種 verifier、分數與官方排行榜的
+> 對照軸斷不斷。**未逐題查證的數字一律標「待查」,不寫推估值。**
+> 優先序結論在最後一行;順序會被第一次實測(下節 §7 序 6)的失敗分布重排。
+
+| 線 | 可取得 | 可機判面(初判) | verifier 需求(現有 → 要補)| 對照軸 | 成本序 |
+|---|---|---|---|---|---|
+| CVDP | ✅ HAVE 268/302 | 已收 | cocotb2 / cid007-synth / cid007-lint ✅ | 方向性(轉錄官方題,工具口徑差已記;cid007 = 可重現不可對照)| — |
+| Analog Design Bench | ✅ HAVE 2 seed(50 題集)| ngspice + sky130 全在,官方 verify.py 口徑已轉錄驗證 | ngspice-sky130 ✅ | **可對照**(官方 checks 口徑)| **①最便宜**:零新前置,scaling = 逐題轉錄 |
+| VeriScope | 公開(github/HF)| 60% 功能面可機判(40% LLM 評審 = out-of-wall)| sim 型 ✅ → pin 漂移鑑別一輪(Icarus 12.0 / Yosys 0.33)| 待查(官方未公布全部 reference)| ②一輪 E4b 式鑑別 + 轉錄 |
+| RTLLM | 公開(github)| 附 TB 的 RTL 生成題;規模/授權**待查**(未逐題)| sim 型 ✅ | 方向性(論文數據)| ③量小、近乎零前置 |
+| PDAgent-Bench | 公開(github)| 主榜 343 題 = **問答非機判**;開放版需 Nangate45;vendor 178 題 out-of-wall | **判卷型 verifier(新類)**+ Nangate45 PDK(缺)| 待查 | ④前置重(新 verifier 類 + 新 PDK)|
+| TicTacBench | 僅匿名 repo | 30 題;LEC + LibreLane flow | LEC(sby/eqy ✅)+ LibreLane(缺)| 待查(匿名)| ⑤ |
+| ICLayout-Bench | 公開半 92 題 | 13 PDK 中僅 sky130 子集可收,子集大小**待查** | klayout CLI ✅ + Magic/netgen ✅ | 待查 | ⑤(前置 = PDK 盤點)|
+| CLOSER-Bench | repo 未公開 | 0(格式自建 = AB3 seed)| orfs-sky130 ✅ | 僅自用(格式 ≠ 題目)| 已收 1 seed |
+| AnalogLayoutWorld | repo 未開源 | — | — | — | 暫緩(開源後)|
+| EDA-env / FluxBench / Build-A-Chip / Si2 LBC | 周邊追蹤 | **待查**(收題形態各異:RL 環境 / RTL-to-GDS / 榜單)| — | — | 未排 |
+
+> **序**:① ADB scaling → ② VeriScope 60% → ③ RTLLM → ④ PDAgent 開放版 →
+> ⑤ TicTac/ICLayout。統一化缺口(判卷型 verifier、score/budget 契約 v2)=
+> §4b 設計定案,隨第一條需要的線落地。
+
 ## 5. OUT-OF-WALL — 永不在離線牆內(明確放棄欄)
 
 - **商用工具題**:Innovus/ICC2/Xcelium/Calibre(PDAgent vendor 題、CVDP Xcelium 題)。
 - **LLM 評審權重**:VeriScope 的 40% 品質評審(只收 60% 功能面)。
 - **私有題/reference**:ICLayout-Bench 73 私有題、CVDP held-out、任何 benchmark
   的 reference 解 — 永不進 repo(repo 側防線 = `agentbench check` 汙染 grep,
-  **AB5 未做**,成立前靠收題人工把關)。
+  **已落地 2026-12-15**;「文件」面成立前靠收題人工把關)。
 - **repo 未公開者的官方題**:CLOSER-Bench — 沒得轉錄也不逆向、不猜題;以其
   **格式**自建 = §4 AB3(格式 ≠ 題目)。
 
@@ -111,7 +136,8 @@
 3. **題目**:每個收錄 benchmark = 轉錄 taskpack(鐵則 3:來源快取 + 成品 commit,
    離線零觸網)+ **兩次 run 零差**(重現性)+ 分數檔進 docs/。
 4. **隔離**:agent 產物一律 verifier 重算(自報不算;harness 已做);private 輸入
-   grep 汙染檢查(**AB5 未做** — 成立前靠收題人工把關)。
+   grep 汙染檢查(**已落地 2026-12-15 `agentbench.sh check`,verify gate;
+   「文件」面成立前靠收題人工把關**)。
 5. **變更規則**:任何題目/工具變更後重跑,PASS→FAIL 一律視為迴歸(與
    `tools/baseline.sh` 同規);run 目錄記 toolchain git sha + agent 標籤
    (`--agent`,自由文字)。
@@ -124,4 +150,5 @@
 | 2 | ~~CVDP 全量轉錄 + 分數檔~~ ✅ 2026-12-13:209 題 + 兩次 run 零差 + 分數檔(agentbench-cvdp-baseline.md)| AB2 驗收 ✅ |
 | 3 | 自建 CLOSER 格式後端題包 = AB3 seed:sky130hd/gcd floorplan-rescue(病態 util/density → agent 白名單配置面收斂;verifier orfs-sky130 三閘;good CLOSE 3/3 已校準)— timing 題型撤下(0.9ns 不破預設配置 = gcd 餘裕大,注違規需更深工程,校準發現記 AB3 段)| AB3(seed)|
 | 4 | B5 klayout CLI ✅(源建 + ORFS .lydrc 正典驗證)→ PDAgent analog suite(候選;gdsfactory 未開源 = 暫緩)→ AB4 ✅(ADB 兩題 seed)| B5/AB4 |
-| 5 | **自我改進迴圈**(AB5)= 計畫 [self-improve-plan-v1.md](self-improve-plan-v1.md)(反思 §1 / 失敗分類學 §2 / 迴圈 §3 / SL0–SL5 迭代表 §4)— 測量儀 = 本帳本 §3 的已收 benchmark 面 | AB5 |
+| 5 | **自我改進迴圈**(AB5)= 計畫 [self-improve-plan-v1.md](self-improve-plan-v1.md)(反思 §1 / 失敗分類學 §2 / 迴圈 §3 / SL0–SL5 迭代表 §4)— 測量儀 = 本帳本 §3 的已收 benchmark 面;污染 grep 部件已落地(2026-12-15)| AB5 |
+| 6 | **runner 端 + 第一次實測探針**(2026-12-15 R1 收題判定表 §4a 之後):外部 runner(agent 沙箱 + 模型呼叫,契約不入 repo)對現有面抽樣 → 第一個能力分數 + 失敗 class 分布 + headroom 判定 → 依 §4a 重排轉錄序;**需使用者決策 runner 模型與抽樣規模** | SL5 前置 |

@@ -185,7 +185,33 @@ VeriScope 公開 bundle),不自創題目 — 這樣分數才能與公開 leaderb
   從唯讀路徑取,不吃工作目錄裡的副本。
 - 不接受 agent 自報的計時/面積/通過與否 — 一律由 verifier 重算。
 - 私有題不得進任何 skill / few-shot / 文件;`tools/agentbench.sh check` 以
-  grep 掃 skill 目錄對私有題的 module 名稱(污染檢查)。
+  grep 掃 skill 目錄對私有題的 module 名稱(污染檢查)— **已落地(2026-12-15,
+  ab.py `check` 子命令 + verify gate:識別字 = hidden 清單檔名 + verilog module
+  名,≥8 字元濾通用詞;掃描面破損 = FAIL 不放行;「文件」面靠收題人工把關)**。
+
+### 4.5 分數與預算契約 v2(2026-12-15 設計定案;未實作)
+
+> 動機:現行 result.json 只有 binary PASS/FAIL + 五桶,而收題判定表
+> ([agent-ic-baseline.md](agent-ic-baseline.md) §4a)的下一批線需要部分給分
+> (ADB SpecScore、VeriScope 功能達成數)、預算分級(CLOSER sim 40/100/∞、
+> 全 PnR 3/8/20)與「可否對照官方」的明確標記。**契約現在定案、隨第一條需要
+> 它的轉錄線落地**(YAGNI:先設計後實作,既有 275 pack 零差不受影響 —
+> 新欄位全可選)。
+
+1. **score 兩層模型**:gate 層 = 現行 overall(validity + verifiers 全 PASS,
+   五桶分類照舊);metric 層 = verifier 回報連續量 `value/unit`。**不過 gate
+   不計 metric**(CLOSER G 閘語義:有效性先於分數)。metrics[] 欄位從
+   `{name, verdict}` 擴充為可選 `{name, verdict, value, unit, higher_is_better}`,
+   report 另出一個 metric 欄;分數檔把「gate 通過率」與「metric 量」分欄記。
+2. **budget 分級**:`budget` 從 `seconds` 擴充為可選
+   `{seconds, calls: {sim?, synth?, pnr?}}`;wrapper 計數(= AB1b shim)進
+   result.json `budget.calls`;分級數字逐題在 taskpack 標定,harness 不硬編。
+3. **對照軸欄位**:taskpack 增可選 `comparable: yes|no|partial` + 註記 —
+   「可重現(兩次零差)」與「可對照官方排行榜」是兩件事,cvdp 的 cid007 面
+   (before-resynth 口徑)是 `partial` 先例;分數檔照此分欄,不混寫。
+4. **判卷型 verifier**(PDAgent 主榜類 Q&A 題):新 verifier 類 = 逐題判卷腳本
+   (exact-match 或 rubric),回 `{verdict, score}`;與 sim 型並列,不共用 expect
+   行契約。
 
 ## 5. 分階段
 
