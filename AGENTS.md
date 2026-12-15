@@ -153,5 +153,6 @@ tmux server 與 agent session 無關,重啟 ZCode 不影響;macOS 重開機才�
 | [docs/agent-benchmarks.md](docs/agent-benchmarks.md) | agent IC 設計 benchmark 查證、差距矩陣、評測 harness / 自我改進迴圈設計 |
 | [docs/agent-ic-baseline.md](docs/agent-ic-baseline.md) | **Agent IC 自動化基線帳本**(have / can-have / out-of-wall;基線定義)|
 | [docs/self-improve-plan-v1.md](docs/self-improve-plan-v1.md) | 自我改進迴圈計畫(反思 / 失敗分類學 / SL0–SL5 迭代)|
+| [docs/agentbench-glm54-probe.md](docs/agentbench-glm54-probe.md) | GLM-5.4 探針報告(第一個 agent 能力分數 + runner 契約實測調參)|
 | [docs/regression-baseline-*.md](docs/regression-baseline-darwin-arm64.md) | 兩平台回歸 baseline |
 | [vendor/MANIFEST.txt](vendor/MANIFEST.txt) | 所有 vendored 來源的 pin 記錄 |

@@ -151,4 +151,4 @@
 | 3 | 自建 CLOSER 格式後端題包 = AB3 seed:sky130hd/gcd floorplan-rescue(病態 util/density → agent 白名單配置面收斂;verifier orfs-sky130 三閘;good CLOSE 3/3 已校準)— timing 題型撤下(0.9ns 不破預設配置 = gcd 餘裕大,注違規需更深工程,校準發現記 AB3 段)| AB3(seed)|
 | 4 | B5 klayout CLI ✅(源建 + ORFS .lydrc 正典驗證)→ PDAgent analog suite(候選;gdsfactory 未開源 = 暫緩)→ AB4 ✅(ADB 兩題 seed)| B5/AB4 |
 | 5 | **自我改進迴圈**(AB5)= 計畫 [self-improve-plan-v1.md](self-improve-plan-v1.md)(反思 §1 / 失敗分類學 §2 / 迴圈 §3 / SL0–SL5 迭代表 §4)— 測量儀 = 本帳本 §3 的已收 benchmark 面;污染 grep 部件已落地(2026-12-15)| AB5 |
-| 6 | **runner 端 + 第一次實測探針**(2026-12-15 R1 收題判定表 §4a 之後):外部 runner(agent 沙箱 + 模型呼叫,契約不入 repo)對現有面抽樣 → 第一個能力分數 + 失敗 class 分布 + headroom 判定 → 依 §4a 重排轉錄序;**需使用者決策 runner 模型與抽樣規模** | SL5 前置 |
+| 6 | ~~runner 端 + 第一次實測探針~~ ✅ **2026-12-16**:GLM-5.4 單發探針 = **CVDP 60 分層樣本 35/60(58.3%)+ AB3 1/1 + AB4 0/2**(報告 = [agentbench-glm54-probe.md](agentbench-glm54-probe.md));headroom 判定 = 面未飽和、tb-fail 主導(22/27)、cid007-synth 0/3、AB3 scaling 獲正面證據、AB4 需模擬迴圈;runner 契約調參(45 分預算/25–32 分重派/晚寫 final-state 定稿)隨報告 | SL5 前置 ✅ |

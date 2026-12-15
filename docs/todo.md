@@ -126,11 +126,10 @@ CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
 
 - [ ] SL4 A/B harness diff 協議 `[①②③④]`(變更即舊版 vs 新版逐題 diff +
       build wall-time 對照,摘要落 `docs/baseline-metrics.md`)
-- [ ] SL5 前置(2026-12-15 定序;帳本 §7 序 6):runner 端(外部 agent 沙箱 +
-      模型呼叫,不入 repo)對現有面抽樣跑第一次實測探針 → 頭一個能力分數 +
-      失敗分布 → 依帳本 §4a 判定表重排轉錄序(ADB scaling → VeriScope →
-      RTLLM → …);**需使用者決策 runner 模型與抽樣規模**
+- [x] SL5 前置 ✅ 2026-12-16:GLM-5.4 探針 = CVDP 60 分層 **35/60(58.3%)** +
+      AB3 1/1 + AB4 0/2;報告 = [agentbench-glm54-probe.md](agentbench-glm54-probe.md)
+      (含 runner 契約實測調參:45 分預算/25–32 分重派/output-token-max 根因)
 - [ ] SL5 agent-in-loop `[②③⑤]`:確定性 agent + 回饋重試 → 第一個高於 stub 的
       能力分數(CVDP 268 + AB3 + AB4;附逐題失敗 class 分布且 `harness-error=0`、
       兩次 run 零差)+ 工具呼叫計數 shim(AB1b;契約擴充 = 帳本 §4a +
-      agent-benchmarks §4.5)
+      agent-benchmarks §4.5;探針動線照抄 = agentbench-glm54-probe.md §5)
