@@ -1,0 +1,37 @@
+problem_id: "146"
+title: "Dual 8-bit Adder"
+level: 1
+category: "arithmetic"
+description: "Implement two independent 8-bit adders producing 9-bit results with carry"
+
+module_name: "dual_adder_8"
+ports:
+  a1:
+    direction: "input"
+    width: "8"
+  b1:
+    direction: "input"
+    width: "8"
+  a2:
+    direction: "input"
+    width: "8"
+  b2:
+    direction: "input"
+    width: "8"
+  sum1:
+    direction: "output"
+    width: "9"
+  sum2:
+    direction: "output"
+    width: "9"
+
+testbench_file: "testbench.v"
+timeout_compile: 10
+timeout_simulate: 10
+
+require_synthesis: false
+check_waveform: false
+
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,33 @@
+problem_id: '221'
+title: UART Transmitter
+level: 3
+category: serial_comm
+description: Simple UART TX (8N1)
+module_name: uart_tx
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  tx_start:
+    direction: input
+    width: 1
+  tx_data:
+    direction: input
+    width: 8
+  tx:
+    direction: output
+    width: 1
+  tx_busy:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: true
+check_waveform: false
+weight_functional: 0.7
+weight_synthesis: 0.2
+weight_resource: 0.1

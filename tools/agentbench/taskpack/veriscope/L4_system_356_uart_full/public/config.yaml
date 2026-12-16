@@ -1,0 +1,18 @@
+problem_id: 356
+title: UART Full Duplex
+difficulty: L4
+module_name: uart_full
+description: Full-duplex UART with configurable baud rate.
+ports:
+  clk: input/1
+  rst: input/1
+  tx_data: input/8
+  tx_start: input/1
+  rx: input/1
+  tx: output/1
+  rx_data: output/8
+  rx_valid: output/1
+  tx_busy: output/1
+testbench: testbench.v
+timeout: 10
+test_cases: 100

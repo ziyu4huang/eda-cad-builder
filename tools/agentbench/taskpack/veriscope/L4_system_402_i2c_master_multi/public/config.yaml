@@ -1,0 +1,68 @@
+problem_id: "402"
+title: "I2C Master with Multi-Byte Read/Write"
+level: 4
+category: "communication"
+description: "I2C master controller supporting multi-byte read and write transactions"
+
+module_name: "i2c_master_multi"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  start:
+    direction: "input"
+    width: "1"
+  slave_addr:
+    direction: "input"
+    width: "7"
+  rw:
+    direction: "input"
+    width: "1"
+  num_bytes:
+    direction: "input"
+    width: "4"
+  tx_data:
+    direction: "input"
+    width: "8"
+  tx_ready:
+    direction: "output"
+    width: "1"
+  rx_data:
+    direction: "output"
+    width: "8"
+  rx_valid:
+    direction: "output"
+    width: "1"
+  scl:
+    direction: "output"
+    width: "1"
+  sda_in:
+    direction: "input"
+    width: "1"
+  sda_out:
+    direction: "output"
+    width: "1"
+  sda_oe:
+    direction: "output"
+    width: "1"
+  busy:
+    direction: "output"
+    width: "1"
+  done:
+    direction: "output"
+    width: "1"
+  nack:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

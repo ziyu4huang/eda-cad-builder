@@ -1,0 +1,24 @@
+problem_id: 082
+title: Variable Rotate Left
+level: 1
+category: bit_manipulation
+description: 8-bit rotate left by n
+module_name: rotate_left_n
+ports:
+  in:
+    direction: input
+    width: 8
+  rot:
+    direction: input
+    width: 3
+  out:
+    direction: output
+    width: 8
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

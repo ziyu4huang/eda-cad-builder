@@ -1,0 +1,54 @@
+problem_id: '446'
+title: APB GPIO Controller
+level: 4
+category: peripheral
+description: APB peripheral 8-bit GPIO with interrupt support.
+module_name: apb_gpio
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  paddr:
+    direction: input
+    width: 4
+  pwdata:
+    direction: input
+    width: 8
+  pwrite:
+    direction: input
+    width: 1
+  psel:
+    direction: input
+    width: 1
+  penable:
+    direction: input
+    width: 1
+  prdata:
+    direction: output
+    width: 8
+  pready:
+    direction: output
+    width: 1
+  gpio_in:
+    direction: input
+    width: 8
+  gpio_out:
+    direction: output
+    width: 8
+  gpio_oe:
+    direction: output
+    width: 8
+  gpio_irq:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

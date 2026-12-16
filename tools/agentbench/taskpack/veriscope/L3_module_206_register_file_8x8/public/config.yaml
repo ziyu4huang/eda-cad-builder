@@ -1,0 +1,39 @@
+problem_id: '206'
+title: 8x8 Register File
+level: 3
+category: register_file
+description: 8 registers, 8-bit each, dual-port read, single-port write
+module_name: register_file_8x8
+ports:
+  clk:
+    direction: input
+    width: 1
+  we:
+    direction: input
+    width: 1
+  wa:
+    direction: input
+    width: 3
+  wd:
+    direction: input
+    width: 8
+  ra1:
+    direction: input
+    width: 3
+  ra2:
+    direction: input
+    width: 3
+  rd1:
+    direction: output
+    width: 8
+  rd2:
+    direction: output
+    width: 8
+testbench_file: testbench.v
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: true
+check_waveform: false
+weight_functional: 0.7
+weight_synthesis: 0.2
+weight_resource: 0.1

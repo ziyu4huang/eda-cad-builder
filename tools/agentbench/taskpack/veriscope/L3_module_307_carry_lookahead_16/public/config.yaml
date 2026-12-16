@@ -1,0 +1,32 @@
+problem_id: "307"
+title: "16-Bit Carry-Lookahead Adder"
+level: 3
+category: "arithmetic"
+description: "16-bit carry-lookahead adder with carry-in and carry-out"
+
+module_name: "cla_16bit"
+ports:
+  a:
+    direction: "input"
+    width: "16"
+  b:
+    direction: "input"
+    width: "16"
+  cin:
+    direction: "input"
+    width: "1"
+  sum:
+    direction: "output"
+    width: "16"
+  cout:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

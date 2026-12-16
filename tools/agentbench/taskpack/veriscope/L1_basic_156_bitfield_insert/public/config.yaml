@@ -1,0 +1,29 @@
+problem_id: '156'
+title: 8-bit Bitfield Insert
+category: bit_manipulation
+description: Insert a variable-width bitfield into an 8-bit value at a specified position
+module_name: bitfield_insert
+ports:
+  original:
+    direction: input
+    width: '8'
+  insert_val:
+    direction: input
+    width: '8'
+  start:
+    direction: input
+    width: '3'
+  width_m1:
+    direction: input
+    width: '3'
+  result:
+    direction: output
+    width: '8'
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 10
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

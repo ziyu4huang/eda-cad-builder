@@ -1,0 +1,50 @@
+problem_id: "336"
+title: "Dual-Port RAM 64x32 with Byte Enables"
+level: 3
+category: "memory"
+description: "Dual-port RAM 64x32 with per-byte write enables on both ports"
+
+module_name: "dpram_64x32_be"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  addr_a:
+    direction: "input"
+    width: "6"
+  addr_b:
+    direction: "input"
+    width: "6"
+  data_in_a:
+    direction: "input"
+    width: "32"
+  data_in_b:
+    direction: "input"
+    width: "32"
+  we_a:
+    direction: "input"
+    width: "1"
+  we_b:
+    direction: "input"
+    width: "1"
+  be_a:
+    direction: "input"
+    width: "4"
+  be_b:
+    direction: "input"
+    width: "4"
+  data_out_a:
+    direction: "output"
+    width: "32"
+  data_out_b:
+    direction: "output"
+    width: "32"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

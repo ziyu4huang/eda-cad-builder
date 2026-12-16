@@ -1,0 +1,33 @@
+problem_id: "293"
+title: "PWM Generator with Configurable Frequency"
+level: 3
+category: "peripheral"
+description: "Programmable PWM generator with configurable period and duty cycle"
+module_name: "pwm_gen_config"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  enable:
+    direction: "input"
+    width: "1"
+  period:
+    direction: "input"
+    width: "8"
+  duty:
+    direction: "input"
+    width: "8"
+  pwm_out:
+    direction: "output"
+    width: "1"
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

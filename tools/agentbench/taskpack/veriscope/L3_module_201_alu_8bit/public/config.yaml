@@ -1,0 +1,30 @@
+problem_id: '201'
+title: 8-bit ALU
+level: 3
+category: alu
+description: '8-bit ALU with 4 operations: ADD, SUB, AND, OR'
+module_name: alu_8bit
+ports:
+  a:
+    direction: input
+    width: 8
+  b:
+    direction: input
+    width: 8
+  op:
+    direction: input
+    width: 2
+  result:
+    direction: output
+    width: 8
+  zero:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: true
+check_waveform: false
+weight_functional: 0.7
+weight_synthesis: 0.2
+weight_resource: 0.1

@@ -1,0 +1,15 @@
+problem_id: 181
+title: UART TX FSM
+difficulty: L2
+module_name: uart_tx_fsm
+description: UART transmitter FSM (8N1 format).
+ports:
+  clk: input/1
+  rst: input/1
+  start: input/1
+  data: input/8
+  tx: output/1
+  busy: output/1
+testbench: testbench.v
+timeout: 10
+test_cases: 100

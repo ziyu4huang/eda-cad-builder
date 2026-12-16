@@ -1,0 +1,27 @@
+problem_id: '106'
+title: Sequence Detector 1010 (Non-overlapping)
+level: 2
+category: fsm
+description: Non-overlapping sequence detector for pattern 1010.
+module_name: seq_det_1010_no
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  in:
+    direction: input
+    width: 1
+  detected:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

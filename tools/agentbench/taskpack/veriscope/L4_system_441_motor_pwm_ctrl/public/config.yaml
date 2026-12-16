@@ -1,0 +1,38 @@
+problem_id: "441"
+title: "DC Motor PWM Controller with Acceleration Ramp"
+level: 4
+category: "system"
+description: "DC motor PWM controller with acceleration/deceleration ramp and configurable ramp rate"
+
+module_name: "motor_pwm_ctrl"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  target_speed:
+    direction: "input"
+    width: "8"
+  ramp_rate:
+    direction: "input"
+    width: "4"
+  enable:
+    direction: "input"
+    width: "1"
+  pwm_out:
+    direction: "output"
+    width: "1"
+  current_speed:
+    direction: "output"
+    width: "8"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

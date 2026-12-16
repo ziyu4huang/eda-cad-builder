@@ -1,0 +1,83 @@
+problem_id: "501"
+title: "Dual-Core Out-of-Order RISC-V SoC with Cache Coherence and Virtual Memory"
+level: 5
+category: "ultimate_challenge"
+description: "Implement a dual-core SoC with 2-way superscalar out-of-order RISC-V cores, MESI cache coherence protocol, virtual memory (MMU with TLB), and shared L2 cache"
+
+module_name: "riscv_multicore_soc"
+ports:
+  clk:
+    direction: "input"
+    width: 1
+  rst:
+    direction: "input"
+    width: 1
+
+  # External memory interface (DDR-like)
+  mem_valid:
+    direction: "output"
+    width: 1
+  mem_ready:
+    direction: "input"
+    width: 1
+  mem_addr:
+    direction: "output"
+    width: 32
+  mem_wdata:
+    direction: "output"
+    width: 64
+  mem_rdata:
+    direction: "input"
+    width: 64
+  mem_we:
+    direction: "output"
+    width: 1
+  mem_burst_len:
+    direction: "output"
+    width: 4
+
+  # Interrupts
+  external_irq:
+    direction: "input"
+    width: 8
+  timer_irq:
+    direction: "input"
+    width: 2
+
+  # Debug/Performance per core
+  core0_pc:
+    direction: "output"
+    width: 32
+  core1_pc:
+    direction: "output"
+    width: 32
+  core0_committed:
+    direction: "output"
+    width: 32
+  core1_committed:
+    direction: "output"
+    width: 32
+  total_cycles:
+    direction: "output"
+    width: 64
+  cache_coherence_stalls:
+    direction: "output"
+    width: 32
+  tlb_misses:
+    direction: "output"
+    width: 32
+  l2_cache_misses:
+    direction: "output"
+    width: 32
+
+testbench_file: "testbench.v"
+timeout_compile: 120
+timeout_simulate: 600
+
+require_synthesis: false
+check_waveform: true
+
+weight_functional: 0.4
+weight_performance: 0.3
+weight_coherence: 0.2
+weight_correctness: 0.1

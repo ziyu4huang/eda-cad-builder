@@ -1,0 +1,38 @@
+problem_id: "439"
+title: "4x4 Keypad Matrix Scanner"
+level: 4
+category: "system"
+description: "4x4 keypad matrix scanner with row scanning, column reading, debouncing, and key code output"
+
+module_name: "keypad_scan_4x4"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  col_in:
+    direction: "input"
+    width: "4"
+  row_out:
+    direction: "output"
+    width: "4"
+  key_code:
+    direction: "output"
+    width: "4"
+  key_valid:
+    direction: "output"
+    width: "1"
+  key_pressed:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

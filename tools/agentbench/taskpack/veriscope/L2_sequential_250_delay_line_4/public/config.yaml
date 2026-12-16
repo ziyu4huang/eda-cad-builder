@@ -1,0 +1,27 @@
+problem_id: '250'
+title: 8-bit Delay Line (N=4 cycles)
+category: sequential_logic
+description: 4-stage shift register that delays an 8-bit input by exactly 4 clock
+  cycles
+module_name: delay_line_4
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  data_in:
+    direction: input
+    width: 8
+  data_out:
+    direction: output
+    width: 8
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

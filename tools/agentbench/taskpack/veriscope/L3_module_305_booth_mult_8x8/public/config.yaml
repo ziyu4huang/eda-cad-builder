@@ -1,0 +1,26 @@
+problem_id: "305"
+title: "8x8 Booth Multiplier (Combinational)"
+level: 3
+category: "arithmetic"
+description: "8-bit by 8-bit signed Booth multiplier producing 16-bit signed product"
+
+module_name: "booth_mult_8x8"
+ports:
+  a:
+    direction: "input"
+    width: "8"
+  b:
+    direction: "input"
+    width: "8"
+  product:
+    direction: "output"
+    width: "16"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

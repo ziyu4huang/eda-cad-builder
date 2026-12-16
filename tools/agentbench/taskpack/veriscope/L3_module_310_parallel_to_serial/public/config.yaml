@@ -1,0 +1,35 @@
+problem_id: "310"
+title: "8-bit Parallel to Serial Converter"
+level: 3
+category: "serial"
+description: "Converts 8-bit parallel input into serial output (MSB first)"
+
+module_name: "parallel_to_serial_8"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  parallel_in:
+    direction: "input"
+    width: "8"
+  load:
+    direction: "input"
+    width: "1"
+  serial_out:
+    direction: "output"
+    width: "1"
+  busy:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

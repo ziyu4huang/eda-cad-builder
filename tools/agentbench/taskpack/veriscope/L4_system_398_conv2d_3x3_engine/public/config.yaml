@@ -1,0 +1,65 @@
+problem_id: "398"
+title: "3x3 Convolution Engine with Line Buffers"
+level: 4
+category: "image_processing"
+description: "3x3 convolution engine with internal line buffers, processing 8-bit pixels with signed 8-bit kernel coefficients"
+
+module_name: "conv2d_3x3"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  pixel_in:
+    direction: "input"
+    width: "8"
+  pixel_valid:
+    direction: "input"
+    width: "1"
+  kernel_0:
+    direction: "input"
+    width: "8"
+  kernel_1:
+    direction: "input"
+    width: "8"
+  kernel_2:
+    direction: "input"
+    width: "8"
+  kernel_3:
+    direction: "input"
+    width: "8"
+  kernel_4:
+    direction: "input"
+    width: "8"
+  kernel_5:
+    direction: "input"
+    width: "8"
+  kernel_6:
+    direction: "input"
+    width: "8"
+  kernel_7:
+    direction: "input"
+    width: "8"
+  kernel_8:
+    direction: "input"
+    width: "8"
+  img_width:
+    direction: "input"
+    width: "8"
+  pixel_out:
+    direction: "output"
+    width: "16"
+  out_valid:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

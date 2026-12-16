@@ -1,0 +1,17 @@
+problem_id: 183
+title: I2C Master FSM
+difficulty: L2
+module_name: i2c_master_fsm
+description: I2C master controller FSM.
+ports:
+  clk: input/1
+  rst: input/1
+  start: input/1
+  rw: input/1
+  addr: input/7
+  scl: output/1
+  sda: inout/1
+  ack: output/1
+testbench: testbench.v
+timeout: 10
+test_cases: 100

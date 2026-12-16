@@ -1,0 +1,27 @@
+problem_id: '220'
+title: 4-bit Gray Code Up Counter
+level: 2
+category: counters
+description: 4-bit up counter that outputs Gray code by converting an internal binary counter
+module_name: gray_up_counter_4
+ports:
+  clk:
+    direction: input
+    width: '1'
+  rst:
+    direction: input
+    width: '1'
+  enable:
+    direction: input
+    width: '1'
+  gray_out:
+    direction: output
+    width: '4'
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

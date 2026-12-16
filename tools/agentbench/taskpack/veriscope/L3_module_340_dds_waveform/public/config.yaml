@@ -1,0 +1,32 @@
+problem_id: "340"
+title: "Direct Digital Synthesis Waveform Generator"
+level: 3
+category: "dsp"
+description: "DDS waveform generator producing sine, square, and sawtooth waves"
+
+module_name: "dds_waveform"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  freq_word:
+    direction: "input"
+    width: "16"
+  wave_sel:
+    direction: "input"
+    width: "2"
+  wave_out:
+    direction: "output"
+    width: "8"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

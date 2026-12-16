@@ -1,0 +1,48 @@
+problem_id: '420'
+title: Packet FIFO with Commit/Rollback
+level: 4
+category: memory
+description: Packet-mode FIFO where written data is only visible to the reader after commit, with rollback support.
+module_name: packet_fifo_16x8
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  wr_en:
+    direction: input
+    width: 1
+  wr_data:
+    direction: input
+    width: 8
+  commit:
+    direction: input
+    width: 1
+  rollback:
+    direction: input
+    width: 1
+  rd_en:
+    direction: input
+    width: 1
+  rd_data:
+    direction: output
+    width: 8
+  empty:
+    direction: output
+    width: 1
+  full:
+    direction: output
+    width: 1
+  pkt_available:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

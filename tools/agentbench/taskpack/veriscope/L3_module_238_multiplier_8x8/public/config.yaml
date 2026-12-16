@@ -1,0 +1,24 @@
+problem_id: '238'
+title: Multiplier 8x8
+level: 3
+category: arithmetic
+description: 8x8 unsigned multiplier (combinational).
+module_name: multiplier_8x8
+ports:
+  a:
+    direction: input
+    width: 8
+  b:
+    direction: input
+    width: 8
+  product:
+    direction: output
+    width: 16
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

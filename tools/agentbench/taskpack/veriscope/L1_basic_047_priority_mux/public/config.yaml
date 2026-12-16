@@ -1,0 +1,33 @@
+problem_id: '047'
+title: Priority MUX
+level: 1
+category: multiplexers
+description: 4-input priority MUX (highest bit priority)
+module_name: priority_mux
+ports:
+  in0:
+    direction: input
+    width: 8
+  in1:
+    direction: input
+    width: 8
+  in2:
+    direction: input
+    width: 8
+  in3:
+    direction: input
+    width: 8
+  valid:
+    direction: input
+    width: 4
+  y:
+    direction: output
+    width: 8
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

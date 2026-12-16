@@ -82,12 +82,12 @@
 | Nangate45 | PlaceReasoner 類後端題 | ORFS platforms 子集 → core(10MB;asap7 先例)| 無 | AB3 後 |
 | LibreLane | TicTac/通用 flow 題 | slim 複製 → core 候選(split-plan #2)| klayout pin 已驗直接相容;剩 whitelist 盤點 | 後 |
 | PlaceReasoner 轉錄 | PDAgent 的 agentic 後端部分 | 同 CVDP 管線 | Nangate45 | AB3 後 |
-| TicTac 轉錄 | flow + LEC 題型 | 同 CVDP 管線(僅匿名 repo,轉錄受限)| LibreLane | LibreLane 後 |
+| TicTac 轉錄 | flow + LEC 題型 | 同 CVDP 管線(2026-12-16 已開源,但無 LICENSE 檔 → 不收,待官方授權)| LibreLane | LibreLane 後 + 授權 |
 | PDAgent analog layout suite(22 顆 SKY130 電路) | 版圖 agent 題型 | 同 taskpack 管線 | B5 klayout CLI、netgen ✅ | B5 後 |
 | ~~klayout CLI(B5)~~ | ✅ 2026-12-13:源建 Qt+ruby+libgit2 全建(without-Qt 無本體的實查入 pitfalls;配方 = tools/make_klayout_cli.sh),ORFS .lydrc 全套 DRC 實測過;上架 external repo + linux-aarch64 = 後續 | expat ✅ vendored | B5(seed)|
-| gdsfactory | AnalogLayoutWorld | wheel → external(orjson/pydantic-core 需 Rust)| **repo 未開源 → 暫緩** | 開源後 |
-| VeriScope 60% 轉錄 | 驗證就緒度題型 | 同 CVDP 管線;pin 漂移(Icarus 12.0/Yosys 0.33)需同款鑑別 | E4b 方法 | AB2 後 |
-| ICLayout-Bench 92 公開題轉錄 | 版圖題型(165 題/13 PDK 的公開半)| 同 taskpack 管線 | 開源 PDK 子集(sky130/gf180)、klayout CLI? | 後段 |
+| gdsfactory | AnalogLayoutWorld(2026-12-16 已開源 Nova-Silicon;40 題,31 題承 ADB = CC-BY-NC)| wheel → external(orjson/pydantic-core 需 Rust)| layout verifier 要新建(DRC/LVS/PEX 工具面 ✅)| ⑤ 後段 |
+| ~~VeriScope 60% 轉錄~~ | ✅ 2026-12-16:功能面 501/568 轉錄落地(taskpack/veriscope/,sim-iverilog 機判);67 題 dataset 缺陷拒收全歸類;pin 漂移(Icarus 12.0/Yosys 0.33)鑑別 = 後備(機判面已能用 core v13 跑)| 已落地 | AB2 後 ✅ |
+| ICLayout-Bench 92 公開題轉錄 | 版圖題型(165 題/13 PDK 的公開半;dataset = HF data.parquet 185 KiB,4 開源 PDK 含 SKY130A)| 同 taskpack 管線 | 開源 PDK 子集(sky130)、layout verifier(klayout CLI ✅)| 後段 |
 | 裝置級 LVS(B7) | 類比 benchmark 的 device 級核對 | netgen × sky130 裝置模型 | — | 後 |
 | PEX + post-layout 模擬 | 版圖後電氣核對迴圈 | Magic ext2spice → ngspice(工具全在線,接線未做)| B7 | 後 |
 | binutils(D2)/GCC cross(D3)| C 程式編譯執行(RISC-V 軟體)| binutils ~25MB 進 core 候選;GCC = external optional | rvasm ✅ | D2/D3 |
@@ -103,19 +103,20 @@
 | 線 | 可取得 | 可機判面(初判) | verifier 需求(現有 → 要補)| 對照軸 | 成本序 |
 |---|---|---|---|---|---|
 | CVDP | ✅ HAVE 268/302 | 已收 | cocotb2 / cid007-synth / cid007-lint ✅ | 方向性(轉錄官方題,工具口徑差已記;cid007 = 可重現不可對照)| — |
+| VeriScope | ✅ HAVE 501/568(2026-12-16)| 功能面已收(sim-iverilog 機判 `TEST PASSED`);67 題 dataset 缺陷拒收全歸類(61 退化 TB + 6 不可解)| sim 型 ✅(本轉錄用 v13 機判;官方 pin Icarus 12.0/Yosys 0.33 的漂移鑑別 = 後備)| 待查(官方未公布 reference;weight_functional <1.0 題 = partial)| ②功能面已落地 |
 | Analog Design Bench | ✅ HAVE 2 seed(50 題集)| ngspice + sky130 全在,官方 verify.py 口徑已轉錄驗證 | ngspice-sky130 ✅ | **可對照**(官方 checks 口徑)| **①最便宜**:零新前置,scaling = 逐題轉錄 |
-| VeriScope | 公開(github/HF)| 60% 功能面可機判(40% LLM 評審 = out-of-wall)| sim 型 ✅ → pin 漂移鑑別一輪(Icarus 12.0 / Yosys 0.33)| 待查(官方未公布全部 reference)| ②一輪 E4b 式鑑別 + 轉錄 |
 | RTLLM | 公開(github)| 附 TB 的 RTL 生成題;規模/授權**待查**(未逐題)| sim 型 ✅ | 方向性(論文數據)| ③量小、近乎零前置 |
-| PDAgent-Bench | 公開(github)| 主榜 343 題 = **問答非機判**;開放版需 Nangate45;vendor 178 題 out-of-wall | **判卷型 verifier(新類)**+ Nangate45 PDK(缺)| 待查 | ④前置重(新 verifier 類 + 新 PDK)|
-| TicTacBench | 僅匿名 repo | 30 題;LEC + LibreLane flow | LEC(sby/eqy ✅)+ LibreLane(缺)| 待查(匿名)| ⑤ |
-| ICLayout-Bench | 公開半 92 題 | 13 PDK 中僅 sky130 子集可收,子集大小**待查** | klayout CLI ✅ + Magic/netgen ✅ | 待查 | ⑤(前置 = PDK 盤點)|
+| PDAgent-Bench | 公開(github)但 **無 LICENSE 檔(2026-12-16 實查)**| 主榜 343 題 = **問答非機判**;開放版需 Nangate45;vendor 178 題 out-of-wall;**無授權 = 不可轉散,不收** | **判卷型 verifier(新類)**+ Nangate45 PDK(缺)| 待查 | ④前置重 + 授權未決 |
+| TicTacBench | 已開源 `observerw/TicTacBench`(2026-12-16 實查)但**無 LICENSE 檔 → 不收** | 30 題;LEC + LibreLane flow | LEC(sby/eqy ✅)+ LibreLane(缺)| 待查(授權後)| ⑤授權未決 |
+| ICLayout-Bench | 公開半 92 題(HF dataset = data.parquet 185 KiB;repo 856 MB 框架不入 core)| 13 PDK 中僅 sky130 子集可收,子集大小**待查** | klayout CLI ✅ + Magic/netgen ✅;layout verifier 要新建 | 待查 | ⑤(前置 = PDK 盤點)|
 | CLOSER-Bench | repo 未公開 | 0(格式自建 = AB3 seed)| orfs-sky130 ✅ | 僅自用(格式 ≠ 題目)| 已收 1 seed |
-| AnalogLayoutWorld | repo 未開源 | — | — | — | 暫緩(開源後)|
+| AnalogLayoutWorld | ✅ 已開源 `Nova-Silicon/AnalogLayoutWorld`(2026-12-16 實查;10 MB)| 40 題 SKY130;授權 = Apache-2.0 預設、31 題承 ADB 內容 = CC-BY-NC(逐題 NOTICE 可收)| 需新建 layout verifier(DRC/LVS/PEX 工具面 ✅:KLayout/Magic/netgen/ngspice)| 待查(專家 rubric 面)| ⑤(新 verifier 工程)|
 | EDA-env / FluxBench / Build-A-Chip / Si2 LBC | 周邊追蹤 | **待查**(收題形態各異:RL 環境 / RTL-to-GDS / 榜單)| — | — | 未排 |
 
-> **序**:① ADB scaling → ② VeriScope 60% → ③ RTLLM → ④ PDAgent 開放版 →
-> ⑤ TicTac/ICLayout。統一化缺口(判卷型 verifier、score/budget 契約 v2)=
-> §4b 設計定案,隨第一條需要的線落地。
+> **序**(2026-12-16 更新:② VeriScope 功能面已落地):① ADB scaling →
+> ② ~~VeriScope 60%~~ ✅ → ③ RTLLM → ④ PDAgent 開放版(授權未決)→
+> ⑤ ALW/ICLayout(需新 layout verifier)。統一化缺口(判卷型 verifier、
+> score/budget 契約 v2)= §4b 設計定案,隨第一條需要的線落地。
 
 ## 5. OUT-OF-WALL — 永不在離線牆內(明確放棄欄)
 

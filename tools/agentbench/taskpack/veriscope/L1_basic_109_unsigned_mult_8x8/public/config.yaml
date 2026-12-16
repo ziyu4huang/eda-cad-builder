@@ -1,0 +1,24 @@
+problem_id: '109'
+title: 8x8 Unsigned Multiplier
+level: 1
+category: arithmetic
+description: 8-bit by 8-bit unsigned multiplier producing 16-bit product
+module_name: unsigned_mult_8x8
+ports:
+  a:
+    direction: input
+    width: 8
+  b:
+    direction: input
+    width: 8
+  product:
+    direction: output
+    width: 16
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 10
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

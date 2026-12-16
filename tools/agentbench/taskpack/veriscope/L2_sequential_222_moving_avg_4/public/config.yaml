@@ -1,0 +1,30 @@
+problem_id: '222'
+title: 8-bit Moving Average Filter (4-sample)
+level: 2
+category: arithmetic_sequential
+description: 8-bit moving average filter over a sliding window of 4 samples with integer division
+module_name: moving_avg_4
+ports:
+  clk:
+    direction: input
+    width: '1'
+  rst:
+    direction: input
+    width: '1'
+  data_in:
+    direction: input
+    width: '8'
+  valid:
+    direction: input
+    width: '1'
+  avg_out:
+    direction: output
+    width: '8'
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

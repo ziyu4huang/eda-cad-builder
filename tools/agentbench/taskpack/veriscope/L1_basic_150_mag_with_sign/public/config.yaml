@@ -1,0 +1,28 @@
+problem_id: "150"
+title: "8-bit Magnitude with Sign"
+level: 1
+category: "data_conversion"
+description: "Convert an 8-bit two's complement signed value to sign-magnitude representation"
+
+module_name: "mag_with_sign"
+ports:
+  twos_comp:
+    direction: "input"
+    width: "8"
+  magnitude:
+    direction: "output"
+    width: "7"
+  sign:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 10
+timeout_simulate: 10
+
+require_synthesis: false
+check_waveform: false
+
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

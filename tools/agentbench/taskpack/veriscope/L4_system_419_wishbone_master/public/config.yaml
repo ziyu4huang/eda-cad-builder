@@ -1,0 +1,69 @@
+problem_id: '419'
+title: Wishbone B4 Bus Master
+level: 4
+category: bus
+description: Wishbone B4 bus master supporting single and 4-beat burst read/write transactions.
+module_name: wb_master
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  start:
+    direction: input
+    width: 1
+  rw:
+    direction: input
+    width: 1
+  burst:
+    direction: input
+    width: 1
+  addr:
+    direction: input
+    width: 16
+  wdata:
+    direction: input
+    width: 32
+  rdata:
+    direction: output
+    width: 32
+  done:
+    direction: output
+    width: 1
+  busy:
+    direction: output
+    width: 1
+  wb_cyc:
+    direction: output
+    width: 1
+  wb_stb:
+    direction: output
+    width: 1
+  wb_we:
+    direction: output
+    width: 1
+  wb_adr:
+    direction: output
+    width: 16
+  wb_dat_o:
+    direction: output
+    width: 32
+  wb_dat_i:
+    direction: input
+    width: 32
+  wb_ack:
+    direction: input
+    width: 1
+  wb_sel:
+    direction: output
+    width: 4
+testbench_file: testbench.v
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

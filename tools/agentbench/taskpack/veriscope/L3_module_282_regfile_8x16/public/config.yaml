@@ -1,0 +1,46 @@
+problem_id: "282"
+title: "Dual-Port Register File (8x16)"
+level: 3
+category: "register_file"
+description: "8-register x 16-bit register file with two async read ports and one sync write port. Register 0 hardwired to zero."
+
+module_name: "regfile_8x16"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  we:
+    direction: "input"
+    width: "1"
+  waddr:
+    direction: "input"
+    width: "3"
+  wdata:
+    direction: "input"
+    width: "16"
+  raddr1:
+    direction: "input"
+    width: "3"
+  raddr2:
+    direction: "input"
+    width: "3"
+  rdata1:
+    direction: "output"
+    width: "16"
+  rdata2:
+    direction: "output"
+    width: "16"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+
+require_synthesis: false
+check_waveform: false
+
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

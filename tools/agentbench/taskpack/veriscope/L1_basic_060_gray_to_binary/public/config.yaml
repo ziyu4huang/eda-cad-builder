@@ -1,0 +1,21 @@
+problem_id: '060'
+title: Gray to Binary
+level: 1
+category: encoders_decoders
+description: 4-bit Gray code to binary
+module_name: gray_to_binary
+ports:
+  gray:
+    direction: input
+    width: 4
+  bin:
+    direction: output
+    width: 4
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

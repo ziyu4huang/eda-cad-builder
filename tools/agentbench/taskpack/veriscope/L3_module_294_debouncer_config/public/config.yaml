@@ -1,0 +1,32 @@
+problem_id: "294"
+title: "Debouncer with Configurable Delay"
+level: 3
+category: "peripheral"
+description: "Debounce a noisy input signal with configurable stable-cycle count"
+
+module_name: "debouncer_config"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  noisy_in:
+    direction: "input"
+    width: "1"
+  delay_val:
+    direction: "input"
+    width: "8"
+  clean_out:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

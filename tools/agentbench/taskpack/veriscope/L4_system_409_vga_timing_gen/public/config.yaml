@@ -1,0 +1,38 @@
+problem_id: "409"
+title: "VGA Timing Generator"
+level: 4
+category: "display"
+description: "VGA timing generator for 640x480@60Hz resolution"
+
+module_name: "vga_timing"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  hsync:
+    direction: "output"
+    width: "1"
+  vsync:
+    direction: "output"
+    width: "1"
+  display_en:
+    direction: "output"
+    width: "1"
+  pixel_x:
+    direction: "output"
+    width: "10"
+  pixel_y:
+    direction: "output"
+    width: "10"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

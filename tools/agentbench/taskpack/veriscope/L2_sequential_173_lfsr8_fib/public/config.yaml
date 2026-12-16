@@ -1,0 +1,14 @@
+problem_id: 173
+title: LFSR 8-bit Fibonacci
+difficulty: L2
+module_name: lfsr8_fib
+description: 8-bit Fibonacci LFSR with loadable seed.
+ports:
+  clk: input/1
+  rst: input/1
+  seed: input/8
+  load: input/1
+  out: output/8
+testbench: testbench.v
+timeout: 10
+test_cases: 100

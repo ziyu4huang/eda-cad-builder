@@ -1,0 +1,30 @@
+problem_id: '211'
+title: 64x8 RAM
+level: 3
+category: memory
+description: 64-byte synchronous RAM
+module_name: ram_64x8
+ports:
+  clk:
+    direction: input
+    width: 1
+  we:
+    direction: input
+    width: 1
+  addr:
+    direction: input
+    width: 6
+  din:
+    direction: input
+    width: 8
+  dout:
+    direction: output
+    width: 8
+testbench_file: testbench.v
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: true
+check_waveform: false
+weight_functional: 0.7
+weight_synthesis: 0.2
+weight_resource: 0.1

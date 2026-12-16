@@ -1,0 +1,53 @@
+problem_id: "390"
+title: "Full UART System with TX/RX and 8-Deep FIFOs"
+level: 4
+category: "system"
+description: "Full UART system with transmitter, receiver, and 8-deep FIFOs for both directions"
+
+module_name: "uart_system"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  tx_data:
+    direction: "input"
+    width: "8"
+  tx_write:
+    direction: "input"
+    width: "1"
+  rx_read:
+    direction: "input"
+    width: "1"
+  baud_div:
+    direction: "input"
+    width: "8"
+  tx_out:
+    direction: "output"
+    width: "1"
+  rx_in:
+    direction: "input"
+    width: "1"
+  rx_data:
+    direction: "output"
+    width: "8"
+  rx_valid:
+    direction: "output"
+    width: "1"
+  tx_full:
+    direction: "output"
+    width: "1"
+  rx_empty:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

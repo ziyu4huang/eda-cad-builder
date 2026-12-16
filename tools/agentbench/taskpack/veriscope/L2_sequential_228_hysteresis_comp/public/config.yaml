@@ -1,0 +1,33 @@
+problem_id: '228'
+title: 8-bit Hysteresis Comparator
+level: 2
+category: sequential_logic
+description: 8-bit comparator with hysteresis using configurable high and low thresholds
+module_name: hysteresis_comp
+ports:
+  clk:
+    direction: input
+    width: '1'
+  rst:
+    direction: input
+    width: '1'
+  data_in:
+    direction: input
+    width: '8'
+  high_thresh:
+    direction: input
+    width: '8'
+  low_thresh:
+    direction: input
+    width: '8'
+  output_level:
+    direction: output
+    width: '1'
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

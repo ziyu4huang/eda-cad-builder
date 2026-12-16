@@ -1,0 +1,25 @@
+problem_id: "167"
+title: "8-bit Next Power of Two"
+level: 1
+category: "arithmetic"
+description: "Compute the next power of two greater than or equal to an 8-bit unsigned input"
+
+module_name: "next_pow2_8"
+ports:
+  data:
+    direction: "input"
+    width: "8"
+  result:
+    direction: "output"
+    width: "9"
+
+testbench_file: "testbench.v"
+timeout_compile: 10
+timeout_simulate: 10
+
+require_synthesis: false
+check_waveform: false
+
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

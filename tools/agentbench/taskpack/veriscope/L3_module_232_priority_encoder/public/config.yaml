@@ -1,0 +1,24 @@
+problem_id: '232'
+title: Priority Encoder 8-to-3
+level: 3
+category: misc
+description: 8-to-3 priority encoder (highest bit has priority).
+module_name: priority_encoder
+ports:
+  in:
+    direction: input
+    width: 8
+  out:
+    direction: output
+    width: 3
+  valid:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,35 @@
+problem_id: "401"
+title: "8-Channel PWM Controller"
+level: 4
+category: "peripheral"
+description: "8-channel PWM controller with independent duty cycle and period per channel, memory-mapped register interface"
+
+module_name: "pwm_ctrl_8ch"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  addr:
+    direction: "input"
+    width: "4"
+  wdata:
+    direction: "input"
+    width: "16"
+  we:
+    direction: "input"
+    width: "1"
+  pwm_out:
+    direction: "output"
+    width: "8"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

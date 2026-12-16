@@ -33,6 +33,12 @@ glob、expect;cocotb2 另吃 params/param_sweep/plusargs/srcs、ngspice-sky130
   cocotb 2.0.1 variant × icarus runner,results.xml 機判;cid007-synth/lint =
   官方 compose 第二 service 的轉錄,before 重 synth 基線對策 = 已記差異;
   **AB2 驗收 = stub-copy 兩次 run 零差 + 分數檔 docs/agentbench-cvdp-baseline.md**)
+- `taskpack/veriscope/` = **VeriScope 全量 501/568 題**(2026-12-16 轉錄;`tools/make_veriscope_taskpack.sh`
+  決定性轉錄;67 題拒收全歸類 = 61 退化 TB(TB 不例化 DUT,交什麼都過)+ 6 dataset
+  缺陷(4 保留字/非法識別字埠、2 TB 要求 problem.md 未宣告的埠 — 黑盒不可解);
+  sim-iverilog verifier = self-checking TB 的 `TEST PASSED` 機判;白盒 TB 題(TB 引用
+  DUT 內部訊號)以「介面自檢 stub 不適用」已記差異收題,官方 weight_functional < 1.0
+  的題 = comparable: partial,reference.v 官方抽空、CC BY 4.0,見各 pack NOTICE.md)
 - `taskpack/sky130/` = AB3 自建題(CLOSER 格式;ORFS sky130hd/gcd 後端收斂,
   orfs-sky130 verifier = 全流程 + Magic DRC + WNS 三閘)
 - `taskpack/adb/` = AB4 轉錄題(Analog Design Bench;ngspice-sky130 verifier =
@@ -124,7 +130,7 @@ class:…`;`harness-error > 0` 時印警告(該 results 目錄不得宣稱能力
 短名)對 `.agents/skills/` 全量 grep — 零外洩才算綠(`POLLUTE <name> @ <path>:<line>`
 逐筆點名)。掃描面破損(無 pack / 無識別字 / 無掃描目標)一律 FAIL,不靜默放行。
 「文件」面(§4.4 的 skill / few-shot / 文件三處)不在自動掃描內 — 收題時人工把關,
-避免機制文件合法提及檔名被誤報。全量 275 pack / 214 識別字約 0.2s。
+避免機制文件合法提及檔名被誤報。全量 776 pack / 612 識別字約 0.4s。
 
 各 verifier 另有 committed 對拍 demo(`taskpack/demo/{cocotb2,cid007-synth,cid007-lint}-demo`;
 `tools/verify.sh` 的 good→PASS / bad→FAIL 閘,bad 另斷言 class = tb-fail)。

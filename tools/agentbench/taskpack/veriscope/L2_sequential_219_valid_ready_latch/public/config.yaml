@@ -1,0 +1,39 @@
+problem_id: '219'
+title: Valid/Ready Data Latch with Acknowledge
+level: 2
+category: sequential_logic
+description: Handshake protocol latch that captures data on valid/ready handshake and releases on acknowledge
+module_name: valid_ready_latch
+ports:
+  clk:
+    direction: input
+    width: '1'
+  rst:
+    direction: input
+    width: '1'
+  data_in:
+    direction: input
+    width: '8'
+  valid_in:
+    direction: input
+    width: '1'
+  ack:
+    direction: input
+    width: '1'
+  data_out:
+    direction: output
+    width: '8'
+  valid_out:
+    direction: output
+    width: '1'
+  ready:
+    direction: output
+    width: '1'
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,31 @@
+problem_id: "147"
+title: "8-bit Median of Three"
+level: 1
+category: "comparators"
+description: "Find the median (middle value) of three 8-bit unsigned inputs"
+
+module_name: "median_of_three"
+ports:
+  a:
+    direction: "input"
+    width: "8"
+  b:
+    direction: "input"
+    width: "8"
+  c:
+    direction: "input"
+    width: "8"
+  median:
+    direction: "output"
+    width: "8"
+
+testbench_file: "testbench.v"
+timeout_compile: 10
+timeout_simulate: 10
+
+require_synthesis: false
+check_waveform: false
+
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

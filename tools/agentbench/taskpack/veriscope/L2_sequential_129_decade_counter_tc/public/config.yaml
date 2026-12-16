@@ -1,0 +1,27 @@
+problem_id: '129'
+title: Decade Counter with Terminal Count
+level: 2
+category: counters
+description: Decade counter (0-9) with terminal count output.
+module_name: decade_counter_tc
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  count:
+    direction: output
+    width: 4
+  tc:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

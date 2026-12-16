@@ -1,0 +1,21 @@
+problem_id: '126'
+title: 4-bit Gray Code Counter Output
+level: 1
+category: encoders_decoders
+description: Convert a 4-bit binary count to its Gray code equivalent
+module_name: gray_counter_comb
+ports:
+  binary_count:
+    direction: input
+    width: '4'
+  gray_count:
+    direction: output
+    width: '4'
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 10
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

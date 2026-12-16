@@ -1,0 +1,30 @@
+problem_id: '243'
+title: One-Hot State Machine (4-state)
+level: 2
+category: fsm
+description: 4-state FSM with one-hot encoding, forward/backward transitions controlled by go and back signals
+module_name: one_hot_fsm_4
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  go:
+    direction: input
+    width: 1
+  back:
+    direction: input
+    width: 1
+  state:
+    direction: output
+    width: 4
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

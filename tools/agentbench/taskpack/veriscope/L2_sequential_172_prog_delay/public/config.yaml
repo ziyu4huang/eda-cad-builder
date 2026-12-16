@@ -1,0 +1,14 @@
+problem_id: 172
+title: Programmable Delay Line
+difficulty: L2
+module_name: prog_delay
+description: Programmable delay line (1-8 clock cycles).
+ports:
+  clk: input/1
+  rst: input/1
+  delay: input/3
+  in: input/1
+  out: output/1
+testbench: testbench.v
+timeout: 10
+test_cases: 100

@@ -1,0 +1,44 @@
+problem_id: "391"
+title: "8-Source Interrupt Controller"
+level: 4
+category: "system"
+description: "8-source interrupt controller with priority encoder, mask register, pending register, and ISR tracking"
+
+module_name: "intc_8src"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  irq:
+    direction: "input"
+    width: "8"
+  ack:
+    direction: "input"
+    width: "1"
+  eoi:
+    direction: "input"
+    width: "1"
+  mask:
+    direction: "input"
+    width: "8"
+  irq_out:
+    direction: "output"
+    width: "1"
+  irq_vector:
+    direction: "output"
+    width: "3"
+  in_service:
+    direction: "output"
+    width: "8"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

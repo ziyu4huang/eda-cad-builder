@@ -1,0 +1,24 @@
+problem_id: '216'
+title: 8-bit Ring Counter
+level: 2
+category: counters
+description: 8-bit ring counter that shifts a single 1 through all bit positions in a circular pattern
+module_name: ring_counter_8
+ports:
+  clk:
+    direction: input
+    width: '1'
+  rst:
+    direction: input
+    width: '1'
+  q:
+    direction: output
+    width: '8'
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

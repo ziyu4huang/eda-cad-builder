@@ -1,0 +1,30 @@
+problem_id: '214'
+title: Watchdog Timer (8-bit)
+level: 2
+category: counters
+description: 8-bit countdown watchdog timer that asserts expired when it reaches zero without being kicked
+module_name: watchdog_timer
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  kick:
+    direction: input
+    width: 1
+  timeout_val:
+    direction: input
+    width: 8
+  expired:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

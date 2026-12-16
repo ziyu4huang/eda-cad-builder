@@ -1,0 +1,30 @@
+problem_id: "290"
+title: "UART Receiver (8N1)"
+level: 3
+category: "serial_comm"
+description: "UART receiver with 8 data bits, no parity, 1 stop bit, 1 bit per clock"
+module_name: "uart_rx_8n1"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  rx_in:
+    direction: "input"
+    width: "1"
+  rx_data:
+    direction: "output"
+    width: "8"
+  rx_valid:
+    direction: "output"
+    width: "1"
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,59 @@
+problem_id: "387"
+title: "Direct-Mapped Write-Back Cache Controller"
+level: 4
+category: "system"
+description: "Direct-mapped write-back cache controller with 4 lines, 4 words per line, FSM-based control"
+
+module_name: "cache_ctrl_dm"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  cpu_addr:
+    direction: "input"
+    width: "16"
+  cpu_data_in:
+    direction: "input"
+    width: "8"
+  cpu_we:
+    direction: "input"
+    width: "1"
+  cpu_re:
+    direction: "input"
+    width: "1"
+  cpu_data_out:
+    direction: "output"
+    width: "8"
+  cpu_ready:
+    direction: "output"
+    width: "1"
+  mem_addr:
+    direction: "output"
+    width: "16"
+  mem_data_in:
+    direction: "input"
+    width: "8"
+  mem_data_out:
+    direction: "output"
+    width: "8"
+  mem_we:
+    direction: "output"
+    width: "1"
+  mem_re:
+    direction: "output"
+    width: "1"
+  mem_ready:
+    direction: "input"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

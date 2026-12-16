@@ -1,0 +1,27 @@
+problem_id: '235'
+title: Mealy FSM Sequence Detector 1001
+level: 2
+category: fsm
+description: Mealy FSM that detects the bit sequence 1001 with overlapping detection allowed
+module_name: mealy_1001
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  data_in:
+    direction: input
+    width: 1
+  detected:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

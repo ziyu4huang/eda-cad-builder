@@ -1,0 +1,41 @@
+problem_id: "414"
+title: "DSP Accumulator with Saturation"
+level: 4
+category: "system"
+description: "DSP accumulator with saturation, rounding, and overflow detection"
+
+module_name: "dsp_acc"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  data_in:
+    direction: "input"
+    width: "16"
+  valid_in:
+    direction: "input"
+    width: "1"
+  acc_mode:
+    direction: "input"
+    width: "2"
+  acc_out:
+    direction: "output"
+    width: "32"
+  overflow:
+    direction: "output"
+    width: "1"
+  valid_out:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

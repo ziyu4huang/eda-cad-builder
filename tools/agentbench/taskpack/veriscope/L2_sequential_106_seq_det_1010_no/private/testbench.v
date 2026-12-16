@@ -1,0 +1,25 @@
+`timescale 1ns/1ps
+module tb;
+    reg clk, rst, in;
+    wire detected;
+    seq_det_1010_no dut(.clk(clk), .rst(rst), .in(in), .detected(detected));
+    initial clk = 0;
+    always #5 clk = ~clk;
+    integer fail;
+    task send_bit; input b; begin in = b; @(posedge clk); #1; end endtask
+    initial begin
+        fail = 0; rst = 1; in = 0;
+        @(posedge clk); #1; @(posedge clk); #1; rst = 0;
+        send_bit(1); send_bit(0); send_bit(1); send_bit(0);
+        if (!detected) fail = fail + 1;
+        // Non-overlapping: after detect, should reset
+        send_bit(1); send_bit(0);
+        if (detected) fail = fail + 1;
+        // New sequence
+        send_bit(0); send_bit(1); send_bit(0); send_bit(1); send_bit(0);
+        if (!detected) fail = fail + 1;
+        if (fail == 0) $display("TEST PASSED");
+        else $display("TEST FAILED: %0d errors", fail);
+        $finish;
+    end
+endmodule

@@ -1,0 +1,33 @@
+problem_id: '444'
+title: IEEE-754 Half-Precision Floating-Point Comparator
+level: 4
+category: arithmetic
+description: IEEE-754 half-precision (FP16) floating-point comparator with NaN handling.
+module_name: fp16_compare
+ports:
+  a:
+    direction: input
+    width: 16
+  b:
+    direction: input
+    width: 16
+  gt:
+    direction: output
+    width: 1
+  eq:
+    direction: output
+    width: 1
+  lt:
+    direction: output
+    width: 1
+  unordered:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

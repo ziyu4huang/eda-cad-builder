@@ -1,0 +1,33 @@
+problem_id: '238'
+title: 8-bit CRC Calculator (CRC-8)
+level: 2
+category: sequential_logic
+description: Serial CRC-8 calculator with polynomial x^8+x^2+x+1 (0x07) and configurable initialization
+module_name: crc8_serial
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  data_in:
+    direction: input
+    width: 1
+  data_valid:
+    direction: input
+    width: 1
+  init:
+    direction: input
+    width: 1
+  crc:
+    direction: output
+    width: 8
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,44 @@
+problem_id: "434"
+title: "Direct-Mapped Instruction Cache (8 Lines x 4 Bytes)"
+level: 4
+category: "system"
+description: "Direct-mapped instruction cache with 8 cache lines, 4 bytes per line, handling hit/miss and memory interface"
+
+module_name: "icache_8x4"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  pc:
+    direction: "input"
+    width: "12"
+  instr_out:
+    direction: "output"
+    width: "32"
+  hit:
+    direction: "output"
+    width: "1"
+  miss:
+    direction: "output"
+    width: "1"
+  mem_addr:
+    direction: "output"
+    width: "12"
+  mem_data:
+    direction: "input"
+    width: "32"
+  mem_valid:
+    direction: "input"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

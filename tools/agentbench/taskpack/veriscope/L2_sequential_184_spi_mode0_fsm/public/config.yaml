@@ -1,0 +1,18 @@
+problem_id: 184
+title: SPI Mode 0 FSM
+difficulty: L2
+module_name: spi_mode0_fsm
+description: 'SPI master FSM (Mode 0: CPOL=0, CPHA=0).'
+ports:
+  clk: input/1
+  rst: input/1
+  start: input/1
+  mosi_data: input/8
+  miso: input/1
+  sclk: output/1
+  mosi: output/1
+  ss: output/1
+  done: output/1
+testbench: testbench.v
+timeout: 10
+test_cases: 100

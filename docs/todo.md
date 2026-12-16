@@ -143,3 +143,35 @@ CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
       (3 個翻轉在 59–91 分才到)③SL2 重審題(digital_stopwatch_0012 TB 不印期望值、
       static_branch_predict 規格漏列 `register_addr_i`)= 計畫 §1.2 F14–F17
 - [ ] SL5-c 全量 268 題面的 agent run(成本 = 億級 token;先跑 SL5-b 再排)
+
+## G. Benchmark 收錄擴充(2026-12-16 VeriScope 落地後的後續線)
+
+- [x] VeriScope 轉錄 ✅ 2026-12-16:**501/568 題**進 `tools/agentbench/taskpack/veriscope/`
+      (CC BY 4.0;`tools/make_veriscope_taskpack.sh` 決定性轉錄 + 來源快取
+      `vendor/src/veriscope-fixture/`)。拒收 67 題全歸類 = 61 退化 TB(TB 不例化
+      DUT,交什麼都過 — 上游品質問題)+ 6 不可解(4 保留字/非法識別字埠、2 TB
+      要求 problem.md 未宣告的埠)。QA:手解 3 題 PASS / 錯解 FAIL / stub 全量掃描
+      501 題零 PASS 零 harness-error / check 776 pack 零外洩。後備 = 官方 pin
+      (Icarus 12.0/Yosys 0.33)漂移鑑別一輪(機判面 core v13 已能跑)
+- [ ] ADB scaling 2→50(判斷表 §4a 序①;ngspice-sky130 verifier 已在):
+      每題自含 `tests/{benches,verify.py,utils.py,test.sh}`(HF
+      `Arcadia-2026/analog-design-bench`,雙授權 CC-BY-NC-4.0/Apache-2.0,既有 2 pack
+      先例);verify.py 逐題形態有變異(mux = 自含 runner、bandgap = argparse+tomllib
+      吃 run-summary)→ 轉錄是逐題工作非純機械;做法 = 逐題轉 private/checks.py +
+      官方 solution 當 selftest/good 正控(逐閘 QA),寫成 `tools/make_adb_taskpack.sh`
+      骨架 + 逐題適配表
+- [ ] AnalogLayoutWorld 轉錄(2026-12-16 已開源;快取 =
+      `vendor/src/analoglayoutworld-fixture/`):40 題 SKY130 layout(Apache-2.0 預設;
+      31 題承 ADB 內容 = CC-BY-NC-4.0、3 題 LOADBench = CC-BY-4.0、2 題 AJC =
+      Apache-2.0 — 逐題 NOTICE);每題自含 `tests/`(tools/ = canonical verifier 副本)
+      → 需新建 layout verifier(DRC/LVS/PEX;KLayout/Magic/netgen/ngspice 工具面 ✅,
+      接線未做 = B7 後置);gdsfactory 缺(官方 authoring 工具,轉錄或可繞)
+- [ ] ICLayout-Bench sky130 子集轉錄(dataset 快取 =
+      `vendor/src/iclayout-fixture/`,data.parquet 185 KiB;repo 856 MB = 框架不入
+      core):92 公開題 / 4 開源 PDK(FreePDK45/GF180MCU/IHP SG13G2/SKY130A),
+      core 21 題 = 標準榜;讀 parquet 需 pyarrow(stage 未裝);同樣需新建 layout
+      verifier;前置 = PDK 盤點(external repo 形態)
+- [ ] TicTacBench(30 題,時序收斂 — 工具面 sby/OpenROAD/OpenSTA ✅、LibreLane 缺):
+      **已開源(`observerw/TicTacBench`)但無 LICENSE 檔 → 不收**,待官方授權聲明
+- [ ] PDAgent-Bench(343 題問答):**無 LICENSE 檔 → 不收**;若日後授權落地,
+      主榜需判卷型 verifier(契約 v2 §4.5 第 4 點)+ Nangate45 PDK

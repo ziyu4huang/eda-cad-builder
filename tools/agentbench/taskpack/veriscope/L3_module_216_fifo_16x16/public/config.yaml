@@ -1,0 +1,39 @@
+problem_id: '216'
+title: 16-deep 16-bit FIFO
+level: 3
+category: memory
+description: 16-deep 16-bit synchronous FIFO with full/empty flags.
+module_name: fifo_16x16
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  wr_en:
+    direction: input
+    width: 1
+  rd_en:
+    direction: input
+    width: 1
+  din:
+    direction: input
+    width: 16
+  dout:
+    direction: output
+    width: 16
+  full:
+    direction: output
+    width: 1
+  empty:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

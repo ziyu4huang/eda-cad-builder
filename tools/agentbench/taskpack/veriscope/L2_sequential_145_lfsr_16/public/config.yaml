@@ -1,0 +1,30 @@
+problem_id: '145'
+title: 16-bit LFSR
+level: 2
+category: shift_registers
+description: 16-bit Linear Feedback Shift Register (maximal length).
+module_name: lfsr_16
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  seed:
+    direction: input
+    width: 16
+  load:
+    direction: input
+    width: 1
+  out:
+    direction: output
+    width: 16
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,47 @@
+problem_id: "502"
+title: "Minimal RISC-V RV32I Processor Core"
+level: 5
+category: "cpu"
+description: "Minimal single-cycle RISC-V RV32I core implementing ADD, SUB, AND, OR, XOR, SLT, ADDI, LW, SW, BEQ, BNE, JAL"
+
+module_name: "rv32i_core"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  instr_in:
+    direction: "input"
+    width: "32"
+  data_in:
+    direction: "input"
+    width: "32"
+  pc:
+    direction: "output"
+    width: "32"
+  data_addr:
+    direction: "output"
+    width: "32"
+  data_out:
+    direction: "output"
+    width: "32"
+  mem_we:
+    direction: "output"
+    width: "1"
+  mem_re:
+    direction: "output"
+    width: "1"
+  halted:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 60
+timeout_simulate: 300
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

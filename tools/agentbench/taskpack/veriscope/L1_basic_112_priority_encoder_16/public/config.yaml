@@ -1,0 +1,24 @@
+problem_id: '112'
+title: 16-to-4 Priority Encoder
+level: 1
+category: encoders_decoders
+description: 16-to-4 priority encoder encoding highest-priority set bit
+module_name: priority_encoder_16
+ports:
+  in:
+    direction: input
+    width: 16
+  out:
+    direction: output
+    width: 4
+  valid:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 10
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

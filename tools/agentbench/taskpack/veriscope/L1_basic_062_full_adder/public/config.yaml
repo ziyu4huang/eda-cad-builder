@@ -1,0 +1,30 @@
+problem_id: '062'
+title: Full Adder
+level: 1
+category: arithmetic
+description: 1-bit full adder
+module_name: full_adder
+ports:
+  a:
+    direction: input
+    width: 1
+  b:
+    direction: input
+    width: 1
+  cin:
+    direction: input
+    width: 1
+  sum:
+    direction: output
+    width: 1
+  cout:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

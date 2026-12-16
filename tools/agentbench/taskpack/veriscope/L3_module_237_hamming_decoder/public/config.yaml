@@ -1,0 +1,27 @@
+problem_id: '237'
+title: Hamming Decoder 7-4
+level: 3
+category: misc
+description: Hamming(7,4) decoder with error correction.
+module_name: hamming_decoder
+ports:
+  code:
+    direction: input
+    width: 7
+  data:
+    direction: output
+    width: 4
+  error:
+    direction: output
+    width: 1
+  corrected:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

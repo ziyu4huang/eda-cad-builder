@@ -1,0 +1,77 @@
+problem_id: "417"
+title: "1D 8-Point DCT for JPEG"
+level: 4
+category: "system"
+description: "Sequential 1D 8-point DCT using scaled integer approximation of Chen's algorithm"
+
+module_name: "dct_1d_8pt"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  start:
+    direction: "input"
+    width: "1"
+  x0:
+    direction: "input"
+    width: "8"
+  x1:
+    direction: "input"
+    width: "8"
+  x2:
+    direction: "input"
+    width: "8"
+  x3:
+    direction: "input"
+    width: "8"
+  x4:
+    direction: "input"
+    width: "8"
+  x5:
+    direction: "input"
+    width: "8"
+  x6:
+    direction: "input"
+    width: "8"
+  x7:
+    direction: "input"
+    width: "8"
+  y0:
+    direction: "output"
+    width: "16"
+  y1:
+    direction: "output"
+    width: "16"
+  y2:
+    direction: "output"
+    width: "16"
+  y3:
+    direction: "output"
+    width: "16"
+  y4:
+    direction: "output"
+    width: "16"
+  y5:
+    direction: "output"
+    width: "16"
+  y6:
+    direction: "output"
+    width: "16"
+  y7:
+    direction: "output"
+    width: "16"
+  done:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

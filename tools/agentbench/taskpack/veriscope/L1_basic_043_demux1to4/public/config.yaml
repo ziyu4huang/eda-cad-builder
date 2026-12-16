@@ -1,0 +1,33 @@
+problem_id: '043'
+title: 1-to-4 Demultiplexer
+level: 1
+category: multiplexers
+description: 1-to-4 DEMUX
+module_name: demux1to4
+ports:
+  in:
+    direction: input
+    width: 1
+  sel:
+    direction: input
+    width: 2
+  out0:
+    direction: output
+    width: 1
+  out1:
+    direction: output
+    width: 1
+  out2:
+    direction: output
+    width: 1
+  out3:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

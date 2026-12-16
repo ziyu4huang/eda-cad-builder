@@ -1,0 +1,12 @@
+problem_id: 96
+title: Bit Parity Generator 16-bit
+difficulty: L1
+module_name: parity_16bit
+description: Generate even and odd parity for 16-bit data.
+ports:
+  data: input/16
+  even_parity: output/1
+  odd_parity: output/1
+testbench: testbench.v
+timeout: 10
+test_cases: 100

@@ -1,0 +1,33 @@
+problem_id: '257'
+title: Rotation Detector (Quadrature Decoder)
+level: 2
+category: sequential_logic
+description: Quadrature encoder decoder that tracks position and direction
+module_name: quadrature_decoder
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  a:
+    direction: input
+    width: 1
+  b:
+    direction: input
+    width: 1
+  count:
+    direction: output
+    width: 8
+  direction:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

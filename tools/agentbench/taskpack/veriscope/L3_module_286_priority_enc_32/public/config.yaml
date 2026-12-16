@@ -1,0 +1,28 @@
+problem_id: "286"
+title: "Priority Encoder (32-input)"
+level: 3
+category: "alu"
+description: "Combinational 32-input priority encoder that encodes the position of the highest-priority (MSB) set bit"
+
+module_name: "priority_enc_32"
+ports:
+  req:
+    direction: "input"
+    width: "32"
+  enc:
+    direction: "output"
+    width: "5"
+  valid:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+
+require_synthesis: false
+check_waveform: false
+
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

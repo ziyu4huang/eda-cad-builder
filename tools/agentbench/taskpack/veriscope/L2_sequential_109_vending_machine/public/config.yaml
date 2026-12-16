@@ -1,0 +1,31 @@
+problem_id: '109'
+title: Vending Machine FSM
+level: 2
+category: fsm
+description: 'Vending machine FSM. coin: 00=none, 01=5, 10=10. Price=15. Output dispense
+  when paid, change if overpaid.'
+module_name: vending_machine
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  coin:
+    direction: input
+    width: 2
+  dispense:
+    direction: output
+    width: 1
+  change:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

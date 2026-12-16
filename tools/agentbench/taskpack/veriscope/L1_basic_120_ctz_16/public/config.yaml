@@ -1,0 +1,21 @@
+problem_id: 120
+title: 16-bit Count Trailing Zeros
+level: 1
+category: bit_manipulation
+description: Count the number of trailing zeros in a 16-bit value
+module_name: ctz_16
+ports:
+  data:
+    direction: input
+    width: 16
+  count:
+    direction: output
+    width: 5
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 10
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

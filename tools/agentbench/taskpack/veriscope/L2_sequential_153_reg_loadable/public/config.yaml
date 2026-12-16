@@ -1,0 +1,30 @@
+problem_id: '153'
+title: Loadable 8-bit Register
+level: 2
+category: flip_flops
+description: 8-bit register with load enable.
+module_name: reg_loadable
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  load:
+    direction: input
+    width: 1
+  din:
+    direction: input
+    width: 8
+  dout:
+    direction: output
+    width: 8
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

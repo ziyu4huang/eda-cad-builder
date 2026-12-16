@@ -1,0 +1,27 @@
+problem_id: '119'
+title: Counter with Enable
+level: 2
+category: counters
+description: 4-bit binary counter with enable signal.
+module_name: counter_enable
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  en:
+    direction: input
+    width: 1
+  count:
+    direction: output
+    width: 4
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,36 @@
+problem_id: '424'
+title: Ring Oscillator Frequency Measurement
+level: 4
+category: measurement
+description: Counts ring oscillator edges over a programmable gate period using a reference clock.
+module_name: ring_osc_counter
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  osc_in:
+    direction: input
+    width: 1
+  gate_period:
+    direction: input
+    width: 16
+  start:
+    direction: input
+    width: 1
+  osc_count:
+    direction: output
+    width: 32
+  done:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

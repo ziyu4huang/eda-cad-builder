@@ -1,0 +1,20 @@
+problem_id: 358
+title: I2C Master Full
+difficulty: L4
+module_name: i2c_master_full
+description: Complete I2C master controller.
+ports:
+  clk: input/1
+  rst: input/1
+  start: input/1
+  rw: input/1
+  addr: input/7
+  data_in: input/8
+  scl: output/1
+  sda: inout/1
+  data_out: output/8
+  ack: output/1
+  done: output/1
+testbench: testbench.v
+timeout: 10
+test_cases: 100

@@ -1,0 +1,44 @@
+problem_id: "453"
+title: "Triple Line Buffer for Video Processing"
+level: 4
+category: "video"
+description: "Triple line buffer storing 3 consecutive lines of 64 pixels for video/image processing"
+
+module_name: "triple_line_buf"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  pixel_in:
+    direction: "input"
+    width: "8"
+  pixel_valid:
+    direction: "input"
+    width: "1"
+  line0_out:
+    direction: "output"
+    width: "8"
+  line1_out:
+    direction: "output"
+    width: "8"
+  line2_out:
+    direction: "output"
+    width: "8"
+  window_valid:
+    direction: "output"
+    width: "1"
+  pixel_x:
+    direction: "output"
+    width: "6"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

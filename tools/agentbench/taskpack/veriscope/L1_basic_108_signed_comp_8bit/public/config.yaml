@@ -1,0 +1,30 @@
+problem_id: '108'
+title: 8-bit Signed Comparator
+level: 1
+category: comparators
+description: Compare two 8-bit signed values producing lt, eq, gt outputs
+module_name: signed_comp_8bit
+ports:
+  a:
+    direction: input
+    width: 8
+  b:
+    direction: input
+    width: 8
+  lt:
+    direction: output
+    width: 1
+  eq:
+    direction: output
+    width: 1
+  gt:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 10
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

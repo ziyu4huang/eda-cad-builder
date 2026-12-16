@@ -1,0 +1,28 @@
+problem_id: "163"
+title: "16-bit Bitwise Rotate Right"
+level: 1
+category: "shifters"
+description: "Perform a circular right rotation on a 16-bit value by a variable amount"
+
+module_name: "rotate_right_16"
+ports:
+  data:
+    direction: "input"
+    width: "16"
+  n:
+    direction: "input"
+    width: "4"
+  result:
+    direction: "output"
+    width: "16"
+
+testbench_file: "testbench.v"
+timeout_compile: 10
+timeout_simulate: 10
+
+require_synthesis: false
+check_waveform: false
+
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

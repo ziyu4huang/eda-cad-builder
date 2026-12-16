@@ -1,0 +1,32 @@
+problem_id: "328"
+title: "Numerically Controlled Oscillator with Phase Accumulator"
+level: 3
+category: "dsp"
+description: "16-bit NCO with phase accumulator and sine lookup table"
+
+module_name: "nco_16bit"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  freq_word:
+    direction: "input"
+    width: "16"
+  phase_out:
+    direction: "output"
+    width: "16"
+  sine_out:
+    direction: "output"
+    width: "8"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

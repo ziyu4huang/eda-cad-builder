@@ -1,0 +1,36 @@
+problem_id: '249'
+title: Serial Parity Generator
+category: sequential_logic
+description: Computes running XOR parity of serial data bits within a frame, with
+  frame_start reset
+module_name: serial_parity_gen
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  data_in:
+    direction: input
+    width: 1
+  data_valid:
+    direction: input
+    width: 1
+  frame_start:
+    direction: input
+    width: 1
+  parity_out:
+    direction: output
+    width: 1
+  parity_valid:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

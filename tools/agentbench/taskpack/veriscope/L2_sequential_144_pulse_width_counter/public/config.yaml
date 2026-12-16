@@ -1,0 +1,27 @@
+problem_id: '144'
+title: Pulse Width Counter
+level: 2
+category: counters
+description: Measure pulse width in clock cycles.
+module_name: pulse_width_counter
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  pulse:
+    direction: input
+    width: 1
+  width:
+    direction: output
+    width: 8
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

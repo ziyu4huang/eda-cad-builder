@@ -1,0 +1,16 @@
+problem_id: 351
+title: QPSK Demodulator
+difficulty: L4
+module_name: qpsk_demod
+description: QPSK demodulator.
+ports:
+  clk: input/1
+  rst: input/1
+  i_in: input/8
+  q_in: input/8
+  valid_in: input/1
+  data: output/2
+  valid_out: output/1
+testbench: testbench.v
+timeout: 10
+test_cases: 100

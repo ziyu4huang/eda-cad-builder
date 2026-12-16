@@ -1,0 +1,27 @@
+problem_id: '140'
+title: Prescaler Counter
+level: 2
+category: counters
+description: Clock prescaler with configurable division ratio (2-128).
+module_name: prescaler
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  div:
+    direction: input
+    width: 3
+  clk_out:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

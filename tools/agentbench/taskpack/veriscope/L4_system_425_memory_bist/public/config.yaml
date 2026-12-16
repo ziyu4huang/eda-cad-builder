@@ -1,0 +1,51 @@
+problem_id: '425'
+title: Memory Built-In Self-Test
+level: 4
+category: testing
+description: Generates march C- test patterns for a 16x8 SRAM and reports pass/fail.
+module_name: mem_bist
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  start:
+    direction: input
+    width: 1
+  pass:
+    direction: output
+    width: 1
+  fail:
+    direction: output
+    width: 1
+  done:
+    direction: output
+    width: 1
+  busy:
+    direction: output
+    width: 1
+  mem_addr:
+    direction: output
+    width: 4
+  mem_data_wr:
+    direction: output
+    width: 8
+  mem_data_rd:
+    direction: input
+    width: 8
+  mem_we:
+    direction: output
+    width: 1
+  mem_re:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

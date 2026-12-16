@@ -1,0 +1,47 @@
+problem_id: "343"
+title: "Simple SRAM Controller with Burst Support"
+level: 3
+category: "memory"
+description: "SRAM controller with single and burst read/write operations"
+
+module_name: "sram_ctrl"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  req:
+    direction: "input"
+    width: "1"
+  rw:
+    direction: "input"
+    width: "1"
+  addr:
+    direction: "input"
+    width: "16"
+  wdata:
+    direction: "input"
+    width: "8"
+  burst_len:
+    direction: "input"
+    width: "2"
+  rdata:
+    direction: "output"
+    width: "8"
+  rdata_valid:
+    direction: "output"
+    width: "1"
+  ready:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

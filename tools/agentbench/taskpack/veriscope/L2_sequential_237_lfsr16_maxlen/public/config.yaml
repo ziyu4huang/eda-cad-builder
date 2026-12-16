@@ -1,0 +1,24 @@
+problem_id: '237'
+title: 16-bit Linear Feedback Shift Register
+level: 2
+category: shift_registers
+description: 16-bit LFSR with taps at bits 15, 14, 12, 3 for maximum-length sequence
+module_name: lfsr16_maxlen
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  q:
+    direction: output
+    width: 16
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

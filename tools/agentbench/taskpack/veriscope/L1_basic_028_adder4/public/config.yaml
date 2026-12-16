@@ -1,0 +1,24 @@
+problem_id: 028
+title: 4-bit Adder
+level: 1
+category: multi_bit
+description: 4-bit adder (no carry out)
+module_name: adder4
+ports:
+  a:
+    direction: input
+    width: 4
+  b:
+    direction: input
+    width: 4
+  sum:
+    direction: output
+    width: 4
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

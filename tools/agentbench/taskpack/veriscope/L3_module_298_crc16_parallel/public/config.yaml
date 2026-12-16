@@ -1,0 +1,35 @@
+problem_id: "298"
+title: "CRC-16 Calculator (Parallel, 8-bit input)"
+level: 3
+category: "encoding"
+description: "CRC-16-CCITT parallel calculator processing 8 bits per clock cycle"
+
+module_name: "crc16_parallel"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  data_in:
+    direction: "input"
+    width: "8"
+  data_valid:
+    direction: "input"
+    width: "1"
+  init:
+    direction: "input"
+    width: "1"
+  crc:
+    direction: "output"
+    width: "16"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

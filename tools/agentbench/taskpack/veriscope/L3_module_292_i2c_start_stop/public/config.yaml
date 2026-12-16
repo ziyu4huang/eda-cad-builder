@@ -1,0 +1,36 @@
+problem_id: "292"
+title: "I2C Start/Stop Condition Generator"
+level: 3
+category: "serial_comm"
+description: "Generate I2C start condition (SDA falls while SCL high) and stop condition (SDA rises while SCL high)"
+module_name: "i2c_start_stop"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  generate_start:
+    direction: "input"
+    width: "1"
+  generate_stop:
+    direction: "input"
+    width: "1"
+  scl:
+    direction: "output"
+    width: "1"
+  sda:
+    direction: "output"
+    width: "1"
+  busy:
+    direction: "output"
+    width: "1"
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

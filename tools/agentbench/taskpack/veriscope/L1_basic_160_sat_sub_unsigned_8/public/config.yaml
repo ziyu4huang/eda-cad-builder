@@ -1,0 +1,23 @@
+problem_id: '160'
+title: 8-bit Saturating Subtract (Unsigned)
+category: arithmetic
+description: Subtract two 8-bit unsigned values with saturation to zero on underflow
+module_name: sat_sub_unsigned_8
+ports:
+  a:
+    direction: input
+    width: '8'
+  b:
+    direction: input
+    width: '8'
+  result:
+    direction: output
+    width: '8'
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 10
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,24 @@
+problem_id: '027'
+title: 8-bit Less Than
+level: 1
+category: multi_bit
+description: Check if a < b (8-bit unsigned)
+module_name: less_comparator
+ports:
+  a:
+    direction: input
+    width: 8
+  b:
+    direction: input
+    width: 8
+  lt:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,57 @@
+problem_id: '442'
+title: 4-Entry Reorder Buffer
+level: 4
+category: processor
+description: 4-entry reorder buffer for out-of-order execution with in-order retirement.
+module_name: rob_4entry
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  issue_en:
+    direction: input
+    width: 1
+  issue_tag:
+    direction: input
+    width: 2
+  issue_rd:
+    direction: input
+    width: 3
+  issue_value:
+    direction: input
+    width: 16
+  complete_en:
+    direction: input
+    width: 1
+  complete_tag:
+    direction: input
+    width: 2
+  complete_value:
+    direction: input
+    width: 16
+  retire_en:
+    direction: output
+    width: 1
+  retire_rd:
+    direction: output
+    width: 3
+  retire_value:
+    direction: output
+    width: 16
+  retire_valid:
+    direction: output
+    width: 1
+  full:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

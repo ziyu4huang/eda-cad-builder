@@ -1,0 +1,36 @@
+problem_id: '204'
+title: ALU with Flags
+level: 3
+category: alu
+description: 8-bit ALU with zero, carry, and overflow flags.
+module_name: alu_flags
+ports:
+  a:
+    direction: input
+    width: 8
+  b:
+    direction: input
+    width: 8
+  op:
+    direction: input
+    width: 3
+  result:
+    direction: output
+    width: 8
+  zero:
+    direction: output
+    width: 1
+  carry:
+    direction: output
+    width: 1
+  overflow:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

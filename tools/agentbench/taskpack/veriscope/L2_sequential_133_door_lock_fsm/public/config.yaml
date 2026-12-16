@@ -1,0 +1,30 @@
+problem_id: '133'
+title: Door Lock FSM
+level: 2
+category: fsm
+description: '3-digit combination lock FSM (code: 1-2-3).'
+module_name: door_lock_fsm
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  code:
+    direction: input
+    width: 4
+  enter:
+    direction: input
+    width: 1
+  unlock:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

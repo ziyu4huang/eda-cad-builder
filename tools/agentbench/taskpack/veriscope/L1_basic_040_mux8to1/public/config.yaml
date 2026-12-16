@@ -1,0 +1,45 @@
+problem_id: '040'
+title: 8-to-1 Multiplexer
+level: 1
+category: multiplexers
+description: 8-to-1 MUX (1-bit inputs)
+module_name: mux8to1
+ports:
+  in0:
+    direction: input
+    width: 1
+  in1:
+    direction: input
+    width: 1
+  in2:
+    direction: input
+    width: 1
+  in3:
+    direction: input
+    width: 1
+  in4:
+    direction: input
+    width: 1
+  in5:
+    direction: input
+    width: 1
+  in6:
+    direction: input
+    width: 1
+  in7:
+    direction: input
+    width: 1
+  sel:
+    direction: input
+    width: 3
+  y:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

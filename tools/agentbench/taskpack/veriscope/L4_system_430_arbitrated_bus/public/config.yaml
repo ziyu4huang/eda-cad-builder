@@ -1,0 +1,77 @@
+problem_id: "430"
+title: "Arbitrated Bus with 3 Masters and 2 Slaves"
+level: 4
+category: "system"
+description: "Multi-master bus with round-robin arbitration, address decoding, and 3 masters accessing 2 slaves"
+
+module_name: "arb_bus_3m2s"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  m0_req:
+    direction: "input"
+    width: "1"
+  m0_addr:
+    direction: "input"
+    width: "16"
+  m0_wdata:
+    direction: "input"
+    width: "8"
+  m0_we:
+    direction: "input"
+    width: "1"
+  m0_rdata:
+    direction: "output"
+    width: "8"
+  m0_ack:
+    direction: "output"
+    width: "1"
+  m1_req:
+    direction: "input"
+    width: "1"
+  m1_addr:
+    direction: "input"
+    width: "16"
+  m1_wdata:
+    direction: "input"
+    width: "8"
+  m1_we:
+    direction: "input"
+    width: "1"
+  m1_rdata:
+    direction: "output"
+    width: "8"
+  m1_ack:
+    direction: "output"
+    width: "1"
+  m2_req:
+    direction: "input"
+    width: "1"
+  m2_addr:
+    direction: "input"
+    width: "16"
+  m2_wdata:
+    direction: "input"
+    width: "8"
+  m2_we:
+    direction: "input"
+    width: "1"
+  m2_rdata:
+    direction: "output"
+    width: "8"
+  m2_ack:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

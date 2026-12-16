@@ -1,0 +1,30 @@
+problem_id: '190'
+title: Modulo-N Counter (N=12)
+level: 2
+category: counters
+description: Modulo-12 counter with wrap pulse output
+module_name: mod_n_counter
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  enable:
+    direction: input
+    width: 1
+  count:
+    direction: output
+    width: 4
+  wrap:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,33 @@
+problem_id: "289"
+title: "UART Transmitter (8N1)"
+level: 3
+category: "serial_comm"
+description: "UART transmitter with 8 data bits, no parity, 1 stop bit, 1 bit per clock"
+module_name: "uart_tx_8n1"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  tx_start:
+    direction: "input"
+    width: "1"
+  tx_data:
+    direction: "input"
+    width: "8"
+  tx_out:
+    direction: "output"
+    width: "1"
+  tx_busy:
+    direction: "output"
+    width: "1"
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

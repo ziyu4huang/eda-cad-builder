@@ -14,11 +14,11 @@
 
 | | CVDP(NVIDIA)| VeriScope |
 |---|---|---|
-| 規模 | 783 題 / 13 類(生成、驗證、除錯、重用、規格對齊…);另有 heavy agentic 集(真 repo 以 git bundle 交付)| 568 題:L1 組合 233、L2 時序 134、L3 模組 106、L4+ 系統 95 |
-| 形式 | non-agentic + agentic 兩種格式;agentic 在 docker 內動檔案 | 每題 `problem.md` + `config.yaml` + `testbench.v`;held-out reference 不公開 |
-| 工具鏈 pin | **Icarus v13_0、Verilator v5.038、Yosys 0.40、cocotb 2.0.1、pytest 8.3.2**;商業題需 Xcelium | **Icarus 12.0、Yosys 0.33、Verilator 5.020** |
+| 規模 | 783 題 / 13 類(生成、驗證、除錯、重用、規格對齊…);另有 heavy agentic 集(真 repo 以 git bundle 交付)| 568 bundle(L1 170 / L2 148 / L3 130 / L4 117 / L5 3;evaluated_tiers 標 L1=233…L5=3)| 
+| 形式 | non-agentic + agentic 兩種格式;agentic 在 docker 內動檔案 | 每題 `problem.md` + `config.yaml` + `testbench.v`(恰三檔;reference.v 官方抽空;568/568 TB 印 `TEST PASSED`)|
+| 工具鏈 pin | **Icarus v13_0、Verilator v5.038、Yosys 0.40、cocotb 2.0.1、pytest 8.3.2**;商業題需 Xcelium | **Icarus 12.0、Yosys 0.33、Verilator 5.020**(本轉錄 = iverilog v13 機判,pin 漂移未鑑別)|
 | 評分 | Pass@1(多重取樣)、Pass@k;理解題用 BLEU/ROUGE + LLM 評分 | 功能通過率(部分給分)+ RTL 級六維評審 + 波形/Yosys 電路圖的 artifact 評審;60% 功能 + 40% 品質 |
-| 授權/狀態 | **雙授權(2026-12-13 LICENSE 實查更正,初查「Apache-2.0」不精確)**:dataset 非代碼(題目 prompt/規格)= **CC BY 4.0**、dataset 代碼(TB/harness)= **Apache-2.0**;第三方題材見 NOTICE 逐組件歸因 — 轉錄 = 帶歸因即可;資料在 HF `nvidia/cvdp-benchmark-dataset`(reference 不公開)| 資料 CC BY 4.0、程式碼 Apache-2.0;`github.com/zwpride/VeriScope` |
+| 授權/狀態 | **雙授權(2026-12-13 LICENSE 實查更正,初查「Apache-2.0」不精確)**:dataset 非代碼(題目 prompt/規格)= **CC BY 4.0**、dataset 代碼(TB/harness)= **Apache-2.0**;第三方題材見 NOTICE 逐組件歸因 — 轉錄 = 帶歸因即可;資料在 HF `nvidia/cvdp-benchmark-dataset`(reference 不公開)| bundle 三檔 = **CC BY 4.0**(dataset LICENSE.md;Dataverse doi:10.7910/DVN/IZOTLO);**2026-12-16 已轉錄 561/568 進本 repo**(`taskpack/veriscope/`;7 題拒收 = dataset 缺陷,見 §4.2)|
 | 來源 | [repo](https://github.com/NVlabs/cvdp_benchmark)・[arXiv 2506.14074](https://arxiv.org/html/2506.14074v1) | [arXiv 2612.01356](https://arxiv.org/html/2612.01356v1)(NeurIPS 2026)|
 
 ### 1.2 後端:實體設計 / RTL-to-GDS
@@ -29,7 +29,7 @@
 | 形式 | **主榜非 agentic**(單輪、無工具);開放版跑 Yosys + OpenROAD + **Nangate45** + FakeRAM。另有 PlaceReasoner-Bench(8 開源設計 × 2 die 比例)與 analog layout suite(**22 顆 SKY130 電路**,Claude Code 10 輪精修)| 預算分級:模擬 40/100/∞、綜合+STA 10/25/60、**全 PnR 3/8/20**、時限 4/10/24 h;隱藏條件(AXI 寬度、PVT corner、floorplan seed)防過擬 | 輸入次優 RTL + SDC;輸出 `optimized.v`;**post-PnR WNS=0 的比例**為主指標 |
 | 工具鏈 pin | Yosys / OpenROAD / Nangate45 / FakeRAM 2.0 | **Yosys 0.64、Verilator、OpenSTA、ORFS flow、KLayout 0.30.7、Sky130HD**;image `openroad/orfs:26Q3-52-gc90beac09` | Yosys、**SymbiYosys**(等價檢查)、LibreLane + OpenROAD + OpenSTA |
 | 評分 | pass@1/pass@5;PlaceReasoner 看 post-route PPA(DRC、TNS/WNS、繞線長、功耗、面積)| 有效閘 G = 功能·LEC·GLS·STA·route·DRC·LVS;R = G·exp(−Σ w·log 超標量);軌跡指標(進度曲線 AUC、首次可行時間、停滯)| Timing Closure Rate |
-| 狀態 | [repo](https://github.com/fenggev56/PDAGENT-BENCH)・[arXiv 2606.17253](https://arxiv.org/abs/2606.17253);主榜是問答/腳本題,「全流程」只有 PlaceReasoner 與 analog suite | [arXiv 2607.16632](https://arxiv.org/html/2607.16632v1);repo 未附 | [arXiv 2609.23363](https://arxiv.org/html/2609.23363v1);僅匿名 repo |
+| 狀態 | [repo](https://github.com/fenggev56/PDAGENT-BENCH)・[arXiv 2606.17253](https://arxiv.org/abs/2606.17253);主榜是問答/腳本題,「全流程」只有 PlaceReasoner 與 analog suite;**2026-12-16 實查:repo 無 LICENSE 檔(GitHub license API 404)→ 預設版權,不可轉散,不收** | [arXiv 2607.16632](https://arxiv.org/html/2607.16632v1);repo 未附 | [arXiv 2609.23363](https://arxiv.org/html/2609.23363v1);**2026-12-16 已正式開源(`observerw/TicTacBench`,4.7 MB,30 題在 `dataset/`)但 repo 亦無 LICENSE 檔 → 不收,待官方授權聲明** |
 
 ### 1.3 類比 / 佈局
 
@@ -39,7 +39,7 @@
 | 任務 | 電晶體級 schematic 設計;交 DUT + 自診 testbench;**時限 2 h**(延伸到 6 h),單次模擬 ≤3 分鐘| 電晶體網表 → GDSII;物理驗證 + 寄生萃取 + 後模擬後才計分| 固定網表 → 版圖;交 `layout.gds` + 產生程式;**時限 3 h** |
 | 工具鏈 pin | **ngspice + SKY130**(版本 pin 在 verifier 容器內)| 未在摘要列出工具名(附錄 A)| **gdsfactory、KLayout(DRC/LVS)、Magic(PEX)、ngspice、netgen、SKY130 + open_pdks** |
 | 評分 | Pass@1(全數 acceptance 過才算);SpecScore 部分給分;**隔離 verifier**:只讓「宣告的電路」進入,隱藏評分 testbench 不可見| 通過物理/功能檢查後,效能 + 面積 0–100| DRC / LVS / PEX+後模擬;緊湊度、長寬比;權重 GDS .10 / LVS .10 / DRC .10 / 面積 .20 / 品質 .10 / 模擬 .40 |
-| 狀態 | [arXiv 2609.33356](https://arxiv.org/html/2609.33356v1);HF `Arcadia-2026/analog-design-bench` | [repo](https://github.com/lizhangmai/ICLayout-Bench)・[arXiv 2611.12982](https://arxiv.org/html/2611.12982v1) | [arXiv 2611.16991](https://arxiv.org/html/2611.16991v1);repo 尚未開源 |
+| 狀態 | [arXiv 2609.33356](https://arxiv.org/html/2609.33356v1);HF `Arcadia-2026/analog-design-bench`(雙授權:題目文字 CC-BY-NC-4.0 / 代碼 Apache-2.0;本 repo 已轉錄 2 題,擴充 = 待辦)| [repo](https://github.com/lizhangmai/ICLayout-Bench)(MIT)・[arXiv 2611.12982](https://arxiv.org/html/2611.12982v1);**92 公開題在 HF dataset `lizhangmai/ICLayout-Bench`(data.parquet 僅 185 KiB;4 開源 PDK:FreePDK45/GF180MCU/IHP SG13G2/SKY130A),repo 本體 856 MB = 框架不入 core** | [arXiv 2611.16991](https://arxiv.org/html/2611.16991v1);**2026-12-16 已開源:`Nova-Silicon/AnalogLayoutWorld`(10 MB;Apache-2.0 預設,但 31/40 題承 ADB 內容 = CC-BY-NC-4.0、3 題 LOADBench = CC-BY-4.0、2 題 AJC = Apache-2.0 — 逐題 NOTICE 可收;需自建 layout verifier,DRC/LVS/PEX 工具面已齊)** |
 
 周邊(同樣值得追):[VerilogEval](https://github.com/NVlabs/verilog-eval)(CVDP 前身)、
 [RTLLM](https://github.com/hkust-zhiyao/RTLLM)、FluxBench(PicoRV32 RTL-to-GDS)、
@@ -163,8 +163,18 @@ tools/agentbench/
 
 `task.yaml` 欄位:`profile`(工具鏈)、`budget`(sim/synth/pnr 上限、秒數)、
 `metric`(verifier 名 + 閾值)、`validity`(閘的組合)、`hidden`(private 輸入清單)。
-第一份任務包直接「轉錄」現有 benchmark 的公開題(VerilogEval/CVDP 公開集、
-VeriScope 公開 bundle),不自創題目 — 這樣分數才能與公開 leaderboard 對照。
+任務包一律「轉錄」現有 benchmark 的公開題,不自創題目 — 這樣分數才能與公開
+leaderboard 對照。已轉錄(2026-12-16 現況):
+
+- **CVDP 268/302**(cocotb2 + cid007 synth/lint 面;`taskpack/cvdp/`)
+- **VeriScope 501/568**(`taskpack/veriscope/`;sim-iverilog 機判 `TEST PASSED`;
+  67 題拒收全歸類 = 61 退化 TB(TB 不例化 DUT,交什麼都過)+ 6 dataset 缺陷
+  (4 保留字/非法識別字埠、2 TB 要求 problem.md 未宣告的埠 — 黑盒不可解);
+  白盒 TB(TB 引用 DUT 內部訊號)以「介面自檢 stub 不適用」已記差異收題;
+  `tools/make_veriscope_taskpack.sh` 決定性轉錄)
+- **ADB 2/50**(AB4;`taskpack/adb/`;擴充 = 待辦 — 每題 verify.py 形態有變異,
+  轉錄是逐題工作非純機械)
+- AB3 sky130 自建題(格式標竿 CLOSER;不算轉錄)
 
 ### 4.3 自我改進迴圈
 

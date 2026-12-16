@@ -1,0 +1,44 @@
+problem_id: "386"
+title: "5-Stage Pipelined ALU with Forwarding and Hazard Detection"
+level: 4
+category: "system"
+description: "5-stage pipelined ALU supporting ADD/SUB/AND/OR/SLT/SLL/SRL with data forwarding and hazard detection"
+
+module_name: "pipelined_alu_5stage"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  opcode:
+    direction: "input"
+    width: "3"
+  rs:
+    direction: "input"
+    width: "16"
+  rt:
+    direction: "input"
+    width: "16"
+  shamt:
+    direction: "input"
+    width: "4"
+  result:
+    direction: "output"
+    width: "16"
+  result_valid:
+    direction: "output"
+    width: "1"
+  stall:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

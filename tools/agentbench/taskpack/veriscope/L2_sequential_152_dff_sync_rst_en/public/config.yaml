@@ -1,0 +1,30 @@
+problem_id: '152'
+title: D FF with Sync Reset and Enable
+level: 2
+category: flip_flops
+description: D flip-flop with synchronous reset and enable.
+module_name: dff_sync_rst_en
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  en:
+    direction: input
+    width: 1
+  d:
+    direction: input
+    width: 1
+  q:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

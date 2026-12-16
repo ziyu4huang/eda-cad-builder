@@ -1,0 +1,40 @@
+problem_id: '208'
+title: 32x32 Register File
+level: 3
+category: register_file
+description: 32x32 register file (RISC-V style) with 2 read ports, 1 write port. R0
+  always reads 0.
+module_name: regfile_32x32
+ports:
+  clk:
+    direction: input
+    width: 1
+  we:
+    direction: input
+    width: 1
+  ra1:
+    direction: input
+    width: 5
+  ra2:
+    direction: input
+    width: 5
+  wa:
+    direction: input
+    width: 5
+  wd:
+    direction: input
+    width: 32
+  rd1:
+    direction: output
+    width: 32
+  rd2:
+    direction: output
+    width: 32
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

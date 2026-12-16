@@ -1,0 +1,44 @@
+problem_id: "416"
+title: "Timer/Counter System with 4 Channels"
+level: 4
+category: "system"
+description: "Timer/counter system with 4 independent channels, PWM, capture, and auto-reload"
+
+module_name: "timer_sys_4ch"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  addr:
+    direction: "input"
+    width: "4"
+  wdata:
+    direction: "input"
+    width: "16"
+  we:
+    direction: "input"
+    width: "1"
+  rdata:
+    direction: "output"
+    width: "16"
+  capture_in:
+    direction: "input"
+    width: "4"
+  pwm_out:
+    direction: "output"
+    width: "4"
+  irq:
+    direction: "output"
+    width: "4"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

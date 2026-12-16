@@ -1,0 +1,21 @@
+problem_id: '073'
+title: Sign Extend
+level: 1
+category: arithmetic
+description: Sign-extend 4-bit to 8-bit
+module_name: sign_extend
+ports:
+  in:
+    direction: input
+    width: 4
+  out:
+    direction: output
+    width: 8
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

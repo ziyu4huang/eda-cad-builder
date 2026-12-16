@@ -1,0 +1,21 @@
+problem_id: 089
+title: Count Trailing Zeros
+level: 1
+category: bit_manipulation
+description: Count trailing zeros in 8-bit value
+module_name: trailing_zeros
+ports:
+  in:
+    direction: input
+    width: 8
+  count:
+    direction: output
+    width: 4
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,33 @@
+problem_id: '256'
+title: Bit Counting FSM (Serial)
+level: 2
+category: fsm
+description: Serial bit counter that counts number of 1-bits in an 8-bit input over 8 clock cycles
+module_name: bit_count_serial
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  start:
+    direction: input
+    width: 1
+  data_in:
+    direction: input
+    width: 8
+  count:
+    direction: output
+    width: 4
+  done:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

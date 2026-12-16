@@ -1,0 +1,30 @@
+problem_id: '132'
+title: ABRO Sequence Detector
+level: 2
+category: fsm
+description: Detect A then B then O (any order for A and B, then must see O).
+module_name: abro_detector
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  a:
+    direction: input
+    width: 1
+  b:
+    direction: input
+    width: 1
+  out:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

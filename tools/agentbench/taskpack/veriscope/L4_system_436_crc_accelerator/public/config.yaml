@@ -1,0 +1,41 @@
+problem_id: "436"
+title: "CRC Hardware Accelerator (CRC-8/CRC-16/CRC-32)"
+level: 4
+category: "system"
+description: "CRC hardware accelerator supporting CRC-8, CRC-16, and CRC-32 via configurable polynomial register"
+
+module_name: "crc_accel"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  cfg_poly:
+    direction: "input"
+    width: "32"
+  cfg_width:
+    direction: "input"
+    width: "2"
+  data_in:
+    direction: "input"
+    width: "8"
+  data_valid:
+    direction: "input"
+    width: "1"
+  init:
+    direction: "input"
+    width: "1"
+  crc_out:
+    direction: "output"
+    width: "32"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

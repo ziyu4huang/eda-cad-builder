@@ -1,0 +1,27 @@
+problem_id: '231'
+title: Two-Process Synchronizer (2-FF)
+level: 2
+category: sequential_logic
+description: Classic 2-flip-flop synchronizer for clock domain crossing of a single-bit asynchronous input
+module_name: synchronizer_2ff
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  async_in:
+    direction: input
+    width: 1
+  sync_out:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

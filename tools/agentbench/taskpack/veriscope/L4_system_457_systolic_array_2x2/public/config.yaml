@@ -1,0 +1,65 @@
+problem_id: "457"
+title: "2x2 Systolic Array for Matrix Multiplication"
+level: 4
+category: "dsp"
+description: "2x2 systolic array for matrix multiplication with 8-bit inputs and 20-bit accumulated results"
+
+module_name: "systolic_2x2"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  start:
+    direction: "input"
+    width: "1"
+  a00:
+    direction: "input"
+    width: "8"
+  a01:
+    direction: "input"
+    width: "8"
+  a10:
+    direction: "input"
+    width: "8"
+  a11:
+    direction: "input"
+    width: "8"
+  b00:
+    direction: "input"
+    width: "8"
+  b01:
+    direction: "input"
+    width: "8"
+  b10:
+    direction: "input"
+    width: "8"
+  b11:
+    direction: "input"
+    width: "8"
+  c00:
+    direction: "output"
+    width: "20"
+  c01:
+    direction: "output"
+    width: "20"
+  c10:
+    direction: "output"
+    width: "20"
+  c11:
+    direction: "output"
+    width: "20"
+  done:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

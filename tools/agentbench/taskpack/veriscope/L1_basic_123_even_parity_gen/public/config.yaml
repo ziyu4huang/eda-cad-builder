@@ -1,0 +1,21 @@
+problem_id: "123"
+title: 8-bit Even Parity Generator
+level: 1
+category: bit_manipulation
+description: Generate even parity bit for 8-bit data
+module_name: even_parity_gen
+ports:
+  data:
+    direction: input
+    width: "8"
+  parity:
+    direction: output
+    width: "1"
+testbench_file: "testbench.v"
+timeout_compile: 10
+timeout_simulate: 10
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

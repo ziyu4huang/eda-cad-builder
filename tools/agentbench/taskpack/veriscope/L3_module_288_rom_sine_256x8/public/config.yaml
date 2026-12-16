@@ -1,0 +1,24 @@
+problem_id: "288"
+title: "ROM Lookup Table (256x8, Sine Wave)"
+level: 3
+category: "memory"
+description: "Synchronous ROM storing a 256-entry 8-bit sine quarter-wave lookup table"
+module_name: "rom_sine_256x8"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  addr:
+    direction: "input"
+    width: "8"
+  data:
+    direction: "output"
+    width: "8"
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

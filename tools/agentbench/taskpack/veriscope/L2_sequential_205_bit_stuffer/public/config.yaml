@@ -1,0 +1,36 @@
+problem_id: '205'
+title: Mealy FSM Bit Stuffer
+level: 2
+category: fsm
+description: Inserts a 0 bit after every five consecutive 1s in a serial data stream
+module_name: bit_stuffer
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  data_in:
+    direction: input
+    width: 1
+  data_valid:
+    direction: input
+    width: 1
+  data_out:
+    direction: output
+    width: 1
+  out_valid:
+    direction: output
+    width: 1
+  stuffed:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

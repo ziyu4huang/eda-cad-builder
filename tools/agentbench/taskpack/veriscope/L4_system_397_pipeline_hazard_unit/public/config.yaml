@@ -1,0 +1,62 @@
+problem_id: "397"
+title: "Pipeline Hazard Detection and Forwarding Unit"
+level: 4
+category: "processor"
+description: "Hazard detection and data forwarding unit for a 5-stage pipeline, handling RAW hazards with forwarding and load-use stalls"
+
+module_name: "hazard_unit"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  id_rs1:
+    direction: "input"
+    width: "3"
+  id_rs2:
+    direction: "input"
+    width: "3"
+  ex_rd:
+    direction: "input"
+    width: "3"
+  mem_rd:
+    direction: "input"
+    width: "3"
+  wb_rd:
+    direction: "input"
+    width: "3"
+  ex_reg_write:
+    direction: "input"
+    width: "1"
+  mem_reg_write:
+    direction: "input"
+    width: "1"
+  wb_reg_write:
+    direction: "input"
+    width: "1"
+  ex_mem_read:
+    direction: "input"
+    width: "1"
+  fwd_a:
+    direction: "output"
+    width: "2"
+  fwd_b:
+    direction: "output"
+    width: "2"
+  stall:
+    direction: "output"
+    width: "1"
+  flush:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

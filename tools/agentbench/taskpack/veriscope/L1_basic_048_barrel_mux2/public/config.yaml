@@ -1,0 +1,24 @@
+problem_id: 048
+title: 2-bit Barrel MUX
+level: 1
+category: multiplexers
+description: Selects 2 consecutive bits from 4-bit input
+module_name: barrel_mux2
+ports:
+  in:
+    direction: input
+    width: 4
+  shift:
+    direction: input
+    width: 2
+  y:
+    direction: output
+    width: 2
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,28 @@
+problem_id: "168"
+title: "8-bit GCD (Greatest Common Divisor)"
+level: 1
+category: "arithmetic"
+description: "Compute the greatest common divisor of two 8-bit unsigned values using combinational logic"
+
+module_name: "gcd_8bit"
+ports:
+  a:
+    direction: "input"
+    width: "8"
+  b:
+    direction: "input"
+    width: "8"
+  result:
+    direction: "output"
+    width: "8"
+
+testbench_file: "testbench.v"
+timeout_compile: 10
+timeout_simulate: 10
+
+require_synthesis: false
+check_waveform: false
+
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

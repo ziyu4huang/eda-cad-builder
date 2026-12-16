@@ -1,0 +1,21 @@
+problem_id: '035'
+title: 8-bit Zero Detector
+level: 1
+category: multi_bit
+description: Output 1 if input is zero
+module_name: zero_detector
+ports:
+  a:
+    direction: input
+    width: 8
+  is_zero:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

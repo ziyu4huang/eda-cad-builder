@@ -1,0 +1,47 @@
+problem_id: "314"
+title: "8-input 8-bit Comparator Tree Minimum Finder"
+level: 3
+category: "comparator"
+description: "Combinational comparator tree that finds the minimum value and its index among 8 inputs"
+
+module_name: "comp_tree_min8"
+ports:
+  in0:
+    direction: "input"
+    width: "8"
+  in1:
+    direction: "input"
+    width: "8"
+  in2:
+    direction: "input"
+    width: "8"
+  in3:
+    direction: "input"
+    width: "8"
+  in4:
+    direction: "input"
+    width: "8"
+  in5:
+    direction: "input"
+    width: "8"
+  in6:
+    direction: "input"
+    width: "8"
+  in7:
+    direction: "input"
+    width: "8"
+  min_val:
+    direction: "output"
+    width: "8"
+  min_idx:
+    direction: "output"
+    width: "3"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

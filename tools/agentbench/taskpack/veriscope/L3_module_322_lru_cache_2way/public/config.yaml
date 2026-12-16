@@ -1,0 +1,41 @@
+problem_id: "322"
+title: "2-Way Set-Associative Cache with LRU Replacement"
+level: 3
+category: "memory"
+description: "2-way set-associative cache tag lookup with LRU replacement policy, 4 sets"
+
+module_name: "lru_cache_2way"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  addr:
+    direction: "input"
+    width: "8"
+  lookup:
+    direction: "input"
+    width: "1"
+  hit:
+    direction: "output"
+    width: "1"
+  hit_data:
+    direction: "output"
+    width: "8"
+  write_en:
+    direction: "input"
+    width: "1"
+  write_data:
+    direction: "input"
+    width: "8"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

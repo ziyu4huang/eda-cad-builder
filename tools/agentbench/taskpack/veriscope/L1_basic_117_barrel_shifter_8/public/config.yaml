@@ -1,0 +1,27 @@
+problem_id: 117
+title: 8-bit Barrel Shifter
+level: 1
+category: shifters
+description: 8-bit barrel shifter with configurable direction
+module_name: barrel_shifter_8
+ports:
+  data:
+    direction: input
+    width: 8
+  shamt:
+    direction: input
+    width: 3
+  dir:
+    direction: input
+    width: 1
+  result:
+    direction: output
+    width: 8
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 10
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

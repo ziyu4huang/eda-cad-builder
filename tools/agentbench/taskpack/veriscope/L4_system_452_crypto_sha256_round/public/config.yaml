@@ -1,0 +1,71 @@
+problem_id: "452"
+title: "SHA-256 Compression Round"
+level: 4
+category: "crypto"
+description: "Single round of SHA-256 compression function (combinational)"
+
+module_name: "sha256_round"
+ports:
+  a_in:
+    direction: "input"
+    width: "32"
+  b_in:
+    direction: "input"
+    width: "32"
+  c_in:
+    direction: "input"
+    width: "32"
+  d_in:
+    direction: "input"
+    width: "32"
+  e_in:
+    direction: "input"
+    width: "32"
+  f_in:
+    direction: "input"
+    width: "32"
+  g_in:
+    direction: "input"
+    width: "32"
+  h_in:
+    direction: "input"
+    width: "32"
+  w:
+    direction: "input"
+    width: "32"
+  k:
+    direction: "input"
+    width: "32"
+  a_out:
+    direction: "output"
+    width: "32"
+  b_out:
+    direction: "output"
+    width: "32"
+  c_out:
+    direction: "output"
+    width: "32"
+  d_out:
+    direction: "output"
+    width: "32"
+  e_out:
+    direction: "output"
+    width: "32"
+  f_out:
+    direction: "output"
+    width: "32"
+  g_out:
+    direction: "output"
+    width: "32"
+  h_out:
+    direction: "output"
+    width: "32"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

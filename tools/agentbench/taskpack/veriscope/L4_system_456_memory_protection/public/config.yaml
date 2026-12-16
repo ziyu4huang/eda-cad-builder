@@ -1,0 +1,47 @@
+problem_id: "456"
+title: "Memory Protection Unit (4 Regions)"
+level: 4
+category: "memory"
+description: "Memory protection unit with 4 configurable regions supporting base/size/permission checks"
+
+module_name: "mpu_4region"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  cfg_addr:
+    direction: "input"
+    width: "4"
+  cfg_data:
+    direction: "input"
+    width: "32"
+  cfg_we:
+    direction: "input"
+    width: "1"
+  check_addr:
+    direction: "input"
+    width: "16"
+  check_write:
+    direction: "input"
+    width: "1"
+  check_priv:
+    direction: "input"
+    width: "1"
+  access_ok:
+    direction: "output"
+    width: "1"
+  violation:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

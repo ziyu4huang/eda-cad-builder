@@ -1,0 +1,30 @@
+problem_id: '203'
+title: 32-bit ALU
+level: 3
+category: alu
+description: '32-bit ALU with operations: ADD, SUB, AND, OR, XOR, SLT, SLL, SRL.'
+module_name: alu_32bit
+ports:
+  a:
+    direction: input
+    width: 32
+  b:
+    direction: input
+    width: 32
+  op:
+    direction: input
+    width: 3
+  result:
+    direction: output
+    width: 32
+  zero:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

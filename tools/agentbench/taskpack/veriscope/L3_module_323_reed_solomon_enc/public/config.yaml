@@ -1,0 +1,38 @@
+problem_id: "323"
+title: "Simplified Reed-Solomon Encoder GF(2^4)"
+level: 3
+category: "encoding"
+description: "Simplified Reed-Solomon encoder over GF(2^4), 4 data symbols + 2 parity symbols"
+
+module_name: "rs_encoder_4_2"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  data_in:
+    direction: "input"
+    width: "4"
+  data_valid:
+    direction: "input"
+    width: "1"
+  parity_out:
+    direction: "output"
+    width: "4"
+  parity_valid:
+    direction: "output"
+    width: "1"
+  busy:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

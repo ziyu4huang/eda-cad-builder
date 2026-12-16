@@ -1,0 +1,45 @@
+problem_id: "124"
+title: Dual 4-bit Comparator
+level: 1
+category: comparators
+description: Two independent 4-bit unsigned magnitude comparators
+module_name: dual_comp_4bit
+ports:
+  a:
+    direction: input
+    width: "4"
+  b:
+    direction: input
+    width: "4"
+  c:
+    direction: input
+    width: "4"
+  d:
+    direction: input
+    width: "4"
+  ab_gt:
+    direction: output
+    width: "1"
+  ab_eq:
+    direction: output
+    width: "1"
+  ab_lt:
+    direction: output
+    width: "1"
+  cd_gt:
+    direction: output
+    width: "1"
+  cd_eq:
+    direction: output
+    width: "1"
+  cd_lt:
+    direction: output
+    width: "1"
+testbench_file: "testbench.v"
+timeout_compile: 10
+timeout_simulate: 10
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

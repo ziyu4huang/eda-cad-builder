@@ -1,0 +1,39 @@
+problem_id: '447'
+title: AES-128 Key Expansion
+level: 4
+category: cryptography
+description: AES-128 key expansion generating 11 round keys from initial 128-bit key.
+module_name: aes_key_expand
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  key_in:
+    direction: input
+    width: 128
+  start:
+    direction: input
+    width: 1
+  round_key:
+    direction: output
+    width: 128
+  round_num:
+    direction: output
+    width: 4
+  key_valid:
+    direction: output
+    width: 1
+  done:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

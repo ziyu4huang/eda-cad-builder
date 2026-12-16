@@ -1,0 +1,92 @@
+problem_id: "396"
+title: "AXI4-Lite Master Interface"
+level: 4
+category: "bus"
+description: "AXI4-Lite master that performs single read and write transactions with proper handshaking"
+
+module_name: "axi_lite_master"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  start:
+    direction: "input"
+    width: "1"
+  rw:
+    direction: "input"
+    width: "1"
+  addr:
+    direction: "input"
+    width: "32"
+  wdata:
+    direction: "input"
+    width: "32"
+  rdata:
+    direction: "output"
+    width: "32"
+  done:
+    direction: "output"
+    width: "1"
+  awaddr:
+    direction: "output"
+    width: "32"
+  awvalid:
+    direction: "output"
+    width: "1"
+  awready:
+    direction: "input"
+    width: "1"
+  m_wdata:
+    direction: "output"
+    width: "32"
+  wstrb:
+    direction: "output"
+    width: "4"
+  wvalid:
+    direction: "output"
+    width: "1"
+  wready:
+    direction: "input"
+    width: "1"
+  bresp:
+    direction: "input"
+    width: "2"
+  bvalid:
+    direction: "input"
+    width: "1"
+  bready:
+    direction: "output"
+    width: "1"
+  araddr:
+    direction: "output"
+    width: "32"
+  arvalid:
+    direction: "output"
+    width: "1"
+  arready:
+    direction: "input"
+    width: "1"
+  m_rdata:
+    direction: "input"
+    width: "32"
+  rresp:
+    direction: "input"
+    width: "2"
+  rvalid:
+    direction: "input"
+    width: "1"
+  rready:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

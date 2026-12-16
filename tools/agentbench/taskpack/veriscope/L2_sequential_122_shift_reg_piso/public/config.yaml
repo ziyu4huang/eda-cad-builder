@@ -1,0 +1,30 @@
+problem_id: '122'
+title: 4-bit PISO Shift Register
+level: 2
+category: shift_registers
+description: Parallel-In Serial-Out shift register
+module_name: shift_reg_piso
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  load:
+    direction: input
+    width: 1
+  pi:
+    direction: input
+    width: 4
+  so:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

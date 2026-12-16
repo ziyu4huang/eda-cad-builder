@@ -1,0 +1,37 @@
+problem_id: "135"
+title: "4-bit Magnitude Comparator with Enable"
+level: 1
+category: "comparators"
+description: "Implement a 4-bit unsigned magnitude comparator with an enable input"
+
+module_name: "mag_comp_4bit_en"
+ports:
+  a:
+    direction: "input"
+    width: "4"
+  b:
+    direction: "input"
+    width: "4"
+  enable:
+    direction: "input"
+    width: "1"
+  gt:
+    direction: "output"
+    width: "1"
+  eq:
+    direction: "output"
+    width: "1"
+  lt:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 10
+timeout_simulate: 10
+
+require_synthesis: false
+check_waveform: false
+
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

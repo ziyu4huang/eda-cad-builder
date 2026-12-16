@@ -1,0 +1,33 @@
+problem_id: '147'
+title: Scan Chain 8-bit
+level: 2
+category: shift_registers
+description: 8-bit scan chain for DFT.
+module_name: scan_chain
+ports:
+  clk:
+    direction: input
+    width: 1
+  scan_en:
+    direction: input
+    width: 1
+  scan_in:
+    direction: input
+    width: 1
+  data_in:
+    direction: input
+    width: 8
+  scan_out:
+    direction: output
+    width: 1
+  data_out:
+    direction: output
+    width: 8
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

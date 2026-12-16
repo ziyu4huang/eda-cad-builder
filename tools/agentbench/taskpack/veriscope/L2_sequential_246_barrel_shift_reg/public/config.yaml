@@ -1,0 +1,36 @@
+problem_id: '246'
+title: 8-bit Barrel Shift Register
+category: shift_registers
+description: Register with variable-amount logical left shift capability in a single
+  clock cycle
+module_name: barrel_shift_reg
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  data_in:
+    direction: input
+    width: 8
+  load:
+    direction: input
+    width: 1
+  shift_amount:
+    direction: input
+    width: 3
+  shift_en:
+    direction: input
+    width: 1
+  data_out:
+    direction: output
+    width: 8
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

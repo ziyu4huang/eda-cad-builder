@@ -1,0 +1,30 @@
+problem_id: '229'
+title: Edge Detector
+level: 3
+category: misc
+description: Detect rising and falling edges.
+module_name: edge_detector
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  sig_in:
+    direction: input
+    width: 1
+  rising:
+    direction: output
+    width: 1
+  falling:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,17 @@
+problem_id: 362
+title: HDLC Deframer
+difficulty: L4
+module_name: hdlc_deframer
+description: HDLC frame decoder with bit destuffing.
+ports:
+  clk: input/1
+  rst: input/1
+  frame_in: input/8
+  frame_valid: input/1
+  data_out: output/8
+  data_valid: output/1
+  sof: output/1
+  eof: output/1
+testbench: testbench.v
+timeout: 10
+test_cases: 100
