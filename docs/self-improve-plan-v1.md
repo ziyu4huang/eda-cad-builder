@@ -48,6 +48,11 @@
 | F10 | 大生成量題的代理**無聲死**:VGA ×3、ahuja ×2、encoder / gcd45 前二派零產出 | **任務書 × 模型上限**:「單次回覆寫出完整交付」+ `thoughtLevel: max` → 推理 + 全檔內容超過單次回覆輸出上限(response exceeded output token maximum),死前不落檔 | 「一次寫好」nudge(中量題 100% 交付;大量題仍死)| 派工契約改**先落盤再完美**:開工先寫可編譯第一版、每回覆一件事、大檔分段寫(§4.6)|
 | F11 | 報告寫「cid007-synth 面 0/3 = 最難題型」,**實際 synth 閘一次都沒跑到** | **判讀錯置**:verifier「第一個 FAIL 即停」下,把抽樣層(題型)當成失敗面(哪個 verifier)| 報告更正(§4 判讀 3):synth 面 agent 能力 = 未測 | 分層統計的失敗歸因一律以首個 FAIL verifier 為準 |
 | F12 | 26 個 agent 失敗裡至少 4 題(lint 2 + 編譯 2)是「有回饋就一分鐘」的失敗,單發協定卻全記為能力不足 | **協定限制**:禁工具 + 單發 = 盲寫;單發分數量的是「盲寫」,不是「設計」 | —(非 bug;量測協定的邊界)| agent-in-loop 落地:`ab.py feedback` + `run --rounds`(§4.6)+ `feedback-1` 協定實測(SL5 行)|
+| F13 | 回饋重試時 runner 在提示裡把回饋行的 `10000` 解讀成「4-bit 全 1 = 16」(simple_spi),代理照提示改 | **runner 越權解讀回饋**:主代理自己換算數值;提示的權威性高於回饋行 | 提示改為只逐字引用 `feedback.md` | 任務書範本固定「逐字引用」段(pitfalls)|
+| F14 | 11 個翻轉裡 3 個在 59 / 80 / 91 分才到 — 45 分預算會少收 3 題 | **預算偏緊**:首輪長考壓不住(提示寫「開工即落盤」仍 15 分鐘不動)+ `DONE` 前還有一輪長考 | 兩個口徑並記(預算內 45 / 終態 48) | 預算放寬到 60–75 分、硬停 90 分(下一輪變因)|
+| F15 | 禁工具下,回饋重試把功能 1/2 改成編譯不過還落 `DONE`(perf_counters)| **盲改**:代理看不到編譯結果,改完自認完成 | 第二輪給編譯診斷 → 一行修回 1/2 | 一輪回饋 ≠ 保證進步;開放工具 = 待測變因 |
+| F16 | synth 面積閘 / 類比量化閘的第二輪 45 分只複製底稿就停(encoder、vga、analog mux)| **回饋只有數字、沒有診斷**:代理不知道哪裡耗面積、為什麼串音不夠 | 如實記零進展 | 開放工具迴圈(yosys 逐模組面積 / ngspice 重跑)= 下一個變因 |
+| F17 | 兩題的回饋資訊量不足:digital_stopwatch_0012 的 TB 只印 `test_timer failed`(無期望/實際值);static_branch_predict 的規格 Interface 段漏列 `register_addr_i`(TB 以名稱存取),例題與標準解碼不一致(agent 回報)| **題目側品質**:TB 診斷輸出貧乏 / 規格與 TB 不一致 | 如實記;agent 自行補埠仍 FAIL | 候選 SL2 重審題(規格 ↔ TB 一致性檢查)|
 
 ### 1.3 反思結論(一句話)
 
@@ -67,6 +72,24 @@
 確認  verify-final(防護版)89 pass / 0 fail / 0 skip EXIT=0
 ```
 — 修完當晚全量 verify 再綠,且孤兒類絕跡:這就是 SL0–SL5 要制度化的形狀。
+
+### 1.2c 迴圈第二圈已實跑(2026-12-16;SL5 agent-in-loop)
+
+```
+量測  GLM-5.4 單發探針 63 題面 = 37/63(協定 = 禁工具、零回饋、單發)
+分類  §1.2 F8–F12:派工層 3 類(stall 誤診 / 多寫入者互撞 / output-token-max)
+      + 判讀錯置 1 + 協定限制 1(單發盲寫)
+修    一個變因 = harness 回饋通道(feedback + run --rounds + AB1b 呼叫計數 shim
+      + report 依題視圖 + sweep/diff;selftest 五 → 十斷言)
+回歸  verify 96/0/0 兩平台 + audit PASS;SL4 A/B:stub 268/268、agent 63/63 零差
+重測  同 26 個 FAIL 題各派 1 次(assert 級回饋;runner 協定 v2):
+      37 → 48/63(45 分預算內 45);第二輪 5 題 → 49/63
+入帳  baseline-metrics §0⑤ / §3.2 / §5 / §6;探針報告 §7–§8
+```
+
+— 第二圈的修正讓**分數**動了(+12),而第一圈(SL0–SL4)動的都是測量系統本身;
+兩圈都遵守「一次一個變因 + 機判 diff 入帳」。新的燃料:45 分預算太緊(3 個
+翻轉晚到)、synth / 類比面的回饋只有數字沒有診斷、TB 不印期望值、規格漏列埠。
 
 ## 2. 失敗分類學(迴圈的羅盤)
 
@@ -110,7 +133,7 @@
 | **SL2 轉錄時自檢**(殺靜默壞題)✅(2026-12-14;實測:`harness-error` 1→0、overall 交集 202 題零差;**測量面 209→208**(新拒 7 + 解鎖 6,超出原驗收字面 — 轉錄正確性演進,詳 baseline-metrics §6)| 產生器在寫完 taskpack 後自跑:①公開解正向控制(ADB 類);②CVDP 類 = stub(context 複製)跑 verifier → 判「sim 有跑」(非 harness-error)才收題;③萃取器單元自檢(合成 runner 樣本 = §1.2 F1 的每個形)| CVDP 產生器 + ADB 產生器 | 重生 pack 後:209 題 verdict 與分數檔零差(改變僅限 harness-error 減少);合成樣本自檢全綠(**構面 ②③④**) |
 | **SL3 解鎖桶**(coverage 迴圈)✅(2026-12-14;`e07e854d4`+`65c483a81`;實測:測量面 208→**268**(解鎖 60:評估器 +20、cid007 face +40;原計畫 +69 估計基於 v1 舊拒收分布,SL2 後權威桶 = cid007 37+3、ambig 17、bad_params 11;白名單外 8 題維持拒收不硬湊)| ①決定性評估器(seed 固定 RNG SEED=20261214 + 白名單算式,literal 快路徑不變);②cid007 synth/lint face(官方 compose 第二 service;判準軸逐題解析 MODE/STRICT_REGEX/ASSERT_RC;before 重 synth 基線 = 口徑差已記)| CVDP 全集 | 既有 208 題 byte-identical;兩輪 sweep **268/268 零差**;harness-error 維持 **0**;官方 runner oracle 對拍 20/20;S0 樣本 78(56+22 face);煙囪全量 268 reject=0;verify 93→**95** 兩平台(darwin 95/0/0 + linux 容器 95/0/0,`PHASES=verify` u22gcc13 標準樹)(**構面 ②③⑤**)|
 | **SL4 A/B harness diff**(= AB5)✅ 協定落地 + 首次實跑(2026-12-16) | 協定收進 repo:`ab.py sweep`(全 pack 逐題 run — 基線掃描從 repo 即可重現,不再靠 repo 外臨時腳本)+ `ab.py diff <舊 results> <新 results>`(依題分數逐題 diff;`PASS→FAIL` = rc 1);**變更即 diff**:舊版結果為 A、新版對同一測量面跑 sweep / verify 為 B,摘要落 `baseline-metrics.md` §6 | 全 pack 275(stub)+ agent 面 63 | 首次實跑(本輪 harness 變更:feedback / rounds / 呼叫計數 / report):stub 面 **268/268 零差**(A = `_builds/sl3-full/sweep1`,B = `_builds/sl4-ab/sweep-new`;另 7 個 demo/seed pack 是舊 sweep 沒涵蓋的單邊)、agent 面 **63/63 零差**(run3 舊碼 vs run4 新碼);工具鏈未動 → 本輪無 build wall-time 對照(**構面 ②③④**;① 待工具鏈變更時才計)|
-| **SL5 agent-in-loop**(能力分數)| `--cmd` 指向確定性 agent(含 harness 回饋的重試腳本)→ 第一次**高於 stub 基線**的能力分數;工具呼叫計數 shim(AB1b)量效率 | CVDP 209 + AB3 + AB4 | 分數檔新增 agent 欄;PASS 數 > 0 並附逐題失敗分類(`harness-error=0`);兩次 run 零差仍成立(**構面 ②③⑤**) |
+| **SL5 agent-in-loop**(能力分數)✅ 於 63 題分層樣本面實跑(2026-12-16;全量 268 待排)| harness 回饋通道(`ab.py feedback`:private 判決訊號的白名單過濾,level = outcome / assert)+ `run --rounds` 重試迴圈 + AB1b 工具呼叫計數 shim(rundir shim,`rounds.json` 記 `calls`)+ runner 端派工協定 v2(stall ≠ 死亡、每嘗試獨立目錄、`DONE` 快照收案、收案後全量重驗;探針報告 §5/§8)| CVDP 60 分層樣本 + AB3 1 + AB4 2 = 63 題 | 分數(標協定,`comparable: no`):單發 **37/63** → feedback-1 **48/63**(45 分預算內 45/63)→ feedback-2 **49/63**;逐題失敗 class 分布入帳、`harness-error=0`;AB1b:工具呼叫中位 7/派(上限 12)、token 中位 38.5 萬/派;「兩次 run 零差」在 agent 面的定義 = **量測管線對固定落盤產物零差**(run2≡run3≡run4,63/63)— agent 本身非確定性,重派重跑的分數不保證相同;全量 268 的 agent run 成本 = 億級 token,待排(**構面 ②③⑤**)|
 
 ### 4.1 構面↔階段覆蓋矩陣
 

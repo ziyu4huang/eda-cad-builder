@@ -128,10 +128,18 @@ CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
       從 repo 即可重現)+ `ab.py diff <舊> <新>`(依題分數逐題 diff;PASS→FAIL = rc 1);
       首次實跑 = 本輪 harness 變更(feedback / rounds / 呼叫計數):stub 面 **268/268
       零差**、agent 面 **63/63 零差**(摘要 = baseline-metrics §6)
-- [x] SL5 前置 ✅ 2026-12-16:GLM-5.4 探針 = CVDP 60 分層 **35/60(58.3%)** +
-      AB3 1/1 + AB4 0/2;報告 = [agentbench-glm54-probe.md](agentbench-glm54-probe.md)
-      (含 runner 契約實測調參:45 分預算/25–32 分重派/output-token-max 根因)
-- [ ] SL5 agent-in-loop `[②③⑤]`:確定性 agent + 回饋重試 → 第一個高於 stub 的
-      能力分數(CVDP 268 + AB3 + AB4;附逐題失敗 class 分布且 `harness-error=0`、
-      兩次 run 零差)+ 工具呼叫計數 shim(AB1b;契約擴充 = 帳本 §4a +
-      agent-benchmarks §4.5;探針動線照抄 = agentbench-glm54-probe.md §5)
+- [x] SL5 前置 ✅ 2026-12-16:GLM-5.4 探針 = CVDP 60 分層 **36/60(60.0%)** +
+      AB3 1/1 + AB4 0/2 = **37/63(58.7%;終態更正後)**;報告 = [agentbench-glm54-probe.md](agentbench-glm54-probe.md)
+      (含 runner 契約實測調參:stall ≠ 死亡、45 分預算 / 90 分硬停、output-token-max 根因)
+- [x] SL5 agent-in-loop `[②③⑤]` ✅ 2026-12-16(63 題分層樣本面;全量 268 待排):
+      harness 回饋通道(`ab.py feedback`,private 判決訊號白名單過濾,level =
+      outcome / assert)+ `run --rounds` + AB1b 工具呼叫計數 shim + selftest 十斷言;
+      **單發 37/63 → feedback-1 48/63(45 分預算內 45)→ feedback-2 49/63**,
+      `harness-error=0`;AB1b 首批 = 工具呼叫中位 7/派、token 中位 38.5 萬/派;
+      「兩次 run 零差」= 量測管線對固定落盤產物零差(run2≡run3≡run4,63/63);
+      runner 協定 v2(每嘗試獨立目錄、`DONE` 快照收案、收案後全量重驗)= 探針報告 §5/§8
+- [ ] SL5-b 回饋迴圈第二個變因(擇一):①開放工具迴圈(synth 面積 / 類比量化面 —
+      文字回饋只有數字沒有診斷,第二輪 45 分只複製底稿)②預算放寬 60–75 分
+      (3 個翻轉在 59–91 分才到)③SL2 重審題(digital_stopwatch_0012 TB 不印期望值、
+      static_branch_predict 規格漏列 `register_addr_i`)= 計畫 §1.2 F14–F17
+- [ ] SL5-c 全量 268 題面的 agent run(成本 = 億級 token;先跑 SL5-b 再排)

@@ -62,8 +62,8 @@
 | **7** | sky130(external `eda-cad-builder-pdk-sky130`)+ ORFS 相容層 | ✅ ORFS sky130hd/gcd e2e(套件工具鏈)+ **Magic DRC 0 + netgen LVS match**(signoff 走 Magic/netgen × sky130A;klayout DSL deck 待 CLI = B5)|
 | **8** | Ibex 基線:模擬 ✅(Verilator)/ 綜合 ✅(yosys v0.71 `read_slang`,12.5k cells)/ **P&R ✅(A6:ORFS sky130hd e2e → GDS + Magic DRC 0;regression `e2e/orfs-ibex`)** | 3 個 gate + A6。舊發現「yosys 0.44/iverilog 內建前端不吃套件限定型別」已隨升級消解(見 [sv-frontend.md](docs/sv-frontend.md) 與 [agent-benchmarks.md](docs/agent-benchmarks.md) §3.3)|
 | **9** | RISC-V 軟體:**R0 組譯器 ✅**(`tools/rvasm.py` RV32I/E;SERV 實跑組譯產出 e2e);binutils / GCC cross + picolibc 為後續、optional external | SERV / Ibex 跑編譯出來的程式 |
-| **10** | Agent 評測 harness:**骨架 ✅**(`tools/agentbench/`:verify/run/report + task.yaml 契約 + 隔離/預算 + selftest gate)+ 工具鏈 variants | 轉錄的公開 benchmark 可重現評分(轉錄 = AB1b,未做) |
-| **11** | 自我改進迴圈:評測失敗 → 分類 → 修工具鏈 / 養 skill → 回歸 → 分數回升 | 一次完整紀錄進 docs |
+| **10** | Agent 評測 harness:**骨架 ✅**(`tools/agentbench/`:verify/run/report/feedback/sweep/diff + task.yaml 契約 + 隔離/預算 + selftest 十斷言 gate;回饋通道 = private 判決訊號的白名單過濾,`run --rounds` 重試迴圈,工具呼叫計數 shim)+ 工具鏈 variants | 轉錄的公開 benchmark 可重現評分(CVDP ✅;SL4 A/B diff 協定 ✅)|
+| **11** | 自我改進迴圈:評測失敗 → 分類 → 修工具鏈 / 養 skill → 回歸 → 分數回升 | 一次完整紀錄進 docs(SL0–SL4 ✅;SL5 於 63 題分層樣本面實跑 ✅,全量 268 待排) |
 
 ## 評測 AI Agent 與自我改進
 
