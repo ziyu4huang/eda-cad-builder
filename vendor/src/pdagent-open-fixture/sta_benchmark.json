@@ -1,0 +1,143 @@
+[
+  {
+    "id": "TC_01",
+    "category": "Timing_Analysis_and_Optimization",
+    "sub_category": "Crosstalk_Impact_on_Common_Clock_Path",
+    "context_text": "A design has a common clock tree path where a crosstalk-induced delay delta of $0.10ns$ is detected. The analysis ignores OCV (On-Chip Variation) effects but considers Signal Integrity (SI) for timing slack calculations.",
+    "question": "If there is a $0.10ns$ crosstalk delay on the common clock tree path, what is the impact on the Setup and Hold slacks compared to a scenario with zero crosstalk?",
+    "answer": "Setup slack degrades by $0.2ns$, and Hold slack remains unchanged.",
+    "verification_type": "match",
+    "image_path": "images/TC099.png"
+  },
+  {
+    "id": "TC_02",
+    "category": "Timing_Analysis_and_Optimization",
+    "sub_category": "Crosstalk_Impact_Analysis",
+    "context_text": "Consider a timing path where a crosstalk-induced delay of $0.10ns$ exists on the common clock tree path, and an additional $0.1ns$ of crosstalk-induced delay exists on the data path. The analysis is performed without considering OCV (On-Chip Variation) effects.",
+    "question": "Calculate the change in Setup and Hold slacks caused by these crosstalk effects compared to a baseline scenario with no crosstalk.",
+    "answer": "Setup slack degrades by $0.3ns$, Hold slack degrades by $0.1ns$.",
+    "verification_type": "match",
+    "image_path": "images/TC100.png"
+  },
+  {
+    "id": "TC_03",
+    "category": "Timing_Analysis_and_Optimization",
+    "sub_category": "Multi-Path_Crosstalk_Impact",
+    "context_text": "In a timing path analysis, the following crosstalk-induced delay deltas are identified: 0.10ns on the common clock tree path, 0.1ns on the data path, and an additional 0.15ns on the capture clock path (specifically affecting the capture branch). The analysis does not consider OCV (On-Chip Variation) effects.",
+    "question": "Calculate the total change in Setup and Hold slacks caused by these combined crosstalk effects compared to a baseline with no crosstalk.",
+    "answer": "Setup slack degrades by 0.45ns, Hold slack degrades by 0.25ns.",
+    "verification_type": "match",
+    "image_path": "images/TC101.png"
+  },
+  {
+    "id": "TC_04",
+    "category": "Timing_Analysis_and_Optimization",
+    "sub_category": "Standard_Cell_Delay_Characterization",
+    "context_text": "In Static Timing Analysis (STA), the delay of a standard cell is not a fixed constant. Instead, it is typically modeled using a Non-Linear Delay Model (NLDM) or Composite Current Source (CCS) model, where the delay is a function of two primary electrical factors: the rate at which the input signal switches and the total capacitive load the cell must drive.",
+    "question": "Delay of a cell depends on which of the following factors?",
+    "options": [
+      "A. Output transition and input load",
+      "B. Input transition and output load",
+      "C. Input transition and output transition",
+      "D. Input load and output load"
+    ],
+    "accepted_answers": [
+      "B"
+    ],
+    "verification_type": "exact_match"
+  },
+  {
+    "id": "TC_05",
+    "category": "Timing_Analysis_and_Optimization",
+    "sub_category": "Maximum_Frequency_Calculation",
+    "context_text": "For a synchronous circuit, the maximum operating frequency is limited by the setup time requirement of the timing paths. The clock period must be long enough to allow data to propagate from the launch register to the capture register before the next clock edge.",
+    "question": "For a synchronous circuit, which of the following formulas can be used to calculate the maximum operating frequency (Max Freq)?",
+    "options": [
+      "A. Max Freq = 1 / (Tprop_delay + Tsu + Thold)",
+      "B. Max Freq = 1 / (Tprop_delay + Tsu + Tco + Thold)",
+      "C. Max Freq = 1 / (Tsu + Tco + Thold + Tclock_skew)",
+      "D. Max Freq = 1 / (Tprop_delay + Tsu + Tco + Tclock_skew)",
+      "E. Max Freq = 1 / (Tprop_delay + Tsu + Thold + Tco + Tclock_skew)"
+    ],
+    "accepted_answers": [
+      "D"
+    ],
+    "verification_type": "exact_match"
+  },
+  {
+    "id": "TC_06",
+    "category": "Timing_Analysis_and_Optimization",
+    "sub_category": "Maximum_Frequency_Calculation",
+    "context_text": "In the timing path illustrated in 'TC092.png', the design features a launch register and a capture register. The specific timing parameters provided are: Tclk->Q = 4ns, Txor = 2ns, Tsetup = 2ns, and Thold = 2ns. The task is to determine the highest frequency at which this circuit can operate without violating setup timing constraints.",
+    "question": "Based on the circuit parameters in 'TC092.png', what is the maximum clock frequency (Fmax)?\n\nA. 250 MHz\nB. 80 MHz\nC. 125 MHz\nD. 166.7 MHz",
+    "answer": "C",
+    "verification_type": "exact_match",
+    "image_path": "images/TC092.png"
+  },
+  {
+    "id": "TC_07",
+    "category": "Timing_Analysis_and_Optimization",
+    "sub_category": "Effective_Timing_Calculation",
+    "context_text": "When a circuit block contains logic in the data path and delay elements in the clock path, the setup and hold times measured at the block's boundaries (Effective Setup/Hold) differ from the internal flip-flop's parameters. To calculate these, one must account for the propagation delay through the XOR gate (2ns) and the inverter in the clock path (1ns).",
+    "question": "Based on the circuit diagram in 'TC093.png' and the provided parameters (XOR delay = 2ns, Inverter delay = 1ns, Tsetup = 2ns, Thold = 2ns), what are the effective setup and hold times for the entire circuit?\n\nA. Tsetup = 4 ns, Thold = 1 ns\nB. Tsetup = 3 ns, Thold = 0 ns\nC. Tsetup = 3 ns, Thold = 1 ns\nD. Tsetup = 2 ns, Thold = 0 ns",
+    "answer": "C",
+    "verification_type": "exact_match",
+    "image_path": "images/TC093.png"
+  },
+  {
+    "id": "TC_08",
+    "category": "Timing_Analysis_and_Optimization",
+    "sub_category": "Slack_Calculation_and_Analysis",
+    "context_text": "A digital circuit block contains three flip-flops (FF1, FF2, FF3) and one Integrated Clock Gating cell (ICG1). The timing parameters are defined as follows: delay for all buffers = 1ns; E->ECK = 1ns; CK/CKN->Q = 1ns; G1/G2 = 1ns. All net delays are 0ns. Flip-flops FF1-FF3 and ICG1 have a setup requirement (Tsetup) of 3ns and a hold requirement (Thold) of 3ns. The clock is defined as: create_clock -name CLK -period 10 -waveform {0 4} [get_ports CLK].",
+    "question": "Based on the provided timing parameters and the circuit's clock definition, what are the setup and hold slacks for the path from FF2 to FF3?\n\nA. Setup Slack = 5, Hold Slack = -1\nB. Setup Slack = 2, Hold Slack = 2\nC. Setup Slack = -1, Hold Slack = 5\nD. Setup Slack = 10, Hold Slack = 3",
+    "answer": "C",
+    "verification_type": "exact_match",
+    "image_path": "images/TC094.png"
+  },
+  {
+    "id": "TC_09",
+    "category": "Timing_Analysis_and_Optimization",
+    "sub_category": "Timing_Derate_Application",
+    "context_text": "A circuit contains FF1, FF2, FF3, and ICG1 with 1ns cell delays for buffers and logic gates, and 3ns setup/hold requirements. The clock period is 10ns with a waveform of {0 4}. The following derate settings are applied: 'set_timing_derate -early -cell_delay 0.8' and 'set_timing_derate -late -cell_delay 1.2'.",
+    "question": "After applying the specified timing derates, what is the calculated setup and hold slack for the path from FF3 to ICG1?\n\nA. Setup Slack = 2, Hold Slack = 2\nB. Setup Slack = 1, Hold Slack = 1\nC. Setup Slack = 1.2, Hold Slack = 0.8\nD. Setup Slack = 0, Hold Slack = 0",
+    "answer": "B",
+    "verification_type": "exact_match",
+    "image_path": "images/TC095.png"
+  },
+  {
+    "id": "TC_10",
+    "category": "Timing_Analysis_and_Optimization",
+    "sub_category": "Hold_Timing_Closure",
+    "context_text": "Hold timing verification ensures that the data remains stable for a minimum period after the clock edge to prevent race conditions. Because hold slack is highly dependent on actual clock skew and routing delays, it cannot be reliably fixed until the physical clock tree and signal routing are implemented.",
+    "question": "At which stage of the physical design flow is hold timing usually fixed?",
+    "options": [
+      "A. Before Placement",
+      "B. After Placement",
+      "C. Before CTS",
+      "D. After CTS"
+    ],
+    "accepted_answers": [
+      "D",
+      "After CTS",
+      "After Clock Tree Synthesis"
+    ],
+    "verification_type": "any_match"
+  },
+  {
+    "id": "TC_11",
+    "category": "Timing_Analysis_and_Optimization",
+    "sub_category": "OCV_Analysis",
+    "context_text": "On-Chip Variation (OCV) analysis accounts for local variations in process, voltage, and temperature. To ensure a conservative 'worst-case' check for setup time, the analysis must model the slowest possible data arrival and the earliest possible clock capture.",
+    "question": "In OCV timing check, for setup time, ____",
+    "options": [
+      "A. Max delay is used for the launch path and Min delay is used for the capture path.",
+      "B. Min delay is used for the launch path and Max delay is used for the capture path.",
+      "C. Max delay is used for both launch and capture paths.",
+      "D. Min delay is used for both launch and capture paths."
+    ],
+    "accepted_answers": [
+      "A"
+    ],
+    "verification_type": "exact_match"
+  }
+]

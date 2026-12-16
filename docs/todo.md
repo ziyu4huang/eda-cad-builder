@@ -173,5 +173,12 @@ CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
       verifier;前置 = PDK 盤點(external repo 形態)
 - [ ] TicTacBench(30 題,時序收斂 — 工具面 sby/OpenROAD/OpenSTA ✅、LibreLane 缺):
       **已開源(`observerw/TicTacBench`)但無 LICENSE 檔 → 不收**,待官方授權聲明
-- [ ] PDAgent-Bench(343 題問答):**無 LICENSE 檔 → 不收**;若日後授權落地,
-      主榜需判卷型 verifier(契約 v2 §4.5 第 4 點)+ Nangate45 PDK
+- [ ] PDAgent-Bench **PlaceReasoner-Bench 16 題**(2026-12-16 判決改分層;HF 開源
+      dataset `fenggev566/PDAgent-Bench_open` = mixed-open-source,快取 =
+      `vendor/src/pdagent-open-fixture/`):全開源流程(Yosys+OpenROAD+Nangate45+
+      FakeRAM,collateral 逐設計自含 LEF/LIB/DEF/SDC)、post-route PPA 機判、8 設計
+      × 2 die 比例 — 正中 AB3 後段;前置 = Nangate45 platform external repo(帳本
+      既有列)+ macro-placement 輸出格式 + orfs-nangate45 verifier;QA rubric 面
+      122 題(LLM judge)與 vendor 腳本題 178 題(商用工具)= out-of-wall 不收;
+      sta 11 題可機判面 = 0(有 answer 的 7 題全帶 PNG、無圖的 4 題 answer 官方抽空)
+      — 論文 arXiv 2606.17253(v8);官方 PPA 數字 = paper Tables 6/7 可對照

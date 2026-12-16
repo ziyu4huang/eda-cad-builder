@@ -106,17 +106,18 @@
 | VeriScope | ✅ HAVE 501/568(2026-12-16)| 功能面已收(sim-iverilog 機判 `TEST PASSED`);67 題 dataset 缺陷拒收全歸類(61 退化 TB + 6 不可解)| sim 型 ✅(本轉錄用 v13 機判;官方 pin Icarus 12.0/Yosys 0.33 的漂移鑑別 = 後備)| 待查(官方未公布 reference;weight_functional <1.0 題 = partial)| ②功能面已落地 |
 | Analog Design Bench | ✅ HAVE 2 seed(50 題集)| ngspice + sky130 全在,官方 verify.py 口徑已轉錄驗證 | ngspice-sky130 ✅ | **可對照**(官方 checks 口徑)| **①最便宜**:零新前置,scaling = 逐題轉錄 |
 | RTLLM | 公開(github)| 附 TB 的 RTL 生成題;規模/授權**待查**(未逐題)| sim 型 ✅ | 方向性(論文數據)| ③量小、近乎零前置 |
-| PDAgent-Bench | 公開(github)但 **無 LICENSE 檔(2026-12-16 實查)**| 主榜 343 題 = **問答非機判**;開放版需 Nangate45;vendor 178 題 out-of-wall;**無授權 = 不可轉散,不收** | **判卷型 verifier(新類)**+ Nangate45 PDK(缺)| 待查 | ④前置重 + 授權未決 |
+| PDAgent-Bench | ✅ HF 開源 dataset(2026-12-16 實查;`fenggev566/PDAgent-Bench_open`,mixed-open-source;快取 = vendor/src/pdagent-open-fixture/)| 分層:QA rubric 面 122 題 = LLM judge(out-of-wall 不收);vendor 腳本題 178 題 = 商用工具(out-of-wall);sta 11 題可機判面 = 0(answer 抽空/帶圖);**PlaceReasoner 16 題 = 全開源流程(Nangate45+FakeRAM collateral 自含)+ post-route PPA 機判 = 真收錄目標** | macro-placement 輸出 + orfs-nangate45 verifier(新);Nangate45 platform repo(缺→帳本既有列)| **可對照**(官方 PPA 公開 = paper Tables 6/7)| ⑤後段(工程量 = 多日)|
 | TicTacBench | 已開源 `observerw/TicTacBench`(2026-12-16 實查)但**無 LICENSE 檔 → 不收** | 30 題;LEC + LibreLane flow | LEC(sby/eqy ✅)+ LibreLane(缺)| 待查(授權後)| ⑤授權未決 |
 | ICLayout-Bench | 公開半 92 題(HF dataset = data.parquet 185 KiB;repo 856 MB 框架不入 core)| 13 PDK 中僅 sky130 子集可收,子集大小**待查** | klayout CLI ✅ + Magic/netgen ✅;layout verifier 要新建 | 待查 | ⑤(前置 = PDK 盤點)|
 | CLOSER-Bench | repo 未公開 | 0(格式自建 = AB3 seed)| orfs-sky130 ✅ | 僅自用(格式 ≠ 題目)| 已收 1 seed |
 | AnalogLayoutWorld | ✅ 已開源 `Nova-Silicon/AnalogLayoutWorld`(2026-12-16 實查;10 MB)| 40 題 SKY130;授權 = Apache-2.0 預設、31 題承 ADB 內容 = CC-BY-NC(逐題 NOTICE 可收)| 需新建 layout verifier(DRC/LVS/PEX 工具面 ✅:KLayout/Magic/netgen/ngspice)| 待查(專家 rubric 面)| ⑤(新 verifier 工程)|
 | EDA-env / FluxBench / Build-A-Chip / Si2 LBC | 周邊追蹤 | **待查**(收題形態各異:RL 環境 / RTL-to-GDS / 榜單)| — | — | 未排 |
 
-> **序**(2026-12-16 更新:② VeriScope 功能面已落地):① ADB scaling →
-> ② ~~VeriScope 60%~~ ✅ → ③ RTLLM → ④ PDAgent 開放版(授權未決)→
-> ⑤ ALW/ICLayout(需新 layout verifier)。統一化缺口(判卷型 verifier、
-> score/budget 契約 v2)= §4b 設計定案,隨第一條需要的線落地。
+> **序**(2026-12-16 更新:② VeriScope 功能面已落地;PDAgent 判決改分層 —
+> 真收錄目標 = PlaceReasoner 16 題全流程):① ADB scaling → ② ~~VeriScope 60%~~ ✅ →
+> ③ RTLLM → ④ PlaceReasoner-Bench 16 題(Nangate45 platform + macro-placement
+> verifier)→ ⑤ ALW/ICLayout(需新 layout verifier)。統一化缺口(判卷型
+> verifier、score/budget 契約 v2)= §4b 設計定案,隨第一條需要的線落地。
 
 ## 5. OUT-OF-WALL — 永不在離線牆內(明確放棄欄)
 
