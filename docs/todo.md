@@ -124,8 +124,10 @@ CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
 (①建置更快 / ②品質更穩 / ③錯誤更少 / ④流程更順 / ⑤agent 解題)baseline → 新值
 對照表見計畫 §4b,跨迭代彙總帳本落 [baseline-metrics.md](baseline-metrics.md)。
 
-- [ ] SL4 A/B harness diff 協議 `[①②③④]`(變更即舊版 vs 新版逐題 diff +
-      build wall-time 對照,摘要落 `docs/baseline-metrics.md`)
+- [x] SL4 A/B harness diff 協議 ✅ 2026-12-16:`ab.py sweep`(全 pack 逐題 run,基線掃描
+      從 repo 即可重現)+ `ab.py diff <舊> <新>`(依題分數逐題 diff;PASS→FAIL = rc 1);
+      首次實跑 = 本輪 harness 變更(feedback / rounds / 呼叫計數):stub 面 **268/268
+      零差**、agent 面 **63/63 零差**(摘要 = baseline-metrics §6)
 - [x] SL5 前置 ✅ 2026-12-16:GLM-5.4 探針 = CVDP 60 分層 **35/60(58.3%)** +
       AB3 1/1 + AB4 0/2;報告 = [agentbench-glm54-probe.md](agentbench-glm54-probe.md)
       (含 runner 契約實測調參:45 分預算/25–32 分重派/output-token-max 根因)

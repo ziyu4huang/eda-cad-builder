@@ -43,6 +43,11 @@
 | F5 | AB4 正向控制才暴露 **binned/continuous 模型口徑差**(官方解在本地 binned lib 查無箱 w=128µm)| **口徑漂移**只有拿真解對拍才現形 | 接線 combined/continuous lib | SL2:正向控制制度化(公開解必跑)|
 | F6 | 平行 session 清掉 untracked 新檔(taskpack public/benches 兩度消失)| **未 commit = 裸奔** | 產物即 commit | 流程面:長跑中每完成一物即 commit |
 | F7 | gcd_0023 掛死只在全量 run 被動發現(300s 預算兜住)| **題目品質無轉錄時探測** | 超時分類進 result.json(SL0)| SL2:stub 煙囪在轉錄時跑 |
+| F8 | **SL5 探針(2026-12-15/16):63 題派了 84 次**、至少 10 題同檔被多個代理輪流覆寫、1 題半定稿期被誤驗 — 使用者直觀「子代理怎麼都失敗」 | **runner 把長考誤診為掛死**:平台「15 分鐘無進度」stall 報告被當死亡 → 盲重派;實際 GLM-5.4 甦醒窗口 25–157 分,原案沒死,重派只是多一個寫入者,而所有嘗試共用同一個 `solution/` | 15 分不動作、25–32 分零落檔才重派、收兵令 + final-state 重驗 | 派工協定 v2:**stall ≠ 死亡**(死證或 45 分預算到期且零落檔才重派)+ **每嘗試獨立目錄** + `DONE` 標記收案(§4.6;SL5 行)|
+| F9 | 帳本把 gcd_0045 記成 FAIL/timeout,**其實是 PASS** — 收案後第二次全量重驗才抓到 | **收案條件錯**:「定稿重驗」後 68 分鐘第 3 派才落盤覆寫;「沒有動靜」被當成「全部終止」 | 更正為 37/63;更正後終態兩次全量 verify 63/63 零差 | 收案必經步 = 每個派工有終止證據 → **收案後全量重驗對帳**(63 題 106 秒,最便宜的保險)|
+| F10 | 大生成量題的代理**無聲死**:VGA ×3、ahuja ×2、encoder / gcd45 前二派零產出 | **任務書 × 模型上限**:「單次回覆寫出完整交付」+ `thoughtLevel: max` → 推理 + 全檔內容超過單次回覆輸出上限(response exceeded output token maximum),死前不落檔 | 「一次寫好」nudge(中量題 100% 交付;大量題仍死)| 派工契約改**先落盤再完美**:開工先寫可編譯第一版、每回覆一件事、大檔分段寫(§4.6)|
+| F11 | 報告寫「cid007-synth 面 0/3 = 最難題型」,**實際 synth 閘一次都沒跑到** | **判讀錯置**:verifier「第一個 FAIL 即停」下,把抽樣層(題型)當成失敗面(哪個 verifier)| 報告更正(§4 判讀 3):synth 面 agent 能力 = 未測 | 分層統計的失敗歸因一律以首個 FAIL verifier 為準 |
+| F12 | 26 個 agent 失敗裡至少 4 題(lint 2 + 編譯 2)是「有回饋就一分鐘」的失敗,單發協定卻全記為能力不足 | **協定限制**:禁工具 + 單發 = 盲寫;單發分數量的是「盲寫」,不是「設計」 | —(非 bug;量測協定的邊界)| agent-in-loop 落地:`ab.py feedback` + `run --rounds`(§4.6)+ `feedback-1` 協定實測(SL5 行)|
 
 ### 1.3 反思結論(一句話)
 
@@ -104,7 +109,7 @@
 | **SL1 chaos 閘**(監管者自保)✅(2026-12-14,`050d4b870`) | 4 支閘進 verify:①掛死題 × 短預算 → 行程群組終止 + 零殘留(實證同款);②白名單外 config 拒收;③stub 無副產物 → validity 拒收;④SIGPIPE 場景(detail log 全量落盤)| demo/cocotb2-demo + sky130 selftest | verify 89→93 全綠;chaos 閘本身跑 <60s(**構面 ②④**) |
 | **SL2 轉錄時自檢**(殺靜默壞題)✅(2026-12-14;實測:`harness-error` 1→0、overall 交集 202 題零差;**測量面 209→208**(新拒 7 + 解鎖 6,超出原驗收字面 — 轉錄正確性演進,詳 baseline-metrics §6)| 產生器在寫完 taskpack 後自跑:①公開解正向控制(ADB 類);②CVDP 類 = stub(context 複製)跑 verifier → 判「sim 有跑」(非 harness-error)才收題;③萃取器單元自檢(合成 runner 樣本 = §1.2 F1 的每個形)| CVDP 產生器 + ADB 產生器 | 重生 pack 後:209 題 verdict 與分數檔零差(改變僅限 harness-error 減少);合成樣本自檢全綠(**構面 ②③④**) |
 | **SL3 解鎖桶**(coverage 迴圈)✅(2026-12-14;`e07e854d4`+`65c483a81`;實測:測量面 208→**268**(解鎖 60:評估器 +20、cid007 face +40;原計畫 +69 估計基於 v1 舊拒收分布,SL2 後權威桶 = cid007 37+3、ambig 17、bad_params 11;白名單外 8 題維持拒收不硬湊)| ①決定性評估器(seed 固定 RNG SEED=20261214 + 白名單算式,literal 快路徑不變);②cid007 synth/lint face(官方 compose 第二 service;判準軸逐題解析 MODE/STRICT_REGEX/ASSERT_RC;before 重 synth 基線 = 口徑差已記)| CVDP 全集 | 既有 208 題 byte-identical;兩輪 sweep **268/268 零差**;harness-error 維持 **0**;官方 runner oracle 對拍 20/20;S0 樣本 78(56+22 face);煙囪全量 268 reject=0;verify 93→**95** 兩平台(darwin 95/0/0 + linux 容器 95/0/0,`PHASES=verify` u22gcc13 標準樹)(**構面 ②③⑤**)|
-| **SL4 A/B harness diff**(= AB5)| harness 變更 = 舊版 vs 新版各跑全量 → 逐題 verdict diff 進 docs(變更即 diff,不 leap of faith)| CVDP 209 全集 | 每次迭代階段的 diff 摘要落 `baseline-metrics.md`(附 build wall-time 對照);兩版零差 = 行為不變證明(**構面 ①②③④**) |
+| **SL4 A/B harness diff**(= AB5)✅ 協定落地 + 首次實跑(2026-12-16) | 協定收進 repo:`ab.py sweep`(全 pack 逐題 run — 基線掃描從 repo 即可重現,不再靠 repo 外臨時腳本)+ `ab.py diff <舊 results> <新 results>`(依題分數逐題 diff;`PASS→FAIL` = rc 1);**變更即 diff**:舊版結果為 A、新版對同一測量面跑 sweep / verify 為 B,摘要落 `baseline-metrics.md` §6 | 全 pack 275(stub)+ agent 面 63 | 首次實跑(本輪 harness 變更:feedback / rounds / 呼叫計數 / report):stub 面 **268/268 零差**(A = `_builds/sl3-full/sweep1`,B = `_builds/sl4-ab/sweep-new`;另 7 個 demo/seed pack 是舊 sweep 沒涵蓋的單邊)、agent 面 **63/63 零差**(run3 舊碼 vs run4 新碼);工具鏈未動 → 本輪無 build wall-time 對照(**構面 ②③④**;① 待工具鏈變更時才計)|
 | **SL5 agent-in-loop**(能力分數)| `--cmd` 指向確定性 agent(含 harness 回饋的重試腳本)→ 第一次**高於 stub 基線**的能力分數;工具呼叫計數 shim(AB1b)量效率 | CVDP 209 + AB3 + AB4 | 分數檔新增 agent 欄;PASS 數 > 0 並附逐題失敗分類(`harness-error=0`);兩次 run 零差仍成立(**構面 ②③⑤**) |
 
 ### 4.1 構面↔階段覆蓋矩陣

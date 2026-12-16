@@ -100,3 +100,38 @@ stub 基線對照:CVDP 60 樣本的 stub 桶本為 0% 通過;**agent 分數 = 60
   (result.json + 各 verifier log)
 - 選題:`_builds/probe/selection.tsv` + `select.py`(決定性;配額表在檔尾)
 - agent↔派工對照:`_builds/probe/wave*_map.txt`(重派史全記錄)
+- run-1 終態快照與零差對照:`_builds/probe/work_run1/`(以後改 `cp -Rp` 留 mtime)、
+  `final_run{1,2,3}.tsv`(run2 ≡ run3:63/63)
+
+## 7. 反思:子代理為何失敗(派工層死因帳;2026-12-16)
+
+> **一句話**:不是模型全面失效 — 63 題有 37 題通過機判。派工層的混亂來自 **runner
+> 自己的兩個協定錯誤**(把長考當掛死而盲重派、多寫入者共用同一個 `solution/`),
+> 加上一個 **模型上限 × 任務書的交互**(單次回覆輸出上限);任務層的失敗則主要是
+> **量測協定的限制**(禁工具 + 單發 = 盲寫、零回饋)。
+
+**派工層(84 派 / 63 題;證據 = `_builds/probe/wave*_map.txt` + `dispatch_*.start` +
+work 檔 mtime vs 最終 verify 時間)**:
+
+| 死因 | 規模 | 誰的責任 | 證據 | 修正(本輪落地)|
+|---|---|---|---|---|
+| **盲重派**:15 分鐘 stall 報告被當成掛死 | 3 派(wave1:encoder ×2、Serial_Line ×1)| runner | wave1_map 記 `hung-15min-nothing`;原案後來都醒來交付 | stall ≠ 死亡 |
+| **重派後原案晚醒 → 多寫入者互撞** | 21 次重派裡至少 10 題同檔被輪流覆寫;3 題在「定稿重驗」後仍有寫入(gcd_0045 +67 分 → 判決翻盤;interrupt_controller +60、sync_lifo +42 → 判決不變)| runner | 終態快照 + 全量重驗才現形 | 每嘗試**獨立目錄**(`a2/solution/`)+ `DONE` 標記收案 + 收案後全量重驗對帳 |
+| **output-token-max 無聲死** | 6 派零產出(VGA ×3、ahuja ×2、analog mux ×1);另 encoder / gcd_0045 前二派在重派當下零產出,但**最後都有交付**(= 零產出 ≠ 死亡)| 模型上限 × 任務書 | 終止通知一行 `response exceeded output token maximum`;死前不落檔 | 任務書改**先落盤再完美**(開工先寫可編譯第一版)+ 每次回覆只做一件事 + 大檔分段 |
+| 正常交付 | 其餘 | — | — | — |
+
+**任務層(26 FAIL)** — 失敗面(首個 FAIL verifier)拆解:
+
+| 失敗面 | 題數 | 性質 | 回饋能不能救 |
+|---|---|---|---|
+| lint 警告(功能模擬已過)| 2(IIR_filter、elevator_control)| 一行 `%Warning-UNUSEDSIGNAL` / `WIDTHEXPAND` | 一分鐘 |
+| 編譯錯誤 | 2(cont_adder_0042、dot_product_0005)| `syntax error` / `explicit cast` | 一分鐘 |
+| cocotb2 功能斷言 | 19 | 真正的設計錯誤(盲寫)| 看 TB 訊息可否定位 |
+| 類比電氣閘(AB4 mux)| 1 | 需要「改→模擬→看」迴圈 | 單靠文字回饋有限 |
+| 無產出 | 2(vga、ahuja)| = 上面第三種死因 | 先求有 |
+| timeout | 0(gcd_0045 更正後為 PASS)| — | — |
+
+結論:**單發分數量的是「盲寫」,不是「設計」**。至少 4 題的失敗與設計能力無關,
+只是沒人告訴 agent 錯在哪 — 所以 agent-in-loop 的第一個變因是回饋通道
+(`ab.py feedback` + `run --rounds`,[agent-benchmarks.md](agent-benchmarks.md) §4.6),
+而不是換模型或加題。
