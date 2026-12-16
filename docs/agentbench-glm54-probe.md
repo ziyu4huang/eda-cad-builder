@@ -6,7 +6,8 @@
 > §4a 的轉錄優先序。**非官方 Pass@1 協定**(單發 + runner 端容許重派)→
 > 分數屬「方向性對照」,不可直接對照 CVDP 官方排行榜(`comparable: no`)。
 > **後續**:派工層死因帳 = §7;回饋重試實測(agent-in-loop)= §8 —
-> 同題面 **37 → 48 / 63**(feedback-1)→ **49 / 63**(feedback-2)。
+> 同題面 **37 → 48 / 63**(feedback-1)→ **49 / 63**(feedback-2);工具迴圈實測
+> (toolloop-1)= §9 — 同 14 個 FAIL 題 **0 / 14**(瓶頸 = 每步思考量,不是工具)。
 
 ## 1. 方法
 
@@ -267,3 +268,123 @@ work 檔 mtime vs 最終 verify 時間)**:
 - 結算腳本(runner 端):`fb_table.py`(前後對照)、`fb_tests.py`(測例通過數)、
   `fb_final.py`(預算內/終態兩口徑 + 成本)、`fb_merge.sh` + `verify_all.sh`
   (合併終態全量重驗)
+
+## 9. 工具迴圈實測(toolloop-1;2026-12-17)
+
+> **一句話**:同模型、同 14 個 FAIL 題,在回饋協定之上**只多開一件事** — agent 可經
+> `ab.py selfcheck` 自己跑編譯 / lint / synth 面積 / 自備 TB 模擬 / SPICE(上限 20 次/題)。
+> 結果 **0 / 14**(45 分預算口徑亦 0 / 14)、`DONE` 0、全由 runner 硬停收案。分數沒動,
+> 但量到了**迴圈的瓶頸不在工具**:工具呼叫 129 次合計 **14.6 秒**;完成的模型請求裡
+> **69% 的時間在等第一個 token**(`variant max` 的思考階段,中位 11 分/步);90 分內每個
+> agent 只走 4–9 步。下一個變因 = 每步思考量 / 併發數,不是再開工具。
+
+### 9.1 協定(分數標籤 `toolloop-1 / assert + sc / 1 輪`;`comparable: no`)
+
+- **對象**:feedback 終態的 14 個 FAIL 題(CVDP 12 + AB4 2),每題只派 1 次
+  (`subagent-glm54`,GLM-5.4,`variant max`),兩波(7 + 7;04:14 / 04:18 派工)。
+- **變因只有一件**:自檢工具迴圈。`bash sc` = 包裝腳本 → `agentbench.sh selfcheck`
+  (契約見 [tools/agentbench/README.md](../tools/agentbench/README.md)「agent 端自檢」):
+  `compile` / `lint` / `synth`(題目自己的 cid007 閘 + 通用流逐細胞型別面積)/ `sim`
+  (agent 自備 TB)/ `spice`(公開 deck 或自備 deck);每題上限 20 次、工具呼叫上限
+  12 → 40。回饋內容、底稿、先落盤紀律、`DONE` 收案、runner 協定 v2 全部不變。
+- **任務書** = feedback 版 + 自檢段:可讀 `work/spec.md`、`work/src`、`work/feedback.md`、
+  `work/prev`;可寫 `a1/solution/`、`a1/tb/`(自備 TB 不得放進 solution/)、`a1/DONE`;
+  自檢只准透過 `sc`;**禁讀 `private/`、禁讀 taskpack 目錄、禁直接呼叫工具**;紀律 =
+  複製 prev → 寫 TB 重現失敗 → 修 → 自檢通過;最後 `bash sc` 編譯 OK 才落 `DONE`。
+- **洩漏邊界**:selfcheck 永不執行私有 verifier(cocotb2 / ngspice-sky130 / orfs-sky130)、
+  `private/` 路徑一律拒收(rc 2)、輸出過私有識別字過濾。收案後稽核
+  (`tl_leak_audit.py`:只存在於私有 TB 的識別字有沒有出現在 `a1/`)= **0**(4 筆通用詞
+  命中 `expected` / `assertion` / `RisingEdge`,逐筆看是自備 TB 的 `$display` 字串與註解)。
+  `ab.py check` 對 agent 產物有結構性誤報,不適用(計畫 §1.2 F21)。
+- **收案**:45 分預算點快照收案(04:58 / 05:03);硬停後(05:43 / 05:46)全 14 題重收;
+  合併終態(`_builds/probe/work_tl/`)全量重驗 63 題並與逐題收案帳對帳。
+- **用量來源**:硬停的 agent 沒有完成通知 → 改以唯讀查 ZCode 本機 usage DB
+  (`model_usage` / `tool_usage`,逐請求;`~/.zcode/cli/db/db.sqlite`)。token 口徑 =
+  逐請求 input + output(reasoning 未記),與 §8.5 的完成通知口徑不可直接比。
+
+### 9.2 結果(14 題)
+
+| 題 | 回饋輪終態(feedback-2)| 工具迴圈終態(toolloop-1)| 自檢 | 自備 TB | 交付 |
+|---|---|---|---|---|---|
+| 64b66b_encoder_0022 | FAIL / 功能 13/13,synth cells −1.95%(需 −20%)| FAIL / **compile-error**(28 個語法錯)| compile×2 sim×2 synth×2 | 2 | 有改 |
+| String_to_ASCII_0001 | FAIL / 功能 0/1 | FAIL / 功能 0/1 | sim×1 | 1 | 有改 |
+| axi_stream_upscale_0001 | FAIL / 功能 0/1 | FAIL / 功能 0/1 | sim×1 | 1 | 未改 |
+| digital_stopwatch_0012 | FAIL / 功能 0/1 | FAIL / 功能 0/1 | sim×1 | 1 | 未改 |
+| hebbian_rule_0012 | FAIL / 功能 0/1 | FAIL / 功能 0/1 | compile×1 sim×3 | 1 | 有改 |
+| interrupt_controller_0014 | FAIL / 功能 0/1 | FAIL / 功能 0/1 | sim×2 | 2 | 有改 |
+| microcode_sequencer_0001 | FAIL / 功能 0/1 | FAIL / 功能 0/1 | sim×1 | 1 | 有改 |
+| perf_counters_0001 | FAIL / 功能 1/2 | FAIL / 功能 1/2 | — | 0 | 未改 |
+| simple_spi_0001 | FAIL / 功能 0/1 | FAIL / 功能 0/1 | sim×2 | 1 | 有改 |
+| static_branch_predict_0001 | FAIL / 功能 0/1 | FAIL / 功能 0/1 | sim×1 | 1 | 未改 |
+| vga_controller_0026 | FAIL / 功能 1/1,synth cells −32.8%(需 −49%)| FAIL / 功能 1/1,synth cells −32.8% | compile×1 synth×1 | 0 | 未改 |
+| wb2ahb_0001 | FAIL / 功能 0/1 | FAIL / 功能 0/1 | sim×2 | 1 | 有改 |
+| ahuja-pvt(AB4)| FAIL / ngspice 量化閘 | FAIL / 同 | — | 0 | 未改 |
+| analog mux(AB4)| FAIL / ngspice 量化閘 | FAIL / 同 | — | 0 | 未改 |
+
+- **0 翻轉 / 13 同面 / 1 失敗面退步 / 0 失敗面推進**。退步 = encoder:agent 把兩組 64 位
+  暫存器合併重寫,05:00 第一次回頭自檢就抓出 28 個語法錯,05:35 最後一次自檢(sim)還有
+  16 個,硬停時不可編譯(上一輪是功能 13/13、只差面積)。
+- **總分不變:49 / 63**(CVDP 48/60 + AB3 1/1 + AB4 0/2);樣本面五桶
+  pass **49** / tb-fail **13** / compile-error **1** / validity 0 / timeout 0 / harness-error 0。
+  **45 分預算口徑 0 / 14**(兩波快照合計只呼叫過 12 次自檢)。
+- **工具用得很省**:自檢 **23 次**(上限 280;compile 4 / synth 3 / sim 16、lint 0 —
+  本面 lint 閘的題已在上一輪過關),10 題寫了 12 個自備 TB,3 題(ahuja、analog mux、
+  perf_counters)一次都沒呼叫;交付 7 題有改、7 題未改;`DONE` 0。
+- **自檢有抓到真問題的 7 次**:encoder synth 面積閘未過 ×2、compile 28 個語法錯、sim 編譯
+  錯 ×2(28 → 16 個);vga synth 面積閘未過;static_branch_predict 自備 TB 編譯錯 62 個。
+  但每題只轉 1–3 輪就到硬停,沒有收斂機會。
+- **自備 TB 驗的是 agent 自己的讀法**:16 次 sim 裡 **13 次 rc 0(通過)**,而這些交付全部
+  仍過不了隱藏 TB — 包括 3 題交付根本沒改(axi_stream_upscale、digital_stopwatch、
+  microcode_sequencer):已知有錯的底稿,在 agent 自己的 TB 上是綠的。任務書的「寫 TB
+  重現失敗」沒有生效:assert 級回饋不足以讓 agent 寫出會紅的 TB。
+
+### 9.3 時間去哪了(usage DB;85 個模型請求)
+
+| 指標 | toolloop-1(14 題)| feedback 輪・同 14 題 | feedback 輪・其餘題 |
+|---|---|---|---|
+| 派工 / 完成請求 | 14 / 70(另 14 個硬停時進行中、1 error)| 18 / 131 | 13 / 184 |
+| 請求時長 p50 / p90 / max | **957 / 1773 / 2238 s** | 333 / 1013 / 1686 s | 21 / 799 / 2297 s |
+| 等首 token p50 / p75 / p90 | **668 / 1126 / 1188 s** | 253 / 652 / 929 s | 6 / 169 / 370 s |
+| 時間拆分(完成請求)| 等首 token **697 分(69%)**/ 生成 320 分 / 工具 **0.25 分** | 775 分(72%)/ 307 分 | 397 分(61%)/ 249 分 |
+| 工具呼叫 | 129(Read 57 / Bash 39 / Write 17 / Edit 16)| 132 | 186 |
+| token(in + out)| **5.19M**(3.45M / 1.74M);中位 34 萬/派、最大 96 萬 | 7.3M | 11.5M |
+| 每請求 input 中位 / 最後一步 | 2.1 萬 / 10.4 萬 | 2.6 萬 / 7.0 萬 | — |
+
+- **`finish_reason = length` × 5**(String_to_ASCII、digital_stopwatch ×2、
+  microcode_sequencer、perf_counters):out = 128000、**0 工具呼叫**,合計 **125 分鐘**全損 —
+  F10(output-token-max 無聲死)的純形。單請求 out ≥ 5 萬 token 另有 9 個(合計 236 分)。
+- 生成吞吐穩定 ~104 tok/s;同一時刻最多 13 個請求在生成(provider 併發 ≥ 13)。
+- **判讀(推論)**:等首 token 的 p75–p90 聚在 1100–1200 s ≈ 128k token ÷ 105 tok/s,與輸出
+  上限同值 → `variant max` 的思考階段打滿同一個 128k 上限。DB 不記 reasoning token,
+  這一點待下一輪以「降思考量」直接驗證。
+- **同題延遲 ×2.7**(請求時長中位 333 → 957 s)的候選原因:① 工具迴圈的任務框架讓每步
+  想更久;② 14 個長考 agent 同時跑的排隊。上下文不是主因(每請求 input 中位反而略低)。
+  現有資料無法分離 ①② — 下一輪先降並發(≤ 4)再量。
+
+### 9.4 判讀與教訓
+
+1. **開工具 ≠ 有迴圈**:迴圈要轉得起來,每步要短。本輪每步中位 16 分、工具只佔 0.03%
+   的時間 — 再多工具也沒用。**下一個變因 = 每步思考量(`variant` max → 中)與 / 或
+   併發數**,同 14 題、同工具、只換這一件。
+2. **「15 分鐘無進度」的 stall 回報 = 思考階段的常態**:完成請求時長中位 957 s,幾乎每個
+   agent 都反覆觸發 stall 回報 —「stall ≠ 死亡」(F8)再次成立;本輪盲重派 0。
+3. **F10 以純形復發**:5 個請求打滿 128k、0 工具呼叫。硬上限下「想太久」與「寫太長」
+   是同一個死法;任務書的「每個回覆只做一件事」壓不住思考量。
+4. **自檢工具有效,但被用得太晚、TB 會自證**:encoder 盲寫 36 分鐘後第一次自檢就抓出
+   28 個語法錯;而自備 TB 16 次裡 13 次通過、交付卻全軍覆沒。要讓迴圈產生訊號,得給
+   agent **會紅的測試**(回饋帶可重現的失敗情境,或公開面的參考向量),否則 sim 只是
+   自我確認。任務書也應把「每次改檔後立刻 `bash sc`」放在改檔之前講。
+5. **退步要如實記**:encoder 失敗面退步(功能 13/13 → 編譯錯);合併終態帳 49 / 13 / 1。
+6. **硬停 agent 的用量可以補算**:唯讀查 usage DB(`session_id LIKE
+   'sess_subagent_agent_<id>%'`)即得逐請求 token、ttft、工具呼叫 — 以後 kill 掉的派工
+   不必記「無數」,而且這是判別「排隊 / 長思考 / 工具慢」的直接證據。
+
+### 9.5 證據指針
+
+- 逐題收案帳:`_builds/probe/ledger_tl.tsv`;合併終態重驗 `_builds/probe/final_tl.tsv`
+  (`results_tlfinal/`);對帳 `tl_reconcile.py`(toolloop 14 題差 0、其餘 49 題差 0)
+- 用量與時間:`_builds/probe/tl_dispatch_usage.tsv`(`tl_model_usage.py`)、
+  `tl_timing.py`(結束原因 / ttft / 並發時間線);每題自檢 / TB / 改動:`tl_usage.py`、
+  `tl_table.py`;洩漏稽核:`tl_leak_audit.py`
+- 每題工作目錄:`_builds/probe/tl/<task>/{work,a1}/`(`a1/selfcheck.jsonl` = agent 端
+  呼叫記錄;`a1/final/solution` = 收案快照;`verify-a1.log`);派工波次:`tl_wave_map.txt`

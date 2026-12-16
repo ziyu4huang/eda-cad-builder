@@ -238,6 +238,9 @@ Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也�
 | 衍生 sweep 鍵算成 0(例:`ADDR_WIDTH = ceil(log2(DATA_WIDTH))` 得 ADDR_WIDTH=0)| sweep 變數在函式簽名帶預設值(`DATA_WIDTH: int = 0`)→ literal 路徑把它當「靜態可解」,依賴它的衍生鍵以 0 計 | sweep 變數**即使有簽名預設也優先視為依賴葉**(逐組態帶值);literal 預設只留給真靜態名 |
 | seeded 展開的清單含重複組態時,抽樣值被合併(10 組態相異僅 6,照官方應逐次重抽)| memo 以 `(運算式, 組態)` 為鍵 → 同組態第二次出現命中快取,不重抽 rng | memo 鍵加叫用序(`'#inv'` 非識別字、不可能被引用)→ 重複組態也逐次抽(官方每次叫用 test 都重抽)|
 | tmux/新 shell 裡跑 CVDP sweep,大量題 class 變 harness-error(SL2 首輪實測 64 題)| 新 shell 沒有 stage 環境:ab.py 呼叫的 cocotb2 verifier 找不到 `vvp`/`iverilog`/stage python(LD 缺)→ verifier 全炸 = **harness-error 桶被汙染,分數面整批作廢** | 跑 sweep 前必 `export PATH="$PWD/output/stage/bin:$PATH"` + `export LD_LIBRARY_PATH="$PWD/output/stage/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"`(tmux 每個新 session 都要;單題驗證同理)|
+| `sweep --roots tools/agentbench/taskpack/…`(相對路徑)後 3 題變 harness-error / compile-error(`cp: …/public/deps/…sv: No such file`);同一 stub 指令用預設絕對 roots 零差 — SL4 A/B 才現形 | `_find_packs` 把 roots 原樣串成 pack 路徑 → 相對;`AB_SRCS`(固定依賴源)跟著相對,而 verifier 的 cwd 是 rundir。`AB_TB` 早有絕對化、`AB_SRCS` 漏了 | pack 路徑一律絕對化 + `AB_SRCS` 絕對化(`8c7ba91ba`);selftest 第 12 斷言 = 相對 `--roots` × 帶 `srcs` 的題必須是 tb-fail。教訓:**A/B 的 B 面換一種呼叫方式再跑一次**(絕對 / 相對 roots),單一呼叫方式會把呼叫端的假設一起複製、抓不到路徑類 bug |
+| `ab.py check`(AB5 污染檢查)拿去掃 agent 的交付與自備 TB,報數十筆「私有識別字外洩」,逐筆看全不是洩漏 | **結構性誤報**:題目模組名 = synth 面 `private/face/before/<top>.sv` 的檔名 stem;測例函數名 = hidden TB 的檔名 stem(assert 級回饋通道本來就會給)。`check` 的設計對象是 taskpack,不是 agent 產品 | agent 產品的洩漏稽核改看「私有專有詞」= 只存在於私有 TB、且不在公開面 / 回饋 / 上一輪交付 / 題目宣告(top、埠)的識別字有沒有出現在交付裡(runner 端 `tl_leak_audit.py`;toolloop-1 = 0,4 筆通用詞命中皆為 `$display` 字串)|
+| 以 `rc == 1` 判 iverilog 失敗會漏:`selfcheck.jsonl` 裡出現 `rc: 28` / `rc: 62`,看起來像異常碼 | iverilog 的 exit status = **錯誤個數**(28 個 syntax error ↔ rc 28),不是 0/1;`$fatal` 的 vvp 才是 1 | 判失敗一律 `rc != 0`;記錄欄位的語義寫進契約(README「log 欄位」),不要讓讀表的人猜 |
 
 ## LLM 子代理派工(SL5 探針 2026-12-15/16;runner 端教訓,協定見 docs/agentbench-glm54-probe.md §5)
 
@@ -251,6 +254,8 @@ Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也�
 | 回饋重試時 runner 在提示裡「解讀」回饋給錯方向:把回饋行裡的 `10000` 說成「4-bit 全 1 = 16」(其實是十進位一萬),代理照提示改,停在同一失敗面(simple_spi_0001) | runner(主代理)自己對回饋做換算與判讀;提示的權威性高於回饋行,代理被誤導 | runner 提示只**逐字引用** `feedback.md` 的行:不換算、不加診斷;真要給判斷,標明「runner 猜測,以回饋行為準」 |
 | 等「代理完成通知」才收案 → 收案被拖慢;反過來太早收案又會被晚寫翻盤(上表 gcd_0045) | 代理落 `DONE` 後還會再跑一輪長考/總結回覆,通知比 `DONE` 晚 **0–17 分**(中位 ~4 分);「沒動靜」與「已終止」是兩件事 | 收案觸發 = `DONE` 落檔 → 快照(`cp -Rp`)→ 對快照 verify;45 分預算到期仍無 `DONE` = 快照收案並標「快照」;之後晚到 `DONE` / 90 分硬停 → 重收覆蓋;全部收完做全量重驗對帳 |
 | 禁工具之下,回饋重試把「功能 1/2」改成「編譯不過」還落了 `DONE`(perf_counters_0001:`CNT_W'd1` 拿參數當 sized literal 位寬,iverilog 報 syntax error) | 代理看不到編譯結果,盲改後自認完成;編譯/lint 診斷要等**下一輪**回饋才拿得到 | 一輪回饋 ≠ 保證進步(退步要如實記帳);編譯/lint 診斷是下一輪最便宜的回饋 → 第二輪優先給;要即時診斷就得開放工具(待測變因) |
+| 工具迴圈開了(selfcheck 上限 20 次/題),14 題仍是 0 過,自檢只用了 23 次;stall 回報每 15 分鐘一輪、看起來像排隊或掛死 | **瓶頸不在工具**:工具呼叫 129 次合計 14.6 秒;完成的模型請求 69% 時間在等第一個 token(`variant max` 每步思考 5–20 分,中位 957 s/請求),90 分內每個 agent 只走 4–9 步;另 5 個請求打滿 128k 輸出、0 工具呼叫(125 分鐘全損) | stall 回報照協定不動作;下一個變因 = 每步思考量(`variant`)與 / 或並發數,同題同工具只換這件;派工前後都用 usage DB 量 ttft 分位當體溫計 |
+| runner 硬停(TaskStop)的 agent,完成通知只有一行「stopped」— 用量(token / 工具 / 時間)與死因都記不到,只能寫「無數」 | killed 的代理不產生用量通知;通知只是 display,不是帳 | 唯讀查 ZCode 本機 usage DB(`~/.zcode/cli/db/db.sqlite` 的 `model_usage` / `tool_usage`,`session_id LIKE 'sess_subagent_agent_<id>%'`):逐請求 token、ttft、`finish_reason`、工具秒數都在;`sqlite3 -readonly` 開,不改庫 |
 
 ## 教訓(流程面)
 

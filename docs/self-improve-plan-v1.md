@@ -53,6 +53,14 @@
 | F15 | 禁工具下,回饋重試把功能 1/2 改成編譯不過還落 `DONE`(perf_counters)| **盲改**:代理看不到編譯結果,改完自認完成 | 第二輪給編譯診斷 → 一行修回 1/2 | 一輪回饋 ≠ 保證進步;開放工具 = 待測變因 |
 | F16 | synth 面積閘 / 類比量化閘的第二輪 45 分只複製底稿就停(encoder、vga、analog mux)| **回饋只有數字、沒有診斷**:代理不知道哪裡耗面積、為什麼串音不夠 | 如實記零進展 | 開放工具迴圈(yosys 逐模組面積 / ngspice 重跑)= 下一個變因 |
 | F17 | 兩題的回饋資訊量不足:digital_stopwatch_0012 的 TB 只印 `test_timer failed`(無期望/實際值);static_branch_predict 的規格 Interface 段漏列 `register_addr_i`(TB 以名稱存取),例題與標準解碼不一致(agent 回報)| **題目側品質**:TB 診斷輸出貧乏 / 規格與 TB 不一致 | 如實記;agent 自行補埠仍 FAIL | 候選 SL2 重審題(規格 ↔ TB 一致性檢查)|
+| F18 | SL4 A/B 的 B 面改用相對路徑 `sweep --roots …` → 3 題變 harness-error / compile-error(`cp: … No such file`;絕對路徑時 275/275 零差)| **路徑口徑不一致**:`_find_packs` 回相對 pack 路徑 → `AB_SRCS` 相對 → verifier 的 cwd 是 rundir | pack 路徑與 `AB_SRCS` 一律 abspath;selftest 第 12 斷言(相對 roots 對含 `srcs` 的 pack 依賴源不失效)| A/B 的 B 面要換呼叫形式(路徑寫法也是介面)|
+| F19 | verify.sh 執行中改了 ab.py(「長跑中編輯腳本」舊坑復發 +1)| **修正與驗證並行**:同一輪又改被測物又跑驗證 | 對終態 code 重跑 verify 96/0/0 + audit PASS | 驗證開跑後凍結被測檔;舊坑計數如實 +1(baseline-metrics §3.2)|
+| F20 | ahuja pack 沒有公開 deck(`public/starter/testbench/` 只有 README.md)→ `sc spice` 對該題沒有現成 deck 可跑 | **轉錄缺口**:AB4 兩題只有 analog mux 帶 starter deck | 任務書改為 agent 自備 deck(`sc spice <deck>`) | SL2 重審:公開面完整性(README 提到、檔案不在)|
+| F21 | `ab.py check`(AB5 污染檢查)對 agent 產物 64 筆命中,逐筆看全非洩漏 | **結構性誤報**:模組名 = synth 面 `before/<top>.sv` 檔名 stem;測例函數名 = hidden TB 檔名 stem(回饋通道本來就給)| toolloop 洩漏稽核改看「私有專有詞」(`tl_leak_audit.py`:只存在於私有 TB、且不在公開面 / 回饋 / 上一輪交付 / 題目宣告的識別字)| AB5 對 agent 產品的判準要分「私有檔名衍生詞」與「私有內容詞」|
+| F22 | `selfcheck.jsonl` 的 `rc` 欄在 compile / sim 是 iverilog 的**錯誤數**(實測 rc 28 ↔ 28 個 error),不是 0/1 | **記錄欄位語義未定義**:直接落工具 returncode(iverilog 以錯誤數為 exit status)| 讀表一律以 `rc != 0` 判;harness 端正規化列小修 | 記錄欄位語義寫進 README(selfcheck 段)|
+| F23 | 工具迴圈開了,14 題 **0 / 14**,自檢只用了 23 / 280 次;每題 1–3 輪就到硬停 | **瓶頸不在工具**:工具呼叫 129 次合計 14.6 秒;完成的模型請求 69% 時間在等首 token(`variant max` 每步思考 5–20 分),90 分內每個 agent 只走 4–9 步 | 如實記零增益;用量改查 usage DB(逐請求 ttft)| SL5-b ②:下一個變因 = 每步思考量(`variant`)與 / 或並發數,同題同工具只換這件 |
+| F24 | 自備 TB 的 16 次 sim 有 **13 次 rc 0**,而交付全部仍過不了隱藏 TB(含 3 題交付根本沒改)| **自寫 TB 自證**:TB 驗的是 agent 自己對規格的讀法;assert 級回饋不足以讓 agent 寫出「會紅」的 TB | 如實記;任務書的「寫 TB 重現失敗」改列為待設計 | 回饋通道要帶**可重現的失敗情境**(或公開面參考向量)才有訊號 — 候選 SL2 / 回饋通道變因 |
+| F25 | 硬停(TaskStop)的 agent 沒有完成通知,用量(工具 / token / 時間)記不到 | **收案口徑缺口**:killed 代理只有一行「stopped」 | 唯讀查 ZCode 本機 usage DB(`model_usage` / `tool_usage`,by 子 session)逐請求補算 | 用量與時間拆分(ttft / 生成 / 工具)常態化 — 判別排隊 / 長思考 / 工具慢的直接證據 |
 
 ### 1.3 反思結論(一句話)
 
@@ -90,6 +98,28 @@
 — 第二圈的修正讓**分數**動了(+12),而第一圈(SL0–SL4)動的都是測量系統本身;
 兩圈都遵守「一次一個變因 + 機判 diff 入帳」。新的燃料:45 分預算太緊(3 個
 翻轉晚到)、synth / 類比面的回饋只有數字沒有診斷、TB 不印期望值、規格漏列埠。
+
+### 1.2d 迴圈第三圈已實跑(2026-12-17;SL5-b ① 工具迴圈)
+
+```
+量測  同 14 個 FAIL 題(上一圈終態)→ 開放 agent 端自檢工具迴圈(selfcheck,上限 20 次/題)
+分類  §1.2 F18–F25:harness 面 3(相對 roots 依賴源、AB5 對 agent 產品誤報、iverilog exit
+      status)+ 轉錄面 1(ahuja 無公開 deck)+ 流程面 1(長跑中編輯腳本復發)
+      + 協定 × 模型上限 2(每步思考量、自證的自備 TB)
+      + 收案口徑 1(硬停 agent 無用量通知 → usage DB 補算)
+修    harness:ab.py selfcheck(compile/lint/synth/sim/spice + 呼叫預算)
+      + pack 路徑 / AB_SRCS 絕對化;selftest 十一 → 十二斷言
+回歸  verify 96/0/0 兩平台 + audit PASS(代碼 8c7ba91ba;darwin + linux docker 斷網)
+      SL4 A/B 零差:stub 275/275、agent 面 63/63(49 題新舊碼 + 14 題收案帳對帳)
+重測  14 題各派 1 次:0 / 14(45 分口徑亦 0);63 題面 49 / 63 不變(五桶 49/13/1/0/0)
+      時間去哪了:工具 129 次 14.6 秒;完成請求 69% 在等首 token;length ×5(125 分全損)
+入帳  baseline-metrics §0②③⑤ / §2 / §3.2 / §4 / §5 / §6;探針報告 §9
+```
+
+— 第三圈的修正落在 harness(工具迴圈落地),**分數沒動** — 但量到了變因的順序:
+迴圈的瓶頸是每步思考量(`variant max`),工具還沒輪到。零增益也是一圈:量測系統多了
+`selfcheck`、用量可從 usage DB 補算、瓶頸從「猜」變成「有分位數」。新的燃料:
+思考量 / 並發(下一個變因)、自備 TB 自證、回饋要帶可重現的失敗情境。
 
 ## 2. 失敗分類學(迴圈的羅盤)
 
@@ -134,6 +164,7 @@
 | **SL3 解鎖桶**(coverage 迴圈)✅(2026-12-14;`e07e854d4`+`65c483a81`;實測:測量面 208→**268**(解鎖 60:評估器 +20、cid007 face +40;原計畫 +69 估計基於 v1 舊拒收分布,SL2 後權威桶 = cid007 37+3、ambig 17、bad_params 11;白名單外 8 題維持拒收不硬湊)| ①決定性評估器(seed 固定 RNG SEED=20261214 + 白名單算式,literal 快路徑不變);②cid007 synth/lint face(官方 compose 第二 service;判準軸逐題解析 MODE/STRICT_REGEX/ASSERT_RC;before 重 synth 基線 = 口徑差已記)| CVDP 全集 | 既有 208 題 byte-identical;兩輪 sweep **268/268 零差**;harness-error 維持 **0**;官方 runner oracle 對拍 20/20;S0 樣本 78(56+22 face);煙囪全量 268 reject=0;verify 93→**95** 兩平台(darwin 95/0/0 + linux 容器 95/0/0,`PHASES=verify` u22gcc13 標準樹)(**構面 ②③⑤**)|
 | **SL4 A/B harness diff**(= AB5)✅ 協定落地 + 首次實跑(2026-12-16) | 協定收進 repo:`ab.py sweep`(全 pack 逐題 run — 基線掃描從 repo 即可重現,不再靠 repo 外臨時腳本)+ `ab.py diff <舊 results> <新 results>`(依題分數逐題 diff;`PASS→FAIL` = rc 1);**變更即 diff**:舊版結果為 A、新版對同一測量面跑 sweep / verify 為 B,摘要落 `baseline-metrics.md` §6 | 全 pack 275(stub)+ agent 面 63 | 首次實跑(本輪 harness 變更:feedback / rounds / 呼叫計數 / report):stub 面 **268/268 零差**(A = `_builds/sl3-full/sweep1`,B = `_builds/sl4-ab/sweep-new`;另 7 個 demo/seed pack 是舊 sweep 沒涵蓋的單邊)、agent 面 **63/63 零差**(run3 舊碼 vs run4 新碼);工具鏈未動 → 本輪無 build wall-time 對照(**構面 ②③④**;① 待工具鏈變更時才計)|
 | **SL5 agent-in-loop**(能力分數)✅ 於 63 題分層樣本面實跑(2026-12-16;全量 268 待排)| harness 回饋通道(`ab.py feedback`:private 判決訊號的白名單過濾,level = outcome / assert)+ `run --rounds` 重試迴圈 + AB1b 工具呼叫計數 shim(rundir shim,`rounds.json` 記 `calls`)+ runner 端派工協定 v2(stall ≠ 死亡、每嘗試獨立目錄、`DONE` 快照收案、收案後全量重驗;探針報告 §5/§8)| CVDP 60 分層樣本 + AB3 1 + AB4 2 = 63 題 | 分數(標協定,`comparable: no`):單發 **37/63** → feedback-1 **48/63**(45 分預算內 45/63)→ feedback-2 **49/63**;逐題失敗 class 分布入帳、`harness-error=0`;AB1b:工具呼叫中位 7/派(上限 12)、token 中位 38.5 萬/派;「兩次 run 零差」在 agent 面的定義 = **量測管線對固定落盤產物零差**(run2≡run3≡run4,63/63)— agent 本身非確定性,重派重跑的分數不保證相同;全量 268 的 agent run 成本 = 億級 token,待排(**構面 ②③⑤**)|
+| **SL5-b ① 工具迴圈**(能力分數;第二個變因)✅ 實跑(2026-12-17;結果 = 零增益 + 瓶頸判定;`dbb23ba12`+`5c1885e79`+`8c7ba91ba`)| harness:`ab.py selfcheck`(compile / lint / synth 面積 / sim 自備 TB / spice;呼叫預算 = AB1b agent 端計數;永不跑私有 verifier)+ pack 路徑絕對化;selftest 十二斷言;runner 端包裝腳本 + 洩漏稽核(私有專有詞)| feedback 終態的 14 個 FAIL 題(CVDP 12 + AB4 2),各派 1 次 | **0 / 14**(45 分預算口徑亦 0),63 題面 **49/63 不變**(五桶 49/13/1/0/0);自檢 23/280、洩漏稽核 0、`harness-error=0`;回歸 verify 96/0/0 兩平台 + SL4 A/B 零差。時間拆分(usage DB):工具 14.6 秒、完成請求 69% 在等首 token、`length` ×5 → **瓶頸 = 每步思考量,下一個變因 = `variant` / 並發**(探針報告 §9;**構面 ②③④⑤**)|
 
 ### 4.1 構面↔階段覆蓋矩陣
 

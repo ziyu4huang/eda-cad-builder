@@ -138,10 +138,21 @@ CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
       `harness-error=0`;AB1b 首批 = 工具呼叫中位 7/派、token 中位 38.5 萬/派;
       「兩次 run 零差」= 量測管線對固定落盤產物零差(run2≡run3≡run4,63/63);
       runner 協定 v2(每嘗試獨立目錄、`DONE` 快照收案、收案後全量重驗)= 探針報告 §5/§8
-- [ ] SL5-b 回饋迴圈第二個變因(擇一):①開放工具迴圈(synth 面積 / 類比量化面 —
-      文字回饋只有數字沒有診斷,第二輪 45 分只複製底稿)②預算放寬 60–75 分
-      (3 個翻轉在 59–91 分才到)③SL2 重審題(digital_stopwatch_0012 TB 不印期望值、
-      static_branch_predict 規格漏列 `register_addr_i`)= 計畫 §1.2 F14–F17
+- [x] SL5-b ① 開放工具迴圈 `[②③⑤]` ✅ 實跑 2026-12-17(結果 = 零增益 + 瓶頸判定):
+      harness `ab.py selfcheck`(compile / lint / synth 面積 / sim 自備 TB / spice;呼叫預算 =
+      AB1b agent 端計數;selftest 十二斷言)+ 相對 `--roots` 依賴源修復;SL4 A/B 零差
+      (stub 275/275、agent 63/63)。同 14 個 FAIL 題各派 1 次 → **0 / 14**(45 分口徑亦 0),
+      63 題面 **49/63 不變**;自檢 23 / 280 次、洩漏稽核 0、`harness-error=0`。
+      **瓶頸不在工具**(工具呼叫 129 次合計 14.6 秒):完成的模型請求 69% 時間在等首 token
+      (`variant max` 每步思考 5–20 分),自備 TB 16 次 sim 13 次通過卻全錯(自證)=
+      計畫 §1.2 F18–F25、探針報告 §9
+- [ ] SL5-b ② 下一個變因(先於再擴工具):**每步思考量** — `variant` max → 中 / 高,同 14 題、
+      同工具、並發 ≤ 4(分離排隊);量測點 = usage DB 的 ttft 分位(`_builds/probe/tl_timing.py`)
+      — 或預算放寬 60–75 分(3 個翻轉在 59–91 分才到)— 或 SL2 重審題
+      (digital_stopwatch_0012 TB 不印期望值、static_branch_predict 規格漏列 `register_addr_i`)
+- [ ] SL5-b ③ 回饋要帶「可重現的失敗情境」:assert 級回饋寫不出會紅的 TB(自備 TB 自證,
+      計畫 F24)— 公開面參考向量 / 失敗情境描述(候選 SL2 / 回饋通道變因)
+- [ ] ahuja pack 補公開 deck(`public/starter/testbench/` 只有 README.md;計畫 F20)
 - [ ] SL5-c 全量 268 題面的 agent run(成本 = 億級 token;先跑 SL5-b 再排)
 
 ## G. Benchmark 收錄擴充(2026-12-16 VeriScope 落地後的後續線)

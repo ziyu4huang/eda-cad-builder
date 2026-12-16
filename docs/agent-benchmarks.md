@@ -254,6 +254,32 @@ leaderboard 對照。已轉錄(2026-12-16 現況):
    只有數字沒有診斷 → 第二輪零進展,所以下一個變因 = 「agent 端工具迴圈」或「預算
    放寬」(逐題帳與教訓 = 探針報告 §8)。
 
+### 4.7 agent 端工具迴圈(toolloop;2026-12-17 落地 + 首次實測)
+
+> 動機:§4.6 的第二輪在 synth 面積 / 類比量化面零進展 — 回饋只有數字、沒有「哪裡耗
+> 面積 / 為什麼串音不夠」的診斷 → 第二個變因 = 開放 agent 端工具迴圈(AB1b 的 agent 端
+> 工具計數從此開始有意義)。
+
+1. **通道**:`ab.py selfcheck <taskpack> <solution> [--kind K]… [--tb F]… [--deck F]
+   [--budget N] --log F.jsonl` = agent 在一輪內自己跑的檢查面,**只含不需要隱藏 TB 的
+   資訊**:`compile` / `lint` / `synth`(題目自己的 cid007 閘 + 通用流逐細胞型別面積)/
+   `sim`(agent 自備 TB)/ `spice`(公開 deck 或自備 deck)。永不執行私有 verifier
+   (cocotb2 / ngspice-sky130 / orfs-sky130)、`private/` 路徑拒收、輸出過私有識別字
+   過濾 → 洩漏邊界不變(契約 = [README](../tools/agentbench/README.md)「agent 端自檢」)。
+2. **呼叫預算 = AB1b 的 agent 端工具計數**:每次呼叫每個 kind 記一行 JSON 到 `--log`
+   (必填絕對路徑),累計達 `--budget`(預設 20)即拒絕(rc 2)。
+3. **外部 agent 接法**:runner 端包裝腳本(`sc`)綁絕對路徑 / `--log` / `--budget`,agent
+   不必知道 taskpack 路徑;任務書禁讀 `private/`、禁直接呼叫工具。**洩漏稽核別用
+   `ab.py check`**(對 agent 產品有結構性誤報)— 改看「私有專有詞」(探針報告 §9.1)。
+4. **首次實測(2026-12-17;GLM-5.4 `variant max`,同 14 個 FAIL 題各派 1 次、上限
+   20 次/題)**:**0 / 14**,63 題面 49/63 不變;自檢 23 / 280、洩漏稽核 0。時間去哪了:
+   工具 129 次合計 14.6 秒;完成的模型請求 69% 在等首 token(每步思考 5–20 分),90 分內
+   每個 agent 只走 4–9 步;自備 TB 16 次 sim 有 13 次通過而交付全錯(自證)。**結論:
+   迴圈的瓶頸是每步思考量,不是工具** — 下一個變因 = `variant` / 並發;回饋要帶可重現的
+   失敗情境(探針報告 §9)。
+5. **配套修復**:相對 `--roots` 的 sweep 讓 `AB_SRCS` 跟著相對 → 依賴源 cp 不到(SL4 A/B
+   換呼叫形式才現形);pack 路徑一律絕對化 + selftest 第 12 斷言。
+
 ## 5. 分階段
 
 | 階段 | 內容 | 驗收 |

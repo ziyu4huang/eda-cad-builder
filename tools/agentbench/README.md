@@ -105,6 +105,11 @@ cid007 面(CVDP 官方 docker-compose 第二 service 的轉錄;SL3-B)— verifie
 - **呼叫預算**:每次呼叫每個 kind 記一行 JSON 到 `--log`(必填絕對路徑);累計達
   `--budget`(預設 20)即拒絕執行(rc 2)= AB1b 的 agent 端工具計數。rc:全乾淨 0 / 有
   FAIL 1 / 拒收或預算用盡 2。
+- **log 欄位**:`kind` / `ts`(`YYYYMMDD-HHMMSS`)/ `wall`(秒)/ `rc`。`rc` 是該 kind
+  的原始回傳值,**不是 0/1**:compile / sim 記 iverilog 的 exit status(= 錯誤個數,
+  實測 28 個 syntax error ↔ `rc: 28`)、逾時 124、sim 的 vvp rc 依 TB 的 `$fatal` /
+  `$finish` 而定(lint / synth / spice 已正規化為 0/1)→ 統計「有沒有過」一律看
+  `rc != 0`。
 
 預設 kinds = `compile` + 題目有的 `lint` / `synth` 閘。外部 agent 的任務書用一層包裝
 (把 `--tb` 相對路徑轉絕對、綁 `--log` / `--budget`)交給 agent,agent 不必知道 taskpack 路徑。
