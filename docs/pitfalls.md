@@ -239,6 +239,16 @@ Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也�
 | seeded 展開的清單含重複組態時,抽樣值被合併(10 組態相異僅 6,照官方應逐次重抽)| memo 以 `(運算式, 組態)` 為鍵 → 同組態第二次出現命中快取,不重抽 rng | memo 鍵加叫用序(`'#inv'` 非識別字、不可能被引用)→ 重複組態也逐次抽(官方每次叫用 test 都重抽)|
 | tmux/新 shell 裡跑 CVDP sweep,大量題 class 變 harness-error(SL2 首輪實測 64 題)| 新 shell 沒有 stage 環境:ab.py 呼叫的 cocotb2 verifier 找不到 `vvp`/`iverilog`/stage python(LD 缺)→ verifier 全炸 = **harness-error 桶被汙染,分數面整批作廢** | 跑 sweep 前必 `export PATH="$PWD/output/stage/bin:$PATH"` + `export LD_LIBRARY_PATH="$PWD/output/stage/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"`(tmux 每個新 session 都要;單題驗證同理)|
 
+## LLM 子代理派工(SL5 探針 2026-12-15/16;runner 端教訓,協定見 docs/agentbench-glm54-probe.md §5)
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| 63 題派了 84 次、至少 10 題同檔被多個代理輪流覆寫、1 題在半定稿期被誤驗 | 平台「15 分鐘無進度」stall 報告被當成掛死 → 盲重派;但 GLM-5.4 長考的甦醒窗口是 **25–157 分**(思考 token 計在單次回覆內,看起來像掛死)— 原案根本沒死,重派案只是多了第二個寫入者,而所有嘗試共用同一個 `solution/` | **stall ≠ 死亡**:只在「死證」(代理終止通知帶錯誤)或牆鐘預算(45 分)到期且**零落檔**時才重派;每次嘗試寫**獨立目錄**(`a2/solution/`),以 `DONE` 標記收案而非完成訊息 — 結構上不可能互撞 |
+| 帳本記 `FAIL/timeout`,其實是 `PASS`(gcd_0045;全量重驗才抓到) | 「最終落盤態重驗」做完 68 分鐘後,該題第 3 派才落盤覆寫成會過的版本 — 收案當下**還有活躍寫入者**,「沒有動靜」被誤當「全部終止」 | 收案前提 = 每個派工都有終止證據(完成通知 / 死證 / DONE),不是「一段時間沒動靜」;收案後再做一次**全量重驗對帳**(63 題只要 ~106 秒,零差對照是最便宜的保險);快照留存用 `cp -Rp`(`cp -R` 不留 mtime,事後查「定稿後晚寫」會全失真)|
+| 大生成量題的代理**無聲死**:VGA ×3、ahuja ×2、encoder / gcd45 前二派全部零產出,死前不落任何檔 | 死因只有終止通知裡一行「response exceeded output token maximum」:大起點網表 / 大型時序 RTL × `thoughtLevel: max` × 任務書要求「單次回覆直接寫出完整交付」→ 推理 + 全檔內容超過單次回覆輸出上限 | 任務書改**先落盤再完美**(開工先把可編譯第一版寫進磁碟,再小修)+ 每次回覆只做一件事 + 大檔分段寫;「一次寫好」nudge 只救得了中量題 |
+| 報告寫「cid007-synth 面 0/3 = 最難題型」,實際上 synth 閘一次都沒跑到 | harness「第一個 FAIL 即停」(有效性先於分數)是正確設計;錯在解讀分層交叉表時把**抽樣層(題型)**當成**失敗面(哪個 verifier)**— 3 題都死在前置的 cocotb2 功能面 | 失敗歸因一律看「首個 FAIL verifier」;題型分層只用來講抽樣覆蓋,不能講能力面 |
+| 27 個失敗裡 2 題功能模擬早已全過,只死在一行 lint 警告;另有一批只死在一行編譯錯 — 單發協定下卻全部計為能力不足 | 協定本身不給任何回饋(禁工具 + 單發)= 盲寫;**這是測量協定的限制,不是模型能力的量測結果** | 回饋通道落地(`ab.py feedback` + `run --rounds`,§4.6);分數檔必須標協定(單發 / outcome / assert),不同協定不可混比 |
+
 ## 教訓(流程面)
 
 1. 新增組件前先 `grep -rn "python3\|pkg-config\|ZLIB\|Boost" <src>/CMakeLists.txt <src>/configure.ac` — 上游對系統標頭的隱性依賴幾乎都在這幾個關鍵字附近。

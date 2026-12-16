@@ -2,12 +2,14 @@
 # agentbench.sh — agent 評測 harness 入口(E1/AB1 骨架)。
 # 用法:
 #   tools/agentbench/agentbench.sh verify <taskpack> <solution> --agent <name>
-#   tools/agentbench/agentbench.sh run   <taskpack> --cmd '...' --agent <name>
+#   tools/agentbench/agentbench.sh run   <taskpack> --cmd '...' --agent <name> [--rounds N]
+#   tools/agentbench/agentbench.sh feedback <taskpack> <verify run dir> [--out F]
+#                                        (agent-in-loop 回饋包;level=outcome)
 #   tools/agentbench/agentbench.sh report
 #   tools/agentbench/agentbench.sh check      (AB5:私有題識別字 × .agents/skills)
 #   tools/agentbench/agentbench.sh selftest   (demo taskpack:good→PASS / bad→FAIL)
 # 核心邏輯在 ab.py;這層只負責環境(stage 工具上 PATH)與 selftest 編排。
-# 離線契約(鐵則 1):run/verify/report/check/selftest 一律不觸網。
+# 離線契約(鐵則 1):run/verify/feedback/report/check/selftest 一律不觸網。
 set -e
 cd "$(dirname "$0")/../.."
 source builder/common.sh
@@ -17,6 +19,7 @@ AB="$REPO_ROOT/tools/agentbench"
 case "${1:-}" in
     verify) shift; exec "$STAGE_ROOT/bin/python3" "$AB/ab.py" verify "$@" ;;
     run)    shift; exec "$STAGE_ROOT/bin/python3" "$AB/ab.py" run "$@" ;;
+    feedback) shift; exec "$STAGE_ROOT/bin/python3" "$AB/ab.py" feedback "$@" ;;
     report) shift; exec "$STAGE_ROOT/bin/python3" "$AB/ab.py" report "$@" ;;
     check)  shift; exec "$STAGE_ROOT/bin/python3" "$AB/ab.py" check "$@" ;;
     selftest)
@@ -36,10 +39,12 @@ case "${1:-}" in
             --agent selftest --results "$W" > "$W/run.log" 2>&1; then
             cat "$W/run.log"; die "agentbench selftest:無產物的 run 應 FAIL"
         fi
-        # (4) report 彙總(含 3 筆結果,2 FAIL 1 PASS)
+        # (4) report 彙總(含 3 筆結果,2 FAIL 1 PASS;依題視圖 = 同題取最新 → run 的 validity FAIL)
         "$STAGE_ROOT/bin/python3" "$AB/ab.py" report --results "$W" > "$W/report.md"
         grep -q "^3 run:1 PASS / 2 FAIL" "$W/report.md" || {
             cat "$W/report.md"; die "agentbench selftest:report 計數不符"; }
+        grep -qF "1 題:0 PASS / 1 FAIL|class:validity:1" "$W/report.md" || {
+            cat "$W/report.md"; die "agentbench selftest:report 依題視圖應為 1 題 FAIL(validity)"; }
         # (5) check 污染檢查:乾淨目標→PASS(且識別字抽取非空)、植入私有名→抓到
         mkdir -p "$W/clean-target"
         "$STAGE_ROOT/bin/python3" "$AB/ab.py" check --roots "$AB/taskpack/demo" \
@@ -64,7 +69,142 @@ EOF
         fi
         grep -q "POLLUTE $PRIVATE_NAME" "$W/check2.log" || {
             cat "$W/check2.log"; die "agentbench selftest:check 應點名被植入的識別字"; }
-        ok="agentbench selftest:good→PASS、bad→FAIL、run 無產物→FAIL、report 計數正確、check 乾淨→PASS/植入→抓到"
+        # (6) feedback 回饋包的洩漏邊界(合成 log 放 fake rundir,不依賴真題結果):
+        #     兩級都必有 — lint 警告行、交付檔編譯診斷、driver 判定行、tb-print 判定詞次數;
+        #     兩級都必無 — TB 原始碼 / traceback / + where / INFO 級 TB 日誌 / 私有識別字;
+        #     assert 級獨有 — TB 失敗訊息(警示級日誌 + assertion 訊息),outcome 級不得出現
+        FR="$W/fb-rundir"; mkdir -p "$FR"
+        cat > "$FR/result.json" <<'EOF'
+{"task": "cocotb2-demo", "bench": "demo", "agent": "selftest", "overall": "FAIL",
+ "class": "tb-fail", "validity": [{"glob": "solution/*.sv", "verdict": "PASS"}],
+ "metrics": [
+  {"name": "cocotb2", "verdict": "FAIL", "class": "tb-fail", "error": null},
+  {"name": "cid007-lint", "verdict": "FAIL", "class": "tb-fail", "error": null},
+  {"name": "sim-iverilog", "verdict": "FAIL", "class": "tb-fail", "error": null}],
+ "budget": {"seconds_limit": 120, "wall": 1.5}, "solution": ["demo_counter.sv"]}
+EOF
+        cat > "$FR/log-cocotb2.txt" <<EOF
+     0.00ns INFO     cocotb                             Running tests
+     0.00ns INFO     cocotb.regression                  running test_demo_counter.test_alpha (1/2)
+                            TB docstring must not leak
+    10.00ns INFO     cocotb.demo_counter                 Input: 7 Output: SECRET_EXP
+    20.00ns WARNING  test_demo_counter.test_alpha       mismatch expected=DEADBEEF got=0000
+                                                        assert dut.out.value == SECRET_EXP
+                                                        Traceback (most recent call last):
+                                                          File "/x/private/tb/test_demo_counter.py", line 45, in test_alpha
+                                                            assert dut.o.value == exp, "mismatch"
+                                                        AssertionError: got=DEADBEEF want=CAFEBABE
+                                                        assert 36893488147419103232 == 40630856516737433600
+                                                         +  where Logic('x') = LogicObject(demo_counter.o).value
+    20.00ns WARNING  cocotb.regression                  test_demo_counter.test_alpha failed
+    20.00ns INFO     cocotb.regression                  test_demo_counter.test_beta passed
+                                                        ** test_demo_counter.test_alpha   FAIL   10.00   0.00   1.0  **
+                                                        ** test_demo_counter.test_beta    PASS   10.00   0.00   1.0  **
+                                                        ** TESTS=2 PASS=1 FAIL=1 SKIP=0   10.00   0.00   2.0  **
+FAIL tests=2 failures=1 errors=0
+$FR/solution/demo_counter.sv:7: syntax error
+EOF
+        cat > "$FR/log-cid007-lint.txt" <<'EOF'
+FAIL: cid007-lint verilator rc=1 errors=1 warnings=2
+  | %Warning-UNUSEDSIGNAL: demo_counter.sv:44:25: Bits of signal are not used: 'temp_y'[31:16]
+  | %Warning-DECLFILENAME: private/tb/test_demo_counter:3:1: Declared module name matches file
+  | %Error: Exiting due to 2 warning(s)
+EOF
+        cat > "$FR/log-sim-iverilog.txt" <<'EOF'
+FAIL tb_sum5: y=14 expect=15 at n=5
+PASS tb_sum5 partial
+EOF
+        # taskpack 用 cocotb2-demo:hidden = private/tb/test_demo_counter.py → 私有識別字
+        FBD="$AB/taskpack/demo/cocotb2-demo"
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" feedback "$FBD" "$FR" > "$W/fb-assert.md" 2>&1 || {
+            cat "$W/fb-assert.md"; die "agentbench selftest:feedback(assert)應產生成力"; }
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" feedback "$FBD" "$FR" --level outcome \
+            > "$W/fb-outcome.md" 2>&1 || {
+            cat "$W/fb-outcome.md"; die "agentbench selftest:feedback(outcome)應產生成力"; }
+        for pat in '%Warning-UNUSEDSIGNAL: demo_counter.sv:44:25' \
+                   'solution/demo_counter.sv:7: syntax error' 'FAIL tests=2 failures=1 errors=0' \
+                   'test_alpha failed'; do
+            for lvl in assert outcome; do
+                grep -qF -- "$pat" "$W/fb-$lvl.md" || {
+                    cat "$W/fb-$lvl.md"
+                    die "agentbench selftest:feedback($lvl)應含「$pat」"; }
+            done
+        done
+        grep -qF 'FAIL ×1' "$W/fb-outcome.md" || {
+            cat "$W/fb-outcome.md"; die "agentbench selftest:feedback(outcome)應含 tb-print 判定詞次數"; }
+        for pat in 'Traceback' 'private/tb' '+  where' 'SECRET_EXP' 'docstring' \
+                   'test_demo_counter' 'DECLFILENAME'; do
+            for lvl in assert outcome; do
+                if grep -qF -- "$pat" "$W/fb-$lvl.md"; then
+                    cat "$W/fb-$lvl.md"; die "agentbench selftest:feedback($lvl)洩漏「$pat」"
+                fi
+            done
+        done
+        grep -qF 'DEADBEEF' "$W/fb-outcome.md" && {
+            cat "$W/fb-outcome.md"; die "agentbench selftest:outcome 級不得含 TB 失敗訊息"; }
+        # assert 級獨有:TB 失敗訊息(cocotb 警示級日誌 + assertion 訊息 + tb-print FAIL 行)
+        for pat in '[WARNING] mismatch expected=DEADBEEF got=0000' \
+                   'AssertionError: got=DEADBEEF want=CAFEBABE' \
+                   'FAIL tb_sum5: y=14 expect=15 at n=5'; do
+            grep -qF -- "$pat" "$W/fb-assert.md" || {
+                cat "$W/fb-assert.md"; die "agentbench selftest:feedback(assert)應含「$pat」"; }
+            grep -qF -- "$pat" "$W/fb-outcome.md" && {
+                cat "$W/fb-outcome.md"; die "agentbench selftest:feedback(outcome)不得含「$pat」"; }
+        done
+        # (7) run --rounds 2(agent-in-loop):玩具 agent 第一輪交錯解 → FAIL → 回饋檔寫進
+        #     work → 第二輪讀 AB_FEEDBACK 才改正解 → PASS;AB1b shim 計到 agent 的工具呼叫
+        cat > "$W/toy_agent.sh" <<'EOF'
+#!/usr/bin/env bash
+# 玩具 agent:round 1 交錯解;之後只有讀到回饋檔才交正解(= 回饋有真的被消費)
+mkdir -p solution
+iverilog --version > /dev/null
+if [ "${AB_ROUND:-1}" = 1 ]; then
+    cat > solution/sum1to5.v <<'V'
+`timescale 1ns/1ps
+module sum1to5(input wire [3:0] n, output reg [7:0] y);
+    always @* y = {4'd0, n} * 2;
+endmodule
+V
+elif [ -s "${AB_FEEDBACK:-}" ]; then
+    cat > solution/sum1to5.v <<'V'
+`timescale 1ns/1ps
+module sum1to5(input wire [3:0] n, output reg [7:0] y);
+    integer i;
+    always @* begin
+        y = 8'd0;
+        for (i = 1; i <= n; i = i + 1) y = y + i[7:0];
+    end
+endmodule
+V
+fi
+EOF
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" run "$TP" --cmd "bash $W/toy_agent.sh" \
+            --agent selftest --results "$W/rounds" --rounds 2 > "$W/rounds.log" 2>&1 || {
+            cat "$W/rounds.log"; die "agentbench selftest:rounds 迴圈第二輪應 PASS"; }
+        set -- "$W"/rounds/demo/sum1to5/selftest/*/rounds.json
+        [ -s "$1" ] && [ -s "$(dirname "$1")/work/feedback.md" ] || {
+            die "agentbench selftest:rounds 應留下 rounds.json 與 work/feedback.md"; }
+        "$STAGE_ROOT/bin/python3" - "$1" <<'EOF' || die "agentbench selftest:rounds.json 應為 round1 FAIL → round2 PASS 且計到 iverilog"
+import json, sys
+r = json.load(open(sys.argv[1]))
+h = r['rounds']
+assert [(x['round'], x['overall'], x['class']) for x in h] == [
+    (1, 'FAIL', 'tb-fail'), (2, 'PASS', 'pass')], h
+assert h[0]['calls'].get('iverilog') == 1, h[0]
+assert r['final']['overall'] == 'PASS' and r['feedback_level'] == 'assert', r
+EOF
+        # (8) run --rounds 2 但 agent 不吃回饋(true)→ 兩輪跑滿、仍 FAIL(迴圈不會假綠)
+        if "$STAGE_ROOT/bin/python3" "$AB/ab.py" run "$TP" --cmd 'true' \
+            --agent selftest --results "$W/rounds-noop" --rounds 2 > "$W/rounds-noop.log" 2>&1; then
+            cat "$W/rounds-noop.log"; die "agentbench selftest:不吃回饋的 agent 兩輪後仍應 FAIL"
+        fi
+        set -- "$W"/rounds-noop/demo/sum1to5/selftest/*/rounds.json
+        "$STAGE_ROOT/bin/python3" - "$1" <<'EOF' || die "agentbench selftest:不吃回饋應兩輪都 FAIL"
+import json, sys
+h = json.load(open(sys.argv[1]))['rounds']
+assert [x['round'] for x in h] == [1, 2] and all(x['overall'] == 'FAIL' for x in h), h
+EOF
+        ok="agentbench selftest:good→PASS、bad→FAIL、run 無產物→FAIL、report 計數+依題、check 乾淨→PASS/植入→抓到、feedback 洩漏邊界(outcome/assert)、rounds 迴圈 FAIL→PASS+AB1b 計數、不吃回饋→仍 FAIL"
         if [ -n "${SKIP_ZONE:-}" ]; then printf 'SKIP %s(%s)\n' "$ok" "$SKIP_ZONE"
         else printf '\033[32mPASS\033[0m %s\n' "$ok"; fi
         ;;

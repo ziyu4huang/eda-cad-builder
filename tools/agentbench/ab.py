@@ -10,15 +10,24 @@
 #      result.json 記 task/agent/profile/verdicts/wall/git)。
 # 子命令:
 #   verify <taskpack> <solution 檔或目錄> --agent <name> [--results DIR] [--notes S]
-#   run    <taskpack> --cmd 'SHELL CMD'  --agent <name> [--results DIR]
-#         (= 複製 public/ 到 work、限時執行 cmd、對 work/solution 走 verify)
-#   report [--results DIR]              (彙總 result.json → markdown 表)
+#   run    <taskpack> --cmd 'SHELL CMD'  --agent <name> [--results DIR] [--rounds N]
+#         (= 複製 public/ 到 work、限時執行 cmd、對 work/solution 走 verify;
+#          --rounds N>1 = agent-in-loop:FAIL 時把回饋檔寫進 work/feedback.md
+#          再跑一輪 cmd;agent 端 PATH 掛 AB1b 呼叫計數 shim,回合紀錄 = rounds.json)
+#   feedback <taskpack> <verify rundir> [--out F] [--max-lines N] [--level L]
+#         (= 由 result.json + verifier log 產「洩漏受限回饋包」;level=outcome →
+#          verifier 判定行 / 測例名稱與通過失敗 / 交付檔的編譯.lint 診斷;
+#          level=assert(預設)→ 另加 TB 失敗訊息。TB 原始碼、traceback 細節、
+#          私有識別字一律不進)
+#   report [--results DIR]              (彙總 result.json → markdown 表 + 依題分數)
 #   check  [--roots DIR...] [--targets DIR...] [--min-len N]
 #         (= AB5 污染檢查:taskpack 私有題識別字(hidden 清單/private 樹的檔名
 #            與 verilog module 名)不得出現在 skills 等掃描目標)
-# 退出碼:verify/run = overall PASS 才 0;report 恆 0;check = 零外洩才 0
+# 退出碼:verify/run = overall PASS 才 0;feedback = 產生成力才 0;report 恆 0;
+# check = 零外洩才 0
 # (掃描面破損 — 無 pack / 無識別字 / 無掃描目標 — 一律視 FAIL,不靜默放行)。
 import argparse
+import collections
 import glob
 import json
 import os
@@ -269,14 +278,15 @@ def _verify_pipeline(tp_dir, tp, solution, agent, results_dir, notes=None):
         bench, task, agent, overall, line, wall,
         '' if not fail_reason else ' ← %s' % fail_reason))
     _safe_print('run dir: %s' % rundir)
-    return 0 if overall == 'PASS' else 1
+    return (0 if overall == 'PASS' else 1), rundir
 
 
 def cmd_verify(a):
     tp_dir = os.path.abspath(a.taskpack)
     tp = load_yaml(os.path.join(tp_dir, 'task.yaml'))
-    return _verify_pipeline(tp_dir, tp, os.path.abspath(a.solution), a.agent,
-                            os.path.abspath(a.results), a.notes)
+    rc, _rundir = _verify_pipeline(tp_dir, tp, os.path.abspath(a.solution), a.agent,
+                                   os.path.abspath(a.results), a.notes)
+    return rc
 
 
 def cmd_run(a):
@@ -292,43 +302,77 @@ def cmd_run(a):
     if os.path.isdir(pub):
         shutil.copytree(pub, os.path.join(work, 'public'))
     budget = int(tp.get('budget', {}).get('seconds', 300))
-    t0 = time.time()
-    proc = subprocess.Popen(['bash', '-c', a.cmd], cwd=work,
-                            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                            text=True, start_new_session=True)
-    try:
-        outs, errs = proc.communicate(timeout=budget)
-        with open(os.path.join(rundir, 'agent.log'), 'w') as f:
-            f.write((outs or '') + '\n--- stderr ---\n' + (errs or ''))
-        rc_note = 'exit=%d' % proc.returncode
-    except subprocess.TimeoutExpired:
-        _kill_process_group(proc)
+    rounds = max(1, a.rounds)
+    shim_dir, calls_log = _make_shim(rundir)
+    history, feedback_path, rc = [], None, 1
+    for rnd in range(1, rounds + 1):
+        env = dict(os.environ)
+        env.update({
+            'AB_ROUND': str(rnd), 'AB_ROUNDS': str(rounds),
+            'AB_FEEDBACK': feedback_path or '',          # 上一輪的回饋檔(round 1 = 空)
+            'AB_SHIM_DIR': shim_dir, 'AB_CALLS_LOG': calls_log,
+            'PATH': shim_dir + os.pathsep + env.get('PATH', os.defpath),
+        })
+        t0 = time.time()
+        proc = subprocess.Popen(['bash', '-c', a.cmd], cwd=work, env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                text=True, start_new_session=True)
         try:
-            proc.communicate(timeout=10)
+            outs, errs = proc.communicate(timeout=budget)
+            rc_note = 'exit=%d' % proc.returncode
         except subprocess.TimeoutExpired:
-            proc.kill()
-        rc_note = 'timeout(預算 %ds;行程群組已終止)' % budget
-    except BaseException:
-        _kill_process_group(proc)
-        try:
-            proc.communicate(timeout=5)
-        except Exception:
-            pass
-        raise
-    wall = round(time.time() - t0, 2)
-    _safe_print('run: cmd %s| wall %ss' % (rc_note, wall))
-    sol = os.path.join(work, 'solution')
-    if not os.path.isdir(sol):
-        _safe_print('run: work/solution 不存在 — verify 以 validity FAIL 收')
-        os.makedirs(os.path.join(rundir, 'empty'), exist_ok=True)
-        return _verify_pipeline(tp_dir, tp, os.path.join(rundir, 'empty'), a.agent,
-                                results_dir, notes='cmd: %s(%s)' % (a.cmd, rc_note))
-    return _verify_pipeline(tp_dir, tp, sol, a.agent, results_dir,
-                            notes='cmd: %s(%s)' % (a.cmd, rc_note))
+            _kill_process_group(proc)
+            try:
+                proc.communicate(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+            rc_note = 'timeout(預算 %ds;行程群組已終止)' % budget
+        except BaseException:
+            _kill_process_group(proc)
+            try:
+                proc.communicate(timeout=5)
+            except Exception:
+                pass
+            raise
+        with open(os.path.join(rundir, 'agent.log'), 'a') as f:
+            f.write('--- round %d/%d ---\n' % (rnd, rounds) + (outs or '')
+                    + '\n--- stderr ---\n' + (errs or ''))
+        calls = _count_calls(calls_log)
+        sol = os.path.join(work, 'solution')
+        if not os.path.isdir(sol):
+            _safe_print('run: work/solution 不存在 — verify 以 validity FAIL 收')
+            os.makedirs(os.path.join(rundir, 'empty'), exist_ok=True)
+            sol = os.path.join(rundir, 'empty')
+        _safe_print('run: round %d/%d cmd %s| wall %ss| calls %s' % (
+            rnd, rounds, rc_note, round(time.time() - t0, 2), _fmt_counts(calls)))
+        # 呼叫計數逐輪歸零(每輪的量分開記;總數 = 各輪相加)
+        if os.path.isfile(calls_log):
+            os.remove(calls_log)
+        rc, vr = _verify_pipeline(
+            tp_dir, tp, sol, a.agent, results_dir,
+            notes='cmd: %s(round %d/%d; %s; calls=%s)' % (
+                a.cmd, rnd, rounds, rc_note, _fmt_counts(calls)))
+        with open(os.path.join(vr, 'result.json')) as f:
+            last = json.load(f)
+        history.append({'round': rnd, 'rc': rc_note,
+                        'agent_wall': round(time.time() - t0, 2), 'calls': calls,
+                        'verify_rundir': os.path.relpath(vr, rundir),
+                        'overall': last['overall'], 'class': last['class']})
+        if rc == 0 or rnd == rounds:
+            break
+        # agent-in-loop:FAIL → 回饋包寫進 work(agent 下一輪讀 AB_FEEDBACK)
+        feedback_path = os.path.join(work, 'feedback.md')
+        with open(feedback_path, 'w') as f:
+            f.write(build_feedback(tp_dir, vr, 80, a.feedback_level) + '\n')
+    with open(os.path.join(rundir, 'rounds.json'), 'w') as f:
+        json.dump({'task': tp['task'], 'bench': tp['bench'], 'agent': a.agent,
+                   'rounds': history, 'feedback_level': a.feedback_level,
+                   'final': history[-1]}, f, ensure_ascii=False, indent=2)
+    return rc
 
 
 def cmd_report(a):
-    rows = []
+    rows, latest = [], {}
     for rj in sorted(glob.glob(os.path.join(os.path.abspath(a.results), '*', '*', '*', '*',
                                             'result.json'))):
         with open(rj) as f:
@@ -337,6 +381,12 @@ def cmd_report(a):
         rows.append((r['bench'], r['task'], r['agent'], r['ts'], r['overall'], cls,
                      r['budget']['wall'],
                      ','.join('%s=%s' % (m['name'], m['verdict']) for m in r['metrics'])))
+        # 依題視圖:同 (bench, task, agent) 取最新 = 最終落盤態。ts 只到秒,
+        # 同秒連跑(rounds)以 result.json 的 mtime 定序
+        key = (r['bench'], r['task'], r['agent'])
+        rank = (os.path.getmtime(rj), r['ts'])
+        if key not in latest or rank > latest[key][0]:
+            latest[key] = (rank, r['overall'], cls)
     _safe_print('| bench | task | agent | ts | overall | class | wall(s) | metrics |')
     _safe_print('|---|---|---|---|---|---|---|---|')
     for row in rows:
@@ -352,6 +402,243 @@ def cmd_report(a):
     _safe_print('|---|---|')
     for c in FAIL_CLASSES:
         _safe_print('| %s | %d |' % (c, counts[c]))
+    # 依題分數(SL5 計分視圖):重驗 / 多回合的 result.json 不重複計題
+    _safe_print('\n### 依題分數(每 bench/task/agent 取最新 = 最終落盤態;'
+                'harness-error > 0 不得宣稱能力分數)')
+    _safe_print('| bench | task | agent | overall | class |')
+    _safe_print('|---|---|---|---|---|')
+    for key in sorted(latest):
+        _safe_print('| %s | %s | %s | **%s** | %s |' % (key + latest[key][1:]))
+    n, p = len(latest), sum(1 for v in latest.values() if v[1] == 'PASS')
+    lcount = collections.Counter(v[2] for v in latest.values())
+    _safe_print('\n%d 題:%d PASS / %d FAIL|class:%s' % (
+        n, p, n - p, _fmt_counts(dict(lcount))))
+    if lcount.get('harness-error'):
+        _safe_print('⚠ harness-error = %d:此 results 目錄不得宣稱能力分數'
+                    '(self-improve-plan-v1 §2)' % lcount['harness-error'])
+    return 0
+
+
+# == AB1b 工具呼叫計數 shim ==================================================
+# run 的 agent 子程序 PATH 前面掛一層 shim 目錄(每個工具一支轉呼腳本):呼叫一次
+# 記一行到 rundir/calls.log,再 exec PATH 上 shim 之後的真工具。verifier 不經
+# shim(只量 agent)。效率指標 = 每輪 calls({tool: n})記進 rounds.json 與 verify
+# 的 notes。外部 agent(GLM runner)要計數 = 自行把 shim 目錄掛進其 PATH。
+SHIM_TOOLS = ('iverilog', 'vvp', 'verilator', 'yosys', 'sta', 'openroad',
+              'ngspice', 'magic', 'netgen', 'klayout')
+_SHIM_SCRIPT = r'''#!/usr/bin/env bash
+# AB1b 呼叫計數 shim(由 ab.py 生成)— 記一行再轉呼真工具
+n="${0##*/}"
+if [ -n "${AB_CALLS_LOG:-}" ]; then printf '%s\n' "$n" >> "$AB_CALLS_LOG" 2>/dev/null || :; fi
+_p=""
+IFS=: read -r -a _dirs <<< "${PATH:-}"
+for d in "${_dirs[@]}"; do
+    [ -n "$d" ] || continue
+    [ "$d" = "${AB_SHIM_DIR:-}" ] && continue
+    _p="${_p:+$_p:}$d"
+done
+PATH="$_p"
+export PATH
+hash -r 2>/dev/null || :
+exec "$n" "$@"
+'''
+
+
+def _make_shim(rundir):
+    shim = os.path.join(rundir, 'shim')
+    os.makedirs(shim, exist_ok=True)
+    for t in SHIM_TOOLS:
+        p = os.path.join(shim, t)
+        with open(p, 'w') as f:
+            f.write(_SHIM_SCRIPT)
+        os.chmod(p, 0o755)
+    return shim, os.path.join(rundir, 'calls.log')
+
+
+def _count_calls(calls_log):
+    c = collections.Counter()
+    if os.path.isfile(calls_log):
+        with open(calls_log, errors='replace') as f:
+            c.update(ln.strip() for ln in f if ln.strip())
+    return dict(sorted(c.items()))
+
+
+def _fmt_counts(counts):
+    return ','.join('%s:%d' % kv for kv in sorted(counts.items())) or '-'
+
+
+# == harness 回饋通道(agent-in-loop;docs/agent-benchmarks.md §4.6)=============
+# 回饋等級(level;記進回饋包表頭與 rounds.json,分數檔必須照 level 標註):
+#   outcome — 只回「判定面」:① verifier 腳本自己印的判定行與擷取片段
+#            ② cocotb 測例名稱 + 通過/失敗 ③ agent 交付檔案(solution/)的編譯/lint 診斷
+#   assert  — outcome + TB 的失敗訊息:cocotb 警示/錯誤級日誌行 + assertion 訊息行
+#            (= 自己跑 TB 會看到的失敗輸出;單一巨型測例的題只有這級才可行動)
+# 不進回饋的恆定邊界:TB 原始碼、traceback 細節(+ where …)、INFO 級 TB 日誌、
+# 私有檔名/識別字 — 白名單保留(default-deny)+ 私有識別字(AB5 同一套)再濾一道;
+# 測例名稱去掉模組限定詞(限定詞 = hidden TB 檔名 stem)。
+FEEDBACK_LEVELS = ('outcome', 'assert')
+FEEDBACK_LEVEL = 'assert'
+_FB_MAX_LINE = 300
+# 各 verifier 的行政策:verifier = 腳本自印行可信;cocotb = 只取 regression 行 +
+# 彙總表 + driver 判定行(TB 日誌走 cocotb logger,格式可辨);tb-print = TB 自己
+# printf 的通則面(sim-iverilog)— outcome 級無法辨識是否含期望值 → 只回判定詞
+# 與次數,assert 級原文回饋 FAIL 行。未知 verifier 一律走 tb-print。
+_FB_POLICY = {
+    'cocotb2': 'cocotb',
+    'cid007-lint': 'verifier', 'cid007-synth': 'verifier',
+    'ngspice-sky130': 'verifier', 'orfs-sky130': 'verifier',
+}
+_FB_VERDICT = re.compile(
+    r'^(?:PASS|FAIL|FAILED|PASSED|HARNESS|CLOSE|OPEN|INVALID_[A-Z_]+:|STRUCT-[A-Z]+'
+    r'|wns=\S+\s+drc_ok=)\b')
+_FB_EXCERPT = re.compile(r'^\s*\|\s')                 # verifier 擷取的診斷片段
+_FB_REGRESSION = re.compile(
+    r'^\s*[\d.-]+ns\s+(?:INFO|WARNING|ERROR|CRITICAL)\s+cocotb\.regression\s+\S')
+_FB_SUMMARY = re.compile(
+    r'^\s*\*\*\s*(?:(?:[A-Za-z_]\w*\.)+[A-Za-z_]\w*\s+(?:PASS|FAIL)\b'
+    r'|TESTS=\d+ PASS=\d+ FAIL=\d+ SKIP=\d+)')
+_FB_AGENT_DIAG = re.compile(r'^(?:\S*/)?solution/[^\s:]+:\d+(?::\d+)?:\s')   # 編譯器/lint 對交付檔的診斷
+_FB_QUALIFIER = re.compile(r'\b(?:[A-Za-z_]\w*\.)+(?=[A-Za-z_]\w*)')
+_FB_DRIVER = re.compile(r'^(?:PASS|FAIL) tests=\d+ failures=\d+ errors=\d+$')  # cocotb2 driver 判定行
+# cocotb 警示/錯誤級日誌行(gpi 與 regression 的另有一套處理)→ 只取等級 + 訊息,
+# logger 名稱不回(可能含私有 test 模組名的截斷形)
+_FB_TB_LOG = re.compile(
+    r'^\s*[\d.-]+ns\s+(WARNING|ERROR|CRITICAL)\s+(?!gpi\b|cocotb\.regression\b)\S+\s+(.*)$')
+_FB_EXC = re.compile(                                     # traceback 末行的 assert 訊息(不含 + where 細節)
+    r'^\s*((?:Assertion|TestFailure|Runtime|Timeout|Value|Type|Index|Key)Error):\s+(.*)$')
+
+
+def _fb_filter_lines(text, policy, rundir, priv, level=FEEDBACK_LEVEL):
+    """依政策逐行過濾;回傳 (保留行, tb-print 的 bare 判定詞計數)。
+    路徑去掉 rundir 前綴 → solution/… 相對路徑。cocotb 面只留 failed 測例、
+    彙總表 FAIL 列與總計、driver 判定行(level=assert 另加 TB 失敗訊息);
+    'running' 行只在它是最後一條 regression 行時保留(= 模擬在其中途中止,掛點)。"""
+    kept, bare, running = [], collections.Counter(), []
+    prefix = rundir.rstrip(os.sep) + os.sep
+    for raw in text.splitlines():
+        line, is_reg = raw.replace(prefix, '').rstrip(), False
+        if len(line) > _FB_MAX_LINE:
+            line = line[:_FB_MAX_LINE] + ' …'
+        if _FB_AGENT_DIAG.match(line):
+            pass                                       # 交付檔診斷:各政策皆保留
+        elif policy == 'verifier':
+            if not (_FB_VERDICT.search(line) or _FB_EXCERPT.match(line)):
+                continue
+        elif policy == 'cocotb' and _FB_REGRESSION.match(line):
+            head, _sep, tail = line.partition('cocotb.regression')
+            tail = _FB_QUALIFIER.sub('', tail.strip())
+            if set(tail) <= {'*'} or tail.endswith(' passed'):
+                continue
+            line = head.strip() + '  ' + tail
+            is_reg = True                              # 只剩測例函數名 → 不過私有名過濾
+            if tail.startswith('running '):
+                running.append(len(kept))
+        elif policy == 'cocotb' and _FB_SUMMARY.match(line):
+            line = _FB_QUALIFIER.sub('', line.strip())
+            is_reg = True
+            if re.search(r'\sPASS\s', line):            # 彙總表只留 FAIL 列與 TESTS 總計
+                continue
+        elif policy == 'cocotb' and _FB_DRIVER.match(line):
+            pass
+        elif policy == 'cocotb' and level == 'assert' and _FB_TB_LOG.match(line):
+            m = _FB_TB_LOG.match(line)
+            line = '[%s] %s' % (m.group(1), m.group(2).strip())
+        elif policy == 'cocotb' and level == 'assert' and _FB_EXC.match(line):
+            m = _FB_EXC.match(line)
+            line = m.group(1) + ': ' + m.group(2).strip()
+        elif policy == 'tb-print' and level == 'assert' and re.match(r'^FAIL\b', line):
+            pass                                       # TB 自印的失敗行(assert 級:原文回饋)
+        elif policy == 'tb-print' and re.match(r'^(?:PASS|FAIL)\b', line):
+            bare[line.split()[0].rstrip(':')] += 1     # outcome 級 / PASS 行:只留判定詞
+            continue
+        else:
+            continue
+        if priv and not is_reg and priv.search(line):
+            continue                                   # 私有識別字:防縱深第二道
+        kept.append(line)
+    if running and running[-1] != len(kept) - 1:
+        for i in running:                              # 不是掛點 → 整批不留
+            kept[i] = None
+    return [ln for ln in kept if ln is not None], bare
+
+
+def _fb_dedupe(lines):
+    """TB 失敗訊息在 sweep 題會每輪重複 → 同文併計(首見保留,尾綴 ×N)。"""
+    seen, out = {}, []
+    for ln in lines:
+        if ln in seen:
+            i = seen[ln]
+            out[i] = (out[i][0], out[i][1] + 1)
+        else:
+            seen[ln] = len(out)
+            out.append((ln, 1))
+    return [ln if n == 1 else '%s  ×%d' % (ln, n) for ln, n in out]
+
+
+def build_feedback(tp_dir, rundir, max_lines=80, level=FEEDBACK_LEVEL):
+    """由 verify run dir(result.json + log-*.txt)產回饋包文字(markdown)。"""
+    with open(os.path.join(rundir, 'result.json')) as f:
+        r = json.load(f)
+    names = _check_pack_names(tp_dir, 8)
+    priv = re.compile(r'\b(' + '|'.join(re.escape(n) for n in
+                                       sorted(names, key=len, reverse=True)) + r')\b') \
+        if names else None
+    mets = r.get('metrics', [])
+    out = ['# harness 回饋(agentbench feedback;level=%s)' % level,
+           '- task: %s(bench %s)' % (r.get('task'), r.get('bench')),
+           '- overall: %s  class: %s' % (r.get('overall'), r.get('class') or '-'),
+           '- verifier 判定:%s' % ('; '.join('%s=%s(%s)' % (m['name'], m['verdict'], m.get('class'))
+                                           for m in mets) or '無')]
+    out += ['- validity 未過:%s(沒有符合的檔案)' % v['glob']
+            for v in r.get('validity', []) if v.get('verdict') != 'PASS']
+    b = r.get('budget', {})
+    out += ['- 交付檔:%s' % (', '.join(r.get('solution', [])) or '(無)'),
+            '- 驗證 wall:%ss / 預算 %ss' % (b.get('wall'), b.get('seconds_limit')), '']
+    for m in mets:
+        out.append('## verifier %s — %s(%s)' % (m['name'], m['verdict'], m.get('class')))
+        policy = _FB_POLICY.get(m['name'], 'tb-print')
+        log = os.path.join(rundir, 'log-%s.txt' % m['name'])
+        text = ''
+        if os.path.isfile(log):
+            with open(log, errors='replace') as f:
+                text = f.read()
+        err = m.get('error') or ''
+        if err.startswith(('verifier 超時', 'verifier 不存在')):
+            text += '\nerror: ' + err            # harness 自印訊息(預算終止 / verifier 缺檔)
+        elif err:
+            text += '\n' + err                   # 其餘 stderr 尾巴照政策過濾
+        lines, bare = _fb_filter_lines(text, policy, rundir, priv, level)
+        dedup = _fb_dedupe(lines)
+        body = ['  ' + ln.strip() for ln in dedup[:max_lines]]
+        body += ['  %s ×%d(TB 判定行;細節不回饋)' % (k, v) for k, v in sorted(bare.items())]
+        if len(dedup) > max_lines:
+            body.append('  …(另有 %d 行未列出)' % (len(dedup) - max_lines))
+        out += body or ['  (無可回饋的診斷行 — 僅有判定)']
+        out.append('')
+    out.append('## 回饋邊界')
+    if level == 'assert':
+        out.append('- [WARNING]/[ERROR]、AssertionError 與 TB 自印的 FAIL 行 = testbench 對失敗的'
+                   '說明(可能含期望值);其餘為判定面:verifier 判定行、測例名稱與通過/失敗、'
+                   '你交付檔案的編譯/lint 診斷。')
+        out.append('- 不含 testbench 原始碼、traceback 細節、私有檔。')
+    else:
+        out.append('- 只含判定面:verifier 判定行、測例名稱與通過/失敗、你交付檔案的編譯/lint 診斷。')
+        out.append('- 不含 testbench 內容、期望值、私有檔。')
+    return '\n'.join(out)
+
+
+def cmd_feedback(a):
+    tp_dir, rundir = os.path.abspath(a.taskpack), os.path.abspath(a.rundir)
+    if not os.path.isfile(os.path.join(rundir, 'result.json')):
+        _safe_print('feedback FAIL:%s 無 result.json(需為 verify 的 run dir)' % rundir)
+        return 1
+    text = build_feedback(tp_dir, rundir, a.max_lines, a.level)
+    if a.out:
+        with open(a.out, 'w') as f:
+            f.write(text + '\n')
+        _safe_print('feedback: %s(level=%s)' % (a.out, a.level))
+    else:
+        _safe_print(text)
     return 0
 
 
@@ -468,7 +755,19 @@ def main(argv=None):
     r.add_argument('--cmd', required=True)
     r.add_argument('--agent', required=True)
     r.add_argument('--results', default=DEFAULT_RESULTS)
+    r.add_argument('--rounds', type=int, default=1,
+                   help='agent-in-loop 回合數(>1:FAIL 時把回饋檔寫進 work/feedback.md 再跑一輪 cmd)')
+    r.add_argument('--feedback-level', choices=FEEDBACK_LEVELS, default=FEEDBACK_LEVEL,
+                   help='回饋包等級(assert = 判定面 + TB 失敗訊息;outcome = 僅判定面)')
     r.set_defaults(fn=cmd_run)
+    f = sub.add_parser('feedback', help='由 verify run dir 產生洩漏受限回饋包')
+    f.add_argument('taskpack')
+    f.add_argument('rundir')
+    f.add_argument('--out', help='寫檔(預設印到 stdout)')
+    f.add_argument('--max-lines', type=int, default=80, help='每個 verifier 最多列出幾行診斷')
+    f.add_argument('--level', choices=FEEDBACK_LEVELS, default=FEEDBACK_LEVEL,
+                   help='回饋等級(assert = 判定面 + TB 失敗訊息;outcome = 僅判定面)')
+    f.set_defaults(fn=cmd_feedback)
     p = sub.add_parser('report', help='彙總 results/ → markdown')
     p.add_argument('--results', default=DEFAULT_RESULTS)
     p.set_defaults(fn=cmd_report)

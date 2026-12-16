@@ -8,9 +8,10 @@
 
 ```
 tools/agentbench/
-  agentbench.sh            # 入口:verify / run / report / check / selftest(環境層)
+  agentbench.sh            # 入口:verify / run / feedback / report / check / selftest(環境層)
   ab.py                    # 核心:task.yaml、validity 閘、verifier 編排、result.json、
-                           #      check(AB5 污染檢查)
+                           #      run --rounds(agent-in-loop)+ AB1b 呼叫計數 shim、
+                           #      feedback(洩漏受限回饋包)、check(AB5 污染檢查)
   taskpack/<bench>/<task>/ # task.yaml + public/(agent 可見)+ private/(verifier 專用)
   profiles.d/*.yaml        # 工具鏈 profile(現只有 core;variants 進來加檔不動舊檔)
   verifiers/*.sh           # 每種指標一個可獨立執行的 verifier(sim-iverilog、cocotb2、
@@ -55,17 +56,49 @@ cid007 面(CVDP 官方 docker-compose 第二 service 的轉錄;SL3-B)— verifie
   PASS/FAIL 由 verifier 重算。
 - validity 閘(dut glob 有檔)不過 → overall FAIL,**verifier 一個都不跑**。
 
+## 回饋通道與 agent-in-loop(`feedback` / `run --rounds`;2026-12-16 SL5 落地)
+
+- **`ab.py feedback <taskpack> <verify run dir> [--out F] [--level L]`** = 由
+  `result.json` + `log-*.txt` 產回饋包(markdown)。白名單 default-deny,等級:
+  - `outcome` — 只回判定面:verifier 腳本自印的判定行/擷取片段、cocotb 測例名稱 +
+    通過/失敗、交付檔(`solution/`)的編譯/lint 診斷。
+  - `assert`(預設)— outcome + TB 的失敗訊息:cocotb 警示/錯誤級日誌行、traceback
+    末行的 assertion 訊息、TB 自印的 FAIL 行(= 自己跑 TB 會看到的失敗輸出;單一
+    巨型測例的題只有這級才可行動)。
+  - 恆定不進:TB 原始碼、traceback 細節(`+ where …`)、INFO 級 TB 日誌、私有檔名/識別字
+    (AB5 同一套 `_check_pack_names` 再濾一道);測例名稱去掉模組限定詞(= hidden TB
+    檔名 stem)。各 verifier 行政策見 `ab.py` `_FB_POLICY`(未知 verifier 走最嚴)。
+- **`ab.py run … --rounds N`** = agent-in-loop:FAIL 時把回饋包寫進 `work/feedback.md`
+  再跑一輪 `--cmd`(agent 讀 env `AB_FEEDBACK` / `AB_ROUND` / `AB_ROUNDS`);最終判定 =
+  最後一輪。回合紀錄 = run dir 的 `rounds.json`(每輪 overall/class/calls/verify 路徑
+  + `feedback_level`)。**外部 LLM agent** 走同一條路:`verify` → `feedback` → 重派 →
+  `verify`,只是迴圈在 repo 外的 runner。
+- **分數檔必須標 feedback level**:單發(`single-shot`)、`outcome`、`assert` 是三種
+  不同協定,`comparable: no`,不可混比。
+
 ## 預算(骨架現況)
 
 `budget.seconds` 由 ab.py 強制(subprocess timeout)+ 逐 verifier 記錄秒數進
-result.json;工具呼叫計數 shim(sim/synth/pnr 次數)= AB1b。
+result.json;**工具呼叫計數 shim(AB1b)已落地**:`run` 的 agent 子程序 PATH 前面掛
+`rundir/shim/`(iverilog/vvp/verilator/yosys/sta/openroad/ngspice/magic/netgen/klayout
+各一支轉呼腳本,呼叫一次記一行 `rundir/calls.log`),每輪統計 `calls:{tool: n}` 進
+`rounds.json` 與 verify 的 notes;verifier 不經 shim(只量 agent)。
 
 ## selftest(verify gate)
 
-`agentbench.sh selftest` = good 解 → PASS、bad 解 → FAIL、run 無產物 → validity
-FAIL、report 計數正確、check 汙染檢查(乾淨目標 → PASS、植入私有名 → 抓到)。
-五斷言,吃 `taskpack/demo/sum1to5/selftest/{good,bad}.v`。
-結果丟 `_builds/agentbench-selftest/`(不汙染 results/)。
+`agentbench.sh selftest` = 八斷言:good 解 → PASS、bad 解 → FAIL、run 無產物 →
+validity FAIL、report 計數 + 依題視圖、check 汙染檢查(乾淨目標 → PASS、植入私有名 →
+抓到)、feedback 洩漏邊界(合成 log:判定面會進,TB 原始碼/traceback/私有識別字不進;
+assert 級才含 TB 失敗訊息)、`run --rounds 2` 迴圈(玩具 agent 第一輪錯解 → 回饋 →
+第二輪正解 PASS,且計到 iverilog 呼叫)、不吃回饋的 agent 兩輪仍 FAIL。
+吃 `taskpack/demo/sum1to5/selftest/{good,bad}.v`。結果丟 `_builds/agentbench-selftest/`
+(不汙染 results/)。
+
+## report(分數視圖)
+
+`report` 先列每次 verify 一列(`N run:`),再列**依題分數**:每 `bench/task/agent`
+取最新 result.json(= 最終落盤態;重驗、多回合不重複計題)→ `N 題:P PASS / F FAIL|
+class:…`;`harness-error > 0` 時印警告(該 results 目錄不得宣稱能力分數)。
 
 ## check(AB5 汙染檢查,verify gate)
 

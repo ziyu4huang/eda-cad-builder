@@ -213,6 +213,32 @@ VeriScope 公開 bundle),不自創題目 — 這樣分數才能與公開 leaderb
    (exact-match 或 rubric),回 `{verdict, score}`;與 sim 型並列,不共用 expect
    行契約。
 
+> 實作進度(2026-12-16):第 2 點的 wrapper 計數已落地(AB1b shim → `rounds.json`
+> `calls`;`budget.calls` 進 result.json 的分級欄位仍 YAGNI);第 1、3、4 點未實作。
+
+### 4.6 回饋重試協定(agent-in-loop;2026-12-16 落地)
+
+> 動機:SL5 探針([agentbench-glm54-probe.md](agentbench-glm54-probe.md))的單發
+> 協定下,agent 失敗的 81% 是 tb-fail(盲寫、沒有任何回饋),另有一批只死在一行
+> lint 警告或一行編譯錯誤 — 這些都是「有回饋就一分鐘」的失敗。agent-in-loop 的
+> 第一個變因因此是**回饋通道**,不是換模型或加題。
+
+1. **通道**:`ab.py feedback <taskpack> <verify run dir>` 由既有 `result.json` +
+   `log-*.txt` 產回饋包;`ab.py run --rounds N` 把「FAIL → 回饋 → 再跑一輪」做成
+   harness 迴圈(外部 LLM agent 的 runner 走同一條 `verify → feedback → 重派 →
+   verify`)。契約細節見 [tools/agentbench/README.md](../tools/agentbench/README.md)。
+2. **回饋等級是協定的一部分,分數檔必須標**:單發 / `outcome`(僅判定面)/
+   `assert`(判定面 + TB 失敗訊息)三種協定 `comparable: no`、不可混比;等級記在
+   回饋包表頭與 `rounds.json`。CVDP 官方形態是解題者自己跑 TB,故 `assert` 級
+   (= 自己跑 TB 看得到的失敗輸出)是 agent-in-loop 的預設;`outcome` 級供需要
+   更嚴格 oracle 隔離的實驗。
+3. **洩漏邊界(恆定)**:TB 原始碼、traceback 細節、INFO 級 TB 日誌、私有檔名/識別字
+   不進回饋 — 白名單 default-deny + AB5 私有識別字再濾一道;selftest 以合成 log
+   固定這條邊界(verify gate)。
+4. **迭代紀律**:一次只動一個變因 — 本輪 = 協定 `feedback-1`(assert 級、一輪重試、
+   仍禁工具);下一輪才考慮「agent 端模擬迴圈」(允許 agent 呼叫工具,AB1b 計數開始
+   有意義,需配呼叫預算)。
+
 ## 5. 分階段
 
 | 階段 | 內容 | 驗收 |
