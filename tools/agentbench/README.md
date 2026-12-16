@@ -8,11 +8,11 @@
 
 ```
 tools/agentbench/
-  agentbench.sh            # 入口:verify / run / feedback / report / sweep / diff /
+  agentbench.sh            # 入口:verify / run / feedback / selfcheck / report / sweep / diff /
                            #      check / selftest(環境層)
   ab.py                    # 核心:task.yaml、validity 閘、verifier 編排、result.json、
                            #      run --rounds(agent-in-loop)+ AB1b 呼叫計數 shim、
-                           #      feedback(洩漏受限回饋包)、check(AB5 污染檢查)
+                           #      feedback(洩漏受限回饋包)、selfcheck(agent 端自檢 / tool loop)、check(AB5 污染檢查)
   taskpack/<bench>/<task>/ # task.yaml + public/(agent 可見)+ private/(verifier 專用)
   profiles.d/*.yaml        # 工具鏈 profile(現只有 core;variants 進來加檔不動舊檔)
   verifiers/*.sh           # 每種指標一個可獨立執行的 verifier(sim-iverilog、cocotb2、
@@ -83,6 +83,32 @@ cid007 面(CVDP 官方 docker-compose 第二 service 的轉錄;SL3-B)— verifie
 - **分數檔必須標 feedback level**:單發(`single-shot`)、`outcome`、`assert` 是三種
   不同協定,`comparable: no`,不可混比。
 
+## agent 端自檢(`selfcheck`;tool loop;2026-12-17 SL5-b ①)
+
+`ab.py selfcheck <taskpack> <solution> [--kind K]... [--tb F]... [--deck F]
+[--budget N] --log F.jsonl` = agent 在一輪內自己跑的檢查面,**只含不需要隱藏 TB 的
+資訊**(隱藏 TB 資訊仍只經 feedback 通道 = 洩漏邊界不變):
+
+- `compile` — `iverilog -g2012` 純編譯(交付檔 + 固定依賴;不指定 top → 上層模組也
+  展開);語法 / 寬度 / 宣告錯。
+- `lint` — 題目有 `cid007-lint` 閘時:同一條 verilator 指令(私有 waiver 不外露),
+  回診斷行 = 閘的行。
+- `synth` — 題目有 `cid007-synth` 閘時:同一份官方 synth.tcl 的判定數字(cells / wires
+  改善率)+ 通用流的逐細胞型別統計(synth 前粗粒度 `$add/$mul/$dff…`、synth 後閘級;
+  與閘不同流 → 僅供定位「面積從哪來」)。
+- `sim` — agent 自備 TB(`--tb F`,可多個;`--` 之後交給 vvp):iverilog + vvp,60s 上限,
+  回輸出尾段;TB 自行以 `$fatal` / `$finish` 決定 rc。
+- `spice` — `public/starter/testbench/*.spi` 公開 deck 或 agent 自備 `--deck`:
+  `/opt/sky130/…lib.spice` → stage PDK 模型庫、`/app/circuit.spi` → 交付網表,`ngspice -b`。
+- **不跑**私有 TB 的 verifier(cocotb2 / ngspice-sky130 / orfs-sky130);`--tb` / `--deck`
+  指向 `private/` 路徑 → 拒收(rc 2);輸出行過 feedback 的白名單 + 私有識別字過濾。
+- **呼叫預算**:每次呼叫每個 kind 記一行 JSON 到 `--log`(必填絕對路徑);累計達
+  `--budget`(預設 20)即拒絕執行(rc 2)= AB1b 的 agent 端工具計數。rc:全乾淨 0 / 有
+  FAIL 1 / 拒收或預算用盡 2。
+
+預設 kinds = `compile` + 題目有的 `lint` / `synth` 閘。外部 agent 的任務書用一層包裝
+(把 `--tb` 相對路徑轉絕對、綁 `--log` / `--budget`)交給 agent,agent 不必知道 taskpack 路徑。
+
 ## 預算(骨架現況)
 
 `budget.seconds` 由 ab.py 強制(subprocess timeout)+ 逐 verifier 記錄秒數進
@@ -93,13 +119,15 @@ result.json;**工具呼叫計數 shim(AB1b)已落地**:`run` 的 agent 子程序
 
 ## selftest(verify gate)
 
-`agentbench.sh selftest` = 十斷言:good 解 → PASS、bad 解 → FAIL、run 無產物 →
+`agentbench.sh selftest` = 十一斷言:good 解 → PASS、bad 解 → FAIL、run 無產物 →
 validity FAIL、report 計數 + 依題視圖、check 汙染檢查(乾淨目標 → PASS、植入私有名 →
 抓到)、feedback 洩漏邊界(合成 log:判定面會進,TB 原始碼/traceback/私有識別字不進;
 assert 級才含 TB 失敗訊息)、`run --rounds 2` 迴圈(玩具 agent 第一輪錯解 → 回饋 →
 第二輪正解 PASS,且計到 iverilog 呼叫)、不吃回饋的 agent 兩輪仍 FAIL、diff A/B
 (舊 PASS → 新 FAIL 報 1 題迴歸 rc 1;自比零差 rc 0)、sweep 逐題掃描(demo 4 題
-0 PASS,tb-fail ×2 + validity ×2)。
+0 PASS,tb-fail ×2 + validity ×2)、selfcheck 自檢(lint 不乾淨的設計 → compile OK +
+lint FAIL 且診斷行 = 閘的行、私有 waiver 檔名不外露;自備 TB 的 sim 印出 TB 輸出;
+`--tb` 指向 private/ → rc 2;`--log` 達 `--budget` → rc 2)。
 吃 `taskpack/demo/sum1to5/selftest/{good,bad}.v`。結果丟 `_builds/agentbench-selftest/`
 (不汙染 results/)。
 

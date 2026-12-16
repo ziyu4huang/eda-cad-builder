@@ -23,11 +23,15 @@
 #   sweep  [--roots DIR...] --cmd 'SHELL CMD' --agent <name> [--results DIR]
 #         (= 對所有 taskpack 逐題跑 run — 基線掃描;兩次 sweep 的零差對照 = diff)
 #   diff   <results 舊> <results 新>     (= SL4 A/B:依題分數逐題 diff;rc 1 = 有 PASS→FAIL)
+#   selfcheck <taskpack> <solution> [--kind K]... [--tb F]... [--deck F] [--budget N] [--log F]
+#         (= agent 端自檢 / tool loop:compile / lint / synth 面積 / 自備 TB sim / 公開 spice
+#          deck — 不含隱藏 TB 資訊;每次呼叫記一行到 --log,達 --budget 即拒)
 #   check  [--roots DIR...] [--targets DIR...] [--min-len N]
 #         (= AB5 污染檢查:taskpack 私有題識別字(hidden 清單/private 樹的檔名
 #            與 verilog module 名)不得出現在 skills 等掃描目標)
 # 退出碼:verify/run = overall PASS 才 0;feedback = 產生成力才 0;report/sweep 恆 0
-# (sweep 無 pack = 1);diff = 有 PASS→FAIL 才 1;check = 零外洩才 0
+# (sweep 無 pack = 1);diff = 有 PASS→FAIL 才 1;check = 零外洩才 0;selfcheck = 全乾淨才 0
+# (預算用盡 / 參數不合法 = 2)
 # (掃描面破損 — 無 pack / 無識別字 / 無掃描目標 — 一律視 FAIL,不靜默放行)。
 import argparse
 import collections
@@ -39,6 +43,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 
 
@@ -724,6 +729,298 @@ def cmd_feedback(a):
     return 0
 
 
+# == agent 端自檢(tool loop;SL5-b ①)===========================================
+# agent 在一輪內自己跑的檢查面 — 只含「不需要隱藏 TB」的資訊:
+#   compile  iverilog 純編譯(交付檔 + 固定依賴;無 TB)→ 語法 / 寬度 / 宣告錯
+#   lint     題目有 cid007-lint 閘時:同一條 verilator 指令(私有 waiver 不外露)
+#   synth    題目有 cid007-synth 閘時:同一份官方 synth.tcl 的判定數字 + 通用流的
+#            逐細胞型別統計(哪類細胞多 = 面積從哪來;數字僅供定位,判定以上述為準)
+#   sim      agent 自備 TB(iverilog + vvp;60s 上限)
+#   spice    public/starter/testbench 的公開 deck 或 agent 自備 deck(路徑代換後 ngspice)
+# 私有 TB 的 verifier(cocotb2 / ngspice-sky130 / orfs-sky130)一律不跑 — 隱藏 TB
+# 資訊只經 feedback 通道。輸出行都過 feedback 的白名單 + 私有識別字過濾。
+# 每次呼叫記一行 JSON 到 --log;累計達 --budget 即拒(呼叫預算 = AB1b 的 agent 端計數)。
+SC_KINDS = ('compile', 'lint', 'synth', 'sim', 'spice')
+SC_GATE = {'lint': 'cid007-lint', 'synth': 'cid007-synth'}   # 同名閘才提供;TB 類閘一律不跑
+SC_SIM_SECONDS = 60
+SC_SPICE_SECONDS = 600
+SC_MAX_LINES = 120
+_SC_YOSYS_STAT = re.compile(r'^=== (.+?) ===\s*$')
+_SC_ROW = re.compile(r'^\s+(\d+)\s+(.+?)\s*$')
+_SC_STAT_KEYS = frozenset((    # stat 的統計鍵(緊湊格式 `N <鍵>`);其餘行 = 細胞型別 / 子模組
+    'wires', 'wire bits', 'public wires', 'public wire bits', 'ports', 'port bits', 'cells',
+    'memories', 'memory bits', 'processes', 'submodules'))
+_SC_PDK_LIBS = ('share/pdk/sky130/sky130A/libs.tech/combined/continuous/sky130.lib.spice',
+                'share/pdk/sky130/sky130A/libs.tech/ngspice/sky130.lib.spice')
+
+
+def _stage_tool(name):
+    p = os.path.join(REPO, 'output', 'stage', 'bin', name)
+    return p if os.path.isfile(p) else name
+
+
+def _priv_re(tp_dir, min_len=8):
+    """私有識別字 regex(AB5 同一套;_check_pack_names 無名單時回 None)。"""
+    names = _check_pack_names(tp_dir, min_len)
+    if not names:
+        return None
+    return re.compile(r'\b(' + '|'.join(re.escape(n) for n in
+                                       sorted(names, key=len, reverse=True)) + r')\b')
+
+
+def _sc_run(cmd, cwd, timeout, env=None):
+    """跑一個工具;回 (rc, 合併輸出);超時 = 行程群組終止、rc 124。"""
+    proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, text=True, start_new_session=True)
+    try:
+        out, _ = proc.communicate(timeout=timeout)
+        return proc.returncode, out
+    except subprocess.TimeoutExpired:
+        _kill_process_group(proc)
+        try:
+            out, _ = proc.communicate(timeout=10)
+        except Exception:
+            out = ''
+        return 124, (out or '') + '\n[timeout] 超過 %ss,已終止' % timeout
+
+
+def _sc_lines(text, priv, tail=SC_MAX_LINES):
+    """輸出 → 去空白行、截長、去私有識別字;超過 tail 行只留尾段(模擬輸出的結論在尾)。"""
+    lines = []
+    for raw in text.splitlines():
+        ln = raw.rstrip()
+        if not ln.strip():
+            continue
+        if len(ln) > _FB_MAX_LINE:
+            ln = ln[:_FB_MAX_LINE] + ' …'
+        if priv and priv.search(ln):
+            continue
+        lines.append(ln)
+    if len(lines) > tail:
+        return ['…(前 %d 行省略)' % (len(lines) - tail)] + lines[-tail:]
+    return lines
+
+
+def _sc_files(tp_dir, tp, rundir):
+    """交付檔(已複製進 rundir/solution)+ 固定依賴(公開檔,複製進 rundir/deps;
+    同名 = 依賴不覆蓋交付)→ 相對 rundir 的路徑清單。dut glob 取第一個 verifier。"""
+    vs = tp.get('verifiers', [])
+    pat = vs[0]['dut'] if vs else 'solution/*'
+    duts = [os.path.relpath(p, rundir) for p in sorted(glob.glob(os.path.join(rundir, pat), recursive=True))
+            if os.path.isfile(p)]
+    deps, have = [], {os.path.basename(p) for p in duts}
+    for v in vs:
+        for s in v.get('srcs', '').split():
+            src = os.path.join(tp_dir, s)
+            base = os.path.basename(src)
+            if os.path.isfile(src) and base not in have:
+                os.makedirs(os.path.join(rundir, 'deps'), exist_ok=True)
+                shutil.copy2(src, os.path.join(rundir, 'deps', base))
+                deps.append('deps/' + base)
+                have.add(base)
+    return duts, deps
+
+
+def _sc_compile(rundir, files):
+    """iverilog 純編譯(不指定 top:未被例化的模組都是 root → 上層模組也會展開,
+     階層 / 埠面錯才抓得到)。"""
+    if not files:
+        return 1, ['(solution/ 無交付檔)']
+    rc, out = _sc_run([_stage_tool('iverilog'), '-g2012', '-o', 'sc-compile.out'] + files,
+                      rundir, 120)
+    return rc, _sc_lines(out, None)
+
+
+def _sc_gate(tp_dir, tp, rundir, kind, priv):
+    """題目的 lint / synth 閘原樣跑一次;回 (verdict, 過濾後診斷行)。無此閘 = (None, 說明)。"""
+    name = SC_GATE[kind]
+    tp2 = dict(tp)
+    tp2['verifiers'] = [v for v in tp.get('verifiers', []) if v['name'] == name]
+    if not tp2['verifiers']:
+        return None, ['(題目無 %s 閘 — 不適用)' % name]
+    budget = int(tp.get('budget', {}).get('seconds', 300))
+    metrics, _wall = _run_verifiers(tp_dir, tp2, rundir, budget)
+    m = metrics[0]
+    log = os.path.join(rundir, 'log-%s.txt' % name)
+    text = ''
+    if os.path.isfile(log):
+        with open(log, errors='replace') as f:
+            text = f.read()
+    if m.get('error'):
+        text += '\n' + m['error']
+    lines, _bare = _fb_filter_lines(text, 'verifier', rundir, priv, FEEDBACK_LEVEL)
+    return m['verdict'], lines or ['(無可回饋的診斷行 — 僅有判定)']
+
+
+def _sc_area(rundir, files, top):
+    """通用流面積統計:synth 前粗粒度(逐模組)+ synth 後(逐模組 + design hierarchy)。
+    與閘的官方 synth.tcl 不同流 → 數字只供定位,一行一個 stat 區塊。輸入只有 agent
+    自己的交付檔 + 公開依賴 → 不過私有識別字過濾(模組名常與隱藏檔名 stem 同名)。"""
+    script = ('read_verilog -sv %s; hierarchy -check -top %s; proc; opt; stat; '
+              'synth -top %s; stat') % (' '.join(files), top, top)
+    rc, out = _sc_run([_stage_tool('yosys'), '-p', script], rundir, 300)
+    blocks, cur = [], None
+    for ln in out.splitlines():
+        m = _SC_YOSYS_STAT.match(ln)
+        if m:
+            cur = {'name': m.group(1), 'rows': [], 'on': False}
+            blocks.append(cur)
+            continue
+        if cur is None:
+            continue
+        s = ln.strip()
+        if not s:
+            if cur['on']:
+                cur = None
+            continue
+        if s[0] in '+|':                      # 統計表的裝飾行
+            cur['on'] = True
+            continue
+        r = _SC_ROW.match(ln)
+        if r:
+            cur['on'] = True
+            cur['rows'].append((r.group(2), int(r.group(1))))
+    if not blocks:
+        errs = [ln.strip() for ln in out.splitlines() if 'ERROR' in ln][:8]
+        return (errs or ['(yosys 無 stat 輸出;rc=%d)' % rc])
+    outl = []
+    for b in blocks:
+        keys = {k: n for k, n in b['rows'] if k in _SC_STAT_KEYS}
+        cells = sorted(((k, n) for k, n in b['rows'] if k not in _SC_STAT_KEYS),
+                       key=lambda kn: (-kn[1], kn[0]))
+        outl.append('%s: cells %s, wires %s, wire bits %s' % (
+            b['name'], keys.get('cells', 0), keys.get('wires', 0), keys.get('wire bits', 0)))
+        if cells:
+            outl.append('    ' + ' '.join('%s×%d' % c for c in cells[:14])
+                        + (' …(另 %d 類)' % (len(cells) - 14) if len(cells) > 14 else ''))
+    return _sc_lines('\n'.join(outl), None, tail=80)
+
+
+def _sc_sim(rundir, tbs, files, extra, priv):
+    """agent 自備 TB:先編譯(TB + 交付 + 依賴),再 vvp;TB 自行以 $fatal / $finish 決定 rc。"""
+    if not tbs:
+        return 2, ['(sim 需要 --tb <agent 自備 TB 檔>)']
+    os.makedirs(os.path.join(rundir, 'tb'), exist_ok=True)
+    rel = []
+    for t in tbs:
+        shutil.copy2(t, os.path.join(rundir, 'tb', os.path.basename(t)))
+        rel.append('tb/' + os.path.basename(t))
+    rc, out = _sc_run([_stage_tool('iverilog'), '-g2012', '-o', 'sc-sim.out'] + rel + files,
+                      rundir, 120)
+    if rc != 0:
+        return rc, ['(編譯失敗)'] + _sc_lines(out, priv)
+    rc, out = _sc_run([_stage_tool('vvp'), 'sc-sim.out'] + list(extra), rundir, SC_SIM_SECONDS)
+    return rc, _sc_lines(out, priv)
+
+
+def _sc_spice(tp_dir, rundir, dut, deck, priv):
+    """公開起始 deck(或 agent 自備 deck):/opt/sky130/…lib.spice → stage PDK 模型庫、
+    /app/circuit.spi → 交付網表;cwd = rundir(相對 include 以 solution/ 解)。"""
+    lib = ''
+    for c in _SC_PDK_LIBS:
+        p = os.path.join(REPO, 'output', 'stage', c)
+        if os.path.isfile(p):
+            lib = p
+            break
+    if not lib:
+        return 2, ['(找不到 sky130 模型庫 — pdk-sky130 external 未建)']
+    if not dut:
+        return 2, ['(solution/ 無交付網表)']
+    decks = [deck] if deck else sorted(glob.glob(
+        os.path.join(tp_dir, 'public', 'starter', 'testbench', '*.spi')))
+    if not decks:
+        return 2, ['(無 deck:題目無 public/starter/testbench/*.spi;請 --deck 自備)']
+    base = os.path.basename(dut)
+    shutil.copy2(os.path.join(rundir, dut), os.path.join(rundir, base))
+    outl, worst = [], 0
+    for i, d in enumerate(decks):
+        with open(d, errors='replace') as f:
+            text = f.read()
+        text = re.sub(r'"?/opt/sky130/[^\s"]*sky130\.lib\.spice"?', '"%s"' % lib, text)
+        text = re.sub(r'"?/app/circuit\.spi"?', '"%s"' % base, text)
+        run_deck = 'sc-deck-%d.spi' % i
+        with open(os.path.join(rundir, run_deck), 'w') as f:
+            f.write(text)
+        rc, out = _sc_run([_stage_tool('ngspice'), '-b', run_deck], rundir, SC_SPICE_SECONDS,
+                          env=dict(os.environ, ADB_MODEL=lib))
+        worst = max(worst, 1 if rc != 0 else 0)
+        outl.append('--- %s:rc=%d' % (os.path.basename(d), rc))
+        outl += ['    ' + ln for ln in _sc_lines(out, priv, tail=40)]
+    return worst, outl
+
+
+def _sc_count(log):
+    n = 0
+    if os.path.isfile(log):
+        with open(log, errors='replace') as f:
+            n = sum(1 for ln in f if ln.strip())
+    return n
+
+
+def cmd_selfcheck(a):
+    tp_dir, sol = os.path.abspath(a.taskpack), os.path.abspath(a.solution)
+    tp = load_yaml(os.path.join(tp_dir, 'task.yaml'))
+    log = os.path.abspath(a.log)
+    used = _sc_count(log)
+    if used >= a.budget:
+        _safe_print('selfcheck:呼叫預算已用盡(%d/%d)— 以現有結果定稿' % (used, a.budget))
+        return 2
+    names = {v['name'] for v in tp.get('verifiers', [])}
+    kinds = a.kind or ['compile'] + [k for k in ('lint', 'synth') if SC_GATE[k] in names]
+    rundir = tempfile.mkdtemp(prefix='ab-selfcheck-')
+    try:
+        if os.path.exists(sol):
+            _copy_solution(sol, rundir)
+        else:
+            os.makedirs(os.path.join(rundir, 'solution'), exist_ok=True)
+        duts, deps = _sc_files(tp_dir, tp, rundir)
+        priv = _priv_re(tp_dir)
+        hdl = bool(duts) and all(d.lower().endswith(('.v', '.sv', '.vh')) for d in duts)
+        top = tp.get('verifiers', [{}])[0].get('top', '')
+        out = ['# agentbench selfcheck(kinds=%s;call %d/%d)' % (','.join(kinds), used + 1, a.budget),
+               '- 交付檔:%s' % (', '.join(duts) or '(無)')]
+        clean, refused = True, False
+        for k in kinds:
+            t0, rc, body = time.time(), 0, []
+            if k == 'compile':
+                if not hdl:
+                    body = ['(非 HDL 題 — 不適用)']
+                else:
+                    rc, body = _sc_compile(rundir, duts + deps)
+                    clean = clean and rc == 0
+                head = 'compile — %s' % ('OK' if rc == 0 else 'FAIL')
+            elif k in SC_GATE:
+                verdict, body = _sc_gate(tp_dir, tp, rundir, k, priv)
+                if verdict is None:
+                    rc, head = 0, '%s — 不適用' % k
+                else:
+                    rc = 0 if verdict == 'PASS' else 1
+                    clean = clean and rc == 0
+                    head = '%s — %s' % (k, verdict)
+                if k == 'synth' and verdict is not None and hdl:
+                    body += ['通用流統計(與閘不同流;僅供定位)…'] + _sc_area(rundir, duts + deps, top)
+            else:
+                paths = [os.path.abspath(p) for p in (a.tb if k == 'sim' else ([a.deck] if a.deck else []))]
+                if any(os.sep + 'private' + os.sep in p for p in paths):
+                    rc, body, refused = 2, ['(拒收:不得引用 private/ 路徑)'], True
+                elif k == 'sim':
+                    rc, body = _sc_sim(rundir, paths, duts + deps, a.extra, priv)
+                    refused = refused or rc == 2
+                else:
+                    rc, body = _sc_spice(tp_dir, rundir, duts[0] if duts else '', a.deck, priv)
+                    refused = refused or rc == 2
+                clean = clean and rc == 0
+                head = '%s — %s' % (k, 'OK' if rc == 0 else ('FAIL' if rc == 1 else 'N/A'))
+            out += ['## ' + head] + ['  ' + ln for ln in body]
+            with open(log, 'a') as f:
+                f.write(json.dumps({'kind': k, 'ts': time.strftime('%Y%m%d-%H%M%S'), 'rc': rc,
+                                    'wall': round(time.time() - t0, 2)}) + '\n')
+        _safe_print('\n'.join(out))
+        return 2 if refused else (0 if clean else 1)
+    finally:
+        shutil.rmtree(rundir, ignore_errors=True)
+
+
 # == AB5 污染檢查(docs/agent-benchmarks.md §4.4)==============================
 # 私有題識別字 = hidden 清單(缺列時退掃 private/ 樹)的檔名去副檔名 +
 # hidden .v/.sv 內的 module 宣告名。只抓識別字不抓內容: TB 內容若被抄進
@@ -871,6 +1168,20 @@ def main(argv=None):
     d.add_argument('old')
     d.add_argument('new')
     d.set_defaults(fn=cmd_diff)
+    k = sub.add_parser('selfcheck', help='agent 端自檢(tool loop):編譯 / lint / synth 面積 / 自備 TB 模擬 / 公開 spice deck;不碰隱藏 TB')
+    k.add_argument('taskpack')
+    k.add_argument('solution')
+    k.add_argument('--kind', action='append', choices=SC_KINDS,
+                   help='要跑的檢查(可重複;預設 = compile + 題目有的 lint / synth 閘)')
+    k.add_argument('--budget', type=int, default=20, help='--log 累計呼叫上限(用完即拒;預設 20)')
+    k.add_argument('--log', required=True,
+                   help='呼叫紀錄(jsonl,絕對路徑;預算以此計數—入口腳本會 cd 到 repo 根,相對路徑無意義)')
+    k.add_argument('--tb', action='append', default=[],
+                   help='sim:agent 自備 TB 檔(可多個;不得指向 private/)')
+    k.add_argument('--deck', help='spice:agent 自備 deck(預設 = public/starter/testbench/*.spi)')
+    k.add_argument('extra', nargs='*', default=[], metavar='vvp-args',
+                   help='sim:`--` 之後的參數原樣交給 vvp')
+    k.set_defaults(fn=cmd_selfcheck)
     c = sub.add_parser('check', help='AB5 污染檢查:私有題識別字 × skills 零外洩')
     c.add_argument('--roots', nargs='+', default=[_packs])
     c.add_argument('--targets', nargs='+', default=[_skills],

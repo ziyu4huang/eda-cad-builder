@@ -11,9 +11,11 @@
 #   tools/agentbench/agentbench.sh diff <results 舊> <results 新>
 #                                        (SL4 A/B 逐題 diff;rc 1 = 有 PASS→FAIL)
 #   tools/agentbench/agentbench.sh check      (AB5:私有題識別字 × .agents/skills)
+#   tools/agentbench/agentbench.sh selfcheck <taskpack> <solution> [--kind K]... [--tb F]...
+#                                        (agent 端自檢 / tool loop;不碰隱藏 TB;見 ab.py)
 #   tools/agentbench/agentbench.sh selftest   (demo taskpack:good→PASS / bad→FAIL)
 # 核心邏輯在 ab.py;這層只負責環境(stage 工具上 PATH)與 selftest 編排。
-# 離線契約(鐵則 1):run/verify/feedback/report/sweep/diff/check/selftest 一律不觸網。
+# 離線契約(鐵則 1):run/verify/feedback/selfcheck/report/sweep/diff/check/selftest 一律不觸網。
 set -e
 cd "$(dirname "$0")/../.."
 source builder/common.sh
@@ -28,6 +30,7 @@ case "${1:-}" in
     sweep)  shift; exec "$STAGE_ROOT/bin/python3" "$AB/ab.py" sweep "$@" ;;
     diff)   shift; exec "$STAGE_ROOT/bin/python3" "$AB/ab.py" diff "$@" ;;
     check)  shift; exec "$STAGE_ROOT/bin/python3" "$AB/ab.py" check "$@" ;;
+    selfcheck) shift; exec "$STAGE_ROOT/bin/python3" "$AB/ab.py" selfcheck "$@" ;;
     selftest)
         W="$BUILDS_ROOT/agentbench-selftest"; rm -rf "$W"; mkdir -p "$W"
         TP="$AB/taskpack/demo/sum1to5"
@@ -234,9 +237,56 @@ EOF
             cat "$W/sweep.log"; die "agentbench selftest:sweep 應跑完(rc 0)"; }
         grep -qF "sweep selftest:4 題:0 PASS / 4 FAIL|class:tb-fail:2,validity:2" "$W/sweep.log" || {
             tail -5 "$W/sweep.log"; die "agentbench selftest:sweep 應為 4 題 0 PASS(tb-fail ×2 + validity ×2)"; }
-        ok="agentbench selftest:good→PASS、bad→FAIL、run 無產物→FAIL、report 計數+依題、check 乾淨→PASS/植入→抓到、feedback 洩漏邊界(outcome/assert)、rounds 迴圈 FAIL→PASS+AB1b 計數、不吃回饋→仍 FAIL、diff A/B(PASS→FAIL=rc1/自比零差)、sweep 逐題掃描"
+        # (11) selfcheck(agent 端自檢 / tool loop):對 lint 不乾淨的設計 → compile OK +
+        #      lint FAIL 且診斷行 = 閘的行、私有 waiver 檔名不外露;自備 TB 的 sim 跑通並印
+        #      TB 輸出;--tb 指向 private/ → 拒收 rc 2;--log 累計達 --budget → 拒絕執行 rc 2
+        S="$W/sc"; mkdir -p "$S/sol" "$S/tb" "$S/good"
+        cp "$AB/taskpack/demo/cid007-lint-demo/public/src/demo_lint.sv" "$S/sol/"
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" selfcheck "$AB/taskpack/demo/cid007-lint-demo" \
+            "$S/sol" --log "$S/calls.jsonl" --budget 6 > "$S/lint.log" 2>&1 && \
+            die "agentbench selftest:selfcheck 對 lint 不乾淨的設計應 rc≠0"
+        for pat in '## compile — OK' '## lint — FAIL' '%Warning-UNUSEDSIGNAL: demo_lint.sv'; do
+            grep -qF -- "$pat" "$S/lint.log" || {
+                cat "$S/lint.log"; die "agentbench selftest:selfcheck 應含「$pat」"; }
+        done
+        grep -qF 'lint_config.vlt' "$S/lint.log" && {
+            cat "$S/lint.log"; die "agentbench selftest:selfcheck 不得外露私有檔名"; }
+        cat > "$S/tb/mytb.v" <<'V'
+`timescale 1ns/1ps
+module mytb;
+    reg [3:0] n;
+    wire [7:0] y;
+    integer i;
+    sum1to5 dut(.n(n), .y(y));
+    initial begin
+        for (i = 0; i <= 5; i = i + 1) begin n = i[3:0]; #1; $display("n=%0d y=%0d", n, y); end
+        $finish;
+    end
+endmodule
+V
+        cp "$TP/selftest/good.v" "$S/good/"
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" selfcheck "$TP" "$S/good" --kind sim \
+            --tb "$S/tb/mytb.v" --log "$S/calls.jsonl" --budget 6 > "$S/sim.log" 2>&1 || {
+            cat "$S/sim.log"; die "agentbench selftest:selfcheck sim(自備 TB)應跑通"; }
+        grep -qF 'n=5 y=15' "$S/sim.log" || {
+            cat "$S/sim.log"; die "agentbench selftest:selfcheck sim 應印出 TB 輸出"; }
+        rc_sc=0
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" selfcheck "$TP" "$S/good" --kind sim \
+            --tb "$TP/private/tb_sum5.v" --log "$S/calls.jsonl" --budget 6 > "$S/priv.log" 2>&1 || rc_sc=$?
+        [ "$rc_sc" -eq 2 ] || { cat "$S/priv.log"
+            die "agentbench selftest:selfcheck 對 private/ 路徑應拒收(rc 2;得 $rc_sc)"; }
+        grep -qF '拒收' "$S/priv.log" || { cat "$S/priv.log"; die "agentbench selftest:拒收應說明原因"; }
+        # calls.jsonl 現有 4 行(compile + lint + sim + 拒收的 sim)→ --budget 4 即用盡
+        rc_sc=0
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" selfcheck "$TP" "$S/good" --kind compile \
+            --log "$S/calls.jsonl" --budget 4 > "$S/budget.log" 2>&1 || rc_sc=$?
+        [ "$rc_sc" -eq 2 ] || { cat "$S/budget.log"
+            die "agentbench selftest:selfcheck 預算用盡應拒絕執行(rc 2;得 $rc_sc)"; }
+        grep -qF '呼叫預算已用盡(4/4)' "$S/budget.log" || {
+            cat "$S/budget.log"; die "agentbench selftest:selfcheck 預算訊息應含已用次數"; }
+        ok="agentbench selftest:good→PASS、bad→FAIL、run 無產物→FAIL、report 計數+依題、check 乾淨→PASS/植入→抓到、feedback 洩漏邊界(outcome/assert)、rounds 迴圈 FAIL→PASS+AB1b 計數、不吃回饋→仍 FAIL、diff A/B(PASS→FAIL=rc1/自比零差)、sweep 逐題掃描、selfcheck 自檢(編譯/lint 閘同判定/sim 自備 TB/private 拒收/預算拒收)"
         if [ -n "${SKIP_ZONE:-}" ]; then printf 'SKIP %s(%s)\n' "$ok" "$SKIP_ZONE"
         else printf '\033[32mPASS\033[0m %s\n' "$ok"; fi
         ;;
-    *) die "用法: agentbench.sh verify|run|report|check|selftest ..." ;;
+    *) die "用法: agentbench.sh verify|run|feedback|selfcheck|report|sweep|diff|check|selftest ..." ;;
 esac
