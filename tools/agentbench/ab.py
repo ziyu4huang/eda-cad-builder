@@ -20,11 +20,14 @@
 #          level=assert(預設)→ 另加 TB 失敗訊息。TB 原始碼、traceback 細節、
 #          私有識別字一律不進)
 #   report [--results DIR]              (彙總 result.json → markdown 表 + 依題分數)
+#   sweep  [--roots DIR...] --cmd 'SHELL CMD' --agent <name> [--results DIR]
+#         (= 對所有 taskpack 逐題跑 run — 基線掃描;兩次 sweep 的零差對照 = diff)
+#   diff   <results 舊> <results 新>     (= SL4 A/B:依題分數逐題 diff;rc 1 = 有 PASS→FAIL)
 #   check  [--roots DIR...] [--targets DIR...] [--min-len N]
 #         (= AB5 污染檢查:taskpack 私有題識別字(hidden 清單/private 樹的檔名
 #            與 verilog module 名)不得出現在 skills 等掃描目標)
-# 退出碼:verify/run = overall PASS 才 0;feedback = 產生成力才 0;report 恆 0;
-# check = 零外洩才 0
+# 退出碼:verify/run = overall PASS 才 0;feedback = 產生成力才 0;report/sweep 恆 0
+# (sweep 無 pack = 1);diff = 有 PASS→FAIL 才 1;check = 零外洩才 0
 # (掃描面破損 — 無 pack / 無識別字 / 無掃描目標 — 一律視 FAIL,不靜默放行)。
 import argparse
 import collections
@@ -289,12 +292,11 @@ def cmd_verify(a):
     return rc
 
 
-def cmd_run(a):
-    tp_dir = os.path.abspath(a.taskpack)
-    tp = load_yaml(os.path.join(tp_dir, 'task.yaml'))
-    results_dir = os.path.abspath(a.results)
+def _run_agent(tp_dir, tp, cmd, agent, results_dir, rounds=1, feedback_level=None):
+    """跑一題的 agent(rounds 迴圈)+ verify;回 (rc, rundir)。run / sweep 共用。"""
+    feedback_level = feedback_level or FEEDBACK_LEVEL   # 定義在本函式之後 → 不放在預設值
     ts = time.strftime('%Y%m%d-%H%M%S') + '-' + os.urandom(2).hex()
-    rundir = os.path.join(results_dir, tp['bench'], tp['task'], a.agent, ts)
+    rundir = os.path.join(results_dir, tp['bench'], tp['task'], agent, ts)
     work = os.path.join(rundir, 'work')
     os.makedirs(work, exist_ok=True)
     # agent 沙箱:只有 public/ 進 work(private/ 永不進 agent 視野)
@@ -302,7 +304,7 @@ def cmd_run(a):
     if os.path.isdir(pub):
         shutil.copytree(pub, os.path.join(work, 'public'))
     budget = int(tp.get('budget', {}).get('seconds', 300))
-    rounds = max(1, a.rounds)
+    rounds = max(1, rounds)
     shim_dir, calls_log = _make_shim(rundir)
     history, feedback_path, rc = [], None, 1
     for rnd in range(1, rounds + 1):
@@ -314,7 +316,7 @@ def cmd_run(a):
             'PATH': shim_dir + os.pathsep + env.get('PATH', os.defpath),
         })
         t0 = time.time()
-        proc = subprocess.Popen(['bash', '-c', a.cmd], cwd=work, env=env,
+        proc = subprocess.Popen(['bash', '-c', cmd], cwd=work, env=env,
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                 text=True, start_new_session=True)
         try:
@@ -349,9 +351,9 @@ def cmd_run(a):
         if os.path.isfile(calls_log):
             os.remove(calls_log)
         rc, vr = _verify_pipeline(
-            tp_dir, tp, sol, a.agent, results_dir,
+            tp_dir, tp, sol, agent, results_dir,
             notes='cmd: %s(round %d/%d; %s; calls=%s)' % (
-                a.cmd, rnd, rounds, rc_note, _fmt_counts(calls)))
+                cmd, rnd, rounds, rc_note, _fmt_counts(calls)))
         with open(os.path.join(vr, 'result.json')) as f:
             last = json.load(f)
         history.append({'round': rnd, 'rc': rc_note,
@@ -363,54 +365,131 @@ def cmd_run(a):
         # agent-in-loop:FAIL → 回饋包寫進 work(agent 下一輪讀 AB_FEEDBACK)
         feedback_path = os.path.join(work, 'feedback.md')
         with open(feedback_path, 'w') as f:
-            f.write(build_feedback(tp_dir, vr, 80, a.feedback_level) + '\n')
+            f.write(build_feedback(tp_dir, vr, 80, feedback_level) + '\n')
     with open(os.path.join(rundir, 'rounds.json'), 'w') as f:
-        json.dump({'task': tp['task'], 'bench': tp['bench'], 'agent': a.agent,
-                   'rounds': history, 'feedback_level': a.feedback_level,
+        json.dump({'task': tp['task'], 'bench': tp['bench'], 'agent': agent,
+                   'rounds': history, 'feedback_level': feedback_level,
                    'final': history[-1]}, f, ensure_ascii=False, indent=2)
+    return rc, rundir
+
+
+def cmd_run(a):
+    tp_dir = os.path.abspath(a.taskpack)
+    tp = load_yaml(os.path.join(tp_dir, 'task.yaml'))
+    rc, _rundir = _run_agent(tp_dir, tp, a.cmd, a.agent, os.path.abspath(a.results),
+                             a.rounds, a.feedback_level)
     return rc
 
 
+def cmd_sweep(a):
+    """對 roots 內所有 taskpack 逐題跑 run(同一 --cmd / --agent)= 基線掃描。
+    逐題 FAIL 不中斷(掃描面要完整);結尾一行依題分數 + class 分布。
+    兩次 sweep 的零差對照 = `diff`。"""
+    packs = _find_packs(a.roots)
+    if not packs:
+        _safe_print('sweep FAIL:roots 內找不到任何 taskpack(%s)' % ', '.join(a.roots))
+        return 1
+    results_dir, counts = os.path.abspath(a.results), collections.Counter()
+    npass = 0
+    for tp_dir in packs:
+        tp = load_yaml(os.path.join(tp_dir, 'task.yaml'))
+        rc, rundir = _run_agent(tp_dir, tp, a.cmd, a.agent, results_dir)
+        with open(os.path.join(rundir, 'rounds.json')) as f:
+            counts[json.load(f)['final']['class']] += 1
+        npass += rc == 0
+    _safe_print('\nsweep %s:%d 題:%d PASS / %d FAIL|class:%s' % (
+        a.agent, len(packs), npass, len(packs) - npass, _fmt_counts(dict(counts))))
+    return 0
+
+
+def _task_view(results_dir, by_agent=True):
+    """依題視圖:(bench, task[, agent]) → (overall, class, metrics 判定字串),
+    同題取最新 result.json(= 最終落盤態;重驗 / 多回合不重複計題)。
+    ts 只到秒,同秒連跑以 result.json 的 mtime 定序。"""
+    view = {}
+    for rj in glob.glob(os.path.join(results_dir, '*', '*', '*', '*', 'result.json')):
+        try:
+            with open(rj) as f:
+                r = json.load(f)
+        except (OSError, ValueError):
+            continue
+        cls = r.get('class') or classify_result(r, os.path.dirname(rj))
+        key = (r['bench'], r['task']) + ((r['agent'],) if by_agent else ())
+        rank = (os.path.getmtime(rj), r['ts'])
+        if key not in view or rank > view[key][0]:
+            view[key] = (rank, r['overall'], cls,
+                         ','.join('%s=%s' % (m['name'], m['verdict']) for m in r['metrics']))
+    return view
+
+
+def cmd_diff(a):
+    """SL4 A/B:舊 vs 新兩個 results 目錄的依題分數逐題 diff。
+    rc 0 = 無 PASS→FAIL(零差或只有改進);rc 1 = 有 PASS→FAIL(迴歸警報)。"""
+    old, new = _task_view(os.path.abspath(a.old), by_agent=False), \
+        _task_view(os.path.abspath(a.new), by_agent=False)
+    changed, regress, improve = [], [], []
+    for key in sorted(set(old) | set(new)):
+        x, y = old.get(key), new.get(key)
+        if x is None or y is None:
+            changed.append((key, '(無)' if x is None else '%s/%s' % (x[1], x[2]),
+                            '(無)' if y is None else '%s/%s' % (y[1], y[2])))
+            continue
+        if (x[1], x[2], x[3]) == (y[1], y[2], y[3]):
+            continue
+        changed.append((key, '%s/%s' % (x[1], x[2]), '%s/%s' % (y[1], y[2])))
+        if x[1] == 'PASS' and y[1] != 'PASS':
+            regress.append(key)
+        elif x[1] != 'PASS' and y[1] == 'PASS':
+            improve.append(key)
+    _safe_print('| bench | task | 舊(%s)| 新(%s)|' % (a.old, a.new))
+    _safe_print('|---|---|---|---|')
+    for key, o, n in changed[:200]:
+        _safe_print('| %s | %s | %s | %s |' % (key + (o, n)))
+    if len(changed) > 200:
+        _safe_print('| … |另有 %d 題 | | |' % (len(changed) - 200))
+    _safe_print('\n%d 題共同 / diff %d 題:PASS→FAIL %d(迴歸警報)、FAIL→PASS %d(改進)、'
+                '單邊缺題或 class/metrics 變動 %d' % (
+                    len(set(old) & set(new)), len(changed), len(regress), len(improve),
+                    len(changed) - len(regress) - len(improve)))
+    return 1 if regress else 0
+
+
 def cmd_report(a):
-    rows, latest = [], {}
-    for rj in sorted(glob.glob(os.path.join(os.path.abspath(a.results), '*', '*', '*', '*',
-                                            'result.json'))):
+    results_dir = os.path.abspath(a.results)
+    runs = []
+    for rj in sorted(glob.glob(os.path.join(results_dir, '*', '*', '*', '*', 'result.json'))):
         with open(rj) as f:
             r = json.load(f)
         cls = r.get('class') or classify_result(r, os.path.dirname(rj))
-        rows.append((r['bench'], r['task'], r['agent'], r['ts'], r['overall'], cls,
+        runs.append((r['bench'], r['task'], r['agent'], r['ts'], r['overall'], cls,
                      r['budget']['wall'],
                      ','.join('%s=%s' % (m['name'], m['verdict']) for m in r['metrics'])))
-        # 依題視圖:同 (bench, task, agent) 取最新 = 最終落盤態。ts 只到秒,
-        # 同秒連跑(rounds)以 result.json 的 mtime 定序
-        key = (r['bench'], r['task'], r['agent'])
-        rank = (os.path.getmtime(rj), r['ts'])
-        if key not in latest or rank > latest[key][0]:
-            latest[key] = (rank, r['overall'], cls)
+    # 每次_verify 一列(重驗 / 多回合各自計)
     _safe_print('| bench | task | agent | ts | overall | class | wall(s) | metrics |')
     _safe_print('|---|---|---|---|---|---|---|---|')
-    for row in rows:
+    for row in runs:
         _safe_print('| %s | %s | %s | %s | **%s** | %s | %s | %s |' % row)
-    npass = sum(1 for r in rows if r[4] == 'PASS')
-    _safe_print('\n%d run:%d PASS / %d FAIL' % (len(rows), npass, len(rows) - npass))
+    npass = sum(1 for r in runs if r[4] == 'PASS')
+    _safe_print('\n%d run:%d PASS / %d FAIL' % (len(runs), npass, len(runs) - npass))
     counts = {c: 0 for c in FAIL_CLASSES}
-    for row in rows:
+    for row in runs:
         if row[5] in counts:
             counts[row[5]] += 1
-    _safe_print('\n### class 分布(五桶)')
+    _safe_print('\n### class 分布(五桶;每次 run 計)')
     _safe_print('| class | count |')
     _safe_print('|---|---|')
     for c in FAIL_CLASSES:
         _safe_print('| %s | %d |' % (c, counts[c]))
     # 依題分數(SL5 計分視圖):重驗 / 多回合的 result.json 不重複計題
+    view = _task_view(results_dir)
     _safe_print('\n### 依題分數(每 bench/task/agent 取最新 = 最終落盤態;'
                 'harness-error > 0 不得宣稱能力分數)')
-    _safe_print('| bench | task | agent | overall | class |')
-    _safe_print('|---|---|---|---|---|')
-    for key in sorted(latest):
-        _safe_print('| %s | %s | %s | **%s** | %s |' % (key + latest[key][1:]))
-    n, p = len(latest), sum(1 for v in latest.values() if v[1] == 'PASS')
-    lcount = collections.Counter(v[2] for v in latest.values())
+    _safe_print('| bench | task | agent | overall | class | metrics |')
+    _safe_print('|---|---|---|---|---|---|')
+    for key in sorted(view):
+        _safe_print('| %s | %s | %s | **%s** | %s | %s |' % (key + view[key][1:]))
+    n, p = len(view), sum(1 for v in view.values() if v[1] == 'PASS')
+    lcount = collections.Counter(v[2] for v in view.values())
     _safe_print('\n%d 題:%d PASS / %d FAIL|class:%s' % (
         n, p, n - p, _fmt_counts(dict(lcount))))
     if lcount.get('harness-error'):
@@ -607,7 +686,10 @@ def build_feedback(tp_dir, rundir, max_lines=80, level=FEEDBACK_LEVEL):
             text += '\nerror: ' + err            # harness 自印訊息(預算終止 / verifier 缺檔)
         elif err:
             text += '\n' + err                   # 其餘 stderr 尾巴照政策過濾
-        lines, bare = _fb_filter_lines(text, policy, rundir, priv, level)
+        # 通過的 verifier 只回判定面:TB 在通過的 run 裡仍可能印 ERROR 級訊息(非斷言項),
+        # 那不是失敗說明,回給 agent 只是雜訊
+        lines, bare = _fb_filter_lines(text, policy, rundir, priv,
+                                       level if m['verdict'] != 'PASS' else 'outcome')
         dedup = _fb_dedupe(lines)
         body = ['  ' + ln.strip() for ln in dedup[:max_lines]]
         body += ['  %s ×%d(TB 判定行;細節不回饋)' % (k, v) for k, v in sorted(bare.items())]
@@ -677,21 +759,26 @@ def _check_pack_names(tp_dir, min_len):
     return names
 
 
-def cmd_check(a):
+def _find_packs(roots):
+    """roots 內的 taskpack 清單:佈局支援兩種 — roots 直指 pack、或
+    taskpack/<group>/<pack>/ — walk 到有 task.yaml 的目錄即算 pack,不再下探
+    (pack 自含不嵌套)。sweep / check 共用。"""
     packs = []
-    for root in a.roots:
+    for root in roots:
         if os.path.isfile(os.path.join(root, 'task.yaml')):
             packs.append(root)
             continue
-        # 佈局支援兩種:roots 直指 pack、或 taskpack/<group>/<pack>/ —
-        # walk 到有 task.yaml 的目錄即算 pack,不再下探(pack 自含不嵌套)
         for r, dirs, fs in os.walk(root):
             if 'task.yaml' in fs:
                 packs.append(r)
                 dirs[:] = []
             else:
                 dirs[:] = sorted(d for d in dirs if d not in ('.git', '__pycache__'))
-    packs = sorted(set(packs))
+    return sorted(set(packs))
+
+
+def cmd_check(a):
+    packs = _find_packs(a.roots)
     names = {}
     for tp in packs:
         for n in _check_pack_names(tp, a.min_len):
@@ -768,15 +855,24 @@ def main(argv=None):
     f.add_argument('--level', choices=FEEDBACK_LEVELS, default=FEEDBACK_LEVEL,
                    help='回饋等級(assert = 判定面 + TB 失敗訊息;outcome = 僅判定面)')
     f.set_defaults(fn=cmd_feedback)
-    p = sub.add_parser('report', help='彙總 results/ → markdown')
+    p = sub.add_parser('report', help='彙總 results/ → markdown(每次 run + 依題分數)')
     p.add_argument('--results', default=DEFAULT_RESULTS)
     p.set_defaults(fn=cmd_report)
     _repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     _skills = os.path.join(_repo, '.agents', 'skills')
+    _packs = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'taskpack')
+    s = sub.add_parser('sweep', help='對 roots 內所有 taskpack 逐題跑 run(基線掃描)')
+    s.add_argument('--roots', nargs='+', default=[_packs])
+    s.add_argument('--cmd', required=True, help='agent 指令(如 stub-copy:見 harness README)')
+    s.add_argument('--agent', required=True)
+    s.add_argument('--results', default=DEFAULT_RESULTS)
+    s.set_defaults(fn=cmd_sweep)
+    d = sub.add_parser('diff', help='SL4 A/B:舊 vs 新 results 的依題分數逐題 diff')
+    d.add_argument('old')
+    d.add_argument('new')
+    d.set_defaults(fn=cmd_diff)
     c = sub.add_parser('check', help='AB5 污染檢查:私有題識別字 × skills 零外洩')
-    c.add_argument('--roots', nargs='+',
-                   default=[os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                         'taskpack')])
+    c.add_argument('--roots', nargs='+', default=[_packs])
     c.add_argument('--targets', nargs='+', default=[_skills],
                    help='掃描目標目錄(預設 .agents/skills;§4.4 的「文件」面靠收題把關)')
     c.add_argument('--min-len', type=int, default=8,

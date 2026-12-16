@@ -8,7 +8,8 @@
 
 ```
 tools/agentbench/
-  agentbench.sh            # 入口:verify / run / feedback / report / check / selftest(環境層)
+  agentbench.sh            # 入口:verify / run / feedback / report / sweep / diff /
+                           #      check / selftest(環境層)
   ab.py                    # 核心:task.yaml、validity 閘、verifier 編排、result.json、
                            #      run --rounds(agent-in-loop)+ AB1b 呼叫計數 shim、
                            #      feedback(洩漏受限回饋包)、check(AB5 污染檢查)
@@ -86,19 +87,35 @@ result.json;**工具呼叫計數 shim(AB1b)已落地**:`run` 的 agent 子程序
 
 ## selftest(verify gate)
 
-`agentbench.sh selftest` = 八斷言:good 解 → PASS、bad 解 → FAIL、run 無產物 →
+`agentbench.sh selftest` = 十斷言:good 解 → PASS、bad 解 → FAIL、run 無產物 →
 validity FAIL、report 計數 + 依題視圖、check 汙染檢查(乾淨目標 → PASS、植入私有名 →
 抓到)、feedback 洩漏邊界(合成 log:判定面會進,TB 原始碼/traceback/私有識別字不進;
 assert 級才含 TB 失敗訊息)、`run --rounds 2` 迴圈(玩具 agent 第一輪錯解 → 回饋 →
-第二輪正解 PASS,且計到 iverilog 呼叫)、不吃回饋的 agent 兩輪仍 FAIL。
+第二輪正解 PASS,且計到 iverilog 呼叫)、不吃回饋的 agent 兩輪仍 FAIL、diff A/B
+(舊 PASS → 新 FAIL 報 1 題迴歸 rc 1;自比零差 rc 0)、sweep 逐題掃描(demo 4 題
+0 PASS,tb-fail ×2 + validity ×2)。
 吃 `taskpack/demo/sum1to5/selftest/{good,bad}.v`。結果丟 `_builds/agentbench-selftest/`
 (不汙染 results/)。
 
 ## report(分數視圖)
 
-`report` 先列每次 verify 一列(`N run:`),再列**依題分數**:每 `bench/task/agent`
+`report` 先列每次 verify 一列(`N run:`)、再列**依題分數**:每 `bench/task/agent`
 取最新 result.json(= 最終落盤態;重驗、多回合不重複計題)→ `N 題:P PASS / F FAIL|
 class:…`;`harness-error > 0` 時印警告(該 results 目錄不得宣稱能力分數)。
+
+## 基線掃描與 A/B 對照(`sweep` / `diff`;SL4 協定)
+
+- **`ab.py sweep --roots DIR… --cmd '<agent 指令>' --agent <name> --results DIR`** =
+  roots 內所有 taskpack 逐題 `run`(逐題 FAIL 不中斷;結尾一行依題分數 + class 分布)。
+  stub-copy 基線的指令 = `mkdir -p solution; cp public/src/*.sv solution/`
+  (無 `public/src` 的題 = 無產物 → validity FAIL)。**從 repo 即可重現**分數檔的
+  「兩次 run 零差」驗收,不再依賴 repo 外的臨時腳本。
+- **`ab.py diff <results 舊> <results 新>`** = 兩個 results 的依題分數逐題 diff
+  (overall / class / 各 verifier 判定);rc 1 = 有 `PASS→FAIL`(迴歸警報),其餘 0。
+- **SL4 協定(harness 或 taskpack 有變更就做)**:① 舊版結果為 A(分數檔或舊
+  results 目錄)② 新版對**同一測量面**跑 `sweep` / `verify` 為 B ③ `diff A B`,
+  摘要落 [docs/baseline-metrics.md](../../docs/baseline-metrics.md) §6 —
+  `PASS→FAIL` 必須解釋或回滾 ④ 工具鏈有動才另附 build wall-time 對照。
 
 ## check(AB5 汙染檢查,verify gate)
 

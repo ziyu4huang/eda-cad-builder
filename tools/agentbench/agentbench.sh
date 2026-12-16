@@ -6,10 +6,14 @@
 #   tools/agentbench/agentbench.sh feedback <taskpack> <verify run dir> [--out F]
 #                                        (agent-in-loop 回饋包;level=outcome)
 #   tools/agentbench/agentbench.sh report
+#   tools/agentbench/agentbench.sh sweep --roots DIR... --cmd '...' --agent <name>
+#                                        (所有 taskpack 逐題 run = 基線掃描)
+#   tools/agentbench/agentbench.sh diff <results 舊> <results 新>
+#                                        (SL4 A/B 逐題 diff;rc 1 = 有 PASS→FAIL)
 #   tools/agentbench/agentbench.sh check      (AB5:私有題識別字 × .agents/skills)
 #   tools/agentbench/agentbench.sh selftest   (demo taskpack:good→PASS / bad→FAIL)
 # 核心邏輯在 ab.py;這層只負責環境(stage 工具上 PATH)與 selftest 編排。
-# 離線契約(鐵則 1):run/verify/feedback/report/check/selftest 一律不觸網。
+# 離線契約(鐵則 1):run/verify/feedback/report/sweep/diff/check/selftest 一律不觸網。
 set -e
 cd "$(dirname "$0")/../.."
 source builder/common.sh
@@ -21,6 +25,8 @@ case "${1:-}" in
     run)    shift; exec "$STAGE_ROOT/bin/python3" "$AB/ab.py" run "$@" ;;
     feedback) shift; exec "$STAGE_ROOT/bin/python3" "$AB/ab.py" feedback "$@" ;;
     report) shift; exec "$STAGE_ROOT/bin/python3" "$AB/ab.py" report "$@" ;;
+    sweep)  shift; exec "$STAGE_ROOT/bin/python3" "$AB/ab.py" sweep "$@" ;;
+    diff)   shift; exec "$STAGE_ROOT/bin/python3" "$AB/ab.py" diff "$@" ;;
     check)  shift; exec "$STAGE_ROOT/bin/python3" "$AB/ab.py" check "$@" ;;
     selftest)
         W="$BUILDS_ROOT/agentbench-selftest"; rm -rf "$W"; mkdir -p "$W"
@@ -204,7 +210,31 @@ import json, sys
 h = json.load(open(sys.argv[1]))['rounds']
 assert [x['round'] for x in h] == [1, 2] and all(x['overall'] == 'FAIL' for x in h), h
 EOF
-        ok="agentbench selftest:good→PASS、bad→FAIL、run 無產物→FAIL、report 計數+依題、check 乾淨→PASS/植入→抓到、feedback 洩漏邊界(outcome/assert)、rounds 迴圈 FAIL→PASS+AB1b 計數、不吃回饋→仍 FAIL"
+        # (9) diff(SL4 A/B):舊 results(僅 good → PASS)vs 新 results(最新 = validity FAIL)
+        #     → 逐題翻轉 PASS→FAIL 且 rc=1;自己對自己 = 零差、rc=0
+        mkdir -p "$W/ab-old"
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" verify "$TP" "$TP/selftest/good.v" \
+            --agent selftest --results "$W/ab-old" > "$W/ab-old.log" 2>&1 || {
+            cat "$W/ab-old.log"; die "agentbench selftest:diff 前置(good 解)應 PASS"; }
+        rc_diff=0
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" diff "$W/ab-old" "$W" > "$W/diff.md" || rc_diff=$?
+        grep -qF "PASS→FAIL 1(迴歸警報)" "$W/diff.md" || {
+            cat "$W/diff.md"; die "agentbench selftest:diff 應報 1 題 PASS→FAIL"; }
+        [ "$rc_diff" -eq 1 ] || die "agentbench selftest:diff 有 PASS→FAIL 時 rc 應為 1(得 $rc_diff)"
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" diff "$W" "$W" > "$W/diff-self.md" || {
+            cat "$W/diff-self.md"; die "agentbench selftest:diff 自己對自己應零差(rc 0)"; }
+        grep -qF "diff 0 題:PASS→FAIL 0(迴歸警報)" "$W/diff-self.md" || {
+            cat "$W/diff-self.md"; die "agentbench selftest:diff 自己對自己應為 diff 0 題"; }
+        # (10) sweep:roots 內所有 pack 逐題跑 run(stub-copy 形 cmd)— FAIL 不中斷、
+        #      結尾印依題分數(demo 4 題:sum1to5 / cocotb2-demo 無 public/src → validity;
+        #      cid007 兩 demo 的 stub = before 設計 → 真跑 verifier 後 tb-fail)
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" sweep --roots "$AB/taskpack/demo" \
+            --cmd 'mkdir -p solution; cp public/src/*.sv solution/ 2>/dev/null; true' \
+            --agent selftest --results "$W/sweep" > "$W/sweep.log" 2>&1 || {
+            cat "$W/sweep.log"; die "agentbench selftest:sweep 應跑完(rc 0)"; }
+        grep -qF "sweep selftest:4 題:0 PASS / 4 FAIL|class:tb-fail:2,validity:2" "$W/sweep.log" || {
+            tail -5 "$W/sweep.log"; die "agentbench selftest:sweep 應為 4 題 0 PASS(tb-fail ×2 + validity ×2)"; }
+        ok="agentbench selftest:good→PASS、bad→FAIL、run 無產物→FAIL、report 計數+依題、check 乾淨→PASS/植入→抓到、feedback 洩漏邊界(outcome/assert)、rounds 迴圈 FAIL→PASS+AB1b 計數、不吃回饋→仍 FAIL、diff A/B(PASS→FAIL=rc1/自比零差)、sweep 逐題掃描"
         if [ -n "${SKIP_ZONE:-}" ]; then printf 'SKIP %s(%s)\n' "$ok" "$SKIP_ZONE"
         else printf '\033[32mPASS\033[0m %s\n' "$ok"; fi
         ;;
