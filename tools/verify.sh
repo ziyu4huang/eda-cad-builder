@@ -493,16 +493,16 @@ else
 fi
 
 # == E1:agentbench harness 骨架 selftest ======================================
-# 十一斷言:good 解→PASS、bad 解→FAIL、run 無產物→validity FAIL、report 計數+依題視圖、
+# 十二斷言:good 解→PASS、bad 解→FAIL、run 無產物→validity FAIL、report 計數+依題視圖、
 # check 污染檢查(乾淨→PASS/植入私有名→抓到)、feedback 回饋包洩漏邊界(outcome/assert
 # 兩級:TB 原始碼/traceback/私有識別字不進)、run --rounds 迴圈(FAIL→回饋→PASS +
 # AB1b 呼叫計數)、不吃回饋的 agent 兩輪仍 FAIL、diff A/B(PASS→FAIL = rc 1 / 自比零差)、
 # sweep 逐題掃描(FAIL 不中斷 + 依題分數)、selfcheck agent 端自檢(編譯/lint 閘同判定/
-# 自備 TB sim/private 路徑拒收/呼叫預算拒收)。
+# 自備 TB sim/private 路徑拒收/呼叫預算拒收)、相對 --roots 的 sweep 依賴源不失效。
 # demo taskpack + 契約見 tools/agentbench/README.md(題目轉錄 AB1b 未做)。
 guard iverilog
 if tools/agentbench/agentbench.sh selftest > "$WORK/agentbench-selftest.log" 2>&1; then
-    ok "agentbench selftest:harness 十一斷言(good→PASS/bad→FAIL/run 無產物→FAIL/report+依題/check/feedback 洩漏邊界/rounds+AB1b/不吃回饋仍 FAIL/diff A-B/sweep/selfcheck)"
+    ok "agentbench selftest:harness 十二斷言(good→PASS/bad→FAIL/run 無產物→FAIL/report+依題/check/feedback 洩漏邊界/rounds+AB1b/不吃回饋仍 FAIL/diff A-B/sweep/selfcheck/相對 roots 依賴源)"
 else
     bad "agentbench selftest(見 $WORK/agentbench-selftest.log)"
 fi

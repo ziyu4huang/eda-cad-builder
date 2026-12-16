@@ -119,7 +119,7 @@ result.json;**工具呼叫計數 shim(AB1b)已落地**:`run` 的 agent 子程序
 
 ## selftest(verify gate)
 
-`agentbench.sh selftest` = 十一斷言:good 解 → PASS、bad 解 → FAIL、run 無產物 →
+`agentbench.sh selftest` = 十二斷言:good 解 → PASS、bad 解 → FAIL、run 無產物 →
 validity FAIL、report 計數 + 依題視圖、check 汙染檢查(乾淨目標 → PASS、植入私有名 →
 抓到)、feedback 洩漏邊界(合成 log:判定面會進,TB 原始碼/traceback/私有識別字不進;
 assert 級才含 TB 失敗訊息)、`run --rounds 2` 迴圈(玩具 agent 第一輪錯解 → 回饋 →
@@ -127,7 +127,9 @@ assert 級才含 TB 失敗訊息)、`run --rounds 2` 迴圈(玩具 agent 第一�
 (舊 PASS → 新 FAIL 報 1 題迴歸 rc 1;自比零差 rc 0)、sweep 逐題掃描(demo 4 題
 0 PASS,tb-fail ×2 + validity ×2)、selfcheck 自檢(lint 不乾淨的設計 → compile OK +
 lint FAIL 且診斷行 = 閘的行、私有 waiver 檔名不外露;自備 TB 的 sim 印出 TB 輸出;
-`--tb` 指向 private/ → rc 2;`--log` 達 `--budget` → rc 2)。
+`--tb` 指向 private/ → rc 2;`--log` 達 `--budget` → rc 2)、相對 `--roots` 的 sweep
+對帶 `srcs` 依賴源的題仍是 tb-fail(pack 路徑一律絕對化;相對路徑曾讓依賴源 cp 不到 →
+誤判 harness-error / compile-error)。
 吃 `taskpack/demo/sum1to5/selftest/{good,bad}.v`。結果丟 `_builds/agentbench-selftest/`
 (不汙染 results/)。
 

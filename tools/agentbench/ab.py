@@ -201,8 +201,10 @@ def _run_verifiers(tp_dir, tp, rundir, budget_seconds):
             'AB_DUTS': ' '.join(duts),
             'AB_PARAMS': v.get('params', ''),        # "K=V …" build parameters(cocotb2)
             'AB_PARAMSWEEP': v.get('param_sweep', ''),  # "K v1 v2 …" 多組態(cocotb2)
-            'AB_SRCS': ' '.join(os.path.join(tp_dir, s) for s in
-                                v.get('srcs', '').split()),  # 固定依賴源(cocotb2)
+            # 固定依賴源(cocotb2):絕對路徑 — verifier 的 cwd 是 rundir,相對路徑會
+            # `cp: … No such file`(sweep 帶相對 --roots 時實證 3 題誤判 harness-error)
+            'AB_SRCS': ' '.join(os.path.abspath(os.path.join(tp_dir, s)) for s in
+                                v.get('srcs', '').split()),
             'AB_PLUSARGS': v.get('plusargs', ''),    # "NAME LO HI" 向量 sweep(cocotb2)
             'AB_PORTS': v.get('ports', ''),          # 埠面清單(ngspice-sky130 結構閘)
         })
@@ -1065,6 +1067,7 @@ def _find_packs(roots):
     (pack 自含不嵌套)。sweep / check 共用。"""
     packs = []
     for root in roots:
+        root = os.path.abspath(root)   # 一律絕對:相對 pack 路徑會讓 AB_SRCS 失效
         if os.path.isfile(os.path.join(root, 'task.yaml')):
             packs.append(root)
             continue

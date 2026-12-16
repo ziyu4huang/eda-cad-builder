@@ -284,7 +284,27 @@ V
             die "agentbench selftest:selfcheck 預算用盡應拒絕執行(rc 2;得 $rc_sc)"; }
         grep -qF '呼叫預算已用盡(4/4)' "$S/budget.log" || {
             cat "$S/budget.log"; die "agentbench selftest:selfcheck 預算訊息應含已用次數"; }
-        ok="agentbench selftest:good→PASS、bad→FAIL、run 無產物→FAIL、report 計數+依題、check 乾淨→PASS/植入→抓到、feedback 洩漏邊界(outcome/assert)、rounds 迴圈 FAIL→PASS+AB1b 計數、不吃回饋→仍 FAIL、diff A/B(PASS→FAIL=rc1/自比零差)、sweep 逐題掃描、selfcheck 自檢(編譯/lint 閘同判定/sim 自備 TB/private 拒收/預算拒收)"
+        # (12) 相對路徑 taskpack + 固定依賴源(sweep 帶相對 --roots 的實害:3 題的依賴源
+        #      cp 不到 → 誤判 harness-error / compile-error):cvdp 第一個帶 srcs 的題以
+        #      相對路徑跑 sweep → 必須是真的跑過 verifier 的 tb-fail(stub 從不 PASS)
+        RELP=$("$STAGE_ROOT/bin/python3" - "$AB/taskpack/cvdp" <<'EOF'
+import glob, os, sys, yaml
+for tp in sorted(glob.glob(sys.argv[1] + '/*/')):
+    y = yaml.safe_load(open(tp + 'task.yaml')) or {}
+    if any(v.get('srcs') for v in y.get('verifiers', [])):
+        print(os.path.relpath(tp.rstrip('/'), os.getcwd()))
+        break
+EOF
+)
+        [ -n "$RELP" ] || die "agentbench selftest:cvdp 面應至少有一題帶 srcs 依賴源"
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" sweep --roots "$RELP" \
+            --cmd 'mkdir -p solution; cp public/src/*.sv solution/ 2>/dev/null; true' \
+            --agent selftest --results "$W/relpath" > "$W/relpath.log" 2>&1 || {
+            cat "$W/relpath.log"; die "agentbench selftest:相對 --roots 的 sweep 應跑完"; }
+        grep -qF "sweep selftest:1 題:0 PASS / 1 FAIL|class:tb-fail:1" "$W/relpath.log" || {
+            cat "$W/relpath.log"
+            die "agentbench selftest:相對路徑 pack 的依賴源不得失效(應為 tb-fail,非 harness-error / compile-error)"; }
+        ok="agentbench selftest:good→PASS、bad→FAIL、run 無產物→FAIL、report 計數+依題、check 乾淨→PASS/植入→抓到、feedback 洩漏邊界(outcome/assert)、rounds 迴圈 FAIL→PASS+AB1b 計數、不吃回饋→仍 FAIL、diff A/B(PASS→FAIL=rc1/自比零差)、sweep 逐題掃描、selfcheck 自檢(編譯/lint 閘同判定/sim 自備 TB/private 拒收/預算拒收)、相對 --roots 依賴源不失效"
         if [ -n "${SKIP_ZONE:-}" ]; then printf 'SKIP %s(%s)\n' "$ok" "$SKIP_ZONE"
         else printf '\033[32mPASS\033[0m %s\n' "$ok"; fi
         ;;
