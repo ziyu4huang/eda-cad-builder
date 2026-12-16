@@ -983,7 +983,10 @@ def cmd_selfcheck(a):
         for k in kinds:
             t0, rc, body = time.time(), 0, []
             if k == 'compile':
-                if not hdl:
+                if not duts:
+                    rc, body = 1, ['(solution/ 無交付檔)']
+                    clean = False
+                elif not hdl:
                     body = ['(非 HDL 題 — 不適用)']
                 else:
                     rc, body = _sc_compile(rundir, duts + deps)
