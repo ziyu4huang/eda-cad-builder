@@ -43,6 +43,8 @@ trap 'rm -rf "$W"' EXIT
 import os, re, subprocess, sys
 
 cache, out, work, check, iv, vvp = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4] == '1', sys.argv[5], sys.argv[6]
+# NOTICE 只寫 repo 相對路徑:絕對路徑含本機帳號,且換機器 --check 會全數 mismatch
+CACHE_REL = os.path.relpath(cache, os.path.join(out, '..', '..', '..', '..')).replace(os.sep, '/')   # out 上四層 = repo 根
 SUCCESS = 'Your Design Passed'
 TS = '`timescale 1ns/1ns\n'
 KEYWORDS = set('''module if for while always initial case function task else begin end assign wire reg
@@ -139,7 +141,7 @@ for dp in designs:
         'NOTICE.md': '\n'.join([
             '# NOTICE(attribution)', '',
             '- 來源:RTLLM(github.com/hkust-zhiyao/RTLLM @ `%s`,commit 見 PIN.txt;ASP-DAC 2024'
-            ' "RTLLM: An Open-Source Benchmark for Design RTL Generation with Large Language Model"),' % cache,
+            ' "RTLLM: An Open-Source Benchmark for Design RTL Generation with Large Language Model"),' % CACHE_REL,
             '  題目 `%s`。' % rel.replace(os.sep, '/'),
             '- 授權:**MIT**(LICENSE 隨快取於 vendor/src/rtllm-fixture/)。',
             '- 轉錄:public/design_description.txt、private/testbench.v = 官方原文;selftest/good = 官方'

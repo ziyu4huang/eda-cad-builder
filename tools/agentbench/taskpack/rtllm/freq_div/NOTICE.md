@@ -1,6 +1,6 @@
 # NOTICE(attribution)
 
-- 來源:RTLLM(github.com/hkust-zhiyao/RTLLM @ `/Users/huangziyu/proj/eda-cad-builder/vendor/src/rtllm-fixture`,commit 見 PIN.txt;ASP-DAC 2024 "RTLLM: An Open-Source Benchmark for Design RTL Generation with Large Language Model"),
+- 來源:RTLLM(github.com/hkust-zhiyao/RTLLM @ `vendor/src/rtllm-fixture`,commit 見 PIN.txt;ASP-DAC 2024 "RTLLM: An Open-Source Benchmark for Design RTL Generation with Large Language Model"),
   題目 `Miscellaneous/Frequency divider/freq_div`。
 - 授權:**MIT**(LICENSE 隨快取於 vendor/src/rtllm-fixture/)。
 - 轉錄:public/design_description.txt、private/testbench.v = 官方原文;selftest/good = 官方 `verified_*.v` 參考解(公開),僅把頂層模組名正規化為描述的 Module name `freq_div`。

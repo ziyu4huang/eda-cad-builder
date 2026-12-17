@@ -103,6 +103,9 @@ tools/agentbench/taskpack/<name>/<task>/{task.yaml,NOTICE.md,public/,private/,se
 ## 六、體積與收尾
 
 - taskpack 是純文字,KB 級 / 題;超過 100 MB 的 collateral 一律切 external repo。
+- 產物(NOTICE、task.yaml、pin 記錄)只寫 **repo 相對路徑** — 絕對路徑含本機帳號,且換機器
+  `--check` 會全數 mismatch;`--check` 換一個 cwd 再跑一次,push 前
+  `git grep -n '/Users/' origin/main..HEAD` 掃一次。
 - 收題後同步:`tools/agentbench/README.md` 題目集與 pack / 識別字數、`docs/agent-benchmarks.md`
   查證表、`docs/agent-ic-baseline.md` §4a 判定表與優先序、`docs/todo.md`、
   `docs/baseline-metrics.md` §6 一列 SL4 證據、README 里程碑;verify 項數有變就更新。

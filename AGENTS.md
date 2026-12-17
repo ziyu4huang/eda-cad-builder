@@ -158,6 +158,7 @@ tmux server 與 agent session 無關,重啟 ZCode 不影響;macOS 重開機才�
 | [docs/pdk-evaluation.md](docs/pdk-evaluation.md) | sky130/gf180 vendoring 評估 |
 | [docs/external-repos.md](docs/external-repos.md) | PDK / cross toolchain external repo 規則、介面契約、RISC-V toolchain 規劃 |
 | [docs/todo.md](docs/todo.md) | TODO 清單(逐項可勾;完成即刪列)|
+| [docs/handoff.md](docs/handoff.md) | 最新交接文件(現況、驗證證據、一定要知道的事、待辦與待決策;每次交接整份覆寫)|
 | [docs/agent-benchmarks.md](docs/agent-benchmarks.md) | agent IC 設計 benchmark 查證、差距矩陣、評測 harness / 自我改進迴圈設計 |
 | [docs/agent-ic-baseline.md](docs/agent-ic-baseline.md) | **Agent IC 自動化基線帳本**(have / can-have / out-of-wall;基線定義)|
 | [docs/self-improve-plan-v1.md](docs/self-improve-plan-v1.md) | 自我改進迴圈計畫(反思 / 失敗分類學 / SL0–SL5 迭代)|
