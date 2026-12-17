@@ -23,7 +23,7 @@
 
 | 鏈段 | 已有 | 狀態 |
 |---|---|---|
-| 模擬 | iverilog、verilator、ngspice 47、cocotb 1.9.2 | ✅ |
+| 模擬 | iverilog、verilator、ngspice 47(`fft` 走 FFTW 3.3.11,靜態連結)、cocotb 1.9.2 | ✅ |
 | HDL 前端 | Amaranth、migen、fusesoc / edalize;XLS(DSLX HLS) | ✅ |
 | 綜合 | yosys + ABC(TCL / plugins) | ✅ |
 | 形式驗證 | sby / eqy / mcy + z3 / yices / boolector / bitwuzla | ✅ |
@@ -35,7 +35,7 @@
 | 第二真設計基線 | [Ibex](https://github.com/lowRISC/ibex) v2.1.0 RV32IMC — lint + Verilator 執行程式 + yosys `read_slang` 綜合(12.5k cells)+ **ORFS sky130hd P&R e2e → GDS、Magic DRC 0** | ✅ Phase 8(綜合經 yosys v0.71 內建 sv-elab;P&R 為 A6)|
 | ORFS 相容層 | [ORFS](https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts) 26Q4 flow 子集(`share/orfs`)+ sky130hd platform + klayout shim — sky130hd/gcd e2e:套件工具鏈 synth→P&R→GDS,**Magic DRC 0、netgen LVS match uniquely**;sky130hd/ibex(Ibex v2.1.0,slang 綜合)為第二設計 | ✅ Phase 7(消費端接線;signoff 走 Magic/netgen × sky130A)|
 
-驗收:verify **100 項**(兩平台;ORFS sky130hd/gcd e2e + Magic DRC 0 + netgen LVS 為
+驗收:verify **102 項**(兩平台;ORFS sky130hd/gcd e2e + Magic DRC 0 + netgen LVS 為
 最重的一項);regression darwin 64 PASS / linux 66 PASS、0 FAIL(yosys 上游回歸
 升級至 v0.71 的 39 個 suite);docker 斷網全測(build+verify+regression+audit 零網路)。
 
@@ -62,7 +62,8 @@
 | **7** | sky130(external `eda-cad-builder-pdk-sky130`)+ ORFS 相容層 | ✅ ORFS sky130hd/gcd e2e(套件工具鏈)+ **Magic DRC 0 + netgen LVS match**(signoff 走 Magic/netgen × sky130A;klayout DSL deck 待 CLI = B5)|
 | **8** | Ibex 基線:模擬 ✅(Verilator)/ 綜合 ✅(yosys v0.71 `read_slang`,12.5k cells)/ **P&R ✅(A6:ORFS sky130hd e2e → GDS + Magic DRC 0;regression `e2e/orfs-ibex`)** | 3 個 gate + A6。舊發現「yosys 0.44/iverilog 內建前端不吃套件限定型別」已隨升級消解(見 [sv-frontend.md](docs/sv-frontend.md) 與 [agent-benchmarks.md](docs/agent-benchmarks.md) §3.3)|
 | **9** | RISC-V 軟體:**R0 組譯器 ✅**(`tools/rvasm.py` RV32I/E;SERV 實跑組譯產出 e2e);binutils / GCC cross + picolibc 為後續、optional external | SERV / Ibex 跑編譯出來的程式 |
-| **10** | Agent 評測 harness:**骨架 ✅**(`tools/agentbench/`:verify/run/report/feedback/selfcheck/sweep/diff + task.yaml 契約 + 隔離/預算/ metric 層 + selftest 十五斷言 gate;回饋通道 = private 判決訊號的白名單過濾(逐 verifier 回饋政策),`run --rounds` 重試迴圈,工具呼叫計數 shim,agent 端自檢工具迴圈(`selfcheck`,呼叫預算))+ 工具鏈 variants;收題動線技能 `.agents/skills/eda-bench-collect` | 轉錄的公開 benchmark 可重現評分(CVDP 268 ✅;VeriScope 501/568 ✅ 2026-12-16;**ADB 46/50 ✅、RTLLM 40/50 ✅ 2026-12-17** — 產生器雙向自檢兩平台,拒收題原因留痕;SL4 A/B diff 協定 ✅)|
+| **10** | Agent 評測 harness:**骨架 ✅**(`tools/agentbench/`:verify/run/report/feedback/selfcheck/sweep/diff + task.yaml 契約 + 隔離/預算/ metric 層 + selftest 十六斷言 gate;回饋通道 = private 判決訊號的白名單過濾(逐 verifier 回饋政策),`run --rounds` 重試迴圈,工具呼叫計數 shim,agent 端自檢工具迴圈(`selfcheck`,呼叫預算))+ 工具鏈 variants;收題動線技能 `.agents/skills/eda-bench-collect` | 轉錄的公開 benchmark 可重現評分(CVDP 268 ✅;VeriScope 501/568 ✅ 2026-12-16;**ADB 50/50 ✅(3 題僅 Linux 計分)、RTLLM 40/50 ✅ 2026-12-17** — 產生器雙向自檢兩平台,
+平台限定題以 `platforms:` 閘處理;SL4 A/B diff 協定 ✅)|
 | **11** | 自我改進迴圈:評測失敗 → 分類 → 修工具鏈 / 養 skill → 回歸 → 分數回升 | 一次完整紀錄進 docs(SL0–SL4 ✅;SL5 於 63 題分層樣本面實跑 ✅,全量 268 待排;SL5-b ① 工具迴圈實跑 ✅ 2026-12-17 — 同 14 題 0/14,量到瓶頸 = 每步思考量而非工具,探針報告 §9) |
 
 ## 評測 AI Agent 與自我改進
@@ -102,11 +103,12 @@ tools/build.sh                # 全量
 # 3)打包可搬遷 tarball
 tools/pack.sh
 
-# 4)驗證(100 項:ICE40/ECP5 端到端 + STA + P&R + 模擬 + ngspice + sby/smtbmc
+# 4)驗證(102 項:ICE40/ECP5 端到端 + STA + P&R + 模擬 + ngspice + sby/smtbmc
 #    + icebox + python HDL + cocotb + fusesoc + SERV 真設計基線全鏈
 #    + XLS HLS 前端 spec→GDS + Magic/netgen 物理驗證閉環 + Ibex 基線
 #    + ORFS sky130hd/gcd e2e → Magic DRC 0 → netgen LVS + RISC-V R0 組譯器
-#    + agentbench harness selftest + ADB 判定層自檢 / 官方結構閘反例 + RTLLM 對拍)
+#    + agentbench harness selftest + ADB 判定層自檢 / 官方結構閘反例 / 平台閘
+#    + RTLLM 對拍 + ngspice fft 走 FFTW 對拍)
 tools/verify.sh
 
 # 5)MVP spec → GDS 全鏈(XLS HLS 前端; DSLX spec → IR → opt → Verilog

@@ -71,27 +71,26 @@ class Residual(Exception):
     """無法安全轉錄(殘路徑 / 未知形態)— fail-closed:該題拒收,不出廠。"""
 
 
-# 動態自檢不過的題(fail-closed:官方解在真 verifier 管線下必 PASS)。表內題不產出;
-# tools/make_adb_taskpack.sh --selftest 會把本平台的表內題產到暫存目錄重跑正控 —
+# 動態自檢不過的題(fail-closed:官方解在真 verifier 管線下、在題目限定的平台上必 PASS)。
+# 表內題不產出;tools/make_adb_taskpack.sh --selftest 會把本平台的表內題產到暫存目錄重跑正控 —
 # 必須仍 FAIL;若 PASS = 表過期(工具鏈 / 平台換了)→ 必須除名,不可靜默留著。
-# 證據 2026-12-17(ngspice-47;ngspice-46 同值 → 與版本無關):
-#   platform-numerics — 官方數字定義在 Linux/glibc;macOS 的 libc 亂數流(.option seed
-#     的 MC 樣本)與 libm 收斂路徑不同 → 官方參考解在 macOS 為邊際不過;Linux 斷網容器 PASS。
-#   needs-fftw — 官方 ngspice binary 連 libfftw3(fft 指令走 FFTW);本 suite 的 ngspice
-#     無 FFTW → 內建 FFT 的頻譜行為不同,頻譜純度 / IIP3 檢查不可比(兩平台同值)。
-DYNAMIC_REJECT = {
+# 目前為空:2026-12-17 的 needs-fftw(gilbert-cell-mixer:官方 ngspice binary 連 libfftw3,本 suite
+# 無 FFTW → `fft` 頻譜行為不同)已因 vendor fftw + ngspice --with-fftw3 回收(正控 7/7,
+# 確定性檢查與官方 reference 逐位數相同)。
+DYNAMIC_REJECT = {}
+
+# 平台限定的題:官方參考解只在列出的平台過正控 → task.yaml `platforms:`,其他平台 = SKIP
+# (不計分;ab.py 平台閘)。--selftest 在非支援平台以 --allow-platform 強制重跑正控,必須仍
+# FAIL(PASS = 限定過期 → 把題目從這張表除名);在支援平台走一般雙向自檢(必 PASS / FAIL)。
+# 證據 2026-12-17(ngspice-47;ngspice-46 同值 → 與版本無關):官方數字定義在 Linux/glibc;macOS
+# 的 libc 亂數流(.option seed 的 MC 樣本)與 libm 收斂路徑不同 → 官方參考解在 macOS 為邊際不過。
+PLATFORM_ONLY = {
     'sky130-fd-two-stage-miller-opamp-gain60-pm60-noise50uv-pvt': (
-        ('darwin',), 'platform-numerics',
-        'supply_rejection MC worst 38.62dB(min 40;官方 40.38dB);Linux PASS 11/11'),
+        ('linux',), 'supply_rejection MC worst 38.62dB(min 40;官方 40.38dB);Linux PASS 11/11'),
     'sky130-high-psrr-bandgap-reference-pvt': (
-        ('darwin',), 'platform-numerics',
-        'fs/-40C 的 DC 解落到另一態(0.940V;官方 1.145..1.153V);Linux PASS 5/5'),
+        ('linux',), 'fs/-40C 的 DC 解落到另一態(0.940V;官方 1.145..1.153V);Linux PASS 5/5'),
     'sky130-pll-charge-pump-pvt': (
-        ('darwin',), 'platform-numerics',
-        'tt_mm_up_dn_matching 2.449%(limit 2;官方 1.136%);Linux PASS 6/6'),
-    'sky130-gilbert-cell-mixer-2p4ghz-pvt-mismatch': (
-        ('darwin', 'linux'), 'needs-fftw',
-        'if_spectral_purity -6.35dBc(官方 -32.7)、IM3 slope 1.01..1.03(官方 1.89..2.08);兩平台同值'),
+        ('linux',), 'tt_mm_up_dn_matching 2.449%(limit 2;官方 1.136%);Linux PASS 6/6'),
 }
 
 
@@ -614,18 +613,21 @@ def transcribe_task(task_dir, guide_src=None, checker_src=b'', subckts_src=b''):
           '# (診斷用,不算 pass — 官方定義)。結構閘 = 官方 check_circuit.py 原文(gate.sh 呼叫)。',
           'task: %s' % name,
           'bench: adb',
-          'profile: core',
-          'budget:',
-          '  seconds: 900',
-          'verifiers:',
-          '  - name: ngspice-sky130',
-          '    tb: private',
-          '    top: %s' % top,
-          '    dut: solution/circuit.spi',
-          '    expect: "^PASS checks="',
-          'validity:',
-          '  - glob: solution/circuit.spi',
-          'hidden:']
+          'profile: core']
+    if name in PLATFORM_ONLY:     # 平台限定:其他平台 SKIP(ab.py 平台閘);證據見 PLATFORM_ONLY
+        ty += ['# 僅在下列平台計分 — 官方參考解在其他平台不過正控(量測隨平台數值而變)',
+               'platforms: [%s]' % ', '.join(PLATFORM_ONLY[name][0])]
+    ty += ['budget:',
+           '  seconds: 900',
+           'verifiers:',
+           '  - name: ngspice-sky130',
+           '    tb: private',
+           '    top: %s' % top,
+           '    dut: solution/circuit.spi',
+           '    expect: "^PASS checks="',
+           'validity:',
+           '  - glob: solution/circuit.spi',
+           'hidden:']
     ty += ['  - private/%s' % h for h in hidden]
     files['task.yaml'] = (('\n'.join(ty) + '\n').encode('utf-8'), False)
 
@@ -904,12 +906,17 @@ def main(argv=None):
         print('  REJECT %s' % r)
     for r in expected:
         print('  EXPECTED-REJECT %s' % r)
+    limited = ['%s: %s — %s' % (n, ','.join(PLATFORM_ONLY[n][0]), PLATFORM_ONLY[n][1])
+               for n in sorted(PLATFORM_ONLY)]
+    for r in limited:
+        print('  PLATFORM-LIMITED %s' % r)
     for m in mism[:20]:
         print('  MISMATCH %s' % m)
     if a.report:
         with open(a.report, 'w') as f:
             json.dump({'summary': summary, 'tasks': reports, 'rejects': rejects,
-                       'expected_reject': expected, 'mismatch': mism}, f,
+                       'expected_reject': expected, 'platform_limited': limited,
+                       'mismatch': mism}, f,
                       indent=1, ensure_ascii=False)
     return 1 if (rejects or mism) else 0
 

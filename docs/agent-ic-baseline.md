@@ -104,7 +104,7 @@
 |---|---|---|---|---|---|
 | CVDP | ✅ HAVE 268/302 | 已收 | cocotb2 / cid007-synth / cid007-lint ✅ | 方向性(轉錄官方題,工具口徑差已記;cid007 = 可重現不可對照)| — |
 | VeriScope | ✅ HAVE 501/568(2026-12-16)| 功能面已收(sim-iverilog 機判 `TEST PASSED`);67 題 dataset 缺陷拒收全歸類(61 退化 TB + 6 不可解)| sim 型 ✅(本轉錄用 v13 機判;官方 pin Icarus 12.0/Yosys 0.33 的漂移鑑別 = 後備)| 待查(官方未公布 reference;weight_functional <1.0 題 = partial)| ②功能面已落地 |
-| Analog Design Bench | ✅ HAVE **46/50**(2026-12-17)| 全量轉錄:官方 verifier image 鏡像 + 容器路徑角色分析;官方 checker 原文;雙向自檢**兩平台 46/46**;4 題 fail-closed 拒收 = 3 題平台數值敏感(macOS libc 亂數流 / libm;Linux PASS)+ 1 題需 FFTW 版 ngspice(`DYNAMIC_REJECT` 表載證據)| ngspice-sky130 v2 ✅ | **可對照**(官方 checks 口徑;mux 量測值與官方 reference 逐位數相同;官方數字定義在 Linux/glibc — macOS 對邊際 MC 題不可比)| ① ✅ 落地 |
+| Analog Design Bench | ✅ HAVE **50/50**(2026-12-17)| 全量轉錄:官方 verifier image 鏡像 + 容器路徑角色分析;官方 checker 原文;47 題跨平台 + 3 題 `platforms: [linux]`(平台閘:非支援平台 SKIP 不計分;macOS libc 亂數流 / libm 使官方解邊際不過)| ngspice-sky130 v2 ✅(ngspice `--with-fftw3`:對齊官方 binary 的 libfftw3)| **可對照**(官方 checks 口徑;mux / mixer 確定性檢查與官方 reference 逐位數相同;官方數字定義在 Linux/glibc)| ① ✅ 落地 |
 | RTLLM | ✅ HAVE **40/50**(2026-12-17;MIT)| 官方參考解在 iverilog 下必過自家 TB 才收;10 題拒收 = 8 官方參考解不過 + 2 模組名不符(dataset 缺陷)| sim-iverilog + 前導源檔 ✅ | 方向性(論文數據;官方 vcs)| ③ ✅ 落地 |
 | PDAgent-Bench | ✅ HF 開源 dataset(2026-12-16 實查;`fenggev566/PDAgent-Bench_open`,mixed-open-source;快取 = vendor/src/pdagent-open-fixture/)| 分層:QA rubric 面 122 題 = LLM judge(out-of-wall 不收);vendor 腳本題 178 題 = 商用工具(out-of-wall);sta 11 題可機判面 = 0(answer 抽空/帶圖);**PlaceReasoner 16 題 = 全開源流程(Nangate45+FakeRAM collateral 自含)+ post-route PPA 機判 = 真收錄目標** | macro-placement 輸出 + orfs-nangate45 verifier(新);Nangate45 platform repo(缺→帳本既有列)| **可對照**(官方 PPA 公開 = paper Tables 6/7)| ⑤後段(工程量 = 多日)|
 | TicTacBench | 已開源 `observerw/TicTacBench`(2026-12-16 實查)但**無 LICENSE 檔 → 不收** | 30 題;LEC + LibreLane flow | LEC(sby/eqy ✅)+ LibreLane(缺)| 待查(授權後)| ⑤授權未決 |
@@ -113,7 +113,7 @@
 | AnalogLayoutWorld | ✅ 已開源 `Nova-Silicon/AnalogLayoutWorld`(2026-12-16 實查;10 MB)| 40 題 SKY130;授權 = Apache-2.0 預設、31 題承 ADB 內容 = CC-BY-NC(逐題 NOTICE 可收)| 需新建 layout verifier(DRC/LVS/PEX 工具面 ✅:KLayout/Magic/netgen/ngspice)| 待查(專家 rubric 面)| ⑤(新 verifier 工程)|
 | EDA-env / FluxBench / Build-A-Chip / Si2 LBC | 周邊追蹤 | **待查**(收題形態各異:RL 環境 / RTL-to-GDS / 榜單)| — | — | 未排 |
 
-> **序**(2026-12-17 更新:①②③ 皆落地 — ADB 46/50、VeriScope 501、RTLLM 40;PDAgent
+> **序**(2026-12-17 更新:①②③ 皆落地 — ADB 50/50、VeriScope 501、RTLLM 40;PDAgent
 > 判決分層 — 真收錄目標 = PlaceReasoner 16 題全流程):① ~~ADB scaling~~ ✅ →
 > ② ~~VeriScope~~ ✅ → ③ ~~RTLLM~~ ✅ → ④ PlaceReasoner-Bench 16 題(collateral 588 MiB:
 > 四小設計 bp_fe 30 / ethernet 30 / bp_be 46 / VeriGPU 53 MiB = 8 題可進 core 候選,

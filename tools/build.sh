@@ -234,7 +234,20 @@ case "$mode" in
         while IFS= read -r c; do run_list+=("$c"); done <<< "$list"
         ;;
 esac
-log "選擇組件 ${#run_list[@]} 個(順序見 builder/components.tsv)"
+# 實際會跑的組件數:ONLY / START 的過濾與下面主迴圈同語義(舊版印的是組件表總數 —
+# ONLY=單組件時看起來像全量重建,曾因此誤殺進行中的建置);選擇結果為空 = 選錯名稱 → die
+n_sel=0; _skip=1
+for c in "${run_list[@]}"; do
+    if [ "$mode" = legacy ]; then
+        if [ -n "${START:-}" ] && [ "$_skip" = 1 ]; then
+            if [ "$c" = "$START" ]; then _skip=0; else continue; fi
+        fi
+        if [ -n "${ONLY:-}" ] && [ "$ONLY" != "$c" ]; then continue; fi
+    fi
+    n_sel=$((n_sel + 1))
+done
+log "選擇組件 $n_sel 個(順序見 builder/components.tsv)"
+[ "$n_sel" -gt 0 ] || die "選擇結果為空(ONLY=${ONLY:-} START=${START:-} 不在 components.tsv)"
 
 MARKER="$STAGE_ROOT/share/eda/components"
 mkdir -p "$STAGE_ROOT/share/eda"

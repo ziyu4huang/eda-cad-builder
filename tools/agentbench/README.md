@@ -25,10 +25,14 @@ tools/agentbench/
   results/                 # 每次 run 一個目錄(gitignored;摘要進 docs/ 由 report 產)
 ```
 
-`task.yaml` 欄位:`task/bench/profile/budget.seconds/verifiers[](tb、top、dut
+`task.yaml` 欄位:`task/bench/profile/platforms[]/budget.seconds/verifiers[](tb、top、dut
 glob、expect;cocotb2 另吃 params/param_sweep/plusargs/srcs、ngspice-sky130
 另吃 ports(僅供參照)、orfs-sky130 另吃 srcs;sim-iverilog 的 srcs = 編在 TB 之前
-的固定前導源檔)/validity[](glob)/hidden[]`。
+的固定前導源檔)/validity[](glob)/hidden[]`。`platforms`(可選;`sys.platform` 名,如
+`[linux]`)= **平台閘**:題目只在列出的平台計分,其他平台 verify/run/sweep 一律
+`SKIP`(overall `SKIP`、class `platform`、rc 3;verifier 與 agent 都不跑、不計分)—
+用於量測結果隨平台數值而變的題;`--allow-platform`(或 env `AB_ALLOW_PLATFORM=1`)強制
+照常評分,只供產生器自檢 / 對照實驗。
 見 `taskpack/demo/sum1to5/task.yaml`。題目集:
 
 - `taskpack/cvdp/` = **CVDP 全量 268 題**(2026-12-13 轉錄 209 題;2026-12-14 SL2
@@ -47,8 +51,9 @@ glob、expect;cocotb2 另吃 params/param_sweep/plusargs/srcs、ngspice-sky130
   的題 = comparable: partial,reference.v 官方抽空、CC BY 4.0,見各 pack NOTICE.md)
 - `taskpack/sky130/` = AB3 自建題(CLOSER 格式;ORFS sky130hd/gcd 後端收斂,
   orfs-sky130 verifier = 全流程 + Magic DRC + WNS 三閘)
-- `taskpack/adb/` = **Analog Design Bench 46/50 題**(2026-12-17;`tools/make_adb_taskpack.sh`
-  + `adb_transcribe.py` 決定性轉錄;來源快取 `vendor/src/adb-fixture/`)。private/ = 官方
+- `taskpack/adb/` = **Analog Design Bench 50/50 題**(2026-12-17;`tools/make_adb_taskpack.sh`
+  + `adb_transcribe.py` 決定性轉錄;來源快取 `vendor/src/adb-fixture/`;其中 **3 題
+  `platforms: [linux]`** = 只在 Linux 計分,見下)。private/ = 官方
   verifier image 內容鏡像(該題 tests/Dockerfile 的 COPY 行為準):`gate.sh` ≡ 容器
   `/tests/test.sh`、`verify.py` → `checks.py`、`bin/` ≡ `/usr/local/bin`;只改寫容器
   路徑 — Python 以 AST 做**角色分析**(定義 / 路徑位置 → harness env;needle 位置 =
@@ -58,13 +63,15 @@ glob、expect;cocotb2 另吃 params/param_sweep/plusargs/srcs、ngspice-sky130
   旗標在 gate.sh)+ 讀官方產物 `reward.json`:**solved ⇔ tests_passed == tests_total**
   (官方定義),`partial` 進 metric 層;deck 裡未經 verify.py 替換的容器路徑由
   `verifiers/adb/ngspice` shim 解析。官方 solution = `selftest/good`(產生器雙向自檢:
-  官方解必 PASS、starter 必 FAIL;**兩平台實測 darwin 46/46、Linux 斷網容器 46/46**,
-  負控兩平台 46/46 FAIL)。**4 題 fail-closed 拒收**(`adb_transcribe.py` 的
-  `DYNAMIC_REJECT`,原因 + 適用平台 + 證據;`--selftest` 驗表仍新鮮):3 題 = 平台數值差
-  (macOS 的 libc 亂數流 / libm 收斂路徑使官方參考解在邊際檢查不過;Linux PASS —
-  官方數字定義在 Linux/glibc)、1 題 = 官方 ngspice 連 FFTW 而 suite 無(`fft` 頻譜
-  行為不同,兩平台同值)。預算 900s = 最慢正控 wall(darwin 190s)的 4.7×。
-  **授權:內容 CC-BY-NC-4.0**(商業使用需書面許可 — 見各 pack NOTICE.md)。
+  官方解必 PASS、starter 必 FAIL)。**兩個工具鏈 / 平台事實**(決定題目怎麼計分):
+  (i) 官方 ngspice binary 連 `libfftw3` — suite 已 vendor fftw 3.3.11 並讓 ngspice
+  `--with-fftw3`(verify gate「ngspice fft 走 FFTW」對拍;無 FFTW 的內建 FFT 對 1 V
+  正弦峰值低估 8%、洩漏高 6×,頻譜類簽核不可比);(ii) 官方數字定義在 Linux/glibc —
+  macOS 的 libc 亂數流 / libm 收斂路徑使 3 題的官方參考解只在邊際檢查不過,這 3 題
+  標 `platforms: [linux]`(`adb_transcribe.py` 的 `PLATFORM_ONLY`:證據 + 自檢 — 非支援
+  平台預設 SKIP、`--allow-platform` 強制評分時正控必 FAIL,否則限定過期須除名)。
+  `DYNAMIC_REJECT`(整題不產出)目前為空。預算 900s = 最慢正控 wall(darwin 190s)的
+  4.7×。**授權:內容 CC-BY-NC-4.0**(商業使用需書面許可 — 見各 pack NOTICE.md)。
 - `taskpack/rtllm/` = **RTLLM 40/50 題**(2026-12-17;`tools/make_rtllm_taskpack.sh`;MIT;
   來源 `vendor/src/rtllm-fixture/`)。sim-iverilog verifier 機判 `Your Design Passed`
   (官方 = vcs + 輸出含 Pass/pass);`srcs: private/ts.v` = 官方 `-timescale=1ns/1ns` 的
@@ -164,7 +171,7 @@ result.json;**工具呼叫計數 shim(AB1b)已落地**:`run` 的 agent 子程序
 
 ## selftest(verify gate)
 
-`agentbench.sh selftest` = 十五斷言:good 解 → PASS、bad 解 → FAIL、run 無產物 →
+`agentbench.sh selftest` = 十六斷言:good 解 → PASS、bad 解 → FAIL、run 無產物 →
 validity FAIL、report 計數 + 依題視圖、check 汙染檢查(乾淨目標 → PASS、植入私有名 →
 抓到)、feedback 洩漏邊界(合成 log:判定面會進,TB 原始碼/traceback/私有識別字不進;
 assert 級才含 TB 失敗訊息)、`run --rounds 2` 迴圈(玩具 agent 第一輪錯解 → 回饋 →
@@ -178,7 +185,9 @@ lint FAIL 且診斷行 = 閘的行、私有 waiver 檔名不外露;自備 TB 的
 結構違規;官方逐檢查 `PASSED/FAILED <check>` 與隱藏檢查名 / corner 參數不進回饋包)、
 `verify` 對不存在的 solution 路徑回 rc 2 + 一行訊息(不拋 traceback)、metric 層
 (verifier 寫 `AB_METRIC` JSON → result.json `metrics[].value/unit`;report 印
-`FAIL:0.5 checks-passed-fraction` 與「metric 層平均」表)。
+`FAIL:0.5 checks-passed-fraction` 與「metric 層平均」表)、平台閘(`platforms:` 不含本機
+→ verify/run SKIP rc 3 且 agent 不執行、report 把略過題排除在 PASS/FAIL 之外;
+`--allow-platform` 照常評分)。
 吃 `taskpack/demo/sum1to5/selftest/{good,bad}.v`。結果丟 `_builds/agentbench-selftest/`
 (不汙染 results/)。
 
@@ -209,7 +218,7 @@ class:…`;`harness-error > 0` 時印警告(該 results 目錄不得宣稱能力
 短名)對 `.agents/skills/` 全量 grep — 零外洩才算綠(`POLLUTE <name> @ <path>:<line>`
 逐筆點名)。掃描面破損(無 pack / 無識別字 / 無掃描目標)一律 FAIL,不靜默放行。
 「文件」面(§4.4 的 skill / few-shot / 文件三處)不在自動掃描內 — 收題時人工把關,
-避免機制文件合法提及檔名被誤報。全量 860 pack / 703 識別字約 0.4s。
+避免機制文件合法提及檔名被誤報。全量 864 pack / 708 識別字約 0.4s。
 
 各 verifier 另有 committed 對拍 demo(`taskpack/demo/{cocotb2,cid007-synth,cid007-lint}-demo`;
 `tools/verify.sh` 的 good→PASS / bad→FAIL 閘,bad 另斷言 class = tb-fail)。

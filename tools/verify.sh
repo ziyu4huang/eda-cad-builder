@@ -493,16 +493,18 @@ else
 fi
 
 # == E1:agentbench harness 骨架 selftest ======================================
-# 十二斷言:good 解→PASS、bad 解→FAIL、run 無產物→validity FAIL、report 計數+依題視圖、
+# 十六斷言:good 解→PASS、bad 解→FAIL、run 無產物→validity FAIL、report 計數+依題視圖、
 # check 污染檢查(乾淨→PASS/植入私有名→抓到)、feedback 回饋包洩漏邊界(outcome/assert
 # 兩級:TB 原始碼/traceback/私有識別字不進)、run --rounds 迴圈(FAIL→回饋→PASS +
 # AB1b 呼叫計數)、不吃回饋的 agent 兩輪仍 FAIL、diff A/B(PASS→FAIL = rc 1 / 自比零差)、
 # sweep 逐題掃描(FAIL 不中斷 + 依題分數)、selfcheck agent 端自檢(編譯/lint 閘同判定/
-# 自備 TB sim/private 路徑拒收/呼叫預算拒收)、相對 --roots 的 sweep 依賴源不失效。
+# 自備 TB sim/private 路徑拒收/呼叫預算拒收)、相對 --roots 的 sweep 依賴源不失效、
+# ADB 回饋政策、verify 對不存在的 solution 路徑 rc 2、metric 層、平台閘(platforms: 不含
+# 本機 → SKIP rc 3 不計分且 agent 不執行;--allow-platform 照常)。
 # demo taskpack + 契約見 tools/agentbench/README.md(題目轉錄 AB1b 未做)。
 guard iverilog
 if tools/agentbench/agentbench.sh selftest > "$WORK/agentbench-selftest.log" 2>&1; then
-    ok "agentbench selftest:harness 十二斷言(good→PASS/bad→FAIL/run 無產物→FAIL/report+依題/check/feedback 洩漏邊界/rounds+AB1b/不吃回饋仍 FAIL/diff A-B/sweep/selfcheck/相對 roots 依賴源)"
+    ok "agentbench selftest:harness 十六斷言(good→PASS/bad→FAIL/run 無產物→FAIL/report+依題/check/feedback 洩漏邊界/rounds+AB1b/不吃回饋仍 FAIL/diff A-B/sweep/selfcheck/相對 roots 依賴源/ADB 回饋政策/verify 路徑 rc 2/metric 層/平台閘)"
 else
     bad "agentbench selftest(見 $WORK/agentbench-selftest.log)"
 fi
@@ -628,6 +630,46 @@ else
     bad "ngspice-sky130 judge 判定層自檢(見 $ABD/judge-selfcheck.log)"
 fi
 
+# ngspice `fft` 必須走 FFTW:官方 ADB verifier image 的 ngspice 連 libfftw3;無 FFTW 時走內建
+# FFT,對乾淨正弦的峰值低估 ~8%、洩漏高 ~6×(實測 0.922 / 6.2e-4;FFTW = 0.9996 / 1.0e-4)→
+# 頻譜類簽核不可比。1 MHz、1 V 正弦 10 週期、矩形窗:峰值 ∈ [0.99, 1.01]、10–100 MHz 洩漏 < 2e-4
+guard ngspice
+FFT="$WORK/fft-smoke"; mkdir -p "$FFT"
+cat > "$FFT/fft.smoke.spi" <<'SPI'
+* ngspice fft smoke: 1 MHz sine (amplitude 1 V), 10 cycles over 10 us, rectangular window
+V1 in 0 SIN(0 1 1meg)
+R1 in 0 1k
+.control
+set filetype=ascii
+tran 5n 10u
+linearize v(in)
+set specwindow=none
+fft v(in)
+let m = mag(v(in))
+meas sp peak MAX m FROM=0.9meg TO=1.1meg
+meas sp leak MAX m FROM=10meg TO=100meg
+echo FFT_PEAK=$&peak
+echo FFT_LEAK=$&leak
+quit
+.endc
+.end
+SPI
+"$STAGE_ROOT/bin/ngspice" -b "$FFT/fft.smoke.spi" > "$FFT/fft.log" 2>&1 || true   # 判定交給下面
+fft_ok=0
+"$STAGE_ROOT/bin/python3" - "$FFT/fft.log" > "$FFT/check.txt" 2>&1 <<'PY' && fft_ok=1
+import re, sys
+t = open(sys.argv[1]).read()
+peak = float(re.search(r'^FFT_PEAK=(\S+)', t, re.M).group(1))
+leak = float(re.search(r'^FFT_LEAK=(\S+)', t, re.M).group(1))
+print('peak=%.5f leak=%.3g' % (peak, leak))
+sys.exit(0 if 0.99 <= peak <= 1.01 and leak < 2e-4 else 1)
+PY
+if [ "$fft_ok" = 1 ]; then
+    ok "ngspice fft 走 FFTW:正弦峰值 / 洩漏對拍($(cat "$FFT/check.txt");無 FFTW = 0.922 / 6.2e-4 不過)"
+else
+    bad "ngspice fft 非FFTW 行為或執行失敗(見 $FFT/fft.log、$FFT/check.txt)"
+fi
+
 guard ngspice,pdk-sky130
 if "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
         tools/agentbench/taskpack/adb/sky130-analog-input-mux-8to1-pvt \
@@ -671,6 +713,25 @@ if ! "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
     ok "ngspice-sky130 verifier:官方結構閘(理想元件不在允許清單)拒收 → validity"
 else
     bad "ngspice-sky130 verifier 官方結構閘反例竟通過(見 $ABD/adb-struct.log)"
+fi
+# 平台閘:task.yaml `platforms:` 限定的題在非支援平台 = SKIP(rc 3、不計分、verifier 不跑);
+# 支援平台照常評分(官方解 PASS)。非支援平台另驗 --allow-platform 強制評分 → 正控必 FAIL
+# (= 產生器自檢的「限定仍成立」;竟 PASS = 限定過期,須從 adb_transcribe.py PLATFORM_ONLY 除名)
+PLAT=tools/agentbench/taskpack/adb/sky130-high-psrr-bandgap-reference-pvt
+prc=0
+"$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify "$PLAT" "$PLAT/selftest/good" \
+    --agent gate --results "$ABD" > "$ABD/adb-plat.log" 2>&1 || prc=$?
+if [ "$prc" = 3 ] && grep -q "SKIP(platform 不支援" "$ABD/adb-plat.log"; then
+    if ! "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify "$PLAT" "$PLAT/selftest/good" \
+            --agent gate-forced --results "$ABD" --allow-platform > "$ABD/adb-plat-forced.log" 2>&1; then
+        ok "task.yaml 平台閘:非支援平台 SKIP(rc 3、不計分);--allow-platform 強制評分 → 正控 FAIL(限定仍成立)"
+    else
+        bad "平台限定題在非支援平台強制評分竟 PASS → 限定過期,從 PLATFORM_ONLY 除名(見 $ABD/adb-plat-forced.log)"
+    fi
+elif [ "$prc" = 0 ]; then
+    ok "task.yaml 平台閘:支援平台照常評分(平台限定題官方解 PASS)"
+else
+    bad "task.yaml 平台閘異常(rc=$prc;見 $ABD/adb-plat.log)"
 fi
 
 # RTLLM:sim-iverilog + 前導源檔(private/ts.v = 官方 vcs -timescale=1ns/1ns 的等義)

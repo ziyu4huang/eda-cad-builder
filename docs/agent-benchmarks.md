@@ -39,7 +39,7 @@
 | 任務 | 電晶體級 schematic 設計;交 DUT + 自診 testbench;**時限 2 h**(延伸到 6 h),單次模擬 ≤3 分鐘| 電晶體網表 → GDSII;物理驗證 + 寄生萃取 + 後模擬後才計分| 固定網表 → 版圖;交 `layout.gds` + 產生程式;**時限 3 h** |
 | 工具鏈 pin | **ngspice + SKY130**(版本 pin 在 verifier 容器內)| 未在摘要列出工具名(附錄 A)| **gdsfactory、KLayout(DRC/LVS)、Magic(PEX)、ngspice、netgen、SKY130 + open_pdks** |
 | 評分 | Pass@1(全數 acceptance 過才算);SpecScore 部分給分;**隔離 verifier**:只讓「宣告的電路」進入,隱藏評分 testbench 不可見| 通過物理/功能檢查後,效能 + 面積 0–100| DRC / LVS / PEX+後模擬;緊湊度、長寬比;權重 GDS .10 / LVS .10 / DRC .10 / 面積 .20 / 品質 .10 / 模擬 .40 |
-| 狀態 | [arXiv 2609.33356](https://arxiv.org/html/2609.33356v1);HF `Arcadia-2026/analog-design-bench`(雙授權:題目文字 CC-BY-NC-4.0 / 代碼 Apache-2.0,**商業使用需書面許可**;**2026-12-17 已轉錄 46/50**(`taskpack/adb/`,§4.2;4 題 fail-closed 拒收 = 3 題平台數值敏感 + 1 題需 FFTW 版 ngspice)| [repo](https://github.com/lizhangmai/ICLayout-Bench)(MIT)・[arXiv 2611.12982](https://arxiv.org/html/2611.12982v1);**92 公開題在 HF dataset `lizhangmai/ICLayout-Bench`(data.parquet 僅 185 KiB;4 開源 PDK:FreePDK45/GF180MCU/IHP SG13G2/SKY130A),repo 本體 856 MB = 框架不入 core** | [arXiv 2611.16991](https://arxiv.org/html/2611.16991v1);**2026-12-16 已開源:`Nova-Silicon/AnalogLayoutWorld`(10 MB;Apache-2.0 預設,但 31/40 題承 ADB 內容 = CC-BY-NC-4.0、3 題 LOADBench = CC-BY-4.0、2 題 AJC = Apache-2.0 — 逐題 NOTICE 可收;需自建 layout verifier,DRC/LVS/PEX 工具面已齊)** |
+| 狀態 | [arXiv 2609.33356](https://arxiv.org/html/2609.33356v1);HF `Arcadia-2026/analog-design-bench`(雙授權:題目文字 CC-BY-NC-4.0 / 代碼 Apache-2.0,**商業使用需書面許可**;**2026-12-17 已轉錄 50/50**(`taskpack/adb/`,§4.2;3 題 `platforms: [linux]` = 只在 Linux 計分)| [repo](https://github.com/lizhangmai/ICLayout-Bench)(MIT)・[arXiv 2611.12982](https://arxiv.org/html/2611.12982v1);**92 公開題在 HF dataset `lizhangmai/ICLayout-Bench`(data.parquet 僅 185 KiB;4 開源 PDK:FreePDK45/GF180MCU/IHP SG13G2/SKY130A),repo 本體 856 MB = 框架不入 core** | [arXiv 2611.16991](https://arxiv.org/html/2611.16991v1);**2026-12-16 已開源:`Nova-Silicon/AnalogLayoutWorld`(10 MB;Apache-2.0 預設,但 31/40 題承 ADB 內容 = CC-BY-NC-4.0、3 題 LOADBench = CC-BY-4.0、2 題 AJC = Apache-2.0 — 逐題 NOTICE 可收;需自建 layout verifier,DRC/LVS/PEX 工具面已齊)** |
 
 周邊(同樣值得追):[VerilogEval](https://github.com/NVlabs/verilog-eval)(CVDP 前身)、
 [RTLLM](https://github.com/hkust-zhiyao/RTLLM)(已轉錄 40/50,§4.2)、FluxBench(PicoRV32 RTL-to-GDS)、
@@ -172,21 +172,23 @@ leaderboard 對照。已轉錄(2026-12-16 現況):
   (4 保留字/非法識別字埠、2 TB 要求 problem.md 未宣告的埠 — 黑盒不可解);
   白盒 TB(TB 引用 DUT 內部訊號)以「介面自檢 stub 不適用」已記差異收題;
   `tools/make_veriscope_taskpack.sh` 決定性轉錄)
-- **ADB 46/50**(2026-12-17;`tools/make_adb_taskpack.sh` + `tools/agentbench/adb_transcribe.py`
+- **ADB 50/50**(2026-12-17;`tools/make_adb_taskpack.sh` + `tools/agentbench/adb_transcribe.py`
   決定性轉錄;private/ = 官方 verifier image 鏡像(tests/Dockerfile COPY 行為準),只改寫
   容器路徑 — AST **角色分析**:定義 / 路徑位置 → harness env,needle 位置(bench 原文替換鍵、
   `re.*` pattern、dict key、helper 引數位置的 deck 指引 f-string)保留容器路徑字面值;
   shell 引號感知;殘路徑 / 形態不明 fail-closed。
   verifier = 執行官方 gate(`check_circuit.py` 取自 base image 原文 + verify.py 轉錄)→ 讀
   官方 `reward.json`:solved ⇔ 全 checks 過;`partial` 進 metric 層。產生器雙向自檢
-  (官方解必 PASS、starter 必 FAIL)**兩平台 46/46**;mux 量測值與官方 reference 逐位數
-  相同。**4 題拒收**(轉錄器 `DYNAMIC_REJECT` 表:原因 + 適用平台 + 證據,`--selftest`
-  驗表仍新鮮):(i) 3 題 = **平台數值差** — macOS 的 libc 亂數流(`.option seed` 的 MC
-  樣本)與 libm 收斂路徑使官方參考解在邊際檢查不過(同一份 pack 在 Linux 斷網容器
-  PASS;照 provenance 建 ngspice-46 重跑數值與 47 一模一樣 → 與版本無關;官方數字定義
-  在 Linux/glibc);(ii) 1 題 = **建置組態** — 官方 ngspice binary 連 `libfftw3`(`fft`
-  走 FFTW),suite 的 ngspice 無 FFTW → 頻譜純度 / IIP3 不可比(兩平台同值;回收條件 =
-  vendor fftw + `--enable-fftw`))
+  (官方解必 PASS、starter 必 FAIL);mux、mixer 的確定性檢查與官方 reference 逐位數相同。
+  **兩個決定計分方式的發現**(同日落地對策):(i) **建置組態** — 官方 ngspice binary 連
+  `libfftw3`(`fft` 走 FFTW);無 FFTW 的內建 FFT 對 1 V 正弦峰值低估 8%、洩漏高 6×,
+  頻譜純度 / IIP3 不可比 → suite 已 vendor fftw 3.3.11 + ngspice `--with-fftw3`(verify
+  gate 對拍),mixer 題回收;(ii) **平台數值差** — macOS 的 libc 亂數流(`.option seed` 的
+  MC 樣本)與 libm 收斂路徑使 3 題的官方參考解在邊際檢查不過(Linux 斷網容器 PASS;照
+  provenance 建 ngspice-46 重跑數值與 47 一模一樣 → 與版本無關;官方數字定義在
+  Linux/glibc)→ 這 3 題 task.yaml 標 `platforms: [linux]`(**平台閘**:其他平台 SKIP、
+  不計分;`PLATFORM_ONLY` 表載證據,`--selftest` 驗限定仍成立)。`DYNAMIC_REJECT`(整題
+  不產出)目前為空。
 - **RTLLM 40/50**(2026-12-17;`tools/make_rtllm_taskpack.sh`;MIT)——sim-iverilog 機判
   `Your Design Passed`(官方 = vcs + 輸出含 Pass/pass),`srcs: private/ts.v` 等義官方
   `-timescale=1ns/1ns`;10 題拒收 = 8 題官方參考解在 iverilog 下不過自家 TB + 2 題參考解

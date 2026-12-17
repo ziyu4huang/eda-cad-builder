@@ -363,7 +363,31 @@ EOF
             cat "$W/metric-report.md"; die "agentbench selftest:report 應出 metric 層平均表"; }
         grep -qF '1 PASS / 0 FAIL' "$W/metric-report.md" && {
             cat "$W/metric-report.md"; die "agentbench selftest:metric 數值不得改變 gate 判定"; }
-        ok="agentbench selftest:good→PASS、bad→FAIL、run 無產物→FAIL、report 計數+依題、check 乾淨→PASS/植入→抓到、feedback 洩漏邊界(outcome/assert)、rounds 迴圈 FAIL→PASS+AB1b 計數、不吃回饋→仍 FAIL、diff A/B(PASS→FAIL=rc1/自比零差)、sweep 逐題掃描、selfcheck 自檢(編譯/lint 閘同判定/sim 自備 TB/private 拒收/預算拒收)、相對 --roots 依賴源不失效、adb 回饋政策(最終行 + 結構閘;隱藏檢查不回)、verify 路徑報錯 rc 2、metric 層 report"
+        # (16) 平台閘:task.yaml `platforms:` 不含本機 → SKIP(rc 3、overall SKIP、不計分;run 連
+        #      agent 都不跑);--allow-platform 強制評分照常(官方解 PASS);report 把略過題排除在
+        #      PASS/FAIL 之外並標示
+        PL="$W/pk-platform"; rm -rf "$PL"; cp -R "$TP" "$PL"
+        PLAT_OTHER=linux; [ "$(uname -s)" = Linux ] && PLAT_OTHER=darwin
+        printf '\nplatforms: [%s]\n' "$PLAT_OTHER" >> "$PL/task.yaml"
+        rc_p=0
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" verify "$PL" "$PL/selftest/good.v" \
+            --agent selftest --results "$W/plat-results" > "$W/plat-verify.log" 2>&1 || rc_p=$?
+        [ "$rc_p" -eq 3 ] || { cat "$W/plat-verify.log"; die "agentbench selftest:平台限定的題在非支援平台應 SKIP(rc 3;得 $rc_p)"; }
+        grep -qF 'SKIP(platform 不支援' "$W/plat-verify.log" || { cat "$W/plat-verify.log"; die "agentbench selftest:SKIP 應說明 platform 不支援"; }
+        rc_p=0
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" verify "$PL" "$PL/selftest/good.v" \
+            --agent forced --results "$W/plat-results" --allow-platform > "$W/plat-forced.log" 2>&1 || rc_p=$?
+        [ "$rc_p" -eq 0 ] || { cat "$W/plat-forced.log"; die "agentbench selftest:--allow-platform 應照常評分(官方解 PASS;得 $rc_p)"; }
+        rc_p=0
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" run "$PL" --cmd 'exit 0' \
+            --agent runner --results "$W/plat-results" > "$W/plat-run.log" 2>&1 || rc_p=$?
+        [ "$rc_p" -eq 3 ] || { cat "$W/plat-run.log"; die "agentbench selftest:run 對平台限定題應 SKIP(rc 3;得 $rc_p)"; }
+        grep -qF 'agent 未執行' "$W/plat-run.log" || { cat "$W/plat-run.log"; die "agentbench selftest:平台略過時 agent 不應執行"; }
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" report --results "$W/plat-results" \
+            > "$W/plat-report.md" 2>&1 || { cat "$W/plat-report.md"; die "agentbench selftest:report 應跑完"; }
+        grep -qF '1 題(另 2 題平台略過,不計分):1 PASS / 0 FAIL' "$W/plat-report.md" || {
+            cat "$W/plat-report.md"; die "agentbench selftest:report 應把平台略過題排除在 PASS/FAIL 之外"; }
+        ok="agentbench selftest:good→PASS、bad→FAIL、run 無產物→FAIL、report 計數+依題、check 乾淨→PASS/植入→抓到、feedback 洩漏邊界(outcome/assert)、rounds 迴圈 FAIL→PASS+AB1b 計數、不吃回饋→仍 FAIL、diff A/B(PASS→FAIL=rc1/自比零差)、sweep 逐題掃描、selfcheck 自檢(編譯/lint 閘同判定/sim 自備 TB/private 拒收/預算拒收)、相對 --roots 依賴源不失效、adb 回饋政策(最終行 + 結構閘;隱藏檢查不回)、verify 路徑報錯 rc 2、metric 層 report、平台閘(非支援平台 SKIP rc 3 不計分 / --allow-platform 照常)"
         if [ -n "${SKIP_ZONE:-}" ]; then printf 'SKIP %s(%s)\n' "$ok" "$SKIP_ZONE"
         else printf '\033[32mPASS\033[0m %s\n' "$ok"; fi
         ;;

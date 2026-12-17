@@ -15,6 +15,9 @@
 #                快取之後必跑;未自檢的 pack 不可信。
 #                另對「動態拒收表」(adb_transcribe.py DYNAMIC_REJECT)的本平台題做新鮮度檢查:
 #                表內題產到暫存目錄、跑正控,必須仍 FAIL — PASS = 表過期(工具鏈 / 平台換了)。
+#                平台限定題(task.yaml `platforms:`,adb_transcribe.py PLATFORM_ONLY)在本機非
+#                支援平台改驗:預設 = SKIP(rc 3)、--allow-platform 強制評分時正控仍 FAIL
+#                (PASS = 限定過期,須除名)、負控 FAIL;本機為支援平台時走一般雙向自檢。
 #   --only     = 只處理指定題(除錯;--selftest 同步只跑這些;不清過期 pack)
 set -e
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -51,7 +54,7 @@ mkdir -p "$RES"
 W="$(mktemp -d "${TMPDIR:-/tmp}/adb-gen.XXXXXX")"
 trap 'rm -rf "$W"' EXIT
 cd "$REPO/tools/agentbench"
-good_bad=(); neg_bad=(); harn=(); n=0
+good_bad=(); neg_bad=(); harn=(); plat_bad=(); lim_stale=(); n=0; npass=0; nlim=0
 for p in "$OUT"/*/; do
     t="$(basename "$p")"
     if [ ${#ONLY[@]} -gt 0 ]; then
@@ -59,6 +62,33 @@ for p in "$OUT"/*/; do
         [ "$hit" = 1 ] || continue
     fi
     n=$((n + 1))
+    # 平台限定題(task.yaml platforms: 不含本機):另一套斷言 — 預設 = SKIP(rc 3、不計分);
+    # --allow-platform 強制評分時正控必須仍 FAIL(限定仍成立;PASS = 限定過期,須從
+    # PLATFORM_ONLY 除名)、負控必 FAIL。本機在 platforms: 內的題走下面的一般雙向自檢。
+    lim="$("$PY" -c '
+import sys, yaml
+w = yaml.safe_load(open(sys.argv[1])).get("platforms")
+here = "linux" if sys.platform.startswith("linux") else sys.platform
+print("1" if w and here not in w else "0")
+' "$p/task.yaml")"
+    if [ "$lim" = 1 ]; then
+        rc=0
+        "$PY" ab.py verify "$p" "$p/selftest/good" --agent gen-good --results "$RES" \
+            > "$RES/$t.good.log" 2>&1 || rc=$?
+        gf=FAIL
+        "$PY" ab.py verify "$p" "$p/selftest/good" --agent gen-good-forced --results "$RES" \
+            --allow-platform > "$RES/$t.goodf.log" 2>&1 && gf=PASS
+        "$PY" ab.py verify "$p" "$p/public/starter" --agent gen-starter-forced --results "$RES" \
+            --allow-platform > "$RES/$t.negf.log" 2>&1 && nvf=PASS || nvf=FAIL
+        [ "$rc" = 3 ] || plat_bad+=("$t(預設未 SKIP,rc=$rc)")
+        [ "$gf" = FAIL ] || lim_stale+=("$t")
+        [ "$nvf" = FAIL ] || neg_bad+=("$t")
+        nlim=$((nlim + 1))
+        # shellcheck disable=SC2086
+        printf '%-58s 平台限定:預設 %s / 強制評分 正控=%s 負控=%s\n' "$t" \
+            "$([ "$rc" = 3 ] && echo SKIP || echo "rc=$rc")" "$gf" "$nvf"
+        continue
+    fi
     "$PY" ab.py verify "$p" "$p/selftest/good" --agent gen-good --results "$RES" \
         > "$RES/$t.good.log" 2>&1 && g=PASS || g=FAIL
     "$PY" ab.py verify "$p" "$p/public/starter" --agent gen-starter --results "$RES" \
@@ -74,7 +104,7 @@ for l in open(sys.argv[1]):
 " "$RES/$t.neg.log" 2>/dev/null)"
     # shellcheck disable=SC2086
     printf '%-58s good=%-4s(%ss)  starter=%-4s[%s]\n' "$t" "$g" "$gcls" "$nv" "$ncls"
-    [ "$g" = PASS ] || good_bad+=("$t")
+    if [ "$g" = PASS ]; then npass=$((npass + 1)); else good_bad+=("$t"); fi
     [ "$nv" = FAIL ] || neg_bad+=("$t")
     case "$ncls" in harness-error*) harn+=("$t") ;; esac
 done
@@ -103,9 +133,11 @@ while IFS= read -r t; do
 done < <("$PY" "$REPO/tools/agentbench/adb_transcribe.py" --list-rejected)
 [ ${#stale[@]} -eq 0 ] || { echo "  拒收表過期(正控已 PASS → 從 DYNAMIC_REJECT 除名):${stale[*]}"; exit 1; }
 [ ${#fresh[@]} -eq 0 ] || echo "拒收表:${#fresh[@]} 題在本平台新鮮(正控仍 FAIL)"
+[ ${#lim_stale[@]} -eq 0 ] || { echo "  平台限定過期(強制評分正控竟 PASS → 從 PLATFORM_ONLY 除名):${lim_stale[*]}"; exit 1; }
 echo "----------------------------------------"
-echo "selftest:${n} 題 — 正控(官方解)PASS $((n - ${#good_bad[@]}))/${n};負控(starter)FAIL $((n - ${#neg_bad[@]}))/${n}"
+echo "selftest:${n} 題 — 一般題正控(官方解)PASS ${npass}/$((n - nlim));負控(starter)FAIL $((n - nlim - ${#neg_bad[@]}))/$((n - nlim));平台限定題 ${nlim}(本機非支援:預設 SKIP、強制評分正控仍 FAIL)"
 [ ${#good_bad[@]} -eq 0 ] || echo "  正控未過:${good_bad[*]}"
 [ ${#neg_bad[@]} -eq 0 ] || echo "  負控竟通過:${neg_bad[*]}"
 [ ${#harn[@]} -eq 0 ] || echo "  負控 harness-error(verifier 在 starter 上炸):${harn[*]}"
-[ ${#good_bad[@]} -eq 0 ] && [ ${#neg_bad[@]} -eq 0 ] && [ ${#harn[@]} -eq 0 ]
+[ ${#plat_bad[@]} -eq 0 ] || echo "  平台限定題在非支援平台預設未 SKIP:${plat_bad[*]}"
+[ ${#good_bad[@]} -eq 0 ] && [ ${#neg_bad[@]} -eq 0 ] && [ ${#harn[@]} -eq 0 ] && [ ${#plat_bad[@]} -eq 0 ]

@@ -101,7 +101,8 @@ grep -rEn "curl |wget |git clone|git fetch|git pull|https?://" tools/build.sh bu
 | yosys(v0.71) | CMake(v0.71 捨 GNUmakefile)| 內建 sv-elab(`read_slang`;slang 核心 v12.1);`-DCMAKE_INSTALL_PREFIX=/usr`(GNUInstallDirs 對 prefix=/ 會加 usr/ 前綴)→ install 期 `--prefix /`;`YOSYS_WITHOUT_READLINE=ON` 兩平台、`YOSYS_ENABLE_UNIT_TESTS=OFF`、slang 開;vendored zlib/libffi/tcl 走 PKG_CONFIG_PATH(`.pc`);darwin frameworks 走 LDFLAGS;樹內 ABC(`abc/.gitcommit` 須寫 hex gitlink);bison ≥3.6 來 _toolchain — 旗標對照表見 [sv-frontend.md](sv-frontend.md) |
 | iverilog | autoconf | git tree 需要 `autoconf.sh`(gperf + autoconf) |
 | verilator | autoconf | git tree 需要 `autoconf` |
-| ngspice | autotools | `--with-readline=no`(內建 tecla,免 curses 依賴鏈)`--enable-xspice`(47 的 cktsopt.c 無條件引用 XSPICE-only enum,disable 必炸)`--enable-relpath` 可搬遷 |
+| fftw | autotools | 靜態 → `_libs/fftw`(ngspice `fft` 後端;`--disable-shared --disable-fortran`;release tarball 的 AC_CONFIG_FILES 列了 tests/ doc/ mpi/ → 不可 slim;GPL-2.0-or-later,ngspice 為 BSD/GPL 雙授權 → 連結後的 binary 以 GPL 面發佈)|
+| ngspice | autotools | `--with-readline=no`(內建 tecla,免 curses 依賴鏈)`--enable-xspice`(47 的 cktsopt.c 無條件引用 XSPICE-only enum,disable 必炸)`--enable-relpath` 可搬遷;`--with-fftw3`(預設 yes)靠 CPPFLAGS/LDFLAGS 指 `_libs/fftw`、`LIBS=-lm`(AC_CHECK_LIB 測試程式在 Linux 要 -lm)— configure 找不到 fftw 會**靜默退回內建 FFT**,所以 builder 兩道檢查:config.h 的 `HAVE_LIBFFTW3` + binary 的 `fftw_execute` 符號;verify gate「ngspice fft 走 FFTW」對拍 |
 | openFPGALoader | cmake | 經 pkg-config 找 vendored libusb/libftdi/zlib |
 | OpenSTA | cmake | **單一建置雙消費**:stage `bin/sta` + `_libs/opensta/libOpenSTA.a`(OpenROAD 以 `USE_SYSTEM_OPENSTA=ON` 連結);CUDD_DIR 指向 vendored cudd |
 | OpenROAD 26Q4 | cmake | pin 26Q4 tag(CMake 建置,上游已標 deprecated);`USE_SYSTEM_OPENSTA=ON`;syn 模組/slang 前端經 patch 移除(綜合=yosys);vendored 樹已 slim 回歸測試資料 |

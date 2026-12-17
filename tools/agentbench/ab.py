@@ -29,10 +29,13 @@
 #   check  [--roots DIR...] [--targets DIR...] [--min-len N]
 #         (= AB5 污染檢查:taskpack 私有題識別字(hidden 清單/private 樹的檔名
 #            與 verilog module 名)不得出現在 skills 等掃描目標)
-# 退出碼:verify/run = overall PASS 才 0;feedback = 產生成力才 0;report/sweep 恆 0
+# 退出碼:verify/run = overall PASS 才 0;平台不支援的 SKIP(不計分;verifier / agent 都不跑)= 3;
+#         feedback = 產生成力才 0;report/sweep 恆 0
 # (sweep 無 pack = 1);diff = 有 PASS→FAIL 才 1;check = 零外洩才 0;selfcheck = 全乾淨才 0
 # (預算用盡 / 參數不合法 = 2)
 # (掃描面破損 — 無 pack / 無識別字 / 無掃描目標 — 一律視 FAIL,不靜默放行)。
+# task.yaml 可選 `platforms: [linux, …]`:題目只在列出的平台計分(量測隨平台數值而變的題);
+# 其他平台 = SKIP(--allow-platform 可強制評分,只供自檢)。
 import argparse
 import collections
 import glob
@@ -81,6 +84,14 @@ DEFAULT_RESULTS = os.path.join(REPO, 'tools', 'agentbench', 'results')
 AB_DIR = os.path.join(REPO, 'tools', 'agentbench')
 
 FAIL_CLASSES = ('validity', 'compile-error', 'tb-fail', 'timeout', 'harness-error')
+
+# 平台閘:task.yaml `platforms: [linux, …]`(sys.platform 名;省略 = 任何平台)。題目在非支援
+# 平台 = SKIP(overall 'SKIP'、class 'platform';不計分 — verifier 與 agent 都不跑)。用於量測
+# 結果隨平台數值而變的題(例:類比簽核的邊際 MC 檢查,官方數字定義在 Linux/glibc)。
+# verify/run/sweep 遇 SKIP 回 rc 3;--allow-platform(或 env AB_ALLOW_PLATFORM=1)強制照常
+# 評分 — 只供產生器自檢 / 明知後果的對照實驗,分數檔必須標明。
+SKIP_CLASS = 'platform'
+RC_SKIP = 3
 
 # 編譯期/網表解析期錯誤特徵(iverilog 編譯/elaboration 與 ngspice 網表/模型錯)
 _COMPILE_ERR_RE = re.compile(
@@ -131,8 +142,10 @@ def _classify_metric(m, rundir):
 
 
 def classify_result(r, rundir=None):
-    """依 docs/self-improve-plan-v1.md §2 推導 task 級失敗分類(五桶 + pass)。
-    優先序:validity > timeout > pass > 首個 FAIL verifier 的 log 判讀 > harness-error。"""
+    """依 docs/self-improve-plan-v1.md §2 推導 task 級失敗分類(五桶 + pass;另:平台略過)。
+    優先序:平台略過 > validity > timeout > pass > 首個 FAIL verifier 的 log 判讀 > harness-error。"""
+    if r.get('overall') == 'SKIP':
+        return SKIP_CLASS
     if any(v.get('verdict') != 'PASS' for v in r.get('validity', [])):
         return 'validity'
     metrics = r.get('metrics', [])
@@ -158,6 +171,22 @@ def git_sha():
                               capture_output=True, text=True, timeout=10).stdout.strip() or 'n/a'
     except Exception:
         return 'n/a'   # archive/容器樹無 git(b02054a6c 慣例)
+
+
+def _this_platform():
+    return 'linux' if sys.platform.startswith('linux') else sys.platform
+
+
+def platform_block(tp, allow_platform=False):
+    """task.yaml 的平台閘:回 (是否照常評分, 略過原因)。
+    allow_platform(--allow-platform)或 env AB_ALLOW_PLATFORM=1 = 強制照常評分。"""
+    want = tp.get('platforms') or []
+    if not want:
+        return False, None
+    here = _this_platform()
+    if here in want or allow_platform or os.environ.get('AB_ALLOW_PLATFORM') == '1':
+        return False, None
+    return True, 'platform 不支援:題目限定 %s、本機 %s' % ('/'.join(want), here)
 
 
 def _copy_solution(solution, rundir):
@@ -265,13 +294,29 @@ def _run_verifiers(tp_dir, tp, rundir, budget_seconds):
     return metrics, round(time.time() - wall0, 2)
 
 
-def _verify_pipeline(tp_dir, tp, solution, agent, results_dir, notes=None):
+def _verify_pipeline(tp_dir, tp, solution, agent, results_dir, notes=None, allow_platform=False):
     bench, task = tp['bench'], tp['task']
     # 秒級時間戳 + 亂數後綴:同秒連跑(selftest 的 good→bad)不撞目錄
     ts = time.strftime('%Y%m%d-%H%M%S') + '-' + os.urandom(2).hex()
     rundir = os.path.join(results_dir, bench, task, agent, ts)
     os.makedirs(rundir, exist_ok=True)
     budget = int(tp.get('budget', {}).get('seconds', 300))
+
+    # 平台閘先於一切:題目限定的平台不含本機 → SKIP(不複製交付、不跑 verifier、不計分)
+    blocked, why = platform_block(tp, allow_platform)
+    if blocked:
+        result = {
+            'task': task, 'bench': bench, 'agent': agent, 'ts': ts,
+            'profile': tp.get('profile', 'core'), 'overall': 'SKIP', 'class': SKIP_CLASS,
+            'validity': [], 'metrics': [],
+            'budget': {'seconds_limit': budget, 'wall': 0.0}, 'solution': [],
+            'git': git_sha(), 'notes': notes, 'skip': why,
+        }
+        with open(os.path.join(rundir, 'result.json'), 'w') as f:
+            json.dump(result, f, ensure_ascii=False, indent=2)
+        _safe_print('%s/%s/%s: SKIP(%s)' % (bench, task, agent, why))
+        _safe_print('run dir: %s' % rundir)
+        return RC_SKIP, rundir
 
     _copy_solution(solution, rundir)
     if notes:
@@ -323,15 +368,35 @@ def cmd_verify(a):
     if not os.path.exists(sol):   # 呼叫端給錯路徑 = 用法錯,不是 agent 的 validity FAIL
         _safe_print('verify:solution 路徑不存在:%s(空交付請給一個空目錄)' % sol)
         return 2
-    rc, _rundir = _verify_pipeline(tp_dir, tp, sol, a.agent, os.path.abspath(a.results), a.notes)
+    rc, _rundir = _verify_pipeline(tp_dir, tp, sol, a.agent, os.path.abspath(a.results), a.notes,
+                                   getattr(a, 'allow_platform', False))
     return rc
 
 
-def _run_agent(tp_dir, tp, cmd, agent, results_dir, rounds=1, feedback_level=None):
+def _run_agent(tp_dir, tp, cmd, agent, results_dir, rounds=1, feedback_level=None,
+               allow_platform=False):
     """跑一題的 agent(rounds 迴圈)+ verify;回 (rc, rundir)。run / sweep 共用。"""
     feedback_level = feedback_level or FEEDBACK_LEVEL   # 定義在本函式之後 → 不放在預設值
     ts = time.strftime('%Y%m%d-%H%M%S') + '-' + os.urandom(2).hex()
     rundir = os.path.join(results_dir, tp['bench'], tp['task'], agent, ts)
+    # 平台閘:非支援平台連 agent 都不跑(不花預算)— rounds.json 記 final = SKIP 供 sweep 計數
+    blocked, why = platform_block(tp, allow_platform)
+    if blocked:
+        os.makedirs(rundir, exist_ok=True)
+        _safe_print('%s/%s/%s: SKIP(%s;agent 未執行)' % (tp['bench'], tp['task'], agent, why))
+        final = {'round': 0, 'rc': 'skip', 'agent_wall': 0.0, 'calls': {},
+                 'verify_rundir': '.', 'overall': 'SKIP', 'class': SKIP_CLASS}
+        with open(os.path.join(rundir, 'rounds.json'), 'w') as f:
+            json.dump({'task': tp['task'], 'bench': tp['bench'], 'agent': agent,
+                       'rounds': [final], 'feedback_level': feedback_level, 'final': final},
+                      f, ensure_ascii=False, indent=2)
+        with open(os.path.join(rundir, 'result.json'), 'w') as f:
+            json.dump({'task': tp['task'], 'bench': tp['bench'], 'agent': agent, 'ts': ts,
+                       'profile': tp.get('profile', 'core'), 'overall': 'SKIP', 'class': SKIP_CLASS,
+                       'validity': [], 'metrics': [], 'budget': {'seconds_limit': 0, 'wall': 0.0},
+                       'solution': [], 'git': git_sha(), 'notes': None, 'skip': why},
+                      f, ensure_ascii=False, indent=2)
+        return RC_SKIP, rundir
     work = os.path.join(rundir, 'work')
     os.makedirs(work, exist_ok=True)
     # agent 沙箱:只有 public/ 進 work(private/ 永不進 agent 視野)
@@ -388,7 +453,8 @@ def _run_agent(tp_dir, tp, cmd, agent, results_dir, rounds=1, feedback_level=Non
         rc, vr = _verify_pipeline(
             tp_dir, tp, sol, agent, results_dir,
             notes='cmd: %s(round %d/%d; %s; calls=%s)' % (
-                cmd, rnd, rounds, rc_note, _fmt_counts(calls)))
+                cmd, rnd, rounds, rc_note, _fmt_counts(calls)),
+            allow_platform=allow_platform)
         with open(os.path.join(vr, 'result.json')) as f:
             last = json.load(f)
         history.append({'round': rnd, 'rc': rc_note,
@@ -412,28 +478,33 @@ def cmd_run(a):
     tp_dir = os.path.abspath(a.taskpack)
     tp = load_yaml(os.path.join(tp_dir, 'task.yaml'))
     rc, _rundir = _run_agent(tp_dir, tp, a.cmd, a.agent, os.path.abspath(a.results),
-                             a.rounds, a.feedback_level)
+                             a.rounds, a.feedback_level, getattr(a, 'allow_platform', False))
     return rc
 
 
 def cmd_sweep(a):
     """對 roots 內所有 taskpack 逐題跑 run(同一 --cmd / --agent)= 基線掃描。
     逐題 FAIL 不中斷(掃描面要完整);結尾一行依題分數 + class 分布。
-    兩次 sweep 的零差對照 = `diff`。"""
+    平台閘略過的題(SKIP)另計,不進 PASS/FAIL。兩次 sweep 的零差對照 = `diff`。"""
     packs = _find_packs(a.roots)
     if not packs:
         _safe_print('sweep FAIL:roots 內找不到任何 taskpack(%s)' % ', '.join(a.roots))
         return 1
     results_dir, counts = os.path.abspath(a.results), collections.Counter()
-    npass = 0
+    npass = nskip = 0
     for tp_dir in packs:
         tp = load_yaml(os.path.join(tp_dir, 'task.yaml'))
-        rc, rundir = _run_agent(tp_dir, tp, a.cmd, a.agent, results_dir)
+        rc, rundir = _run_agent(tp_dir, tp, a.cmd, a.agent, results_dir,
+                                allow_platform=getattr(a, 'allow_platform', False))
         with open(os.path.join(rundir, 'rounds.json')) as f:
-            counts[json.load(f)['final']['class']] += 1
-        npass += rc == 0
-    _safe_print('\nsweep %s:%d 題:%d PASS / %d FAIL|class:%s' % (
-        a.agent, len(packs), npass, len(packs) - npass, _fmt_counts(dict(counts))))
+            final = json.load(f)['final']
+        counts[final['class']] += 1
+        npass += final['overall'] == 'PASS'
+        nskip += final['overall'] == 'SKIP'
+    nfail = len(packs) - npass - nskip
+    _safe_print('\nsweep %s:%d 題:%d PASS / %d FAIL%s|class:%s' % (
+        a.agent, len(packs), npass, nfail, ' / %d SKIP(platform)' % nskip if nskip else '',
+        _fmt_counts(dict(counts))))
     return 0
 
 
@@ -473,7 +544,7 @@ def cmd_diff(a):
         if (x[1], x[2], x[3]) == (y[1], y[2], y[3]):
             continue
         changed.append((key, '%s/%s' % (x[1], x[2]), '%s/%s' % (y[1], y[2])))
-        if x[1] == 'PASS' and y[1] != 'PASS':
+        if x[1] == 'PASS' and y[1] not in ('PASS', 'SKIP'):     # SKIP(平台略過)= 沒評分,不是迴歸
             regress.append(key)
         elif x[1] != 'PASS' and y[1] == 'PASS':
             improve.append(key)
@@ -505,12 +576,15 @@ def cmd_report(a):
     for row in runs:
         _safe_print('| %s | %s | %s | %s | **%s** | %s | %s | %s |' % row)
     npass = sum(1 for r in runs if r[4] == 'PASS')
-    _safe_print('\n%d run:%d PASS / %d FAIL' % (len(runs), npass, len(runs) - npass))
+    nskip = sum(1 for r in runs if r[4] == 'SKIP')
+    _safe_print('\n%d run:%d PASS / %d FAIL%s' % (
+        len(runs), npass, len(runs) - npass - nskip,
+        ' / %d SKIP(platform)' % nskip if nskip else ''))
     counts = {c: 0 for c in FAIL_CLASSES}
     for row in runs:
         if row[5] in counts:
             counts[row[5]] += 1
-    _safe_print('\n### class 分布(五桶;每次 run 計)')
+    _safe_print('\n### class 分布(五桶;每次 run 計;平台略過不計)')
     _safe_print('| class | count |')
     _safe_print('|---|---|')
     for c in FAIL_CLASSES:
@@ -523,10 +597,12 @@ def cmd_report(a):
     _safe_print('|---|---|---|---|---|---|')
     for key in sorted(view):
         _safe_print('| %s | %s | %s | **%s** | %s | %s |' % (key + view[key][1:4]))
-    n, p = len(view), sum(1 for v in view.values() if v[1] == 'PASS')
-    lcount = collections.Counter(v[2] for v in view.values())
-    _safe_print('\n%d 題:%d PASS / %d FAIL|class:%s' % (
-        n, p, n - p, _fmt_counts(dict(lcount))))
+    scored = {k: v for k, v in view.items() if v[1] != 'SKIP'}
+    n, s = len(scored), len(view) - len(scored)
+    p = sum(1 for v in scored.values() if v[1] == 'PASS')
+    lcount = collections.Counter(v[2] for v in scored.values())
+    _safe_print('\n%d 題%s:%d PASS / %d FAIL|class:%s' % (
+        n, '(另 %d 題平台略過,不計分)' % s if s else '', p, n - p, _fmt_counts(dict(lcount))))
     if lcount.get('harness-error'):
         _safe_print('⚠ harness-error = %d:此 results 目錄不得宣稱能力分數'
                     '(self-improve-plan-v1 §2)' % lcount['harness-error'])
@@ -772,6 +848,10 @@ def cmd_feedback(a):
     if not os.path.isfile(os.path.join(rundir, 'result.json')):
         _safe_print('feedback FAIL:%s 無 result.json(需為 verify 的 run dir)' % rundir)
         return 1
+    with open(os.path.join(rundir, 'result.json')) as f:
+        if json.load(f).get('overall') == 'SKIP':     # 平台略過 = 沒評分,沒有可回饋的判定
+            _safe_print('feedback SKIP:此 run 為平台略過(未評分)')
+            return 1
     text = build_feedback(tp_dir, rundir, a.max_lines, a.level)
     if a.out:
         with open(a.out, 'w') as f:
@@ -1190,6 +1270,8 @@ def main(argv=None):
     v.add_argument('--agent', required=True)
     v.add_argument('--results', default=DEFAULT_RESULTS)
     v.add_argument('--notes')
+    v.add_argument('--allow-platform', action='store_true',
+                   help='無視 task.yaml 的 platforms 閘(非支援平台照常評分;只供自檢 / 對照實驗)')
     v.set_defaults(fn=cmd_verify)
     r = sub.add_parser('run', help='限時執行 --cmd 於 agent 沙箱(work),後接 verify')
     r.add_argument('taskpack')
@@ -1200,6 +1282,8 @@ def main(argv=None):
                    help='agent-in-loop 回合數(>1:FAIL 時把回饋檔寫進 work/feedback.md 再跑一輪 cmd)')
     r.add_argument('--feedback-level', choices=FEEDBACK_LEVELS, default=FEEDBACK_LEVEL,
                    help='回饋包等級(assert = 判定面 + TB 失敗訊息;outcome = 僅判定面)')
+    r.add_argument('--allow-platform', action='store_true',
+                   help='無視 task.yaml 的 platforms 閘(非支援平台照常跑 agent + 評分)')
     r.set_defaults(fn=cmd_run)
     f = sub.add_parser('feedback', help='由 verify run dir 產生洩漏受限回饋包')
     f.add_argument('taskpack')
@@ -1220,6 +1304,8 @@ def main(argv=None):
     s.add_argument('--cmd', required=True, help='agent 指令(如 stub-copy:見 harness README)')
     s.add_argument('--agent', required=True)
     s.add_argument('--results', default=DEFAULT_RESULTS)
+    s.add_argument('--allow-platform', action='store_true',
+                   help='無視 task.yaml 的 platforms 閘(非支援平台照常跑 agent + 評分)')
     s.set_defaults(fn=cmd_sweep)
     d = sub.add_parser('diff', help='SL4 A/B:舊 vs 新 results 的依題分數逐題 diff')
     d.add_argument('old')

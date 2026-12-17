@@ -144,6 +144,10 @@ fetch_tar readline   https://ftp.gnu.org/gnu/readline/readline-8.3.tar.gz
 fetch_tar libusb     https://github.com/libusb/libusb/releases/download/v1.0.30/libusb-1.0.30.tar.bz2
 fetch_tar libftdi    https://www.intra2net.com/en/developer/libftdi/download/libftdi1-1.5.tar.bz2
 fetch_tar eigen      https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz
+# fftw(靜態 → _libs/fftw;ngspice `fft` 指令的後端):官方 ADB verifier image 的 ngspice 連
+# libfftw3,suite 無 FFTW 時 `fft` 走內建實作、矩形窗下的頻譜行為不同(頻譜檢查不可比)。
+# 授權 GPL-2.0-or-later;ngspice 為 BSD/GPL 雙授權 → 靜態連結後的 ngspice binary 以 GPL 面發佈
+fetch_tar fftw       https://www.fftw.org/fftw-3.3.11.tar.gz
 
 # ---------------- boost -------------------------------------------------------
 # 用官方 self-contained release tarball(b2-nodocs):superproject 的 submodule

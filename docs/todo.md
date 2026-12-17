@@ -164,7 +164,7 @@ CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
       要求 problem.md 未宣告的埠)。QA:手解 3 題 PASS / 錯解 FAIL / stub 全量掃描
       501 題零 PASS 零 harness-error / check 776 pack 零外洩。後備 = 官方 pin
       (Icarus 12.0/Yosys 0.33)漂移鑑別一輪(機判面 core v13 已能跑)
-- [x] ADB scaling 2→**46/50**(50 題全轉錄、4 題 fail-closed 拒收)✅ 2026-12-17:
+- [x] ADB scaling 2→**50/50**(47 題跨平台 + 3 題 `platforms: [linux]`)✅ 2026-12-17:
       `tools/make_adb_taskpack.sh` + `tools/agentbench/adb_transcribe.py`(S0 單元自檢 36
       斷言恆開)。**不是逐題手工** —
       private/ = 官方 verifier image 鏡像(tests/Dockerfile COPY 行為準),只改寫容器路徑:
@@ -176,13 +176,13 @@ CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
       拉層 → `tools/agentbench/verifiers/adb/`),逐題旗標在 gate.sh;deck 裡未經 verify.py
       替換的容器路徑由 ngspice shim(`adb_deckfix.py`)解析。verifier 讀官方 `reward.json`:
       solved ⇔ 全 checks 過,`partial` 進 metric 層。雙向自檢 = 官方解必 PASS + starter 必
-      FAIL,**兩平台 46/46**(darwin;Linux 斷網容器);mux 量測值與官方 reference 逐位數
-      相同;預算 900s = 最慢正控 wall(darwin 190s)的 4.7×。**4 題拒收**(`DYNAMIC_REJECT`
-      表,原因 + 適用平台 + 證據,`--selftest` 驗表仍新鮮):fd-two-stage-miller / high-psrr-
-      bandgap / pll-charge-pump = **平台數值差**(macOS libc 亂數流餵 `.option seed` 的 MC、
-      libm 收斂路徑 → 官方解在邊際檢查不過;Linux PASS 11/11、5/5、6/6;ngspice-46 同值 =
-      與版本無關);gilbert-cell-mixer = **官方 ngspice 連 FFTW**(`fft` 頻譜行為不同,兩平台
-      同值)。**授權 = 內容 CC-BY-NC-4.0,
+      FAIL;mux、mixer 的確定性檢查與官方 reference 逐位數相同;預算 900s = 最慢正控 wall
+      (darwin 190s)的 4.7×。**兩個發現 + 對策**:gilbert-cell-mixer = **官方 ngspice 連 FFTW**
+      (無 FFTW 的內建 FFT 峰值低估 8% → 已 vendor fftw 3.3.11 + `--with-fftw3`,題目回收);
+      fd-two-stage-miller / high-psrr-bandgap / pll-charge-pump = **平台數值差**(macOS libc
+      亂數流餵 `.option seed` 的 MC、libm 收斂路徑 → 官方解在邊際檢查不過;Linux PASS;與
+      ngspice 版本無關)→ 標 `platforms: [linux]`(`PLATFORM_ONLY` 表;平台閘 = 其他平台
+      SKIP 不計分)。**授權 = 內容 CC-BY-NC-4.0,
       商業使用需書面許可** — 此 family 不進商用部署面(NOTICE 已載)
 - [x] RTLLM **40/50** ✅ 2026-12-17:`tools/make_rtllm_taskpack.sh`(MIT;
       `vendor/src/rtllm-fixture/`);sim-iverilog + `srcs: private/ts.v`(官方 vcs
@@ -191,13 +191,14 @@ CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
       calendar / alu / clkgenerator / signal_generator;ring_counter、freq_divbyeven 為 TB
       在 iverilog 的 elaboration / 語法錯)+ 2 題參考解模組名與描述不符(adder_pipe_64bit、
       multi_pipe_4bit)
-- [ ] ADB 後續:(a) agent 面實跑(46 題;官方時限 2h/題 → runner 預算另訂)(b) agent 端
-      selfcheck 加 `struct` kind(官方環境的 agent 自己跑得到 checker = 公開面:pack 的
-      `public/opt-analog-arena/` 補 checker + 白名單)(c) **vendor fftw + ngspice
-      `--enable-fftw`**(官方 binary 連 `libfftw3.so.3`;補上後 gilbert-cell-mixer 可回收 —
-      `DYNAMIC_REJECT` 除名即可;屬工具鏈變更 → 兩平台重建 + regression 對照)(d) **平台閘**
-      (`task.yaml` 的 `platforms:` + ab.py verify/run/sweep 跳過不計分)= 回收 3 題平台
-      數值敏感題在 Linux 的可用性(現在為兩平台一致而整題不產出)(e) 全量自檢兩平台
+- [x] ADB 對策落地 ✅ 2026-12-17:(c) **vendor fftw 3.3.11 + ngspice `--with-fftw3`**(靜態
+      連結;builder 兩道檢查 + verify gate「ngspice fft 走 FFTW」對拍;mixer 回收、7/7)
+      (d) **平台閘**(`task.yaml` 的 `platforms:`;ab.py verify/run/sweep/report/diff/feedback:
+      非支援平台 SKIP rc 3 不計分、agent 不執行;`--allow-platform` 強制評分供自檢)
+- [ ] ADB 後續:(a) agent 面實跑(50 題;3 題僅 Linux 計分;官方時限 2h/題 → runner 預算
+      另訂)(b) agent 端 selfcheck 加 `struct` kind(官方環境的 agent 自己跑得到 checker =
+      公開面:pack 的 `public/opt-analog-arena/` 補 checker + 白名單)(e) 全量自檢進
+      週期性流程(`--selftest` 目前各平台手動跑;Linux 端只有 verify gate 抽樣)
       (`--selftest` 目前各平台手動跑;Linux 端未進 verify gate)
 - [ ] AnalogLayoutWorld 轉錄(2026-12-16 已開源;快取 =
       `vendor/src/analoglayoutworld-fixture/`):40 題 SKY130 layout(Apache-2.0 預設;
