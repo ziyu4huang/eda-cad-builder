@@ -618,6 +618,16 @@ else
     bad "orfs-sky130 verifier 白名單閘(見 $ABD/sky-bad.log)"
 fi
 
+# ADB 判定層單元自檢(verifiers/adb/judge.py;純 python,不需模擬器):官方面積檢查的
+# OK 行(以交付路徑開頭)不得誤判為結構違規、無行號的 checker 違規要計、gate 無結構閘
+# 步驟時照 reward 判、trap 的零 reward → validity、Traceback → harness-error
+if "$STAGE_ROOT/bin/python3" tools/agentbench/verifiers/adb/judge.py --selfcheck \
+        > "$ABD/judge-selfcheck.log" 2>&1 && grep -q "斷言全過" "$ABD/judge-selfcheck.log"; then
+    ok "ngspice-sky130 judge:判定層單元自檢(面積 OK 行不誤判 / 無行號違規 / trap 零 reward → validity)"
+else
+    bad "ngspice-sky130 judge 判定層自檢(見 $ABD/judge-selfcheck.log)"
+fi
+
 guard ngspice,pdk-sky130
 if "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
         tools/agentbench/taskpack/adb/sky130-analog-input-mux-8to1-pvt \
@@ -642,6 +652,44 @@ if ! "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
     ok "ngspice-sky130 verifier:starter 空網表拒收(結構閘/模擬面 FAIL)"
 else
     bad "ngspice-sky130 verifier starter 反例竟通過(見 $ABD/adb-bad.log)"
+fi
+# 官方結構閘(原文 check_circuit.py)逐題旗標在 private/gate.sh:mux 不允許理想元件 →
+# 帶電阻的網表須被拒收,且分類 = validity(交付不符契約),不是 tb-fail
+mkdir -p "$ABD/adb-struct"
+cat > "$ABD/adb-struct/circuit.spi" <<'SPI'
+* verify fixture:使用該題不允許的理想元件(R)→ 官方結構閘須拒收
+.subckt input_mux_8to1 AVDD AVSS S<2> S<1> S<0> VIN<7> VIN<6> VIN<5> VIN<4> VIN<3> VIN<2> VIN<1> VIN<0> VO
+R1 VO AVSS 1k
+.ends
+SPI
+# run dir 取自 ab.py 自己印的最後一行(sed | tail -1:tail 不早退,無 SIGPIPE 競速 — 鐵則 5)
+if ! "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
+        tools/agentbench/taskpack/adb/sky130-analog-input-mux-8to1-pvt "$ABD/adb-struct" \
+        --agent gate --results "$ABD" > "$ABD/adb-struct.log" 2>&1 \
+   && grep -q "INVALID_NETLIST: 官方結構閘不過" \
+        "$(sed -n 's/^run dir: //p' "$ABD/adb-struct.log" | tail -1)/log-ngspice-sky130.txt"; then
+    ok "ngspice-sky130 verifier:官方結構閘(理想元件不在允許清單)拒收 → validity"
+else
+    bad "ngspice-sky130 verifier 官方結構閘反例竟通過(見 $ABD/adb-struct.log)"
+fi
+
+# RTLLM:sim-iverilog + 前導源檔(private/ts.v = 官方 vcs -timescale=1ns/1ns 的等義)
+if "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
+        tools/agentbench/taskpack/rtllm/up_down_counter \
+        tools/agentbench/taskpack/rtllm/up_down_counter/selftest/good \
+        --agent gate --results "$ABD" > "$ABD/rtllm-good.log" 2>&1; then
+    ok "sim-iverilog 前導源檔:RTLLM 官方參考解 → PASS(timescale 前導 + self-checking TB)"
+else
+    bad "sim-iverilog 前導源檔(RTLLM good;見 $ABD/rtllm-good.log)"
+fi
+mkdir -p "$ABD/rtllm-stub"
+echo '// stub' > "$ABD/rtllm-stub/stub.v"
+if ! "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
+        tools/agentbench/taskpack/rtllm/up_down_counter "$ABD/rtllm-stub" \
+        --agent gate --results "$ABD" > "$ABD/rtllm-bad.log" 2>&1; then
+    ok "sim-iverilog 前導源檔:RTLLM stub 反例 FAIL(compile-error)"
+else
+    bad "sim-iverilog 前導源檔(RTLLM stub 竟通過;見 $ABD/rtllm-bad.log)"
 fi
 
 # == SL1:agentbench chaos / 收屍 / 拒收 / SIGPIPE 守護閘(4 支,<60s) ==========

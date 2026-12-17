@@ -51,7 +51,7 @@ tools/build.sh                     # 全量離線建置 → output/stage
 # GROUP=<g1,g2> / STAGE=<stage>    # 選擇性建置(群組閉包 / 階段前綴;單一真相表 =
 #                                  # builder/components.tsv;與 ONLY/START 互斥)
 # tools/build.sh --list / --check / --list-sources   # 乾跑 / 校驗 / 來源食譜
-tools/verify.sh                    # 96 項煙囪驗證(全綠 = 建置可信)
+tools/verify.sh                    # 100 項煙囪驗證(全綠 = 建置可信)
 tools/xls2gds.sh                   # MVP:XLS DSLX spec → GDS 全鏈(mac16)
 tools/regression.sh                # 上游回歸 → docs/regression-baseline-<os>-<arch>.md(自動重產)
                                    # SUITES='<glob>' 可選擇性執行(前置鏈自動帶入;未選記 NOTRUN;
@@ -106,6 +106,8 @@ tmux server 與 agent session 無關,重啟 ZCode 不影響;macOS 重開機才�
    — 常數 net 不映射成 tie cell 會被 detailed_route 拒絕(DRT-0305)。
 3. cocotb fixture:所有 rtl 檔統一 `timescale`;跑的時候帶 `COCOTB_RESOLVE_X=ZEROS`。
 4. 計數會變 — README/AGENTS 的「N 項」表述跟著更新。
+5. run dir / log 路徑一律顯式加 `/`(`"${rd:?}/log-….txt"`);新 gate 加完**兩平台各跑一次
+   全量 verify**(單一指令層測試涵蓋不到 gate 的接管)。
 
 ### C. 新增 regression suite
 `tools/regression.sh` 加 `suite "名稱" <dir> <cmd>`(log 名會做 `/` sanitize)+
@@ -122,10 +124,16 @@ tmux server 與 agent session 無關,重啟 ZCode 不影響;macOS 重開機才�
 - 升級後:`verify.sh` 全綠 + `regression.sh` 兩平台重跑對照 baseline(FAIL 0 秒幾乎都是
   harness bug 不是工具 bug;SKIP 必須帶理由)。
 
+### F. 收錄外部 agent benchmark / 改 taskpack 產生器
+載入 skill `.agents/skills/eda-bench-collect/`:授權閘 → 來源快取 → 決定性轉錄器 → fail-closed
+自檢 → 兩平台全量雙向自檢(官方解必 PASS、starter 必 FAIL)→ 拒收題留痕(動態拒收表)。
+正控不過時照階梯做對照(轉錄 → 版本 → 平台 → 建置組態),不要照單一線索下結論;
+**verifier / 判定層一改,先前的自檢結果作廢**。
+
 ## 驗收標準(改動完成 = 全部成立)
 
 1–3 可用 `tools/baseline.sh local` 一鍵跑完並自動對 commit 版 baseline 做 suite diff:
-1. `tools/verify.sh` 全綠(目前 **96 項**,兩平台)。
+1. `tools/verify.sh` 全綠(目前 **100 項**,兩平台)。
 2. `tools/regression.sh` 兩平台 0 FAIL(重跑與 baseline 一致;速度數字僅供相對對照)。
    baseline doc(`docs/regression-baseline-<os>-<arch>.md`)隨改動一起 commit — doc git 欄
    記當時 commit,`tools/baseline.sh report` 可查新鮮度。

@@ -16,13 +16,19 @@ tools/agentbench/
   taskpack/<bench>/<task>/ # task.yaml + public/(agent 可見)+ private/(verifier 專用)
   profiles.d/*.yaml        # 工具鏈 profile(現只有 core;variants 進來加檔不動舊檔)
   verifiers/*.sh           # 每種指標一個可獨立執行的 verifier(sim-iverilog、cocotb2、
-                           # cid007-synth、cid007-lint;各支表頭 = env 契約與判準)
+                           # cid007-synth、cid007-lint、ngspice-sky130、orfs-sky130;
+                           # 各支表頭 = env 契約與判準)
+  verifiers/adb/           # ADB 官方 /opt/analog-arena 原文(check_circuit.py + PDK subckt
+                           # 白名單 + 網表指南,Apache-2.0)+ ngspice shim / adb_deckfix.py
+                           # (容器路徑解析層)+ judge.py(判定層;`--selfcheck` = verify gate)
+  adb_transcribe.py        # ADB 轉錄核心(AST 角色分析;tools/make_adb_taskpack.sh 驅動)
   results/                 # 每次 run 一個目錄(gitignored;摘要進 docs/ 由 report 產)
 ```
 
 `task.yaml` 欄位:`task/bench/profile/budget.seconds/verifiers[](tb、top、dut
 glob、expect;cocotb2 另吃 params/param_sweep/plusargs/srcs、ngspice-sky130
-另吃 ports、orfs-sky130 另吃 srcs)/validity[](glob)/hidden[]`。
+另吃 ports(僅供參照)、orfs-sky130 另吃 srcs;sim-iverilog 的 srcs = 編在 TB 之前
+的固定前導源檔)/validity[](glob)/hidden[]`。
 見 `taskpack/demo/sum1to5/task.yaml`。題目集:
 
 - `taskpack/cvdp/` = **CVDP 全量 268 題**(2026-12-13 轉錄 209 題;2026-12-14 SL2
@@ -41,8 +47,30 @@ glob、expect;cocotb2 另吃 params/param_sweep/plusargs/srcs、ngspice-sky130
   的題 = comparable: partial,reference.v 官方抽空、CC BY 4.0,見各 pack NOTICE.md)
 - `taskpack/sky130/` = AB3 自建題(CLOSER 格式;ORFS sky130hd/gcd 後端收斂,
   orfs-sky130 verifier = 全流程 + Magic DRC + WNS 三閘)
-- `taskpack/adb/` = AB4 轉錄題(Analog Design Bench;ngspice-sky130 verifier =
-  結構閘 + 官方 verify.py 轉錄的 15 PVT×VCM 電氣矩陣)
+- `taskpack/adb/` = **Analog Design Bench 46/50 題**(2026-12-17;`tools/make_adb_taskpack.sh`
+  + `adb_transcribe.py` 決定性轉錄;來源快取 `vendor/src/adb-fixture/`)。private/ = 官方
+  verifier image 內容鏡像(該題 tests/Dockerfile 的 COPY 行為準):`gate.sh` ≡ 容器
+  `/tests/test.sh`、`verify.py` → `checks.py`、`bin/` ≡ `/usr/local/bin`;只改寫容器
+  路徑 — Python 以 AST 做**角色分析**(定義 / 路徑位置 → harness env;needle 位置 =
+  bench 原文替換鍵、`re.*` pattern、dict key、helper 引數位置的 deck 指引 f-string
+  → 保留容器路徑字面值),shell 引號感知改寫;殘路徑 / 形態不明 fail-closed。
+  ngspice-sky130 verifier = 執行官方 gate(結構閘 = 官方 `check_circuit.py` 原文,逐題
+  旗標在 gate.sh)+ 讀官方產物 `reward.json`:**solved ⇔ tests_passed == tests_total**
+  (官方定義),`partial` 進 metric 層;deck 裡未經 verify.py 替換的容器路徑由
+  `verifiers/adb/ngspice` shim 解析。官方 solution = `selftest/good`(產生器雙向自檢:
+  官方解必 PASS、starter 必 FAIL;**兩平台實測 darwin 46/46、Linux 斷網容器 46/46**,
+  負控兩平台 46/46 FAIL)。**4 題 fail-closed 拒收**(`adb_transcribe.py` 的
+  `DYNAMIC_REJECT`,原因 + 適用平台 + 證據;`--selftest` 驗表仍新鮮):3 題 = 平台數值差
+  (macOS 的 libc 亂數流 / libm 收斂路徑使官方參考解在邊際檢查不過;Linux PASS —
+  官方數字定義在 Linux/glibc)、1 題 = 官方 ngspice 連 FFTW 而 suite 無(`fft` 頻譜
+  行為不同,兩平台同值)。預算 900s = 最慢正控 wall(darwin 190s)的 4.7×。
+  **授權:內容 CC-BY-NC-4.0**(商業使用需書面許可 — 見各 pack NOTICE.md)。
+- `taskpack/rtllm/` = **RTLLM 40/50 題**(2026-12-17;`tools/make_rtllm_taskpack.sh`;MIT;
+  來源 `vendor/src/rtllm-fixture/`)。sim-iverilog verifier 機判 `Your Design Passed`
+  (官方 = vcs + 輸出含 Pass/pass);`srcs: private/ts.v` = 官方 `-timescale=1ns/1ns` 的
+  等義前導檔。10 題拒收全歸類 = 8 題官方參考解在 iverilog 下不過自家 TB(含 2 題 TB
+  語法 iverilog 不吃 / elaboration 內部錯)+ 2 題參考解模組名與描述不符;另 3 題官方
+  makefile 的 TEST_DESIGN 打錯字(描述與 TB 一致 → 照收,NOTICE 記差異)
 
 cid007 面(CVDP 官方 docker-compose 第二 service 的轉錄;SL3-B)— verifier 契約:
 
@@ -75,6 +103,10 @@ cid007 面(CVDP 官方 docker-compose 第二 service 的轉錄;SL3-B)— verifie
   - 恆定不進:TB 原始碼、traceback 細節(`+ where …`)、INFO 級 TB 日誌、私有檔名/識別字
     (AB5 同一套 `_check_pack_names` 再濾一道);測例名稱去掉模組限定詞(= hidden TB
     檔名 stem)。各 verifier 行政策見 `ab.py` `_FB_POLICY`(未知 verifier 走最嚴)。
+  - **adb 政策**(ngspice-sky130):只回 verifier 自印的最終判定行(`FAIL checks=k/n
+    partial=x` / `HARNESS`)與官方結構閘對交付檔的輸出(= agent 在官方環境自己跑 checker
+    的等價資訊);**官方逐檢查 `PASSED/FAILED <check>: <message>` 各級皆不回** — 隱藏
+    檢查名 + PVT/corner 參數,官方 agent 看不到。
 - **`ab.py run … --rounds N`** = agent-in-loop:FAIL 時把回饋包寫進 `work/feedback.md`
   再跑一輪 `--cmd`(agent 讀 env `AB_FEEDBACK` / `AB_ROUND` / `AB_ROUNDS`);最終判定 =
   最後一輪。回合紀錄 = run dir 的 `rounds.json`(每輪 overall/class/calls/verify 路徑
@@ -114,6 +146,14 @@ cid007 面(CVDP 官方 docker-compose 第二 service 的轉錄;SL3-B)— verifie
 預設 kinds = `compile` + 題目有的 `lint` / `synth` 閘。外部 agent 的任務書用一層包裝
 (把 `--tb` 相對路徑轉絕對、綁 `--log` / `--budget`)交給 agent,agent 不必知道 taskpack 路徑。
 
+## metric 層(契約 v2 §4.5 第 1 點;2026-12-17 落地)
+
+verifier「可選」寫 `rundir/metric-<verifier>.json` = `{value, unit, higher_is_better,
+detail}`(ab.py 以 `AB_METRIC` 給路徑)→ 併進 `result.json` 的該筆 metric(`value/unit/
+higher_is_better/detail`),**不影響 gate**(overall 仍只看 verifier rc;不過閘也記 =
+部分給分面)。`report` 的 metrics 欄附 `name=FAIL:0.5 <unit>`,另出「metric 層平均」表
+(按 bench × agent;診斷用,非 pass)。現用者:ngspice-sky130(value = 官方 `partial`)。
+
 ## 預算(骨架現況)
 
 `budget.seconds` 由 ab.py 強制(subprocess timeout)+ 逐 verifier 記錄秒數進
@@ -124,7 +164,7 @@ result.json;**工具呼叫計數 shim(AB1b)已落地**:`run` 的 agent 子程序
 
 ## selftest(verify gate)
 
-`agentbench.sh selftest` = 十二斷言:good 解 → PASS、bad 解 → FAIL、run 無產物 →
+`agentbench.sh selftest` = 十五斷言:good 解 → PASS、bad 解 → FAIL、run 無產物 →
 validity FAIL、report 計數 + 依題視圖、check 汙染檢查(乾淨目標 → PASS、植入私有名 →
 抓到)、feedback 洩漏邊界(合成 log:判定面會進,TB 原始碼/traceback/私有識別字不進;
 assert 級才含 TB 失敗訊息)、`run --rounds 2` 迴圈(玩具 agent 第一輪錯解 → 回饋 →
@@ -134,7 +174,11 @@ assert 級才含 TB 失敗訊息)、`run --rounds 2` 迴圈(玩具 agent 第一�
 lint FAIL 且診斷行 = 閘的行、私有 waiver 檔名不外露;自備 TB 的 sim 印出 TB 輸出;
 `--tb` 指向 private/ → rc 2;`--log` 達 `--budget` → rc 2)、相對 `--roots` 的 sweep
 對帶 `srcs` 依賴源的題仍是 tb-fail(pack 路徑一律絕對化;相對路徑曾讓依賴源 cp 不到 →
-誤判 harness-error / compile-error)。
+誤判 harness-error / compile-error)、ADB 回饋政策(ngspice-sky130:只回最終判定行與
+結構違規;官方逐檢查 `PASSED/FAILED <check>` 與隱藏檢查名 / corner 參數不進回饋包)、
+`verify` 對不存在的 solution 路徑回 rc 2 + 一行訊息(不拋 traceback)、metric 層
+(verifier 寫 `AB_METRIC` JSON → result.json `metrics[].value/unit`;report 印
+`FAIL:0.5 checks-passed-fraction` 與「metric 層平均」表)。
 吃 `taskpack/demo/sum1to5/selftest/{good,bad}.v`。結果丟 `_builds/agentbench-selftest/`
 (不汙染 results/)。
 
@@ -165,7 +209,7 @@ class:…`;`harness-error > 0` 時印警告(該 results 目錄不得宣稱能力
 短名)對 `.agents/skills/` 全量 grep — 零外洩才算綠(`POLLUTE <name> @ <path>:<line>`
 逐筆點名)。掃描面破損(無 pack / 無識別字 / 無掃描目標)一律 FAIL,不靜默放行。
 「文件」面(§4.4 的 skill / few-shot / 文件三處)不在自動掃描內 — 收題時人工把關,
-避免機制文件合法提及檔名被誤報。全量 776 pack / 612 識別字約 0.4s。
+避免機制文件合法提及檔名被誤報。全量 860 pack / 703 識別字約 0.4s。
 
 各 verifier 另有 committed 對拍 demo(`taskpack/demo/{cocotb2,cid007-synth,cid007-lint}-demo`;
 `tools/verify.sh` 的 good→PASS / bad→FAIL 閘,bad 另斷言 class = tb-fail)。

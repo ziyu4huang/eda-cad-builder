@@ -164,13 +164,41 @@ CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
       要求 problem.md 未宣告的埠)。QA:手解 3 題 PASS / 錯解 FAIL / stub 全量掃描
       501 題零 PASS 零 harness-error / check 776 pack 零外洩。後備 = 官方 pin
       (Icarus 12.0/Yosys 0.33)漂移鑑別一輪(機判面 core v13 已能跑)
-- [ ] ADB scaling 2→50(判斷表 §4a 序①;ngspice-sky130 verifier 已在):
-      每題自含 `tests/{benches,verify.py,utils.py,test.sh}`(HF
-      `Arcadia-2026/analog-design-bench`,雙授權 CC-BY-NC-4.0/Apache-2.0,既有 2 pack
-      先例);verify.py 逐題形態有變異(mux = 自含 runner、bandgap = argparse+tomllib
-      吃 run-summary)→ 轉錄是逐題工作非純機械;做法 = 逐題轉 private/checks.py +
-      官方 solution 當 selftest/good 正控(逐閘 QA),寫成 `tools/make_adb_taskpack.sh`
-      骨架 + 逐題適配表
+- [x] ADB scaling 2→**46/50**(50 題全轉錄、4 題 fail-closed 拒收)✅ 2026-12-17:
+      `tools/make_adb_taskpack.sh` + `tools/agentbench/adb_transcribe.py`(S0 單元自檢 36
+      斷言恆開)。**不是逐題手工** —
+      private/ = 官方 verifier image 鏡像(tests/Dockerfile COPY 行為準),只改寫容器路徑:
+      Python 以 AST 做**角色分析**(容器路徑常量兼 needle 與路徑兩種身分:定義 / 路徑位置
+      → harness env,needle 位置 = bench 原文替換鍵 / `re.*` pattern / dict key / `in` 左側 /
+      helper 引數位置的 deck 指引 f-string →
+      保留容器路徑字面值;跨行隱式串接以全檔 byte 偏移處理),shell 引號感知;殘路徑 / 形態
+      不明 fail-closed。官方結構閘 `check_circuit.py` 取自 base image 原文(GHCR registry API
+      拉層 → `tools/agentbench/verifiers/adb/`),逐題旗標在 gate.sh;deck 裡未經 verify.py
+      替換的容器路徑由 ngspice shim(`adb_deckfix.py`)解析。verifier 讀官方 `reward.json`:
+      solved ⇔ 全 checks 過,`partial` 進 metric 層。雙向自檢 = 官方解必 PASS + starter 必
+      FAIL,**兩平台 46/46**(darwin;Linux 斷網容器);mux 量測值與官方 reference 逐位數
+      相同;預算 900s = 最慢正控 wall(darwin 190s)的 4.7×。**4 題拒收**(`DYNAMIC_REJECT`
+      表,原因 + 適用平台 + 證據,`--selftest` 驗表仍新鮮):fd-two-stage-miller / high-psrr-
+      bandgap / pll-charge-pump = **平台數值差**(macOS libc 亂數流餵 `.option seed` 的 MC、
+      libm 收斂路徑 → 官方解在邊際檢查不過;Linux PASS 11/11、5/5、6/6;ngspice-46 同值 =
+      與版本無關);gilbert-cell-mixer = **官方 ngspice 連 FFTW**(`fft` 頻譜行為不同,兩平台
+      同值)。**授權 = 內容 CC-BY-NC-4.0,
+      商業使用需書面許可** — 此 family 不進商用部署面(NOTICE 已載)
+- [x] RTLLM **40/50** ✅ 2026-12-17:`tools/make_rtllm_taskpack.sh`(MIT;
+      `vendor/src/rtllm-fixture/`);sim-iverilog + `srcs: private/ts.v`(官方 vcs
+      `-timescale=1ns/1ns` 等義前導);真管線自檢 40/40 PASS、stub 40/40 FAIL。10 題
+      fail-closed 拒收 = 8 題官方參考解在 iverilog 下不過自家 TB(radix2_div / asyn_fifo /
+      calendar / alu / clkgenerator / signal_generator;ring_counter、freq_divbyeven 為 TB
+      在 iverilog 的 elaboration / 語法錯)+ 2 題參考解模組名與描述不符(adder_pipe_64bit、
+      multi_pipe_4bit)
+- [ ] ADB 後續:(a) agent 面實跑(46 題;官方時限 2h/題 → runner 預算另訂)(b) agent 端
+      selfcheck 加 `struct` kind(官方環境的 agent 自己跑得到 checker = 公開面:pack 的
+      `public/opt-analog-arena/` 補 checker + 白名單)(c) **vendor fftw + ngspice
+      `--enable-fftw`**(官方 binary 連 `libfftw3.so.3`;補上後 gilbert-cell-mixer 可回收 —
+      `DYNAMIC_REJECT` 除名即可;屬工具鏈變更 → 兩平台重建 + regression 對照)(d) **平台閘**
+      (`task.yaml` 的 `platforms:` + ab.py verify/run/sweep 跳過不計分)= 回收 3 題平台
+      數值敏感題在 Linux 的可用性(現在為兩平台一致而整題不產出)(e) 全量自檢兩平台
+      (`--selftest` 目前各平台手動跑;Linux 端未進 verify gate)
 - [ ] AnalogLayoutWorld 轉錄(2026-12-16 已開源;快取 =
       `vendor/src/analoglayoutworld-fixture/`):40 題 SKY130 layout(Apache-2.0 預設;
       31 題承 ADB 內容 = CC-BY-NC-4.0、3 題 LOADBench = CC-BY-4.0、2 題 AJC =
@@ -185,11 +213,15 @@ CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
 - [ ] TicTacBench(30 題,時序收斂 — 工具面 sby/OpenROAD/OpenSTA ✅、LibreLane 缺):
       **已開源(`observerw/TicTacBench`)但無 LICENSE 檔 → 不收**,待官方授權聲明
 - [ ] PDAgent-Bench **PlaceReasoner-Bench 16 題**(2026-12-16 判決改分層;HF 開源
-      dataset `fenggev566/PDAgent-Bench_open` = mixed-open-source,快取 =
+      dataset `fenggev566/PDAgent-Bench_open` = mixed-open-source,QA 面快取 =
       `vendor/src/pdagent-open-fixture/`):全開源流程(Yosys+OpenROAD+Nangate45+
-      FakeRAM,collateral 逐設計自含 LEF/LIB/DEF/SDC)、post-route PPA 機判、8 設計
-      × 2 die 比例 — 正中 AB3 後段;前置 = Nangate45 platform external repo(帳本
-      既有列)+ macro-placement 輸出格式 + orfs-nangate45 verifier;QA rubric 面
-      122 題(LLM judge)與 vendor 腳本題 178 題(商用工具)= out-of-wall 不收;
-      sta 11 題可機判面 = 0(有 answer 的 7 題全帶 PNG、無圖的 4 題 answer 官方抽空)
-      — 論文 arXiv 2606.17253(v8);官方 PPA 數字 = paper Tables 6/7 可對照
+      FakeRAM,collateral 逐設計自含 `.v`/SDC/LEF/LIB/兩個 floorplan DEF)、post-route PPA
+      機判、8 設計 × 2 die 比例 — 正中 AB3 後段。**collateral 實測 588 MiB(2026-12-17)**:
+      四小設計 bp_fe 30.0 / ethernet 29.8 / bp_be 46.3 / VeriGPU 53.4 MiB(= 8 題)為
+      core 候選,ariane133 151 / ariane81 134 / swerv 76 / vga_lcd 68 MiB(= 8 題,428 MiB)
+      → external repo。下游流程(macro placement 之後的 std-cell place / CTS / route /
+      timing repair)腳本在作者 repo `fenggev56/OpenLayout`,dataset 未附 → 需取得並轉錄為
+      `orfs-nangate45` 類 verifier 才能對照官方 PPA(paper Tables 6/7);Nangate45 platform
+      已隨 collateral 自帶(不必另做 platform repo)。QA rubric 面 122 題(LLM judge)與
+      vendor 腳本題 178 題(商用工具)= out-of-wall 不收;sta 11 題可機判面 = 0(有 answer
+      的 7 題全帶 PNG、無圖的 4 題 answer 官方抽空)。論文 arXiv 2606.17253(v8)

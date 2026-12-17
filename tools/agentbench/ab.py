@@ -178,6 +178,18 @@ def _copy_solution(solution, rundir):
         shutil.copy2(solution, os.path.join(dst, os.path.basename(solution)))
 
 
+def _metric_str(metrics):
+    """metrics 判定字串(report / 依題視圖 / diff 共用);有 metric 層數值者附在後
+    (name=PASS:0.6 unit)。"""
+    parts = []
+    for m in metrics:
+        s = '%s=%s' % (m['name'], m['verdict'])
+        if isinstance(m.get('value'), (int, float)):
+            s += ':%g %s' % (m['value'], m.get('unit') or '')
+        parts.append(s)
+    return ','.join(parts)
+
+
 def _run_verifiers(tp_dir, tp, rundir, budget_seconds):
     """逐 verifier 跑;回 (metrics, wall)。validity 已在上游過閘。"""
     metrics, wall0 = [], time.time()
@@ -190,6 +202,9 @@ def _run_verifiers(tp_dir, tp, rundir, budget_seconds):
             metrics.append(m)
             break
         log = os.path.join(rundir, 'log-%s.txt' % v['name'])
+        # metric 層(契約 v2 §4.5 第 1 點):verifier「可選」寫 JSON
+        # {value, unit, higher_is_better, detail} → 併進該 metric;不影響閘(overall)
+        metric_f = os.path.join(rundir, 'metric-%s.json' % v['name'])
         duts = sorted(glob.glob(os.path.join(rundir, v['dut'])))
         env = dict(os.environ)
         env.update({
@@ -207,6 +222,7 @@ def _run_verifiers(tp_dir, tp, rundir, budget_seconds):
                                 v.get('srcs', '').split()),
             'AB_PLUSARGS': v.get('plusargs', ''),    # "NAME LO HI" 向量 sweep(cocotb2)
             'AB_PORTS': v.get('ports', ''),          # 埠面清單(ngspice-sky130 結構閘)
+            'AB_METRIC': metric_f,                   # metric 層 JSON 輸出路徑(verifier 可選寫)
         })
         t0, verdict, err = time.time(), 'FAIL', None
         proc = subprocess.Popen(['bash', script], cwd=rundir, env=env,
@@ -233,6 +249,15 @@ def _run_verifiers(tp_dir, tp, rundir, budget_seconds):
             raise
         m = {'name': v['name'], 'verdict': verdict,
              'seconds': round(time.time() - t0, 2), 'error': err}
+        if os.path.isfile(metric_f):                 # 不過閘也記(部分給分 = 診斷面)
+            try:
+                with open(metric_f) as f:
+                    mv = json.load(f)
+                m.update({k: mv[k] for k in ('value', 'unit', 'higher_is_better') if k in mv})
+                if isinstance(mv.get('detail'), dict):
+                    m['detail'] = mv['detail']
+            except (OSError, ValueError):
+                m['error'] = (m['error'] or '') + ' metric 檔無法解析'
         m['class'] = _classify_metric(m, rundir)
         metrics.append(m)
         if verdict == 'FAIL':
@@ -294,8 +319,11 @@ def _verify_pipeline(tp_dir, tp, solution, agent, results_dir, notes=None):
 def cmd_verify(a):
     tp_dir = os.path.abspath(a.taskpack)
     tp = load_yaml(os.path.join(tp_dir, 'task.yaml'))
-    rc, _rundir = _verify_pipeline(tp_dir, tp, os.path.abspath(a.solution), a.agent,
-                                   os.path.abspath(a.results), a.notes)
+    sol = os.path.abspath(a.solution)
+    if not os.path.exists(sol):   # 呼叫端給錯路徑 = 用法錯,不是 agent 的 validity FAIL
+        _safe_print('verify:solution 路徑不存在:%s(空交付請給一個空目錄)' % sol)
+        return 2
+    rc, _rundir = _verify_pipeline(tp_dir, tp, sol, a.agent, os.path.abspath(a.results), a.notes)
     return rc
 
 
@@ -410,7 +438,7 @@ def cmd_sweep(a):
 
 
 def _task_view(results_dir, by_agent=True):
-    """依題視圖:(bench, task[, agent]) → (overall, class, metrics 判定字串),
+    """依題視圖:(bench, task[, agent]) → (overall, class, metrics 判定字串, metric 數值),
     同題取最新 result.json(= 最終落盤態;重驗 / 多回合不重複計題)。
     ts 只到秒,同秒連跑以 result.json 的 mtime 定序。"""
     view = {}
@@ -424,8 +452,9 @@ def _task_view(results_dir, by_agent=True):
         key = (r['bench'], r['task']) + ((r['agent'],) if by_agent else ())
         rank = (os.path.getmtime(rj), r['ts'])
         if key not in view or rank > view[key][0]:
-            view[key] = (rank, r['overall'], cls,
-                         ','.join('%s=%s' % (m['name'], m['verdict']) for m in r['metrics']))
+            view[key] = (rank, r['overall'], cls, _metric_str(r['metrics']),
+                         {m['name']: m['value'] for m in r['metrics']
+                          if isinstance(m.get('value'), (int, float))})
     return view
 
 
@@ -469,8 +498,7 @@ def cmd_report(a):
             r = json.load(f)
         cls = r.get('class') or classify_result(r, os.path.dirname(rj))
         runs.append((r['bench'], r['task'], r['agent'], r['ts'], r['overall'], cls,
-                     r['budget']['wall'],
-                     ','.join('%s=%s' % (m['name'], m['verdict']) for m in r['metrics'])))
+                     r['budget']['wall'], _metric_str(r['metrics'])))
     # 每次_verify 一列(重驗 / 多回合各自計)
     _safe_print('| bench | task | agent | ts | overall | class | wall(s) | metrics |')
     _safe_print('|---|---|---|---|---|---|---|---|')
@@ -494,7 +522,7 @@ def cmd_report(a):
     _safe_print('| bench | task | agent | overall | class | metrics |')
     _safe_print('|---|---|---|---|---|---|')
     for key in sorted(view):
-        _safe_print('| %s | %s | %s | **%s** | %s | %s |' % (key + view[key][1:]))
+        _safe_print('| %s | %s | %s | **%s** | %s | %s |' % (key + view[key][1:4]))
     n, p = len(view), sum(1 for v in view.values() if v[1] == 'PASS')
     lcount = collections.Counter(v[2] for v in view.values())
     _safe_print('\n%d 題:%d PASS / %d FAIL|class:%s' % (
@@ -502,6 +530,19 @@ def cmd_report(a):
     if lcount.get('harness-error'):
         _safe_print('⚠ harness-error = %d:此 results 目錄不得宣稱能力分數'
                     '(self-improve-plan-v1 §2)' % lcount['harness-error'])
+    # metric 層平均(契約 v2 §4.5 第 1 點):不過閘也計 = 部分給分 / SpecScore 面;
+    # 與 gate 通過率分欄,不混寫
+    agg = collections.defaultdict(list)
+    for (bench, _task, agent), v in view.items():       # 按 (bench, agent) 分 — 不同 agent 不混
+        for name, val in v[4].items():
+            agg[(bench, agent, name)].append(val)
+    if agg:
+        _safe_print('\n### metric 層平均(依題最新;不過閘也計 — 診斷用,非 pass)')
+        _safe_print('| bench | agent | verifier | n | mean |')
+        _safe_print('|---|---|---|---|---|')
+        for (bench, agent, name), vals in sorted(agg.items()):
+            _safe_print('| %s | %s | %s | %d | %.4f |' % (
+                bench, agent, name, len(vals), sum(vals) / len(vals)))
     return 0
 
 
@@ -569,11 +610,18 @@ _FB_MAX_LINE = 300
 # 彙總表 + driver 判定行(TB 日誌走 cocotb logger,格式可辨);tb-print = TB 自己
 # printf 的通則面(sim-iverilog)— outcome 級無法辨識是否含期望值 → 只回判定詞
 # 與次數,assert 級原文回饋 FAIL 行。未知 verifier 一律走 tb-print。
+# adb(ngspice-sky130;2026-12-17 ADB scaling)= 只回 verifier 自印的最終判定行
+# (PASS/FAIL checks=k/n partial=x、HARNESS)與官方結構閘對「交付檔」的違規行
+# (= agent 在官方環境自己跑得到 checker 的等價資訊);**官方 verify 的
+# PASSED/FAILED <check>: <message> 行各級皆不回** — 隱藏檢查名 + PVT/corner 參數,
+# 官方 agent 看不到(hidden bench 面不得因回饋通道外洩)。
 _FB_POLICY = {
     'cocotb2': 'cocotb',
     'cid007-lint': 'verifier', 'cid007-synth': 'verifier',
-    'ngspice-sky130': 'verifier', 'orfs-sky130': 'verifier',
+    'ngspice-sky130': 'adb', 'orfs-sky130': 'verifier',
 }
+_FB_ADB_FINAL = re.compile(r'^(?:PASS checks=|FAIL checks=|FAIL struct-gate|HARNESS\b|INVALID_NETLIST:)')
+_FB_ADB_STRUCT = re.compile(r'^solution/[^\s:]+:(?:\d+:)?\s')       # 官方 checker 對交付檔的輸出
 _FB_VERDICT = re.compile(
     r'^(?:PASS|FAIL|FAILED|PASSED|HARNESS|CLOSE|OPEN|INVALID_[A-Z_]+:|STRUCT-[A-Z]+'
     r'|wns=\S+\s+drc_ok=)\b')
@@ -607,6 +655,9 @@ def _fb_filter_lines(text, policy, rundir, priv, level=FEEDBACK_LEVEL):
             line = line[:_FB_MAX_LINE] + ' …'
         if _FB_AGENT_DIAG.match(line):
             pass                                       # 交付檔診斷:各政策皆保留
+        elif policy == 'adb':
+            if not (_FB_ADB_FINAL.match(line) or _FB_ADB_STRUCT.match(line)):
+                continue
         elif policy == 'verifier':
             if not (_FB_VERDICT.search(line) or _FB_EXCERPT.match(line)):
                 continue

@@ -1,10 +1,17 @@
 #!/usr/bin/env python3
 """Electrical signoff for the representative 8-to-1 analog-mux contract."""
 
+# ── 轉錄(鐵則 3;tools/make_adb_taskpack.sh;AST 角色分析改寫,其餘原文)─
+# 容器絕對路徑 → harness env(/app/circuit.spi→$ADB_SOLUTION、/logs/verifier→$ADB_OUT、
+# /app/analog_arena_tests→本目錄、/opt/sky130/continuous/sky130.lib.spice→$ADB_MODEL、
+# /opt/sky130/pdk/sky130A→$ADB_PDK_ROOT、ngspice 二進位→$ADB_NGSPICE)。
+# 路徑位置改寫 2 處(行尾「轉錄改動」);needle 位置(替換鍵 / 正則 / dict key)保留容器路徑原文 0 處。來源 sha256:46aa0be48792505e
+import os
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_env = os.environ.__getitem__
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 import math
-import os
 import re
 import subprocess
 import tempfile
@@ -14,9 +21,8 @@ from pathlib import Path
 from utils import write_results
 
 
-HERE = Path(__file__).resolve().parent   # benches/ 與本檔同目錄(taskpack private/)
-MODEL = os.environ["ADB_MODEL"]   # 轉錄改動:harness 帶入本 suite 的 sky130 corner lib
-BENCH_MODEL_PATH = "/opt/sky130/continuous/sky130.lib.spice"   # bench 原文路徑(替換鍵)
+HERE = Path(__file__).resolve().parent
+MODEL = _env("ADB_MODEL")  # 轉錄改動
 VCM_RATIOS = (0.0, 0.5, 1.0)
 SELECTS = tuple(range(8))
 PVT_ROWS = (
@@ -88,7 +94,7 @@ def run_spice(
     run_deck = Path(work) / deck.name
     run_deck.write_text(source)
     result = subprocess.run(
-        [os.environ.get("ADB_NGSPICE", "ngspice"), "-b", run_deck],
+        ["ngspice", "-b", run_deck],
         cwd=work,
         text=True,
         stdout=subprocess.PIPE,
@@ -101,11 +107,7 @@ def run_spice(
 def run_point(point: tuple[str, float, int, float]) -> dict[str, object]:
     corner, supply, temperature, ratio = point
     replacements = {
-        # 轉錄改動:agent 產物路徑由 harness 帶入(官方 = 容器 /app/circuit.spi)
-        '.include "/app/circuit.spi"':
-            f'.include "{os.environ["ADB_SOLUTION"]}"',
-        # 轉錄改動:bench 內寫的是官方容器模型路徑,替換鍵必須對 bench 原文
-        f'.lib "{BENCH_MODEL_PATH}" tt': f'.lib "{MODEL}" {corner}',
+        f'.lib "{"/opt/sky130/continuous/sky130.lib.spice"}" tt': f'.lib "{MODEL}" {corner}',  # 轉錄改動
         ".param supply=1.8 vcm=0": (
             f".param supply={supply} vcm={supply * ratio:.12g}"
         ),
@@ -302,8 +304,6 @@ def finish(
     started: float,
 ) -> None:
     write_results(results)
-    passed = sum(ok for _, ok, _ in results)
-    print(f"PASS checks={passed}/{len(results)} partial={round(sum(ok for _, ok, _ in results)/len(results), 4)}") if passed == len(results) else print(f"FAIL checks={passed}/{len(results)} partial={round(sum(ok for _, ok, _ in results)/len(results), 4)}")
     print(
         f"pvt_vcm_points={unique_points} "
         f"select_states={unique_points * len(SELECTS)} "

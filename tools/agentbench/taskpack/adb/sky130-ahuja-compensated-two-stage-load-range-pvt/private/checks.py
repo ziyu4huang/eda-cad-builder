@@ -1,18 +1,25 @@
 #!/usr/bin/env python3
 """Fail-fast behavioral signoff for the Ahuja-compensated load-range OTA."""
 
+# ── 轉錄(鐵則 3;tools/make_adb_taskpack.sh;AST 角色分析改寫,其餘原文)─
+# 容器絕對路徑 → harness env(/app/circuit.spi→$ADB_SOLUTION、/logs/verifier→$ADB_OUT、
+# /app/analog_arena_tests→本目錄、/opt/sky130/continuous/sky130.lib.spice→$ADB_MODEL、
+# /opt/sky130/pdk/sky130A→$ADB_PDK_ROOT、ngspice 二進位→$ADB_NGSPICE)。
+# 路徑位置改寫 4 處(行尾「轉錄改動」);needle 位置(替換鍵 / 正則 / dict key)保留容器路徑原文 0 處。來源 sha256:8dfe655fa421bdfa
 import os
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_env = os.environ.__getitem__
 import tempfile
 from pathlib import Path
 
-from utils import run_spice, write_results   # utils.py = 共用轉錄(mux 題同款)
+from utils import run_spice, write_results
 
 
 HERE = Path(__file__).resolve().parent
-DEFAULT_DESIGN = "/app/circuit.spi"
-DEFAULT_MODEL = "/opt/sky130/continuous/sky130.lib.spice"
-DESIGN = os.environ["ADB_SOLUTION"]   # 轉錄改動:agent 產物由 harness 帶入
-MODEL = os.environ["ADB_MODEL"]       # 轉錄改動:harness 帶入本 suite 的 sky130 corner lib
+DEFAULT_DESIGN = _env("ADB_SOLUTION")  # 轉錄改動
+DEFAULT_MODEL = _env("ADB_MODEL")  # 轉錄改動
+DESIGN = DEFAULT_DESIGN
+MODEL = DEFAULT_MODEL
 CORNERS = ("tt", "ff", "ss", "fs", "sf")
 SUPPLIES = (1.62, 1.80, 1.98)
 TEMPERATURES = (-40, 27, 125)
@@ -49,8 +56,8 @@ def point_name(corner: str, index: int) -> str:
 
 def substitutions(corner: str) -> dict[str, str]:
     return {
-        f'.lib "{DEFAULT_MODEL}" tt': f'.lib "{MODEL}" {corner}',
-        f'.include "{DEFAULT_DESIGN}"': f'.include "{DESIGN}"',
+        f'.lib "{"/opt/sky130/continuous/sky130.lib.spice"}" tt': f'.lib "{MODEL}" {corner}',  # 轉錄改動
+        f'.include "{"/app/circuit.spi"}"': f'.include "{DESIGN}"',  # 轉錄改動
     }
 
 
@@ -154,10 +161,6 @@ def light_checks(rows: list[dict[str, object]], expected: int) -> dict[str, tupl
 
 def finish(checks: list[tuple[str, bool, str]], analyses: int, processes: int) -> None:
     write_results(checks)
-    passed = sum(ok for _, ok, _ in checks)
-    total = len(checks)
-    tag = "PASS" if passed == total else "FAIL"
-    print(f"{tag} checks={passed}/{total} partial={round(passed/total, 4)}")
     print(f"analysis_points={analyses} ngspice_processes={processes}")
 
 

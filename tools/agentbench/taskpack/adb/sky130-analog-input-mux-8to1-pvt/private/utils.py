@@ -1,7 +1,14 @@
 """Minimal helpers shared by self-contained SPICE verifiers."""
 
-import json
+# ── 轉錄(鐵則 3;tools/make_adb_taskpack.sh;AST 角色分析改寫,其餘原文)─
+# 容器絕對路徑 → harness env(/app/circuit.spi→$ADB_SOLUTION、/logs/verifier→$ADB_OUT、
+# /app/analog_arena_tests→本目錄、/opt/sky130/continuous/sky130.lib.spice→$ADB_MODEL、
+# /opt/sky130/pdk/sky130A→$ADB_PDK_ROOT、ngspice 二進位→$ADB_NGSPICE)。
+# 路徑位置改寫 1 處(行尾「轉錄改動」);needle 位置(替換鍵 / 正則 / dict key)保留容器路徑原文 0 處。來源 sha256:8f9909aa283429e1
 import os
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_env = os.environ.__getitem__
+import json
 import math
 import re
 import subprocess
@@ -43,7 +50,7 @@ def run_spice(
 
 def write_results(
     checks: list[tuple[str, bool, str]],
-    output: Path | None = None,   # 轉錄改動:預設走 ADB_OUT(harness rundir)
+    output: Path = Path(_env("ADB_OUT")),  # 轉錄改動
     weights: dict[str, float] | None = None,
     strict: bool = False,
 ) -> None:
@@ -64,7 +71,6 @@ def write_results(
         {"name": name, "status": "passed" if ok else "failed", "message": message}
         for name, ok, message in checks
     ]
-    output = Path(os.environ.get("ADB_OUT", "/tmp/adb-out")) if output is None else output
     output.mkdir(parents=True, exist_ok=True)
     (output / "reward.json").write_text(json.dumps({
         "reward": reward, "tests_total": len(checks), "tests_passed": passed, "partial": partial,

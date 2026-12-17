@@ -85,10 +85,10 @@ cmd_check_units() { # P6:每個 tracked path 恰屬一 unit(A 凍結/B 活躍/D 
     tmp=$(mktemp -d) || return 1
     mapf="$tmp/map.txt"
     # 來源→unit(含 D 資料類:serv 快照、asap7 fixture 來源快取;benchmark 來源快取 = B,
-    # 與 cvdp-fixture 同規:veriscope / pdagent-open / iclayout / analoglayoutworld)
+    # 與 cvdp-fixture 同規:veriscope / pdagent-open / iclayout / analoglayoutworld / adb / rtllm)
     awk -F'\t' '!/^#/ && NF>=4 && $4!="-" {n=split($4,a,","); for(j=1;j<=n;j++) print "S:" a[j], $3}' "$TSV" > "$mapf"
     printf 'S:serv D\nS:ibex D\nS:asap7-pnr-fixture D\nS:cvdp-fixture B\nS:NEXTPNR_PIN.txt B\n' >> "$mapf"
-    printf 'S:veriscope-fixture B\nS:pdagent-open-fixture B\nS:iclayout-fixture B\nS:analoglayoutworld-fixture B\n' >> "$mapf"
+    printf 'S:veriscope-fixture B\nS:pdagent-open-fixture B\nS:iclayout-fixture B\nS:analoglayoutworld-fixture B\nS:adb-fixture B\nS:rtllm-fixture B\n' >> "$mapf"
     # builder/<comp>.sh → unit
     awk -F'\t' '!/^#/ && NF>=3 {print "B:builder/" $1 ".sh", $3}' "$TSV" >> "$mapf"
     # patches → 套用者的 builder unit(grep -l 找套用者)

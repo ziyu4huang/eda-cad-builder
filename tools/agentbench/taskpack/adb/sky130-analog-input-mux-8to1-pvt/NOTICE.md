@@ -1,19 +1,22 @@
 # NOTICE(attribution)
 
-- 來源:Analog Design Bench(HF `Arcadia-2026/analog-design-bench`),
-  問題 `sky130-analog-input-mux-8to1-pvt`(作者:Ying Haochi)
-- dataset: https://huggingface.co/datasets/Arcadia-2026/analog-design-bench
-- 授權:題目文字/instruction = CC-BY-NC-4.0;代碼(TB/verifier)= Apache-2.0
-  (dataset LICENSES/ 下雙授權;本 taskpack 的 private/checks.py、utils.py、
-  benches/*.spi 為官方 Apache-2.0 檔的轉錄,改動處以「轉錄改動」註解標記)
-- 轉錄:鐵則 3。**官方 solution 的定位**:本 dataset 的 `solution/` 是**公開
-  交付物**(CC-BY-NC-4.0,上游未抽掉)— 與 CVDP 的「官方抽空 reference」不同,
-  不在 out-of-wall 之列;取其一份作 `selftest/good/circuit.spi`(verify 閘的
-  正向控制,attribution 同上)。`results/reference.json`(官方量測值)不入
-  repo;CVDP 式「官方抽空的 reference」仍適用 out-of-wall(見帳本 §5)
-- 評分:private/benches/tb_mux.spi(隱藏評分 testbench,verbatim)+ 5 電氣閘
-  (selected_gain ±0.001dB / crosstalk_dc ≤−80dB / crosstalk_1mhz ≤−80dB /
-  bandwidth ≥5MHz / supply_current ≤5µA;15 PVT×VCM 點取最壞)
-- 模型口徑:本 suite 的 sky130A `libs.tech/combined/continuous/sky130.lib.spice`
-  (= 官方 verifier 的 /opt/sky130/continuous 同族連續模型,來自同一 PDK 樹);
-  ngspice 47(官方 pin 在其容器)。官方解 QA 逐閘全過(數字見各題首輪 QA)。
+- 來源:Analog Design Bench(HF `Arcadia-2026/analog-design-bench` @ `fde04406e104`,
+ 題 `sky130-analog-input-mux-8to1-pvt`;repo github.com/Arcadia-1/analog-design-bench)。
+- 授權:**benchmark 內容 = CC-BY-NC-4.0**(題目文字、testbench、參考電路);
+  **軟體 = Apache-2.0**(verify.py、utils.py、check_circuit.py)。上游明示:
+  商業使用 benchmark 內容需另行取得書面許可 — 本 family 不適合進商用部署面。
+- 轉錄(鐵則 3):`tools/make_adb_taskpack.sh` + `tools/agentbench/adb_transcribe.py`
+  決定性產生;private/ = 官方 verifier image 內容(tests/Dockerfile COPY 行為準),
+  只改寫容器路徑 — Python 3 處(AST 定位,行尾「轉錄改動」)、gate.sh 10 處;
+  bench 原文替換鍵/正則 needle 0 處保留原文。逐檔改寫數:
+    `utils.py`:改寫 1 / needle 0 / 來源 sha256 `8f9909aa283429e1…`
+    `verify.py`:改寫 2 / needle 0 / 來源 sha256 `46aa0be48792505e…`
+- 官方結構閘 `check_circuit.py`(+ `sky130_pdk_subcircuits.txt`)= base image
+  `ghcr.io/arcadia-1/analog-arena-sky130-tools@sha256:668783dd8cbcd5ebce5264785803ce73a9466e79dbe4c98cdf4566348a33437a`
+  的 `/opt/analog-arena/` 原文,置於 `tools/agentbench/verifiers/adb/`(Apache-2.0,未改);
+  `public/opt-analog-arena/`(指南 + checker + subckt 白名單)同出自該 image ≡ 官方 agent 容器可見面。
+- 評分口徑 = 官方:solved ⇔ `tests_passed == tests_total`(reward.json);`partial` 僅診斷。
+  官方 `solution/` 為公開交付物 → 取為 `selftest/good/circuit.spi`(產生器正控);
+  `results/reference.json`(官方量測值)不入 repo。
+- 已記差異:PDK 模型 = 本 suite sky130A `libs.tech/combined/continuous`(與官方
+  /opt/sky130/continuous 同族連續模型);ngspice = 本 suite 版(官方 pin 在容器內)。

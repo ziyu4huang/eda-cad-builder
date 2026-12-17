@@ -104,8 +104,8 @@
 |---|---|---|---|---|---|
 | CVDP | ✅ HAVE 268/302 | 已收 | cocotb2 / cid007-synth / cid007-lint ✅ | 方向性(轉錄官方題,工具口徑差已記;cid007 = 可重現不可對照)| — |
 | VeriScope | ✅ HAVE 501/568(2026-12-16)| 功能面已收(sim-iverilog 機判 `TEST PASSED`);67 題 dataset 缺陷拒收全歸類(61 退化 TB + 6 不可解)| sim 型 ✅(本轉錄用 v13 機判;官方 pin Icarus 12.0/Yosys 0.33 的漂移鑑別 = 後備)| 待查(官方未公布 reference;weight_functional <1.0 題 = partial)| ②功能面已落地 |
-| Analog Design Bench | ✅ HAVE 2 seed(50 題集)| ngspice + sky130 全在,官方 verify.py 口徑已轉錄驗證 | ngspice-sky130 ✅ | **可對照**(官方 checks 口徑)| **①最便宜**:零新前置,scaling = 逐題轉錄 |
-| RTLLM | 公開(github)| 附 TB 的 RTL 生成題;規模/授權**待查**(未逐題)| sim 型 ✅ | 方向性(論文數據)| ③量小、近乎零前置 |
+| Analog Design Bench | ✅ HAVE **46/50**(2026-12-17)| 全量轉錄:官方 verifier image 鏡像 + 容器路徑角色分析;官方 checker 原文;雙向自檢**兩平台 46/46**;4 題 fail-closed 拒收 = 3 題平台數值敏感(macOS libc 亂數流 / libm;Linux PASS)+ 1 題需 FFTW 版 ngspice(`DYNAMIC_REJECT` 表載證據)| ngspice-sky130 v2 ✅ | **可對照**(官方 checks 口徑;mux 量測值與官方 reference 逐位數相同;官方數字定義在 Linux/glibc — macOS 對邊際 MC 題不可比)| ① ✅ 落地 |
+| RTLLM | ✅ HAVE **40/50**(2026-12-17;MIT)| 官方參考解在 iverilog 下必過自家 TB 才收;10 題拒收 = 8 官方參考解不過 + 2 模組名不符(dataset 缺陷)| sim-iverilog + 前導源檔 ✅ | 方向性(論文數據;官方 vcs)| ③ ✅ 落地 |
 | PDAgent-Bench | ✅ HF 開源 dataset(2026-12-16 實查;`fenggev566/PDAgent-Bench_open`,mixed-open-source;快取 = vendor/src/pdagent-open-fixture/)| 分層:QA rubric 面 122 題 = LLM judge(out-of-wall 不收);vendor 腳本題 178 題 = 商用工具(out-of-wall);sta 11 題可機判面 = 0(answer 抽空/帶圖);**PlaceReasoner 16 題 = 全開源流程(Nangate45+FakeRAM collateral 自含)+ post-route PPA 機判 = 真收錄目標** | macro-placement 輸出 + orfs-nangate45 verifier(新);Nangate45 platform repo(缺→帳本既有列)| **可對照**(官方 PPA 公開 = paper Tables 6/7)| ⑤後段(工程量 = 多日)|
 | TicTacBench | 已開源 `observerw/TicTacBench`(2026-12-16 實查)但**無 LICENSE 檔 → 不收** | 30 題;LEC + LibreLane flow | LEC(sby/eqy ✅)+ LibreLane(缺)| 待查(授權後)| ⑤授權未決 |
 | ICLayout-Bench | 公開半 92 題(HF dataset = data.parquet 185 KiB;repo 856 MB 框架不入 core)| 13 PDK 中僅 sky130 子集可收,子集大小**待查** | klayout CLI ✅ + Magic/netgen ✅;layout verifier 要新建 | 待查 | ⑤(前置 = PDK 盤點)|
@@ -113,10 +113,12 @@
 | AnalogLayoutWorld | ✅ 已開源 `Nova-Silicon/AnalogLayoutWorld`(2026-12-16 實查;10 MB)| 40 題 SKY130;授權 = Apache-2.0 預設、31 題承 ADB 內容 = CC-BY-NC(逐題 NOTICE 可收)| 需新建 layout verifier(DRC/LVS/PEX 工具面 ✅:KLayout/Magic/netgen/ngspice)| 待查(專家 rubric 面)| ⑤(新 verifier 工程)|
 | EDA-env / FluxBench / Build-A-Chip / Si2 LBC | 周邊追蹤 | **待查**(收題形態各異:RL 環境 / RTL-to-GDS / 榜單)| — | — | 未排 |
 
-> **序**(2026-12-16 更新:② VeriScope 功能面已落地;PDAgent 判決改分層 —
-> 真收錄目標 = PlaceReasoner 16 題全流程):① ADB scaling → ② ~~VeriScope 60%~~ ✅ →
-> ③ RTLLM → ④ PlaceReasoner-Bench 16 題(Nangate45 platform + macro-placement
-> verifier)→ ⑤ ALW/ICLayout(需新 layout verifier)。統一化缺口(判卷型
+> **序**(2026-12-17 更新:①②③ 皆落地 — ADB 46/50、VeriScope 501、RTLLM 40;PDAgent
+> 判決分層 — 真收錄目標 = PlaceReasoner 16 題全流程):① ~~ADB scaling~~ ✅ →
+> ② ~~VeriScope~~ ✅ → ③ ~~RTLLM~~ ✅ → ④ PlaceReasoner-Bench 16 題(collateral 588 MiB:
+> 四小設計 bp_fe 30 / ethernet 30 / bp_be 46 / VeriGPU 53 MiB = 8 題可進 core 候選,
+> ariane×2/swerv/vga 共 428 MiB → external;下游流程腳本在作者 OpenLayout repo,需新建
+> macro-placement verifier)→ ⑤ ALW/ICLayout(需新建 layout verifier;DRC/LVS/PEX 工具面 ✅)。統一化缺口(判卷型
 > verifier、score/budget 契約 v2)= §4b 設計定案,隨第一條需要的線落地。
 
 ## 5. OUT-OF-WALL — 永不在離線牆內(明確放棄欄)

@@ -304,7 +304,66 @@ EOF
         grep -qF "sweep selftest:1 題:0 PASS / 1 FAIL|class:tb-fail:1" "$W/relpath.log" || {
             cat "$W/relpath.log"
             die "agentbench selftest:相對路徑 pack 的依賴源不得失效(應為 tb-fail,非 harness-error / compile-error)"; }
-        ok="agentbench selftest:good→PASS、bad→FAIL、run 無產物→FAIL、report 計數+依題、check 乾淨→PASS/植入→抓到、feedback 洩漏邊界(outcome/assert)、rounds 迴圈 FAIL→PASS+AB1b 計數、不吃回饋→仍 FAIL、diff A/B(PASS→FAIL=rc1/自比零差)、sweep 逐題掃描、selfcheck 自檢(編譯/lint 閘同判定/sim 自備 TB/private 拒收/預算拒收)、相對 --roots 依賴源不失效"
+        # (13) adb 回饋政策(ngspice-sky130):只回 verifier 自印的最終判定行與官方結構閘對交付檔
+        #      的輸出;官方逐檢查 PASSED/FAILED 行(隱藏檢查名 + corner 參數)各級皆不回
+        FR2="$W/fb-adb"; mkdir -p "$FR2/solution"
+        cat > "$FR2/result.json" <<EOF
+{"task": "x", "bench": "adb", "agent": "selftest", "ts": "20260101-000000-aaaa",
+ "overall": "FAIL", "class": "tb-fail",
+ "validity": [{"glob": "solution/circuit.spi", "verdict": "PASS"}],
+ "metrics": [{"name": "ngspice-sky130", "verdict": "FAIL", "class": "tb-fail", "error": null,
+              "value": 0.5, "unit": "checks-passed-fraction", "higher_is_better": true}],
+ "budget": {"seconds_limit": 900, "wall": 1.0}, "solution": ["circuit.spi"]}
+EOF
+        cat > "$FR2/log-ngspice-sky130.txt" <<EOF
+$FR2/solution/circuit.spi: netlist check passed
+PASSED pvt_gain_probe: worst=-1.2dB at ss/1.62V/+125C/VCM=0.81V/S=4 (required <=-80dB)
+FAILED hidden_probe_name: blocked: tt/1.80V/+40C/VCM=0.9V
+FAIL checks=1/2 partial=0.5
+EOF
+        for lvl in assert outcome; do
+            "$STAGE_ROOT/bin/python3" "$AB/ab.py" feedback "$TP" "$FR2" --level "$lvl" \
+                > "$W/fb-adb-$lvl.md" 2>&1 || {
+                cat "$W/fb-adb-$lvl.md"; die "agentbench selftest:feedback(adb,$lvl)應產生成力"; }
+            grep -qF 'FAIL checks=1/2 partial=0.5' "$W/fb-adb-$lvl.md" || {
+                cat "$W/fb-adb-$lvl.md"; die "agentbench selftest:adb 回饋應含最終判定行($lvl)"; }
+            grep -qF 'netlist check passed' "$W/fb-adb-$lvl.md" || {
+                cat "$W/fb-adb-$lvl.md"; die "agentbench selftest:adb 回饋應含結構閘輸出($lvl)"; }
+            for pat in 'pvt_gain_probe' 'hidden_probe_name' 'ss/1.62V' 'PASSED' 'FAILED'; do
+                grep -qF -- "$pat" "$W/fb-adb-$lvl.md" && {
+                    cat "$W/fb-adb-$lvl.md"
+                    die "agentbench selftest:adb 回饋($lvl)不得含隱藏檢查訊息「$pat」"; }
+            done
+        done
+        #      交付檔的結構違規行(帶行號)= 交付檔診斷,各政策皆保留
+        printf '%s\n' "$FR2/solution/circuit.spi:12: disallowed directive .param: .param x=1" \
+            "$FR2/solution/circuit.spi: unknown subcircuit mymos: X1 a b c mymos" >> "$FR2/log-ngspice-sky130.txt"
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" feedback "$TP" "$FR2" > "$W/fb-adb-struct.md" 2>&1 || {
+            cat "$W/fb-adb-struct.md"; die "agentbench selftest:feedback(adb,struct)應產生成力"; }
+        for pat in 'solution/circuit.spi:12: disallowed directive .param' 'unknown subcircuit mymos'; do
+            grep -qF -- "$pat" "$W/fb-adb-struct.md" || {
+                cat "$W/fb-adb-struct.md"; die "agentbench selftest:adb 回饋應含結構違規「$pat」"; }
+        done
+        # (14) verify 對不存在的 solution 路徑 = 用法錯:乾淨報錯 rc 2,不得吐 traceback
+        rc_v=0
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" verify "$TP" "$W/does-not-exist" \
+            --agent selftest --results "$W/nope" > "$W/nope.log" 2>&1 || rc_v=$?
+        [ "$rc_v" -eq 2 ] || { cat "$W/nope.log"; die "agentbench selftest:不存在的 solution 應 rc 2(得 $rc_v)"; }
+        grep -qF '路徑不存在' "$W/nope.log" || { cat "$W/nope.log"; die "agentbench selftest:報錯應說明路徑不存在"; }
+        grep -qF 'Traceback' "$W/nope.log" && { cat "$W/nope.log"; die "agentbench selftest:用法錯不得吐 traceback"; }
+        # (15) metric 層(契約 v2 §4.5 第 1 點):result.json 帶 value 的 metric → report 判定欄
+        #      附數值、另出「metric 層平均」表;gate 欄不變(FAIL 仍是 FAIL)
+        MR="$W/metric-results/adb/x/selftest/20260101-000000-aaaa"; mkdir -p "$MR"
+        cp "$FR2/result.json" "$MR/result.json"
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" report --results "$W/metric-results" \
+            > "$W/metric-report.md" 2>&1 || { cat "$W/metric-report.md"; die "agentbench selftest:report 應跑完"; }
+        grep -qF 'ngspice-sky130=FAIL:0.5 checks-passed-fraction' "$W/metric-report.md" || {
+            cat "$W/metric-report.md"; die "agentbench selftest:report 應在 metric 欄附數值與單位"; }
+        grep -qF '| adb | selftest | ngspice-sky130 | 1 | 0.5000 |' "$W/metric-report.md" || {
+            cat "$W/metric-report.md"; die "agentbench selftest:report 應出 metric 層平均表"; }
+        grep -qF '1 PASS / 0 FAIL' "$W/metric-report.md" && {
+            cat "$W/metric-report.md"; die "agentbench selftest:metric 數值不得改變 gate 判定"; }
+        ok="agentbench selftest:good→PASS、bad→FAIL、run 無產物→FAIL、report 計數+依題、check 乾淨→PASS/植入→抓到、feedback 洩漏邊界(outcome/assert)、rounds 迴圈 FAIL→PASS+AB1b 計數、不吃回饋→仍 FAIL、diff A/B(PASS→FAIL=rc1/自比零差)、sweep 逐題掃描、selfcheck 自檢(編譯/lint 閘同判定/sim 自備 TB/private 拒收/預算拒收)、相對 --roots 依賴源不失效、adb 回饋政策(最終行 + 結構閘;隱藏檢查不回)、verify 路徑報錯 rc 2、metric 層 report"
         if [ -n "${SKIP_ZONE:-}" ]; then printf 'SKIP %s(%s)\n' "$ok" "$SKIP_ZONE"
         else printf '\033[32mPASS\033[0m %s\n' "$ok"; fi
         ;;
