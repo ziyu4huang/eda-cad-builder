@@ -284,6 +284,22 @@ V
             die "agentbench selftest:selfcheck 預算用盡應拒絕執行(rc 2;得 $rc_sc)"; }
         grep -qF '呼叫預算已用盡(4/4)' "$S/budget.log" || {
             cat "$S/budget.log"; die "agentbench selftest:selfcheck 預算訊息應含已用次數"; }
+        # (11b) selfcheck 非 HDL 題(spice):預設 kinds = 公開 deck 的 spice(不是恆 OK 的 compile);
+        #      compile 對非 HDL 題標「不適用」而非 OK(2026-12-19 toolloop-2:analog 題「最後跑一次 sc」無實質檢查)
+        AMUX="$AB/taskpack/adb/sky130-analog-input-mux-8to1-pvt"
+        if [ -d "$AMUX/public/starter/testbench" ] && ls "$AMUX"/public/starter/testbench/*.spi > /dev/null 2>&1; then
+            rm -rf "$S/asol"; mkdir -p "$S/asol"; cp "$AMUX/public/starter/circuit.spi" "$S/asol/"
+            "$STAGE_ROOT/bin/python3" "$AB/ab.py" selfcheck "$AMUX" "$S/asol" --log "$S/acalls.jsonl" \
+                > "$S/aspice.log" 2>&1
+            grep -qF 'kinds=spice;' "$S/aspice.log" || { cat "$S/aspice.log"
+                die "agentbench selftest:selfcheck 非 HDL 題預設應跑公開 deck 的 spice"; }
+            grep -qF 'compile — OK' "$S/aspice.log" && { cat "$S/aspice.log"
+                die "agentbench selftest:selfcheck 非 HDL 題不得報 compile OK"; }
+            "$STAGE_ROOT/bin/python3" "$AB/ab.py" selfcheck "$AMUX" "$S/asol" --kind compile \
+                --log "$S/acalls.jsonl" > "$S/acomp.log" 2>&1
+            grep -qF 'compile — 不適用' "$S/acomp.log" || { cat "$S/acomp.log"
+                die "agentbench selftest:selfcheck 非 HDL 題的 compile 應標不適用"; }
+        fi
         # (12) 相對路徑 taskpack + 固定依賴源(sweep 帶相對 --roots 的實害:3 題的依賴源
         #      cp 不到 → 誤判 harness-error / compile-error):cvdp 第一個帶 srcs 的題以
         #      相對路徑跑 sweep → 必須是真的跑過 verifier 的 tb-fail(stub 從不 PASS)
@@ -387,7 +403,7 @@ EOF
             > "$W/plat-report.md" 2>&1 || { cat "$W/plat-report.md"; die "agentbench selftest:report 應跑完"; }
         grep -qF '1 題(另 2 題平台略過,不計分):1 PASS / 0 FAIL' "$W/plat-report.md" || {
             cat "$W/plat-report.md"; die "agentbench selftest:report 應把平台略過題排除在 PASS/FAIL 之外"; }
-        ok="agentbench selftest:good→PASS、bad→FAIL、run 無產物→FAIL、report 計數+依題、check 乾淨→PASS/植入→抓到、feedback 洩漏邊界(outcome/assert)、rounds 迴圈 FAIL→PASS+AB1b 計數、不吃回饋→仍 FAIL、diff A/B(PASS→FAIL=rc1/自比零差)、sweep 逐題掃描、selfcheck 自檢(編譯/lint 閘同判定/sim 自備 TB/private 拒收/預算拒收)、相對 --roots 依賴源不失效、adb 回饋政策(最終行 + 結構閘;隱藏檢查不回)、verify 路徑報錯 rc 2、metric 層 report、平台閘(非支援平台 SKIP rc 3 不計分 / --allow-platform 照常)"
+        ok="agentbench selftest:good→PASS、bad→FAIL、run 無產物→FAIL、report 計數+依題、check 乾淨→PASS/植入→抓到、feedback 洩漏邊界(outcome/assert)、rounds 迴圈 FAIL→PASS+AB1b 計數、不吃回饋→仍 FAIL、diff A/B(PASS→FAIL=rc1/自比零差)、sweep 逐題掃描、selfcheck 自檢(編譯/lint 閘同判定/sim 自備 TB/private 拒收/預算拒收/非 HDL 題預設 spice)、相對 --roots 依賴源不失效、adb 回饋政策(最終行 + 結構閘;隱藏檢查不回)、verify 路徑報錯 rc 2、metric 層 report、平台閘(非支援平台 SKIP rc 3 不計分 / --allow-platform 照常)"
         if [ -n "${SKIP_ZONE:-}" ]; then printf 'SKIP %s(%s)\n' "$ok" "$SKIP_ZONE"
         else printf '\033[32mPASS\033[0m %s\n' "$ok"; fi
         ;;

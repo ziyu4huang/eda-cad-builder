@@ -493,7 +493,7 @@ else
 fi
 
 # == E1:agentbench harness 骨架 selftest ======================================
-# 十六斷言:good 解→PASS、bad 解→FAIL、run 無產物→validity FAIL、report 計數+依題視圖、
+# 十七斷言:good 解→PASS、bad 解→FAIL、run 無產物→validity FAIL、report 計數+依題視圖、
 # check 污染檢查(乾淨→PASS/植入私有名→抓到)、feedback 回饋包洩漏邊界(outcome/assert
 # 兩級:TB 原始碼/traceback/私有識別字不進)、run --rounds 迴圈(FAIL→回饋→PASS +
 # AB1b 呼叫計數)、不吃回饋的 agent 兩輪仍 FAIL、diff A/B(PASS→FAIL = rc 1 / 自比零差)、
@@ -504,7 +504,7 @@ fi
 # demo taskpack + 契約見 tools/agentbench/README.md(題目轉錄 AB1b 未做)。
 guard iverilog
 if tools/agentbench/agentbench.sh selftest > "$WORK/agentbench-selftest.log" 2>&1; then
-    ok "agentbench selftest:harness 十六斷言(good→PASS/bad→FAIL/run 無產物→FAIL/report+依題/check/feedback 洩漏邊界/rounds+AB1b/不吃回饋仍 FAIL/diff A-B/sweep/selfcheck/相對 roots 依賴源/ADB 回饋政策/verify 路徑 rc 2/metric 層/平台閘)"
+    ok "agentbench selftest:harness 十七斷言(good→PASS/bad→FAIL/run 無產物→FAIL/report+依題/check/feedback 洩漏邊界/rounds+AB1b/不吃回饋仍 FAIL/diff A-B/sweep/selfcheck/非 HDL 題預設 spice/相對 roots 依賴源/ADB 回饋政策/verify 路徑 rc 2/metric 層/平台閘)"
 else
     bad "agentbench selftest(見 $WORK/agentbench-selftest.log)"
 fi

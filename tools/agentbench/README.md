@@ -139,6 +139,8 @@ cid007 面(CVDP 官方 docker-compose 第二 service 的轉錄;SL3-B)— verifie
   回輸出尾段;TB 自行以 `$fatal` / `$finish` 決定 rc。
 - `spice` — `public/starter/testbench/*.spi` 公開 deck 或 agent 自備 `--deck`:
   `/opt/sky130/…lib.spice` → stage PDK 模型庫、`/app/circuit.spi` → 交付網表,`ngspice -b`。
+  **非 HDL 題的預設 kinds**(不帶 `--kind`)= 公開 deck 的 `spice`(有 public deck 時);
+  `compile` 對非 HDL 題標「不適用」而非 OK(2026-12-19)。
 - **不跑**私有 TB 的 verifier(cocotb2 / ngspice-sky130 / orfs-sky130);`--tb` / `--deck`
   指向 `private/` 路徑 → 拒收(rc 2);輸出行過 feedback 的白名單 + 私有識別字過濾。
 - **呼叫預算**:每次呼叫每個 kind 記一行 JSON 到 `--log`(必填絕對路徑);累計達
@@ -171,7 +173,7 @@ result.json;**工具呼叫計數 shim(AB1b)已落地**:`run` 的 agent 子程序
 
 ## selftest(verify gate)
 
-`agentbench.sh selftest` = 十六斷言:good 解 → PASS、bad 解 → FAIL、run 無產物 →
+`agentbench.sh selftest` = 十七斷言:good 解 → PASS、bad 解 → FAIL、run 無產物 →
 validity FAIL、report 計數 + 依題視圖、check 汙染檢查(乾淨目標 → PASS、植入私有名 →
 抓到)、feedback 洩漏邊界(合成 log:判定面會進,TB 原始碼/traceback/私有識別字不進;
 assert 級才含 TB 失敗訊息)、`run --rounds 2` 迴圈(玩具 agent 第一輪錯解 → 回饋 →

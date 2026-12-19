@@ -1099,7 +1099,6 @@ def cmd_selfcheck(a):
         _safe_print('selfcheck:呼叫預算已用盡(%d/%d)— 以現有結果定稿' % (used, a.budget))
         return 2
     names = {v['name'] for v in tp.get('verifiers', [])}
-    kinds = a.kind or ['compile'] + [k for k in ('lint', 'synth') if SC_GATE[k] in names]
     rundir = tempfile.mkdtemp(prefix='ab-selfcheck-')
     try:
         if os.path.exists(sol):
@@ -1109,6 +1108,15 @@ def cmd_selfcheck(a):
         duts, deps = _sc_files(tp_dir, tp, rundir)
         priv = _priv_re(tp_dir)
         hdl = bool(duts) and all(d.lower().endswith(('.v', '.sv', '.vh')) for d in duts)
+        # 預設 kinds:HDL 題 = compile + 題目有的 lint / synth 閘;非 HDL 題(spice)的 compile 無意義
+        # → 有公開 deck 就直接跑 spice(2026-12-19 toolloop-2:analog 題的「最後跑一次 sc」原本恆 OK)
+        pub_deck = sorted(glob.glob(os.path.join(tp_dir, 'public', 'starter', 'testbench', '*.spi')))
+        if a.kind:
+            kinds = a.kind
+        elif not hdl and pub_deck:
+            kinds = ['spice']
+        else:
+            kinds = ['compile'] + [k for k in ('lint', 'synth') if SC_GATE[k] in names]
         top = tp.get('verifiers', [{}])[0].get('top', '')
         out = ['# agentbench selfcheck(kinds=%s;call %d/%d)' % (','.join(kinds), used + 1, a.budget),
                '- 交付檔:%s' % (', '.join(duts) or '(無)')]
@@ -1120,11 +1128,11 @@ def cmd_selfcheck(a):
                     rc, body = 1, ['(solution/ 無交付檔)']
                     clean = False
                 elif not hdl:
-                    body = ['(非 HDL 題 — 不適用)']
+                    body = ['(非 HDL 題 — 不適用;請用 spice kind)']
                 else:
                     rc, body = _sc_compile(rundir, duts + deps)
                     clean = clean and rc == 0
-                head = 'compile — %s' % ('OK' if rc == 0 else 'FAIL')
+                head = 'compile — %s' % ('FAIL' if rc != 0 else ('不適用' if not hdl else 'OK'))
             elif k in SC_GATE:
                 verdict, body = _sc_gate(tp_dir, tp, rundir, k, priv)
                 if verdict is None:
@@ -1315,7 +1323,7 @@ def main(argv=None):
     k.add_argument('taskpack')
     k.add_argument('solution')
     k.add_argument('--kind', action='append', choices=SC_KINDS,
-                   help='要跑的檢查(可重複;預設 = compile + 題目有的 lint / synth 閘)')
+                   help='要跑的檢查(可重複;預設 = compile + 題目有的 lint / synth 閘;非 HDL 題 = 公開 deck 的 spice)')
     k.add_argument('--budget', type=int, default=20, help='--log 累計呼叫上限(用完即拒;預設 20)')
     k.add_argument('--log', required=True,
                    help='呼叫紀錄(jsonl,絕對路徑;預算以此計數—入口腳本會 cd 到 repo 根,相對路徑無意義)')
