@@ -33,7 +33,7 @@ verify 從 100 項增到 **102 項**,兩平台全綠。主體 commit = `cfdcba8d
 | `tools/regression.sh` | 64 PASS / 0 FAIL / 2 SKIP;與 commit 版零差 | 66 PASS / 0 FAIL / 0 SKIP;與 commit 版零差 | `baseline-work/regression.out`、`baseline-linux-cfdcba8da.log` |
 | `tools/audit-offline.sh` | PASS | PASS | `baseline-work/audit.log`、`baseline-linux-cfdcba8da.log` |
 | ADB 雙向自檢(50 題) | 一般題正控 **47/47**、負控 **47/47**;平台限定題 3 = 預設 SKIP、強制評分正控仍 FAIL、負控 FAIL | 一般題正控 **50/50**、負控 **50/50**(3 題平台限定題在 Linux 正常計分;平台略過 0) | `adb-selftest-darwin-cfdcba8da.log`、`adb-linux-all-cfdcba8da.log` |
-| `agentbench.sh selftest` | 十六斷言 PASS(verify gate 內) | 同(verify gate 內) | `baseline-work/verify.out` |
+| `agentbench.sh selftest` | 十七斷言 PASS(verify gate 內) | 同(verify gate 內) | `baseline-work/verify.out` |
 | `ab.py check`(私有識別字不得進 skill) | 864 pack / 708 識別字零外洩 | — | — |
 | 產生器 `--check`(byte-identical) | ADB 0 mismatch | — | — |
 | build / audit / `--check-units` | PASS(59 組件;101 來源雙向一致) | PASS | `audit-precommit.log` |
@@ -66,6 +66,7 @@ verify 從 100 項增到 **102 項**,兩平台全綠。主體 commit = `cfdcba8d
 
 | # | 項目 | 說明 | 狀態 |
 |---|---|---|---|
+| 0a | SL5-b ② 已實跑(2026-12-19,未 commit)| toolloop-2:`variant` max → high、並發 ≤ 4,同 14 個 FAIL 題 **4 / 14**、63 題面 **53 / 63**、45 分口徑 1 / 14;token ×9.6、`length` 7 次復發;詳 [agentbench-glm54-probe.md](agentbench-glm54-probe.md) §10、[todo.md](todo.md) §F SL5-b ④ | 已跑完,文件已寫 |
 | 1 | ADB agent 面實跑 | 50 題(Linux 全計分;macOS 47 題 + 3 SKIP);官方時限 2h/題,runner 預算另訂 | 未開始 |
 | 2 | 全量自檢進週期性流程 | `make_*_taskpack.sh --selftest` 目前各平台手動掛 tmux 跑;Linux 端只有 verify gate 抽樣。候選做法:併進 `tools/baseline.sh` 的 regression 之後,或另立 tmux 腳本 | 未開始 |
 | 3 | agent 端 selfcheck 加 `struct` kind | pack 的 `public/opt-analog-arena/` 已有官方 checker,可讓 agent 自跑結構閘 | 未開始 |

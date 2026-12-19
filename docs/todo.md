@@ -146,13 +146,19 @@ CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
       **瓶頸不在工具**(工具呼叫 129 次合計 14.6 秒):完成的模型請求 69% 時間在等首 token
       (`variant max` 每步思考 5–20 分),自備 TB 16 次 sim 13 次通過卻全錯(自證)=
       計畫 §1.2 F18–F25、探針報告 §9
-- [ ] SL5-b ② 下一個變因(先於再擴工具):**每步思考量** — `variant` max → 中 / 高,同 14 題、
-      同工具、並發 ≤ 4(分離排隊);量測點 = usage DB 的 ttft 分位(`_builds/probe/tl_timing.py`)
-      — 或預算放寬 60–75 分(3 個翻轉在 59–91 分才到)— 或 SL2 重審題
-      (digital_stopwatch_0012 TB 不印期望值、static_branch_predict 規格漏列 `register_addr_i`)
+- [x] SL5-b ② 降思考量 `[②③⑤]` ✅ 實跑 2026-12-19(`variant` max → high、並發 ≤ 4;同 14 題、同任務書):
+      **4 / 14**(String_to_ASCII、static_branch_predict、vga_controller〔功能 + 面積閘〕、analog mux)
+      → 63 題面 **53/63**;45 分口徑 **1/14**;`DONE` 0 → 12、自檢 23 → 110 次;等首 token 中位
+      668 → 2 秒、時間佔比 69% → 14%(假設「每步思考量」成立、「併發排隊」不成立);但
+      `finish_reason=length` 7 次復發、token **5.19M → 50.1M**(×9.6);工具呼叫超額 2 題
+      (49 / 65,上限 40);對帳零差、洩漏 0、`harness-error=0` — 計畫 §1.2e / F26、探針報告 §10
+- [ ] SL5-b ④ 生成側上限(toolloop-2 之後的下一個變因):單回應輸出上限 / 任務書把大檔拆步
+      (F10 生成側:`length` 7 次、23 個單回應 ≥ 5 萬 token);**工具呼叫上限改由 runner 端計數器
+      強制**(本輪 2 題超額);**預算放寬 60–75 分**再量一次(4 個翻轉 3 個在 58–86 分才收案);
+      SL2 重審題保留 digital_stopwatch_0012(TB 不印期望值;本輪仍 FAIL)
 - [ ] SL5-b ③ 回饋要帶「可重現的失敗情境」:assert 級回饋寫不出會紅的 TB(自備 TB 自證,
       計畫 F24)— 公開面參考向量 / 失敗情境描述(候選 SL2 / 回饋通道變因)
-- [ ] ahuja pack 補公開 deck(`public/starter/testbench/` 只有 README.md;計畫 F20)
+- [x] ahuja pack 公開 deck ✅(2026-12-17 `44f8efa14` 補進 3 個 `tb_*.spi`;toolloop-2 任務書已帶「跑公開 testbench」)
 - [ ] SL5-c 全量 268 題面的 agent run(成本 = 億級 token;先跑 SL5-b 再排)
 
 ## G. Benchmark 收錄擴充(2026-12-16 VeriScope 落地後的後續線)

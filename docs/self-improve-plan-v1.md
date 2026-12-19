@@ -59,6 +59,7 @@
 | F21 | `ab.py check`(AB5 污染檢查)對 agent 產物 64 筆命中,逐筆看全非洩漏 | **結構性誤報**:模組名 = synth 面 `before/<top>.sv` 檔名 stem;測例函數名 = hidden TB 檔名 stem(回饋通道本來就給)| toolloop 洩漏稽核改看「私有專有詞」(`tl_leak_audit.py`:只存在於私有 TB、且不在公開面 / 回饋 / 上一輪交付 / 題目宣告的識別字)| AB5 對 agent 產品的判準要分「私有檔名衍生詞」與「私有內容詞」|
 | F22 | `selfcheck.jsonl` 的 `rc` 欄在 compile / sim 是 iverilog 的**錯誤數**(實測 rc 28 ↔ 28 個 error),不是 0/1 | **記錄欄位語義未定義**:直接落工具 returncode(iverilog 以錯誤數為 exit status)| 讀表一律以 `rc != 0` 判;harness 端正規化列小修 | 記錄欄位語義寫進 README(selfcheck 段)|
 | F23 | 工具迴圈開了,14 題 **0 / 14**,自檢只用了 23 / 280 次;每題 1–3 輪就到硬停 | **瓶頸不在工具**:工具呼叫 129 次合計 14.6 秒;完成的模型請求 69% 時間在等首 token(`variant max` 每步思考 5–20 分),90 分內每個 agent 只走 4–9 步 | 如實記零增益;用量改查 usage DB(逐請求 ttft)| SL5-b ②:下一個變因 = 每步思考量(`variant`)與 / 或並發數,同題同工具只換這件 |
+| F26 | 降思考量後 toolloop 同 14 題 0 → **4**,但 token ×9.6、45 分口徑只 1 / 14、`finish_reason = length` 7 次復發、2 題工具呼叫超額(49 / 65)| `variant max` 的長考解掉了(等首 token 69% → 14%),瓶頸搬到**生成側**:86% 時間在生成、23 個單回應 ≥ 5 萬 token;任務書的「工具呼叫 ≤ 40」沒有機制強制 | 分數如實記並標協定;工具呼叫上限改由 runner 端計數器強制(shim);下一個變因 = 單回應輸出上限 / 大檔拆步 | SL5-b ② ✅(§1.2e);SL5-b ④ 候選 = 生成側上限 |
 | F24 | 自備 TB 的 16 次 sim 有 **13 次 rc 0**,而交付全部仍過不了隱藏 TB(含 3 題交付根本沒改)| **自寫 TB 自證**:TB 驗的是 agent 自己對規格的讀法;assert 級回饋不足以讓 agent 寫出「會紅」的 TB | 如實記;任務書的「寫 TB 重現失敗」改列為待設計 | 回饋通道要帶**可重現的失敗情境**(或公開面參考向量)才有訊號 — 候選 SL2 / 回饋通道變因 |
 | F25 | 硬停(TaskStop)的 agent 沒有完成通知,用量(工具 / token / 時間)記不到 | **收案口徑缺口**:killed 代理只有一行「stopped」 | 唯讀查 ZCode 本機 usage DB(`model_usage` / `tool_usage`,by 子 session)逐請求補算 | 用量與時間拆分(ttft / 生成 / 工具)常態化 — 判別排隊 / 長思考 / 工具慢的直接證據 |
 
@@ -98,6 +99,17 @@
 — 第二圈的修正讓**分數**動了(+12),而第一圈(SL0–SL4)動的都是測量系統本身;
 兩圈都遵守「一次一個變因 + 機判 diff 入帳」。新的燃料:45 分預算太緊(3 個
 翻轉晚到)、synth / 類比面的回饋只有數字沒有診斷、TB 不印期望值、規格漏列埠。
+
+### 1.2e 迴圈第四圈已實跑(2026-12-19;SL5-b ② 降思考量)
+
+```
+量測  同 14 個 FAIL 題、同 toolloop-1 任務書與工具;唯一變因 = thoughtLevel max → high、並發 ≤ 4
+分類  協定 × 模型上限 2(生成側寫滿上限 F10、工具呼叫上限無強制)+ harness 面 2(sc 包裝空陣列、
+      analog 題的 sc 編譯檢查無意義)+ 流程面 1(profile 未熱載入 → 試派 variant 不對)
+修    runner 端:每派必驗 usage DB variant;收案腳本指到 tl2/(harness 本輪未改)
+結果  0/14 → 4/14;63 題面 49 → 53/63;45 分口徑 1/14;token 5.19M → 50.1M;DONE 0 → 12
+回歸  harness 未改 → SL4 A/B 沿用上一輪;收案後 63 題全量重驗對帳差 0
+```
 
 ### 1.2d 迴圈第三圈已實跑(2026-12-17;SL5-b ① 工具迴圈)
 
@@ -165,6 +177,7 @@
 | **SL4 A/B harness diff**(= AB5)✅ 協定落地 + 首次實跑(2026-12-16) | 協定收進 repo:`ab.py sweep`(全 pack 逐題 run — 基線掃描從 repo 即可重現,不再靠 repo 外臨時腳本)+ `ab.py diff <舊 results> <新 results>`(依題分數逐題 diff;`PASS→FAIL` = rc 1);**變更即 diff**:舊版結果為 A、新版對同一測量面跑 sweep / verify 為 B,摘要落 `baseline-metrics.md` §6 | 全 pack 275(stub)+ agent 面 63 | 首次實跑(本輪 harness 變更:feedback / rounds / 呼叫計數 / report):stub 面 **268/268 零差**(A = `_builds/sl3-full/sweep1`,B = `_builds/sl4-ab/sweep-new`;另 7 個 demo/seed pack 是舊 sweep 沒涵蓋的單邊)、agent 面 **63/63 零差**(run3 舊碼 vs run4 新碼);工具鏈未動 → 本輪無 build wall-time 對照(**構面 ②③④**;① 待工具鏈變更時才計)|
 | **SL5 agent-in-loop**(能力分數)✅ 於 63 題分層樣本面實跑(2026-12-16;全量 268 待排)| harness 回饋通道(`ab.py feedback`:private 判決訊號的白名單過濾,level = outcome / assert)+ `run --rounds` 重試迴圈 + AB1b 工具呼叫計數 shim(rundir shim,`rounds.json` 記 `calls`)+ runner 端派工協定 v2(stall ≠ 死亡、每嘗試獨立目錄、`DONE` 快照收案、收案後全量重驗;探針報告 §5/§8)| CVDP 60 分層樣本 + AB3 1 + AB4 2 = 63 題 | 分數(標協定,`comparable: no`):單發 **37/63** → feedback-1 **48/63**(45 分預算內 45/63)→ feedback-2 **49/63**;逐題失敗 class 分布入帳、`harness-error=0`;AB1b:工具呼叫中位 7/派(上限 12)、token 中位 38.5 萬/派;「兩次 run 零差」在 agent 面的定義 = **量測管線對固定落盤產物零差**(run2≡run3≡run4,63/63)— agent 本身非確定性,重派重跑的分數不保證相同;全量 268 的 agent run 成本 = 億級 token,待排(**構面 ②③⑤**)|
 | **SL5-b ① 工具迴圈**(能力分數;第二個變因)✅ 實跑(2026-12-17;結果 = 零增益 + 瓶頸判定;`dbb23ba12`+`5c1885e79`+`8c7ba91ba`)| harness:`ab.py selfcheck`(compile / lint / synth 面積 / sim 自備 TB / spice;呼叫預算 = AB1b agent 端計數;永不跑私有 verifier)+ pack 路徑絕對化;selftest 十二斷言;runner 端包裝腳本 + 洩漏稽核(私有專有詞)| feedback 終態的 14 個 FAIL 題(CVDP 12 + AB4 2),各派 1 次 | **0 / 14**(45 分預算口徑亦 0),63 題面 **49/63 不變**(五桶 49/13/1/0/0);自檢 23/280、洩漏稽核 0、`harness-error=0`;回歸 verify 96/0/0 兩平台 + SL4 A/B 零差。時間拆分(usage DB):工具 14.6 秒、完成請求 69% 在等首 token、`length` ×5 → **瓶頸 = 每步思考量,下一個變因 = `variant` / 並發**(探針報告 §9;**構面 ②③④⑤**)|
+| **SL5-b ② 降思考量**(能力分數;第三個變因)✅ 實跑(2026-12-19;runner 端,無代碼變更;`comparable: no`)| 變因只有 `thoughtLevel` max → high + 並發 ≤ 4;agent 定義 `subagent-glm54-high`,每派以 usage DB 的 `variant` 欄驗證 | feedback 終態的 14 個 FAIL 題,各派 1 次 | **4 / 14**(45 分口徑 **1 / 14**),63 題面 **53 / 63**(五桶 53 / 9 / 0 / 0 / 0);0 退步、1 失敗面修回;`DONE` 12 / 14、自檢 110 / 280、對帳零差、洩漏 0、`harness-error=0`;等首 token 中位 668 → 2 s(69% → 14%)、`length` 7 次、token **50.1M**(×9.6)、工具呼叫超額 2 題 — 探針報告 §10 |
 
 ### 4.1 構面↔階段覆蓋矩陣
 

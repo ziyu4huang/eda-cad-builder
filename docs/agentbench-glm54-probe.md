@@ -8,6 +8,8 @@
 > **後續**:派工層死因帳 = §7;回饋重試實測(agent-in-loop)= §8 —
 > 同題面 **37 → 48 / 63**(feedback-1)→ **49 / 63**(feedback-2);工具迴圈實測
 > (toolloop-1)= §9 — 同 14 個 FAIL 題 **0 / 14**(瓶頸 = 每步思考量,不是工具)。
+> 降思考量實測(toolloop-2;`variant max → high`、並發 ≤ 4)= §10 — 同 14 題 **4 / 14**,63 題面
+> **53 / 63**;45 分口徑 1 / 14;代價 = token ×9.6。
 
 ## 1. 方法
 
@@ -388,3 +390,131 @@ work 檔 mtime vs 最終 verify 時間)**:
   `tl_table.py`;洩漏稽核:`tl_leak_audit.py`
 - 每題工作目錄:`_builds/probe/tl/<task>/{work,a1}/`(`a1/selfcheck.jsonl` = agent 端
   呼叫記錄;`a1/final/solution` = 收案快照;`verify-a1.log`);派工波次:`tl_wave_map.txt`
+  **⚠️ 已滅失(2026-12-19)**:runner 端重跑 `tl_prep.sh` 時 `rm -rf` 重建了這 14 個目錄 — toolloop-1 的
+  `selfcheck.jsonl`、自備 TB、預算點 / 終態快照原檔已不在;§9 的數字以上述 tsv / `results_tlfinal/`
+  / `work_tl/` 為準,無法再回頭重看逐次自檢內容。
+
+## 10. 降思考量實測(toolloop-2;2026-12-19)
+
+> **一句話**:同 14 個 FAIL 題、同 toolloop-1 任務書與工具,**只換 `variant` max → high 並把
+> 併發壓到 ≤ 4**。結果 **4 / 14**(45 分預算口徑 **1 / 14**),63 題面 **49 → 53 / 63**
+> (CVDP 51/60 + AB3 1/1 + AB4 1/2)。§9.3 的假設得到驗證:等首 token 中位 **668 → 2 秒**、
+> 其時間佔比 **69% → 14%**,12 / 14 題自己走到 `DONE`(上一輪 0)。瓶頸換了位置:現在
+> **86% 的時間在生成**,F10(單請求寫滿 128k)以 7 次復發;token **5.19M → 50.1M**。
+
+### 10.1 協定(分數標籤 `toolloop-2 / assert + sc / 1 輪 / variant high`;`comparable: no`)
+
+- **變因**:`thoughtLevel` max → high(agent 定義 `subagent-glm54-high`;每次派工後以 usage DB
+  的 `variant` 欄驗證 = `high`)、同時最多 4 題。其餘(任務書、`sc` 自檢上限 20、工具呼叫
+  上限 40、回饋內容、底稿、45 分預算 / 90 分硬停)與 §9.1 完全相同。
+- **派工**:04:15 起,每題派 1 次,有題收案就補派下一題(14 題 / 14 派,04:15–05:53 派完,
+  07:19 全收);盲重派 0。
+- **試派作廢**:03:45 第一次試派 encoder 時 profile 尚未熱載入,DB 記為 `variant=max` →
+  立即停、`a1/` 清空、不計(見 pitfalls)。
+- **外部干擾(如實標)**:05:36 起另一個 ZCode session 在別的 repo 同時派 `variant max` 的
+  子代理。本輪資料顯示排隊不是因素(§10.3:等首 token p90 = 12 秒),但這段時間的絕對數字
+  不是「獨佔 provider」下量的。
+- **收案**:`DONE` 即 snapshot 對快照 verify;45 分預算點對未完成題另存
+  `a1/final-budget45/`;硬停後重收 = 終態。合併工作樹 `_builds/probe/work_tl2/` 全量重驗
+  63 題,與逐題收案帳對帳 **差 0**(toolloop 14 題、其餘 49 題皆 0)。
+- **洩漏稽核**(`tl2_leak_audit.py`):私有專有詞出現在 `a1/` 共 9 筆,逐筆看皆通用詞
+  (`priority`、`processed`、`RisingEdge`、`expected`、`horizontal` / `vertical`、`synthesis`、
+  `incomplete`、`endswith`),出現在自備 TB 註解與 Python 腳本 → **實質 0**。
+
+### 10.2 結果(14 題)
+
+| 題 | feedback-2 終態 | toolloop-1 | **toolloop-2 終態** | 45 分口徑 | 用時 | 自檢 | DONE |
+|---|---|---|---|---|---|---|---|
+| String_to_ASCII_0001 | FAIL 0/1 | FAIL 0/1 | **PASS** | FAIL | 58 分 | 5(sim 4 / compile 1)| Y |
+| static_branch_predict_0001 | FAIL 0/1 | FAIL 0/1 | **PASS** | FAIL | 22 分 | 4(sim 3 / compile 1)| Y |
+| vga_controller_0026 | FAIL 1/1,cells −32.8% | FAIL 同 | **PASS**(功能 + 面積閘)| **PASS** | 59 分 | 19(compile 5 / synth 5 / sim 9)| Y |
+| analog-input-mux-8to1-pvt(AB4)| FAIL ngspice 量化閘 | FAIL 同(未改)| **PASS** | FAIL | 86 分 | 19(spice 18 / compile 1)| Y |
+| axi_stream_upscale_0001 | FAIL 0/1 | FAIL 0/1(未改)| FAIL 0/1 | FAIL | 18 分 | 4 | Y |
+| digital_stopwatch_0012 | FAIL 0/1 | FAIL 0/1(未改)| FAIL 0/1 | FAIL | 40 分 | 5 | Y |
+| microcode_sequencer_0001 | FAIL 0/1 | FAIL 0/1(未改)| FAIL 0/1 | FAIL | 23 分 | 5 | Y |
+| hebbian_rule_0012 | FAIL 0/1 | FAIL 0/1 | FAIL 0/1 | FAIL | 16 分 | 4 | Y |
+| interrupt_controller_0014 | FAIL 0/1 | FAIL 0/1 | FAIL 0/1 | FAIL | 40 分 | 6 | Y |
+| simple_spi_0001 | FAIL 0/1 | FAIL 0/1 | FAIL 0/1 | FAIL | 21 分 | 4 | Y |
+| wb2ahb_0001 | FAIL 0/1 | FAIL 0/1 | FAIL 0/1 | FAIL | 38 分 | 6 | Y |
+| perf_counters_0001 | FAIL 1/2 | FAIL 1/2(未改)| FAIL 1/2 | FAIL | 25 分 | 3 | Y |
+| 64b66b_encoder_0022 | FAIL 13/13,cells −1.95% | **compile-error** | FAIL 13/13,面積閘未過 | compile-error | 90 分硬停 | 15(compile 6 / synth 6 / sim 3)| — |
+| ahuja-pvt(AB4)| FAIL ngspice 量化閘 | FAIL 同(未改)| FAIL 同 | FAIL | 94 分硬停 | 11 spice(7 次未過)| — |
+
+- **4 翻轉 / 9 同面 / 1 失敗面修回**(encoder:compile-error → 功能 13/13,回到 feedback 輪的
+  面,面積閘仍未過)/ **0 退步**。
+- **63 題面 53 / 63**:五桶 pass **53** / tb-fail **9** / compile-error **0** / validity 0 /
+  timeout 0 / harness-error 0。toolloop-1 為 49 / 13 / 1 / 0 / 0。
+- **四個翻轉各是什麼**:
+  - *static_branch_predict*:回饋向量本身給出「期望 = pc + I-type 位移」,agent 在舊稿重現
+    同一組 Expected/Got,只改 JALR 立即數萃取。
+  - *String_to_ASCII*:推論「reset 停在 1 時 prev 被鎖在 reset 裡」,自備 TB 與 prev 並排
+    重現,改成轉態觸發。
+  - *vga_controller*:比較器 / 重載 mux 改手寫閘級、計數器改單一位置計數器;官方閘
+    cells −46.9%(未達 49%)、wires 183 → 60(−67.2%),靠 any-pct 過。上一輪 −32.8%。
+  - *analog mux*:Pass PMOS L 0.15 → 0.35 µm、統一尺寸、加 32 顆 PMOS 電容;五個 PVT row
+    × 8 select × 3 種 VCM 的自備 deck 全掃。
+- **自檢用量**:110 次(上限 280;compile 23 / synth 11 / sim 47 / spice 29、lint 0),
+  上一輪 23 次。13 題都寫了自備 TB。
+- **自備 TB 這輪有產生訊號**:toolloop-1 是「16 次 sim 13 次通過卻全錯」;這輪多數題的回報
+  都寫了「先在舊稿上重現回饋的失敗,再修到通過」(stopwatch 的重現時間點與回饋逐 ns 吻合、
+  microcode 重現 Expected 8 got 0、wb2ahb 重現 0xefbeadde)。但 9 個 FAIL 題的回報仍然
+  幾乎都自帶「這是推論、隱藏 TB 看不到」的殘留風險 — assert 級回饋只給第一個失敗點,
+  修完之後的行為仍是盲測(§9.4 第 4 點、待辦 SL5-b ③ 未解)。
+- **協定超額(如實記,分數照算)**:vga 工具呼叫 49 次、analog mux 65 次(上限 40);
+  analog mux 用時 86 分(超出 45 分預算,在硬停前完成)。ahuja 的硬停在 07:19:40 執行
+  (排程點 07:15),其最後一次自檢在 07:15:15,之後無落盤。
+- **harness 瑕疵 ×2**(analog 題):runner 端 `sc` 包裝不帶 deck 的 `sc spice` 在 wrapper 內出
+  `deck[@]: unbound variable` 且不扣次數(`set -u` + 空陣列展開);`sc`(無參數)對非 HDL 題回
+  `OK — 不適用`,任務書的「最後跑一次 `sc` 編譯必須 OK」對 analog 題沒有實質檢查。
+  **已修**(commit 見 git log):`ab.py selfcheck` 非 HDL 題的預設 kinds = 公開 deck 的 spice、
+  compile 標「不適用」;selftest 加第 17 斷言。
+
+### 10.3 時間去哪了(usage DB;288 個模型請求)
+
+| 指標 | toolloop-2(`variant high`,並發 ≤ 4)| toolloop-1(`variant max`,並發 7)|
+|---|---|---|
+| 完成請求(不含打滿上限)| 279 | 70 |
+| 請求時長 p50 / p90 / max | **16 / 355 / 1667 s** | 957 / 1773 / 2238 s |
+| 等首 token p50 / p75 / p90 / max | **2 / 5 / 12 / 475 s** | 668 / 1126 / 1188 s |
+| 時間拆分(完成請求)| 等首 token **63 分(14%)**/ 生成 **391 分(86%)**/ 工具 < 1 分 | 697 分(69%)/ 320 分(29%)|
+| 每題走完的步數(請求數中位)| 15(11–50)| 5 |
+| 工具呼叫 / 其中自檢 | 352 / 110 | 129 / 23 |
+| `finish_reason = length` | **7**(157 分;out = 128000)| 5(125 分)|
+| 單請求 out ≥ 5 萬 token | 23(248 分)| 9(236 分)|
+| token(in + out)| **50.1M**(47.0M / 3.1M)| 5.19M |
+| 硬停時進行中 / error | 2 / 0 | 14 / 1 |
+
+- **假設 ①(每步思考量)成立**:降思考量後等首 token 幾乎消失、每題步數 ×3、`DONE`
+  0 → 12。**假設 ②(併發排隊)不成立**:等首 token p90 只有 12 秒,本輪同題沒有排隊跡象
+  (外部 session 05:36 起的併發也沒有把它推高)。toolloop-1 的同題延遲 ×2.7 幾乎全來自思考。
+- **`finish_reason = length` 仍以復發**:7 次,分屬 encoder ×2 與另外 5 題各 1;另有 11 個
+  請求 out ≥ 10 萬。降思考量沒有消除「單一回應寫滿上限」— 它從思考階段搬到了生成階段。
+- **成本換分數不划算**:token ×9.6 換 4 題;三個最貴的題(vga 7.6M、ahuja 8.5M、
+  analog mux 14.5M)佔 61%,其中兩題 PASS、一題 FAIL。analog mux 的 86 分 / 65 次工具呼叫
+  已經超出任務書上限,是「能過但超額」。
+- **DB 口徑不變**:reasoning token 一律記 0,思考量只能由 ttft 與輸出 token 推斷。
+
+### 10.4 判讀
+
+1. **迴圈要轉得起來,每步要短 — 已驗證**。同一套工具、同一份任務書,`variant` 一換,
+   `DONE`、自檢次數、翻轉數同時上來。`variant max` 不適合工具迴圈型派工。
+2. **45 分預算仍太緊**:4 個翻轉裡 3 個在 22–86 分才收案,只有 vga 在預算點已過
+   (06:02 第二次 synth 就過了面積閘);其餘 9 題給到 90 分也沒過。要給「每步短」的 agent 多步,總時間不會變短。
+3. **失敗面從「長考到死」變成「寫太長到死」**:7 次 length、23 次單回應 ≥ 5 萬 token。
+   下一個變因是**單一回應的輸出上限 / 任務書把大檔拆步**(F10 的生成側),不是再降思考。
+4. **自證的自備 TB 有改善但沒解決**:會重現回饋失敗點了,但 9 個 FAIL 題的下一步都卡在
+   「回饋沒說的行為」。SL5-b ③(回饋帶可重現情境 / 參考向量)仍是獨立變因。
+5. **analog 題的自檢入口只有 spice,且只給量測值、不給判定**:`sc` 的編譯檢查對它們無意義
+   (本輪後已改預設跑 spice)。analog mux 靠 agent 自備的五角落 deck 收斂;ahuja 雖已有 3 個
+   公開 deck(2026-12-17 補進 pack),agent 跑了 11 次 spice(7 次 rc≠0)、交付未改到能過 —
+   沒有自備的角落掃描就收斂不了。
+
+### 10.5 證據指針
+
+- 收案帳 `_builds/probe/ledger_tl2.tsv`;波次與逐題事件 `_builds/probe/tl2_wave_map.txt`;
+  合併工作樹 `_builds/probe/work_tl2/`;全量重驗 `_builds/probe/final_tl2.tsv`
+  (`results_tl2/`)、對帳 `tl2_reconcile.py` → `tl2_reconcile.out`
+- 用量與時間:`tl2_model_usage.py` → `tl2_dispatch_usage.tsv`;`tl2_timing.py` →
+  `tl2_timing.out`;洩漏稽核 `tl2_leak_audit.py` → `tl2_leak_audit.out`
+- 每題工作目錄 `_builds/probe/tl2/<task>/{work,a1}/`(`a1/final-budget45/` = 預算點快照、
+  `a1/final/` = 終態快照、`a1/selfcheck.jsonl`)
