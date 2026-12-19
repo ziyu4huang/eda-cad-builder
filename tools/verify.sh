@@ -493,7 +493,7 @@ else
 fi
 
 # == E1:agentbench harness 骨架 selftest ======================================
-# 十七斷言:good 解→PASS、bad 解→FAIL、run 無產物→validity FAIL、report 計數+依題視圖、
+# 十八斷言:good 解→PASS、bad 解→FAIL、run 無產物→validity FAIL、report 計數+依題視圖、
 # check 污染檢查(乾淨→PASS/植入私有名→抓到)、feedback 回饋包洩漏邊界(outcome/assert
 # 兩級:TB 原始碼/traceback/私有識別字不進)、run --rounds 迴圈(FAIL→回饋→PASS +
 # AB1b 呼叫計數)、不吃回饋的 agent 兩輪仍 FAIL、diff A/B(PASS→FAIL = rc 1 / 自比零差)、
@@ -504,7 +504,7 @@ fi
 # demo taskpack + 契約見 tools/agentbench/README.md(題目轉錄 AB1b 未做)。
 guard iverilog
 if tools/agentbench/agentbench.sh selftest > "$WORK/agentbench-selftest.log" 2>&1; then
-    ok "agentbench selftest:harness 十七斷言(good→PASS/bad→FAIL/run 無產物→FAIL/report+依題/check/feedback 洩漏邊界/rounds+AB1b/不吃回饋仍 FAIL/diff A-B/sweep/selfcheck/非 HDL 題預設 spice/相對 roots 依賴源/ADB 回饋政策/verify 路徑 rc 2/metric 層/平台閘)"
+    ok "agentbench selftest:harness 十八斷言(good→PASS/bad→FAIL/run 無產物→FAIL/report+依題/check/feedback 洩漏邊界/feedback 失敗情境/rounds+AB1b/不吃回饋仍 FAIL/diff A-B/sweep/selfcheck/非 HDL 題預設 spice/相對 roots 依賴源/ADB 回饋政策/verify 路徑 rc 2/metric 層/平台閘)"
 else
     bad "agentbench selftest(見 $WORK/agentbench-selftest.log)"
 fi
@@ -550,7 +550,38 @@ if "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
         tools/agentbench/taskpack/demo/cocotb2-demo \
         tools/agentbench/taskpack/demo/cocotb2-demo/selftest/bad.sv \
         --agent gate --results "$ABD" > "$ABD/c2-bad.log" 2>&1; then
-    ok "cocotb2 verifier:demo 題 good→PASS / bad→FAIL(AB2 同款機判路)"
+    # sweep 路徑(同 build 多跑、逐跑落 VCD):demo 題複製一份 + plusargs sweep ×10
+    # (AB_SWEEPS 預設)— good 須 PASS tests=10;bad 須 FAIL、feedback 帶 ≥2 個失敗情境
+    SW="$ABD/c2-sweep"; rm -rf "$SW"; mkdir -p "$SW"
+    cp -R tools/agentbench/taskpack/demo/cocotb2-demo "$SW/pack"
+    if ! "$STAGE_ROOT/bin/python3" - "$SW/pack/task.yaml" <<'EOF'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+key = '    expect: "^PASS tests="\n'
+assert s.count(key) == 1, "cocotb2-demo task.yaml 形態變了(sweep gate 接管點)"
+open(p, "w").write(s.replace(key, key + '    plusargs: "N 1 3"\n'))
+EOF
+    then bad "cocotb2 sweep gate:task.yaml 接管失敗(後續 sweep 檢查一併失效)"; fi
+    if "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify "$SW/pack" \
+           tools/agentbench/taskpack/demo/cocotb2-demo/selftest/good.sv \
+           --agent gate --results "$ABD" > "$SW/good.log" 2>&1 \
+       && ! "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify "$SW/pack" \
+           tools/agentbench/taskpack/demo/cocotb2-demo/selftest/bad.sv \
+           --agent gate --results "$ABD" > "$SW/bad.log" 2>&1; then
+        rd="$(sed -n 's/^run dir: //p' "$SW/bad.log" | tail -1)"; rd="${rd:?}"
+        rg="$(sed -n 's/^run dir: //p' "$SW/good.log" | tail -1)"; rg="${rg:?}"
+        ntr="$(ls "${rd:?}/trace-cocotb2/" | wc -l | tr -d ' ')"
+        "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py feedback "$SW/pack" "$rd" > "$SW/fb.md" 2>&1
+        nctx="$(grep -c '^### ' "$SW/fb.md" || true)"
+        if [ "$ntr" = 10 ] && [ "$nctx" -ge 2 ] && grep -q '^PASS tests=10 ' "${rg:?}/log-cocotb2.txt"; then
+            ok "cocotb2 verifier:demo 題 good→PASS / bad→FAIL(AB2 同款機判路)+ sweep 路徑 ×10 逐跑落追蹤、feedback 失敗情境 ×$nctx"
+        else
+            bad "cocotb2 verifier sweep 路徑(追蹤 $ntr/10、情境 $nctx;見 $SW/)"
+        fi
+    else
+        bad "cocotb2 verifier demo 對拍(見 $ABD/c2-good.log c2-bad.log $SW/)"
+    fi
 else
     bad "cocotb2 verifier demo 對拍(見 $ABD/c2-good.log c2-bad.log)"
 fi

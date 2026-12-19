@@ -518,3 +518,86 @@ work 檔 mtime vs 最終 verify 時間)**:
   `tl2_timing.out`;洩漏稽核 `tl2_leak_audit.py` → `tl2_leak_audit.out`
 - 每題工作目錄 `_builds/probe/tl2/<task>/{work,a1}/`(`a1/final-budget45/` = 預算點快照、
   `a1/final/` = 終態快照、`a1/selfcheck.jsonl`)
+
+## 11. 生成側上限實測(toolloop-3;2026-12-19;**中途中止、變因無效**)
+
+> **一句話**:變因 = 任務書加「單次回覆寫檔 ≤ 150 行」+ 預算放寬 75 分 / 硬停 105 分 +
+> runner 端工具呼叫硬上限 25。14 題只收了 6 題就依指示中止:**0 / 6**(45 分口徑 0 / 5、
+> 75 分口徑 0 / 2),單回應 ≥ 5 萬 token 仍有 9 次、寫滿 128k 4 次。**變因沒有達到目的**;
+> 63 題面分數不變(仍為 toolloop-2 的 53 / 63),`comparable: no`。
+
+### 11.1 協定(分數標籤 `toolloop-3 / assert + sc / 1 輪 / variant high / 寫檔 ≤150 行`)
+
+- **變因(生成側)**:任務書加「單次回覆寫檔 ≤ 150 行(更長的檔先骨架再 Edit 逐段補)、
+  不逐項展開推導」;預算 45 → **75 分**、硬停 90 → **105 分**;runner 端 `sc` 包裝加呼叫
+  硬上限 25(§10 的 2 題超額對策)。其餘同 toolloop-2(起點 = 同 14 個 FAIL 題、`variant high`、
+  agent 定義 `subagent-glm54-high`、`sc` 上限 20)。
+- **並發上限 2**:09:14 第一次開跑同時派 4 題,1 分鐘內 4 個全部 `[1302][Rate limit reached]`
+  (usage DB `error_type=rate_limited`),連主 session 都被限 → 作廢、`a1/` 清空、不計;
+  14:09 以並發 2 重開(見 pitfalls)。
+- **中止**:16:24 依使用者指示停(interrupt_controller 派 21 分時 TaskStop → 快照收案,**不是**
+  自然終態);其餘 8 題從未派(microcode_sequencer、perf_counters、simple_spi、
+  static_branch_predict、vga_controller、wb2ahb、ahuja、analog mux — 工作目錄 / 任務書備好、`a1/` 空)。
+
+### 11.2 逐題結果(中止時;6 題)
+
+| 題 | 收案 | 用時 | 自檢 | 45 分點 | 75 分點 | 終態 | toolloop-2 同題 |
+|---|---|---|---|---|---|---|---|
+| String_to_ASCII_0001 | 14:26 DONE | 17 分 | 8(sim 7 / compile 1)| FAIL | — | FAIL / tb-fail | **PASS** |
+| axi_stream_upscale_0001 | 14:34 DONE | 8 分 | 5 | FAIL | — | FAIL / tb-fail | FAIL |
+| 64b66b_encoder_0022 | 15:54 硬停 | 105 分 | 8(compile 4 / synth 4;面積閘全未過)| FAIL | FAIL | FAIL / tb-fail | FAIL |
+| digital_stopwatch_0012 | 16:03 DONE | 89 分 | 7 | FAIL | FAIL | FAIL / tb-fail | FAIL |
+| hebbian_rule_0012 | 16:15 DONE | 20 分 | 7 | — | — | FAIL / tb-fail | FAIL |
+| interrupt_controller_0014 | 16:24 被停 | 21 分 | 8 | — | — | FAIL / tb-fail(快照)| FAIL |
+
+### 11.3 量到的數字(usage DB;6 個有效 agent、92 個模型請求)
+
+| 指標 | toolloop-3(已收 6 題)| toolloop-2(全 14 題)|
+|---|---|---|
+| 終態 PASS | **0 / 6** | 同 6 題 1 / 6;全 14 題 4 / 14 |
+| 45 分口徑 / 75 分口徑 | 0 / 5、0 / 2 | 45 分口徑 1 / 14 |
+| token 合計(in + out)| **8.62M**(7.40M / 1.22M)| 50.1M |
+| 單回應 out ≥ 5 萬 token | **9**(5 + 4 筆寫滿)| 23 |
+| `finish_reason = length` | **4**(encoder 1、stopwatch 3;合計 97 分)| 7 |
+| 請求時長 p50 / max;等首 token 中位 | 11 s / 1848 s;**2 s** | 16 / 1667 s;2 s |
+| 完成請求的時間拆分 | 等首 token 4 分 / 生成 **148 分(97%)** | 14% / 86% |
+| 工具呼叫(每題)| 22–32,**無超額**(硬上限 25 為自檢呼叫面)| 2 題超額(49 / 65)|
+
+### 11.4 判讀(樣本 6 題,不是定論)
+
+1. **任務書的長度紀律擋不住單回應大輸出**:「≤ 150 行」對生成階段沒有強制力,前 4 題就
+   9 筆 ≥ 5 萬 token;時間拆分從 86% 生成變成 97% 生成 — 失敗面仍是「寫太長到死」(§10.4 第 3 點)。
+2. **預算放寬到 75 分沒有帶來翻轉**:到點的 2 題 75 分口徑皆 FAIL;String_to_ASCII 從 PASS 退步。
+   同題總 token 較低(大回應變密、總量變少),兩件事分開記。
+3. **這 6 題不含 toolloop-2 翻轉的另外 3 題**(static_branch_predict、vga、analog mux 未派),
+   「0 / 6」不能直接對比「4 / 14」;但對「生成側任務書紀律」這個變因,無效的證據已足夠。
+4. **下一個變因必須是 runner / 平台端強制**(單回應輸出上限、工具呼叫硬上限),不是再改任務書;
+   更值得先測的是 §10.4 第 4 點的 **SL5-b ③(回饋帶可重現情境)** — harness 側已落地(§11.5),
+   agent 面實跑未做。
+5. 收尾未做:`tl3_merge.sh` / 全量重驗 / 對帳 / 洩漏稽核(實驗中止,63 題面無新的合併終態;
+   逐題收案帳 `ledger_tl3.tsv` 與 §11.2 一致)。用量腳本 = `tl3u_model_usage.py` /
+   `tl3u_timing.py`(agent id 已換成 tl3 的 6 個;原 `tl3_*.py` 的 id 清單仍是 tl2 的)。
+
+### 11.5 SL5-b ③ harness 側落地(2026-12-19;`ab.py feedback` 失敗情境)
+
+- **做什麼**:cocotb 面的 verifier 每次模擬落一份 VCD(`$dumpvars(1, <top>)` = 交付設計的
+  頂層訊號:埠 + 頂層內部訊號),`feedback --level assert` 對每個失敗測例(最多 3 個)列
+  「失敗時刻前最後 24 個變化點」+ 窗口起點的基準值 = agent 可在自己 TB 重現的刺激面。
+  邊界:輸入 = TB 的刺激、輸出 = agent 這一版的輸出;不含 TB 原始碼 / 私有名 / 期望值。
+  `outcome` 級、PASS 的 verifier 不回;`--no-trace` 不落檔。
+- **為什麼是這個形狀**:§9–§10 的 FAIL 題回報幾乎都自帶「這是推論、隱藏 TB 看不到」—
+  assert 級只給第一個失敗點的訊息,修完之後的行為是盲測。失敗情境把「TB 在失敗前給了什麼」
+  變成可重放的面,不改變評分面(verifier 判定邏輯零動)。
+- **成本**:CVDP 實測(String_to_ASCII / stopwatch / hebbian / encoder)VCD 1–32 KB、
+  wall 差 < 0.1 s;selftest 第 18 斷言(合成 VCD 的格式與邊界 + 真 cocotb2 管線 FAIL 帶 / PASS 不帶 /
+  `--no-trace` 不落檔)。
+- **未量**:agent 面實跑(toolloop-4 = 同 14 題、同 toolloop-2 協定、只換回饋帶失敗情境);
+  tb-print 面(RTLLM / VeriScope 的 sim-iverilog)尚未接 — 其 TB 多半逐向量印期望值,需求較低。
+- **待決策**:8 題未派是否要續跑(並發 2 約 5–6 小時)— 建議不續跑 toolloop-3,直接排 toolloop-4。
+
+### 11.6 證據指針
+
+- 收案帳 `_builds/probe/ledger_tl3.tsv`;逐題事件 `_builds/probe/tl3_wave_map.txt`;時刻表 `tl3_sched.tsv`
+- 工作目錄 `_builds/probe/tl3/<task>/{work,prompt.md,sc,a1/}`(`a1/final-b45`、`a1/final-b75` = 分點快照、
+  `a1/final` = 終態快照、`a1/selfcheck.jsonl`);未派 8 題的 `a1/` 是空殼
+- 用量 `_builds/probe/tl3u_model_usage.py` → `tl3_dispatch_usage.{tsv,out}`;時間 `tl3u_timing.py` → `tl3_timing.out`

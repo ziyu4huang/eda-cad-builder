@@ -113,6 +113,49 @@ EOF
 FAIL tests=2 failures=1 errors=0
 $FR/solution/demo_counter.sv:7: syntax error
 EOF
+        # 失敗情境(SL5-b ③):log 以 AB-TRACE-BEGIN/END 分段 → 失敗測例對到該跑的 VCD
+        # (頂層訊號變化;標記行本身與 rundir 路徑不得進回饋)
+        mkdir -p "$FR/trace-cocotb2"
+        "$STAGE_ROOT/bin/python3" - "$FR" <<'EOF'
+import sys
+p = sys.argv[1]
+log = open(p + "/log-cocotb2.txt").read().splitlines()
+out, done = [], False
+for ln in log:
+    if "test_alpha failed" in ln and not done:
+        out.append("AB-TRACE-BEGIN %s/trace-cocotb2/trace-results.xml.vcd" % p)
+        out.append(ln)
+        out.append("AB-TRACE-END %s/trace-cocotb2/trace-results.xml.vcd" % p)
+        done = True
+    else:
+        out.append(ln)
+open(p + "/log-cocotb2.txt", "w").write("\n".join(out) + "\n")
+open(p + "/trace-cocotb2/trace-results.xml.vcd", "w").write("""$date
+	Sat Dec 19 16:00:00 2026
+$end
+$timescale
+	1ns
+$end
+$scope module demo_counter $end
+$var wire 1 ! clk $end
+$var wire 8 " a [7:0] $end
+$var wire 8 # out [7:0] $end
+$upscope $end
+$enddefinitions $end
+#0
+$dumpvars
+0!
+b00000000 "
+b00000000 #
+$end
+#10
+1!
+b00001010 "
+#20
+b00001111 #
+1!
+""")
+EOF
         cat > "$FR/log-cid007-lint.txt" <<'EOF'
 FAIL: cid007-lint verilator rc=1 errors=1 warnings=2
   | %Warning-UNUSEDSIGNAL: demo_counter.sv:44:25: Bits of signal are not used: 'temp_y'[31:16]
@@ -136,7 +179,7 @@ EOF
             for lvl in assert outcome; do
                 grep -qF -- "$pat" "$W/fb-$lvl.md" || {
                     cat "$W/fb-$lvl.md"
-                    die "agentbench selftest:feedback($lvl)應含「$pat」"; }
+                    die "agentbench selftest:feedback($lvl)應含「${pat}」"; }
             done
         done
         grep -qF 'FAIL ×1' "$W/fb-outcome.md" || {
@@ -154,12 +197,49 @@ EOF
         # assert 級獨有:TB 失敗訊息(cocotb 警示級日誌 + assertion 訊息 + tb-print FAIL 行)
         for pat in '[WARNING] mismatch expected=DEADBEEF got=0000' \
                    'AssertionError: got=DEADBEEF want=CAFEBABE' \
-                   'FAIL tb_sum5: y=14 expect=15 at n=5'; do
+                   'FAIL tb_sum5: y=14 expect=15 at n=5' \
+                   '### test_alpha @20.00ns' '@0.00ns  clk=0 a=0x00 out=0x00' \
+                   '@20.00ns  clk=1 out=0x0f'; do
             grep -qF -- "$pat" "$W/fb-assert.md" || {
-                cat "$W/fb-assert.md"; die "agentbench selftest:feedback(assert)應含「$pat」"; }
+                cat "$W/fb-assert.md"; die "agentbench selftest:feedback(assert)應含「${pat}」"; }
             grep -qF -- "$pat" "$W/fb-outcome.md" && {
-                cat "$W/fb-outcome.md"; die "agentbench selftest:feedback(outcome)不得含「$pat」"; }
+                cat "$W/fb-outcome.md"; die "agentbench selftest:feedback(outcome)不得含「${pat}」"; }
         done
+        grep -qF '失敗情境' "$W/fb-outcome.md" && { cat "$W/fb-outcome.md"; die "agentbench selftest:outcome 級不得帶失敗情境"; }
+        for pat in 'AB-TRACE' 'trace-cocotb2'; do
+            for lvl in assert outcome; do
+                if grep -qF -- "$pat" "$W/fb-$lvl.md"; then
+                    cat "$W/fb-$lvl.md"; die "agentbench selftest:feedback($lvl)不得出現「${pat}」(標記行 / rundir 路徑不回)"
+                fi
+            done
+        done
+        # 真 verifier 管線:cocotb2 的 FAIL 落 VCD、feedback 帶失敗情境;PASS 不帶;--no-trace 不落檔
+        TPC="$AB/taskpack/demo/cocotb2-demo"
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" verify "$TPC" "$TPC/selftest/bad.sv" \
+            --agent selftest --results "$W/c2" > "$W/c2-bad.log" 2>&1 && {
+            cat "$W/c2-bad.log"; die "agentbench selftest:cocotb2-demo bad 解應 FAIL"; }
+        set -- "$W"/c2/demo/cocotb2-demo/selftest/*/log-cocotb2.txt
+        [ -f "$(dirname "$1")/trace-cocotb2/trace-results.xml.vcd" ] || {
+            ls "$(dirname "$1")"; die "agentbench selftest:cocotb2 FAIL run 應落 trace-cocotb2/*.vcd"; }
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" feedback "$TPC" "$(dirname "$1")" > "$W/fb-c2.md" 2>&1 || {
+            cat "$W/fb-c2.md"; die "agentbench selftest:feedback(真 cocotb2 run)應產生成力"; }
+        for pat in '### count_five @21.00ns' '@20.00ns  clk=1 count=0x02 cnt=0x02' 'rst_n=1'; do
+            grep -qF -- "$pat" "$W/fb-c2.md" || { cat "$W/fb-c2.md"; die "agentbench selftest:真 cocotb2 回饋應含「${pat}」"; }
+        done
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" verify "$TPC" "$TPC/selftest/good.sv" \
+            --agent selftest --results "$W/c2" > "$W/c2-good.log" 2>&1 || {
+            cat "$W/c2-good.log"; die "agentbench selftest:cocotb2-demo good 解應 PASS"; }
+        set -- "$W"/c2/demo/cocotb2-demo/selftest/*/result.json
+        for rj in "$@"; do
+            grep -q '"overall": "PASS"' "$rj" || continue
+            "$STAGE_ROOT/bin/python3" "$AB/ab.py" feedback "$TPC" "$(dirname "$rj")" --out "$W/fb-c2-good.md" >/dev/null
+            grep -qF '失敗情境' "$W/fb-c2-good.md" && { cat "$W/fb-c2-good.md"; die "agentbench selftest:PASS 的回饋不得帶失敗情境"; }
+        done
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" verify "$TPC" "$TPC/selftest/bad.sv" \
+            --agent notrace --results "$W/c2" --no-trace > "$W/c2-nt.log" 2>&1 && {
+            cat "$W/c2-nt.log"; die "agentbench selftest:--no-trace 的 bad 解應 FAIL"; }
+        set -- "$W"/c2/demo/cocotb2-demo/notrace/*/
+        [ -e "$1/trace-cocotb2" ] && { ls "$1"; die "agentbench selftest:--no-trace 不得落追蹤檔"; }
         # (7) run --rounds 2(agent-in-loop):玩具 agent 第一輪交錯解 → FAIL → 回饋檔寫進
         #     work → 第二輪讀 AB_FEEDBACK 才改正解 → PASS;AB1b shim 計到 agent 的工具呼叫
         cat > "$W/toy_agent.sh" <<'EOF'
@@ -403,7 +483,7 @@ EOF
             > "$W/plat-report.md" 2>&1 || { cat "$W/plat-report.md"; die "agentbench selftest:report 應跑完"; }
         grep -qF '1 題(另 2 題平台略過,不計分):1 PASS / 0 FAIL' "$W/plat-report.md" || {
             cat "$W/plat-report.md"; die "agentbench selftest:report 應把平台略過題排除在 PASS/FAIL 之外"; }
-        ok="agentbench selftest:good→PASS、bad→FAIL、run 無產物→FAIL、report 計數+依題、check 乾淨→PASS/植入→抓到、feedback 洩漏邊界(outcome/assert)、rounds 迴圈 FAIL→PASS+AB1b 計數、不吃回饋→仍 FAIL、diff A/B(PASS→FAIL=rc1/自比零差)、sweep 逐題掃描、selfcheck 自檢(編譯/lint 閘同判定/sim 自備 TB/private 拒收/預算拒收/非 HDL 題預設 spice)、相對 --roots 依賴源不失效、adb 回饋政策(最終行 + 結構閘;隱藏檢查不回)、verify 路徑報錯 rc 2、metric 層 report、平台閘(非支援平台 SKIP rc 3 不計分 / --allow-platform 照常)"
+        ok="agentbench selftest:good→PASS、bad→FAIL、run 無產物→FAIL、report 計數+依題、check 乾淨→PASS/植入→抓到、feedback 洩漏邊界(outcome/assert)、feedback 失敗情境(cocotb 追蹤 → 失敗點前頂層訊號變化;PASS / outcome 不帶;--no-trace 不落檔)、rounds 迴圈 FAIL→PASS+AB1b 計數、不吃回饋→仍 FAIL、diff A/B(PASS→FAIL=rc1/自比零差)、sweep 逐題掃描、selfcheck 自檢(編譯/lint 閘同判定/sim 自備 TB/private 拒收/預算拒收/非 HDL 題預設 spice)、相對 --roots 依賴源不失效、adb 回饋政策(最終行 + 結構閘;隱藏檢查不回)、verify 路徑報錯 rc 2、metric 層 report、平台閘(非支援平台 SKIP rc 3 不計分 / --allow-platform 照常)"
         if [ -n "${SKIP_ZONE:-}" ]; then printf 'SKIP %s(%s)\n' "$ok" "$SKIP_ZONE"
         else printf '\033[32mPASS\033[0m %s\n' "$ok"; fi
         ;;

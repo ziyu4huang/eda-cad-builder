@@ -107,6 +107,15 @@ cid007 面(CVDP 官方 docker-compose 第二 service 的轉錄;SL3-B)— verifie
   - `assert`(預設)— outcome + TB 的失敗訊息:cocotb 警示/錯誤級日誌行、traceback
     末行的 assertion 訊息、TB 自印的 FAIL 行(= 自己跑 TB 會看到的失敗輸出;單一
     巨型測例的題只有這級才可行動)。
+  - **失敗情境**(`assert` 級、cocotb 面、verifier FAIL 時;2026-12-19 SL5-b ③):verifier 每次模擬
+    落一份 VCD 到 run dir 的 `trace-cocotb2/`(`$dumpvars(1, <top>)` = 交付設計的**頂層訊號**:
+    埠 + 頂層內部訊號;子模組內部不傾印),log 以 `AB-TRACE-BEGIN/END` 分段;回饋對每個失敗測例
+    (最多 3 個)列「失敗時刻前最後 24 個變化點」= agent 可在自己的 TB 重現的刺激面。
+    邊界:輸入 = TB 給的刺激、輸出 = agent 這一版的輸出、訊號名 = 它自己的識別字;不含 TB
+    原始碼 / 私有名 / 期望值。`outcome` 級與 PASS 的 verifier 不回;`verify/run/sweep --no-trace`
+    不落 VCD(落盤量 / 速度對照用)。iverilog 13 無 `bind` → dump 模組以第二個 root(`-s ab_dump`)
+    進樹、路徑走 `+ab_trace` plusarg;runner 關 waves 時 vvp 尾帶 `-none` 會連 `$dumpfile`
+    一起停 → driver 以 PATH 前置的 vvp 包裝濾掉該旗標。
   - 恆定不進:TB 原始碼、traceback 細節(`+ where …`)、INFO 級 TB 日誌、私有檔名/識別字
     (AB5 同一套 `_check_pack_names` 再濾一道);測例名稱去掉模組限定詞(= hidden TB
     檔名 stem)。各 verifier 行政策見 `ab.py` `_FB_POLICY`(未知 verifier 走最嚴)。
@@ -173,10 +182,12 @@ result.json;**工具呼叫計數 shim(AB1b)已落地**:`run` 的 agent 子程序
 
 ## selftest(verify gate)
 
-`agentbench.sh selftest` = 十七斷言:good 解 → PASS、bad 解 → FAIL、run 無產物 →
+`agentbench.sh selftest` = 十八斷言:good 解 → PASS、bad 解 → FAIL、run 無產物 →
 validity FAIL、report 計數 + 依題視圖、check 汙染檢查(乾淨目標 → PASS、植入私有名 →
 抓到)、feedback 洩漏邊界(合成 log:判定面會進,TB 原始碼/traceback/私有識別字不進;
-assert 級才含 TB 失敗訊息)、`run --rounds 2` 迴圈(玩具 agent 第一輪錯解 → 回饋 →
+assert 級才含 TB 失敗訊息)、feedback 失敗情境(合成 VCD:失敗測例對到該跑的追蹤、依宣告序
+列變化點,outcome 級與標記行 / rundir 路徑不進;真 cocotb2 管線:FAIL 落 `trace-cocotb2/*.vcd`
+且回饋帶情境、PASS 不帶、`--no-trace` 不落檔)、`run --rounds 2` 迴圈(玩具 agent 第一輪錯解 → 回饋 →
 第二輪正解 PASS,且計到 iverilog 呼叫)、不吃回饋的 agent 兩輪仍 FAIL、diff A/B
 (舊 PASS → 新 FAIL 報 1 題迴歸 rc 1;自比零差 rc 0)、sweep 逐題掃描(demo 4 題
 0 PASS,tb-fail ×2 + validity ×2)、selfcheck 自檢(lint 不乾淨的設計 → compile OK +

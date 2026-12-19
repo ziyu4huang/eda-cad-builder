@@ -282,6 +282,12 @@ Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也�
 | 同一份 `subagent-glm54-high` 定義,第一次派工的 usage DB 卻記 `variant=max`;不改變因就整輪照跑會量到舊組態 | agent 定義剛建 / 剛改,platform 的 profile 尚未熱載入,派工落到既有 profile | 每次派工後**先查 usage DB 的 `variant` 欄**(`session_id LIKE 'sess_subagent_agent_<id>%'`)再派其餘題;第一題當試派,variant 不對就停、清 `a1/`、不計(2026-12-19 toolloop-2 試派)|
 | analog 題的 agent 回報:`sc spice` 不帶 deck 就炸(`deck[@]: unbound variable`)且不扣次數;`sc` 無參數回 `OK — 不適用` | runner 端 `sc` 包裝用 `set -u` + 空陣列展開(`deck=(); ... "${deck[@]}"`,bash 3.2 對空陣列展開報 unbound);`ab.py selfcheck` 對非 HDL 題的 compile 回 0 +「不適用」是設計,但任務書寫「最後跑一次 `sc` 編譯必須 OK」 | runner 端包裝(`_builds/probe/tl_prep.sh` 的 `sc` 範本)對空陣列用 `${deck[@]+"${deck[@]}"}`;harness 端 `ab.py selfcheck` 非 HDL 題的預設 kinds 改成公開 deck 的 spice、compile 標「不適用」,selftest 第 17 斷言鎖住(2026-12-19 toolloop-2)|
 
+| toolloop-3 第一次開跑同時派 4 題,開派 1 分鐘內 4 個全部 `[1302][Rate limit reached for requests]`(usage DB `error_type=rate_limited`),連主 session 的請求也被限 | provider 對子代理同時連線有上限;toolloop-2 的「並發 ≤ 4」在當時沒撞上是運氣(離峰)| 子代理**並發上限 2**;派前查近 30 分鐘 rate_limited 計數必須為 0;被限流的實驗作廢、清 `a1/`、不計(2026-12-19)|
+| 任務書寫「單次回覆寫檔 ≤ 150 行、不逐項展開推導」,前 4 題仍出 9 筆單回應 ≥ 5 萬 token、4 筆寫滿 128k(toolloop-3) | 提示側的「長度紀律」對生成階段沒有強制力 — 模型在生成中不會回頭看任務書;放寬預算(45 → 75 分)也沒帶來翻轉 | 生成側上限要由**平台 / runner 端**強制(單回應輸出上限、工具呼叫硬上限 = runner 包裝計數器),不要靠任務書;變因無效就中途記帳,不要為了「跑完」再燒數小時(2026-12-19 中止,樣本 6 題)|
+| 要在 cocotb(iverilog)模擬落 VCD 卻開不出來:`bind` 直接 syntax error;加了 dump 模組也「VCD info: dumping is suppressed」 | iverilog 13 **不支援 `bind`**;cocotb runner 關 `waves` 時 vvp 命令列尾帶 `-none` = vvp 內建 dump 全停,**連使用者模組的 `$dumpfile/$dumpvars` 一起停**;runner 的 `waves=True` 走 FST(純 stdlib 解不了)且傾印全樹 | dump 模組當**第二個 root**(`build_args=["-s","ab_dump"]` + 來源檔;runner 的 `-s <top>` 只選一棵樹,多一個 `-s` 就多一棵)、路徑經 `+ab_trace=` plusarg 傳入(sweep 逐跑各自落檔);PATH 前置一個濾掉 `-none` 的 `vvp` 包裝(`exec` 真 vvp);`$dumpvars(1, <top>)` 只傾頂層 = 埠 + 頂層內部訊號(CVDP 實測 1–32 KB、wall 差 < 0.1 s;`cocotb2.sh`)|
+| `die "…應含「$pat」"` 炸 `pat\xxx: unbound variable`(訊息亂碼、看不到是哪條) | bash 3.2 把緊接變數名的**多位元組字元**(`」`)吃進變數名 → 查無此變數;該 die 行平時不執行,只在斷言失敗時現形 = 最需要訊息的時候沒訊息 | 字串內變數後面緊接中文 / 全形標點一律寫 `${pat}`;既有 die 行遇到就順手改 |
+| 改 selftest 的 heredoc 合成 log 後,一條既有斷言(交付檔編譯診斷行)無聲失效 | patch 的上下文行多帶一個前導空白 → 合成 log 的 `solution/x.sv:7: …` 變成有前導空白,行政策 `^(?:\S*/)?solution/` 不再匹配;heredoc 內**行首空白是資料的一部分** | 改 heredoc fixture 後 `git diff` 逐行看前導字元;合成 fixture 的關鍵行以 `grep -n '^solution/'` 之類錨住 |
+
 ## 教訓(流程面)
 
 1. 新增組件前先 `grep -rn "python3\|pkg-config\|ZLIB\|Boost" <src>/CMakeLists.txt <src>/configure.ac` — 上游對系統標頭的隱性依賴幾乎都在這幾個關鍵字附近。

@@ -3,16 +3,14 @@
 > 按「一件事一個勾」拆;完成即刪列並在 commit 說明。路線圖總覽見 README,
 > benchmark 面的差異清單見 [agent-benchmarks.md](agent-benchmarks.md) §3.3。
 
-## 下個 session 起點(2026-12-13 squash 後)
+## 下個 session 起點(2026-12-19)
 
-**已收口**:yosys v0.71 升級(內建 sv-elab,Ibex 可綜合)+ C 段 Linux 收口 + B 段消費端
-接線(ORFS + sky130 + KLayout;ORFS sky130hd/gcd e2e 全綠 + Magic DRC 0 + netgen LVS
-match)+ **A6 Ibex 進 OpenROAD(sky130hd e2e + Magic DRC 0;regression
-`e2e/orfs-ibex(-drc)`)**,兩平台斷網全綠(verify darwin 83、linux 全測
-66/0/0 @ `0f27cf090`、audit;詳 [sv-frontend.md](sv-frontend.md) 與
-tests/orfs/README.md)。
-**建議動線**:D1(RISC-V R0 組譯器,量小)→ E1(agent harness 骨架)→ B5(klayout
-CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
+**最新狀態**:交接文件 = [handoff.md](handoff.md)(每次交接整份覆寫;先讀它)。toolchain
+面穩定(兩平台斷網全綠 @ `cfdcba8da`,詳 [regression-baseline-*](regression-baseline-darwin-arm64.md));
+活躍帶在 §F 自我改進迴圈:toolloop-2 之後 63 題面 **53 / 63**,toolloop-3(任務書生成側
+紀律)中途作廢,SL5-b ③ harness 側已落地(`ab.py feedback` 失敗情境)。
+**建議動線**:toolloop-4(同 14 題、只換回饋帶失敗情境;並發 ≤ 2)→ 依結果決定 SL5-c 全量
+268 題;並行 = §G ADB agent 面 50 題 / RTLLM 40 題。動工前掃 pitfalls。
 
 ## A. 補上現代 SystemVerilog 前端(Ibex 能模擬、不能綜合)
 
@@ -152,12 +150,16 @@ CLI)→ B7(LVS 裝置級)。動工前掃 pitfalls。
       668 → 2 秒、時間佔比 69% → 14%(假設「每步思考量」成立、「併發排隊」不成立);但
       `finish_reason=length` 7 次復發、token **5.19M → 50.1M**(×9.6);工具呼叫超額 2 題
       (49 / 65,上限 40);對帳零差、洩漏 0、`harness-error=0` — 計畫 §1.2e / F26、探針報告 §10
-- [ ] SL5-b ④ 生成側上限(toolloop-2 之後的下一個變因):單回應輸出上限 / 任務書把大檔拆步
-      (F10 生成側:`length` 7 次、23 個單回應 ≥ 5 萬 token);**工具呼叫上限改由 runner 端計數器
-      強制**(本輪 2 題超額);**預算放寬 60–75 分**再量一次(4 個翻轉 3 個在 58–86 分才收案);
-      SL2 重審題保留 digital_stopwatch_0012(TB 不印期望值;本輪仍 FAIL)
-- [ ] SL5-b ③ 回饋要帶「可重現的失敗情境」:assert 級回饋寫不出會紅的 TB(自備 TB 自證,
-      計畫 F24)— 公開面參考向量 / 失敗情境描述(候選 SL2 / 回饋通道變因)
+- [ ] SL5-b ④ 生成側上限 — **toolloop-3 中途作廢(2026-12-19;探針報告 §11)**:變因 = 任務書
+      「單次寫檔 ≤ 150 行」+ 預算 75 / 硬停 105 分 + runner 端 `sc` 硬上限 25;14 題收 6 題即依指示
+      中止 → **0 / 6**(45 分口徑 0 / 5、75 分口徑 0 / 2),單回應 ≥ 5 萬 token 仍 9 次、`length` 4 次、
+      String_to_ASCII 從 PASS 退步 → **任務書的長度紀律對生成階段無強制力、放寬預算無翻轉**。
+      殘項:單回應輸出上限須由平台 / runner 端強制(F10 生成側);剩 8 題不續跑;子代理並發上限 = 2
+- [ ] SL5-b ③ 回饋帶「可重現的失敗情境」:**harness 側 ✅ 2026-12-19**(`ab.py feedback` assert 級
+      對 cocotb 面每個失敗測例列失敗點前最後 24 個頂層訊號變化 + 基準值 = 可在自己 TB 重現的刺激;
+      verifier 落 `trace-cocotb2/*.vcd`,CVDP 實測 1–32 KB、wall 差 < 0.1 s;outcome 級 / PASS 不回、
+      `--no-trace` 關;selftest 第 18 斷言;探針報告 §11.5)。**agent 面未量** = toolloop-4
+      (同 14 題、同 toolloop-2 協定,只換回饋帶情境;並發 ≤ 2);tb-print 面(RTLLM / VeriScope)未接
 - [x] ahuja pack 公開 deck ✅(2026-12-17 `44f8efa14` 補進 3 個 `tb_*.spi`;toolloop-2 任務書已帶「跑公開 testbench」)
 - [ ] SL5-c 全量 268 題面的 agent run(成本 = 億級 token;先跑 SL5-b 再排)
 

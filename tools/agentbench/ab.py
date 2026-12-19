@@ -18,7 +18,8 @@
 #         (= 由 result.json + verifier log 產「洩漏受限回饋包」;level=outcome →
 #          verifier 判定行 / 測例名稱與通過失敗 / 交付檔的編譯.lint 診斷;
 #          level=assert(預設)→ 另加 TB 失敗訊息。TB 原始碼、traceback 細節、
-#          私有識別字一律不進)
+#          私有識別字一律不進;cocotb 面另帶「失敗情境」= 失敗點前最後 N 個頂層
+#          訊號變化(verifier 落的 VCD;--no-trace 關),可在自己的 TB 重現)
 #   report [--results DIR]              (彙總 result.json → markdown 表 + 依題分數)
 #   sweep  [--roots DIR...] --cmd 'SHELL CMD' --agent <name> [--results DIR]
 #         (= 對所有 taskpack 逐題跑 run — 基線掃描;兩次 sweep 的零差對照 = diff)
@@ -39,6 +40,7 @@
 import argparse
 import collections
 import glob
+import gzip
 import json
 import os
 import re
@@ -253,6 +255,10 @@ def _run_verifiers(tp_dir, tp, rundir, budget_seconds):
             'AB_PORTS': v.get('ports', ''),          # 埠面清單(ngspice-sky130 結構閘)
             'AB_METRIC': metric_f,                   # metric 層 JSON 輸出路徑(verifier 可選寫)
         })
+        if TRACE and _FB_POLICY.get(v['name']) == 'cocotb':     # 失敗情境的追蹤面(見 _fb_trace_context)
+            trace_dir = os.path.join(rundir, 'trace-%s' % v['name'])
+            os.makedirs(trace_dir, exist_ok=True)
+            env['AB_TRACE_DIR'] = trace_dir
         t0, verdict, err = time.time(), 'FAIL', None
         proc = subprocess.Popen(['bash', script], cwd=rundir, env=env,
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -788,10 +794,155 @@ def _fb_dedupe(lines):
     return [ln if n == 1 else '%s  ×%d' % (ln, n) for ln, n in out]
 
 
+# == 失敗情境(SL5-b ③:回饋帶可重現的失敗情境)==================================
+# assert 級只給「第一個失敗點的訊息」→ agent 修完之後的行為仍是盲測(toolloop-1/2 的
+# FAIL 題幾乎都自帶「隱藏 TB 看不到」的殘留風險)。cocotb 面:verifier 開 AB_TRACE_DIR
+# 時每次模擬落一份 VCD($dumpvars(1, <top>) = 交付設計頂層訊號:埠 + 頂層內部訊號),
+# log 以 AB-TRACE-BEGIN/END 標記行分段;這裡對每個失敗測例取「失敗時刻前最後 N 個
+# 變化點」= agent 可在自己 TB 重現的刺激面。邊界:輸入 = TB 給的刺激、輸出 = 它
+# 自己這一版的輸出、訊號名 = 它自己的識別字;不含 TB 原始碼 / 私有名 / 期望值
+# (期望值仍只在 assertion 訊息裡)。outcome 級不回;verifier PASS 不回。
+TRACE = True                        # verify/run/sweep 的 --no-trace 關閉(落盤量對照用)
+TRACE_CHANGES = 24                  # 每個失敗測例回的最後 N 個變化點
+TRACE_MAX_TESTS = 3                 # 最多回幾個失敗測例的情境
+_FB_TRACE_BEGIN = re.compile(r'^AB-TRACE-BEGIN (\S+)')
+_FB_TRACE_END = re.compile(r'^AB-TRACE-END ')
+_FB_FAIL_TIME = re.compile(
+    r'^\s*([\d.]+)\s*(fs|ps|ns|us|ms|s)\s+(?:INFO|WARNING|ERROR|CRITICAL)\s+cocotb\.regression\s+'
+    r'(\S+)\s+(?:FAIL|failed)\s*$')
+_T_NS = {'fs': 1e-6, 'ps': 1e-3, 'ns': 1.0, 'us': 1e3, 'ms': 1e6, 's': 1e9}
+_VCD_TIMESCALE = re.compile(r'^\s*([\d.]+)\s*([fpmun]?s)\b')
+
+
+def _vcd_top_scope(path, top):
+    """讀 VCD,只取名為 top 的 module scope → (ns_per_unit, vars{id: (name, width)},
+    changes[(t_units, {id: value})])。changes 含 #0 的 $dumpvars 初值。"""
+    unit_ns, variables, changes = None, {}, []
+    in_top, want_ts, cur = False, False, None
+    opener = gzip.open if path.endswith('.gz') else open      # verifier 對 > 1 MiB 的 VCD 存 .gz
+    with opener(path, 'rt', errors='replace') as f:
+        for raw in f:
+            ln = raw.rstrip()
+            if want_ts:
+                m = _VCD_TIMESCALE.match(ln)
+                if m:
+                    unit_ns = float(m.group(1)) * _T_NS[m.group(2)]
+                want_ts = False
+                continue
+            if ln.startswith('$timescale'):
+                m = _VCD_TIMESCALE.match(ln[len('$timescale'):])   # 單行式 `$timescale 1ns $end`
+                if m:
+                    unit_ns = float(m.group(1)) * _T_NS[m.group(2)]
+                else:
+                    want_ts = True                               # iverilog 式:數值在下一行
+            elif ln.startswith('$scope'):
+                p = ln.split()
+                in_top = len(p) >= 3 and p[1] == 'module' and p[2] == top
+            elif ln.startswith('$upscope'):
+                in_top = False
+            elif ln.startswith('$var'):
+                p = ln.split()
+                if in_top and len(p) >= 5:
+                    variables[p[3]] = (p[4], int(p[2]))
+            elif ln.startswith('#'):
+                cur = {}
+                changes.append((int(ln[1:]), cur))
+            elif ln.startswith('$'):
+                continue
+            elif cur is not None and ln:
+                if ln[0] in '01xzXZ':
+                    ident = ln[1:]
+                    if ident in variables:
+                        cur[ident] = ln[0].lower()
+                elif ln[0] in 'bB':
+                    val, _sep, ident = ln[1:].partition(' ')
+                    if ident in variables:
+                        cur[ident] = val.lower()
+    return unit_ns, variables, changes
+
+
+def _trace_fmt(width, val):
+    if width <= 1:
+        return val
+    if 'x' in val or 'z' in val:
+        return '0b' + val
+    return '0x%0*x' % ((width + 3) // 4, int(val, 2))
+
+
+def _trace_t(ns):
+    """時間行的單位:≥ 1 ms 用 ms、≥ 1 µs 用 µs、其餘 ns(碼錶題的 1 Hz 時脈一輪 = 1e8 ns)。"""
+    if ns >= 1e6:
+        return '%.2fms' % (ns / 1e6)
+    if ns >= 1e3:
+        return '%.2fus' % (ns / 1e3)
+    return '%.2fns' % ns
+
+
+def _fb_trace_context(text, rundir, top, max_lines, priv):
+    """assert 級:cocotb 面每個失敗測例的「失敗點前最後 N 個變化點」。回 markdown 行。"""
+    cur_trace, fails = None, []
+    for raw in text.splitlines():
+        m = _FB_TRACE_BEGIN.match(raw)
+        if m:
+            cur_trace = None if m.group(1) == '-' else m.group(1)
+            continue
+        if _FB_TRACE_END.match(raw):
+            cur_trace = None
+            continue
+        m = _FB_FAIL_TIME.match(raw)
+        if m and cur_trace and len(fails) < TRACE_MAX_TESTS:
+            fails.append((float(m.group(1)) * _T_NS[m.group(2)], m.group(3), cur_trace))
+    if not fails or not top:
+        return []
+    out = ['## 失敗情境(模擬追蹤:交付設計頂層訊號在失敗點前的變化 — 可在你自己的 TB 重現的刺激)',
+           '- 輸入 = TB 給的刺激、輸出 = 你這一版的輸出;時間 ns;向量 = 十六進位'
+           '(寬度見訊號宣告;含 x/z 者給 0b 原值)']
+    cache, budget = {}, max(8, max_lines // len(fails))
+    for t_fail, name, path in fails:
+        # 標題 = 測例名(去模組限定詞,同 regression 行的處理)→ 不過私有名過濾(與該行同一規則)
+        out.append('### %s @%s' % (_FB_QUALIFIER.sub('', name), _trace_t(t_fail)))
+        if not os.path.isfile(path):
+            out.append('- (無追蹤檔)')
+            continue
+        if path not in cache:
+            cache[path] = _vcd_top_scope(path, top)
+        unit_ns, variables, changes = cache[path]
+        if not unit_ns or not changes:
+            out.append('- (追蹤檔無頂層 %s 的訊號)' % top)
+            continue
+        order = {k: i for i, k in enumerate(variables)}       # 同一時刻多訊號 → 依宣告序
+        idx = -1
+        for i, (t, _c) in enumerate(changes):
+            if t * unit_ns <= t_fail + 1e-9:
+                idx = i
+            else:
+                break
+        start = max(0, idx - TRACE_CHANGES + 1)
+        state = {}
+        for _t, c in changes[:start]:
+            state.update(c)
+        # 基準 = 窗口起點前每個訊號的最後值(沒在窗口內變的訊號也要有值才重現得了)
+        base = ['%s=%s' % (variables[k][0], _trace_fmt(variables[k][1], v))
+                for k, v in state.items()]
+        if base:
+            out.append('  基準 @%s:%s' % (_trace_t(changes[start][0] * unit_ns), ' '.join(base)))
+        lines = []
+        for t, c in changes[start:idx + 1]:
+            if c:
+                lines.append('  @%s  %s' % (_trace_t(t * unit_ns), ' '.join(
+                    '%s=%s' % (variables[k][0], _trace_fmt(variables[k][1], c[k])) for k in sorted(c, key=order.get))))
+        if len(lines) > budget - 1:
+            lines = lines[-(budget - 1):]
+        out += lines or ['  (失敗點前無訊號變化)']
+    out.append('')
+    return [ln for ln in out if ln.startswith('### ') or not (priv and priv.search(ln))]
+
+
 def build_feedback(tp_dir, rundir, max_lines=80, level=FEEDBACK_LEVEL):
     """由 verify run dir(result.json + log-*.txt)產回饋包文字(markdown)。"""
     with open(os.path.join(rundir, 'result.json')) as f:
         r = json.load(f)
+    tp = load_yaml(os.path.join(tp_dir, 'task.yaml'))
     names = _check_pack_names(tp_dir, 8)
     priv = re.compile(r'\b(' + '|'.join(re.escape(n) for n in
                                        sorted(names, key=len, reverse=True)) + r')\b') \
@@ -807,6 +958,7 @@ def build_feedback(tp_dir, rundir, max_lines=80, level=FEEDBACK_LEVEL):
     b = r.get('budget', {})
     out += ['- 交付檔:%s' % (', '.join(r.get('solution', [])) or '(無)'),
             '- 驗證 wall:%ss / 預算 %ss' % (b.get('wall'), b.get('seconds_limit')), '']
+    ctx = []                       # 本次回饋是否帶了失敗情境(邊界說明只在有帶時列)
     for m in mets:
         out.append('## verifier %s — %s(%s)' % (m['name'], m['verdict'], m.get('class')))
         policy = _FB_POLICY.get(m['name'], 'tb-print')
@@ -830,12 +982,18 @@ def build_feedback(tp_dir, rundir, max_lines=80, level=FEEDBACK_LEVEL):
         if len(dedup) > max_lines:
             body.append('  …(另有 %d 行未列出)' % (len(dedup) - max_lines))
         out += body or ['  (無可回饋的診斷行 — 僅有判定)']
+        if policy == 'cocotb' and level == 'assert' and m['verdict'] != 'PASS':
+            top = next((v.get('top') for v in tp.get('verifiers', []) if v.get('name') == m['name']), None)
+            ctx = _fb_trace_context(text, rundir, top, max_lines, priv)
+            out += ctx
         out.append('')
     out.append('## 回饋邊界')
     if level == 'assert':
         out.append('- [WARNING]/[ERROR]、AssertionError 與 TB 自印的 FAIL 行 = testbench 對失敗的'
                    '說明(可能含期望值);其餘為判定面:verifier 判定行、測例名稱與通過/失敗、'
                    '你交付檔案的編譯/lint 診斷。')
+        if ctx:
+            out.append('- 失敗情境 = 模擬追蹤擷取的頂層訊號變化(輸入刺激 + 你的輸出),可在自己的 TB 重現。')
         out.append('- 不含 testbench 原始碼、traceback 細節、私有檔。')
     else:
         out.append('- 只含判定面:verifier 判定行、測例名稱與通過/失敗、你交付檔案的編譯/lint 診斷。')
@@ -1272,6 +1430,9 @@ def main(argv=None):
     signal.signal(signal.SIGTERM, _on_sigterm)
     ap = argparse.ArgumentParser(description='agentbench harness 核心(E1 骨架)')
     sub = ap.add_subparsers(dest='cmd', required=True)
+    def _no_trace(p):
+        p.add_argument('--no-trace', action='store_true',
+                       help='cocotb 面不落模擬追蹤(回饋就沒有失敗情境;落盤量 / 速度對照用)')
     v = sub.add_parser('verify', help='對 solution 跑 taskpack 的 verifier 們')
     v.add_argument('taskpack')
     v.add_argument('solution')
@@ -1280,6 +1441,7 @@ def main(argv=None):
     v.add_argument('--notes')
     v.add_argument('--allow-platform', action='store_true',
                    help='無視 task.yaml 的 platforms 閘(非支援平台照常評分;只供自檢 / 對照實驗)')
+    _no_trace(v)
     v.set_defaults(fn=cmd_verify)
     r = sub.add_parser('run', help='限時執行 --cmd 於 agent 沙箱(work),後接 verify')
     r.add_argument('taskpack')
@@ -1292,6 +1454,7 @@ def main(argv=None):
                    help='回饋包等級(assert = 判定面 + TB 失敗訊息;outcome = 僅判定面)')
     r.add_argument('--allow-platform', action='store_true',
                    help='無視 task.yaml 的 platforms 閘(非支援平台照常跑 agent + 評分)')
+    _no_trace(r)
     r.set_defaults(fn=cmd_run)
     f = sub.add_parser('feedback', help='由 verify run dir 產生洩漏受限回饋包')
     f.add_argument('taskpack')
@@ -1314,6 +1477,7 @@ def main(argv=None):
     s.add_argument('--results', default=DEFAULT_RESULTS)
     s.add_argument('--allow-platform', action='store_true',
                    help='無視 task.yaml 的 platforms 閘(非支援平台照常跑 agent + 評分)')
+    _no_trace(s)
     s.set_defaults(fn=cmd_sweep)
     d = sub.add_parser('diff', help='SL4 A/B:舊 vs 新 results 的依題分數逐題 diff')
     d.add_argument('old')
@@ -1341,6 +1505,9 @@ def main(argv=None):
                    help='識別字最小長度(濾掉 tb/top 這類通用短名)')
     c.set_defaults(fn=cmd_check)
     a = ap.parse_args(argv)
+    if getattr(a, 'no_trace', False):
+        global TRACE
+        TRACE = False
     return a.fn(a)
 
 
