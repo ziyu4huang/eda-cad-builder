@@ -239,10 +239,12 @@
       FVEval = Apache-2.0 已驗;razavi-bench = 自訂分層待細讀;VeriThoughts / 
       assertion_data_for_LLM 無 license = 拒收留痕)。DFT/CDC 缺口確認真空白
       (觀察 Si2 LBC / 自造二擇一)
-- [ ] RTLLM **v2.1 追新**(上游 2026-08):40→50 題 + 分類;v2.1 修正 design
-      descriptions / testbenches → 既有 10 題技術性拒收(官方解不過 iverilog TB / 
-      模組名不符)有機會直接回收;`vendor/src/rtllm-fixture/` 重抓 v2.1 pin → 
-      `make_rtllm_taskpack.sh` 重錄 → 全量雙向自檢
+- [ ] RTLLM **拒收題回收評估**(2026-12-20 更正:快照 pin `51ed553d0` = 上游 v2.1 HEAD,
+      已無版本可追;40/50 的缺口 = 10 題技術性拒收,上游 v2.1 仍未修):逐題檢視 8 題
+      「官方參考解不過 iverilog TB」— 若屬 vcs/iverilog 語義差(TB 相容性)→ 轉錄器加
+      per-題 TB patch(決定性、記錄於轉錄器,upstream 換版時 rebase)= patch 慣例的
+      benchmark 版應用;若屬真設計錯誤 → 維持拒收。2 題模組名不符 → 評估 V2 正規化
+      放寬(正控自檢守門)。目標 40→50;全量雙向自檢照動線
 - [ ] CVDP **v1.2.2 對照追新**(上游活躍 + Si2 LBC 採用;HF dataset v1.1.0):對照
       上游全集(1500+ 級)與我們的 268 題,決定擴收面(注意 20 題 harness 問題未
       公開、reference solutions 未釋出 = 轉錄判分面要 re-derive)
