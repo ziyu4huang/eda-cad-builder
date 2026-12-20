@@ -1,0 +1,27 @@
+# tests/tools/autotest.sh 並行鎖可攜化:上游用 bash4 FD 語法 `exec {lock}<...` +
+# util-linux flock(macOS 兩者皆無 — darwin 系統 bash 3.2 報 `exec: {lock}: not
+# found`,2026-12-13 實證 8 個 .v suite 全炸)。改成 mkdir 原子鎖,語意等價:
+# 同樣序列化 cmp_tbdata 編譯;已知差異 = 鎖是輪詢(sleep 1)而非 flock 阻塞、
+# 且鎖內編譯失敗時也解鎖(原版 flock -u 在 exit 後不會跑到,新版較穩)。
+# 上游檔案:tests/tools/autotest.sh(autotest 並行 runner;regression.sh 依賴
+# _builds 建置樹,所以 patch 必須套在建置副本上)。
+--- a/tests/tools/autotest.sh
++++ b/tests/tools/autotest.sh
+@@ -26,11 +26,14 @@
+ abcprog="$toolsdir/../../yosys-abc"
+ yosysprog="$toolsdir/../../yosys"
+ 
+-exec {lock}<"$toolsdir"; flock "$lock" 1>&2
++# portable lock (was: bash4 `exec {lock}<...` + util-linux flock - neither exists
++# on bare macOS; see builder/yosys.sh)
++while ! mkdir "$toolsdir/.autotest_lock" 2>/dev/null; do sleep 1; done
+ if [ ! -f "$toolsdir/cmp_tbdata" -o "$toolsdir/cmp_tbdata.c" -nt "$toolsdir/cmp_tbdata" ]; then
+-	( set -ex; ${CXX:-g++} -Wall ${CPPFLAGS} ${CXXFLAGS:-} -o "$toolsdir/cmp_tbdata" "$toolsdir/cmp_tbdata.c"; ) || exit 1
++	( set -ex; ${CXX:-g++} -Wall ${CPPFLAGS} ${CXXFLAGS:-} -o "$toolsdir/cmp_tbdata" "$toolsdir/cmp_tbdata.c"; ) \
++		|| { rmdir "$toolsdir/.autotest_lock" 2>/dev/null; exit 1; }
+ fi
+-flock -u "$lock"; exec {lock}>&-
++rmdir "$toolsdir/.autotest_lock"
+ 
+ while getopts xmGl:wkjvref:s:p:n:S:I:A:Y:-: opt; do
+ 	case "$opt" in

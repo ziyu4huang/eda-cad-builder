@@ -41,7 +41,6 @@
 
 判定原則:改的是「上游源碼內容」→ 形態 1 或 2;改的是「建置/安裝產物」→ 形態 3。
 **尚未物化的已知項**(第二階段工程,現狀 = builder inline,語意上屬形態 1):
-yosys autotest.sh heredoc(bash4 鎖改寫;regression.sh 依賴 _builds 樹)、
 z3 `std_format_compat.h` 新增檔、boost build.jam 剔除、magic makedbh shebang、
 prjtrellis version.cpp 預置(生成物預置,近形態 3)。
 
@@ -76,6 +75,16 @@ prjtrellis version.cpp 預置(生成物預置,近形態 3)。
 - `0001-protobuf-config-mode.patch`:ortoolsConfig 強制 stock FindProtobuf(module
   mode)— module 建的 target 沒帶 utf8_range 傳遞,openroad 連結缺 `_utf8_range_*`
   符號 → 一律 CONFIG mode(我們的 protobuf 是 CMake 安裝)。
+
+### yosys(1)
+- `0001-autotest-mkdir-lock.patch`:`tests/tools/autotest.sh` 的並行鎖可攜化 — 上游用
+  bash4 的 `exec {lock}<…` + util-linux `flock`,macOS 兩者皆無(darwin bash 3.2 報
+  `exec: {lock}: not found`,8 個 .v suite 全炸)。改成 mkdir 原子鎖;語意等價(同樣序列化
+  cmp_tbdata 編譯),已知差異 = 輪詢而非阻塞、鎖內編譯失敗也解鎖。regression.sh 跑的是
+  `_builds` 的建置樹,所以 patch 必須套在建置副本上(2026-12-20 自 builder 的 python
+  heredoc 物化;與 heredoc 建出的檔逐位元組相同)。
+- 另有 builder 內**生成值預置**(不做 patch):`abc/.gitcommit` 寫入 v0.71 pin 的 abc
+  gitlink sha — 內容隨 pin 變動,patch 化會把 pin 烤進 diff,升級必衝突。
 
 ### xls(8;升級 XLS = 全系列重放,衝突比照檔內 note 重做)
 - `0001-grpc-cut.patch`:剪除 `xls/synthesis/yosys/yosys_synthesis_service` 的 grpc
