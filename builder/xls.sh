@@ -4,7 +4,7 @@
 #
 # 上游 Bazel-only(MODULE.bazel;依賴 grpc/boringssl 等重 deps)→ 離線路線:
 #   1. tools/gen_xls_cmake.py 已把 BUILD 閉包轉成 builder/xls-cmake/(commit 產物)
-#   2. 本腳本:prepare(複製 vendor → 建置副本)→ grpc 剪除 patch →
+#   2. 本腳本:prepare(複製 vendor → 建置副本)→ patch 系列(patches/xls/)→
 #      configure-time python 產生器(delay/area model lookup .cc)→
 #      兩段式 cmake(subprocess_helper 先行,再全量)→ install 到 stage
 #
@@ -14,25 +14,11 @@
 set -e
 src="$(prepare_src xls)"
 
-# grpc 剪除(套在建置副本;vendor pristine)— 見 patches/xls-grpc-cut.patch 與
-# patches/README.md:只留 in-process RunSynthesis/RunNextPNR/RunSTA
-patch -d "$src" -p1 < "$PATCHES_DIR/xls-grpc-cut.patch"
-# vendored abseil 20250512 與 XLS pin(上游用 20260107)的 API 相容補丁
-# (升 abseil 會迫使 protobuf→ortools→openroad 整條鏈重編;改 XLS 端一行式便宜)
-patch -d "$src" -p1 < "$PATCHES_DIR/xls-abseil-compat.patch"
-# StatusOr<T&>:2026 abseil 才有 → 改 owned 值(見 patches/README.md)
-patch -d "$src" -p1 < "$PATCHES_DIR/xls-statusor-ref.patch"
-# std::strong_ordering 比較器 → absl::strong_ordering(舊 btree 不吃 std 版)
-patch -d "$src" -p1 < "$PATCHES_DIR/xls-strong-ordering.patch"
-# subprocess.cc 是 Linux-only target(memfd);macOS guard + stub
-patch -d "$src" -p1 < "$PATCHES_DIR/xls-subprocess-linux-only.patch"
-# gcc 的 most-vexing-parse:宣告參數位置 IrAnnotatorRef(annotate) 被 parse 成
-# placeholder 宣告(clang 走 CTAD;見 patches/xls-gcc13-ctad.patch)
-patch -d "$src" -p1 < "$PATCHES_DIR/xls-gcc13-ctad.patch"
-# in-class template specialization(clang 擴充,gcc 嚴格拒收)→ if constexpr 合併
-patch -d "$src" -p1 < "$PATCHES_DIR/xls-inclass-specialization.patch"
-# in-class 宣告器帶模板實參(同上 clang 擴充家族;lazy_dag_cache.h)
-patch -d "$src" -p1 < "$PATCHES_DIR/xls-inclass-ctor-name.patch"
+# patch 系列:patches/xls/NNNN-*.patch 依檔名字典序套用(vendor pristine、套在建置副本;
+# 逐條理由見 patches/README.md — 0001 grpc 剪除(只留 in-process
+# RunSynthesis/RunNextPNR/RunSTA)、0002-0005 vendored abseil 20250512 相容、
+# 0006-0008 gcc 嚴格方言修正)
+for p in "$PATCHES_DIR"/xls/*.patch; do patch -d "$src" -p1 < "$p"; done
 
 # absl 20260107 加了 MutexLock(Mutex&) overload;20250512 只有指標版 — 把
 # 「以參考(裸識別子)呼叫」的 MutexLock 一律改成取址。負向 lookahead 避開

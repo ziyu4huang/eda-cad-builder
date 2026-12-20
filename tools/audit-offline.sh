@@ -103,6 +103,17 @@ else
     echo "PASS: vendor/src 無建置產物殘留"
 fi
 
+# patch 系列可重放性:patches/<comp>/NNNN-*.patch 必須能在 vendor/src/<comp>
+# (slim 基準樹)上乾淨重放 — pin 漂移或 patch 過時在此紅燈,升級上游前先過這關
+# (慣例與 rebase 流程見 patches/README.md;工具 tools/patch-replay.sh)
+if command -v patch >/dev/null 2>&1; then
+    if ! tools/patch-replay.sh --check-all; then
+        fails=1
+    fi
+else
+    echo "SKIP: patch 系列重放檢查(無 patch binary)"
+fi
+
 # 可重建檔案不得被追蹤(鐵則:本 repo 工具/run 會重生的檔案只活在工作樹 +
 # .gitignore)。實證:results.xml(cocotb 每跑重生)兩度被 add 掃進 git、pyyaml
 # 樹混進本機建置的 .pyc — 上游不會帶 cpython-3xx 位元碼,全是本機殘留。

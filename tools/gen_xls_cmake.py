@@ -177,7 +177,7 @@ KIND_ALIASES = {
 # registry/group 類以這些屬性聚合(等同 deps)
 AGGREGATE_ATTRS = ('passes', 'models')
 
-# 剪除的 target(grpc 服務面;builder/xls-patches/grpc-cut.patch 同步剪掉使用端)
+# 剪除的 target(grpc 服務面;patches/xls/0001-grpc-cut.patch 同步剪掉使用端)
 PRUNE_TARGETS = {
     'xls/synthesis:synthesis_service_cc_grpc',  # cc_grpc_library(grpc stub 生成)
     'xls/synthesis:synthesis_client',

@@ -87,22 +87,23 @@ cmd_check_units() { # P6:每個 tracked path 恰屬一 unit(A 凍結/B 活躍/D 
     # 來源→unit(含 D 資料類:serv 快照、asap7 fixture 來源快取;benchmark 來源快取 = B,
     # 與 cvdp-fixture 同規:veriscope / pdagent-open / iclayout / analoglayoutworld / adb / rtllm)
     awk -F'\t' '!/^#/ && NF>=4 && $4!="-" {n=split($4,a,","); for(j=1;j<=n;j++) print "S:" a[j], $3}' "$TSV" > "$mapf"
-    printf 'S:serv D\nS:ibex D\nS:asap7-pnr-fixture D\nS:cvdp-fixture B\nS:NEXTPNR_PIN.txt B\n' >> "$mapf"
+    printf 'S:serv D\nS:ibex D\nS:asap7-pnr-fixture D\nS:cvdp-fixture B\n' >> "$mapf"
     printf 'S:veriscope-fixture B\nS:pdagent-open-fixture B\nS:iclayout-fixture B\nS:analoglayoutworld-fixture B\nS:adb-fixture B\nS:rtllm-fixture B\n' >> "$mapf"
     # builder/<comp>.sh → unit
     awk -F'\t' '!/^#/ && NF>=3 {print "B:builder/" $1 ".sh", $3}' "$TSV" >> "$mapf"
-    # patches → 套用者的 builder unit(grep -l 找套用者)
-    local p b u
+    # patches/<comp>/NNNN-*.patch → builder unit(目錄名 = 組件名;慣例 patches/README.md)。
+    # 非目錄檔 = README.md / environment(執行期契約)記 H;含 .patch 的目錄若組件名
+    # 不在 TSV,消費端查無 unit 會 fail = 孤兒 patch 系列紅燈
+    local p u
     for p in patches/*; do
-        [ -f "$p" ] || [ -d "$p" ] || continue
-        case "$(basename "$p")" in README.md|environment) printf 'P:%s H\n' "$p" >> "$mapf"; continue ;; esac
-        b=$(grep -l "$(basename "$p")" builder/*.sh 2>/dev/null | head -1)
-        if [ -n "$b" ]; then
-            u=$(awk -F'\t' -v c="$(basename "${b%.sh}")" '!/^#/ && $1==c {print $3; exit}' "$TSV")
+        [ -e "$p" ] || continue
+        if [ -d "$p" ] && ls "$p"/*.patch >/dev/null 2>&1; then
+            u=$(awk -F'\t' -v c="$(basename "$p")" '!/^#/ && $1==c {print $3; exit}' "$TSV")
             printf 'P:%s %s\n' "$p" "${u:-?}" >> "$mapf"
+        else
+            printf 'P:%s H\n' "$p" >> "$mapf"
         fi
     done
-    printf 'P:patches/README.md H\nP:patches/environment H\n' >> "$mapf"
     local fails=0
     fails=$(git ls-files | awk -v mapf="$mapf" '
         BEGIN {

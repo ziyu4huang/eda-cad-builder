@@ -8,7 +8,9 @@ src="$(prepare_src ortools)"
 # 安裝版 ortoolsConfig 強制以 stock FindProtobuf(module mode)滿足 protobuf
 # 依賴 — module 建出的 target 沒帶 utf8_range 傳遞,openroad 連結會缺
 # _utf8_range_* 符號。改為一律 CONFIG mode(我們的 protobuf 是 CMake 安裝)。
-patch -d "$src" -p1 < "$PATCHES_DIR/ortools-protobuf-config-mode.patch"
+# patch 系列:patches/ortools/NNNN-*.patch 依檔名字典序套用(慣例見 patches/README.md;
+# 0001 = 上段 protobuf CONFIG mode)
+for p in "$PATCHES_DIR"/ortools/*.patch; do patch -d "$src" -p1 < "$p"; done
 # system_deps.cmake 硬性 find_package(BZip2 REQUIRED):macOS 靠 SDK 自帶
 # libbz2 蒙混,裸離線 Linux 無 libbz2-dev 直接爆 → 顯式指 vendored 靜態庫
 # (stock FindBZip2:REQUIRED_VARS = BZIP2_LIBRARIES + BZIP2_INCLUDE_DIR;

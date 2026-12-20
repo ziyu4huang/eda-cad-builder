@@ -11,9 +11,10 @@
 # (curl/libuv/expat/rhash…),連結成單一 cmake binary;前置只要 make+cc/c++
 set -e
 src="$(prepare_src cmake)"
-# slim 配合:Tests//Auxiliary/ 不進 repo,頂層 CMakeLists 無條件引用會炸
+# patch 系列:patches/cmake/NNNN-*.patch 依檔名字典序套用(慣例見 patches/README.md)
+# 0001 = slim 配合:Tests//Auxiliary/ 不進 repo,頂層 CMakeLists 無條件引用會炸
 # (configure_file(Tests/.NoDartCoverage) 還在 if(BUILD_TESTING) 之外)
-patch -d "$src" -p1 < "$PATCHES_DIR/cmake-slim-tree.patch"
+for p in "$PATCHES_DIR"/cmake/*.patch; do patch -d "$src" -p1 < "$p"; done
 cd "$src"
 # CMAKE_USE_OPENSSL=OFF:離線機無 libssl-dev,cmake 自身 bundled 傳輸庫的
 # TLS 關閉(macOS 是被 brew openssl 蒙混;我們零網路,無 TLS 需求)

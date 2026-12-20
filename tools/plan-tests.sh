@@ -159,10 +159,9 @@ plan_for_paths() {
                 comps="$comps${comps:+,}$comp"; continue ;;
         esac
         case "$path" in
-            patches/*.patch)
-                comp=$(grep -l "$(basename "$path")" builder/*.sh 2>/dev/null | head -1)
-                comp=${comp##*/}; comp=${comp%.sh}
-                [ -n "$comp" ] && comps="$comps${comps:+,}$comp"
+            patches/*/*.patch)
+                comp=$(echo "$path" | cut -d/ -f2)  # 目錄名 = 組件名(慣例 patches/README.md)
+                comps="$comps${comps:+,}$comp"
                 continue ;;
         esac
         case "$path" in
@@ -231,7 +230,7 @@ cmd_selftest() {
     check "單一builder"  "builder/openroad.sh"               BUILD "GROUP=toolchain,cmake,zlib,bzip2,readline,libffi,sqlite,python,eigen,boost,tcl,pcre2,swig,spdlog,lemon,cudd,abseil,protobuf,re2,ortools,yaml-cpp,opensta,openroad"
     check "z3連動xls"    "builder/z3.sh"                     BUILD "GROUP=toolchain,cmake,zlib,bzip2,readline,libffi,sqlite,python,eigen,spdlog,abseil,protobuf,re2,ortools,z3,xls"
     check "z3 suites"    "builder/z3.sh"                     SUITES "sby/bmc-z3,python/compileall,xls/hls,xls/synth-pnr,xls/gds"
-    check "xls patch"    "patches/xls-grpc-cut.patch"        BUILD "GROUP=toolchain,cmake,zlib,bzip2,readline,libffi,sqlite,python,eigen,spdlog,abseil,protobuf,re2,ortools,z3,xls"
+    check "xls patch"    "patches/xls/0001-grpc-cut.patch"   BUILD "GROUP=toolchain,cmake,zlib,bzip2,readline,libffi,sqlite,python,eigen,spdlog,abseil,protobuf,re2,ortools,z3,xls"
     check "vendor反查"   "vendor/src/z3/src/api/cpp/z3.cpp"  BUILD "GROUP=toolchain,cmake,zlib,bzip2,readline,libffi,sqlite,python,eigen,spdlog,abseil,protobuf,re2,ortools,z3,xls"
     check "tests/pnr"    "tests/pnr/gcd.sdc"                 SUITES "e2e/serv-pnr,xls/synth-pnr,xls/gds"
     check "tests/serv"   "tests/serv/top.sv"                 SUITES "e2e/serv-ecp5,e2e/serv-pnr,sby/serv_alu-yices"

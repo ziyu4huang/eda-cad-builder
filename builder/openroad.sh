@@ -13,20 +13,14 @@ src="$(prepare_src openroad)"
 mkdir -p "$src/third-party/abc"
 cp -Rp "$SRC_DIR/openroad-abc/." "$src/third-party/abc/"
 
-patch -d "$src" -p1 < "$PATCHES_DIR/openroad-skip-syn-slang.patch"
-# syn 的 C++ 引用(src/OpenRoad.cc、include/ord/OpenRoad.hh)一併移除
-patch -d "$src" -p1 < "$PATCHES_DIR/openroad-skip-syn-sources.patch"
-# USE_SYSTEM_OPENSTA 分支:補 Eigen/tcl 的 interface include(上游未覆測的路徑)
-patch -d "$src" -p1 < "$PATCHES_DIR/openroad-system-opensta-includes.patch"
-# 3dblox 裸名 yaml-cpp 在我們的 vendored 安裝路徑不會命中(上游靠 /usr/local
-# 預設搜尋)→ 改用 namespaced imported target 讓 INTERFACE include 正確傳播
-patch -d "$src" -p1 < "$PATCHES_DIR/openroad-yaml-cpp-namespaced.patch"
-# gui 的 OpenGL 只在 BUILD_GUI=ON 時才找(離線 Linux 不一定有 GL dev)
-patch -d "$src" -p1 < "$PATCHES_DIR/openroad-gui-opengl-optional.patch"
-# gui 的 icon/desktop 安裝改相對路徑(prefix=/ + DESTDIR 下絕對路徑被判 network path)
-patch -d "$src" -p1 < "$PATCHES_DIR/openroad-gui-relative-install.patch"
-# Python3 Development 改非 REQUIRED(BUILD_PYTHON=OFF 不用它;自含套件無系統 python-dev)
-patch -d "$src" -p1 < "$PATCHES_DIR/openroad-optional-python3.patch"
+# patch 系列:patches/openroad/NNNN-*.patch 依檔名字典序套用(慣例見 patches/README.md)
+# 0001-0002 = syn(slang)模組剪除(CMake + C++ 引用;綜合由 suite yosys 提供)
+# 0003 = USE_SYSTEM_OPENSTA 分支補 Eigen/tcl interface include(上游未覆測路徑)
+# 0004 = yaml-cpp 改 namespaced imported target(裸名在我們安裝路徑不命中)
+# 0005 = gui 的 OpenGL 延後到 BUILD_GUI=ON(離線 Linux 不一定有 GL dev)
+# 0006 = gui icon/desktop 安裝改相對路徑(prefix=/ + DESTDIR 判 network path)
+# 0007 = Python3 Development 非 REQUIRED(自含套件無系統 python-dev)
+for p in "$PATCHES_DIR"/openroad/*.patch; do patch -d "$src" -p1 < "$p"; done
 
 # swig(建置期生成 binding);OpenMP:macOS 需 brew libomp(無則 configure 明確報錯)
 # 套件 python 也放進 PATH:openroad 建置期的 messages 檢查腳本以 `env python3` 呼叫
