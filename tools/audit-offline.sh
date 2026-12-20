@@ -114,6 +114,21 @@ else
     echo "SKIP: patch 系列重放檢查(無 patch binary)"
 fi
 
+# taskpack 契約靜態檢查(嚴格版:verifier 殼必須已安裝)— 子代理在隔離工作樹自檢全綠、
+# 交回來的 pack 卻跑不了 ab.py 的形態實證過四種(缺 top 欄、純數字題名、殼不存在、
+# 沒執行權限),整合前由 tools/dispatch.ts 以整合前模式把關;這裡是主樹的最後一道。
+# 輸出寫檔再判定(鐵 5);tools/dispatch.ts selftest = 本閘的對照測試(壞題必擋)。
+lint_out="$(mktemp -t tp-lint)"
+set +e
+tools/taskpack-lint.sh > "$lint_out" 2>&1
+rc=$?
+set -e
+cat "$lint_out"; rm -f "$lint_out"
+if [ "$rc" -ne 0 ]; then
+    echo "FAIL: taskpack 契約檢查(rc=$rc)"
+    fails=1
+fi
+
 # 可重建檔案不得被追蹤(鐵則:本 repo 工具/run 會重生的檔案只活在工作樹 +
 # .gitignore)。實證:results.xml(cocotb 每跑重生)兩度被 add 掃進 git、pyyaml
 # 樹混進本機建置的 .pyc — 上游不會帶 cpython-3xx 位元碼,全是本機殘留。

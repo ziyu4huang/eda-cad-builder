@@ -294,7 +294,19 @@ Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也�
 | 在沒有初始化 submodule 的樹(git worktree、clone 後未 update)跑 `audit-offline.sh`,external 段報「mirror @ <HEAD> ≠ pin,請跑 fetch-external 更新 pin」 | `vendor/external/<name>` 是空目錄;`git -C <空目錄> rev-parse HEAD` **不會失敗**,而是往上找到外層 repo,回傳工作樹自己的 HEAD — audit 拿它比 pin 必不等,訊息指向「更新 pin」,照做會把 pin 改壞。原本的 SKIP 條件(`.git` 指標檔存在且 rev-parse 失敗)涵蓋不到「空目錄」形態 | external 段先驗該目錄**自己**是 git toplevel(`rev-parse --show-toplevel` 等於其實體路徑),不是就 SKIP 並提示 `git submodule update --init`;任何「`git -C` 失敗即未初始化」的判斷都要改成這種寫法(2026-12-20 派工工作樹實證)|
 | `results.xml`(cocotb 每跑重生)**兩度**被掃進 git;pyyaml 樹裡還混著本機建置的 `_pyyaml_pep517.cpython-315.pyc`(上游客不會帶 cpython-3xx 位元碼)| 兩者都是「工具跑一跑就重生」的產物,落在工作樹後 `git add` 整目錄/`-A` 掃描當新檔收走;只靠 `.gitignore` 擋不住「先被 add、之後才補 ignore」的順序,而 audit 原本的 vendor 純淨性段只抓 configure/CMake 家族,不抓 pyc 類 | 鐵則:**可重建的檔不進 git**。除名(results.xml `git rm --cached` + ignore;pyc 連磁碟刪)+ `.gitignore` 補 `*.pyc`/`*.orig`/`*.rej`/`*.swp`/`nohup.out` + `tools/audit-offline.sh` 加模式閘(pyc/pycache/results.xml 全域掃、o/a/so/log/orig 非vendor 掃)讓復發在驗收層紅燈;vendor 內 `-fixture` 來源快取(鐵則 3 慣例、版本重現性)不在此限(2026-12-20)|
 
-## 教訓(流程面)
+## 子代理派工與檢查閘(2026-12-20)
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| 子代理回報自檢全綠,整合後 `ab.py` 直接 Traceback / TypeError | 契約欄位缺漏(verifier 缺 `top`、純數字題名沒加引號被 YAML 讀成 int、verifier 殼不存在、腳本無執行權限);子代理在自己的簡化腳本上自檢,沒走正式路徑 | `tools/taskpack-lint.sh`(整合前模式由 `dispatch.ts integrate` 自動跑;主樹 audit 跑嚴格版);主 session 一律走 `ab.py` 對全數題重驗。動線見 `.agents/skills/eda-dispatch/` |
+| 壞掉的 patch 標頭檢查被 push | `tools/patch-replay.sh \| tail` — pipe 吃掉 rc;且 regex 把 `--- /dev/null` 也判成絕對路徑 | 判定一律「輸出寫檔 → 看 rc」(鐵則 5);`/dev/null` 標頭豁免 |
+| audit 新增段永遠綠 | 寫成 `cmd > f \|\| true; rc=$?` — rc 拿到 `true` 的 0 | `set +e; cmd; rc=$?; set -e`;**新閘必附負控**(放壞例必紅),且先 `ls` 確認壞例真的在、SKIP 不算通過 |
+| 隔離工作樹內 audit 報 external mirror pin 紅字 | 未初始化的 submodule 目錄是空的,`git -C <空目錄> rev-parse` 往上走到 worktree HEAD | pin 檢查先比對 `rev-parse --show-toplevel`,不同 → SKIP |
+| lint 首版 137 個紅字 | 把「磁碟上有未追蹤 `__pycache__`」當錯誤;又把上游 README 裡別人的 `/home/<作者>/` 當成帳號外洩 | 分清「我們的產物」與「別人的資料 / 執行期殘留」:前者只計數、由 audit 的 tracked 檔閘把關;E7 只擋本機使用者的路徑 |
+| 產物含 `/Users/<帳號>/…`,換機器 `--check` 全 mismatch | 轉錄器寫死本機使用者名稱當 needle | `getpass.getuser()` 動態取;產物一律 repo 相對路徑 |
+| 子代理做到一半消失 | provider 5 小時用量上限;4 個併發也會撞限流 | 主 session 接手(不要原地重派);併發 ≤ 2;報告先落盤 |
+
+
 
 1. 新增組件前先 `grep -rn "python3\|pkg-config\|ZLIB\|Boost" <src>/CMakeLists.txt <src>/configure.ac` — 上游對系統標頭的隱性依賴幾乎都在這幾個關鍵字附近。
 2. 凡是「macOS 過、Linux 掛」的標頭/連結錯誤,優先懷疑 **SDK 蒙混**(macOS SDK 自帶 zlib/tcl 等標頭),直接補 vendored 路徑,不要賭平台。

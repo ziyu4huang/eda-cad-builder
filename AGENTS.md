@@ -135,6 +135,13 @@ tmux server 與 agent session 無關,重啟 ZCode 不影響;macOS 重開機才�
 正控不過時照階梯做對照(轉錄 → 版本 → 平台 → 建置組態),不要照單一線索下結論;
 **verifier / 判定層一改,先前的自檢結果作廢**。
 
+### G. 把工作拆給多個子代理平行做
+載入 skill `.agents/skills/eda-dispatch/`:佇列 + 隔離工作樹(`tools/dispatch.ts`,並發預設 2、
+單純工作派 flash)→ 任務書必含條款(範本 `brief-template.md`)→ 整合前閘(`tools/taskpack-lint.sh`
+整合前模式、`tools/patch-replay.sh`)→ **主 session 走 `ab.py` 對全數題重驗**(子代理回報不是結論)
+→ audit → commit。動到共用程式(`ab.py`/`verify.sh`/`audit-offline.sh`)的項目不派。
+**新閘必附負控**;改整合前閘後跑 `bun tools/dispatch.ts selftest`。
+
 ## 驗收標準(改動完成 = 全部成立)
 
 1–3 可用 `tools/baseline.sh local` 一鍵跑完並自動對 commit 版 baseline 做 suite diff:

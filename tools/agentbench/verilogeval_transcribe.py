@@ -68,7 +68,10 @@ def rename_ref_to_top(src, stem):
 
 def check_no_abspath(txt):
     # 絕對路徑 / 本機暫存路徑拒收;repo 相對路徑(如 vendor/src/verilogeval-fixture/…)放行
-    for needle in ('/Users/', '/tmp/', '/var/', '/private/', 'huangziyu'):
+    # 本機帳號名動態抓(不寫死 — 寫死等於把某台機器的帳號 commit 進工具裡)
+    import getpass
+    me = getpass.getuser()
+    for needle in ('/Users/', '/tmp/', '/var/', '/private/', me):
         if needle in txt:
             return 'absolute_or_local_path(%s)' % needle
     return None

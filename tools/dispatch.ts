@@ -16,6 +16,7 @@
 //   bun tools/dispatch.ts drop <id>                移除工作樹
 //   bun tools/dispatch.ts watch                    執行中項目:耗時 / tmux / 報告尾
 //   bun tools/dispatch.ts brief <id>               印工作樹路徑與 allow 前綴(給任務書)
+//   bun tools/dispatch.ts selftest                 整合前閘的對照測試(壞題必擋、好題必放行)
 import { existsSync, mkdirSync, readFileSync, writeFileSync, symlinkSync, statSync } from "node:fs";
 import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { dirname, join, relative } from "node:path";
@@ -79,6 +80,35 @@ function changed(id: string): { list: string[]; del: string[] } {
         .filter((p) => !SHARED_LINKS.includes(p)); // 共用 symlink 是檔案,gitignore 的 /x/ 樣式比對不到
     return { list: [...mod, ...untracked], del };
 }
+// 整合前機器閘:子代理的回報不是結論。實證過的缺口 — task.yaml 缺 top 欄、純數字題名、
+// patch 標頭含絕對路徑 — 都是「看一眼就能判定」的契約問題,所以先於複製擋下來。
+// 輸出寫檔再讀、以回傳碼判定(spawnSync 直接給 rc;不用管線 — 管線會蓋掉非零 rc)。
+function gate(id: string, name: string, script: string, args: string[], cwd: string, env: Record<string, string>): void {
+    const log = join(STATE_DIR, `${id}-${name}.log`);
+    mkdirSync(STATE_DIR, { recursive: true });
+    const r = spawnSync("bash", [script, ...args], { cwd, env: { ...process.env, ...env }, encoding: "utf8", maxBuffer: 1 << 26 });
+    writeFileSync(log, (r.stdout || "") + (r.stderr || ""));
+    const lines = ((r.stdout || "") + (r.stderr || "")).trim().split("\n");
+    for (const l of lines.slice(0, 12)) console.log("  " + l);
+    if (lines.length > 12) console.log(`  …(全文見 ${log})`);
+    if (r.status !== 0) throw new Error(`整合前閘「${name}」不過(rc=${r.status})— 退回工作樹修正後重跑 finish / integrate`);
+}
+// 工作樹可能早於閘腳本進 repo(舊 worktree 沒有這支檔)→ 退回主樹的同一支腳本
+function gateScript(w: string, rel: string): string {
+    return existsSync(join(w, rel)) ? join(w, rel) : join(ROOT, rel);
+}
+
+function preIntegrateGates(id: string, list: string[], w: string): void {
+    // 整合前閘(任一不過 = 不複製任何檔):taskpack 契約 lint(整合前模式)+ patch 系列重放
+    const benches = [...new Set(list.filter((p) => p.startsWith("tools/agentbench/taskpack/")).map((p) => p.split("/")[3]))];
+    const series = [...new Set(list.filter((p) => p.startsWith("patches/")).map((p) => p.split("/")[1]))];
+    if (benches.length)
+        gate(id, "taskpack-lint", gateScript(w, "tools/taskpack-lint.sh"),
+            benches.map((b) => `tools/agentbench/taskpack/${b}`), w, { TP_ROOT: w, TP_LINT_PREINTEGRATE: "1" });
+    if (series.length)
+        gate(id, "patch-replay", gateScript(w, "tools/patch-replay.sh"), series, w, {});
+}
+
 function outOfScope(id: string, list: string[]): string[] {
     const { allow } = get(load(), id);
     return list.filter((p) => !allow.some((a) => p.startsWith(a)));
@@ -152,6 +182,7 @@ switch (cmd) {
         const w = wt(id);
         const { list, del } = changed(id);
         if (outOfScope(id, list).length) throw new Error("收案後又出現越界變更,先重跑 finish");
+        preIntegrateGates(id, list, w);
         sh(["git", "checkout", "HEAD", "--", ...del]);
         let n = 0;
         for (const p of list) {
@@ -191,6 +222,53 @@ switch (cmd) {
             console.log(`  變更檔數: ${changed(k).list.length}`);
         }
         if (!any) console.log("無執行中的工作項");
+        break;
+    }
+    case "selftest": {
+        // 閘自己的對照測試(沒被實際觸發過的檢查不可信):拋棄式工作樹裡放壞題 → 整合閘必擋;
+        // 換成好題 → 必放行。patch 標頭同理。結束時移除工作樹,主樹不留任何檔。
+        const sid = "selftest-gate";
+        const w = wt(sid);
+        if (existsSync(w)) { for (const l of SHARED_LINKS) { const t = join(w, l); if (existsSync(t)) sh(["rm", t]); } sh(["git", "worktree", "remove", "--force", w]); }
+        mkdirSync(WT_ROOT, { recursive: true });
+        sh(["git", "worktree", "add", "--detach", w, "HEAD"]);
+        for (const l of SHARED_LINKS) if (!existsSync(join(w, l))) symlinkSync(join(ROOT, l), join(w, l));
+        const pk = join(w, "tools/agentbench/taskpack/_gatest/t1");
+        mkdirSync(join(pk, "private"), { recursive: true });
+        writeFileSync(join(pk, "private/tb.v"), "module t; endmodule\n");
+        const good = ['task: "t1"', "bench: _gatest", "budget:", "  seconds: 60", "verifiers:", "  - name: sim-iverilog", "    tb: private/tb.v", "    top: t", "    dut: solution/*.v", "validity:", "  - glob: solution/*.v", ""].join("\n");
+        const badInt = good.replace('task: "t1"', "task: 7420");
+        const badTop = good.replace("    top: t\n", "");
+        let fails = 0;
+        const expect = (name: string, text: string, wantBlock: boolean) => {
+            writeFileSync(join(pk, "task.yaml"), text);
+            let blocked = false, why = "";
+            try { preIntegrateGates(sid, ["tools/agentbench/taskpack/_gatest/t1/task.yaml"], w); }
+            catch (e) { blocked = true; why = String(e); }
+            const ok = blocked === wantBlock && (!wantBlock || /taskpack-lint/.test(why));
+            if (!ok) fails++;
+            console.log(`${ok ? "ok  " : "FAIL"} ${name}: ${blocked ? "已擋" : "放行"}${why ? " — " + why.split("\n")[0].slice(0, 70) : ""}`);
+        };
+        expect("純數字題名(未加引號)", badInt, true);
+        expect("verifier 缺 top 欄", badTop, true);
+        expect("合格題(整合前模式:無殼只列 TODO)", good, false);
+        // patch 標頭:絕對路徑必擋、a/ b/ 相對形式放行(對 vendor/src/lemon 乾跑)
+        mkdirSync(join(w, "patches/lemon"), { recursive: true });
+        writeFileSync(join(w, "patches/lemon/0001-selftest-main.patch"), readFileSync(join(ROOT, "patches/lemon/0001-main.patch")));
+        const badHdr = join(w, "patches/lemon/0001-selftest-main.patch");
+        const orig = readFileSync(badHdr).toString();
+        const m = orig.toString().match(/^--- (a\/[^\t\n]+)/m);
+        if (!m) throw new Error("lemon 0001 標頭形態與預期不符");
+        writeFileSync(badHdr, orig.replace(m[0], `--- ${join(w, m[1])}`));
+        let blocked = false, why = "";
+        try { preIntegrateGates(sid, ["patches/lemon/0001-selftest-main.patch"], w); } catch (e) { blocked = true; why = String(e); }
+        const okP = blocked && /patch-replay/.test(why);
+        if (!okP) fails++;
+        console.log(`${okP ? "ok  " : "FAIL"} patch 標頭含絕對路徑: ${blocked ? "已擋" : "放行"}${why ? " — " + why.split("\n")[0].slice(0, 60) : ""}`);
+        for (const l of SHARED_LINKS) { const t = join(w, l); if (existsSync(t)) sh(["rm", t]); }
+        sh(["git", "worktree", "remove", "--force", w]);
+        console.log(fails ? `SELFTEST: ${fails} 項失敗` : "SELFTEST: ALL GREEN");
+        process.exitCode = fails ? 1 : 0;
         break;
     }
     case "brief": {

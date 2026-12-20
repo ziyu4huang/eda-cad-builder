@@ -18,7 +18,10 @@ description: 收錄外部 agent benchmark 進本 repo 的標準動線 — 授權
 | 「repo 沒 LICENSE」≠「資料沒授權」 | 找 HF / Dataverse 鏡像、base image 層、org 的其他 repo | PDAgent leaderboard repo 無 LICENSE,但 HF 有開源 dataset;ADB 的官方結構閘只在 base image 的 `/opt/…`,要經 registry API 拉層才拿得到 |
 | 二手數字會過時 | 題數 / 類別數 / PDK 數一律重數 | PDAgent「353 題 + 10 全流程」實為 343 題、主榜非 agentic;ICLayout「92 / 4 PDK」實為 165 / 13 |
 | 可機判面多大 | 逐類分:機判 vs LLM 評審 vs 商用工具 vs 純問答 | VeriScope 只收功能面;PDAgent 只有 PlaceReasoner 16 題可收;「sta 11 題」看似機判,實為有答案的全帶圖、無圖的全被抽空 = 0 |
-| 不收的理由要留痕 | 寫進判定表與 todo,不刪除候選 | TicTac / PDAgent leaderboard = 無 LICENSE;CLOSER = repo 未公開 |
+| 不收的理由要留痕 | 寫進判定表與 todo,不刪除候選 | TicTac / PDAgent leaderboard = 無 LICENSE;CLOSER = repo 未公開;RTL-Repo(單行補全、只比文字相似度)、OpenRTLSet(訓練資料集、無規格/TB)|
+| LICENSE 的**使用條款**不只看授權名稱 | 逐條讀,特別找「禁止再分發 / 禁止併入第三方 evaluation suite」 | razavi-bench = 授權條款 §3 明文禁止 → 不收(不是「開源所以可收」);AGPL / 授權未明的第三方內容 = 交使用者裁決,裁決寫進 NOTICE 與候選清單(HLS-Eval:使用者裁決照原樣收)|
+| 沒有參考解 ≠ 不能收 | 上游不釋出官方解時,驗證目標降為「harness 可跑 + 起始/空交付必 FAIL」,並在文件與 lint 的無正控計數寫明 | CVDP agentic/heavy 157 題:無正控、僅負控;商用工具有關的面(xrun)= 不收並留痕 |
+| 體積上限先行 | 快取前先量來源體積;>100 MB 切 external repo、不進 git | CVDP heavy 36 個 repo 以 git bundle 發佈(最大 ~1 GB)→ 設取捨上限;bundle 只在重生時需要,taskpack 自含 |
 
 **分層判決**:同一個 benchmark 可以「QA 面不收、全流程面收」;不要一個 ❌ 把整個 benchmark 劃掉。
 
@@ -84,6 +87,8 @@ tools/agentbench/taskpack/<name>/<task>/{task.yaml,NOTICE.md,public/,private/,se
 | 官方解只在**邊際**檢查不過(MC worst 差幾 %、DC 解落到另一態);provenance 寫的模擬器版本與 suite 不同 | 照 provenance 換版本重跑**數值一模一樣** → 不是版本。真正差異 = **平台數值**(libc 亂數流餵 `.option seed` 的 MC、libm 收斂路徑);官方數字定義在其 Linux 容器 | 別信單一線索,做階梯對照:① 同 binary 換平台(Linux 斷網容器)② 同平台換版本 ③ 查官方 binary 的連結庫 |
 | 頻譜類檢查( spur / IM3 slope)兩平台、兩版本都異常,數值固定不動 | 官方模擬器 binary 連的函式庫不同(例如 FFT 走外部函式庫,suite 用內建實作)→ 頻譜行為不同 | `strings <官方 binary> \| grep -i fftw` 等方式查連結庫;差在建置組態 → 補齊組態(vendor 函式庫 + 開選配 + builder 驗 + verify gate 對拍)後回收題目;補不了才 fail-closed 不硬收 |
 | 補了選配(vendor 函式庫 + configure 旗標)之後沒有任何錯誤,但行為看起來還是舊的 | configure 的選配偵測預設「開」但**偵測不到就靜默退回內建實作**,建置全綠;另:`nm` 在 macOS 的符號帶**前導底線**,`grep " T sym$"` 對不到會被誤讀成「沒連結」 | builder 兩道檢查:組態結果檔的 `#define HAVE_…` + binary 的符號(` T _?sym$`,nm 輸出先寫檔再 grep);行為層再立一個 verify gate 對拍已知數字 |
+| 子代理回報「自檢全綠」,主樹 `ab.py` 卻直接 Traceback / TypeError | 契約欄位缺漏:**靜態可判的錯不該留到執行期** | 整合前跑 `tools/taskpack-lint.sh`(E1–E7:`task` 必須是加引號字串、verifier 必有 `name/top/dut`、殼存在、腳本有執行權限);`tools/dispatch.ts integrate` 已內建、`selftest` 驗閘本身 |
+| 判定成「官方解在我這不過」,查下去其實是**上游本来就**不過 | 只看了上游 README 的分數 | 先查上游自己有沒有釋出參考解與通過紀錄;動到官方 TB 時序的修法 = 判斷題,記進 NOTICE 並向使用者標明(RTLLM clkgenerator:使用者裁決照收)|
 | 官方解被判定層歸成「結構違規」,電氣檢查其實全過;抽樣閘全綠、只有全量跑看得到 | 判定層拿**交付路徑**當錨:放寬違規 regex 後,官方其他工具的 OK 行也以交付路徑開頭 → 誤判;官方 checker 的通過行印的是前置轉換後的副本路徑 → 通過偵測失效。且先前的掃描結果是在放寬**之前**跑的(verifier 改過 = 舊結果作廢) | 判定只認官方工具自己的**通過 / 拒收訊號**(通過行、exit code、產物形狀),不以自己的路徑推論;判定邏輯抽成可單元測試的檔,合成輸入立斷言恆開;**verifier 一改就兩平台全量重跑**,不以抽樣閘代替 |
 
 **正控不過時不要猜 — 依「先排除自己、再排除環境、最後才歸給工具」的順序做對照實驗:**
