@@ -245,9 +245,15 @@
       per-題 TB patch(決定性、記錄於轉錄器,upstream 換版時 rebase)= patch 慣例的
       benchmark 版應用;若屬真設計錯誤 → 維持拒收。2 題模組名不符 → 評估 V2 正規化
       放寬(正控自檢守門)。目標 40→50;全量雙向自檢照動線
-- [ ] CVDP **v1.2.2 對照追新**(上游活躍 + Si2 LBC 採用;HF dataset v1.1.0):對照
-      上游全集(1500+ 級)與我們的 268 題,決定擴收面(注意 20 題 harness 問題未
-      公開、reference solutions 未釋出 = 轉錄判分面要 re-derive)
+- [ ] CVDP **v1.1.0 擴收**(2026-12-20 盤點:快照 pin 已是 HF v1.1.0 = 上游最新
+      release;基建 v1.2.2 = runner 版本非 dataset 版本;真正缺口 = 我們只收了
+      **7 個分集中的 1 個**):現有 = nonagentic_cg_no_commercial(302 題 → 收 268);
+      未收 = agentic_cg(commercial 2.1MB / no_commercial 3.5MB)、
+      agentic_heavy_cg(0.47/1.4MB,v1.1.0 新)、nonagentic_cg_commercial(3.5MB)、
+      nonagentic_code_comprehension(1.05MB)。判分面 = TB 驅動,上游未釋出
+      reference solutions 不影響(現有 268 題同況)。工程 = `make_cvdp_taskpack.sh`
+      分集參數化 + agentic 題多檔/patch 交付形態(taskpack schema 擴)+ 全量雙向
+      自檢;no_commercial/commercial 重疊題集先對照去重
 - [ ] 新候選收錄(順序照 [benchmark-candidates.md](benchmark-candidates.md) §2.1,
       每案走 eda-bench-collect 全動線):VerilogEval(MIT)→ CorrectBench(MIT)→ 
       FVEval(Apache-2.0)→ RTL-Repo(Apache-2.0,repo 級多檔 = taskpack 形態要擴)→
