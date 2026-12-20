@@ -95,6 +95,9 @@ tmux server 與 agent session 無關,重啟 ZCode 不影響;macOS 重開機才�
    (pill:MANIFEST 逐行記 URL+SHA;超大 repo 比照 openroad/z3 做 slim:刪 test/doc)。
 2. 寫 `builder/<name>.sh`(用 `prepare_src <name>` 取來源;CMake 依賴路徑一律指
    `$LIBS_ROOT`/`$STAGE_ROOT`,**絕不讓它解析到系統標頭** — macOS SDK 會蒙混、Linux 裸機炸)。
+   對上游源碼的逐處修改進 `patches/<name>/NNNN-*.patch`(builder 以 glob 迴圈套用,
+   慣例與 rebase 流程見 [patches/README.md](patches/README.md));機械全樹改寫才用
+   builder 內確定性腳本段。
 3. `tools/build.sh` 接線,離線機驗證;`verify.sh` 加 `<name> --version` 項。
 4. 動工前先掃 `docs/pitfalls.md`(clang-21/pkgconf/cmake-4/boost/yosys LINKFLAGS/
    or-tools BZip2… 的既有修法都在 builder/*.sh 裡)。
@@ -121,6 +124,8 @@ tmux server 與 agent session 無關,重啟 ZCode 不影響;macOS 重開機才�
 ### E. 升級上游工具
 - sby/eqy/mcy 要與 yosys **同一 tag**(pinned 同步升)。
 - nextpnr main 搭 icestorm main(chipdb 欄位耦合,混版本會 KeyError)。
+- 升級動線:`VENDOR_FORCE=1 tools/vendor.sh` 重抓 → `tools/patch-replay.sh <comp>` 驗
+  patch 系列可重放(衝突比照 patches/README.md rebase 流程重做)→ 建置。
 - 升級後:`verify.sh` 全綠 + `regression.sh` 兩平台重跑對照 baseline(FAIL 0 秒幾乎都是
   harness bug 不是工具 bug;SKIP 必須帶理由)。
 
