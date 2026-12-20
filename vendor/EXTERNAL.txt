@@ -5,6 +5,8 @@
 # submodule 指向必須一致,audit-offline.sh 交叉驗證:
 #   ✅ sky130  → vendor/external/sky130(已轉 submodule)
 #   ✅ klayout → vendor/external/klayout(已轉 submodule)
+#   ✅ cvdp-heavy → vendor/external/cvdp-heavy(已轉 submodule;CVDP heavy context git bundle,
+#     只給 tools/make_cvdp_agentic_taskpack.sh 重生 / --check 用;分片見該 repo 的 SOURCE.md)
 # 未來新增 external(如 pdk-nangate45 / toolchain-riscv)比照;尚未轉的條目
 # 維持舊機制(gitignored mirror + tools/fetch-external.sh)。
 #
@@ -14,3 +16,4 @@
 # 契約與切分規則:docs/external-repos.md
 sky130   https://github.com/ziyu4huang/eda-cad-builder-pdk-sky130   0469eab4bbd693aeba4151221caded4074237796
 klayout  https://github.com/ziyu4huang/eda-cad-builder-klayout      3b0ca775186eb484d3e8a5c4e3887eed61d54a30
+cvdp-heavy  https://github.com/ziyu4huang/eda-cad-builder-bench-cvdp-heavy  2fb76969aef0539f3bc655081691a3c96d579b79

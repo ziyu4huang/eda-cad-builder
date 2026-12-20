@@ -7,8 +7,10 @@
 來源快取(vendor/src/cvdp-fixture/;pin = tools/agentbench/cvdp_agentic_pins.json):
     cvdp_v1.1.0_agentic_code_generation_no_commercial.jsonl            92 題
     cvdp_v1.1.0_agentic_heavy_code_generation_no_commercial.jsonl      75 題
-    cvdp_v1.1.0_agentic_heavy_code_generation_public/<repo>.bundle     heavy 的 context(git bundle)
-heavy 的 bundle 只收 bytes <= pins.rule.bundle_max_bytes 者;展開到 _builds/cvdp-agentic-heavy/
+    (external submodule)cvdp_v1.1.0_agentic_heavy_code_generation_public/<repo>.bundle
+      heavy 的 context(git bundle)
+heavy 的 bundle 在 external submodule vendor/external/cvdp-heavy/(--heavy 可改路徑);
+只收 bytes <= pins.rule.bundle_max_bytes 者;展開到 _builds/cvdp-agentic-heavy/
 (gitignored;不放進 vendor)。展開 = `git clone --bare --no-checkout`(不 checkout、不跑 hook /
 filter),只以 cat-file 讀 blob。
 
@@ -32,6 +34,7 @@ pack 佈局(tools/agentbench/taskpack/cvdp_agentic/<題>/):
 """
 import argparse
 import collections
+import glob
 import hashlib
 import importlib.util
 import json
@@ -87,6 +90,27 @@ def git(args, inp=None, env=None):
         raise RuntimeError('git %s: rc=%d %s' % (args[0], pr.returncode,
                                                  pr.stderr.decode('utf-8', 'replace')[-200:]))
     return pr.stdout
+
+
+def resolve_bundle(heavy, repo, work):
+    """heavy 目錄下的 <repo>.bundle;單檔不存在且切成 .part-NN(GitHub 單檔 100 MB 上限)時,
+    按序串接到 <work>/bundles/ 後回傳該路徑(呼叫端照驗 sha256)。都沒有 = None。"""
+    one = os.path.join(heavy, repo + '.bundle')
+    if os.path.isfile(one):
+        return one
+    parts = sorted(glob.glob(one + '.part-*'))
+    if not parts:
+        return None
+    d = os.path.join(work, 'bundles')
+    os.makedirs(d, exist_ok=True)
+    out = os.path.join(d, repo + '.bundle')
+    tmp = out + '.tmp.%d' % os.getpid()
+    with open(tmp, 'wb') as w:
+        for q in parts:
+            with open(q, 'rb') as f:
+                shutil.copyfileobj(f, w)
+    os.replace(tmp, out)
+    return out
 
 
 def ensure_clone(bundle, repo, work):
@@ -639,9 +663,9 @@ def notice_md(row, subset, notes, secs, public_n, heavy):
         L.append('')
     if heavy:
         L += [
-            '- heavy context:git bundle `cvdp_v1.1.0_agentic_heavy_code_generation_public/%s.bundle`'
+            '- heavy context:git bundle `vendor/external/cvdp-heavy/%s/%s.bundle`(external submodule)'
             ' @ commit `%s`(bundle sha256 `%s`;上游 manifest 的 sanitized context commit)'
-            % (heavy['repo'], heavy['commit'], heavy['sha256']),
+            % (C.HEAVY_PUBLIC_DIR, heavy['repo'], heavy['commit'], heavy['sha256']),
             '- public/ = 該 commit 樹的工作區還原(去 `external/` 前綴)%d 檔:harness 編譯閉包 + 題目修改檔 +'
             ' prompt 點名路徑 + 授權檔;逐檔來源見 private/cvdp_agentic.meta.json' % public_n,
         ]
@@ -712,9 +736,11 @@ def transcribe_row(row, subset, ctx):
         if not pin['accepted']:
             return rej('bundle_size', 'bundle %.2f MB > 上限 %.0f MB(體積,不收)'
                        % (pin['bytes'] / 1e6, ctx['pins']['rule']['bundle_max_bytes'] / 1e6))
-        bundle = os.path.join(ctx['fixture'], C.HEAVY_PUBLIC_DIR, repo + '.bundle')
-        if not os.path.isfile(bundle):
-            return rej('bundle_missing', '快取缺 bundle:%s.bundle' % repo)
+        bundle = resolve_bundle(ctx['heavy'], repo, ctx['work'])
+        if not bundle:
+            return rej('bundle_missing',
+                       '缺 bundle:%s.bundle(external submodule vendor/external/cvdp-heavy;'
+                       'git submodule update --init 該路徑)' % repo)
         if sha256_file(bundle) != pin['sha256']:
             return rej('bundle_hash', 'bundle sha256 與 pins 不符:%s' % repo)
         if not re.fullmatch(r'[0-9a-f]{40}', commit):
@@ -967,6 +993,8 @@ def main(argv=None):
     ap.add_argument('--fixture', required=True)
     ap.add_argument('--out', required=True)
     ap.add_argument('--work', default=os.path.join(REPO, '_builds', 'cvdp-agentic-heavy'))
+    # heavy 的 context bundle 在 external submodule(core 只記 pin;契約 docs/external-repos.md §2)
+    ap.add_argument('--heavy', default=os.path.join(REPO, 'vendor', 'external', 'cvdp-heavy', C.HEAVY_PUBLIC_DIR))
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--only', help='只處理題號含此前綴的題(除錯用;不能搭配 --check 全量對照)')
     a = ap.parse_args(argv)
@@ -975,7 +1003,7 @@ def main(argv=None):
     checks = s0()
     pins = load_pins()
     ctx = {'fixture': fixture, 'pins': pins, 'budget': load_budget(), 'secs': notice_sections(fixture),
-           'work': os.path.abspath(a.work)}
+           'work': os.path.abspath(a.work), 'heavy': os.path.abspath(a.heavy)}
     rows_by_id, files_all, rejects, produced = {}, collections.OrderedDict(), collections.OrderedDict(), []
     for subset, fn in (('agentic', 'cvdp_v1.1.0_agentic_code_generation_no_commercial.jsonl'),
                        ('heavy', 'cvdp_v1.1.0_agentic_heavy_code_generation_no_commercial.jsonl')):

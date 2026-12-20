@@ -5,13 +5,8 @@
 ### ctx_gap(1 題)
 - `cvdp_agentic_digital_stopwatch_0001`:prompt 點名的檔不在起始檔亦不在 patch:docs/digital_stopwatch_spec.md
 
-### bundle_size(6 題)
-- `cvdp_agentic_heavy_SoomRV_0002`:bundle 1034.31 MB > 上限 30 MB(體積,不收)
-- `cvdp_agentic_heavy_cva6_riscv_core_0005`:bundle 40.08 MB > 上限 30 MB(體積,不收)
-- `cvdp_agentic_heavy_cva6_riscv_core_0013`:bundle 40.08 MB > 上限 30 MB(體積,不收)
-- `cvdp_agentic_heavy_cva6_riscv_core_0029`:bundle 40.08 MB > 上限 30 MB(體積,不收)
-- `cvdp_agentic_heavy_cva6_riscv_core_0037`:bundle 40.08 MB > 上限 30 MB(體積,不收)
-- `cvdp_agentic_heavy_learn_fpga_0004`:bundle 114.25 MB > 上限 30 MB(體積,不收)
+### bundle_size(1 題)
+- `cvdp_agentic_heavy_SoomRV_0002`:bundle 1034.31 MB > 上限 200 MB(體積,不收)
 
 ### oversize(1 題)
 - `cvdp_agentic_heavy_deepfreeze_0027`:public/ 7.77 MB > 上限 5 MB

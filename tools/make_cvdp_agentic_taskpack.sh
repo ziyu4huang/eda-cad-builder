@@ -13,10 +13,12 @@
 # 快取內容(pin = tools/agentbench/cvdp_agentic_pins.json;抓取日 2026-12-20):
 #   cvdp_v1.1.0_agentic_code_generation_no_commercial.jsonl                    92 題
 #   cvdp_v1.1.0_agentic_heavy_code_generation_no_commercial.jsonl              75 題
-#   cvdp_v1.1.0_agentic_heavy_code_generation_public/<repo>.bundle × 33(各 <= 30 MB;合計 142.6 MB)
-#     — heavy 的 context git bundle;HF 上共 40 個,只快取 no_commercial heavy 題引用且
-#     bytes <= 30 MB 者;展開到 _builds/cvdp-agentic-heavy/(gitignored),不進 vendor。
-#     超過上限的 3 個 repo(SoomRV 1034 MB / learn_fpga 114 MB / cva6 40 MB)= 6 題記 bundle_size 不收。
+#   (external submodule vendor/external/cvdp-heavy/)
+#   cvdp_v1.1.0_agentic_heavy_code_generation_public/<repo>.bundle × 35(合計 296.9 MB)
+#     — heavy 的 context git bundle;repo = eda-cad-builder-bench-cvdp-heavy,HF 上共 40 個,
+#     只收 no_commercial heavy 題引用且 bytes <= 200 MB 者;展開到 _builds/cvdp-agentic-heavy/
+#     (gitignored),不進 core repo。離線機:git submodule update --init vendor/external/cvdp-heavy。
+#     超過上限的 1 個 repo(SoomRV 1034 MB)= 1 題記 bundle_size 不收。
 # 授權:dataset 非代碼 CC BY 4.0、代碼(TB / harness)Apache-2.0 — 每題 NOTICE.md 帶歸屬
 # (LICENSE / NOTICE 快取在同目錄)。上游未釋出參考解(patch 欄值全空)→ 無正控;本輪驗證目標 =
 # 官方 harness 在離線工具鏈可跑 + 起始狀態 / 空交付必 FAIL(見 --negctl 與 pack 的 REJECTS.md)。

@@ -97,9 +97,8 @@
    "sha256": "f9d7c29a6b303d17e3ad16d1b478d2d4140bdf34e9ae8d745af3a5dddfabfc4f"
   },
   "cvdp_agentic_heavy_cva6_riscv_core": {
-   "accepted": false,
+   "accepted": true,
    "bytes": 40075996,
-   "in_cache": false,
    "sha256": "1c0aeb5e9edb322f65229d689939c7a64fa4cbe61d997d726430bd691bb2c6c5"
   },
   "cvdp_agentic_heavy_ddr4_controller": {
@@ -175,9 +174,8 @@
    "sha256": "73dfcdabf2c484b3565daf8f2152d281fad8881152cf224cd5866a3c66c4cd61"
   },
   "cvdp_agentic_heavy_learn_fpga": {
-   "accepted": false,
+   "accepted": true,
    "bytes": 114252748,
-   "in_cache": false,
    "sha256": "e59d3a2c88b1b3fb1a3e79e5c5b94c2bd2578a83ce4c4fe279256599156d9cee"
   },
   "cvdp_agentic_heavy_opene902": {
@@ -254,8 +252,8 @@
   }
  },
  "rule": {
-  "bundle_max_bytes": 30000000,
-  "note": "heavy bundle 的 HF 回報 bytes <= bundle_max_bytes 才收(in_cache = 進 vendor/src/cvdp-fixture 快取);更大的題記 bundle_size 不收。未被 no_commercial heavy 題引用的 bundle 不快取"
+  "bundle_max_bytes": 200000000,
+  "note": "heavy bundle 的 HF 回報 bytes <= bundle_max_bytes 才收;bundle 實體在 external submodule vendor/external/cvdp-heavy(eda-cad-builder-bench-cvdp-heavy;sha256 = heavy_bundles[*].sha256)。更大的題記 bundle_size 不收。未被 no_commercial heavy 題引用的 bundle 不收。2026-12-20 使用者裁決:上限 30 MB → 200 MB(收 learn_fpga、cva6_riscv_core;SoomRV 1 GB 仍不收)"
  },
  "version": "v1.1.0"
 }

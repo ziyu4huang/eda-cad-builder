@@ -1,0 +1,32 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "--log-cli-level=INFO",
+  "-o",
+  "cache_dir=/tmp/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s --log-cli-level=INFO -o cache_dir=/tmp/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "37-rtl-bug-compressed-instruction-fetch-in-instr-realign",
+  "MODULE": "test_instr_realign",
+  "PYTHONPATH": "/src",
+  "TOPLEVEL": "test_ir_wrapper",
+  "VERILOG_SOURCES": "/code/vendor/pulp-platform/common_cells/src/cf_math_pkg.sv /code/core/include/config_pkg.sv /code/core/include/cv64a6_imafdc_sv39_config_pkg.sv /code/core/include/riscv_pkg.sv /code/core/include/ariane_pkg.sv /code/core/include/build_config_pkg.sv /code/core/instr_realign.sv /src/test_ir_wrapper.sv",
+  "WAVE": "1"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_instr_realign"
+ ],
+ "runner": "test_runner.py",
+ "service": "sanity_v",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": "test_ir_wrapper",
+ "working_dir": null
+}

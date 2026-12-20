@@ -14,7 +14,7 @@
   MIT License
   ```
 
-- heavy context:git bundle `cvdp_v1.1.0_agentic_heavy_code_generation_public/cvdp_agentic_heavy_verilog_pcie.bundle` @ commit `3cdfc2eb1228fc9d631fedc48192e853c31f7798`(bundle sha256 `9cc2d27756b8bb20d93d76a9cba117532801956a57172cdf8ff592f335010d8f`;上游 manifest 的 sanitized context commit)
+- heavy context:git bundle `vendor/external/cvdp-heavy/cvdp_v1.1.0_agentic_heavy_code_generation_public/cvdp_agentic_heavy_verilog_pcie.bundle`(external submodule) @ commit `3cdfc2eb1228fc9d631fedc48192e853c31f7798`(bundle sha256 `9cc2d27756b8bb20d93d76a9cba117532801956a57172cdf8ff592f335010d8f`;上游 manifest 的 sanitized context commit)
 - public/ = 該 commit 樹的工作區還原(去 `external/` 前綴)4 檔:harness 編譯閉包 + 題目修改檔 + prompt 點名路徑 + 授權檔;逐檔來源見 private/cvdp_agentic.meta.json
 - 轉錄:tools/make_cvdp_agentic_taskpack.sh(鐵則 3 決定性轉錄;`--check` byte 對照)
 - **上游未釋出參考解**(patch 欄的值全是空字串):本題沒有「官方解必 PASS」正控。已做的

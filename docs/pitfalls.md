@@ -304,6 +304,9 @@ Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也�
 | 隔離工作樹內 audit 報 external mirror pin 紅字 | 未初始化的 submodule 目錄是空的,`git -C <空目錄> rev-parse` 往上走到 worktree HEAD | pin 檢查先比對 `rev-parse --show-toplevel`,不同 → SKIP |
 | lint 首版 137 個紅字 | 把「磁碟上有未追蹤 `__pycache__`」當錯誤;又把上游 README 裡別人的 `/home/<作者>/` 當成帳號外洩 | 分清「我們的產物」與「別人的資料 / 執行期殘留」:前者只計數、由 audit 的 tracked 檔閘把關;E7 只擋本機使用者的路徑 |
 | 產物含 `/Users/<帳號>/…`,換機器 `--check` 全 mismatch | 轉錄器寫死本機使用者名稱當 needle | `getpass.getuser()` 動態取;產物一律 repo 相對路徑 |
+| push external repo 被 `pre-receive hook declined`(GH001)| GitHub 單檔硬上限 100 MB(learn_fpga bundle 109 MiB);上游靠 LFS 散布 | 照 sky130 先例切 `.part-NN`(不用 LFS:客戶端要另裝、物件要連網,破壞離線搬入契約);消費端自動串接後照驗 sha256 |
+| audit 報 external 的 `MANIFEST.sha256 驗證失敗`,但每個檔案單獨驗都 OK | manifest 把「上一版的自己」也列進去(自我參照,永遠對不上)| 產 manifest 時排除 manifest 本身;commit 前在 repo 根跑一次 `shasum -a 256 -c` |
+| 迴圈裡跑「預期會失敗」的指令,腳本無聲中止、後面的 echo 都沒印 | `source builder/common.sh` 開了 `set -e`,`ab.py` 回 1 即退出 | 預期失敗的指令接 `\|\| true`,再以輸出檔判定(鐵則 5)|
 | 子代理做到一半消失 | provider 5 小時用量上限;4 個併發也會撞限流 | 主 session 接手(不要原地重派);併發 ≤ 2;報告先落盤 |
 
 

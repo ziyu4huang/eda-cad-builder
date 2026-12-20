@@ -23,11 +23,13 @@
 |---|---|---|---|
 | [eda-cad-builder-pdk-sky130](https://github.com/ziyu4huang/eda-cad-builder-pdk-sky130) | sky130 HD 家族(volare `sky130-c6d73a35`,2025-08-09):common、fd_pr、fd_pr_reram、fd_io、fd_sc_hd、fd_sc_hvl、sram_macros、ml_xx_hd + **ORFS sky130hd platform**(`tarballs/orfs-platform-sky130hd.tar.gz`,26Q4;upstream 的懸空 symlink `rcx_patterns.rules→sky130hs` 以實體檔取代)| 391 MB(11 個分片)| `0469eab4bbd6…`(= main 最新)|
 | [eda-cad-builder-klayout](https://github.com/ziyu4huang/eda-cad-builder-klayout) | KLayout 0.30.14 cp312 wheel × 4 平台 + `install.sh` | 91 MB | `3b0ca775186e…`(= main 最新)|
+| [eda-cad-builder-bench-cvdp-heavy](https://github.com/ziyu4huang/eda-cad-builder-bench-cvdp-heavy) | CVDP v1.1.0 heavy 分集的 context git bundle × 35(上游目錄名 / 檔名原樣;只有 `tools/make_cvdp_agentic_taskpack.sh` 重生 / `--check` 時讀,跑題不需要)。learn_fpga(114 MB)超 GitHub 單檔上限 → 切 `.part-00/01`(**不用 LFS**:LFS 客戶端要另裝、物件要連網,破壞離線搬入)| 297 MB | `2fb76969aef0…` |
 
 | repo | 內容 | 體積 | pin(`vendor/EXTERNAL.txt`)|
 |---|---|---|---|
 | [eda-cad-builder-pdk-sky130](https://github.com/ziyu4huang/eda-cad-builder-pdk-sky130) | sky130 HD 家族(volare `sky130-c6d73a35`,2025-08-09):common、fd_pr、fd_pr_reram、fd_io、fd_sc_hd、fd_sc_hvl、sram_macros、ml_xx_hd + **ORFS sky130hd platform**(`tarballs/orfs-platform-sky130hd.tar.gz`,26Q4;upstream 的懸空 symlink `rcx_patterns.rules→sky130hs` 以實體檔取代)| 391 MB(11 個分片)| `0469eab4bbd6…` |
 | [eda-cad-builder-klayout](https://github.com/ziyu4huang/eda-cad-builder-klayout) | KLayout 0.30.14 cp312 wheel × 4 平台 + `install.sh` | 91 MB | `3b0ca775186e…` |
+| [eda-cad-builder-bench-cvdp-heavy](https://github.com/ziyu4huang/eda-cad-builder-bench-cvdp-heavy) | CVDP heavy context git bundle × 35(見上表)| 297 MB | `2fb76969aef0…` |
 
 core 端介面已落地:`.gitmodules` + gitlink(submodule)、`vendor/EXTERNAL.txt`(文件性 pin,
 過渡期單一真相見上方轉型註記)+ `tools/fetch-external.sh`(雙模式)。**消費端已接線(Phase 7,2026-12-13)**:

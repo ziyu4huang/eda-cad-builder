@@ -14,7 +14,7 @@
   Apache-2.0 License
   ```
 
-- heavy context:git bundle `cvdp_v1.1.0_agentic_heavy_code_generation_public/cvdp_agentic_heavy_dual_core.bundle` @ commit `7c7949ca788aabdc3d4278f7d6396aecc9b0318f`(bundle sha256 `f282352f15a2101cdd8c01bb5e97b5d4216a5e69f3a69c7686313de153450ef5`;上游 manifest 的 sanitized context commit)
+- heavy context:git bundle `vendor/external/cvdp-heavy/cvdp_v1.1.0_agentic_heavy_code_generation_public/cvdp_agentic_heavy_dual_core.bundle`(external submodule) @ commit `7c7949ca788aabdc3d4278f7d6396aecc9b0318f`(bundle sha256 `f282352f15a2101cdd8c01bb5e97b5d4216a5e69f3a69c7686313de153450ef5`;上游 manifest 的 sanitized context commit)
 - public/ = 該 commit 樹的工作區還原(去 `external/` 前綴)3 檔:harness 編譯閉包 + 題目修改檔 + prompt 點名路徑 + 授權檔;逐檔來源見 private/cvdp_agentic.meta.json
 - 轉錄:tools/make_cvdp_agentic_taskpack.sh(鐵則 3 決定性轉錄;`--check` byte 對照)
 - **上游未釋出參考解**(patch 欄的值全是空字串):本題沒有「官方解必 PASS」正控。已做的

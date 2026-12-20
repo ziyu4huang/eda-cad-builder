@@ -14,7 +14,7 @@
   BSD-3-Clause License
   ```
 
-- heavy context:git bundle `cvdp_v1.1.0_agentic_heavy_code_generation_public/cvdp_agentic_heavy_corundum.bundle` @ commit `a55e9c7f186ef53697cde0bcc93f2a0905ea2f60`(bundle sha256 `1951c80caa17f499d487c075c4fe7c4d6d4b8841bb2e948d9ba08408943d4e49`;上游 manifest 的 sanitized context commit)
+- heavy context:git bundle `vendor/external/cvdp-heavy/cvdp_v1.1.0_agentic_heavy_code_generation_public/cvdp_agentic_heavy_corundum.bundle`(external submodule) @ commit `a55e9c7f186ef53697cde0bcc93f2a0905ea2f60`(bundle sha256 `1951c80caa17f499d487c075c4fe7c4d6d4b8841bb2e948d9ba08408943d4e49`;上游 manifest 的 sanitized context commit)
 - public/ = 該 commit 樹的工作區還原(去 `external/` 前綴)5 檔:harness 編譯閉包 + 題目修改檔 + prompt 點名路徑 + 授權檔;逐檔來源見 private/cvdp_agentic.meta.json
 - 轉錄:tools/make_cvdp_agentic_taskpack.sh(鐵則 3 決定性轉錄;`--check` byte 對照)
 - **上游未釋出參考解**(patch 欄的值全是空字串):本題沒有「官方解必 PASS」正控。已做的

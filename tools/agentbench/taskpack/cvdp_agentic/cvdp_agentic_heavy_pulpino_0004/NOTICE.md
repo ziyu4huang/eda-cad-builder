@@ -14,7 +14,7 @@
   Solderpad Hardware License v0.51 (SHL-0.51)
   ```
 
-- heavy context:git bundle `cvdp_v1.1.0_agentic_heavy_code_generation_public/cvdp_agentic_heavy_pulpino.bundle` @ commit `f0aa3cf681e2e8fc39d630b5e30b66026ebb73d0`(bundle sha256 `c42c3bb085d6f21b72e47ff910a38915ab8fa44bf1bbf990212cf026bc29f505`;上游 manifest 的 sanitized context commit)
+- heavy context:git bundle `vendor/external/cvdp-heavy/cvdp_v1.1.0_agentic_heavy_code_generation_public/cvdp_agentic_heavy_pulpino.bundle`(external submodule) @ commit `f0aa3cf681e2e8fc39d630b5e30b66026ebb73d0`(bundle sha256 `c42c3bb085d6f21b72e47ff910a38915ab8fa44bf1bbf990212cf026bc29f505`;上游 manifest 的 sanitized context commit)
 - public/ = 該 commit 樹的工作區還原(去 `external/` 前綴)3 檔:harness 編譯閉包 + 題目修改檔 + prompt 點名路徑 + 授權檔;逐檔來源見 private/cvdp_agentic.meta.json
 - 轉錄:tools/make_cvdp_agentic_taskpack.sh(鐵則 3 決定性轉錄;`--check` byte 對照)
 - **上游未釋出參考解**(patch 欄的值全是空字串):本題沒有「官方解必 PASS」正控。已做的

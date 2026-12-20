@@ -1,0 +1,99 @@
+{
+ "categories": [
+  "cid016",
+  "hard"
+ ],
+ "heavy": {
+  "bundle_sha256": "1c0aeb5e9edb322f65229d689939c7a64fa4cbe61d997d726430bd691bb2c6c5",
+  "commit": "a7d6c965894f1deec7b615d57e93be7117448ad9",
+  "external_prefix_stripped": true,
+  "repo": "cvdp_agentic_heavy_cva6_riscv_core",
+  "selected": [
+   {
+    "bytes": 10397,
+    "from": "external/LICENSE",
+    "path": "LICENSE",
+    "why": "license"
+   },
+   {
+    "bytes": 1567,
+    "from": "external/LICENSE.Berkeley",
+    "path": "LICENSE.Berkeley",
+    "why": "license"
+   },
+   {
+    "bytes": 11348,
+    "from": "external/LICENSE.SiFive",
+    "path": "LICENSE.SiFive",
+    "why": "license"
+   },
+   {
+    "bytes": 146,
+    "from": "external/README.md",
+    "path": "README.md",
+    "why": "license"
+   },
+   {
+    "bytes": 23600,
+    "from": "external/core/include/ariane_pkg.sv",
+    "path": "core/include/ariane_pkg.sv",
+    "why": "source+prompt"
+   },
+   {
+    "bytes": 8785,
+    "from": "external/core/include/build_config_pkg.sv",
+    "path": "core/include/build_config_pkg.sv",
+    "why": "source+prompt"
+   },
+   {
+    "bytes": 16532,
+    "from": "external/core/include/config_pkg.sv",
+    "path": "core/include/config_pkg.sv",
+    "why": "source+prompt"
+   },
+   {
+    "bytes": 6187,
+    "from": "external/core/include/cv64a6_imafdc_sv39_config_pkg.sv",
+    "path": "core/include/cv64a6_imafdc_sv39_config_pkg.sv",
+    "why": "source+prompt"
+   },
+   {
+    "bytes": 37610,
+    "from": "external/core/include/riscv_pkg.sv",
+    "path": "core/include/riscv_pkg.sv",
+    "why": "source+prompt"
+   },
+   {
+    "bytes": 13787,
+    "from": "external/core/instr_realign.sv",
+    "path": "core/instr_realign.sv",
+    "why": "source+patch+prompt"
+   },
+   {
+    "bytes": 2733,
+    "from": "external/vendor/pulp-platform/common_cells/src/cf_math_pkg.sv",
+    "path": "vendor/pulp-platform/common_cells/src/cf_math_pkg.sv",
+    "why": "source+prompt"
+   }
+  ],
+  "tree_files": 7006
+ },
+ "patch_targets": [
+  "core/instr_realign.sv"
+ ],
+ "services": [
+  "sanity_v"
+ ],
+ "skipped_harness": [],
+ "stubs": [],
+ "subset": "heavy",
+ "unresolved_include_sites": [
+  {
+   "file": "core/include/ariane_pkg.sv",
+   "include": "l15.tmp.h"
+  }
+ ],
+ "unresolved_includes": [
+  "l15.tmp.h"
+ ]
+}
