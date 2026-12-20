@@ -784,6 +784,28 @@ else
     bad "sim-iverilog 前導源檔(RTLLM stub 竟通過;見 $ABD/rtllm-bad.log)"
 fi
 
+# VerilogEval:sim-iverilog + 隱藏前導源(private/ref.sv = 官方 RefModule;判準 =
+# "Mismatches: 0 in N samples")。兩種任務形態(spec-to-rtl / code-complete)各抽一題
+for vt in spec-001-zero cc-001-zero; do
+    if "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
+            "tools/agentbench/taskpack/verilogeval/$vt" \
+            "tools/agentbench/taskpack/verilogeval/$vt/selftest/good" \
+            --agent gate --results "$ABD" > "$ABD/vev-$vt-good.log" 2>&1; then
+        ok "sim-iverilog 隱藏參考解:VerilogEval $vt 官方參考解 → PASS(對隱藏 RefModule 等價)"
+    else
+        bad "sim-iverilog 隱藏參考解(VerilogEval $vt good;見 $ABD/vev-$vt-good.log)"
+    fi
+    mkdir -p "$ABD/vev-$vt-stub"
+    echo '// stub' > "$ABD/vev-$vt-stub/stub.v"
+    if ! "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify \
+            "tools/agentbench/taskpack/verilogeval/$vt" "$ABD/vev-$vt-stub" \
+            --agent gate --results "$ABD" > "$ABD/vev-$vt-bad.log" 2>&1; then
+        ok "sim-iverilog 隱藏參考解:VerilogEval $vt stub 反例 FAIL"
+    else
+        bad "sim-iverilog 隱藏參考解(VerilogEval $vt stub 竟通過;見 $ABD/vev-$vt-bad.log)"
+    fi
+done
+
 # == SL1:agentbench chaos / 收屍 / 拒收 / SIGPIPE 守護閘(4 支,<60s) ==========
 # 自含離線 fixtures 在 tests/agentbench/;驗證監管者自保(killpg 整組收屍、
 # SIGPIPE/BrokenPipeError 防護與 detail log 全量落盤)與拒收路徑(F3/F4)。

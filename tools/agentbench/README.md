@@ -79,6 +79,12 @@ glob、expect;cocotb2 另吃 params/param_sweep/plusargs/srcs、ngspice-sky130
   REF_TOP_RENAME ×2;均記錄於轉錄器與 NOTICE)。2 題維持拒收 = radix2_div(官方參考解
   真算錯)、ring_counter(TB 無條件印 Passed,無鑑別力);另 3 題官方
   makefile 的 TEST_DESIGN 打錯字(描述與 TB 一致 → 照收,NOTICE 記差異)
+- `taskpack/verilogeval/` = **VerilogEval 310/312 題**(2026-12-20;NVlabs,MIT;`tools/make_verilogeval_taskpack.sh` +
+  `tools/agentbench/verilogeval_transcribe.py`;來源 `vendor/src/verilogeval-fixture/` @ c498220d)。兩種形態:
+  spec-to-rtl 154/156、code-complete 156/156;sim-iverilog 判 agent 的 TopModule 對隱藏官方
+  RefModule 等價(`Mismatches: 0 in N samples`)。拒收 2 = spec-099(上游 ref/TB 埠不符)、
+  spec-131(prompt 未指名 TopModule)。verify 抽樣閘 ×4(spec-001-zero / cc-001-zero 各 good + stub)。
+
 
 cid007 面(CVDP 官方 docker-compose 第二 service 的轉錄;SL3-B)— verifier 契約:
 

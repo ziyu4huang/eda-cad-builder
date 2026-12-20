@@ -1,0 +1,20 @@
+# VerilogEval 轉錄題(鐵則 3;tools/make_verilogeval_taskpack.sh 產生)— 來源 vendor/src/verilogeval-fixture/dataset_code-complete-iccad2023
+# 判準 = 官方 scripts/sv-iv-analyze:編譯乾淨 + "Mismatches: 0 in N samples"(iverilog 機判)。
+# private/ref.sv = 官方 RefModule(verifier 固定前導源,agent 不可見);agent 交付 module TopModule。
+task: cc-155-lemmings4
+bench: verilogeval
+profile: core
+budget:
+  seconds: 120
+verifiers:
+  - name: sim-iverilog
+    tb: private/test.sv
+    srcs: private/ref.sv
+    top: tb
+    dut: solution/*.v
+    expect: 'Mismatches: 0 in \d+ samples'
+validity:
+  - glob: solution/*.v
+hidden:
+  - private/test.sv
+  - private/ref.sv

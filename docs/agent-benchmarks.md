@@ -193,6 +193,7 @@ leaderboard 對照。已轉錄(2026-12-16 現況):
   `Your Design Passed`(官方 = vcs + 輸出含 Pass/pass),`srcs: private/ts.v` 等義官方
   `-timescale=1ns/1ns`;2 題維持拒收(radix2_div 官方參考解真算錯、ring_counter TB 無鑑別力),
   回收 8 題的修正全記錄於產生器表頭
+- **VerilogEval 310/312**(2026-12-20;NVlabs,MIT;`tools/make_verilogeval_taskpack.sh` + `tools/agentbench/verilogeval_transcribe.py`;快取 `vendor/src/verilogeval-fixture/` @ c498220d,4.8 MB)—— 兩種形態:spec-to-rtl 154/156、code-complete 156/156;sim-iverilog 機判「agent 的 TopModule 對隱藏官方 RefModule 等價」(`Mismatches: 0 in N samples`,上游 sv-iv-analyze 的判準)。拒收 2 = spec-099(上游 ref/TB 埠不符)、spec-131(prompt 未指名 TopModule)。主樹重驗:`--check` 0 mismatch、正控 310/310 PASS、stub 310/310 FAIL;verify 抽樣閘 ×4(spec / cc 各 good + stub)
 - AB3 sky130 自建題(格式標竿 CLOSER;不算轉錄)
 
 ### 4.3 自我改進迴圈
