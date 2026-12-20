@@ -870,6 +870,31 @@ for ht in machsuite-bfs_bulk llm4pqc_benchmarks-kyber_ntt; do
     fi
 done
 
+# FloorSet:floorset-cost(ICCAD 2026 contest 語義的開源重實作 — 硬約束 + HPWL/面積門檻 +
+# soft violations)。交付檔名固定 solution/floorplan.json → selftest/*.json 複製成該檔名再餵
+mkdir -p "$ABD/floorset-good" "$ABD/floorset-stub"
+cp tools/agentbench/taskpack/floorset/lite-21/selftest/good.json "$ABD/floorset-good/floorplan.json"
+cp tools/agentbench/taskpack/floorset/lite-21/selftest/stub.json "$ABD/floorset-stub/floorplan.json"
+if "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify tools/agentbench/taskpack/floorset/lite-21 \
+        "$ABD/floorset-good" --agent gate --results "$ABD" > "$ABD/floorset-good.log" 2>&1; then
+    ok "floorset-cost:官方參考擺放 → PASS(硬約束可行 + QoR 門檻)"
+else
+    bad "floorset-cost(FloorSet good;見 $ABD/floorset-good.log)"
+fi
+if ! "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify tools/agentbench/taskpack/floorset/lite-21 \
+        "$ABD/floorset-stub" --agent gate --results "$ABD" > "$ABD/floorset-stub.log" 2>&1; then
+    ok "floorset-cost:stub 反例 FAIL"
+else
+    bad "floorset-cost(FloorSet stub 竟通過;見 $ABD/floorset-stub.log)"
+fi
+mkdir -p "$ABD/floorset-missing"
+if ! "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify tools/agentbench/taskpack/floorset/lite-120 \
+        "$ABD/floorset-missing" --agent gate --results "$ABD" > "$ABD/floorset-missing.log" 2>&1; then
+    ok "floorset-cost:缺交付(lite-120)反例 FAIL"
+else
+    bad "floorset-cost(FloorSet 缺交付竟通過;見 $ABD/floorset-missing.log)"
+fi
+
 # == SL1:agentbench chaos / 收屍 / 拒收 / SIGPIPE 守護閘(4 支,<60s) ==========
 # 自含離線 fixtures 在 tests/agentbench/;驗證監管者自保(killpg 整組收屍、
 # SIGPIPE/BrokenPipeError 防護與 detail log 全量落盤)與拒收路徑(F3/F4)。

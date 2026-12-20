@@ -1,0 +1,23 @@
+# FloorSet 轉錄題(鐵則 3;tools/make_floorset_taskpack.sh 產生)—
+# FloorSet-Lite validation config_50(50 blocks)。
+# 授權:代碼 Apache-2.0 / 資料集 CC BY 4.0(見 NOTICE.md)。
+# 評分 = ICCAD 2026 contest 語義的開源重實作(tools/agentbench/
+# floorset_verifier.py + floorset_geom.py):硬約束可行 + HPWL/面積
+# 對官方 baseline ≤ 1.25x + soft violations ≤ 參考解自身。
+# verifier 接線:name: floorset-cost = tools/agentbench/verifiers/
+# floorset-cost.sh(shim → floorset_verifier.py;taskpack 目錄由 AB_TB
+# 反推)。top 為 ab.py 必填欄,本 verifier 不吃 Verilog,填題名。
+task: lite-50
+bench: floorset
+profile: core
+budget:
+  seconds: 300
+verifiers:
+  - name: floorset-cost
+    tb: public/case.json
+    top: lite-50
+    dut: solution/floorplan.json
+validity:
+  - glob: solution/floorplan.json
+hidden:
+  - private/ref.json

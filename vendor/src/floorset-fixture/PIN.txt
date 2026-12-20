@@ -1,0 +1,31 @@
+FloorSet fixture pin
+====================
+
+URL:      https://github.com/IntelLabs/FloorSet
+Commit:   62734a5c14fc50c963dfb994a02e6d4a67695aa1 (2026-10-15, repo archived by upstream)
+Fetched:  2026-12-20 (network machine; offline端零觸網)
+License:  代碼 Apache-2.0(本快取內的 python 檔);FloorSet 資料集本體在 Hugging Face
+          為 CC BY 4.0(https://huggingface.co/datasets/IntelLabs/FloorSet)。
+          本快取的 LiteTensorDataTest/ 100 個 validation 案例即上游 commit 內容
+          (與 HF 上的 LiteTensorDataTest.tar.gz 同源),屬資料集 — NOTICE 一律
+          標記 CC BY 4.0。資料為 Intel 合成生成(synthetic),無第三方元素。
+
+體積:     約 35.9 MB(上游 repo 全量約 396 MB)
+
+排除(挑選規則):
+  - .git/、.gitignore(本 repo vendor 慣例)、.ipynb_checkpoints/
+  - images/、notebooks/、inteltest_layouts/(僅示意 PNG)
+  - data/PrimeTensorDataTest.tar.gz(Prime 測試集 tarball)
+  - 根目錄 dataset loader:primeLoader.py / prime_dataset.py /
+    prime_dataset_test.py / primetestLoader.py / visualize.py /
+    liteLoader.py / lite_dataset.py / litetestLoader.py /
+    lite_dataset_test.py(皆含 Hugging Face 自動下載路徑,離線端不可跑;
+    .pth 讀取由本 repo 的 tools/agentbench/floorset_pth.py 自行實作,
+    評分語義對照 cost.py / utils.py / iccad2026contest/iccad2026_evaluate.py —
+    這三個上游檔保留在快取內作為語義依據)
+  - LiteTensorDataTest/:上游 100 案例(config_21..config_120)全取會超出
+    100 MB 預算(255 MB);挑 11 個案例 config_{21,30,40,50,60,70,80,90,100,110,120}
+    (約 35 MB),覆蓋 block 數 21 到 120 全域。每案例 = litedata_1.pth + litelabel_1.pth
+    (validation 集每 config 僅 identifier 1)。
+
+快取原樣:未對上游檔案內容做任何修改。

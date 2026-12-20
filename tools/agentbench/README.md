@@ -100,6 +100,12 @@ glob、expect;cocotb2 另吃 params/param_sweep/plusargs/srcs、ngspice-sky130
   AGPL-3.0 快取照原樣保留)。verifier `hlscpp-run` = 官方 self-checking C/C++ TB 編譯 + 執行 rc==0
   (上游 exit_code 語義;不需 Vitis)。只收 machsuite + llm4pqc;QoR 面需商用 HLS 不收。
   verify 抽樣閘 ×4。
+- `taskpack/floorset/` = **FloorSet 11 題**(2026-12-20;IntelLabs;`tools/make_floorset_taskpack.sh` +
+  `tools/agentbench/floorset_{pth,geom,transcribe,verifier}.py`;來源 `vendor/src/floorset-fixture/` @ 62734a5c)。
+  FloorSet-Lite validation 面(ICCAD 2026 contest 語義);verifier `floorset-cost` = 硬約束 +
+  HPWL / 面積門檻 + soft violations(純 python 幾何引擎)。交付檔名固定 `solution/floorplan.json`。
+  verify 抽樣閘 ×3。
+
 
 
 
