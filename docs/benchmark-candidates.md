@@ -23,12 +23,12 @@ ICLayout-Bench、PDAgent PlaceReasoner 16 題。
 | 候選 | stars | license | 面 | 為什麼收 |
 |---|---|---|---|---|
 | **VerilogEval** (NVlabs) | 505 | **MIT**(2026-12-20 已驗:LICENSE 檔實質 MIT,API NOASSERTION 誤報) | RTL gen(module/spec-to-RTL) | RTL gen 事實標準;與 RTLLM/CVDP 互補 |
-| **RTL-Repo** (AUCOHL) | 35 | Apache-2.0 | repo 級多檔 RTL | 唯一 repo-context 面(我們全是單檔題) |
+| **RTL-Repo** (AUCOHL) | 35 | Apache-2.0 | ⚠ **評估後不收**(2026-12-20):單行 next-line 補全,零功能驗證,只比文字相似度 |
 | **CorrectBench** (AutoBench) | 45 | MIT | testbench 生成互評 | verification 生成面 + 既有 harness 好接 |
 | **FVEval** (NVlabs) | 47 | **Apache-2.0**(2026-12-20 已驗:SPDX 標頭在檔內) | formal property 推理 | 我們有 sby — formal 面離線可跑 |
 | **HLS-Eval** (sharc-lab) | 30 | AGPL-3.0(全文 vendor 可合規,標注出處) | **HLS**(C→RTL,94 題) | 我們有完整 XLS/verilator 面,HLS 面空白 |
 | **FloorSet** (IntelLabs) | 122 | Apache-2.0(archived=停更,靜態資料無妨) | **floorplan 資料** | PD 面資料,接 OpenROAD 工具鏈 |
-| **OpenRTLSet** (UIUC-ChenLab) | 15 | Apache-2.0 | RTL 資料集(規模面) | 資料集補充,低星但 license 乾淨 |
+| **OpenRTLSet** (UIUC-ChenLab) | 15 | Apache-2.0 | ⚠ **評估後不收**(2026-12-20):是訓練資料集,非評測 benchmark — 無規格 / 無 TB / 無參考解,逐樣本混 GPL v3 |
 | **razavi-bench** (Arcadia-1) | 120 | ⚠ **自訂分層條款**(code/benchmark/third-party 分層權限,2026-12-20 已驗) | analog reasoning | analog 面 + 高星;收錄前細讀資料層條款 |
 | **NetlistBench** (WoshiMayou) | 2 | ⚠ NOASSERTION | SPICE netlist 可靠性 | 低星但精準補 netlist 面;量小收錄快 |
 
