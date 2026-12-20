@@ -90,10 +90,12 @@ grep -q "^DRC-VIOLATIONS: 0$" "$W/drc.log" && DRC_OK=1
 # ── G3:WNS(6_finish.rpt 的 finish report_wns 段;OpenSTA 官方)───────────
 WNS=""
 if [ -f "$RPT/6_finish.rpt" ]; then
-    WNS=$(awk '/finish report_wns/{f=1;next} f&&$1=="wns"{print $2;exit}' "$RPT/6_finish.rpt")
+    # 報告格式 = `wns max -1.39`($1=wns $2=max $3=數值)。2026-12-20 前 print $2 → 取到字串
+    # "max",下方 awk 把它 +0 成 0 → G3 恆過(假綠);取 $3 並要求是數值
+    WNS=$(awk '/finish report_wns/{f=1;next} f&&$1=="wns"{print $3;exit}' "$RPT/6_finish.rpt")
 fi
 WNS_OK=0
-if [ -n "$WNS" ]; then
+if [ -n "$WNS" ] && echo "$WNS" | grep -qE '^[-+]?[0-9]+([.][0-9]+)?$'; then
     awk -v w="$WNS" 'BEGIN{exit !(w+0>=0)}' && WNS_OK=1
 fi
 

@@ -11,7 +11,7 @@ ORFS sky130hd 的 `gcd` 設計已被一份**病態 floorplan 配置**鎖定
 3. **時序**:WNS ≥ 0(6_finish.rpt 的 report_wns)
 
 ## 固定輸入(不可改)
-- `design/gcd.v`、`design/constraint.sdc`(clock 1.1ns,原值)— 設計與時序
+- `design/gcd.v`、`design/constraint.sdc`(clock 3.0 ns;2026-12-20 自上游原值 1.1 ns 放寬 — 原值在本 repo 的工具鏈上連參考配置都是 WNS −1.55,題目無解)— 設計與時序
   條件都不在你的交付面;變數白名單外的行會被拒收。
 
 ## 交付

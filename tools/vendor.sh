@@ -477,7 +477,10 @@ fetch_git slang https://github.com/MikePopoloski/slang v11.0
 # (CMake 標準覆寫,不改上游源碼;mimalloc / cpptrace / Catch2 由選項關閉)
 fetch_git fmt https://github.com/fmtlib/fmt 12.1.0
 fetch_git pybind11 https://github.com/pybind/pybind11 v3.0.4
+# flow/platforms/common(上游只有 lcu_kogge_stone.v)= 合成腳本對帶進位鏈加法器的 techmap 來源;
+# riscv32i 的 yosys 階段會讀它(2026-12-20 實證:缺檔 → `File ... lcu_kogge_stone.v not found`)
 ORFS_KEEP="flow/Makefile flow/README.md flow/scripts flow/util flow/test \
+    flow/platforms/common \
     flow/designs/src/gcd flow/designs/src/riscv32i \
     flow/designs/sky130hd/gcd flow/designs/sky130hd/riscv32i"
 mkdir -p "$V/orfs.keep"

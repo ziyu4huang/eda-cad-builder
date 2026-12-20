@@ -22,7 +22,11 @@ set -euo pipefail
 
 src="$(prepare_src orfs)"
 mkdir -p "$OUTPUT_DIR/share/orfs"
-cp -Rp "$src/flow" "$OUTPUT_DIR/share/orfs/flow"
+# `src/flow/.` → 既有目錄的「合併式複製」:續建 / ONLY=orfs 增量重建時目的已存在,
+# `cp -Rp src/flow dest/flow` 會複製成 dest/flow/flow(巢狀;2026-12-20 實證,與下方 ibex
+# 的 cp 行為同一個坑)。不清空目的目錄 — platforms/sky130hd 由 builder/pdk-sky130.sh 佈在
+# 同一棵 flow/ 下,在這裡 rm 會把它刪掉。
+cp -Rp "$src/flow/." "$OUTPUT_DIR/share/orfs/flow/"
 # 腳本位元雙保險(scripts/klayout.sh、test/*.sh;Makefile 以 bash 呼叫本不需 +x,
 # 但保留可直接執行的慣例)
 find "$OUTPUT_DIR/share/orfs/flow" -name '*.sh' -exec chmod +x {} +
