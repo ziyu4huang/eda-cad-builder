@@ -18,7 +18,7 @@ set -euo pipefail
 EXT="$REPO_ROOT/vendor/external/sky130"
 if [ ! -d "$EXT/tarballs" ]; then
     die "缺 vendor/external/sky130 mirror — 網路機跑 tools/fetch-external.sh 後,
-    初始化 submodule(git submodule update --init vendor/external/sky130)或以 tar/bundle 搬入(契約見 docs/external-repos.md §2)"
+    初始化 submodule(submodule update --init vendor/external/sky130)或以 tar/bundle 搬入(契約見 docs/external-repos.md §2)"
 fi
 
 # mirror 完整性(全檔 sha256;失敗即停)

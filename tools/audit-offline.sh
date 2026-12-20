@@ -103,6 +103,27 @@ else
     echo "PASS: vendor/src 無建置產物殘留"
 fi
 
+# 可重建檔案不得被追蹤(鐵則:本 repo 工具/run 會重生的檔案只活在工作樹 +
+# .gitignore)。實證:results.xml(cocotb 每跑重生)兩度被 add 掃進 git、pyyaml
+# 樹混進本機建置的 .pyc — 上游不會帶 cpython-3xx 位元碼,全是本機殘留。
+# 全域掃「絕對異常」模式;產物類副檔名只掃非 vendor 帶 — vendor/src 的上游
+# 測試資料與 -fixture 來源快取(鐵則 3 慣例)不在此限。非 git 環境 SKIP
+# (與 tracked↔磁碟檔數檢查同條件)。
+if [ "$in_git_tree" = "true" ]; then
+    global_bad=$(git ls-files | grep -E '(^|/)results\.xml$|(^|/)\.DS_Store$|(^|/)core$|nohup\.out$|__pycache__/|\.pyc$' || true)
+    nonvendor_bad=$(git ls-files | grep -v '^vendor/src/' | grep -E '\.(o|a|so|dylib|dll|exe|orig|rej|swp)$' || true)
+    if [ -n "$global_bad" ] || [ -n "$nonvendor_bad" ]; then
+        echo "FAIL: 追蹤了可重建/產物類檔案(可重建的不進 git):"
+        [ -n "$global_bad" ] && echo "$global_bad"
+        [ -n "$nonvendor_bad" ] && echo "$nonvendor_bad"
+        fails=1
+    else
+        echo "PASS: 無可重建檔被追蹤(pyc/pycache/results.xml 全域;o/a/so/log/orig 非vendor)"
+    fi
+else
+    echo "SKIP: 可重建檔掃描(非 git 工作樹不適用)"
+fi
+
 # external repo pins(vendor/EXTERNAL.txt;契約 docs/external-repos.md §2):
 # mirror 在 → 驗 commit 對齊 pin + repo 自帶 manifest;缺 → SKIP 帶理由
 # (mirror 是 gitignored 的本地實體,離線機以 tar/bundle 搬入;缺漏時消費組件

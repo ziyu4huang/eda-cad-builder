@@ -16,7 +16,7 @@
 set -euo pipefail
 
 EXT="$REPO_ROOT/vendor/external/klayout"
-[ -d "$EXT" ] || die "缺 vendor/external/klayout submodule — git submodule update --init vendor/external/klayout(或以 tar 搬入)"
+[ -d "$EXT" ] || die "缺 vendor/external/klayout submodule — 跑 submodule update --init vendor/external/klayout(或以 tar 搬入)"
 
 # mirror 完整性(全檔 sha256;失敗即停,不裝半套)
 (cd "$EXT" && shasum -a 256 -c --quiet MANIFEST.sha256 2>/dev/null) \

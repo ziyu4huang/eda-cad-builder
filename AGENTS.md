@@ -56,7 +56,7 @@ tools/xls2gds.sh                   # MVP:XLS DSLX spec → GDS 全鏈(mac16)
 tools/regression.sh                # 上游回歸 → docs/regression-baseline-<os>-<arch>.md(自動重產)
                                    # SUITES='<glob>' 可選擇性執行(前置鏈自動帶入;未選記 NOTRUN;
                                    # 過濾模式不寫 baseline doc — 全量才構成基準)
-tools/audit-offline.sh             # 離線性稽核(零網路 + vendor 完整)
+tools/audit-offline.sh             # 離線性稽核(零網路 + vendor 完整 + 無可重建檔追蹤)
 tools/baseline.sh                  # 統一 baseline 入口:local=三件套+doc 重生+逐 suite diff;
                                    # linux=docker 斷網全測+doc 搬回(標準環境 = ubuntu 22.04
                                    # + gcc-13,對齊公司落地機;映像 oss-eda-ubuntu-prereq-
@@ -137,7 +137,8 @@ tmux server 與 agent session 無關,重啟 ZCode 不影響;macOS 重開機才�
 2. `tools/regression.sh` 兩平台 0 FAIL(重跑與 baseline 一致;速度數字僅供相對對照)。
    baseline doc(`docs/regression-baseline-<os>-<arch>.md`)隨改動一起 commit — doc git 欄
    記當時 commit,`tools/baseline.sh report` 可查新鮮度。
-3. `tools/audit-offline.sh` 通過(有新的網路抓取路徑 = 違反離線契約)。
+3. `tools/audit-offline.sh` 通過(有新的網路抓取路徑 = 違反離線契約;追蹤了可重建檔
+   — 工具/run 會重生的產物如 results.xml、.pyc — 同樣紅燈,可重建的不進 git)。
 4. 新增的坑**當場寫進** `docs/pitfalls.md`(症狀 → 根因 → 修法三欄)。
 
 ## Git 慣例
