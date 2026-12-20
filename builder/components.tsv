@@ -64,6 +64,7 @@ nextpnr-ecp5	fpga	B	nextpnr	boost,eigen,zlib,python,prjtrellis
 xls	hls	B	xls,cppitertools,googletest,googleapis,pprof,json11,bazel-runfiles	abseil,bzip2,eigen,ortools,protobuf,re2,zlib,python,z3
 magic	asic,signoff	B	magic	tcl
 netgen	asic,signoff	B	netgen	tcl,zlib
+slang	verif	B	slang,fmt,pybind11	python
 # --- Phase 7:ORFS 相容層 + sky130 PDK + KLayout(external-backed;見 docs/external-repos.md)---
 # orfs:flow 腳本子集(vendor/src/orfs;純複製無編譯)→ share/orfs
 # srcs 含 ibex:A6 起 materialize vendored Ibex RTL 進 designs/src/ibex(builder/orfs.sh)

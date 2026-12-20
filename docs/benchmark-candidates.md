@@ -32,6 +32,21 @@ ICLayout-Bench、PDAgent PlaceReasoner 16 題。
 | **razavi-bench** (Arcadia-1) | 120 | ⚠ 自訂分層條款 | analog reasoning | analog 面 + 高星;**評估後不收**(2026-12-20):LICENSE §3 明文禁止再分發題目材料、禁止併入第三方 evaluation suite;且為純問答 + LLM 評審 |
 | **NetlistBench** (WoshiMayou) | 2 | ⚠ NOASSERTION → 細查後 = 程式 Apache-2.0 / 資料 CC-BY-4.0 | SPICE netlist 可靠性 | **2026-12-20 已收 2342 題**(edit 1542 / equivalence 100 / recognition 700;重用上游官方 oracle)|
 
+### 2.1b 2026-12-20 第二輪調研增量(實體設計 agent 面 + SV 前端工具;下列均以 GitHub API / arXiv / 上游 README 一手查證)
+
+| 候選 | stars | license | 面 | 判定 |
+|---|---|---|---|---|
+| **RTL-BenchLS**(hkust-zhiyao;[arXiv 2606.08976](https://arxiv.org/abs/2606.08976))| 8 | 資料 CC BY 4.0(彙編)/ 評分程式 MIT;上游 RTL 保留各自原授權(`source_label` 逐題記)| RTL 生成 / 補全 / 除錯(module 級 + project 級),12 任務 18,851 題;**formal 等價評分、不需 testbench**;往返推理 / 遮蔽推理 / repo issue 修復是新題型;最好模型僅 12–28% | **建議收,待可行性探針**。開源路線 = Yosys/Slang 時序等價 + Icarus;資料在 HF(14.45 GiB raw / 3.78 GiB packed;`module-formal` 套件佔 12.6 GiB)→ 只收 `balanced_20` 的一個切片、走 external repo。部分題需 Conformal / JasperGold / VCS(不收)、TinyGPU 兩個 point 需 sv2v(不收)|
+| **ORFS-Agent**(ABKGroup;[arXiv 2506.08332](https://arxiv.org/abs/2506.08332) v3 2026-04)| 41 | BSD-3-Clause | LLM 調 ORFS 參數最佳化(ASAP7 / SKY130HD;目標 wirelength / effective clock period)| 框架非 benchmark → **自造題的依據**:我們已有 ORFS 26Q4 + OpenROAD + sky130hd 平台,可做「自然語言目標 → flow 設定 → OpenROAD 指標機判」|
+| Auto-EDA(amir-ghz)| 41 | NOASSERTION(待讀原文)| 開源 RTL→GDS agent 工作流(Yosys / OpenROAD / KLayout)| 參考 agent;license 細讀前不收 |
+| **OpenFASOC**(idea-fasoc)| 369 | Apache-2.0 | 類比電路產生器(溫度感測器 / VCO 等)| 長線:可做「依規格產生 → ngspice 機判」;工程量大 |
+| slang v11.0 / sv2v / Verible | 1204 / 768 / 1997 | MIT / BSD-3 / NOASSERTION | SV 前端 | **slang 已進 repo**(2026-12-20,pyslang 11.0.0 為 RTL-BenchLS 評分路線所需);**sv2v 維持排除**(docs/sv-frontend.md:Haskell / 無 Linux arm64 預建 / GHC 與離線契約衝突);Verible license 待讀 |
+
+**查過不建議**:ORAssistant(The-OpenROAD-Project,GPL-3.0)= OpenROAD 聊天機器人,無可機判題;
+DATC Robust Design Flow(ieee-ceda-datc)= OpenROAD 回歸流程,README 無 LLM 賽道;
+HAVEN / EDATracer / OpenLLM-RTL / AMS-LayoutBench = 只在搜尋摘要出現,GitHub 查無 repo,未查證。
+**DFT / CDC**:本輪仍無開源工具、無 benchmark(維持 §3 結論)。
+
 ### 2.2 觀察級(論文存在、repo 未開源或找不到)
 
 ChipBench(AnyEvalOrg,0★)、RTLBench、RealBench、ChipVerilog(OpenCores 大規模)、
@@ -47,6 +62,9 @@ SHARP(SystemC HLS)、GoGoTB、CLOSER-Bench、PostEDA-Bench、Agentic DRC Benchma
 - HardSecBench / SafeGenBench:paper 級,repo/license 待查
 
 ## 3. DFT / CDC 缺口調查結論(你要的「有的話當然好」)
+
+> 2026-12-20 第二輪複查:GitHub 搜尋「scan chain insertion ATPG open source yosys」0 結果;
+> arXiv 查證到的只有 survey(arXiv 2610.10580)與 DFT 應用論文,仍無可收錄 benchmark 或開源 DFT 工具。結論不變。
 
 - **DFT(ATPG/test insertion)**:LLM benchmark **真空白** — 最接近的是 ChatTest(DATE 2026)、
   ChatFCM(ICCAD 2026)論文與 ConfiBench 的 testbench 面,無可收錄的獨立資料集。

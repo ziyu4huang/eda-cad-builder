@@ -469,6 +469,14 @@ curl -sSL --retry 3 -o "$V/ibex/vendor/lowrisc_ip/dv/sva/dv_fcov_macros.svh" \
 # 其餘 platform(asap7/nangate45/gf180/ihp…)與大設計(ariane/bp/coyote/microwatt…)
 # 不進;ibex 設計需 sv2v 轉換(ORFS 路線),本 suite 的 Ibex 綜合走 read_slang,A6 另案。
 fetch_tar orfs https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts/archive/refs/tags/26Q4.tar.gz
+# slang(SystemVerilog 編譯器前端;external/ 內嵌依賴、無子模組)。pin v11.0 而非最新:
+# RTL-BenchLS 的開源評分路線精確要求 pyslang==11.0.0,同源同時產出 slang CLI 與 pyslang
+fetch_git slang https://github.com/MikePopoloski/slang v11.0
+# slang 的兩個 FetchContent 依賴(external/CMakeLists.txt pin fmt 12.1.0、bindings/ pin
+# pybind11 v3.0.4):builder/slang.sh 以 FETCHCONTENT_SOURCE_DIR_<NAME> 指向這兩份本地來源
+# (CMake 標準覆寫,不改上游源碼;mimalloc / cpptrace / Catch2 由選項關閉)
+fetch_git fmt https://github.com/fmtlib/fmt 12.1.0
+fetch_git pybind11 https://github.com/pybind/pybind11 v3.0.4
 ORFS_KEEP="flow/Makefile flow/README.md flow/scripts flow/util flow/test \
     flow/designs/src/gcd flow/designs/src/riscv32i \
     flow/designs/sky130hd/gcd flow/designs/sky130hd/riscv32i"

@@ -265,6 +265,27 @@
       reference solutions 不影響(現有 268 題同況)。工程 = `make_cvdp_taskpack.sh`
       分集參數化 + agentic 題多檔/patch 交付形態(taskpack schema 擴)+ 全量雙向
       自檢;no_commercial/commercial 重疊題集先對照去重
+- [x] **slang v11.0 進 repo**(獨立 SV driver + `pyslang 11.0.0`;+ fmt 12.1.0、pybind11 v3.0.4)✅ 2026-12-20:
+      零 patch(第三方以 `FETCHCONTENT_SOURCE_DIR_*` 指向 vendor)、271 秒建置、verify gate ×3(125 → **128 項**)。
+      動機 = RTL-BenchLS 的開源評分路線;綜合前端仍是 yosys 內建 `read_slang`(docs/sv-frontend.md 補記)。
+      **sv2v 維持排除**(2026-12-13 既有決定;第二輪調研時誤建議「收」,已更正)。Linux 未驗(收集期)。
+      darwin 全量 verify **128 pass / 0 fail**(2026-12-20)。
+- [ ] **RTL-BenchLS 收錄**(2026-12-20 第二輪調研;8★,資料 CC BY 4.0 / 程式 MIT):18,851 題、
+      12 任務、formal 等價評分。**先做可行性探針**:取 `balanced_20` 一個切片裡的少數 Direct 題
+      (1.1 / 2.1 / 3.1),用 HF 上對應 shard 還原 → 官方 `artifacts.py stage --backend open_source`
+      → 我們的 yosys(v0.71 內建 read_slang)+ iverilog 跑 `evaluation.json` 的指令,確認正控 PASS /
+      負控 FAIL;通過才寫轉錄器。資料集 14.45 GiB raw(`module-formal` 佔 12.6 GiB、35 個 shard)
+      → 切片成品走 external repo(比照 cvdp-heavy)。不收:需 Conformal / JasperGold / VCS 的題、
+      TinyGPU 的 sv2v point。
+      **探針進度(2026-12-20)**:license 綠燈;評估索引 19,497 份清單逐份記 `open_source.tool` 與
+      `state` — `controls_verified` 者約 18,000 題(1.1 705/781、1.3 9696/10997、2.1 1296/1353、
+      3.1 1564/1704、2.3 1669、3.3 1648、3.2a 36、3.2b 110/152、3.2c 603、2.2 33、3.4 521)。
+      已實測一題(工具標記「Yosys」,`clk2fflogic` + SEC runner):官方 `artifacts.py stage` → 我們的
+      yosys v0.71 跑 `evaluation.json` 指令,正控 `equivalent`、突變體與空殼皆 `non_equivalent`,
+      單題 < 0.1 秒、全程離線。「Yosys/Slang」路線的套件在 `module-formal` shard(下載中)→ 待驗。
+- [ ] **自造 ORFS 調優題**(依據 ORFS-Agent,BSD-3):小規模 3 個設計 × 2 個目標
+      (wirelength / effective clock period),agent 交 flow 設定 → OpenROAD 指標機判;每次 flow 數分鐘
+      → runner 預算要先標定。排在 RTL-BenchLS 之後。
 - [ ] 新候選收錄(順序照 [benchmark-candidates.md](benchmark-candidates.md) §2.1,
       每案走 eda-bench-collect 全動線):VerilogEval(MIT)→ CorrectBench(MIT)→ 
       FVEval(Apache-2.0)→ RTL-Repo(Apache-2.0,repo 級多檔 = taskpack 形態要擴)→

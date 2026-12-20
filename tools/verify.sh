@@ -89,6 +89,23 @@ guard eqy;   run "eqy" eqy --version
 guard mcy;   run "mcy" mcy --help
 guard yosys; run "yosys-smtbmc" yosys-smtbmc --help
 
+echo "== SV 前端:slang(獨立 driver + pyslang;綜合前端另見 yosys 內建 read_slang)=="
+guard slang; run "slang" slang --version
+guard slang,python
+if slang tests/slang/sv_counter.sv --ast-json "$WORK/slang-counter.ast.json" > "$WORK/slang-counter.log" 2>&1 \
+   && grep -q '"kind": "Instance' "$WORK/slang-counter.ast.json" \
+   && grep -q "Build succeeded: 0 errors, 0 warnings" "$WORK/slang-counter.log"; then
+    ok "slang elaboration(SV → --ast-json,零診斷)"
+else
+    bad "slang elaboration(見 $WORK/slang-counter.log)"
+fi
+if "$STAGE_ROOT/bin/python3" -c 'import pyslang, pyslang.syntax; assert pyslang.__version__.startswith("11.0")' \
+        > "$WORK/pyslang.log" 2>&1; then
+    ok "pyslang 11.0 import(stage python;RTL-BenchLS 開源評分路線的 pin)"
+else
+    bad "pyslang import(見 $WORK/pyslang.log)"
+fi
+
 echo "== Phase 2:ECP5 =="
 guard nextpnr-ecp5; run "nextpnr-ecp5" nextpnr-ecp5 --version
 guard prjtrellis

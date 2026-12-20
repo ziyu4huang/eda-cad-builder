@@ -307,6 +307,10 @@ Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也�
 | push external repo 被 `pre-receive hook declined`(GH001)| GitHub 單檔硬上限 100 MB(learn_fpga bundle 109 MiB);上游靠 LFS 散布 | 照 sky130 先例切 `.part-NN`(不用 LFS:客戶端要另裝、物件要連網,破壞離線搬入契約);消費端自動串接後照驗 sha256 |
 | audit 報 external 的 `MANIFEST.sha256 驗證失敗`,但每個檔案單獨驗都 OK | manifest 把「上一版的自己」也列進去(自我參照,永遠對不上)| 產 manifest 時排除 manifest 本身;commit 前在 repo 根跑一次 `shasum -a 256 -c` |
 | 迴圈裡跑「預期會失敗」的指令,腳本無聲中止、後面的 echo 都沒印 | `source builder/common.sh` 開了 `set -e`,`ab.py` 回 1 即退出 | 預期失敗的指令接 `\|\| true`,再以輸出檔判定(鐵則 5)|
+| 新 cmake 組件裝到 `stage/usr/bin/`(不在 `stage/bin`) | configure 給 `CMAKE_INSTALL_PREFIX=/`:CMake 4 GNUInstallDirs 對 prefix=/ 加 `usr/` 前綴(yosys.sh 早已記載,仍二度踩到)| configure `/usr`、install `--prefix /`;新組件的裝齊檢查放在 builder 尾端(`ls "$OUTPUT_DIR/bin/<tool>"`)才會在 build 期現形 |
+| `slang: error: no value provided for argument '--ast-json'` | `--ast-json` 帶**輸出檔路徑**參數,不是布林旗標 | `slang x.sv --ast-json out.json`;stdout 另有 `Build succeeded: N errors, M warnings` 行可作零診斷判據 |
+| pybind11 模組在 build 樹找不到;`AttributeError: module 'pyslang' has no attribute 'SyntaxTree'` | ① python 模組檔名恆為 `.so`(macOS 也是,不是 `$SHARED_EXT`),輸出在 `build/lib/`;② pyslang API 在子命名空間(`pyslang.syntax.SyntaxTree`、`pyslang.ast.*`)| builder 以 `find build/lib -name 'pyslang.*'` 取檔;驗證腳本用完整命名空間 |
+| 上游 `pylib` 安裝組件不可用於離線 | `bindings/generate_stubs.cmake` 缺 `pybind11-stubgen` 時 `pip install`(觸網);模組裝在 prefix 根(wheel 佈局)| 不跑該組件;模組 + `__init__.py` / `py.typed` 手動排進 site-packages;stubs 不收 |
 | 子代理做到一半消失 | provider 5 小時用量上限;4 個併發也會撞限流 | 主 session 接手(不要原地重派);併發 ≤ 2;報告先落盤 |
 
 

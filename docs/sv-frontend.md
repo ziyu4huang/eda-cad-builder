@@ -84,3 +84,23 @@ stage 的 `designs/{src,sky130hd}/ibex/`),regression `e2e/orfs-ibex`(-drc)逐平
 - MVP.md yosys/sby/eqy/mcy 四列的 tag、offline-rebuild.md yosys 建置法、pitfalls.md 兩列
   (smtbmc bitwuzla、`abc -liberty` 逗號串 — v0.71 是否已拆)、agent-benchmarks.md §3.3、
   builder/eqy.sh 版本字串、README 現況表。
+
+## 2026-12-20 補記:獨立 slang v11.0 進 repo(benchmark 評分前端,不是綜合前端)
+
+- **動機不是綜合**:綜合前端仍只認 yosys 內建 `read_slang`(v0.71 內建 slang 核心 v12.1,零 patch)。
+  獨立 slang 是為 **agent benchmark 的評分路線**:RTL-BenchLS 的 module 級等價檢查走
+  「Yosys/Slang」,部分評分器精確要求 `pyslang==11.0.0`;另提供完整 driver(lint /
+  elaboration / `--ast-json`)與 pyslang API。
+- **pin v11.0 而非最新 v12.2**:同源同時產出 `slang` CLI 與 `pyslang 11.0.0`(與 yosys 內嵌的
+  v12.1 核心**版本並存**;兩者互不相依 — 這是暫時的鑑別用途,收完 RTL-BenchLS 後評估是否
+  收斂到單一版本)。
+- **第三方依賴全離線、零 patch**:上游以 FetchContent 抓 fmt 12.1.0 / pybind11 v3.0.4 /
+  mimalloc / cpptrace / Catch2 → 前兩者 vendor 進 `vendor/src/`,builder 以 CMake 標準覆寫
+  `FETCHCONTENT_SOURCE_DIR_{FMT,PYBIND11}` 指向;後三者以選項關閉。
+- **不安裝上游的 `pylib` 組件**:它的安裝步驟在缺 `pybind11-stubgen` 時會 `pip install`
+  (觸網),且佈局是給 wheel 打包用的;type stubs(`.pyi`)不在離線契約內 → 模組由 builder
+  手動排進 `site-packages/pyslang/`。
+- **sv2v 維持排除**(理由不變:Haskell / 無 Linux arm64 預建檔 / GHC 與離線自建契約衝突)。
+  RTL-BenchLS 只有 TinyGPU 的兩個 formal point 需要 sv2v → 這些題不收。
+- 建置 271 秒(darwin arm64、Release);verify gate ×3(`--version`、SV → `--ast-json`、
+  `pyslang` import)。**Linux 未驗**(收集期;兩平台全量驗證時補)。

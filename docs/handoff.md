@@ -74,7 +74,10 @@ audit 全綠。agent 面現況不變:toolloop-4 = 4/14、63 題面 53/63、**沒
 
 | # | 項目 | 說明 | 狀態 |
 |---|---|---|---|
-| 1 | runner 端修法落地(sc 範本) | 額度剩 ≤2 保證末次 compile + `sc spice` 帶結構閘;改完 selftest 加斷言、兩平台全量 verify | **下一個建議動作** |
+| 0a | **RTL-BenchLS 可行性探針 → 收錄** | 8★、資料 CC BY 4.0 / 程式 MIT;18,851 題 formal 等價評分;開源路線 = Yosys/Slang + Icarus(`pyslang 11.0.0` 已進 repo)。先對少數題跑官方評分器確認正控 PASS / 負控 FAIL,再寫轉錄器;切片成品走 external repo。詳見 todo §G | **下一個建議動作** |
+| 0b | 自造 ORFS 調優題(依據 ORFS-Agent)| 3 設計 × 2 目標,OpenROAD 指標機判 | 排在 0a 之後 |
+| 0c | slang 的 Linux 建置驗證 | 2026-12-20 只在 darwin arm64 驗過(271 秒、verify gate ×3);兩平台全量驗證時補 | 待兩平台輪 |
+| 1 | runner 端修法落地(sc 範本) | 額度剩 ≤2 保證末次 compile + `sc spice` 帶結構閘;改完 selftest 加斷言、兩平台全量 verify | (已由使用者確認與打包無關,延後) |
 | 2 | feedback 失敗情境段加「判定時機」語義 | 斷言行號 / 觸發邊緣一行;不改判定面;對 String_to_ASCII 型退步直接有效 | 未開始 |
 | 3 | toolloop-5(同 14 題、只加 #1+#2) | 併發 2;判讀與 tl4 對照 | 待 #1/#2 |
 | 4 | §G ADB agent 面 50 題 / RTLLM 40 題 | todo §G;成本高,先壓單題成本 | 未開始 |
