@@ -1,0 +1,21 @@
+problem_id: '234'
+title: Population Count
+level: 3
+category: misc
+description: Count number of 1s in 16-bit input.
+module_name: popcount
+ports:
+  in:
+    direction: input
+    width: 16
+  count:
+    direction: output
+    width: 5
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

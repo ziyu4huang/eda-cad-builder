@@ -1,0 +1,29 @@
+problem_id: '159'
+title: 8-bit Conditional Swap
+category: data_conversion
+description: Conditionally swap two 8-bit values based on a control signal
+module_name: cond_swap_8
+ports:
+  a:
+    direction: input
+    width: '8'
+  b:
+    direction: input
+    width: '8'
+  swap:
+    direction: input
+    width: '1'
+  out_a:
+    direction: output
+    width: '8'
+  out_b:
+    direction: output
+    width: '8'
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 10
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

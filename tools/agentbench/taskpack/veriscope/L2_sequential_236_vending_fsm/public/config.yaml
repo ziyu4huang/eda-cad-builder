@@ -1,0 +1,33 @@
+problem_id: '236'
+title: Moore FSM Vending Machine (Simple)
+level: 2
+category: fsm
+description: Moore FSM vending machine that accepts nickels and dimes, dispenses item at 15 cents with change
+module_name: vending_fsm
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  coin_5:
+    direction: input
+    width: 1
+  coin_10:
+    direction: input
+    width: 1
+  dispense:
+    direction: output
+    width: 1
+  change:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

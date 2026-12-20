@@ -1,0 +1,14 @@
+problem_id: 158
+title: Dual Clock Counter
+difficulty: L2
+module_name: dual_clk_counter
+description: Counter with two clock inputs and selection.
+ports:
+  clk1: input/1
+  clk2: input/1
+  rst: input/1
+  sel: input/1
+  count: output/8
+testbench: testbench.v
+timeout: 10
+test_cases: 100

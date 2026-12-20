@@ -1,0 +1,25 @@
+problem_id: "152"
+title: "8-bit Nibble Swap"
+level: 1
+category: "bit_manipulation"
+description: "Swap the upper and lower nibbles of an 8-bit value"
+
+module_name: "nibble_swap_8"
+ports:
+  data:
+    direction: "input"
+    width: "8"
+  result:
+    direction: "output"
+    width: "8"
+
+testbench_file: "testbench.v"
+timeout_compile: 10
+timeout_simulate: 10
+
+require_synthesis: false
+check_waveform: false
+
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

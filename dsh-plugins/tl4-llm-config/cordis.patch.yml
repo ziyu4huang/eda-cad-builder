@@ -1,0 +1,21 @@
+# Configuration-only bundle: enables explicit subagent model selection for the
+# toolloop-4 run (zai/glm-5.4) and declares its reasoning-effort mapping.
+- id: subagent-model-selection-settings
+  config:
+    enabled: true
+    allowedModels:
+      - provider: zai
+        model: glm-5.4
+- id: llm-pi-ai
+  config:
+    providers:
+      zai:
+        models:
+          - id: glm-5.4
+            name: GLM-5.4
+            contextWindow: 1000000
+            maxTokens: 131072
+            input:
+              - text
+            reasoningEfforts:
+              high: high

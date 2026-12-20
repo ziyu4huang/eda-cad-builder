@@ -1,0 +1,40 @@
+problem_id: '301'
+title: Simple Single-Cycle CPU
+level: 4
+category: cpu
+description: 'Single-cycle CPU supporting 8 basic RISC instructions: ADD, SUB, AND,
+  OR, LOAD, STORE, BRANCH, JUMP'
+module_name: simple_cpu
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  instr:
+    direction: input
+    width: 16
+  mem_data_in:
+    direction: input
+    width: 8
+  pc:
+    direction: output
+    width: 8
+  mem_addr:
+    direction: output
+    width: 8
+  mem_data_out:
+    direction: output
+    width: 8
+  mem_we:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 30
+timeout_simulate: 300
+require_synthesis: true
+check_waveform: false
+weight_functional: 0.5
+weight_synthesis: 0.3
+weight_resource: 0.2

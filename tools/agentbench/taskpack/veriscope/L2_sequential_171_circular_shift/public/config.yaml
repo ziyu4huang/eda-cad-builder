@@ -1,0 +1,14 @@
+problem_id: 171
+title: Circular Shift Register
+difficulty: L2
+module_name: circular_shift
+description: 8-bit circular shift register.
+ports:
+  clk: input/1
+  rst: input/1
+  load: input/1
+  data: input/8
+  out: output/8
+testbench: testbench.v
+timeout: 10
+test_cases: 100

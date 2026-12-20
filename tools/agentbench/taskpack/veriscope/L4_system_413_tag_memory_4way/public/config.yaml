@@ -1,0 +1,47 @@
+problem_id: "413"
+title: "4-Way Set-Associative Tag Memory with LRU"
+level: 4
+category: "system"
+description: "4-way set-associative tag memory with LRU replacement policy, 8 sets"
+
+module_name: "tag_mem_4way"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  addr:
+    direction: "input"
+    width: "12"
+  lookup:
+    direction: "input"
+    width: "1"
+  write:
+    direction: "input"
+    width: "1"
+  write_data:
+    direction: "input"
+    width: "8"
+  hit:
+    direction: "output"
+    width: "1"
+  hit_data:
+    direction: "output"
+    width: "8"
+  evict:
+    direction: "output"
+    width: "1"
+  evict_data:
+    direction: "output"
+    width: "8"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

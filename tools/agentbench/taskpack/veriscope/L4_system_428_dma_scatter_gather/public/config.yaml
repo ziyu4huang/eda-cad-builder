@@ -1,0 +1,53 @@
+problem_id: "428"
+title: "DMA with Scatter-Gather Descriptors"
+level: 4
+category: "system"
+description: "DMA engine with scatter-gather descriptor list supporting chained memory transfers"
+
+module_name: "dma_sg"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  start:
+    direction: "input"
+    width: "1"
+  desc_addr:
+    direction: "input"
+    width: "8"
+  done:
+    direction: "output"
+    width: "1"
+  busy:
+    direction: "output"
+    width: "1"
+  mem_addr:
+    direction: "output"
+    width: "8"
+  mem_rdata:
+    direction: "input"
+    width: "8"
+  mem_wdata:
+    direction: "output"
+    width: "8"
+  mem_we:
+    direction: "output"
+    width: "1"
+  mem_re:
+    direction: "output"
+    width: "1"
+  mem_ready:
+    direction: "input"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

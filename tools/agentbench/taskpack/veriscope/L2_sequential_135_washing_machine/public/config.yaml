@@ -1,0 +1,33 @@
+problem_id: '135'
+title: Washing Machine FSM
+level: 2
+category: fsm
+description: 'Washing machine with states: idle, fill, wash, rinse, spin, done.'
+module_name: washing_machine
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  start:
+    direction: input
+    width: 1
+  mode:
+    direction: input
+    width: 2
+  state:
+    direction: output
+    width: 3
+  done:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

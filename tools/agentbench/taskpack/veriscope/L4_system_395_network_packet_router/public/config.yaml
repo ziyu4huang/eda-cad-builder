@@ -1,0 +1,47 @@
+problem_id: "395"
+title: "4-Port Network Packet Router"
+level: 4
+category: "networking"
+description: "4-port packet router that receives packets with 8-bit header (2-bit dest port + 6-bit payload length) and routes to the correct output port"
+
+module_name: "packet_router_4port"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  in_data:
+    direction: "input"
+    width: "8"
+  in_valid:
+    direction: "input"
+    width: "1"
+  in_ready:
+    direction: "output"
+    width: "1"
+  out_data_0:
+    direction: "output"
+    width: "8"
+  out_data_1:
+    direction: "output"
+    width: "8"
+  out_data_2:
+    direction: "output"
+    width: "8"
+  out_data_3:
+    direction: "output"
+    width: "8"
+  out_valid:
+    direction: "output"
+    width: "4"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

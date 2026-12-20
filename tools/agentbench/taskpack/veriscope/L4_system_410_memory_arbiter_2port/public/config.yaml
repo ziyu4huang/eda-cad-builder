@@ -1,0 +1,74 @@
+problem_id: "410"
+title: "2-Port Memory Arbiter with Fairness"
+level: 4
+category: "system"
+description: "2-port memory arbiter with round-robin fairness for shared memory access"
+
+module_name: "mem_arbiter_2port"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  req_a:
+    direction: "input"
+    width: "1"
+  rw_a:
+    direction: "input"
+    width: "1"
+  addr_a:
+    direction: "input"
+    width: "16"
+  wdata_a:
+    direction: "input"
+    width: "8"
+  rdata_a:
+    direction: "output"
+    width: "8"
+  ready_a:
+    direction: "output"
+    width: "1"
+  req_b:
+    direction: "input"
+    width: "1"
+  rw_b:
+    direction: "input"
+    width: "1"
+  addr_b:
+    direction: "input"
+    width: "16"
+  wdata_b:
+    direction: "input"
+    width: "8"
+  rdata_b:
+    direction: "output"
+    width: "8"
+  ready_b:
+    direction: "output"
+    width: "1"
+  mem_addr:
+    direction: "output"
+    width: "16"
+  mem_wdata:
+    direction: "output"
+    width: "8"
+  mem_rdata:
+    direction: "input"
+    width: "8"
+  mem_we:
+    direction: "output"
+    width: "1"
+  mem_re:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

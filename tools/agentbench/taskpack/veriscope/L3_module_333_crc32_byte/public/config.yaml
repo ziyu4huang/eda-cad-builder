@@ -1,0 +1,35 @@
+problem_id: "333"
+title: "CRC-32 Byte-at-a-time Calculator"
+level: 3
+category: "error_detection"
+description: "CRC-32 (Ethernet polynomial 0x04C11DB7) byte-at-a-time calculator"
+
+module_name: "crc32_byte"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  data_in:
+    direction: "input"
+    width: "8"
+  data_valid:
+    direction: "input"
+    width: "1"
+  init:
+    direction: "input"
+    width: "1"
+  crc_out:
+    direction: "output"
+    width: "32"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

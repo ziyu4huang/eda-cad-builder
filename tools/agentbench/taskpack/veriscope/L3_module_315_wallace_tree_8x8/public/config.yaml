@@ -1,0 +1,26 @@
+problem_id: "315"
+title: "8x8 Unsigned Wallace Tree Multiplier"
+level: 3
+category: "arithmetic"
+description: "8x8 unsigned Wallace tree multiplier using partial products and carry-save adder tree"
+
+module_name: "wallace_tree_8x8"
+ports:
+  a:
+    direction: "input"
+    width: "8"
+  b:
+    direction: "input"
+    width: "8"
+  product:
+    direction: "output"
+    width: "16"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

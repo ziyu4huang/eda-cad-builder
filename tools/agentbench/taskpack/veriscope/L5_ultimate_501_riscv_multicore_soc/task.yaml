@@ -1,0 +1,19 @@
+# VeriScope 轉錄題(鐵則 3;tools/make_veriscope_taskpack.sh 產生)— 來源 L5_ultimate/501_riscv_multicore_soc
+# 授權:bundle(problem/config/TB)= CC BY 4.0(見 NOTICE.md);reference.v 官方抽空。
+# 評分 = self-checking TB 的 "TEST PASSED"(iverilog 機判;官方 weight_functional=0.4)。
+# comparable: partial  # 官方 weight_functional=0.4(waveform/綜合面不在本轉錄評分)
+task: L5_ultimate_501_riscv_multicore_soc
+bench: veriscope
+profile: core
+budget:
+  seconds: 2160   # (timeout_compile=120 + timeout_simulate=600)×3,下限 60
+verifiers:
+  - name: sim-iverilog
+    tb: private/testbench.v
+    top: tb_riscv_multicore_soc
+    dut: solution/*.v
+    expect: "^TEST PASSED"
+validity:
+  - glob: solution/*.v
+hidden:
+  - private/testbench.v

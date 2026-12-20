@@ -1,0 +1,51 @@
+problem_id: '422'
+title: SPI NOR Flash Reader
+level: 4
+category: interface
+description: SPI NOR flash reader that sends 03h read command with 24-bit address and receives data bytes.
+module_name: spi_flash_reader
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  start:
+    direction: input
+    width: 1
+  flash_addr:
+    direction: input
+    width: 24
+  num_bytes:
+    direction: input
+    width: 4
+  data_out:
+    direction: output
+    width: 8
+  data_valid:
+    direction: output
+    width: 1
+  busy:
+    direction: output
+    width: 1
+  sclk:
+    direction: output
+    width: 1
+  mosi:
+    direction: output
+    width: 1
+  miso:
+    direction: input
+    width: 1
+  cs_n:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,25 @@
+problem_id: "139"
+title: "32-bit Endian Swap"
+level: 1
+category: "data_conversion"
+description: "Reverse byte order of a 32-bit value (endianness swap)"
+
+module_name: "endian_swap_32"
+ports:
+  in_val:
+    direction: "input"
+    width: "32"
+  out_val:
+    direction: "output"
+    width: "32"
+
+testbench_file: "testbench.v"
+timeout_compile: 10
+timeout_simulate: 10
+
+require_synthesis: false
+check_waveform: false
+
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

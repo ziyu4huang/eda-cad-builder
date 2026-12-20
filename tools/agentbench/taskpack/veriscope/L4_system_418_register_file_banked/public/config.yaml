@@ -1,0 +1,39 @@
+problem_id: '418'
+title: Banked Register File
+level: 4
+category: memory
+description: 2-bank register file with 8x16-bit registers per bank, bank switching via control signal.
+module_name: regfile_banked
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  bank_sel:
+    direction: input
+    width: 1
+  rd_addr:
+    direction: input
+    width: 3
+  wr_addr:
+    direction: input
+    width: 3
+  wr_data:
+    direction: input
+    width: 16
+  we:
+    direction: input
+    width: 1
+  rd_data:
+    direction: output
+    width: 16
+testbench_file: testbench.v
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,30 @@
+problem_id: '227'
+title: N-Shot Pulse Generator (N=4)
+level: 2
+category: sequential_logic
+description: Pulse generator that outputs exactly 4 clock cycles of pulse on trigger
+module_name: nshot_pulse
+ports:
+  clk:
+    direction: input
+    width: '1'
+  rst:
+    direction: input
+    width: '1'
+  trigger:
+    direction: input
+    width: '1'
+  pulse_out:
+    direction: output
+    width: '1'
+  active:
+    direction: output
+    width: '1'
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

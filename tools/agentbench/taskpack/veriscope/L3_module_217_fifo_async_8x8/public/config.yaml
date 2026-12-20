@@ -1,0 +1,42 @@
+problem_id: '217'
+title: Async FIFO 8x8
+level: 3
+category: memory
+description: 8-deep 8-bit asynchronous FIFO with separate write/read clocks.
+module_name: fifo_async_8x8
+ports:
+  wr_clk:
+    direction: input
+    width: 1
+  rd_clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  wr_en:
+    direction: input
+    width: 1
+  rd_en:
+    direction: input
+    width: 1
+  din:
+    direction: input
+    width: 8
+  dout:
+    direction: output
+    width: 8
+  full:
+    direction: output
+    width: 1
+  empty:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

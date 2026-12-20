@@ -1,0 +1,24 @@
+problem_id: '130'
+title: 8-bit Absolute Value (Signed)
+level: 1
+category: arithmetic
+description: Compute the absolute value of an 8-bit signed number with overflow detection
+module_name: signed_abs_8
+ports:
+  in_val:
+    direction: input
+    width: '8'
+  out_val:
+    direction: output
+    width: '8'
+  overflow:
+    direction: output
+    width: '1'
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 10
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,18 @@
+problem_id: 360
+title: Ethernet MAC Lite
+difficulty: L4
+module_name: eth_mac_lite
+description: Simplified Ethernet MAC (MII interface).
+ports:
+  clk: input/1
+  rst: input/1
+  tx_data: input/8
+  tx_valid: input/1
+  tx_ready: output/1
+  rx_data: output/8
+  rx_valid: output/1
+  mii_tx: output/4
+  mii_rx: input/4
+testbench: testbench.v
+timeout: 10
+test_cases: 100

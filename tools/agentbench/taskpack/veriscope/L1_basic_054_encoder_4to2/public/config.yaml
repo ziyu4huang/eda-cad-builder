@@ -1,0 +1,24 @@
+problem_id: '054'
+title: 4-to-2 Encoder
+level: 1
+category: encoders_decoders
+description: 4-to-2 priority encoder
+module_name: encoder_4to2
+ports:
+  in:
+    direction: input
+    width: 4
+  out:
+    direction: output
+    width: 2
+  valid:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,28 @@
+problem_id: "119"
+title: "4x4 Signed Multiplier"
+level: 1
+category: "arithmetic"
+description: "Multiply two 4-bit signed numbers"
+
+module_name: "signed_mult_4x4"
+ports:
+  a:
+    direction: "input"
+    width: "4"
+  b:
+    direction: "input"
+    width: "4"
+  product:
+    direction: "output"
+    width: "8"
+
+testbench_file: "testbench.v"
+timeout_compile: 10
+timeout_simulate: 10
+
+require_synthesis: false
+check_waveform: false
+
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

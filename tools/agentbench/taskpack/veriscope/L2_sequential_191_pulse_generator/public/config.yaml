@@ -1,0 +1,27 @@
+problem_id: '191'
+title: Pulse Generator (Rising Edge to Pulse)
+level: 2
+category: sequential_logic
+description: Detect rising edge of signal_in and generate a single-cycle pulse on pulse_out
+module_name: pulse_generator
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  signal_in:
+    direction: input
+    width: 1
+  pulse_out:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

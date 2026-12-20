@@ -1,0 +1,47 @@
+problem_id: "437"
+title: "PCIe TLP Header Parser"
+level: 4
+category: "system"
+description: "PCIe Transaction Layer Packet header parser extracting type, length, requester ID, and address from 3-DW or 4-DW headers"
+
+module_name: "tlp_parser"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  header_in:
+    direction: "input"
+    width: "32"
+  header_valid:
+    direction: "input"
+    width: "1"
+  header_seq:
+    direction: "input"
+    width: "2"
+  tlp_type:
+    direction: "output"
+    width: "5"
+  length:
+    direction: "output"
+    width: "10"
+  requester_id:
+    direction: "output"
+    width: "16"
+  address:
+    direction: "output"
+    width: "32"
+  parse_done:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

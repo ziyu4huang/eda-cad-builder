@@ -1,0 +1,18 @@
+problem_id: "009"
+title: "2-to-4 Decoder"
+level: 1
+category: "basic_decoder"
+description: "Implement a 2-to-4 decoder with enable"
+module_name: "decoder2to4"
+ports:
+  in: { direction: "input", width: "2" }
+  en: { direction: "input", width: "1" }
+  out: { direction: "output", width: "4" }
+testbench_file: "testbench.v"
+timeout_compile: 10
+timeout_simulate: 10
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

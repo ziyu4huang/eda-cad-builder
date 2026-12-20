@@ -1,0 +1,21 @@
+# build outputs
+/_builds/
+/_toolchain/
+/output/
+/dist/
+*.log
+.DS_Store
+
+# tarballs are redundant (sources already extracted under vendor/src);
+# re-fetch with tools/vendor.sh on a networked machine if ever needed
+/vendor/tarballs/
+/_libs/
+__pycache__/
+# agentbench 每次 run 的結果目錄(摘要經 report 進 docs/,目錄本身不進 git)
+tools/agentbench/results/
+# E4 variant 腳手架(cocotb2/pytest side-install;docs/cvdp-plan-v1.md §3,消解即拆)
+/_variants/
+tests/cocotb2_variant/_simbuild/
+
+# cocotb 每次跑會重生的暫存(勿 commit;AGENTS.md 鐵則 6)
+/results.xml

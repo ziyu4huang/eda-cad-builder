@@ -1,0 +1,32 @@
+problem_id: '252'
+title: Input Synchronizer with Edge Detect
+category: sequential_logic
+description: 2-FF synchronizer with rising and falling edge detection
+module_name: sync_edge_detect
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  async_in:
+    direction: input
+    width: 1
+  sync_out:
+    direction: output
+    width: 1
+  rising:
+    direction: output
+    width: 1
+  falling:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

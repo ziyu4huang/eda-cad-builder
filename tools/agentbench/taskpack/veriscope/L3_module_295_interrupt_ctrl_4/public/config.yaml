@@ -1,0 +1,38 @@
+problem_id: "295"
+title: "Edge-Triggered Interrupt Controller (4-source)"
+level: 3
+category: "peripheral"
+description: "4-source edge-triggered interrupt controller with mask and acknowledge"
+
+module_name: "interrupt_ctrl_4"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  irq:
+    direction: "input"
+    width: "4"
+  ack:
+    direction: "input"
+    width: "4"
+  mask:
+    direction: "input"
+    width: "4"
+  pending:
+    direction: "output"
+    width: "4"
+  irq_out:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

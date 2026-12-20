@@ -1,0 +1,32 @@
+problem_id: "306"
+title: "16-Bit Magnitude Comparator"
+level: 3
+category: "comparison"
+description: "16-bit unsigned magnitude comparator with greater-than, equal, and less-than outputs"
+
+module_name: "mag_comp_16"
+ports:
+  a:
+    direction: "input"
+    width: "16"
+  b:
+    direction: "input"
+    width: "16"
+  gt:
+    direction: "output"
+    width: "1"
+  eq:
+    direction: "output"
+    width: "1"
+  lt:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

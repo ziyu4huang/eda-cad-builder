@@ -1,0 +1,23 @@
+problem_id: "334"
+title: "AES SubBytes S-Box Lookup"
+level: 3
+category: "cryptography"
+description: "AES SubBytes S-Box combinational lookup table (single byte)"
+
+module_name: "aes_sbox"
+ports:
+  data_in:
+    direction: "input"
+    width: "8"
+  data_out:
+    direction: "output"
+    width: "8"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

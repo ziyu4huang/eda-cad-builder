@@ -1,0 +1,24 @@
+problem_id: '111'
+title: 8-bit Find First Set Bit
+level: 1
+category: bit_manipulation
+description: Find position of least-significant set bit in 8-bit value
+module_name: find_first_one_8
+ports:
+  data:
+    direction: input
+    width: 8
+  position:
+    direction: output
+    width: 3
+  valid:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 10
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

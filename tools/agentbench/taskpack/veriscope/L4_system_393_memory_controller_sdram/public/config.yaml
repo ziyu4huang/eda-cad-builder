@@ -1,0 +1,44 @@
+problem_id: "393"
+title: "Simplified SDRAM-like Memory Controller"
+level: 4
+category: "system"
+description: "Simplified SDRAM controller with row/column addressing, row buffer, auto-precharge, and refresh counter"
+
+module_name: "sdram_ctrl_simple"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  req:
+    direction: "input"
+    width: "1"
+  rw:
+    direction: "input"
+    width: "1"
+  addr:
+    direction: "input"
+    width: "16"
+  wdata:
+    direction: "input"
+    width: "8"
+  rdata:
+    direction: "output"
+    width: "8"
+  ready:
+    direction: "output"
+    width: "1"
+  busy:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

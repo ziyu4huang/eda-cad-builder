@@ -1,0 +1,47 @@
+problem_id: "326"
+title: "SPI Slave Interface"
+level: 3
+category: "communication"
+description: "SPI slave interface with 8-bit data transfer"
+
+module_name: "spi_slave"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  sclk:
+    direction: "input"
+    width: "1"
+  mosi:
+    direction: "input"
+    width: "1"
+  ss_n:
+    direction: "input"
+    width: "1"
+  miso:
+    direction: "output"
+    width: "1"
+  rx_data:
+    direction: "output"
+    width: "8"
+  rx_valid:
+    direction: "output"
+    width: "1"
+  tx_data:
+    direction: "input"
+    width: "8"
+  tx_load:
+    direction: "input"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

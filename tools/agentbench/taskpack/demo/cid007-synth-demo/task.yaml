@@ -1,0 +1,21 @@
+# cid007-synth verifier 的自含 demo 題(verify gate 用;零 benchmark 依賴)
+# good/bad 解在 selftest/;斷言 = cid007-synth verifier 的 before/after stats 對比:
+# good = cells / wires 下降 → PASS;bad = 與起點設計同 → 無改善 → FAIL。
+# private/face 三件(synth.tcl / synth.judge / before/)= CVDP cid007 synth 面的轉錄形
+# (官方 synth.tcl 僅路徑前綴改寫;judge = 官方 synth.py 的 any-pct 形)。
+task: cid007-synth-demo
+bench: demo
+profile: core
+budget:
+  seconds: 120
+verifiers:
+  - name: cid007-synth
+    tb: private/face
+    top: demo_area
+    dut: solution/*.sv
+validity:
+  - glob: solution/*.sv
+hidden:
+  - private/face/synth.tcl
+  - private/face/synth.judge
+  - private/face/before/demo_area.sv

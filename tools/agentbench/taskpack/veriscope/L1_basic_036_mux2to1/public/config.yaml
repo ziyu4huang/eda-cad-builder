@@ -1,0 +1,27 @@
+problem_id: '036'
+title: 2-to-1 Multiplexer
+level: 1
+category: multiplexers
+description: 2-to-1 MUX (1-bit inputs)
+module_name: mux2to1
+ports:
+  a:
+    direction: input
+    width: 1
+  b:
+    direction: input
+    width: 1
+  sel:
+    direction: input
+    width: 1
+  y:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

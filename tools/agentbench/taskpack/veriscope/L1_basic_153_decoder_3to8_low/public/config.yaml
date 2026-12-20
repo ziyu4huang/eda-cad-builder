@@ -1,0 +1,25 @@
+problem_id: "153"
+title: "3-to-8 Decoder (Active Low)"
+level: 1
+category: "encoders_decoders"
+description: "Decode a 3-bit input to an 8-bit active-low output"
+
+module_name: "decoder_3to8_low"
+ports:
+  in_val:
+    direction: "input"
+    width: "3"
+  out_val:
+    direction: "output"
+    width: "8"
+
+testbench_file: "testbench.v"
+timeout_compile: 10
+timeout_simulate: 10
+
+require_synthesis: false
+check_waveform: false
+
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

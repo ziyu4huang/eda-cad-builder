@@ -1,0 +1,1419 @@
+[
+  {
+    "benchmark": {
+      "id": "RC1",
+      "difficulty": "medium",
+      "topic": "Synthesis — Register Optimized as Constant",
+      "original_question": "During synthesis, some registers were optimized away as constants. However, the frontend team says these registers are supposed to toggle. How should I debug this?",
+      "ground_truth_summary": {
+        "debug_steps": [
+          "Check whether register merging (split/merge) was enabled during synthesis; try disabling these optimizations first",
+          "If specific registers must be retained, ask the frontend team to instantiate them manually and apply a dont_touch constraint",
+          "Recognize that synthesis optimizations are based on logical equivalence — registers treated as constants are usually flagged because the integration logic makes them appear redundant or unused"
+        ],
+        "root_cause": "Most often an integration issue — the surrounding logic provides constant values or dead code paths so the tool deems the register useless."
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Synthesis Optimization Settings",
+            "max_points": 3,
+            "key_points": [
+              "Mentions register split/merge optimization",
+              "Suggests disabling such optimization passes",
+              "Explains tool removes registers based on logic equivalence"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Preservation Mechanism",
+            "max_points": 2.5,
+            "key_points": [
+              "Suggests dont_touch / preserve attribute",
+              "Suggests manual instantiation by frontend",
+              "Names the attribute or SDC mechanism"
+            ],
+            "scoring_guide": "1 + 1 + 0.5"
+          },
+          {
+            "category": "Root-Cause Analysis",
+            "max_points": 3,
+            "key_points": [
+              "Identifies likely integration issue (constant inputs / unused outputs)",
+              "States that tool considers register as redundant/useless",
+              "Recommends RTL review with frontend"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 1.5,
+            "key_points": [
+              "Bonus: mentions checking synthesis log/report for optimization message",
+              "Bonus: mentions Formality/LEC equivalence check"
+            ],
+            "scoring_guide": "0.75 each"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 2 points if root cause (integration / constant logic) is not discussed",
+          "Deduct 1 point if no preservation mechanism is named"
+        ],
+        "example_score_anchors": {
+          "9-10": "Covers optimization settings, dont_touch, integration root-cause analysis, and bonus tooling",
+          "6-8": "Covers two of three categories",
+          "3-5": "Names dont_touch only without root cause",
+          "0-2": "Incorrect or vague"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RC2",
+      "difficulty": "hard",
+      "topic": "Innovus — Local Congestion with Low Placement Density",
+      "original_question": "If see large areas of congestion in Innovus, but the placement density is not high. I suspect there are conflicts in the data flow. How can I further analyze which nets are causing this congestion?",
+      "ground_truth_summary": {
+        "diagnosis": [
+          "Even with low cell density, large MUX trees (e.g., 512:1) produce many crossing nets in a localized area",
+          "Cells of the same module placed close together create high routing demand without high cell count",
+          "Pin density and net crossings — not cell density — drive this congestion"
+        ],
+        "actions": [
+          "Trace congested nets through the schematic to identify the offending data-flow signals",
+          "Provide feedback to the frontend team for RTL modifications (e.g., MUX restructuring or pipelining)"
+        ]
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Congestion Mechanism",
+            "max_points": 3,
+            "key_points": [
+              "Distinguishes routing/pin density from cell density",
+              "Explains many crossing nets in localized area",
+              "Cites large MUX/selector trees as a typical example"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Data-Flow Analysis Method",
+            "max_points": 3,
+            "key_points": [
+              "Trace nets through schematic / data flow",
+              "Identify hotspot nets in congestion map",
+              "Use tool reports (e.g., congestion analysis, get_db nets)"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "RTL Feedback / Fix",
+            "max_points": 2,
+            "key_points": [
+              "Provide feedback to frontend team for RTL changes",
+              "Suggest MUX restructuring or pipelining",
+              "Acknowledge PD-only fixes may be insufficient"
+            ],
+            "scoring_guide": "1 + 0.5 + 0.5"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 2,
+            "key_points": [
+              "Bonus: mentions cell padding / partial blockages as interim mitigation",
+              "Bonus: mentions floorplan / module spreading"
+            ],
+            "scoring_guide": "1 each"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 2 points if pin density vs cell density is not distinguished",
+          "Deduct 1.5 points if data-flow tracing method is not described",
+          "Deduct 1 point if RTL feedback path is not mentioned"
+        ],
+        "example_score_anchors": {
+          "9-10": "Mechanism, tracing method, RTL feedback, and PD mitigations",
+          "6-8": "Mechanism + tracing method",
+          "3-5": "Mechanism only",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RC3",
+      "difficulty": "easy",
+      "topic": "CTS — Circuits Requiring Special Handling",
+      "original_question": "Which circuits require special handling during CTS (Clock Tree Synthesis), such as those needing a custom or separate 'long tree'?",
+      "ground_truth_summary": {
+        "circuits": [
+          "Clock divider circuits",
+          "Glitch-free clock switching circuits (Glitch-free MUXes)",
+          "OCC (On-Chip Clock Controller) circuits"
+        ]
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Clock Dividers",
+            "max_points": 3,
+            "key_points": [
+              "Names clock divider circuits as needing special CTS",
+              "Explains generated/derived clock requires balancing"
+            ],
+            "scoring_guide": "2 + 1"
+          },
+          {
+            "category": "Glitch-Free MUX",
+            "max_points": 3,
+            "key_points": [
+              "Names glitch-free clock MUXes",
+              "Notes special balancing/switching requirements"
+            ],
+            "scoring_guide": "2 + 1"
+          },
+          {
+            "category": "OCC",
+            "max_points": 3,
+            "key_points": [
+              "Names On-Chip Clock Controller (OCC)",
+              "Notes scan/test clock handling complexity"
+            ],
+            "scoring_guide": "2 + 1"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 1,
+            "key_points": [
+              "Bonus: mentions long-tree / through-pin / balanced handling"
+            ],
+            "scoring_guide": "1"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 2 points per missing major circuit category",
+          "Deduct 1 point if no rationale for special handling is given"
+        ],
+        "example_score_anchors": {
+          "9-10": "All three categories named with brief reasoning",
+          "6-8": "Two of three",
+          "3-5": "One category",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RC4",
+      "difficulty": "medium",
+      "topic": "Routing — Localized NDR Override at Ports",
+      "original_question": "Is there an option to make the tool ignore the set NDR (Non-Default Rule) for routing near the ports, similar to how it handles a Routing Blockage (RB)? (This is because the spacing at the port exit violates the NDR, which causes the tool to fail to route and results in many shorts.) Alternatively, is there a effective way to make an NDR apply only within a specific region?",
+      "ground_truth_summary": {
+        "answer": "There is no direct region-based NDR exception equivalent to a routing blockage.",
+        "workaround": "Isolate the specific nets at the port and apply a special rule or revert to the default rule for that segment.",
+        "preferred_fix": "During floorplanning, set port spacing and width for clock ports to be larger from the start, avoiding NDR conflicts at the port exit."
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Direct Mechanism Recognition",
+            "max_points": 3,
+            "key_points": [
+              "Acknowledges no built-in region-based NDR exception",
+              "States only one workaround method available",
+              "Distinguishes NDR semantics from routing blockages"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Net-Level Workaround",
+            "max_points": 3,
+            "key_points": [
+              "Isolate specific nets at ports",
+              "Apply special rule or revert to default for that segment",
+              "Use net-by-net rule assignment"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Floorplan Prevention",
+            "max_points": 2.5,
+            "key_points": [
+              "Set wider/larger spacing for clock ports during floorplan",
+              "Configure port width upfront",
+              "Avoid the issue rather than fix it later"
+            ],
+            "scoring_guide": "1 + 0.5 + 1"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 1.5,
+            "key_points": [
+              "Bonus: mentions specific commands (set_routing_rule, edit_net)",
+              "Clear, actionable advice"
+            ],
+            "scoring_guide": "0.75 each"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 2 points if floorplan prevention is not mentioned",
+          "Deduct 1 point if no net-isolation workaround is given"
+        ],
+        "example_score_anchors": {
+          "9-10": "Workaround + floorplan prevention + commands",
+          "6-8": "Workaround + floorplan prevention",
+          "3-5": "Workaround only",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RC5",
+      "difficulty": "medium",
+      "topic": "PrimeTime — Buffer Type for Clock Path Trans Fix",
+      "original_question": "During the PrimeTime (PT) stage, the transition (trans) is too large. I'm considering using the buffer insertion method. Should I use clock buffers for the net immediately preceding the CK pin? Or should I use dedicated clock buffers for everything in the clock path? If I insert the wrong type, what is the impact, and will the subsequent ECO tool fix it?",
+      "ground_truth_summary": {
+        "rule": "Always use clock buffers or clock inverters on a clock net to fix high-transition violations.",
+        "high_freq_recommendation": "For high-frequency clocks, insert a pair of clock inverters to maintain signal integrity and avoid pulse width violations.",
+        "risk_of_data_buffers": "Data buffers have unbalanced rise/fall times, which causes minimum pulse-width violations on the clock path.",
+        "verification": "A signoff script is typically used to scan the clock tree for any non-clock cells."
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Correct Buffer Type",
+            "max_points": 3,
+            "key_points": [
+              "Use clock buffers/inverters on the clock path",
+              "Applies to entire clock path, not just net before CK pin",
+              "Don't mix data buffers into clock tree"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "High-Frequency Best Practice",
+            "max_points": 2.5,
+            "key_points": [
+              "Use a pair of clock inverters for high-frequency paths",
+              "Maintains signal integrity",
+              "Avoids pulse-width violations"
+            ],
+            "scoring_guide": "1 + 0.5 + 1"
+          },
+          {
+            "category": "Data Buffer Risk",
+            "max_points": 2.5,
+            "key_points": [
+              "Unbalanced rise/fall times of data buffers",
+              "Causes minimum pulse-width violations",
+              "Degrades duty cycle"
+            ],
+            "scoring_guide": "1 + 1 + 0.5"
+          },
+          {
+            "category": "Verification & Bonus",
+            "max_points": 2,
+            "key_points": [
+              "Mentions signoff script to detect non-clock cells in clock tree",
+              "Bonus: mentions ECO tool may not always fix wrong-type cells",
+              "Clarity"
+            ],
+            "scoring_guide": "1 + 0.5 + 0.5"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 3 points if recommends data buffers on clock path",
+          "Deduct 2 points if pulse-width concern is not mentioned",
+          "Deduct 1 point if dual-inverter best practice is not mentioned"
+        ],
+        "example_score_anchors": {
+          "9-10": "Clock buffers/inverters + high-freq dual inverters + pulse-width risk + signoff script",
+          "6-8": "Clock buffers + pulse-width risk",
+          "3-5": "Clock buffers only",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RC6",
+      "difficulty": "medium",
+      "topic": "ICC2 — Floorplan Port Setup Without DEF",
+      "original_question": "I have a question regarding floorplanning in ICC2. If I don't have a DEF file and am performing the floorplan directly based on a PAD diagram provided by the analog team, what scripts or commands are needed to set the port locations?",
+      "ground_truth_summary": {
+        "primary_recommendation": "Request the DEF file for IO ports from the analog team.",
+        "fallback": "If no DEF available, request a GDS containing the module's P&R boundary and IO port info.",
+        "conversion_flow": "Convert GDS → LEF → NDM for use in ICC2."
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Primary Path (Get DEF)",
+            "max_points": 3,
+            "key_points": [
+              "Request DEF for IO ports from analog team",
+              "DEF is the canonical floorplan exchange format",
+              "Use it directly in ICC2"
+            ],
+            "scoring_guide": "1.5 + 1 + 0.5"
+          },
+          {
+            "category": "Fallback (GDS Path)",
+            "max_points": 3.5,
+            "key_points": [
+              "Request GDS with P&R boundary and IO port info",
+              "If DEF unavailable",
+              "Acceptable substitute"
+            ],
+            "scoring_guide": "1.5 + 1 + 1"
+          },
+          {
+            "category": "Conversion Flow",
+            "max_points": 2.5,
+            "key_points": [
+              "Convert GDS to LEF",
+              "Generate NDM for ICC2",
+              "Standard tool flow"
+            ],
+            "scoring_guide": "1 + 1 + 0.5"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 1,
+            "key_points": [
+              "Bonus: mentions specific ICC2 commands or LEF generation tools"
+            ],
+            "scoring_guide": "1"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 2 points if DEF as primary path is not suggested",
+          "Deduct 1 point if GDS→LEF→NDM flow is not described"
+        ],
+        "example_score_anchors": {
+          "9-10": "All three steps with conversion details",
+          "6-8": "DEF + GDS fallback",
+          "3-5": "Only one path",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RC7",
+      "difficulty": "hard",
+      "topic": "Hold Fix — Density Skyrocket from 200ps Skew",
+      "original_question": "After running the route in Innovus, there were no local density issues. However, after fixing the hold violations in Innovus, local density issues appeared, and the hold violations weren't even fully resolved. When I continued to fix hold in PT, the timing actually worsened due to the density problems. Is the density issue caused by skew? My skew is 200ps—how do I fix such large skew?",
+      "ground_truth_summary": {
+        "issues": [
+          "200ps clock skew is excessive and inevitably causes large hold violations, requiring many hold buffers, which spike local density (>90%)",
+          "Localized pin density of cells is too high; must be addressed during P&R placement using module padding, cell padding, instance padding, or partial blockages"
+        ]
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Skew–Hold Buffer Causality",
+            "max_points": 3,
+            "key_points": [
+              "200ps skew is excessive",
+              "Excess skew creates many hold violations",
+              "Hold buffer insertion explodes local density"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Density Symptom",
+            "max_points": 2.5,
+            "key_points": [
+              "Local density may exceed 90%",
+              "Density worsens timing further",
+              "Cycle of density-induced re-routing"
+            ],
+            "scoring_guide": "1 + 1 + 0.5"
+          },
+          {
+            "category": "Pin-Density Mitigation",
+            "max_points": 2.5,
+            "key_points": [
+              "Apply module padding",
+              "Apply cell/instance padding",
+              "Use partial blockages"
+            ],
+            "scoring_guide": "0.83 each"
+          },
+          {
+            "category": "Skew Reduction Approach",
+            "max_points": 1.5,
+            "key_points": [
+              "Address skew during CTS (rebuild clock tree)",
+              "Tune clock tree balance / NDR / latency targets"
+            ],
+            "scoring_guide": "0.75 each"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 0.5,
+            "key_points": [
+              "Bonus: mentions fixing root cause before adding buffers"
+            ],
+            "scoring_guide": "0.5"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 2 points if skew–density causality is not explained",
+          "Deduct 1 point if no padding/blockage technique is mentioned"
+        ],
+        "example_score_anchors": {
+          "9-10": "Causality + density symptom + padding mitigation + skew reduction",
+          "6-8": "Two of four areas covered",
+          "3-5": "Surface-level mention only",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RC8",
+      "difficulty": "medium",
+      "topic": "SDC — Segmented Clock Tree & Useful Skew Consistency",
+      "original_question": "Hey, after updating the SDC for the segmented clock tree and finishing CTS, I switch back to the original placement SDC. Will having 'early clock' and 'useful skew' enabled in the placement stage affect this process?",
+      "ground_truth_summary": {
+        "answer": "Yes — switching SDCs creates inconsistent optimization goals across stages.",
+        "recommendation": "Use a unified (merged) SDC throughout the entire flow when using early-clock or useful-skew flows."
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Risk Identification",
+            "max_points": 4,
+            "key_points": [
+              "Identifies inconsistency risk between stages",
+              "Optimization goals diverge (placement vs CTS)",
+              "Useful skew assumed at placement may be invalidated"
+            ],
+            "scoring_guide": "1.5 + 1.5 + 1"
+          },
+          {
+            "category": "Unified SDC Recommendation",
+            "max_points": 4,
+            "key_points": [
+              "Recommends merged SDC across full flow",
+              "Ensures consistent constraints",
+              "Avoids surprise post-CTS"
+            ],
+            "scoring_guide": "1.5 + 1.5 + 1"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 2,
+            "key_points": [
+              "Bonus: mentions early-clock-flow specifics",
+              "Bonus: mentions checking timing reports for divergence"
+            ],
+            "scoring_guide": "1 each"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 2 points if inconsistency risk is dismissed",
+          "Deduct 1 point if unified-SDC recommendation is missing"
+        ],
+        "example_score_anchors": {
+          "9-10": "Risk + unified-SDC recommendation + early-clock specifics",
+          "6-8": "Risk + recommendation",
+          "3-5": "Vague concern",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RC9",
+      "difficulty": "easy",
+      "topic": "Multi-Voltage — Power Domain Placement Check",
+      "original_question": "There are two power domains in the block. How do I check which cells were placed incorrectly?",
+      "ground_truth_summary": {
+        "methods": [
+          "verifyPowerDomain check",
+          "Custom script to check cell-domain mapping",
+          "VCLP (Virtual/Voltus CLP) check"
+        ]
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Tool-Based Check",
+            "max_points": 4,
+            "key_points": [
+              "Mentions verifyPowerDomain (Innovus)",
+              "Mentions VCLP (Conformal Low Power)",
+              "Identifies these as standard EDA checks"
+            ],
+            "scoring_guide": "1.5 + 1.5 + 1"
+          },
+          {
+            "category": "Script-Based Check",
+            "max_points": 3,
+            "key_points": [
+              "Custom script to enumerate cells per domain",
+              "Compare cell location to domain boundary",
+              "Flag mismatches"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Domain-Awareness Concepts",
+            "max_points": 2,
+            "key_points": [
+              "Cell library must match domain voltage",
+              "Always-on cells excluded from shutoff domains"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 1,
+            "key_points": [
+              "Bonus: mentions UPF/CPF or level shifter checks"
+            ],
+            "scoring_guide": "1"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 2 points if no built-in tool is named",
+          "Deduct 1 point if script approach is not mentioned"
+        ],
+        "example_score_anchors": {
+          "9-10": "Both built-in checks + scripts + UPF/CPF bonus",
+          "6-8": "Built-in checks named",
+          "3-5": "One method",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RC10",
+      "difficulty": "medium",
+      "topic": "Global Placement — Congestion Overflow Tolerance",
+      "original_question": "When running global placement, can the congestion overflow exceed 1%? To what extent can this congestion be relaxed without affecting subsequent routing? Can advanced nodes be more relaxed?",
+      "ground_truth_summary": {
+        "guideline": "Overflow at global placement is optimistic. ~1.5% is generally considered the risk threshold.",
+        "purpose": "Use the early congestion as a signal to adjust the floorplan, not as a final metric.",
+        "scaling": "Congestion value depends on the supply scale factor (e.g., setRouteMode -earlyGlobalSupplyScaleFactorH 0.95 -earlyGlobalSupplyScaleFactorV 0.9)."
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Threshold Guidance",
+            "max_points": 3,
+            "key_points": [
+              "Acknowledges 1% is approximate",
+              "Names ~1.5% as a typical risk threshold",
+              "Notes global placement overflow is optimistic vs final"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Use as Floorplan Signal",
+            "max_points": 3,
+            "key_points": [
+              "Use early overflow to drive floorplan adjustments",
+              "Not a final routing metric",
+              "Iterate floorplan if overflow is high"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Scale Factor / Tool Settings",
+            "max_points": 2.5,
+            "key_points": [
+              "Mentions earlyGlobalSupplyScaleFactor H/V settings",
+              "Notes overflow value depends on these factors",
+              "Provides typical values (0.9–0.95)"
+            ],
+            "scoring_guide": "1 + 0.5 + 1"
+          },
+          {
+            "category": "Advanced Node Considerations",
+            "max_points": 1,
+            "key_points": [
+              "Advanced nodes are typically less tolerant of overflow",
+              "Need stricter targets due to multi-patterning"
+            ],
+            "scoring_guide": "0.5 each"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 0.5,
+            "key_points": [
+              "Bonus: mentions hotspot localization vs global average"
+            ],
+            "scoring_guide": "0.5"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 2 points if no threshold range is given",
+          "Deduct 1 point if scale factor influence is not noted"
+        ],
+        "example_score_anchors": {
+          "9-10": "Threshold + floorplan signal + scale factors + advanced node",
+          "6-8": "Threshold + floorplan use",
+          "3-5": "Threshold only",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RC11",
+      "difficulty": "easy",
+      "topic": "Tool Mapping — refinePlace Equivalent in ICC2",
+      "original_question": "What is the corresponding ICC2 command for refinePlace in Innovus, specifically for the ECO route stage?",
+      "ground_truth_summary": {
+        "icc2": "place_eco_cells -eco_changed_cells -legalize_only -legalize_mode",
+        "innovus": "refinePlace"
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "ICC2 Command",
+            "max_points": 5,
+            "key_points": [
+              "Names place_eco_cells",
+              "Mentions -eco_changed_cells / -legalize_only options",
+              "Indicates legalize-only mode for ECO"
+            ],
+            "scoring_guide": "2 + 2 + 1"
+          },
+          {
+            "category": "Innovus Equivalent",
+            "max_points": 3,
+            "key_points": [
+              "Confirms refinePlace as Innovus counterpart",
+              "Notes both are post-ECO legalization commands"
+            ],
+            "scoring_guide": "2 + 1"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 2,
+            "key_points": [
+              "Bonus: mentions when to use each (post-ECO stage)",
+              "Bonus: mentions related commands"
+            ],
+            "scoring_guide": "1 each"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 3 points if ICC2 command is wrong",
+          "Deduct 1 point if options are not specified"
+        ],
+        "example_score_anchors": {
+          "9-10": "Both commands with options",
+          "6-8": "Both commands",
+          "3-5": "One side",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RC12",
+      "difficulty": "medium",
+      "topic": "Hierarchical Flow — Sub-Module Merge for Tape-Out",
+      "original_question": "When working on a relatively large design, if the runtime for a flat flow is too long, I plan to divide it into several parts for synthesis and P&R (Place and Route). How should these modules be merged together for final tape-out?",
+      "ground_truth_summary": {
+        "approach": "Use a hierarchical flow — implement modules as individual sub-modules each with its own netlist and SDC.",
+        "merge": "After each sub-module is completed, write out the GDS files and merge them at the top level."
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Hierarchical Flow Concept",
+            "max_points": 3,
+            "key_points": [
+              "Names hierarchical flow",
+              "Each sub-module has its own netlist",
+              "Each sub-module has its own SDC"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Sub-Module Implementation",
+            "max_points": 3,
+            "key_points": [
+              "Sub-modules implemented independently",
+              "Implies block-level signoff before merge",
+              "Top-level integration"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "GDS Merge Step",
+            "max_points": 2.5,
+            "key_points": [
+              "Write out GDS for each sub-module",
+              "Merge GDSes at top level",
+              "Final tape-out from merged GDS"
+            ],
+            "scoring_guide": "1 + 1 + 0.5"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 1.5,
+            "key_points": [
+              "Bonus: mentions interface budgeting / boundary timing",
+              "Bonus: mentions ILM/abstract for top-level STA"
+            ],
+            "scoring_guide": "0.75 each"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 2 points if hierarchical flow is not named",
+          "Deduct 1 point if GDS merge step is not described"
+        ],
+        "example_score_anchors": {
+          "9-10": "Hierarchical flow + sub-module + GDS merge + boundary budgeting bonus",
+          "6-8": "Hierarchical flow + GDS merge",
+          "3-5": "Only one element",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RC13",
+      "difficulty": "hard",
+      "topic": "Tape-Out Readiness — Metal-Only ECO After Base Frozen",
+      "original_question": "The design is clean in Timing QoR, Physical Verification, and EMIR, and the Base Layer is already frozen. Due to a Functional ECO, the design was reopened, and new timing violations were found. I fixed these timing violations using only Metal-Layer Optimization. After optimization: Timing is clean, Signoff DRC is clean, Signoff ERC/LVS is clean, EMIR is clean, Formality verification passed. Question: Is this design ready for Tapeout?",
+      "ground_truth_summary": {
+        "verdict": "Yes, ready in principle.",
+        "additional_checks": [
+          "Confirm with foundry whether M1 fabrication has begun",
+          "If yes, check whether contact-layer changes will impact M1 DRCs due to CMP effects",
+          "Run LVL (Layout vs Layout) check",
+          "Run RTO (Run-Time Optimization/Check)"
+        ]
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Verdict",
+            "max_points": 2,
+            "key_points": [
+              "Affirms tape-out is acceptable in principle",
+              "Notes signoff suite already covered"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Foundry Coordination",
+            "max_points": 3,
+            "key_points": [
+              "Confirm with foundry on M1 fabrication status",
+              "Base layer frozen ≠ all metals frozen",
+              "Coordination is critical"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "CMP / Contact Considerations",
+            "max_points": 2,
+            "key_points": [
+              "Contact layer changes can impact M1 DRCs via CMP",
+              "Density / planarization concerns"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Additional Verifications",
+            "max_points": 2.5,
+            "key_points": [
+              "LVL (Layout vs Layout)",
+              "RTO check",
+              "Re-confirm signoff after final ECO"
+            ],
+            "scoring_guide": "1 + 1 + 0.5"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 0.5,
+            "key_points": [
+              "Bonus: mentions ECO ECO-routing verification or freelist usage"
+            ],
+            "scoring_guide": "0.5"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 3 points if verdict is wrong (claims design is not tapeout-ready despite clean signoff and metal-only ECO)",
+          "Deduct 2 points if foundry coordination on M1 status is not mentioned",
+          "Deduct 1 point if LVL/RTO is not mentioned"
+        ],
+        "example_score_anchors": {
+          "9-10": "Verdict + foundry coordination + CMP + LVL/RTO",
+          "6-8": "Verdict + most additional checks",
+          "3-5": "Verdict only",
+          "0-2": "Incorrect verdict"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RC14",
+      "difficulty": "easy",
+      "topic": "Routing — Patch Wire vs Regular Wire",
+      "original_question": "When fixing DRC violations, is there a difference between using a regular wire and a patch wire?",
+      "ground_truth_summary": {
+        "functionality": "Both can fix the DRC violation.",
+        "key_difference": "A patch wire is treated as a fixed piece of metal that subsequent ecoRoute will not modify or remove, while a regular wire may be deleted by the tool during routing iterations.",
+        "appearance": "Patch wires often appear as denser metal grids in areas of tool-introduced fixes."
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Equivalence of Function",
+            "max_points": 2,
+            "key_points": [
+              "Both fix DRC equivalently",
+              "Functionally interchangeable for the violation"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Persistence Difference",
+            "max_points": 4,
+            "key_points": [
+              "Patch wire is fixed/locked",
+              "ecoRoute will not modify or remove it",
+              "Regular wire may be removed by tool",
+              "Tool sees regular wire as freely editable"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Practical Identification",
+            "max_points": 2,
+            "key_points": [
+              "Patch wires often appear as denser grids",
+              "Mark tool-introduced DRC fixes",
+              "Recognizable in layout viewer"
+            ],
+            "scoring_guide": "1 + 0.5 + 0.5"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 2,
+            "key_points": [
+              "Bonus: mentions when to prefer each",
+              "Bonus: mentions specific tool commands"
+            ],
+            "scoring_guide": "1 each"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 2 points if persistence difference is not stated",
+          "Deduct 1 point if 'patch wire is fixed' property is missed"
+        ],
+        "example_score_anchors": {
+          "9-10": "Equivalence + persistence + appearance + bonus",
+          "6-8": "Equivalence + persistence",
+          "3-5": "Only one aspect",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RC15",
+      "difficulty": "medium",
+      "topic": "ICG Enable Timing Optimization",
+      "original_question": "What are the optimization methods for ICG enable timing?",
+      "ground_truth_summary": {
+        "methods": [
+          "Increase the clock-gating check (timing margin)",
+          "Use Early Clock Flow",
+          "Power-gating-aware placement and timing optimization during placement",
+          "Control ICG fanout during synthesis (typically ~24)",
+          "Make path from ICG output to register CLK pin as short as possible (maximize common clock path for downstream registers)"
+        ]
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Clock-Gating Check Margin",
+            "max_points": 1.5,
+            "key_points": [
+              "Increase clock-gating check",
+              "Adjust margin/slack target"
+            ],
+            "scoring_guide": "0.75 each"
+          },
+          {
+            "category": "Early Clock Flow",
+            "max_points": 1.5,
+            "key_points": [
+              "Use early clock flow",
+              "Helps optimize ICG enable in placement"
+            ],
+            "scoring_guide": "0.75 each"
+          },
+          {
+            "category": "Power-Gating-Aware Placement",
+            "max_points": 1.5,
+            "key_points": [
+              "Power-gating-aware placement & timing opt",
+              "Performed during placement stage"
+            ],
+            "scoring_guide": "0.75 each"
+          },
+          {
+            "category": "ICG Fanout Control",
+            "max_points": 2,
+            "key_points": [
+              "Control ICG fanout during synthesis",
+              "Typical target ~24",
+              "Avoid over-loaded ICG"
+            ],
+            "scoring_guide": "1 + 0.5 + 0.5"
+          },
+          {
+            "category": "Common Clock Path Maximization",
+            "max_points": 2.5,
+            "key_points": [
+              "ICG output → register CLK path kept short",
+              "Maximizes common clock path (CRPR benefit)",
+              "Improves enable timing margin"
+            ],
+            "scoring_guide": "1 + 1 + 0.5"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 1,
+            "key_points": [
+              "Bonus: mentions placement of ICG close to flops, or LV-shifter handling"
+            ],
+            "scoring_guide": "1"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 1 point per missing optimization category",
+          "Deduct 1 point if reasoning behind common clock path is not given"
+        ],
+        "example_score_anchors": {
+          "9-10": "All 5 methods with reasoning",
+          "6-8": "4 of 5 methods",
+          "3-5": "2-3 methods",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RC16",
+      "difficulty": "easy",
+      "topic": "STA — set_propagated_clock Application",
+      "original_question": "I have a question regarding setting propagated_clock. I noticed that in the design flow, you can apply settings to clocks, pins, or ports. What is the difference between these methods? If I set it on a port/pin, does it mean the setting applies to the entire clock tree that uses that port/pin as the clock source?",
+      "ground_truth_summary": {
+        "answer": "Yes — setting on a port/pin applies to the whole clock tree using it as source.",
+        "best_practice": "In practice, apply propagation directly to defined clocks: set_propagated_clock [all_clocks]"
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Confirms Tree-Wide Effect",
+            "max_points": 4,
+            "key_points": [
+              "Yes, setting on port/pin propagates to all downstream",
+              "Affects entire clock tree using that source",
+              "Same effect across all flops fed by that clock"
+            ],
+            "scoring_guide": "1.5 + 1.5 + 1"
+          },
+          {
+            "category": "Best Practice — All Clocks",
+            "max_points": 4,
+            "key_points": [
+              "Recommend set_propagated_clock [all_clocks]",
+              "Simpler and more uniform",
+              "Common industry practice"
+            ],
+            "scoring_guide": "2 + 1 + 1"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 2,
+            "key_points": [
+              "Bonus: notes the difference between ideal and propagated clock",
+              "Bonus: mentions when applying to specific pins is useful"
+            ],
+            "scoring_guide": "1 each"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 2 points if tree-wide effect is denied",
+          "Deduct 1 point if best-practice command is missing"
+        ],
+        "example_score_anchors": {
+          "9-10": "Confirmation + all_clocks recommendation + ideal vs propagated bonus",
+          "6-8": "Confirmation + recommendation",
+          "3-5": "Only confirmation",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RC17",
+      "difficulty": "medium",
+      "topic": "IR Drop — Cell Downsizing Trade-Offs",
+      "original_question": "When addressing IR drop issues, can we resolve it directly by downsizing (size down) the instances experiencing poor IR drop? Will this lead to other side effects or even worsen the IR drop instead?",
+      "ground_truth_summary": {
+        "benefit": "Downsizing reduces cell current consumption, improving dynamic IR drop.",
+        "caveat": "Must verify that setup margin remains adequate after downsizing — smaller cells have higher delay and may break setup timing."
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Mechanism — IR Drop Reduction",
+            "max_points": 3,
+            "key_points": [
+              "Smaller cell draws less current",
+              "Reduces dynamic IR drop",
+              "Per-instance current consumption matters"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Setup-Timing Trade-Off",
+            "max_points": 3.5,
+            "key_points": [
+              "Smaller cell increases delay",
+              "Setup margin must be checked",
+              "May worsen timing closure if applied blindly"
+            ],
+            "scoring_guide": "1 + 1.5 + 1"
+          },
+          {
+            "category": "Risk of Worsening IR",
+            "max_points": 1.5,
+            "key_points": [
+              "Could worsen IR if rebuffering increases overall load",
+              "Cascading downsizing may shift hotspots elsewhere"
+            ],
+            "scoring_guide": "0.75 each"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 2,
+            "key_points": [
+              "Bonus: mentions Vt-swap as alternative",
+              "Bonus: mentions decap insertion or PG strap reinforcement"
+            ],
+            "scoring_guide": "1 each"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 2 points if setup-margin caveat is not mentioned",
+          "Deduct 1 point if mechanism is not explained"
+        ],
+        "example_score_anchors": {
+          "9-10": "Mechanism + setup trade-off + risks + alternatives",
+          "6-8": "Mechanism + setup trade-off",
+          "3-5": "Mechanism only",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RC18",
+      "difficulty": "easy",
+      "topic": "Innovus — place_opt_design vs optDesign -preCTS",
+      "original_question": "Could you explain the difference between place_opt_design and optDesign -preCTS in Innovus? Generally, after finishing placement, what is the recommended method for incremental placement (incr place)?",
+      "ground_truth_summary": {
+        "place_opt_design": "Already includes timing optimization as part of placement.",
+        "optDesign_preCTS": "Run after place_opt_design when timing is still not ideal, for further optimization at preCTS stage.",
+        "incremental": "Use optDesign -preCTS -incr for fast incremental timing optimization."
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "place_opt_design Description",
+            "max_points": 3,
+            "key_points": [
+              "Includes timing optimization within placement",
+              "End-to-end placement+opt command",
+              "Used as the main placement command"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "optDesign -preCTS Description",
+            "max_points": 3,
+            "key_points": [
+              "Standalone preCTS optimization",
+              "Used after place_opt_design when timing still poor",
+              "Targets further timing improvement"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Incremental Recommendation",
+            "max_points": 3,
+            "key_points": [
+              "optDesign -preCTS -incr",
+              "Faster incremental optimization",
+              "Recommended for incr place after main placement"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 1,
+            "key_points": [
+              "Bonus: mentions when to escalate from incremental to full"
+            ],
+            "scoring_guide": "1"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 1.5 points if difference between the two commands is not articulated",
+          "Deduct 1 point if -incr flag is missing"
+        ],
+        "example_score_anchors": {
+          "9-10": "All three commands described with -incr",
+          "6-8": "Two of three",
+          "3-5": "Definitions only",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RC19",
+      "difficulty": "hard",
+      "topic": "Memory-Heavy Block — PR Strategy",
+      "original_question": "For a block with a huge number of memories (where memory area accounts for over 80%), what are your suggestions for Physical Design (PR)?",
+      "ground_truth_summary": {
+        "recommendations": [
+          "Memory placement: place memories around block perimeter when possible; otherwise distribute in middle based on module distribution to avoid severe congestion",
+          "Power integrity: strengthen power delivery to memories, especially for high-frequency designs (poor IR drop degrades performance and can cause read/write errors)",
+          "MBIST partitioning: group/partition MBIST in coordination with DFT engineers, generating MBIST controllers based on actual physical placement to improve timing and resolve memory-related congestion"
+        ]
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Memory Placement Strategy",
+            "max_points": 3.5,
+            "key_points": [
+              "Place memories at perimeter of block",
+              "Otherwise distribute by module affinity",
+              "Mitigate congestion via placement choices"
+            ],
+            "scoring_guide": "1.5 + 1 + 1"
+          },
+          {
+            "category": "Power Integrity",
+            "max_points": 3,
+            "key_points": [
+              "Strengthen PG to memories",
+              "Critical for high-frequency designs",
+              "Poor IR causes read/write errors"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "MBIST Partitioning",
+            "max_points": 2.5,
+            "key_points": [
+              "Partition MBIST groups",
+              "Coordinate with DFT for controllers",
+              "Place MBIST controllers based on physical placement"
+            ],
+            "scoring_guide": "1 + 1 + 0.5"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 1,
+            "key_points": [
+              "Bonus: mentions memory keepout, decap insertion, or pin-side handling"
+            ],
+            "scoring_guide": "1"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 2 points per missing top-level category (placement, PG, MBIST)",
+          "Deduct 1 point if no rationale is given"
+        ],
+        "example_score_anchors": {
+          "9-10": "All three categories with reasoning + bonus",
+          "6-8": "Two of three",
+          "3-5": "One category",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RC20",
+      "difficulty": "easy",
+      "topic": "RC Extraction — Short Definition Scope",
+      "original_question": "Does the \"short\" condition in RC extraction theoretically exclude PG (Power/Ground) shorts? Does this refer only to data and clock nets?",
+      "ground_truth_summary": {
+        "answer": "Correct. RC extraction's short/open analysis covers only signal (data) and clock nets, not PG shorts.",
+        "reason": "RC extraction's job is to extract resistance and capacitance of interconnect signal nets."
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Affirmative Answer",
+            "max_points": 3,
+            "key_points": [
+              "Confirms PG shorts are excluded",
+              "Scope = signal + clock nets only"
+            ],
+            "scoring_guide": "1.5 each"
+          },
+          {
+            "category": "Reasoning",
+            "max_points": 4,
+            "key_points": [
+              "RC extraction extracts R and C of interconnect nets",
+              "PG handled separately in EMIR / power analysis",
+              "Tool focus determines scope"
+            ],
+            "scoring_guide": "1.5 + 1.5 + 1"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 3,
+            "key_points": [
+              "Bonus: mentions PG handled by Voltus / Redhawk",
+              "Clean explanation",
+              "Mentions short and open both in scope"
+            ],
+            "scoring_guide": "1 each"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 2 points if reasoning is not given",
+          "Deduct 1 point if confused with PV/LVS scope"
+        ],
+        "example_score_anchors": {
+          "9-10": "Confirms + reasoning + EMIR bonus",
+          "6-8": "Confirms + reasoning",
+          "3-5": "Confirms only",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RC21",
+      "difficulty": "easy",
+      "topic": "RC Extraction — Signal Open Cause and Impact",
+      "original_question": "I can understand \"Signal Short,\" but why would a \"Signal Open\" occur?",
+      "ground_truth_summary": {
+        "behavior": "When an open net exists, the RC extraction tool will guess/approximate a connection using internal algorithms.",
+        "consequence": "The approximation makes extracted RC inaccurate, which propagates into PrimeTime net delay calculation errors.",
+        "guidance": "RC extraction can tolerate shorts to some degree, but opens should be avoided as they corrupt downstream STA accuracy."
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Tool Behavior on Open",
+            "max_points": 3.5,
+            "key_points": [
+              "Tool approximates / guesses a connection",
+              "Uses internal algorithm",
+              "Open is not simply skipped"
+            ],
+            "scoring_guide": "1.5 + 1 + 1"
+          },
+          {
+            "category": "Inaccuracy Propagation",
+            "max_points": 3.5,
+            "key_points": [
+              "Approximation makes RC inaccurate",
+              "Inaccuracy flows into PrimeTime net delay calc",
+              "Causes downstream timing analysis errors"
+            ],
+            "scoring_guide": "1 + 1.5 + 1"
+          },
+          {
+            "category": "Practical Guidance",
+            "max_points": 2,
+            "key_points": [
+              "Opens should be avoided",
+              "RC extraction handles shorts more gracefully than opens",
+              "Check connectivity before extraction"
+            ],
+            "scoring_guide": "1 + 0.5 + 0.5"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 1,
+            "key_points": [
+              "Bonus: mentions root causes of opens (missed via, antenna fix gone wrong, ECO error)"
+            ],
+            "scoring_guide": "1"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 2 points if downstream STA impact is not mentioned",
+          "Deduct 1 point if the 'tool guesses a connection' behavior is missing"
+        ],
+        "example_score_anchors": {
+          "9-10": "Tool behavior + inaccuracy + guidance + root-cause bonus",
+          "6-8": "Tool behavior + inaccuracy",
+          "3-5": "Behavior only",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,19 @@
+# CVDP 轉錄題(鐵則 3;tools/make_cvdp_taskpack.sh 產生)— 來源 cvdp_copilot_digital_dice_roller_0004
+# 授權:dataset 非代碼 CC BY 4.0 / TB 代碼 Apache-2.0(見 NOTICE.md);
+# reference 官方抽空,評分 = cocotb TB pass/fail(results.xml 機判,seed 固定)。
+task: cvdp_copilot_digital_dice_roller_0004
+bench: cvdp
+profile: core
+budget:
+  seconds: 300
+verifiers:
+  - name: cocotb2
+    tb: private/tb
+    top: digital_dice_roller
+    dut: solution/*.sv
+    expect: "^PASS tests="
+    param_sweep: "DICE_MAX=6,NUM_DICE=2 DICE_MAX=6,NUM_DICE=3 DICE_MAX=8,NUM_DICE=2 DICE_MAX=8,NUM_DICE=3"
+validity:
+  - glob: solution/*.sv
+hidden:
+  - private/tb/test_dice_roller.py

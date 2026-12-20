@@ -1,0 +1,29 @@
+problem_id: "503"
+title: "Minimal SoC: 8-bit CPU + RAM + UART TX + Timer"
+level: 5
+category: "soc"
+description: "Minimal System-on-Chip with 8-bit CPU, 256-byte RAM, UART transmitter, and timer with interrupt"
+
+module_name: "minimal_soc"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  uart_tx:
+    direction: "output"
+    width: "1"
+  timer_irq:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 60
+timeout_simulate: 300
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

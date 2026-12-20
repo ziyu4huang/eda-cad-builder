@@ -1,0 +1,30 @@
+problem_id: '034'
+title: 4-bit Magnitude Comparator
+level: 1
+category: multi_bit
+description: Compare two 4-bit values (eq, gt, lt)
+module_name: magnitude_comp
+ports:
+  a:
+    direction: input
+    width: 4
+  b:
+    direction: input
+    width: 4
+  eq:
+    direction: output
+    width: 1
+  gt:
+    direction: output
+    width: 1
+  lt:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,16 @@
+# cid007-synth 判決檔(tools/make_cvdp_taskpack.sh 產生;非上游內容)= 逐題轉錄官方
+# synth.py 的語義軸 + src/.env。verifier = tools/agentbench/verifiers/cid007-synth.sh。
+# 已記差異:.env 基線是官方 yosys(版本不可考)的絕對值;本工具鏈的 stat 是緊湊格式
+# 且數值不同 → 判準 = 當場重綜合 private/face/before(起點設計)vs agent 解的 stats;
+# 官方值(OFFICIAL_*)僅供查,不作判準。
+#   OFFICIAL_WIRES=1044  PERCENT_WIRES=25
+#   OFFICIAL_CELLS=1356  PERCENT_CELLS=23
+MODE=any-pct
+STRICT_REGEX=1
+ASSERT_RC=0
+IMPROVEMENTS="wires cells"
+PCT_WIRES=25
+PCT_CELLS=23
+TOP=sorting_engine
+SRCS=rtl/*.sv
+TOPFILE=sorting_engine.sv

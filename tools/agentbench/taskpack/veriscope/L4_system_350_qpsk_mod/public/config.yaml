@@ -1,0 +1,15 @@
+problem_id: 350
+title: QPSK Modulator
+difficulty: L4
+module_name: qpsk_mod
+description: QPSK modulator.
+ports:
+  clk: input/1
+  rst: input/1
+  data: input/2
+  data_valid: input/1
+  i_out: output/8
+  q_out: output/8
+testbench: testbench.v
+timeout: 10
+test_cases: 100

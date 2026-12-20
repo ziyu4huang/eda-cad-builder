@@ -1,0 +1,23 @@
+problem_id: "299"
+title: "Hamming(7,4) Encoder"
+level: 3
+category: "encoding"
+description: "Combinational Hamming(7,4) encoder generating 3 parity bits for 4 data bits"
+
+module_name: "hamming_7_4_enc"
+ports:
+  data:
+    direction: "input"
+    width: "4"
+  encoded:
+    direction: "output"
+    width: "7"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

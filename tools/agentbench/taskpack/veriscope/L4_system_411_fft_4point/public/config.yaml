@@ -1,0 +1,77 @@
+problem_id: "411"
+title: "4-Point FFT (Radix-2 DIT)"
+level: 4
+category: "system"
+description: "Sequential 4-point FFT using Radix-2 Decimation-In-Time algorithm"
+
+module_name: "fft_4pt"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  start:
+    direction: "input"
+    width: "1"
+  x0_re:
+    direction: "input"
+    width: "16"
+  x0_im:
+    direction: "input"
+    width: "16"
+  x1_re:
+    direction: "input"
+    width: "16"
+  x1_im:
+    direction: "input"
+    width: "16"
+  x2_re:
+    direction: "input"
+    width: "16"
+  x2_im:
+    direction: "input"
+    width: "16"
+  x3_re:
+    direction: "input"
+    width: "16"
+  x3_im:
+    direction: "input"
+    width: "16"
+  y0_re:
+    direction: "output"
+    width: "16"
+  y0_im:
+    direction: "output"
+    width: "16"
+  y1_re:
+    direction: "output"
+    width: "16"
+  y1_im:
+    direction: "output"
+    width: "16"
+  y2_re:
+    direction: "output"
+    width: "16"
+  y2_im:
+    direction: "output"
+    width: "16"
+  y3_re:
+    direction: "output"
+    width: "16"
+  y3_im:
+    direction: "output"
+    width: "16"
+  done:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

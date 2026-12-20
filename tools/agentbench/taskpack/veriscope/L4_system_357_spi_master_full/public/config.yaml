@@ -1,0 +1,19 @@
+problem_id: 357
+title: SPI Master Full
+difficulty: L4
+module_name: spi_master_full
+description: Full SPI master controller with 4 modes.
+ports:
+  clk: input/1
+  rst: input/1
+  tx_data: input/8
+  start: input/1
+  miso: input/1
+  mosi: output/1
+  sclk: output/1
+  ss: output/1
+  rx_data: output/8
+  done: output/1
+testbench: testbench.v
+timeout: 10
+test_cases: 100

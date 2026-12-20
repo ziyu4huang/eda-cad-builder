@@ -1,0 +1,25 @@
+problem_id: "149"
+title: "8-bit Odd Parity Checker"
+level: 1
+category: "bit_manipulation"
+description: "Check whether a 9-bit word (8 data bits + 1 parity bit) has valid odd parity"
+
+module_name: "odd_parity_check"
+ports:
+  data_with_parity:
+    direction: "input"
+    width: "9"
+  error:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 10
+timeout_simulate: 10
+
+require_synthesis: false
+check_waveform: false
+
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

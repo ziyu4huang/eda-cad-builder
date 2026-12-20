@@ -1,0 +1,34 @@
+problem_id: "285"
+title: "16-bit Barrel Shifter"
+level: 3
+category: "alu"
+description: "Combinational 16-bit barrel shifter supporting left/right logical and arithmetic shifts"
+
+module_name: "barrel_shifter_16"
+ports:
+  data:
+    direction: "input"
+    width: "16"
+  shamt:
+    direction: "input"
+    width: "4"
+  dir:
+    direction: "input"
+    width: "1"
+  arith:
+    direction: "input"
+    width: "1"
+  result:
+    direction: "output"
+    width: "16"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+
+require_synthesis: false
+check_waveform: false
+
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

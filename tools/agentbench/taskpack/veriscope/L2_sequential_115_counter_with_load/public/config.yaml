@@ -1,0 +1,30 @@
+problem_id: '115'
+title: Counter with Load
+level: 2
+category: counters
+description: 4-bit counter with parallel load
+module_name: counter_with_load
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  load:
+    direction: input
+    width: 1
+  data:
+    direction: input
+    width: 4
+  count:
+    direction: output
+    width: 4
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,28 @@
+problem_id: "170"
+title: "8-bit Bit Scatter"
+level: 1
+category: "bit_manipulation"
+description: "Scatter the bits of a 4-bit input into positions specified by an 8-bit mask"
+
+module_name: "bit_scatter"
+ports:
+  data:
+    direction: "input"
+    width: "4"
+  mask:
+    direction: "input"
+    width: "8"
+  result:
+    direction: "output"
+    width: "8"
+
+testbench_file: "testbench.v"
+timeout_compile: 10
+timeout_simulate: 10
+
+require_synthesis: false
+check_waveform: false
+
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

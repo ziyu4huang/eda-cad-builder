@@ -1,0 +1,36 @@
+problem_id: '206'
+title: 8-bit Parallel-to-Serial Converter
+level: 2
+category: shift_registers
+description: Latches an 8-bit parallel input and shifts it out serially MSB first
+module_name: par_to_ser_8
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  load:
+    direction: input
+    width: 1
+  data_in:
+    direction: input
+    width: 8
+  serial_out:
+    direction: output
+    width: 1
+  busy:
+    direction: output
+    width: 1
+  done:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

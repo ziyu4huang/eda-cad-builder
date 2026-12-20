@@ -1,0 +1,41 @@
+problem_id: "321"
+title: "4-Entry 8-bit Content Addressable Memory"
+level: 3
+category: "memory"
+description: "4-entry 8-bit CAM with parallel search capability"
+
+module_name: "cam_4x8"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  write_en:
+    direction: "input"
+    width: "1"
+  write_addr:
+    direction: "input"
+    width: "2"
+  write_data:
+    direction: "input"
+    width: "8"
+  search_data:
+    direction: "input"
+    width: "8"
+  match:
+    direction: "output"
+    width: "1"
+  match_addr:
+    direction: "output"
+    width: "2"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,19 @@
+# CVDP 轉錄題(鐵則 3;tools/make_cvdp_taskpack.sh 產生)— 來源 cvdp_copilot_barrel_shifter_0058
+# 授權:dataset 非代碼 CC BY 4.0 / TB 代碼 Apache-2.0(見 NOTICE.md);
+# reference 官方抽空,評分 = cocotb TB pass/fail(results.xml 機判,seed 固定)。
+task: cvdp_copilot_barrel_shifter_0058
+bench: cvdp
+profile: core
+budget:
+  seconds: 300
+verifiers:
+  - name: cocotb2
+    tb: private/tb
+    top: barrel_shifter
+    dut: solution/*.sv
+    expect: "^PASS tests="
+    param_sweep: "data_width=8,shift_bits_width=3 data_width=32,shift_bits_width=5"
+validity:
+  - glob: solution/*.sv
+hidden:
+  - private/tb/test_barrel_shifter.py

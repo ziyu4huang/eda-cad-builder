@@ -1,0 +1,146 @@
+#!/usr/bin/env bash
+# tools/audit-offline.sh — 離線性稽核:確認建置路徑零網路操作
+# (vendor 已就地化;build.sh/builder/* 不應含任何 fetch/curl/wget/git clone)
+set -e
+cd "$(dirname "$0")/.."
+fails=0
+patterns='(curl|wget)[[:space:]]|git[[:space:]]+(clone|fetch|pull|submodule[[:space:]]+update)|https?://(ftp\.gnu|github\.com|gitlab|pkgconf|intra2net|zlib\.net|distfiles|people\.eecs)'
+
+# 排除 vendor.sh(它本來就是「有網路機」專用)與文件
+hits=$(grep -rEn "$patterns" tools/build.sh tools/pack.sh tools/verify.sh tools/regression.sh tools/baseline.sh builder/ 2>/dev/null || true)
+if [ -n "$hits" ]; then
+    echo "FAIL: 建置路徑發現疑似網路操作:"
+    echo "$hits"
+    fails=1
+else
+    echo "PASS: tools/build.sh + builder/* 零網路操作"
+fi
+
+# components.tsv 校驗(組件單一真相來源:唯一性/builder 對應/deps 已定義/來源 ∈ MANIFEST)
+if ! tools/build.sh --check; then
+    fails=1
+fi
+# unit 歸屬檢查(P6):每個 tracked path 恰屬一 unit — 新增 vendor/檔案漏歸屬在此現形
+if ! tools/build.sh --check-units; then
+    fails=1
+fi
+
+# vendor 完整性:每個 MANIFEST 項目都要在 vendor/src 有實體
+# sparse checkout 樹(partial clone,見 docs/repo-layout.md §3):未 checkout 的
+# 來源是預期狀態 → 記 SKIP 不算 FAIL(末行彙報未檢查數)
+sparse_mode=0
+[ "$(git config --bool core.sparseCheckout 2>/dev/null || echo false)" = "true" ] && sparse_mode=1
+sparse_skipped=0
+while read -r line; do
+    name=$(echo "$line" | awk '{print $1}')
+    if [ ! -d "vendor/src/$name" ]; then
+        if [ "$sparse_mode" -eq 1 ]; then
+            sparse_skipped=$((sparse_skipped+1))
+            continue
+        fi
+        echo "FAIL: vendor/src/$name 缺失"
+        fails=1
+    elif [ -z "$(ls -A "vendor/src/$name" 2>/dev/null)" ]; then
+        echo "FAIL: vendor/src/$name 缺失或空"
+        fails=1
+    fi
+done < vendor/MANIFEST.txt
+[ "$sparse_skipped" -gt 0 ] && echo "SKIP: $sparse_skipped 個來源未 checkout(sparse 樹)— 完整性檢查只涵蓋已 checkout 部分"
+
+# MANIFEST 衛生:不得有重複條目(fetch 曾把 cmake/boringssl 各 append 兩次)
+dups=$(awk '{print $1}' vendor/MANIFEST.txt | sort | uniq -d)
+if [ -n "$dups" ]; then
+    echo "FAIL: MANIFEST.txt 重複條目:$(echo $dups)"
+    fails=1
+fi
+
+# 反向完整性:每個 vendor/src 來源目錄都要被 MANIFEST 記錄
+# (抓「新增了來源卻漏記」的洞;fixture 來源快取 <name>-fixture 走
+#  tools/make_*_fixture.sh 慣例,不在 MANIFEST 管轄)
+for d in vendor/src/*/; do
+    name=$(basename "$d")
+    case "$name" in *-fixture) continue ;; esac
+    if ! awk '{print $1}' vendor/MANIFEST.txt | grep -qx "$name"; then
+        echo "FAIL: vendor/src/$name 未記錄於 MANIFEST.txt"
+        fails=1
+    fi
+done
+[ $fails -eq 0 ] && echo "PASS: vendor/src 與 MANIFEST.txt 雙向一致($(grep -c . vendor/MANIFEST.txt) 個來源)"
+
+# tracked↔磁碟檔數一致(抓 gitignore-swallow:上游 .gitignore 規則把必需檔吞掉沒
+# add — Phase 5 numpy 就栽過 22 檔)。磁碟端 prune 巢狀上游 .git 殘留(vendor
+# fetch 遺留,git 不可能追蹤);不適用:sparse 樹、無 git 環境(Linux 容器,鐵則:
+# 前置不含 git)、archive 樹(有 git binary 但不在 git 工作樹內 — darwin 酸測實證)
+in_git_tree=$(git rev-parse --is-inside-work-tree 2>/dev/null || echo false)
+if [ "$sparse_mode" -eq 0 ] && [ "$in_git_tree" = "true" ]; then
+    count_mismatch=0
+    while read -r line; do
+        name=$(echo "$line" | awk '{print $1}')
+        d="vendor/src/$name"
+        [ -d "$d" ] || continue
+        tracked=$(git ls-files "$d" | wc -l | tr -d ' ')
+        on_disk=$(find "$d" -name .git -prune -o \( -type f -o -type l \) -print | wc -l | tr -d ' ')
+        if [ "$tracked" -ne "$on_disk" ]; then
+            echo "FAIL: vendor/src/$name tracked=$tracked vs 磁碟=$on_disk(gitignore-swallow 或檔案遺漏)"
+            echo "      定位:(cd $d && find . -name .git -prune -o \\( -type f -o -type l \\) -print | sort) 與 git ls-files 比對;git check-ignore -v 找吞檔規則"
+            count_mismatch=$((count_mismatch+1))
+            fails=1
+        fi
+    done < vendor/MANIFEST.txt
+    [ "$count_mismatch" -eq 0 ] && echo "PASS: tracked = 磁碟檔數($(grep -c . vendor/MANIFEST.txt) 來源逐一比對,防 gitignore-swallow)"
+else
+    echo "SKIP: tracked↔磁碟檔數檢查(sparse 樹或無 git 環境不適用)"
+fi
+
+# vendor 純淨性:不得殘留任何建置產物(in-source 建置會汙染 vendor)
+artifacts=$(find vendor/src \( -name config.status -o -name config.log -o -name config.cache \
+    -o -name .libs -o -name bin.v2 -o -name CMakeCache.txt -o -name conftest \! -name conftest.\* \) 2>/dev/null | head -10)
+if [ -n "$artifacts" ]; then
+    echo "FAIL: vendor/src 有建置殘留:"
+    echo "$artifacts"
+    fails=1
+else
+    echo "PASS: vendor/src 無建置產物殘留"
+fi
+
+# external repo pins(vendor/EXTERNAL.txt;契約 docs/external-repos.md §2):
+# mirror 在 → 驗 commit 對齊 pin + repo 自帶 manifest;缺 → SKIP 帶理由
+# (mirror 是 gitignored 的本地實體,離線機以 tar/bundle 搬入;缺漏時消費組件
+#  [pdk-sky130/klayout] 不在建置閉包 — builder 對缺失直接 die,這裡只記 SKIP)
+ext_total=0; ext_skip=0; ext_check=0
+while read -r name url commit; do
+    case "$name" in ''|\#*) continue ;; esac
+    ext_total=$((ext_total+1))
+    d="vendor/external/$name"
+    if [ ! -d "$d" ]; then
+        echo "SKIP: external $name mirror 缺失(pin $url @ ${commit:0:9})— 消費組件不在建置閉包;網路機 tools/fetch-external.sh 後搬入"
+        ext_skip=$((ext_skip+1))
+        continue
+    fi
+    if [ -f "$d/.git" ] && [ ! -e "$d/MANIFEST.sha256" ] && ! git -C "$d" rev-parse HEAD >/dev/null 2>&1; then
+        echo "SKIP: external $name submodule 未初始化(pin $url @ ${commit:0:9})— git submodule update --init $d"
+        ext_skip=$((ext_skip+1))
+        continue
+    fi
+    if command -v git >/dev/null 2>&1 && git -C "$d" rev-parse HEAD >/dev/null 2>&1; then
+        cur=$(git -C "$d" rev-parse HEAD 2>/dev/null)
+        if [ "$cur" != "$commit" ]; then
+            echo "FAIL: external $name mirror @ ${cur:0:9} ≠ pin ${commit:0:9}(網路機跑 tools/fetch-external.sh 更新)"
+            fails=1
+            continue
+        fi
+    fi
+    if [ -f "$d/MANIFEST.sha256" ]; then
+        (cd "$d" && shasum -a 256 -c --quiet MANIFEST.sha256 >/dev/null 2>&1) \
+            || (cd "$d" && shasum -a 256 -c MANIFEST.sha256 >/dev/null 2>&1) \
+            || { echo "FAIL: external $name 的 MANIFEST.sha256 驗證失敗"; fails=1; continue; }
+    fi
+    ext_check=$((ext_check+1))
+done < vendor/EXTERNAL.txt
+if [ "$ext_check" -gt 0 ]; then
+    echo "PASS: external pins(commit 對齊 + manifest)($ext_check/$ext_total 個 mirror 驗證)"
+elif [ "$ext_skip" -gt 0 ]; then
+    echo "SKIP: external pins 全數 mirror 缺失($ext_skip/$ext_total)— 建置不含 external 消費組件"
+fi
+
+exit $fails

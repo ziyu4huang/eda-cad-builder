@@ -1,0 +1,30 @@
+problem_id: '202'
+title: 16-bit ALU
+level: 3
+category: alu
+description: 16-bit ALU with 8 operations
+module_name: alu_16bit
+ports:
+  a:
+    direction: input
+    width: 16
+  b:
+    direction: input
+    width: 16
+  op:
+    direction: input
+    width: 3
+  result:
+    direction: output
+    width: 16
+  flags:
+    direction: output
+    width: 4
+testbench_file: testbench.v
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: true
+check_waveform: false
+weight_functional: 0.7
+weight_synthesis: 0.2
+weight_resource: 0.1

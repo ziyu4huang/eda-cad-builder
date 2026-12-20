@@ -1,0 +1,19 @@
+# RTLLM 轉錄題(鐵則 3;tools/make_rtllm_taskpack.sh 產生)— 來源 Arithmetic/Multiplier/multi_8bit
+# 授權:MIT(見 NOTICE.md)。評分 = self-checking TB 的 "Your Design Passed"(iverilog 機判;
+# 官方 = vcs + 輸出含 Pass/pass)。private/ts.v = 官方 -timescale=1ns/1ns 的等義前導檔。
+task: multi_8bit
+bench: rtllm
+profile: core
+budget:
+  seconds: 120
+verifiers:
+  - name: sim-iverilog
+    tb: private/testbench.v
+    srcs: private/ts.v
+    top: testbench
+    dut: solution/*.v
+    expect: "Your Design Passed"
+validity:
+  - glob: solution/*.v
+hidden:
+  - private/testbench.v

@@ -1,0 +1,47 @@
+problem_id: "429"
+title: "Event Logger with Timestamp"
+level: 4
+category: "system"
+description: "Event logger with 16-bit timestamp and 8-entry circular buffer"
+
+module_name: "event_logger"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  event_in:
+    direction: "input"
+    width: "8"
+  event_valid:
+    direction: "input"
+    width: "1"
+  read_en:
+    direction: "input"
+    width: "1"
+  log_data:
+    direction: "output"
+    width: "8"
+  log_timestamp:
+    direction: "output"
+    width: "16"
+  log_valid:
+    direction: "output"
+    width: "1"
+  log_count:
+    direction: "output"
+    width: "4"
+  overflow:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

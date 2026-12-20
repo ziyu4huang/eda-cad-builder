@@ -1,0 +1,74 @@
+problem_id: "406"
+title: "4x4 Crossbar Switch with Arbitration"
+level: 4
+category: "interconnect"
+description: "4x4 crossbar switch with round-robin arbitration per output port"
+
+module_name: "crossbar_arb_4x4"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  req0:
+    direction: "input"
+    width: "4"
+  req1:
+    direction: "input"
+    width: "4"
+  req2:
+    direction: "input"
+    width: "4"
+  req3:
+    direction: "input"
+    width: "4"
+  data_in0:
+    direction: "input"
+    width: "8"
+  data_in1:
+    direction: "input"
+    width: "8"
+  data_in2:
+    direction: "input"
+    width: "8"
+  data_in3:
+    direction: "input"
+    width: "8"
+  grant0:
+    direction: "output"
+    width: "4"
+  grant1:
+    direction: "output"
+    width: "4"
+  grant2:
+    direction: "output"
+    width: "4"
+  grant3:
+    direction: "output"
+    width: "4"
+  data_out0:
+    direction: "output"
+    width: "8"
+  data_out1:
+    direction: "output"
+    width: "8"
+  data_out2:
+    direction: "output"
+    width: "8"
+  data_out3:
+    direction: "output"
+    width: "8"
+  data_valid:
+    direction: "output"
+    width: "4"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

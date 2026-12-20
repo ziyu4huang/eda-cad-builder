@@ -1,0 +1,167 @@
+# AGENTS.md — agent 工作指南
+
+給在本 repo 工作的 agent(與新人)的操作手冊:環境怎麼設、常見任務的動線、
+哪些行為會弄壞東西。**動工前先掃 [docs/pitfalls.md](docs/pitfalls.md) 的症狀索引** —
+大多數坑已經踩過並記錄在案。
+
+## 這是什麼 repo
+
+離線自含的開源 EDA 工具鏈(yosys/nextpnr/OpenSTA/OpenROAD/ngspice/sby/cocotb/fusesoc/…),
+全部依賴 vendor 進 repo、離線可重建,並以 **SERV RV32E 真設計基線**(`tests/serv/`)
+驗證全鏈。範圍與判準見 [docs/MVP.md](docs/MVP.md)。
+
+## 鐵則(違反 = 弄壞東西)
+
+1. **離線契約**:`build.sh` / `verify.sh` / `regression.sh` / `pack.sh` / `audit-offline.sh`
+   一律不得觸網。只有 `tools/vendor.sh` 與 `tools/make_asap7_pnr_fixture.sh` 在「有網路的
+   機器」跑,產物(來源樹/trimmed fixture)commit 進 repo,離線端不再抓任何東西。
+2. **stage 樹是所有組件共用的**(`output/stage`):清理時只刪明確的檔案 glob
+   (如 `libyices*.a`),**絕不 `rm -rf` 共用目錄** — 曾把 python stdlib 連帶刪掉。
+3. **fixture 進 `tests/` 並 commit、離線可跑**;需要網路的前置寫成 `tools/` 產生器
+   (慣例見 `tools/make_asap7_pnr_fixture.sh`:網路機抓來源 → trim → 成品 commit,
+   來源快取放 `vendor/src/<name>-fixture/`)。
+4. **兩平台 green 才算 green**:darwin arm64(native)+ linux arm64(docker 斷網,
+   映像版本見 `tools/test-linux-docker.sh`)。Linux 驗證工作樹用獨立副本/容器
+   (避免 Linux ELF 汙染 macOS 的 `_toolchain`),長跑前先 rsync 同步最新 `tests/`、`tools/`。
+5. **`common.sh` 開 `pipefail`**:`cmd | grep -q` 的早退會讓 cmd 吃 SIGPIPE(141)
+   蓋掉判定 → 產物寫檔,再對檔案 grep(verify.sh 全部遵守此模式,照抄即可)。
+6. 動 git 前 `git status` 確認;`.zcode/`、`results.xml`(cocotb 暫存)不進 commit。
+   **`.agents/skills/` = 專案 agent 技能,通用 harness 慣例(與 `~/.agents/skills/`
+   同構),要 commit**(2026-12-14 自 `.zcode/skills/` 移入,各 harness 皆可讀)。
+
+## 環境(每個 shell 都要)
+
+一律用 **bash**(common.sh 用到 BASH_SOURCE;zsh 直接 source 會炸):
+
+```bash
+bash -c 'set -e; source builder/common.sh; export PATH="$STAGE_ROOT/bin:$PATH";
+         <你的命令>'                    # 建置/驗證工具全在 $STAGE_ROOT/bin
+```
+
+- `builder/common.sh` 提供 `REPO_ROOT / STAGE_ROOT / BUILDS_ROOT / LIBS_ROOT / NPROC`。
+- Python(amaranth/migen/cocotb/fusesoc/sby…)= `output/stage/bin/python3`,不要用系統 python。
+- cocotb 跑法(iverilog VPI)與所需 env(`PYTHONHOME/LIBPYTHON_LOC/COCOTB_RESOLVE_X`)
+  照抄 `tools/verify.sh` 的 cocotb 段。
+
+## 常用命令
+
+```bash
+tools/build.sh                     # 全量離線建置 → output/stage
+# START=<comp> / ONLY=<comp>       # 續建 / 單組件(極快迭代:python ~5min)
+# GROUP=<g1,g2> / STAGE=<stage>    # 選擇性建置(群組閉包 / 階段前綴;單一真相表 =
+#                                  # builder/components.tsv;與 ONLY/START 互斥)
+# tools/build.sh --list / --check / --list-sources   # 乾跑 / 校驗 / 來源食譜
+tools/verify.sh                    # 102 項煙囪驗證(全綠 = 建置可信)
+tools/xls2gds.sh                   # MVP:XLS DSLX spec → GDS 全鏈(mac16)
+tools/regression.sh                # 上游回歸 → docs/regression-baseline-<os>-<arch>.md(自動重產)
+                                   # SUITES='<glob>' 可選擇性執行(前置鏈自動帶入;未選記 NOTRUN;
+                                   # 過濾模式不寫 baseline doc — 全量才構成基準)
+tools/audit-offline.sh             # 離線性稽核(零網路 + vendor 完整)
+tools/baseline.sh                  # 統一 baseline 入口:local=三件套+doc 重生+逐 suite diff;
+                                   # linux=docker 斷網全測+doc 搬回(標準環境 = ubuntu 22.04
+                                   # + gcc-13,對齊公司落地機;映像 oss-eda-ubuntu-prereq-
+                                   # u22gcc13:1、樹 volume eda-linux-u22gcc13 暖用不冷跑;
+                                   # REBUILD_IMAGE=1 映像從頭重建;LINUX_TARGET=u24 退回
+                                   # 24.04 舊基準;BASELINE_LINUX_TREE=bind 退路;
+                                   # USE_CCACHE=1 迭代加速、判準全測勿開);report=baseline
+                                   # 新鮮度(動線見 .agents/skills/eda-baseline/)
+tools/vendor.sh                    # (網路機)抓來源 + 更新 MANIFEST;skip-existing,重跑安全
+tools/pack.sh                      # 打包搬遷 tarball
+tools/test-linux-docker.sh         # Linux 斷網驗證(階段一備映像 → 階段二 network none);
+                                   # WORKDIR=volume:<name> 掛 volume、PHASES/BUILD_ONLY 可
+                                   # 只跑建置段、USE_CCACHE=1 開 ccache 衍生映像
+```
+
+**長跑(>10 分:baseline、Linux 全測、全量建置)一律掛 tmux**,不要用 agent session 的
+背景 job(session 重啟會殺掉它;2026-12-13 實證打斷 baseline):
+
+```bash
+tmux new-session -d -s eda-<what> "cd $(git rev-parse --show-toplevel) && \
+  { <cmd> >> _builds/<what>.log 2>&1; echo \"EXIT=\$?\" >> _builds/<what>.log; }"
+tmux ls; tail -20 _builds/<what>.log   # 查進度;log 尾的 EXIT 行 = 完成標記
+```
+
+tmux server 與 agent session 無關,重啟 ZCode 不影響;macOS 重開機才會殺(log 恆存,
+重啟後以 log + EXIT 行判斷要不要重跑)。docker 長跑(baseline linux)同樣在 tmux 內跑。
+
+**sparse/partial clone 樹**(見 [docs/repo-layout.md](docs/repo-layout.md) §3):
+`baseline.sh local` 拒跑、audit 對未 checkout 來源記 SKIP;`git archive`/`git diff`
+讀缺 blob 會觸網(lazy fetch)。Linux 斷網全測一律用全量 hydrate 樹。
+
+## 常見任務動線
+
+### A. 新增 vendored 組件
+1. `tools/vendor.sh` 加 `fetch_git <name> <url> <ref>` / `fetch_tar <name> <url>`
+   (pill:MANIFEST 逐行記 URL+SHA;超大 repo 比照 openroad/z3 做 slim:刪 test/doc)。
+2. 寫 `builder/<name>.sh`(用 `prepare_src <name>` 取來源;CMake 依賴路徑一律指
+   `$LIBS_ROOT`/`$STAGE_ROOT`,**絕不讓它解析到系統標頭** — macOS SDK 會蒙混、Linux 裸機炸)。
+3. `tools/build.sh` 接線,離線機驗證;`verify.sh` 加 `<name> --version` 項。
+4. 動工前先掃 `docs/pitfalls.md`(clang-21/pkgconf/cmake-4/boost/yosys LINKFLAGS/
+   or-tools BZip2… 的既有修法都在 builder/*.sh 裡)。
+
+### B. 新增 verify gate
+1. fixture 放 `tests/<area>/`,**自含 + 離線**;一個 `ok`/`bad` = 計數一項。
+2. P&R 類 gate(asap7):綜合尾端必帶
+   `hilomap -singleton -hicell TIEHIx1_ASAP7_75t_R H -locell TIELOx1_ASAP7_75t_R L`
+   — 常數 net 不映射成 tie cell 會被 detailed_route 拒絕(DRT-0305)。
+3. cocotb fixture:所有 rtl 檔統一 `timescale`;跑的時候帶 `COCOTB_RESOLVE_X=ZEROS`。
+4. 計數會變 — README/AGENTS 的「N 項」表述跟著更新。
+5. run dir / log 路徑一律顯式加 `/`(`"${rd:?}/log-….txt"`);新 gate 加完**兩平台各跑一次
+   全量 verify**(單一指令層測試涵蓋不到 gate 的接管)。
+
+### C. 新增 regression suite
+`tools/regression.sh` 加 `suite "名稱" <dir> <cmd>`(log 名會做 `/` sanitize)+
+文末說明段加一行;baseline 文件會自動重產,兩平台重跑對照。
+
+### D. 更新真設計基線 / fixture
+- SERV 相關全在 `tests/serv/`(快照含 2 個 fixture-only patch:iverilog 前向宣告、
+  timescale — 更新快照時要重套,見檔內註記與 `tests/serv/README.md`)。
+- asap7 fixture 改白名單 → 跑 `tools/make_asap7_pnr_fixture.sh` 重生 → commit 成品。
+
+### E. 升級上游工具
+- sby/eqy/mcy 要與 yosys **同一 tag**(pinned 同步升)。
+- nextpnr main 搭 icestorm main(chipdb 欄位耦合,混版本會 KeyError)。
+- 升級後:`verify.sh` 全綠 + `regression.sh` 兩平台重跑對照 baseline(FAIL 0 秒幾乎都是
+  harness bug 不是工具 bug;SKIP 必須帶理由)。
+
+### F. 收錄外部 agent benchmark / 改 taskpack 產生器
+載入 skill `.agents/skills/eda-bench-collect/`:授權閘 → 來源快取 → 決定性轉錄器 → fail-closed
+自檢 → 兩平台全量雙向自檢(官方解必 PASS、starter 必 FAIL)→ 拒收題留痕(動態拒收表)。
+正控不過時照階梯做對照(轉錄 → 版本 → 平台 → 建置組態),不要照單一線索下結論;
+**verifier / 判定層一改,先前的自檢結果作廢**。
+
+## 驗收標準(改動完成 = 全部成立)
+
+1–3 可用 `tools/baseline.sh local` 一鍵跑完並自動對 commit 版 baseline 做 suite diff:
+1. `tools/verify.sh` 全綠(目前 **102 項**,兩平台)。
+2. `tools/regression.sh` 兩平台 0 FAIL(重跑與 baseline 一致;速度數字僅供相對對照)。
+   baseline doc(`docs/regression-baseline-<os>-<arch>.md`)隨改動一起 commit — doc git 欄
+   記當時 commit,`tools/baseline.sh report` 可查新鮮度。
+3. `tools/audit-offline.sh` 通過(有新的網路抓取路徑 = 違反離線契約)。
+4. 新增的坑**當場寫進** `docs/pitfalls.md`(症狀 → 根因 → 修法三欄)。
+
+## Git 慣例
+
+- 主題行英文、總結式;細節用 bullet(參考 `git log --oneline -8` 的既有風格)。
+- vendor 來源樹進 git(本 repo 的契約);`_builds/`、`output/`、`_toolchain/`、
+  `_libs/`、`vendor/tarballs/` 皆 gitignored。
+
+## 文件地圖
+
+| 文件 | 用途 |
+|---|---|
+| [docs/MVP.md](docs/MVP.md) | 各 Phase 範圍/放棄清單/成功判準 |
+| [docs/repo-layout.md](docs/repo-layout.md) | repo 體積量測/減肥計畫/凍結帶 vs 活躍帶拆分模型 |
+| [docs/pitfalls.md](docs/pitfalls.md) | 坑索引(症狀 → 根因 → 修法;**動工前必掃**) |
+| [docs/offline-rebuild.md](docs/offline-rebuild.md) | 各組件離線建置法 |
+| [docs/upstream-notes.md](docs/upstream-notes.md) | oss-cad-suite 上游架構與取捨 |
+| [docs/pdk-evaluation.md](docs/pdk-evaluation.md) | sky130/gf180 vendoring 評估 |
+| [docs/external-repos.md](docs/external-repos.md) | PDK / cross toolchain external repo 規則、介面契約、RISC-V toolchain 規劃 |
+| [docs/todo.md](docs/todo.md) | TODO 清單(逐項可勾;完成即刪列)|
+| [docs/handoff.md](docs/handoff.md) | 最新交接文件(現況、驗證證據、一定要知道的事、待辦與待決策;每次交接整份覆寫)|
+| [docs/agent-benchmarks.md](docs/agent-benchmarks.md) | agent IC 設計 benchmark 查證、差距矩陣、評測 harness / 自我改進迴圈設計 |
+| [docs/agent-ic-baseline.md](docs/agent-ic-baseline.md) | **Agent IC 自動化基線帳本**(have / can-have / out-of-wall;基線定義)|
+| [docs/self-improve-plan-v1.md](docs/self-improve-plan-v1.md) | 自我改進迴圈計畫(反思 / 失敗分類學 / SL0–SL5 迭代)|
+| [docs/agentbench-glm54-probe.md](docs/agentbench-glm54-probe.md) | GLM-5.4 探針報告(第一個 agent 能力分數 + runner 契約實測調參 + 回饋重試實測 §8:37 → 49/63 + 工具迴圈實測 §9:同 14 題 0/14,瓶頸 = 每步思考量)|
+| [docs/regression-baseline-*.md](docs/regression-baseline-darwin-arm64.md) | 兩平台回歸 baseline |
+| [vendor/MANIFEST.txt](vendor/MANIFEST.txt) | 所有 vendored 來源的 pin 記錄 |

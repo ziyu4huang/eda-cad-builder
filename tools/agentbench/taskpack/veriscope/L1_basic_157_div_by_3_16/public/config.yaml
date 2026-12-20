@@ -1,0 +1,24 @@
+problem_id: '157'
+title: 16-bit Unsigned Divider by Constant 3
+category: arithmetic
+description: Divide a 16-bit unsigned number by the constant 3, producing quotient
+  and remainder
+module_name: div_by_3_16
+ports:
+  dividend:
+    direction: input
+    width: '16'
+  quotient:
+    direction: output
+    width: '16'
+  remainder:
+    direction: output
+    width: '2'
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 10
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

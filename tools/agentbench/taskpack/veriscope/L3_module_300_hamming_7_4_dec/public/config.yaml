@@ -1,0 +1,29 @@
+problem_id: "300"
+title: "Hamming(7,4) Decoder with Error Correction"
+level: 3
+category: "encoding"
+description: "Combinational Hamming(7,4) decoder with single-bit error correction"
+
+module_name: "hamming_7_4_dec"
+ports:
+  received:
+    direction: "input"
+    width: "7"
+  data:
+    direction: "output"
+    width: "4"
+  error_detected:
+    direction: "output"
+    width: "1"
+  error_corrected:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

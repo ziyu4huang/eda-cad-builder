@@ -1,0 +1,29 @@
+problem_id: '248'
+title: 4-bit Decade Counter (BCD 0-9)
+category: counters
+description: BCD decade counter counting 0-9 with carry pulse on 9 to 0 transition
+module_name: decade_counter_4bit
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  enable:
+    direction: input
+    width: 1
+  count:
+    direction: output
+    width: 4
+  carry:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

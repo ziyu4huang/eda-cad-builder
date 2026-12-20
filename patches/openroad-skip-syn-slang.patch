@@ -1,0 +1,60 @@
+# OpenROAD 26Q4:skip syn 模組與 slang-elab 前端(綜合引擎由 suite 內 yosys 提供,
+# 不在 OpenROAD 內再養一個綜合引擎;slang+fmt 是 syn 的唯一消費端)
+# 兩處刪除均為上游 cmake 的孤立塊:src/CMakeLists.txt 的 add_subdirectory(syn)/鏈結項,
+# third-party/CMakeLists.txt 的 slang frontend 區塊。
+--- a/src/CMakeLists.txt	2026-12-10 22:05:10
++++ b/src/CMakeLists.txt	2026-12-10 22:05:22
+@@ -286,7 +286,6 @@
+ add_subdirectory(mpl)
+ add_subdirectory(par)
+ add_subdirectory(est)
+-add_subdirectory(syn)
+ add_subdirectory(web)
+ add_subdirectory(wmk)
+ 
+@@ -358,7 +357,6 @@
+   mpl
+   par
+   est
+-  syn
+   web
+   wmk
+   gui
+@@ -434,7 +432,6 @@
+       psm_py
+       pdn_py
+       rsz_py
+-      syn_py
+       dft_py
+       par_py
+       web_py
+--- a/third-party/CMakeLists.txt	2026-12-10 22:05:10
++++ b/third-party/CMakeLists.txt	2026-12-10 22:05:10
+@@ -69,27 +69,3 @@
+ add_subdirectory(linenoise)
+ add_subdirectory(stb_truetype)
+ 
+-# --- slang frontend (for src/syn elaboration) ---
+-
+-# Disable slang extras we don't need; reuse slang-elab's bundled fmt.
+-set(SLANG_INCLUDE_TESTS OFF CACHE BOOL "" FORCE)
+-set(SLANG_INCLUDE_TOOLS OFF CACHE BOOL "" FORCE)
+-set(SLANG_INCLUDE_INSTALL OFF CACHE BOOL "" FORCE)
+-set(SLANG_USE_MIMALLOC OFF CACHE BOOL "" FORCE)
+-
+-add_subdirectory(slang-elab/third_party/slang EXCLUDE_FROM_ALL)
+-
+-# slang's gitversion.cmake defines a colliding get_git_head_revision() function
+-# that later breaks STA's call (_gitversionmoddir is unset in STA's dir scope).
+-# Reload OpenROAD's GetGitRevisionDescription to restore the correct version.
+-unset(__get_git_revision_description)
+-include(GetGitRevisionDescription)
+-
+-# Build slang-elab's frontend-only library (slang_frontend); skip the Yosys
+-# plugin, which we don't build in the OpenROAD tree.
+-set(SLANG_ELAB_BUILD_YOSYS_PLUGIN OFF CACHE BOOL "" FORCE)
+-
+-find_package(fmt CONFIG REQUIRED)
+-
+-list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/slang-elab/cmake")
+-add_subdirectory(slang-elab/src EXCLUDE_FROM_ALL)

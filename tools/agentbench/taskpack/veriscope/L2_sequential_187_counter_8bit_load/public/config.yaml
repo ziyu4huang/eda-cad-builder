@@ -1,0 +1,33 @@
+problem_id: '187'
+title: 8-bit Up Counter with Synchronous Load
+level: 2
+category: counters
+description: 8-bit up counter with synchronous reset, parallel load, and enable
+module_name: counter_8bit_load
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  load:
+    direction: input
+    width: 1
+  data_in:
+    direction: input
+    width: 8
+  enable:
+    direction: input
+    width: 1
+  count:
+    direction: output
+    width: 8
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

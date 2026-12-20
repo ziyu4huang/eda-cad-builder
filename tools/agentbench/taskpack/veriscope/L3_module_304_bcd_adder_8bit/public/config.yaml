@@ -1,0 +1,32 @@
+problem_id: "304"
+title: "8-Bit BCD Adder"
+level: 3
+category: "arithmetic"
+description: "8-bit BCD adder for two 2-digit BCD numbers with carry"
+
+module_name: "bcd_adder_8bit"
+ports:
+  a:
+    direction: "input"
+    width: "8"
+  b:
+    direction: "input"
+    width: "8"
+  cin:
+    direction: "input"
+    width: "1"
+  sum:
+    direction: "output"
+    width: "8"
+  cout:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,35 @@
+problem_id: "388"
+title: "3-Master Bus Arbiter with Priority and Round-Robin"
+level: 4
+category: "system"
+description: "3-master bus arbiter with fixed priority for urgent requests and round-robin for normal requests"
+
+module_name: "bus_arbiter_3m"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  req:
+    direction: "input"
+    width: "3"
+  bus_grant:
+    direction: "output"
+    width: "3"
+  bus_busy:
+    direction: "output"
+    width: "1"
+  lock:
+    direction: "input"
+    width: "3"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

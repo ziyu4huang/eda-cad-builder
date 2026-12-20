@@ -1,0 +1,33 @@
+problem_id: '229'
+title: Pipeline Register (2-stage)
+level: 2
+category: sequential_logic
+description: Two-stage pipeline register that propagates 8-bit data and valid signal with 2-cycle latency
+module_name: pipeline_reg_2stage
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  data_in:
+    direction: input
+    width: 8
+  valid_in:
+    direction: input
+    width: 1
+  data_out:
+    direction: output
+    width: 8
+  valid_out:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

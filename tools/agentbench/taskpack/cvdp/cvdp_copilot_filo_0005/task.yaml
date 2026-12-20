@@ -1,0 +1,19 @@
+# CVDP 轉錄題(鐵則 3;tools/make_cvdp_taskpack.sh 產生)— 來源 cvdp_copilot_filo_0005
+# 授權:dataset 非代碼 CC BY 4.0 / TB 代碼 Apache-2.0(見 NOTICE.md);
+# reference 官方抽空,評分 = cocotb TB pass/fail(results.xml 機判,seed 固定)。
+task: cvdp_copilot_filo_0005
+bench: cvdp
+profile: core
+budget:
+  seconds: 300
+verifiers:
+  - name: cocotb2
+    tb: private/tb
+    top: FILO_RTL
+    dut: solution/*.sv
+    expect: "^PASS tests="
+    param_sweep: "DATA_WIDTH=10,FILO_DEPTH=12 DATA_WIDTH=10,FILO_DEPTH=16 DATA_WIDTH=12,FILO_DEPTH=12 DATA_WIDTH=12,FILO_DEPTH=16"
+validity:
+  - glob: solution/*.sv
+hidden:
+  - private/tb/test_filo.py

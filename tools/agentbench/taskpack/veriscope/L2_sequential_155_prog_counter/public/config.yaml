@@ -1,0 +1,15 @@
+problem_id: 155
+title: Programmable Counter
+difficulty: L2
+module_name: prog_counter
+description: Programmable counter with loadable maximum value and terminal count.
+ports:
+  clk: input/1
+  rst: input/1
+  load: input/1
+  max_val: input/8
+  count: output/8
+  tc: output/1
+testbench: testbench.v
+timeout: 10
+test_cases: 100

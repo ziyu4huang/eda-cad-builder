@@ -1,0 +1,23 @@
+problem_id: "412"
+title: "AES MixColumns"
+level: 4
+category: "system"
+description: "AES MixColumns operation on one column using GF(2^8) multiplication"
+
+module_name: "aes_mixcolumns"
+ports:
+  col_in:
+    direction: "input"
+    width: "32"
+  col_out:
+    direction: "output"
+    width: "32"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

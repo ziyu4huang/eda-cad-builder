@@ -1,0 +1,778 @@
+[
+  {
+    "benchmark": {
+      "id": "RPT1",
+      "difficulty": "medium",
+      "topic": "Innovus — report_cell_instance_timing CK Phase Notation",
+      "original_question": "Regarding Innovus, I want to ask about the report content of the command report_cell_instance_timing. Why is the CK (Clock) divided into categories like clk(C)(N)(SETUP)*, clk(D)(P)(SETUP)*, and clk(D)(N)(SETUP)*? Shouldn't there only be 'C'? The manual says 'P' stands for 'positive'—which signal's positive phase does this refer to? For example, in the first two rows of the report in the first image, both D↑ and D↓ correspond to clk(D)(P). Can this 'P' correspond to both the rising and falling edges of D?",
+      "image_paths": [
+        "images/Report_images01.pdf"
+      ],
+      "ground_truth_summary": {
+        "P_N_meaning": "P (positive) refers to the rising edge of the clock; N (negative) refers to the falling edge of the clock.",
+        "rationale": "Different registers may be rising-edge or falling-edge triggered, so phase must be reported per check.",
+        "data_direction": "D↑ / D↓ are independent direction indicators for the data signal (rising or falling), not coupled to clock phase — both can occur with clk(D)(P)."
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "P / N Phase Definition",
+            "max_points": 4,
+            "key_points": [
+              "P = rising edge of clock",
+              "N = falling edge of clock",
+              "Refers to clock signal, not data"
+            ],
+            "scoring_guide": "1.5 + 1.5 + 1"
+          },
+          {
+            "category": "Why Both P and N Exist",
+            "max_points": 3,
+            "key_points": [
+              "Some registers triggered on rising, others on falling edge",
+              "Tool must report timing checks per active edge",
+              "Mixed-edge designs require both"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Independence of Data Direction",
+            "max_points": 2,
+            "key_points": [
+              "D↑ / D↓ are independent of P/N",
+              "A single clock phase (e.g., clk(D)(P)) can pair with both data rise/fall"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 1,
+            "key_points": [
+              "Bonus: relates this to setup/hold check semantics"
+            ],
+            "scoring_guide": "1"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 3 points if P/N is incorrectly mapped to data instead of clock",
+          "Deduct 1 point if data direction independence is not addressed"
+        ],
+        "example_score_anchors": {
+          "9-10": "Correct P/N mapping, why both exist, and data direction independence",
+          "6-8": "Correct mapping with partial reasoning",
+          "3-5": "Mapping only",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RPT2",
+      "difficulty": "hard",
+      "topic": "Innovus — refinePlace/ecoplace Setup Degradation",
+      "original_question": "In the PT DMSA 'report_constraints' report, setup and hold violations appear to be fixed. However, after returning to Innovus and applying the script to run refinePlace, the setup timing actually worsened from 200ps to 300ps (slack), and the number of violations increased by dozens, while hold timing remained unchanged. Looking at the log, the maximum move is 90.02um. What is going on here? (My max transition violations were not fixed this time and there are over 9,000 of them left). The tool used is ecoplace.",
+      "image_paths": [
+        "images/Report_images02.pdf"
+      ],
+      "ground_truth_summary": {
+        "diagnosis": [
+          "Max move of 90.02um is excessive for timing-critical paths",
+          "Moving 215 cells caused ~100ps setup degradation, which is reasonable given the move distance",
+          "Local density is too high, making the design timing-sensitive to legalization moves"
+        ],
+        "fix": [
+          "Manually place cells in high-density areas",
+          "For size_cell or insert_buffer ECOs, place these cells manually",
+          "Prioritize moving less-critical cells out of the way first to free space"
+        ]
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Diagnosis — Excessive Max Move",
+            "max_points": 3.5,
+            "key_points": [
+              "Recognizes 90um max move as excessive",
+              "Long moves degrade timing-critical paths",
+              "215 cells moved → ~100ps degradation reasonable"
+            ],
+            "scoring_guide": "1.5 + 1 + 1"
+          },
+          {
+            "category": "Root Cause — High Local Density",
+            "max_points": 2.5,
+            "key_points": [
+              "Local density forces large legalization moves",
+              "Sensitive to even small placement perturbation",
+              "ecoplace has limited freedom in tight regions"
+            ],
+            "scoring_guide": "1 + 1 + 0.5"
+          },
+          {
+            "category": "Manual ECO Strategy",
+            "max_points": 3,
+            "key_points": [
+              "Manually place cells in high-density areas",
+              "Manually handle size_cell / insert_buffer",
+              "Move less-critical cells out of the way first"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 1,
+            "key_points": [
+              "Bonus: mentions limiting max_move parameter or running incremental opt after refinePlace"
+            ],
+            "scoring_guide": "1"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 2 points if max-move issue is not identified",
+          "Deduct 1 point if manual ECO strategy is not given"
+        ],
+        "example_score_anchors": {
+          "9-10": "Diagnoses max move + density root cause + manual ECO + max_move tuning",
+          "6-8": "Diagnoses max move + density",
+          "3-5": "Diagnoses one cause only",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RPT3",
+      "difficulty": "medium",
+      "topic": "STA — Non-Zero 'Ideal' Clock Network Delay on IO Path",
+      "original_question": "I am currently working on a block design and have a question regarding an in2reg timing violation. As shown in the timing report, the 'clock network delay' in the red box is labeled as 'ideal', but the delay is not zero. I'd like to ask how this delay value is obtained? In the SDC, I only set an input delay of 2 for this port, with no other settings.",
+      "image_paths": [
+        "images/Report_images03.pdf"
+      ],
+      "ground_truth_summary": {
+        "explanation": "At the module level, IO ports do not have a real clock tree, but from the top level they are driven by some clock. The tool assigns a delay based on the average clock tree length of pclk to avoid optimistic/pessimistic IO timing.",
+        "ideal_label": "Displayed as 'ideal' because no actual physical clock tree is synthesized for the IO port within this sub-module."
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Origin of Non-Zero Delay",
+            "max_points": 4,
+            "key_points": [
+              "Tool estimates based on average clock tree length",
+              "Specifically the pclk (or relevant master clock) latency",
+              "Used to model the absent clock-tree path at module level"
+            ],
+            "scoring_guide": "1.5 + 1.5 + 1"
+          },
+          {
+            "category": "Why Labeled 'Ideal'",
+            "max_points": 3,
+            "key_points": [
+              "No physical clock tree synthesized for IO port at sub-module",
+              "Module-level abstraction means clock arrival is estimated",
+              "Label distinguishes from real propagated clock"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Why Not Zero",
+            "max_points": 2,
+            "key_points": [
+              "Zero would create overly optimistic/pessimistic IO timing",
+              "Tool injects a representative latency for accuracy"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 1,
+            "key_points": [
+              "Bonus: mentions virtual clock or set_clock_latency mechanism"
+            ],
+            "scoring_guide": "1"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 2 points if origin of value is not identified",
+          "Deduct 1 point if 'ideal' label rationale is missing"
+        ],
+        "example_score_anchors": {
+          "9-10": "Origin + ideal label + zero rationale + virtual clock bonus",
+          "6-8": "Origin + ideal label",
+          "3-5": "Partial explanation",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RPT4",
+      "difficulty": "hard",
+      "topic": "Routing — Detours Around Memory Channels",
+      "original_question": "During the Innovus stage, I had about 200+ max transition violations, and timing slack was around 70–80ps. However, after moving into PrimeTime (PT), the max transitions skyrocketed to several thousand per view, with the worst case exceeding 9,000. The PT report shows that many violations over 500ps are concentrated in two specific regions. When I highlight these nets in Innovus, I see long wires detouring around the memory (macro) areas. Why is the tool routing in such a roundabout way? And how can this be fixed?",
+      "image_paths": [
+        "images/Report_images04.pdf"
+      ],
+      "ground_truth_summary": {
+        "diagnosis": "Classic routing detour caused by high congestion at memory exit points; root cause is too many standard cells placed within memory channels.",
+        "solutions": [
+          "If P&R rerun is possible: add soft placement blockage in channels to limit cell density and reserve routing breathing room",
+          "If rerun not possible: use DMSA fix_eco_timing -type max_transition to upsize drivers; perform manual ECO for residual violations"
+        ]
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Diagnosis — Memory Channel Congestion",
+            "max_points": 3,
+            "key_points": [
+              "Identifies congestion at memory exit points",
+              "Names too many cells in memory channels as root cause",
+              "Forces router to detour"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Solution A — Soft Blockage (Rerun Path)",
+            "max_points": 3,
+            "key_points": [
+              "Add soft placement blockage in channels",
+              "Limits standard cell density there",
+              "Reserves routing breathing room"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Solution B — DMSA / ECO (No Rerun)",
+            "max_points": 3,
+            "key_points": [
+              "Use DMSA fix_eco_timing -type max_transition",
+              "Tool upsizes drivers",
+              "Manual ECO for residual violations"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 1,
+            "key_points": [
+              "Bonus: mentions hard blockage alternative, channel widening, or macro re-spacing"
+            ],
+            "scoring_guide": "1"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 2 points if memory-channel root cause is not identified",
+          "Deduct 1.5 points if both rerun and no-rerun paths are not addressed"
+        ],
+        "example_score_anchors": {
+          "9-10": "Diagnosis + both solutions + bonus",
+          "6-8": "Diagnosis + one solution",
+          "3-5": "Diagnosis only",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RPT5",
+      "difficulty": "easy",
+      "topic": "Tool Errors — Process Node and Delay Corner",
+      "original_question": "What is the problem in this report?",
+      "image_paths": [
+        "images/Report_images05.pdf"
+      ],
+      "ground_truth_summary": {
+        "issues": [
+          "Top error: process node has not been set",
+          "Bottom error: tool cannot find the specified delay corner at this stage"
+        ],
+        "debug_command": "Use report_analysis_view to check current views and corners."
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Process Node Error",
+            "max_points": 3.5,
+            "key_points": [
+              "Identifies missing process node setting",
+              "Recommends configuring it",
+              "Notes its requirement for analysis"
+            ],
+            "scoring_guide": "1.5 + 1 + 1"
+          },
+          {
+            "category": "Delay Corner Error",
+            "max_points": 3.5,
+            "key_points": [
+              "Identifies missing/undefined delay corner",
+              "Tool cannot find it at current stage",
+              "Suggests defining or selecting an existing corner"
+            ],
+            "scoring_guide": "1.5 + 1 + 1"
+          },
+          {
+            "category": "Debug Command",
+            "max_points": 2,
+            "key_points": [
+              "Suggests report_analysis_view",
+              "To inspect current view/corner setup"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 1,
+            "key_points": [
+              "Bonus: mentions create_delay_corner, set_process_number, or MMMC setup"
+            ],
+            "scoring_guide": "1"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 2 points per missing error identification",
+          "Deduct 1 point if no debug command is suggested"
+        ],
+        "example_score_anchors": {
+          "9-10": "Both errors + report_analysis_view + bonus",
+          "6-8": "Both errors",
+          "3-5": "One error",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RPT6",
+      "difficulty": "medium",
+      "topic": "CTS — Detour on Physical Max Clock Path",
+      "original_question": "There is a detour phenomenon on the physical max clock path; how can this be resolved?",
+      "image_paths": [
+        "images/Report_images06.pdf"
+      ],
+      "ground_truth_summary": {
+        "diagnosis": "Black block in the middle appears congested.",
+        "actions": [
+          "Try moving all memories to the right side to relieve the central congestion",
+          "Check whether any special insertion delay values have been set on the memory CLK pins"
+        ]
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Floorplan Adjustment",
+            "max_points": 4,
+            "key_points": [
+              "Identify the congested central region",
+              "Move memories to the right (or away) side",
+              "Open up clock routing channel"
+            ],
+            "scoring_guide": "1.5 + 1.5 + 1"
+          },
+          {
+            "category": "Insertion Delay Check",
+            "max_points": 3,
+            "key_points": [
+              "Check special insertion delay on memory CLK pins",
+              "Improper values may force CTS to detour",
+              "Adjust if needed"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "General Detour Reasoning",
+            "max_points": 2,
+            "key_points": [
+              "Links congestion to clock detour",
+              "Explains physical max path implication"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 1,
+            "key_points": [
+              "Bonus: mentions clock NDR adjustment, balanced macro placement, or CTS exception"
+            ],
+            "scoring_guide": "1"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 2 points if no floorplan-level fix is suggested",
+          "Deduct 1 point if insertion delay check is missing"
+        ],
+        "example_score_anchors": {
+          "9-10": "Floorplan adjustment + insertion delay + reasoning + bonus",
+          "6-8": "Floorplan adjustment + insertion delay",
+          "3-5": "One mitigation",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RPT7",
+      "difficulty": "easy",
+      "topic": "Innovus — preCTS Stuck on GUI/Coloring",
+      "original_question": "Why it has been stuck at this point for a long time while running preCTS?",
+      "image_paths": [
+        "images/Report_images07.pdf"
+      ],
+      "ground_truth_summary": {
+        "cause": "Tool hangs because it is processing complex physical data or refreshing GUI for high-density objects like the power mesh; stale or overly complex coloring/visualization database causes optimization engine slowdown.",
+        "fix": "Run before preCTS: colorizeGeometry -reset; colorizePowerMesh"
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Cause Identification",
+            "max_points": 4,
+            "key_points": [
+              "Names GUI / coloring refresh as culprit",
+              "High-density power mesh visualization is heavy",
+              "Stale visualization DB slows the optimization engine"
+            ],
+            "scoring_guide": "1.5 + 1.5 + 1"
+          },
+          {
+            "category": "Specific Commands",
+            "max_points": 4,
+            "key_points": [
+              "colorizeGeometry -reset",
+              "colorizePowerMesh",
+              "Run before preCTS"
+            ],
+            "scoring_guide": "1.5 + 1.5 + 1"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 2,
+            "key_points": [
+              "Bonus: mentions running tool in batch (no GUI) as alternative",
+              "Clear actionable answer"
+            ],
+            "scoring_guide": "1 each"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 3 points if commands are not given",
+          "Deduct 1 point if cause is not explained"
+        ],
+        "example_score_anchors": {
+          "9-10": "Cause + both commands + batch-mode bonus",
+          "6-8": "Cause + commands",
+          "3-5": "Cause only",
+          "0-2": "Incorrect"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RPT8",
+      "difficulty": "easy",
+      "topic": "PrimeTime — Identifying Setup vs Hold Timing Report",
+      "original_question": "Is this a setup or hold timing report, according to this image of a timing path from a Synopsys PrimeTime timing report?",
+      "rewritten_question": "Looking at the attached PrimeTime timing-path report screenshot, determine whether it is a setup analysis report or a hold analysis report and explain which fields in the report header/body let you decide.",
+      "image_paths": [
+        "images/Report_images08-10.pdf"
+      ],
+      "ground_truth_summary": {
+        "verdict": "Setup timing report.",
+        "evidence": [
+          "Path Type field shows 'max' (max delay = setup analysis)",
+          "Report includes a 'library setup time' line item, which only appears in setup checks (a hold check would show 'library hold time')"
+        ]
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Correct Verdict",
+            "max_points": 4,
+            "key_points": [
+              "States it is a setup timing report",
+              "Does not confuse with hold"
+            ],
+            "scoring_guide": "3 + 1"
+          },
+          {
+            "category": "Path Type = max Evidence",
+            "max_points": 3,
+            "key_points": [
+              "Identifies 'Path Type: max' field",
+              "Explains max ⇒ setup (worst-case longest path)",
+              "Notes that Path Type: min would indicate hold"
+            ],
+            "scoring_guide": "1 + 1 + 1"
+          },
+          {
+            "category": "Library Setup Time Evidence",
+            "max_points": 2,
+            "key_points": [
+              "Cites 'library setup time' line in the report",
+              "Notes a hold report would show 'library hold time' instead"
+            ],
+            "scoring_guide": "1 + 1"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 1,
+            "key_points": [
+              "Bonus: mentions slack/required-time direction or how PT picks the launch/capture edges"
+            ],
+            "scoring_guide": "1"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 4 points if verdict is wrong (says hold)",
+          "Deduct 2 points if no evidence from the report is cited"
+        ],
+        "example_score_anchors": {
+          "9-10": "Correct verdict + Path Type max + library setup time + bonus",
+          "6-8": "Correct verdict with at least one solid piece of evidence",
+          "3-5": "Verdict only, no clear evidence",
+          "0-2": "Wrong verdict or unsupported guess"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RPT9",
+      "difficulty": "medium",
+      "topic": "PrimeTime — Inferring CTS Status and Clock Skew from a Path Report",
+      "original_question": "Has Clock Tree Synthesis (CTS) been completed for the current design? If CTS has been done, what is the clock skew for this specific path, according to this image of a timing path from a Synopsys PrimeTime timing report?",
+      "rewritten_question": "From the attached PrimeTime timing-path screenshot, decide whether CTS has been performed on the design. If it has, compute the clock skew for this path (launch vs capture clock latency) and comment on whether the skew is healthy and how it affects setup/hold for this specific path.",
+      "image_paths": [
+        "images/Report_images08-10.pdf"
+      ],
+      "ground_truth_summary": {
+        "cts_status": "Yes — CTS has been completed. The 'propagated' tag on the clock in the PT report is the indicator: PrimeTime is propagating the actual clock-tree delays rather than treating the clock as ideal.",
+        "skew_calculation": "Clock skew for this path = capture clock latency − launch clock latency = 1.53 − 0.85 = 0.68 ns.",
+        "interpretation": [
+          "0.68 ns of skew is very large for a single path",
+          "It is positive skew (capture clock arrives later than launch clock)",
+          "Positive skew is beneficial for setup timing on this path, but detrimental for hold timing"
+        ]
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "CTS Status Inference",
+            "max_points": 3,
+            "key_points": [
+              "Concludes CTS is done",
+              "Cites the 'propagated' tag/keyword as evidence",
+              "Explains 'propagated' ⇒ tool uses real clock-tree delays (not ideal)"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Skew Calculation",
+            "max_points": 3,
+            "key_points": [
+              "Identifies the two clock latency numbers (1.53 and 0.85)",
+              "Computes skew = 1.53 − 0.85 = 0.68 ns",
+              "Frames it as capture − launch (or equivalent)"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Sign and Setup/Hold Impact",
+            "max_points": 3,
+            "key_points": [
+              "Calls out that skew is positive",
+              "Positive skew helps setup on this path",
+              "Positive skew hurts hold on this path"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 1,
+            "key_points": [
+              "Bonus: notes 0.68 ns is unusually large and may indicate a clock-tree-balance problem"
+            ],
+            "scoring_guide": "1"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 2 points if CTS status is wrong",
+          "Deduct 2 points if skew number is wrong",
+          "Deduct 1 point if setup/hold sign relationship is wrong"
+        ],
+        "example_score_anchors": {
+          "9-10": "CTS-yes (propagated) + 0.68 ns + positive skew, helps setup hurts hold + size caveat",
+          "6-8": "CTS-yes with correct number, partial setup/hold reasoning",
+          "3-5": "Either CTS status or skew correct, not both",
+          "0-2": "Wrong on CTS or skew direction"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RPT10",
+      "difficulty": "medium",
+      "topic": "PrimeTime — RC Back-Annotation Markers (& vs *)",
+      "original_question": "Is the RC back-annotation for the current timing path normal, according to this image of a timing path from a Synopsys PrimeTime timing report?",
+      "rewritten_question": "In the attached PrimeTime timing-path report, judge whether the RC back-annotation status of this path is normal (i.e., real extracted parasitics) or estimated. Explain what the '&' and '*' annotation markers next to delay values mean in PT and which is preferred for sign-off.",
+      "image_paths": [
+        "images/Report_images08-10.pdf"
+      ],
+      "ground_truth_summary": {
+        "marker_meanings": {
+          "&": "Parasitics were back-annotated from an external file (typically a SPEF from physical extraction). This is the 'real'/accurate case.",
+          "*": "Parasitics are estimated by the tool (e.g., wire-load model or virtual routing), not from a real extraction."
+        },
+        "implication": "For sign-off, '&' is the desired marker. A path dominated by '*' indicates that SPEF/parasitics were not loaded for those nets and the timing is not trustworthy."
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Meaning of '&'",
+            "max_points": 3,
+            "key_points": [
+              "Indicates back-annotated parasitics from an external file",
+              "Names SPEF (or equivalent extraction file)",
+              "Treated as accurate / from physical extraction"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Meaning of '*'",
+            "max_points": 3,
+            "key_points": [
+              "Indicates tool-estimated parasitics",
+              "Names wire-load model / virtual routing as the source",
+              "Distinguishes it from real extraction"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Sign-Off Implication",
+            "max_points": 3,
+            "key_points": [
+              "States '&' is the preferred / sign-off case",
+              "States '*' on real paths means SPEF was not loaded",
+              "Notes timing is not trustworthy when '*' dominates"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 1,
+            "key_points": [
+              "Bonus: mentions read_parasitics / SPEF loading as the fix"
+            ],
+            "scoring_guide": "1"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 3 points if '&' and '*' are swapped",
+          "Deduct 1 point if SPEF is not named"
+        ],
+        "example_score_anchors": {
+          "9-10": "Correct mapping of & and *, sign-off implication, SPEF named",
+          "6-8": "Correct mapping with partial implication",
+          "3-5": "Only one marker explained",
+          "0-2": "Markers swapped or unrelated answer"
+        }
+      }
+    }
+  },
+  {
+    "benchmark": {
+      "id": "RPT11",
+      "difficulty": "hard",
+      "topic": "PrimeTime — Abnormally Large Cell Delay at TT Corner with Clean Slew/Cap",
+      "original_question": "I encountered an issue while running PrimeTime (PT). In the TT corner, a cell has an abnormally large delay, but in other corners, the delay is normal. There are no abnormalities in the logs, and the transition and capacitance in the timing report look normal. What could be causing this?",
+      "rewritten_question": "In a PrimeTime run at the TT corner, a single cell shows a wildly larger delay than at the other corners, but the input transition and load capacitance reported for that cell look normal and there are no log warnings. Diagnose the most likely root cause and explain how to confirm it from the report.",
+      "image_paths": [
+        "images/Report_images11.pdf"
+      ],
+      "ground_truth_summary": {
+        "root_cause": "The dominant delay contributor is net (wire) delay, not cell delay — a long wire on the output of the cell. Although fanout is small (only ~2), the physical wire length is large, so RC delay on the net inflates the path delay at this corner.",
+        "diagnosis_signals": [
+          "Cell delay looks normal on its own; the inflation appears in the net/segment delay",
+          "Fanout is low (≈2) but wirelength/RC is high — so 'fanout' alone is misleading",
+          "Transition and load cap at the cell look fine, ruling out a slew/load problem at the cell input"
+        ],
+        "follow_up": [
+          "Inspect the net segment delays in the report, not just cell delays",
+          "Check SPEF / extraction for that net (long route, detour, missing shielding)",
+          "Compare net delay across corners — wire RC scales differently with corner than cell delay"
+        ]
+      },
+      "evaluation_rubric": {
+        "total_points": 10,
+        "scoring_criteria": [
+          {
+            "category": "Root Cause Identification",
+            "max_points": 4,
+            "key_points": [
+              "Identifies long wire / large net delay as the cause",
+              "Distinguishes net delay from cell delay",
+              "Notes that low fanout does not imply low wire delay"
+            ],
+            "scoring_guide": "1.5 + 1.5 + 1"
+          },
+          {
+            "category": "Why Slew / Cap Look Normal",
+            "max_points": 2,
+            "key_points": [
+              "Cell input slew and pin cap are not the problem",
+              "Wire RC on the output net dominates the segment delay"
+            ],
+            "scoring_guide": "1 + 1"
+          },
+          {
+            "category": "Confirmation / Debug Steps",
+            "max_points": 3,
+            "key_points": [
+              "Look at per-segment net delays in report_timing",
+              "Inspect SPEF / extraction for that net (length, detour)",
+              "Compare net delay corner-by-corner (wire RC scales differently than cell delay)"
+            ],
+            "scoring_guide": "1 each"
+          },
+          {
+            "category": "Clarity & Bonus",
+            "max_points": 1,
+            "key_points": [
+              "Bonus: suggests buffer insertion / re-route / shielding as a fix"
+            ],
+            "scoring_guide": "1"
+          }
+        ],
+        "deduction_rules": [
+          "Deduct 3 points if root cause is misattributed to cell library / characterization",
+          "Deduct 2 points if the answer focuses only on transition/capacitance instead of net delay",
+          "Deduct 1 point if 'fanout = 2' is taken as evidence that wiring cannot be the issue"
+        ],
+        "example_score_anchors": {
+          "9-10": "Long-wire net-delay root cause + slew/cap explanation + segment inspection + SPEF/cross-corner check",
+          "6-8": "Identifies net/wire delay as dominant with partial debug steps",
+          "3-5": "Vague mention of routing without distinguishing cell vs net delay",
+          "0-2": "Misattributes to library, slew, or cap with no net-delay reasoning"
+        }
+      }
+    }
+  }
+]

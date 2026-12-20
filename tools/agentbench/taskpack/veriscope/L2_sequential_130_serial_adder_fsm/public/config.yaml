@@ -1,0 +1,33 @@
+problem_id: '130'
+title: Serial Adder FSM
+level: 2
+category: fsm
+description: Serial adder FSM that adds two numbers bit by bit.
+module_name: serial_adder_fsm
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  a:
+    direction: input
+    width: 1
+  b:
+    direction: input
+    width: 1
+  sum:
+    direction: output
+    width: 1
+  carry:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

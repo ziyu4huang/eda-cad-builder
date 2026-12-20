@@ -1,0 +1,18 @@
+# CVDP 轉錄題(鐵則 3;tools/make_cvdp_taskpack.sh 產生)— 來源 cvdp_copilot_car_parking_management_0031
+# 授權:dataset 非代碼 CC BY 4.0 / TB 代碼 Apache-2.0(見 NOTICE.md);
+# reference 官方抽空,評分 = 官方 lint 面(cid007-lint);sim 面未轉錄(MODULE 非 test_ 前綴 = 已記差異)。
+# 另含官方 docker-compose 第二 service 面(cid007;SL3-B):cid007-lint — tools/agentbench/verifiers/<名>.sh,判準軸見 private/face/。
+task: cvdp_copilot_car_parking_management_0031
+bench: cvdp
+profile: core
+budget:
+  seconds: 300
+verifiers:
+  - name: cid007-lint
+    tb: private/face
+    top: car_parking_system
+    dut: solution/*.sv
+validity:
+  - glob: solution/*.sv
+hidden:
+  - private/face/lint_config.vlt

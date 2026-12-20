@@ -1,0 +1,27 @@
+problem_id: '199'
+title: Debounce Filter (4-cycle)
+level: 2
+category: sequential_logic
+description: Digital debounce filter that requires 4 consecutive stable clock cycles before changing output
+module_name: debounce_4cycle
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  noisy_in:
+    direction: input
+    width: 1
+  clean_out:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

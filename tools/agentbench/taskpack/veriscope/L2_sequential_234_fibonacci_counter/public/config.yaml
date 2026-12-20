@@ -1,0 +1,30 @@
+problem_id: '234'
+title: Fibonacci Sequence Counter
+level: 2
+category: arithmetic_sequential
+description: Sequential circuit that generates Fibonacci numbers (1,1,2,3,5,8,...) with overflow detection
+module_name: fibonacci_counter
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  enable:
+    direction: input
+    width: 1
+  fib_val:
+    direction: output
+    width: 8
+  overflow:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

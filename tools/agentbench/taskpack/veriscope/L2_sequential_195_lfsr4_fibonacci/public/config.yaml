@@ -1,0 +1,24 @@
+problem_id: '195'
+title: 4-bit LFSR (Fibonacci)
+level: 2
+category: shift_registers
+description: 4-bit Linear Feedback Shift Register with Fibonacci configuration using XOR taps at bits 3 and 2
+module_name: lfsr4_fibonacci
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  q:
+    direction: output
+    width: 4
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

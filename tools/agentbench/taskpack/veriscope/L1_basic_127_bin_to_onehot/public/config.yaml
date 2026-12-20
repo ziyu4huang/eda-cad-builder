@@ -1,0 +1,21 @@
+problem_id: '127'
+title: 4-bit Binary to One-Hot Decoder
+level: 1
+category: encoders_decoders
+description: Convert a 4-bit binary input to a 16-bit one-hot encoded output
+module_name: bin_to_onehot
+ports:
+  bin_in:
+    direction: input
+    width: '4'
+  onehot:
+    direction: output
+    width: '16'
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 10
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

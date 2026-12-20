@@ -1,0 +1,65 @@
+problem_id: "318"
+title: "2x2 Matrix Multiplier"
+level: 3
+category: "arithmetic"
+description: "Sequential 2x2 signed matrix multiplier"
+
+module_name: "matrix_mult_2x2"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  start:
+    direction: "input"
+    width: "1"
+  a00:
+    direction: "input"
+    width: "8"
+  a01:
+    direction: "input"
+    width: "8"
+  a10:
+    direction: "input"
+    width: "8"
+  a11:
+    direction: "input"
+    width: "8"
+  b00:
+    direction: "input"
+    width: "8"
+  b01:
+    direction: "input"
+    width: "8"
+  b10:
+    direction: "input"
+    width: "8"
+  b11:
+    direction: "input"
+    width: "8"
+  c00:
+    direction: "output"
+    width: "16"
+  c01:
+    direction: "output"
+    width: "16"
+  c10:
+    direction: "output"
+    width: "16"
+  c11:
+    direction: "output"
+    width: "16"
+  done:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,30 @@
+problem_id: '194'
+title: 8-bit Accumulator
+level: 2
+category: arithmetic_sequential
+description: 8-bit accumulator with enable that sums input values into a 16-bit register
+module_name: accumulator_8bit
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  enable:
+    direction: input
+    width: 1
+  data_in:
+    direction: input
+    width: 8
+  accum:
+    direction: output
+    width: 16
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

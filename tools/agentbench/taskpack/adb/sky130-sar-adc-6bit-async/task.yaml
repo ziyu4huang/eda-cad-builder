@@ -1,0 +1,24 @@
+# ADB 轉錄題(鐵則 3;tools/make_adb_taskpack.sh 產生)— 官方 verifier image 鏡像
+# private/ ≡ 容器 /app/analog_arena_tests(+ /tests/test.sh → gate.sh;bin/ = /usr/local/bin)
+# 評分 = 官方 reward.json:solved ⇔ tests_passed == tests_total;partial 進 metric 層
+# (診斷用,不算 pass — 官方定義)。結構閘 = 官方 check_circuit.py 原文(gate.sh 呼叫)。
+task: sky130-sar-adc-6bit-async
+bench: adb
+profile: core
+budget:
+  seconds: 900
+verifiers:
+  - name: ngspice-sky130
+    tb: private
+    top: sar4_clock_inv
+    dut: solution/circuit.spi
+    expect: "^PASS checks="
+validity:
+  - glob: solution/circuit.spi
+hidden:
+  - private/benches/tb_dynamic.spi
+  - private/benches/tb_transfer.spi
+  - private/benches/tb_transfer_alt.spi
+  - private/checks.py
+  - private/gate.sh
+  - private/utils.py

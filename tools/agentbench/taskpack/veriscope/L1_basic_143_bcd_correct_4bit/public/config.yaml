@@ -1,0 +1,28 @@
+problem_id: "143"
+title: "4-bit Adder with BCD Correction"
+level: 1
+category: "arithmetic"
+description: "Apply BCD correction to a 5-bit binary sum to produce a valid BCD digit and carry"
+
+module_name: "bcd_correct_4bit"
+ports:
+  binary_sum:
+    direction: "input"
+    width: "5"
+  bcd_digit:
+    direction: "output"
+    width: "4"
+  carry_out:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 10
+timeout_simulate: 10
+
+require_synthesis: false
+check_waveform: false
+
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

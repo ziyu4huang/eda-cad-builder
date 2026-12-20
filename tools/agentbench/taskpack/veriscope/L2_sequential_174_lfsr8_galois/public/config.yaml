@@ -1,0 +1,14 @@
+problem_id: 174
+title: LFSR 8-bit Galois
+difficulty: L2
+module_name: lfsr8_galois
+description: 8-bit Galois LFSR with loadable seed.
+ports:
+  clk: input/1
+  rst: input/1
+  seed: input/8
+  load: input/1
+  out: output/8
+testbench: testbench.v
+timeout: 10
+test_cases: 100

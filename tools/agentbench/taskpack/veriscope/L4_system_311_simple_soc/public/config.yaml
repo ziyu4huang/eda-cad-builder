@@ -1,0 +1,24 @@
+problem_id: '311'
+title: Simple SoC (CPU + Memory + Timer)
+level: 4
+category: soc
+description: Complete SoC with CPU, memory, and timer peripheral
+module_name: simple_soc
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  gpio_out:
+    direction: output
+    width: 8
+testbench_file: testbench.v
+timeout_compile: 30
+timeout_simulate: 300
+require_synthesis: true
+check_waveform: false
+weight_functional: 0.5
+weight_synthesis: 0.3
+weight_resource: 0.2

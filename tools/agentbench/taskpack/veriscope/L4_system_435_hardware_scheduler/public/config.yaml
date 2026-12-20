@@ -1,0 +1,41 @@
+problem_id: "435"
+title: "4-Task Hardware Scheduler with Priority and Time-Slice"
+level: 4
+category: "system"
+description: "4-task hardware scheduler with priority-based scheduling and round-robin time-slice support"
+
+module_name: "hw_scheduler_4"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  task_req:
+    direction: "input"
+    width: "4"
+  task_priority:
+    direction: "input"
+    width: "8"
+  time_quantum:
+    direction: "input"
+    width: "8"
+  active_task:
+    direction: "output"
+    width: "2"
+  task_active:
+    direction: "output"
+    width: "1"
+  context_switch:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

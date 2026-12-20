@@ -1,0 +1,28 @@
+problem_id: "151"
+title: "4-to-16 Decoder with Enable"
+level: 1
+category: "encoders_decoders"
+description: "Decode a 4-bit input to a 16-bit one-hot output with an active-high enable"
+
+module_name: "decoder_4to16_en"
+ports:
+  in_val:
+    direction: "input"
+    width: "4"
+  enable:
+    direction: "input"
+    width: "1"
+  out_val:
+    direction: "output"
+    width: "16"
+
+testbench_file: "testbench.v"
+timeout_compile: 10
+timeout_simulate: 10
+
+require_synthesis: false
+check_waveform: false
+
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

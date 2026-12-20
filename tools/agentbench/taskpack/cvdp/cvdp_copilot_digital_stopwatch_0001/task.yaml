@@ -1,0 +1,20 @@
+# CVDP 轉錄題(鐵則 3;tools/make_cvdp_taskpack.sh 產生)— 來源 cvdp_copilot_digital_stopwatch_0001
+# 授權:dataset 非代碼 CC BY 4.0 / TB 代碼 Apache-2.0(見 NOTICE.md);
+# reference 官方抽空,評分 = cocotb TB pass/fail(results.xml 機判,seed 固定)。
+task: cvdp_copilot_digital_stopwatch_0001
+bench: cvdp
+profile: core
+budget:
+  seconds: 300
+verifiers:
+  - name: cocotb2
+    tb: private/tb
+    top: dig_stopwatch
+    dut: solution/*.sv
+    expect: "^PASS tests="
+    param_sweep: "CLK_FREQ=3 CLK_FREQ=50 CLK_FREQ=63"
+validity:
+  - glob: solution/*.sv
+hidden:
+  - private/tb/harness_library.py
+  - private/tb/test_dig_stopwatch.py

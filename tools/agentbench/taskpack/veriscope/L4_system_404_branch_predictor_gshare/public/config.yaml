@@ -1,0 +1,41 @@
+problem_id: "404"
+title: "GShare Branch Predictor"
+level: 4
+category: "processor"
+description: "GShare branch predictor with 16-entry pattern history table"
+
+module_name: "gshare_predictor"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  pc:
+    direction: "input"
+    width: "8"
+  predict_taken:
+    direction: "output"
+    width: "1"
+  actual_taken:
+    direction: "input"
+    width: "1"
+  update_en:
+    direction: "input"
+    width: "1"
+  update_pc:
+    direction: "input"
+    width: "8"
+  mispredict:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

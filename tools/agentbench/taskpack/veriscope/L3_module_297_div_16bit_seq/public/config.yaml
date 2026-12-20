@@ -1,0 +1,44 @@
+problem_id: "297"
+title: "Unsigned 16-bit Divider (Sequential)"
+level: 3
+category: "arithmetic"
+description: "Sequential restoring divider for unsigned 16-bit operands"
+
+module_name: "div_16bit_seq"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  start:
+    direction: "input"
+    width: "1"
+  dividend:
+    direction: "input"
+    width: "16"
+  divisor:
+    direction: "input"
+    width: "16"
+  quotient:
+    direction: "output"
+    width: "16"
+  remainder:
+    direction: "output"
+    width: "16"
+  done:
+    direction: "output"
+    width: "1"
+  busy:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

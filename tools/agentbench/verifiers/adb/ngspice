@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# ngspice(ADB shim)— 容器路徑解析層(tool boundary)。官方 verifier 以 `ngspice -b <deck>`
+# 呼叫;deck 文字裡未經 verify.py 替換的容器絕對路徑(官方靠容器檔案系統解析)在這裡
+# 改寫成 host 路徑(adb_deckfix.py),再 exec 真 ngspice。verifier 以 PATH 前綴 + $NGSPICE /
+# $ADB_NGSPICE 指到本 shim;$ADB_REAL_NGSPICE = stage 的真二進位。
+# 非 deck 的呼叫(--version / 無檔案引數)原樣透傳。
+set -e
+DIR="$(cd "$(dirname "$0")" && pwd)"
+: "${ADB_REAL_NGSPICE:?}"
+decks=()
+for a in "$@"; do
+    case "$a" in
+        -*) ;;
+        *) [ -f "$a" ] && decks+=("$a") ;;
+    esac
+done
+if [ ${#decks[@]} -gt 0 ]; then
+    PY="${ADB_PYTHON:-python3}"
+    "$PY" "$DIR/adb_deckfix.py" "${decks[@]}"
+fi
+exec "$ADB_REAL_NGSPICE" "$@"

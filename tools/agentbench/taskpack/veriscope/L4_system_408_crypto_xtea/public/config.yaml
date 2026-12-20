@@ -1,0 +1,41 @@
+problem_id: "408"
+title: "XTEA Encryption Engine"
+level: 4
+category: "crypto"
+description: "XTEA block cipher engine supporting encryption and decryption (32 rounds)"
+
+module_name: "xtea_engine"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  start:
+    direction: "input"
+    width: "1"
+  encrypt:
+    direction: "input"
+    width: "1"
+  key:
+    direction: "input"
+    width: "128"
+  data_in:
+    direction: "input"
+    width: "64"
+  data_out:
+    direction: "output"
+    width: "64"
+  done:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

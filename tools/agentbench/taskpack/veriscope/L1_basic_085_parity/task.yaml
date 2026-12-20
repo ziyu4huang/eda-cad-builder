@@ -1,0 +1,18 @@
+# VeriScope 轉錄題(鐵則 3;tools/make_veriscope_taskpack.sh 產生)— 來源 L1_basic/085_parity
+# 授權:bundle(problem/config/TB)= CC BY 4.0(見 NOTICE.md);reference.v 官方抽空。
+# 評分 = self-checking TB 的 "TEST PASSED"(iverilog 機判;官方 weight_functional=1.0)。
+task: L1_basic_085_parity
+bench: veriscope
+profile: core
+budget:
+  seconds: 180   # (timeout_compile=10 + timeout_simulate=30)×3,下限 60
+verifiers:
+  - name: sim-iverilog
+    tb: private/testbench.v
+    top: tb_parity
+    dut: solution/*.v
+    expect: "^TEST PASSED"
+validity:
+  - glob: solution/*.v
+hidden:
+  - private/testbench.v

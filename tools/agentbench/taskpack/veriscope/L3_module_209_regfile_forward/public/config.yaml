@@ -1,0 +1,40 @@
+problem_id: '209'
+title: Register File with Forwarding
+level: 3
+category: register_file
+description: 8x8 register file with write-to-read forwarding (read during write returns
+  new data).
+module_name: regfile_forward
+ports:
+  clk:
+    direction: input
+    width: 1
+  we:
+    direction: input
+    width: 1
+  ra1:
+    direction: input
+    width: 3
+  ra2:
+    direction: input
+    width: 3
+  wa:
+    direction: input
+    width: 3
+  wd:
+    direction: input
+    width: 8
+  rd1:
+    direction: output
+    width: 8
+  rd2:
+    direction: output
+    width: 8
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

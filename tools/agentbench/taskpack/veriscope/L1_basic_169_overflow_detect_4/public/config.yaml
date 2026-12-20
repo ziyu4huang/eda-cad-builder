@@ -1,0 +1,34 @@
+problem_id: "169"
+title: "4-bit 2's Complement Overflow Detector"
+level: 1
+category: "arithmetic"
+description: "Perform 4-bit signed addition or subtraction and detect signed overflow"
+
+module_name: "overflow_detect_4"
+ports:
+  a:
+    direction: "input"
+    width: "4"
+  b:
+    direction: "input"
+    width: "4"
+  sub:
+    direction: "input"
+    width: "1"
+  result:
+    direction: "output"
+    width: "4"
+  overflow:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 10
+timeout_simulate: 10
+
+require_synthesis: false
+check_waveform: false
+
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,6 @@
+* LVS 負向對照:兩顆串聯 nfet — 與版圖(單顆)不符,證明 LVS 比對有作用
+.global Vdd Gnd
+.subckt nfet_cell D G S
+M1 D G n1 Gnd nfet w=8u l=3u
+M2 n1 G S Gnd nfet w=8u l=3u
+.ends

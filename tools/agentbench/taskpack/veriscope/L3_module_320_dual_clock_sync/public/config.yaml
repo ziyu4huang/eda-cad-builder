@@ -1,0 +1,38 @@
+problem_id: "320"
+title: "Dual-Clock Domain Synchronizer with Handshake"
+level: 3
+category: "synchronization"
+description: "Dual-clock domain data transfer with 4-phase handshake protocol"
+
+module_name: "dual_clock_sync"
+ports:
+  clk_a:
+    direction: "input"
+    width: "1"
+  clk_b:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  data_in:
+    direction: "input"
+    width: "8"
+  valid_in:
+    direction: "input"
+    width: "1"
+  data_out:
+    direction: "output"
+    width: "8"
+  valid_out:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

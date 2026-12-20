@@ -1,0 +1,27 @@
+problem_id: '104'
+title: T Flip-Flop
+level: 2
+category: flip_flops
+description: Toggle flip-flop
+module_name: t_flip_flop
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  t:
+    direction: input
+    width: 1
+  q:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

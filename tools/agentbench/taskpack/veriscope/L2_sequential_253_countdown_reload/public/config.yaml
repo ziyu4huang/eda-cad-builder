@@ -1,0 +1,33 @@
+problem_id: '253'
+title: Countdown Timer with Auto-Reload
+level: 2
+category: counters
+description: Countdown timer that generates periodic tick pulses with auto-reload
+module_name: countdown_reload
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  enable:
+    direction: input
+    width: 1
+  period:
+    direction: input
+    width: 8
+  count:
+    direction: output
+    width: 8
+  tick:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

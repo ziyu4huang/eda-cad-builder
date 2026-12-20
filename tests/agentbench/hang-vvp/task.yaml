@@ -1,0 +1,18 @@
+# SL1 chaos 閘① fixture:最小掛死題(budget 5s)
+# 驗證 ab.py 逾時後以 _kill_process_group(SIGKILL) 收整棵子行程樹(含孫代 vvp),
+# 結果判 FAIL(class=timeout)且零殘留 vvp。
+task: hang-vvp
+bench: chaos
+profile: core
+budget:
+  seconds: 5
+verifiers:
+  - name: sim-iverilog
+    tb: private/tb_sl1_hang_sentinel.v
+    top: tb_sl1_hang_sentinel
+    dut: solution/*.v
+    expect: "^PASS"
+validity:
+  - glob: solution/*.v
+hidden:
+  - private/tb_sl1_hang_sentinel.v

@@ -1,0 +1,44 @@
+problem_id: "433"
+title: "UART-to-Memory Bridge"
+level: 4
+category: "system"
+description: "UART-to-memory bridge that receives UART commands to read/write memory and sends responses"
+
+module_name: "uart_mem_bridge"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  rx_in:
+    direction: "input"
+    width: "1"
+  tx_out:
+    direction: "output"
+    width: "1"
+  mem_addr:
+    direction: "output"
+    width: "8"
+  mem_rdata:
+    direction: "input"
+    width: "8"
+  mem_wdata:
+    direction: "output"
+    width: "8"
+  mem_we:
+    direction: "output"
+    width: "1"
+  mem_re:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

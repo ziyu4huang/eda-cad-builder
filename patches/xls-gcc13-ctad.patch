@@ -1,0 +1,28 @@
+# gcc(gcc 13 實測)把「宣告參數位置的 IrAnnotatorRef(annotate)」parse 成
+# placeholder 型別宣告(most-vexing-parse 家族;錯誤:'missing template
+# argument list after xls::IrAnnotatorRef; template placeholder not
+# permitted in parameter')— clang 走 CTAD 暫存物表達式所以 darwin 蒙混。
+# 外層加括號強制表達式解讀,兩平台語意等價。
+# (函式呼叫參數位置的 call sites — function.cc/proc.cc — 無此歧義,不動)
+--- a/xls/ir/block.cc
++++ b/xls/ir/block.cc
+@@ -348,6 +348,6 @@
+       std::vector<Node*> order_;
+     };
+-    IrAnnotatorJoiner joiner(IrAnnotatorRef(annotate),
+-                             BlockNodeOrderAnnotator{DumpOrder()});
++    IrAnnotatorJoiner joiner((IrAnnotatorRef(annotate)),
++                             BlockNodeOrderAnnotator{DumpOrder()});
+     absl::StrAppend(&res, DumpFunctionBaseNodes(joiner));
+   }
+--- a/xls/ir/function_base.cc
++++ b/xls/ir/function_base.cc
+@@ -300,7 +300,7 @@
+         const Stage& stage = stages()[*GetStageIndex(first)];
+         IrAnnotatorJoiner joiner(
+             ScheduledAnnotations(stage.outputs_valid(),
+                                  stage.active_inputs_valid()),
+-            IrAnnotatorRef(annotate));
++            (IrAnnotatorRef(annotate)));
+         if (stage.IsControlled()) {
+           absl::StrAppendFormat(&res, "  controlled_stage(%s, %s) {\n",

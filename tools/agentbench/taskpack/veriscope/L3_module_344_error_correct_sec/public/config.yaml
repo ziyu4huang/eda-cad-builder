@@ -1,0 +1,35 @@
+problem_id: "344"
+title: "Single Error Correction Hamming(12,8)"
+level: 3
+category: "coding"
+description: "Combinational Hamming(12,8) encoder and decoder with SEC"
+
+module_name: "sec_hamming_12_8"
+ports:
+  data_in:
+    direction: "input"
+    width: "8"
+  encoded:
+    direction: "output"
+    width: "12"
+  encoded_in:
+    direction: "input"
+    width: "12"
+  decoded:
+    direction: "output"
+    width: "8"
+  error_detected:
+    direction: "output"
+    width: "1"
+  error_corrected:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

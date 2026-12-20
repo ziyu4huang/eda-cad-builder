@@ -1,0 +1,27 @@
+[options]
+size 12
+tags COVERED UNCOVERED NOCHANGE
+
+[script]
+read -sv counter.v
+prep -top counter
+
+[files]
+counter.v
+
+[logic]
+tb_okay = (result("test_sim") == "PASS")
+
+if tb_okay:
+    tag("NOCHANGE")
+else:
+    tag("COVERED")
+
+[test test_sim]
+expect PASS FAIL
+run bash $PRJDIR/test_sim.sh
+
+[report]
+if tags("COVERED"):
+    print("Coverage: %d/%d mutations covered by simulation testbench" %
+          (tags("COVERED"), tags("COVERED") + tags("NOCHANGE") + tags("UNCOVERED")))

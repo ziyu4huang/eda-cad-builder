@@ -1,0 +1,21 @@
+problem_id: '077'
+title: Right Shift
+level: 1
+category: bit_manipulation
+description: 8-bit logical right shift by 1
+module_name: right_shift
+ports:
+  in:
+    direction: input
+    width: 8
+  out:
+    direction: output
+    width: 8
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

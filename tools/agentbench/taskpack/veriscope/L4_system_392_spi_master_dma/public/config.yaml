@@ -1,0 +1,65 @@
+problem_id: "392"
+title: "SPI Master with DMA"
+level: 4
+category: "system"
+description: "SPI master with configurable CPOL/CPHA and auto-transfer from memory via DMA-like interface"
+
+module_name: "spi_master_dma"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  start:
+    direction: "input"
+    width: "1"
+  mem_base:
+    direction: "input"
+    width: "8"
+  transfer_len:
+    direction: "input"
+    width: "4"
+  cpol:
+    direction: "input"
+    width: "1"
+  cpha:
+    direction: "input"
+    width: "1"
+  sclk:
+    direction: "output"
+    width: "1"
+  mosi:
+    direction: "output"
+    width: "1"
+  miso:
+    direction: "input"
+    width: "1"
+  ss_n:
+    direction: "output"
+    width: "1"
+  done:
+    direction: "output"
+    width: "1"
+  busy:
+    direction: "output"
+    width: "1"
+  mem_addr:
+    direction: "output"
+    width: "8"
+  mem_data:
+    direction: "input"
+    width: "8"
+  mem_re:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

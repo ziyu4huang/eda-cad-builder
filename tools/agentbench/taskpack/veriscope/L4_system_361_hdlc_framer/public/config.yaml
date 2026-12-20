@@ -1,0 +1,17 @@
+problem_id: 361
+title: HDLC Framer
+difficulty: L4
+module_name: hdlc_framer
+description: HDLC frame encoder with bit stuffing.
+ports:
+  clk: input/1
+  rst: input/1
+  data_in: input/8
+  data_valid: input/1
+  sof: input/1
+  eof: input/1
+  frame_out: output/8
+  frame_valid: output/1
+testbench: testbench.v
+timeout: 10
+test_cases: 100

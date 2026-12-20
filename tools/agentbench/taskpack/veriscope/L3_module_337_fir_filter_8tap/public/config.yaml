@@ -1,0 +1,44 @@
+problem_id: "337"
+title: "8-tap FIR Filter"
+level: 3
+category: "dsp"
+description: "8-tap FIR filter with signed 8-bit data and coefficients, loadable coefficients"
+
+module_name: "fir_8tap"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  data_in:
+    direction: "input"
+    width: "8"
+  data_valid:
+    direction: "input"
+    width: "1"
+  coeff_in:
+    direction: "input"
+    width: "8"
+  coeff_addr:
+    direction: "input"
+    width: "3"
+  coeff_we:
+    direction: "input"
+    width: "1"
+  data_out:
+    direction: "output"
+    width: "19"
+  out_valid:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

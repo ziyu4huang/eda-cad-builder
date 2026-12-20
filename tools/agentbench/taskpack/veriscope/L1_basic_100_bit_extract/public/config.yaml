@@ -1,0 +1,13 @@
+problem_id: 100
+title: Bit Field Extractor
+difficulty: L1
+module_name: bit_extract
+description: Extract bit field from data.
+ports:
+  data: input/16
+  start: input/4
+  length: input/4
+  extracted: output/16
+testbench: testbench.v
+timeout: 10
+test_cases: 100

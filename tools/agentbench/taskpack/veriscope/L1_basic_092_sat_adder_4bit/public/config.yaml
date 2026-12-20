@@ -1,0 +1,13 @@
+problem_id: 92
+title: 4-bit Saturating Adder
+difficulty: L1
+module_name: sat_adder_4bit
+description: 4-bit adder with saturation on overflow.
+ports:
+  a: input/4
+  b: input/4
+  sum: output/4
+  overflow: output/1
+testbench: testbench.v
+timeout: 10
+test_cases: 100

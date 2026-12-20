@@ -1,0 +1,18 @@
+# SL1 chaos 閘④ fixture:大輸出(>200 行,>16KB)SIM 題
+# 驗證外層 `ab.py run ... | head -1` 早退斷管時,ab.py 不吃 BrokenPipeError 崩潰,
+# detail log(log-sim-iverilog.txt)與 result.json 全量落盤、無孤兒進程。
+task: sigpipe-log
+bench: chaos
+profile: core
+budget:
+  seconds: 30
+verifiers:
+  - name: sim-iverilog
+    tb: private/tb_sl1_sigpipe.v
+    top: tb_sl1_sigpipe
+    dut: solution/*.v
+    expect: "^PASS: sigpipe full log"
+validity:
+  - glob: solution/*.v
+hidden:
+  - private/tb_sl1_sigpipe.v

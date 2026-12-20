@@ -1,0 +1,21 @@
+problem_id: '114'
+title: Thermometer to Binary Decoder
+level: 1
+category: encoders_decoders
+description: Convert 8-bit thermometer code to binary count
+module_name: thermo_to_bin
+ports:
+  thermo:
+    direction: input
+    width: 8
+  bin_out:
+    direction: output
+    width: 4
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 10
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

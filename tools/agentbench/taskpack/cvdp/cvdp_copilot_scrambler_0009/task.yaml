@@ -1,0 +1,21 @@
+# CVDP 轉錄題(鐵則 3;tools/make_cvdp_taskpack.sh 產生)— 來源 cvdp_copilot_scrambler_0009
+# 授權:dataset 非代碼 CC BY 4.0 / TB 代碼 Apache-2.0(見 NOTICE.md);
+# reference 官方抽空,評分 = cocotb TB pass/fail(results.xml 機判,seed 固定)。
+task: cvdp_copilot_scrambler_0009
+bench: cvdp
+profile: core
+budget:
+  seconds: 300
+verifiers:
+  - name: cocotb2
+    tb: private/tb
+    top: deinter_block
+    dut: solution/*.sv
+    expect: "^PASS tests="
+    params: ROW_COL_WIDTH=16 SUB_BLOCKS=4 WAIT_CYCLES=4
+    param_sweep: "OUT_DATA_WIDTH=8 OUT_DATA_WIDTH=16"
+validity:
+  - glob: solution/*.sv
+hidden:
+  - private/tb/harness_library.py
+  - private/tb/test_deinter_block.py

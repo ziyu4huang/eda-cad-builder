@@ -1,0 +1,21 @@
+problem_id: '113'
+title: 8-bit Binary to Gray Code
+level: 1
+category: encoders_decoders
+description: Convert 8-bit binary to Gray code
+module_name: bin_to_gray_8
+ports:
+  bin_in:
+    direction: input
+    width: 8
+  gray_out:
+    direction: output
+    width: 8
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 10
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

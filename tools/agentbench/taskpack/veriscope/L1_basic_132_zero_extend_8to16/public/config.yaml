@@ -1,0 +1,25 @@
+problem_id: "132"
+title: "8-bit Zero Extend to 16-bit"
+level: 1
+category: "data_conversion"
+description: "Zero-extend an 8-bit input to a 16-bit output"
+
+module_name: "zero_extend_8to16"
+ports:
+  in_val:
+    direction: "input"
+    width: "8"
+  out_val:
+    direction: "output"
+    width: "16"
+
+testbench_file: "testbench.v"
+timeout_compile: 10
+timeout_simulate: 10
+
+require_synthesis: false
+check_waveform: false
+
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

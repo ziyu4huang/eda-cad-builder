@@ -1,0 +1,28 @@
+problem_id: "105"
+title: "16-to-1 Multiplexer"
+level: 1
+category: "multiplexers"
+description: "Implement a 16-to-1 multiplexer"
+
+module_name: "mux16to1"
+ports:
+  in:
+    direction: "input"
+    width: "16"
+  sel:
+    direction: "input"
+    width: "4"
+  y:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 10
+timeout_simulate: 10
+
+require_synthesis: false
+check_waveform: false
+
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

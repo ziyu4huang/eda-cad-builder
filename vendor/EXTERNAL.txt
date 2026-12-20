@@ -1,0 +1,16 @@
+# external repos — 資料(PDK)與預建二進位不進 core git;core 只記 pin。
+#
+# 【2026-12-20 起轉型為 git submodule(執行中)】本檔降級為「文件性 pin 記錄」;
+# 機制真相 = .gitmodules(路徑/URL)+ gitlink(submodule commit)。下列 pin 與
+# submodule 指向必須一致,audit-offline.sh 交叉驗證:
+#   ✅ sky130  → vendor/external/sky130(已轉 submodule)
+#   ✅ klayout → vendor/external/klayout(已轉 submodule)
+# 未來新增 external(如 pdk-nangate45 / toolchain-riscv)比照;尚未轉的條目
+# 維持舊機制(gitignored mirror + tools/fetch-external.sh)。
+#
+# 欄位:<name>  <url>  <commit>   (單一真相;tools/fetch-external.sh 依此取得 mirror)
+# mirror 位置:vendor/external/<name>/(已轉 submodule 者為實體 checkout;離線機
+# 用 git submodule update --init 或 git bundle / tar 搬入)
+# 契約與切分規則:docs/external-repos.md
+sky130   https://github.com/ziyu4huang/eda-cad-builder-pdk-sky130   0469eab4bbd693aeba4151221caded4074237796
+klayout  https://github.com/ziyu4huang/eda-cad-builder-klayout      3b0ca775186eb484d3e8a5c4e3887eed61d54a30

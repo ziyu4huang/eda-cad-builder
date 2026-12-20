@@ -1,0 +1,47 @@
+problem_id: "427"
+title: "SPI-to-Parallel Bridge"
+level: 4
+category: "system"
+description: "SPI-to-parallel bridge that receives SPI data and presents as parallel bus with address and data"
+
+module_name: "spi2par_bridge"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  sclk:
+    direction: "input"
+    width: "1"
+  mosi:
+    direction: "input"
+    width: "1"
+  ss_n:
+    direction: "input"
+    width: "1"
+  data_out:
+    direction: "output"
+    width: "8"
+  addr_out:
+    direction: "output"
+    width: "8"
+  write_en:
+    direction: "output"
+    width: "1"
+  data_in:
+    direction: "input"
+    width: "8"
+  read_data_ready:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,30 @@
+problem_id: '150'
+title: Priority Shift Register
+level: 2
+category: shift_registers
+description: Load highest priority bit first, then shift out.
+module_name: priority_shift
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  pri_in:
+    direction: input
+    width: 8
+  load:
+    direction: input
+    width: 1
+  shift_out:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,14 @@
+# OpenROAD 無條件 REQUIRED 尋找 Python3 Development — 但 BUILD_PYTHON=OFF 時
+# 根本不使用(MVP 不建 python 介面;離線機/自含套件沒有系統 python-dev)。
+# 改為非 REQUIRED:找不到 Python3 時 Python3_FOUND 為假,line 400 的
+# `if (Python3_FOUND AND BUILD_PYTHON)` 自然跳過 python 模組建置。
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -143,7 +143,7 @@
+ endif()
+ 
+-find_package(Python3 COMPONENTS Development REQUIRED)
++find_package(Python3 COMPONENTS Development)
+ option(BUILD_PYTHON "Build the Python3 interface" ON)
+ 
+ option(ALLOW_WARNINGS "Flag to allow compilation with compiler warnings: on by default" ON)

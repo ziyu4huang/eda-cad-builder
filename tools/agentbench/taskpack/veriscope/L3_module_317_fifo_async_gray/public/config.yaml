@@ -1,0 +1,44 @@
+problem_id: "317"
+title: "Asynchronous FIFO with Gray Code Pointers"
+level: 3
+category: "memory"
+description: "Asynchronous FIFO with gray code pointer synchronization, 8 entries of 8 bits"
+
+module_name: "async_fifo_gray_8x8"
+ports:
+  wr_clk:
+    direction: "input"
+    width: "1"
+  rd_clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  wr_en:
+    direction: "input"
+    width: "1"
+  rd_en:
+    direction: "input"
+    width: "1"
+  wr_data:
+    direction: "input"
+    width: "8"
+  rd_data:
+    direction: "output"
+    width: "8"
+  full:
+    direction: "output"
+    width: "1"
+  empty:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

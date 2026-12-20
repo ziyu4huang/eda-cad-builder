@@ -1,0 +1,19 @@
+problem_id: 359
+title: CAN Controller Basic
+difficulty: L4
+module_name: can_basic
+description: Basic CAN 2.0A controller.
+ports:
+  clk: input/1
+  rst: input/1
+  tx_id: input/11
+  tx_data: input/64
+  tx_start: input/1
+  can_tx: output/1
+  can_rx: input/1
+  rx_id: output/11
+  rx_data: output/64
+  rx_valid: output/1
+testbench: testbench.v
+timeout: 10
+test_cases: 100

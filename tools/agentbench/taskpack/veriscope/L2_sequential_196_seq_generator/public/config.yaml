@@ -1,0 +1,24 @@
+problem_id: '196'
+title: Sequence Generator (1-2-4-8-4-2 repeat)
+level: 2
+category: fsm
+description: Sequence generator that outputs a bouncing pattern 1-2-4-8-4-2 repeating
+module_name: seq_generator
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  value:
+    direction: output
+    width: 4
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

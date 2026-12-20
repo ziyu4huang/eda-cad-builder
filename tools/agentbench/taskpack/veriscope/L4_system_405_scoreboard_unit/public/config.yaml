@@ -1,0 +1,50 @@
+problem_id: "405"
+title: "Instruction Scoreboard Unit"
+level: 4
+category: "processor"
+description: "4-entry instruction scoreboard for out-of-order execution tracking"
+
+module_name: "scoreboard_4"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  issue_en:
+    direction: "input"
+    width: "1"
+  issue_rd:
+    direction: "input"
+    width: "3"
+  issue_rs1:
+    direction: "input"
+    width: "3"
+  issue_rs2:
+    direction: "input"
+    width: "3"
+  complete_rd:
+    direction: "input"
+    width: "3"
+  complete_en:
+    direction: "input"
+    width: "1"
+  can_issue:
+    direction: "output"
+    width: "1"
+  stall_rs1:
+    direction: "output"
+    width: "1"
+  stall_rs2:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

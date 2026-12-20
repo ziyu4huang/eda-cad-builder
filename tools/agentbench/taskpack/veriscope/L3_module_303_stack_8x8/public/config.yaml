@@ -1,0 +1,41 @@
+problem_id: "303"
+title: "8-Deep 8-Bit Stack with Push/Pop"
+level: 3
+category: "memory"
+description: "8-deep 8-bit stack with push, pop, full, and empty signals"
+
+module_name: "stack_8x8"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  push:
+    direction: "input"
+    width: "1"
+  pop:
+    direction: "input"
+    width: "1"
+  data_in:
+    direction: "input"
+    width: "8"
+  data_out:
+    direction: "output"
+    width: "8"
+  full:
+    direction: "output"
+    width: "1"
+  empty:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

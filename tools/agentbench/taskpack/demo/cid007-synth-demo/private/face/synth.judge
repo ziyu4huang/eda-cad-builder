@@ -1,0 +1,13 @@
+# cid007-synth 判決檔(demo 手寫;真題由 tools/make_cvdp_taskpack.sh 逐題轉錄官方
+# synth.py 產生)— 軸 = 官方 synth.py 最常見的形:任一鍵達門檻即過(any-pct)、
+# 子串掃 error、不 assert yosys rc。verifier = tools/agentbench/verifiers/cid007-synth.sh。
+# demo 無官方 .env(無 OFFICIAL_* 基線);判準 = 當場重綜合 before 快照 vs agent 解。
+MODE=any-pct
+STRICT_REGEX=0
+ASSERT_RC=0
+IMPROVEMENTS="cells wires"
+PCT_CELLS=10
+PCT_WIRES=10
+TOP=demo_area
+SRCS=rtl/*.sv
+TOPFILE=demo_area.sv

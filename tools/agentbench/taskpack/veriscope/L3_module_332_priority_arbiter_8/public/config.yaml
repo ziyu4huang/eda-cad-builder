@@ -1,0 +1,35 @@
+problem_id: "332"
+title: "8-Input Fixed-Priority Arbiter with Request Masking"
+level: 3
+category: "arbitration"
+description: "8-input fixed-priority arbiter with per-request masking"
+
+module_name: "priority_arb_8"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  req:
+    direction: "input"
+    width: "8"
+  mask:
+    direction: "input"
+    width: "8"
+  grant:
+    direction: "output"
+    width: "8"
+  grant_valid:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

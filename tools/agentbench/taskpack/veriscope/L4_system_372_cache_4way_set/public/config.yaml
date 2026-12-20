@@ -1,0 +1,16 @@
+problem_id: 372
+title: 4-way Set-Associative Cache
+difficulty: L4
+module_name: cache_4way_set
+description: 4-way set-associative cache (LRU replacement).
+ports:
+  clk: input/1
+  rst: input/1
+  addr: input/16
+  wr_en: input/1
+  data_in: input/32
+  data_out: output/32
+  hit: output/1
+testbench: testbench.v
+timeout: 10
+test_cases: 100

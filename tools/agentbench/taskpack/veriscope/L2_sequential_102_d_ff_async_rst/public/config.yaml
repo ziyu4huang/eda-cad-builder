@@ -1,0 +1,27 @@
+problem_id: '102'
+title: D FF with Async Reset
+level: 2
+category: flip_flops
+description: D flip-flop with asynchronous reset
+module_name: d_ff_async_rst
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst_n:
+    direction: input
+    width: 1
+  d:
+    direction: input
+    width: 1
+  q:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

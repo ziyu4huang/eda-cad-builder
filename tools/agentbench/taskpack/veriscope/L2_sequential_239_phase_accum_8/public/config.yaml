@@ -1,0 +1,27 @@
+problem_id: '239'
+title: Phase Accumulator (8-bit)
+level: 2
+category: arithmetic_sequential
+description: 8-bit phase accumulator (core of DDS/NCO) that adds a frequency word each clock cycle
+module_name: phase_accum_8
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  freq_word:
+    direction: input
+    width: 8
+  phase:
+    direction: output
+    width: 8
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,44 @@
+problem_id: "438"
+title: "8x8 LED Matrix Display Controller (Double-Buffered)"
+level: 4
+category: "system"
+description: "8x8 LED matrix display controller with double-buffering, row scanning, and buffer swap"
+
+module_name: "led_matrix_ctrl"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  row_addr:
+    direction: "input"
+    width: "3"
+  col_data:
+    direction: "input"
+    width: "8"
+  write_en:
+    direction: "input"
+    width: "1"
+  swap_buf:
+    direction: "input"
+    width: "1"
+  row_select:
+    direction: "output"
+    width: "8"
+  col_drive:
+    direction: "output"
+    width: "8"
+  frame_done:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,35 @@
+problem_id: "325"
+title: "Traffic Light Controller FSM"
+level: 3
+category: "fsm"
+description: "Traffic light controller with configurable green durations for two directions"
+
+module_name: "traffic_light_ctrl"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  ns_green_time:
+    direction: "input"
+    width: "4"
+  ew_green_time:
+    direction: "input"
+    width: "4"
+  ns_light:
+    direction: "output"
+    width: "2"
+  ew_light:
+    direction: "output"
+    width: "2"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

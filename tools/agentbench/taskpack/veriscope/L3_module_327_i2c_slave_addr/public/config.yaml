@@ -1,0 +1,44 @@
+problem_id: "327"
+title: "I2C Slave Address Decoder"
+level: 3
+category: "communication"
+description: "I2C slave address decoder with start/stop detection and address matching"
+
+module_name: "i2c_slave_addr"
+ports:
+  clk:
+    direction: "input"
+    width: "1"
+  rst:
+    direction: "input"
+    width: "1"
+  scl:
+    direction: "input"
+    width: "1"
+  sda_in:
+    direction: "input"
+    width: "1"
+  sda_out:
+    direction: "output"
+    width: "1"
+  sda_oe:
+    direction: "output"
+    width: "1"
+  slave_addr:
+    direction: "input"
+    width: "7"
+  addr_match:
+    direction: "output"
+    width: "1"
+  rw_bit:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 15
+timeout_simulate: 60
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

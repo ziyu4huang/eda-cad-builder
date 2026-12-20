@@ -1,0 +1,31 @@
+problem_id: "131"
+title: "8-bit Bitwise Multiplexer"
+level: 1
+category: "multiplexers"
+description: "Implement an 8-bit bitwise multiplexer with per-bit select"
+
+module_name: "bitwise_mux_8"
+ports:
+  a:
+    direction: "input"
+    width: "8"
+  b:
+    direction: "input"
+    width: "8"
+  sel:
+    direction: "input"
+    width: "8"
+  result:
+    direction: "output"
+    width: "8"
+
+testbench_file: "testbench.v"
+timeout_compile: 10
+timeout_simulate: 10
+
+require_synthesis: false
+check_waveform: false
+
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

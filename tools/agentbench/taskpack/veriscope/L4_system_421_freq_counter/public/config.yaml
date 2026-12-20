@@ -1,0 +1,33 @@
+problem_id: '421'
+title: Frequency Counter
+level: 4
+category: measurement
+description: Measures unknown signal frequency by counting edges over a programmable gate time using a reference clock.
+module_name: freq_counter
+ports:
+  clk_ref:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  signal_in:
+    direction: input
+    width: 1
+  gate_time:
+    direction: input
+    width: 16
+  freq_count:
+    direction: output
+    width: 32
+  count_valid:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 30
+timeout_simulate: 120
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,17 @@
+# task.yaml — taskpack 契約骨架(E1;欄位定義 = docs/agent-benchmarks.md §4.2)
+# demo 題:組合邏輯 sum1to5(y = 1+2+…+n)。VerilogEval 式轉錄題(AB1b)進來後,
+# 這個 demo 退為 harness 自檢用(selftest)。
+task: sum1to5
+bench: demo
+profile: core
+budget:
+  seconds: 120
+verifiers:
+  - name: sim-iverilog
+    tb: private/tb_sum5.v      # verifier 專用、唯讀;agent 不可見
+    top: tb_sum5
+    dut: solution/*.v          # agent 產物(相對 run dir)
+    expect: "^PASS"
+validity:
+  - glob: solution/*.v
+hidden: []                     # private 輸入清單(污染檢查用;有隱藏題才非空)

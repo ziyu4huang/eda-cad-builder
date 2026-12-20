@@ -1,0 +1,42 @@
+problem_id: '214'
+title: Dual Port RAM 64x16
+level: 3
+category: memory
+description: 64x16 dual-port RAM with independent read/write on both ports.
+module_name: ram_dual_64x16
+ports:
+  clk:
+    direction: input
+    width: 1
+  we_a:
+    direction: input
+    width: 1
+  we_b:
+    direction: input
+    width: 1
+  addr_a:
+    direction: input
+    width: 6
+  addr_b:
+    direction: input
+    width: 6
+  din_a:
+    direction: input
+    width: 16
+  din_b:
+    direction: input
+    width: 16
+  dout_a:
+    direction: output
+    width: 16
+  dout_b:
+    direction: output
+    width: 16
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

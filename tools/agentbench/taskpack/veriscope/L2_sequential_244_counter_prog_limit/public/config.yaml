@@ -1,0 +1,33 @@
+problem_id: '244'
+title: 8-bit Up Counter with Programmable Limit
+level: 2
+category: counters
+description: 8-bit up counter that counts from 0 to a programmable limit value then wraps to 0
+module_name: counter_prog_limit
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  enable:
+    direction: input
+    width: 1
+  limit:
+    direction: input
+    width: 8
+  count:
+    direction: output
+    width: 8
+  at_limit:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

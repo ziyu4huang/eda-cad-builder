@@ -1,0 +1,33 @@
+problem_id: '207'
+title: 8-bit Serial-to-Parallel Converter
+level: 2
+category: shift_registers
+description: Captures 8 serial input bits MSB first and outputs the assembled byte with a done pulse
+module_name: ser_to_par_8
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  serial_in:
+    direction: input
+    width: 1
+  start:
+    direction: input
+    width: 1
+  data_out:
+    direction: output
+    width: 8
+  done:
+    direction: output
+    width: 1
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

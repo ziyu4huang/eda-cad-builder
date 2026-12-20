@@ -1,0 +1,33 @@
+problem_id: '210'
+title: 2-bit Saturating Branch Predictor
+level: 2
+category: fsm
+description: Classic 2-bit saturating counter branch predictor FSM
+module_name: branch_predictor_2bit
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  update:
+    direction: input
+    width: 1
+  taken:
+    direction: input
+    width: 1
+  prediction:
+    direction: output
+    width: 1
+  state:
+    direction: output
+    width: 2
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

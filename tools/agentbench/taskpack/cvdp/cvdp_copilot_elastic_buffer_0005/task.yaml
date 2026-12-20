@@ -1,0 +1,26 @@
+# CVDP 轉錄題(鐵則 3;tools/make_cvdp_taskpack.sh 產生)— 來源 cvdp_copilot_elastic_buffer_0005
+# 授權:dataset 非代碼 CC BY 4.0 / TB 代碼 Apache-2.0(見 NOTICE.md);
+# reference 官方抽空,評分 = cocotb TB pass/fail(results.xml 機判,seed 固定)。
+# 另含官方 docker-compose 第二 service 面(cid007;SL3-B):cid007-lint — tools/agentbench/verifiers/<名>.sh,判準軸見 private/face/。
+task: cvdp_copilot_elastic_buffer_0005
+bench: cvdp
+profile: core
+budget:
+  seconds: 300
+verifiers:
+  - name: cocotb2
+    tb: private/tb
+    top: elastic_buffer_pattern_matcher
+    dut: solution/*.sv
+    expect: "^PASS tests="
+    param_sweep: "WIDTH=4,NUM_PATTERNS=4 WIDTH=4,NUM_PATTERNS=6 WIDTH=4,NUM_PATTERNS=8 WIDTH=16,NUM_PATTERNS=4 WIDTH=16,NUM_PATTERNS=6 WIDTH=16,NUM_PATTERNS=8 WIDTH=32,NUM_PATTERNS=4 WIDTH=32,NUM_PATTERNS=6 WIDTH=32,NUM_PATTERNS=8 WIDTH=64,NUM_PATTERNS=4 WIDTH=64,NUM_PATTERNS=6 WIDTH=64,NUM_PATTERNS=8"
+  - name: cid007-lint
+    tb: private/face
+    top: elastic_buffer_pattern_matcher
+    dut: solution/*.sv
+validity:
+  - glob: solution/*.sv
+hidden:
+  - private/tb/harness_library.py
+  - private/tb/test_elastic_buffer_pattern_matcher.py
+  - private/face/lint_config.vlt

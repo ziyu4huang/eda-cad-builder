@@ -1,0 +1,24 @@
+problem_id: '128'
+title: Mod-6 Counter
+level: 2
+category: counters
+description: Modulo-6 counter.
+module_name: counter_mod6
+ports:
+  clk:
+    direction: input
+    width: 1
+  rst:
+    direction: input
+    width: 1
+  count:
+    direction: output
+    width: 3
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

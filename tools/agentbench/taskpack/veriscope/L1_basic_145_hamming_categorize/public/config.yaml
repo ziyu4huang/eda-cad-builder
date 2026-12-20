@@ -1,0 +1,34 @@
+problem_id: "145"
+title: "8-bit Hamming Weight Categorizer"
+level: 1
+category: "bit_manipulation"
+description: "Count set bits and classify an 8-bit pattern"
+
+module_name: "hamming_categorize"
+ports:
+  data:
+    direction: "input"
+    width: "8"
+  count:
+    direction: "output"
+    width: "4"
+  is_zero:
+    direction: "output"
+    width: "1"
+  is_one_hot:
+    direction: "output"
+    width: "1"
+  is_all_ones:
+    direction: "output"
+    width: "1"
+
+testbench_file: "testbench.v"
+timeout_compile: 10
+timeout_simulate: 10
+
+require_synthesis: false
+check_waveform: false
+
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

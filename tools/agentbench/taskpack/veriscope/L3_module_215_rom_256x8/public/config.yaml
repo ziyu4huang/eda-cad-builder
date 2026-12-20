@@ -1,0 +1,21 @@
+problem_id: '215'
+title: ROM 256x8
+level: 3
+category: memory
+description: 256x8 ROM with pre-initialized data (use parameter or readmemh).
+module_name: rom_256x8
+ports:
+  addr:
+    direction: input
+    width: 8
+  dout:
+    direction: output
+    width: 8
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: true
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

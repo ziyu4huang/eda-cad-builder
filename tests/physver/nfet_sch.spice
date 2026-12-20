@@ -1,0 +1,7 @@
+* tests/physver/nfet_sch.spice — LVS 對照組(原理圖網表):單一 nfet,ports D/G/S
+* .global Vdd Gnd:與版圖端 ext2spice 輸出一致 — bulk 節點 Gnd 兩邊都要是
+* 「全域電源節點」,否則 netgen 報 tied-together vs no-connect 的 pin 類別差異
+.global Vdd Gnd
+.subckt nfet_cell D G S
+M1 D G S Gnd nfet w=8u l=3u
+.ends

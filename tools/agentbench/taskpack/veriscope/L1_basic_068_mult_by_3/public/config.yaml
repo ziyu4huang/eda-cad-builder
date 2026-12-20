@@ -1,0 +1,21 @@
+problem_id: 068
+title: Multiply by 3
+level: 1
+category: arithmetic
+description: Multiply 8-bit input by 3
+module_name: mult_by_3
+ports:
+  a:
+    direction: input
+    width: 8
+  product:
+    direction: output
+    width: 10
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 30
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0

@@ -1,0 +1,24 @@
+problem_id: '106'
+title: 1-to-8 Demultiplexer
+level: 1
+category: multiplexers
+description: 1-to-8 DEMUX routing input to one of 8 outputs based on 3-bit select
+module_name: demux1to8
+ports:
+  in:
+    direction: input
+    width: 1
+  sel:
+    direction: input
+    width: 3
+  y:
+    direction: output
+    width: 8
+testbench_file: testbench.v
+timeout_compile: 10
+timeout_simulate: 10
+require_synthesis: false
+check_waveform: false
+weight_functional: 1.0
+weight_synthesis: 0.0
+weight_resource: 0.0
