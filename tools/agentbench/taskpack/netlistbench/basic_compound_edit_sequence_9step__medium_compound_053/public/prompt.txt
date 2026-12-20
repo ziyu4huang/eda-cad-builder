@@ -1,0 +1,38 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 net17 VDD VDD PMOS W=1.44u L=360n
+M1 net17 net17 VDD VDD PMOS W=3.84u L=720n
+M2 net9 VIN2 net13 net22 PMOS W=1.92u L=130n
+M3 net15 VIN1 net13 net22 PMOS W=1.92u L=130n
+M4 net13 net1004 VDD VDD PMOS W=3.84u L=250n
+M5 VOUT1 net9 VSS VSS NMOS W=1.92u L=500n
+M6 net17 net15 VSS VSS NMOS W=1.44u L=180n
+M7 net9 net9 VSS VSS NMOS W=960n L=500n
+M8 net15 net15 VSS VSS NMOS W=480n L=180n
+M9 VB1 VB1 VSS VSS NMOS W=7.68u L=1u
+M10 net1004 net1007 VSS VSS NMOS W=1.92u L=720n
+M11 VB1 net1004 VDD VDD PMOS W=960n L=500n
+M12 net1004 net1004 VDD VDD PMOS W=960n L=500n
+R0 net1007 VSS 39k
+M13 VB2 net12 net1007 VSS NMOS W=360n L=250n
+M14 net12 net1007 VSS VSS NMOS W=960n L=500n
+M15 VB2 VB2 VDD VDD PMOS W=720n L=130n
+M16 net12 VB2 VDD VDD PMOS W=3.84u L=500n
+.end
+
+Instruction:
+Step 1: Remove M16 only. Step 2: Change the length of transistor M4 to 0.00000035. Step 3: Remove device M7. Step 4: Move the gate node of M12 to ctrl_5ab7ce. Step 5: Change the length of transistor M13 to 1.8e-7. Step 6: Rename node VB1 to netz everywhere it appears in device connections. Step 7: Change M0 gate connection to net9. Step 8: Remove device M6. Step 9: Add a voltage source V100 between VDD and net1007 with 0.6V voltage. Voltage polarity: + at net1007. Output only the final rewritten netlist.
+```

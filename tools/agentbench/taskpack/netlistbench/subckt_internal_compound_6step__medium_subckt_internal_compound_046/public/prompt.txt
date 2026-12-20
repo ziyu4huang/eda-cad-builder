@@ -1,0 +1,46 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT single_ended_miller_compensated Vbiasn Vinn Vinp Voutn
+MM6 Voutn Vbiasn gnd! gnd! NMOS W=1.92u L=180n
+MM3 net011 Vinp net16 gnd! NMOS W=1.44u L=360n
+MM0 net07 Vinn net16 gnd! NMOS W=960n L=180n
+MM4 net16 Vbiasn gnd! gnd! NMOS W=1.92u L=720n
+MM1 net011 net07 vdd! vdd! PMOS W=5.76u L=1u
+MM2 net07 net07 vdd! vdd! PMOS W=960n L=1u
+MM5 Voutn net011 vdd! vdd! PMOS W=5.76u L=360n
+CC0 Voutn net011 1p
+.ENDS
+.SUBCKT LG_nmos_l1 Biasn Vbiasn Vbiasp
+MM2 Vbiasn Vbiasn gnd! gnd! NMOS W=480n L=130n
+MM10 Vbiasp Biasn gnd! gnd! NMOS W=3.84u L=250n
+MM1 Vbiasn Vbiasp vdd! vdd! PMOS W=960n L=180n
+MM0 Vbiasp Vbiasp vdd! vdd! PMOS W=1.44u L=250n
+.ENDS
+.SUBCKT CR14_2 Vbiasn Vbiasp
+MM2 Vbiasp Vbiasn gnd! gnd! NMOS W=3.84u L=500n
+MM0 net010 Vbiasn gnd! gnd! NMOS W=480n L=360n
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=1.44u L=500n
+MM1 Vbiasn Vbiasp vdd! vdd! PMOS W=7.68u L=180n
+RR0 Vbiasn net010 100
+.ENDS
+xiota LG_Vbiasn Vinn Vinp Voutn single_ended_miller_compensated
+xiLG_nmos_l1 Biasn LG_Vbiasn LG_Vbiasp LG_nmos_l1
+xibCR14_2 Biasn Vbiasp CR14_2
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=CR14_2] Add current source I100 with current 5e-5A from Vbiasp to net010. Step 2: [subckt=CR14_2] Remove MM0 and insert PMOS device M100 connected to gate Vbiasn, source gnd!, bulk gnd! and drain net010, with w=1u and l=0.35u. Step 3: [subckt=LG_nmos_l1] Reconnect only the bulk of MM2 to ctrl_4d57e6. Step 4: [subckt=LG_nmos_l1] Remove MM0 only. Step 5: [subckt=LG_nmos_l1] Remove device MM10. Step 6: [subckt=CR14_2] Remove MM1 and insert PMOS device M101 connected to gate Vbiasp, source vdd!, bulk vdd! and drain Vbiasn, with w=2e-6 and l=0.5u. Return only the resulting SPICE netlist (no explanation).
+```

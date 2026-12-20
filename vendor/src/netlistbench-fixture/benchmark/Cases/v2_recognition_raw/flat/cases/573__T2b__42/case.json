@@ -1,0 +1,15 @@
+{
+  "case_id": "573__T2b__42",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_recognition",
+  "task": "T2b",
+  "source_id": "573",
+  "source_path": "corpus/db_clean/simple/573.sp",
+  "target": "L1",
+  "instruction": "Given the netlist below, list the nets connected to each terminal of device `L1`. Return a JSON object with keys \"n1\" and \"n2\", where \"n1\" is the first node listed in the device line.",
+  "expected": {
+    "n1": "vdd",
+    "n2": "vout2"
+  },
+  "seed": 42
+}

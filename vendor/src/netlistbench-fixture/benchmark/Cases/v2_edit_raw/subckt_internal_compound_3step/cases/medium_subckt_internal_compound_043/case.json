@@ -1,0 +1,150 @@
+{
+  "case_id": "medium_subckt_internal_compound_043",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_3step/cases/medium_subckt_internal_compound_043/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_3step/cases/medium_subckt_internal_compound_043/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=LG_nmos] Change the width of transistor MM8 to 0.000004. Step 2: [subckt=LG_nmos] Remove device MM10. Step 3: [subckt=fully_differential_pmos] Add M100 as a MOS transistor with width 2e-6, and length 0.35u and with bulk 0, source vdd!, drain Voutn, gate Voutn. Transistor type is NMOS. Return only the resulting SPICE netlist (no explanation).",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_param_edit",
+        "device": "MM8",
+        "param": "w",
+        "old_value": "5.76u",
+        "new_value": "0.000004",
+        "rule_id": "mos_width",
+        "scope_subckt": "LG_nmos"
+      },
+      {
+        "kind": "device_remove",
+        "device": "MM10",
+        "scope_subckt": "LG_nmos"
+      },
+      {
+        "kind": "device_add",
+        "device": "M100",
+        "device_type": "mos",
+        "nodes": [
+          "Voutn",
+          "Voutn",
+          "vdd!",
+          "0"
+        ],
+        "model": "NMOS",
+        "params": {
+          "w": "2e-6",
+          "l": "0.35u"
+        },
+        "rule_id": "add_mos",
+        "scope_subckt": "fully_differential_pmos"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "device",
+        "name": "MM8"
+      },
+      {
+        "scope": "device",
+        "name": "MM10"
+      },
+      {
+        "scope": "device",
+        "name": "M100"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "device",
+            "name": "MM8"
+          },
+          {
+            "scope": "device",
+            "name": "MM10"
+          },
+          {
+            "scope": "device",
+            "name": "M100"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l2"
+    ],
+    "difficulty": "L2",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 2824417281,
+    "sequence": [
+      "parameter_edit",
+      "device_remove",
+      "device_add"
+    ],
+    "num_steps": 3,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace"
+    ],
+    "scope_mode": "subckt_internal",
+    "attempts": 1,
+    "step_scope_subckts": [
+      "LG_nmos",
+      "LG_nmos",
+      "fully_differential_pmos"
+    ]
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

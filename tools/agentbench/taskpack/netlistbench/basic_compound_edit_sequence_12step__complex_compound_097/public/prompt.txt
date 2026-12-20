@@ -1,0 +1,56 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net28 net38 net12 net22 PMOS W=7.68u L=720n
+M1 net29 VREF1 net12 net22 PMOS W=480n L=130n
+M2 net12 VB1 VDD VDD PMOS W=2.88u L=1u
+M3 net16 VB3 net25 VDD PMOS W=1.92u L=1u
+M4 net14 VB3 net24 VDD PMOS W=720n L=250n
+M5 net25 net16 VDD VDD PMOS W=3.84u L=360n
+M6 net24 net16 VDD VDD PMOS W=960n L=720n
+M7 net29 VB2 VSS VSS NMOS W=7.68u L=720n
+M8 net28 VB2 VSS VSS NMOS W=7.68u L=180n
+M9 net16 net1003 net29 VSS NMOS W=1.92u L=720n
+M10 net14 net1003 net28 VSS NMOS W=720n L=500n
+M11 net9 net1003 VSS VSS NMOS W=7.68u L=180n
+M12 net1003 net1003 net9 VSS NMOS W=720n L=360n
+M13 net1003 net1006 VDD VDD PMOS W=720n L=180n
+M14 net014 net014 VSS VSS NMOS W=720n L=500n
+M15 net15 net014 VSS VSS NMOS W=1.92u L=720n
+M16 net1006 VB4 net15 VSS NMOS W=360n L=720n
+M17 VB4 VB4 VSS VSS NMOS W=7.68u L=250n
+M18 net014 net1006 VDD VDD PMOS W=5.76u L=180n
+M19 net1006 net1006 VDD VDD PMOS W=2.88u L=180n
+M20 VB4 net1006 VDD VDD PMOS W=7.68u L=130n
+R0 VOUT1 VSS 390
+R1 net44 VSS 560
+R2 net38 VSS 1.5k
+R3 VOUT1 net38 2.7k
+C0 VOUT1 net44 10f
+M21 net30 net16 VSS VSS NMOS W=1.92u L=500n
+M22 net24 net14 IB1 IB1 NMOS W=1.44u L=360n
+M23 VDD net17 net30 VSS NMOS W=480n L=130n
+M24 net16 net16 VSS VSS NMOS W=1.92u L=360n
+M25 VIN1 net30 VOUT1 VOUT1 NMOS W=3.84u L=360n
+M26 VSS IB1 net30 VSS PMOS W=1.44u L=180n
+M27 net30 net24 VDD VDD PMOS W=7.68u L=360n
+M28 net24 net24 VDD VDD PMOS W=3.84u L=360n
+M29 net16 net14 net17 VDD PMOS W=5.76u L=500n
+M30 net17 VB5 VDD VDD PMOS W=480n L=360n
+.end
+
+Instruction:
+Step 1: Change the connection of M4 terminal gate to net25. Step 2: Change M7 bulk connection to net22. Step 3: Update transistor M30 so that W=5e-7. Step 4: Remove M19 only. Step 5: Change the length of transistor M2 to 0.18u. Step 6: Substitute M27 with MOS transistor M100 with width 4u and length 0.24u NMOS. Connect source to VDD, gate to net24, drain to net30 and bulk to VDD. Step 7: Add inductor L100 with inductance 10nH, between net22 and net9. Step 8: Update transistor M26 so that L=2.4e-7. Step 9: Change the connection of M13 terminal gate to VB4. Step 10: Between VOUT1 and VB5 add 10kOhm resistor R100. Step 11: Change the connection of M10 terminal gate to net9. Step 12: Remove M3 only. Apply all steps in order and output only the final netlist.
+```

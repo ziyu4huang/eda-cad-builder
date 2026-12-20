@@ -1,0 +1,46 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT single_ended_miller_compensated_pmos Vbiasp Vinn Vinp Voutp
+MM13 Voutp net38 gnd! gnd! NMOS W=960n L=1u
+MM9 net38 net35 gnd! gnd! NMOS W=720n L=180n
+MM8 net35 net35 gnd! gnd! NMOS W=480n L=720n
+MM12 Voutp Vbiasp vdd! vdd! PMOS W=360n L=1u
+MM11 net33 Vbiasp vdd! vdd! PMOS W=7.68u L=360n
+MM10 net38 Vinn net33 net39 PMOS W=960n L=1u
+MM7 net35 Vinp net33 net39 PMOS W=960n L=250n
+CC2 Voutp net38 1p
+.ENDS
+.SUBCKT LG_nmos_l1 Biasn Vbiasn Vbiasp
+MM2 Vbiasn Vbiasn gnd! gnd! NMOS W=7.68u L=180n
+MM10 Vbiasp Biasn gnd! gnd! NMOS W=480n L=500n
+MM1 Vbiasn Vbiasp vdd! vdd! PMOS W=2.88u L=250n
+MM0 Vbiasp Vbiasp vdd! vdd! PMOS W=480n L=500n
+.ENDS
+.SUBCKT CR7_1 Vbiasn
+RR1 Vbiasn net7 150
+RR0 vdd! net7 1.2k
+RRF vdd! Vbiasn 560
+MM1 net7 Vbiasn gnd! gnd! NMOS W=480n L=720n
+MM0 Vbiasn Vbiasn gnd! gnd! NMOS W=1.92u L=180n
+.ENDS
+xiota LG_Vbiasp Vinn Vinp Voutp single_ended_miller_compensated_pmos
+xiLG_nmos_l1 Biasn LG_Vbiasn LG_Vbiasp LG_nmos_l1
+xibCR7_1 Biasn CR7_1
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=CR7_1] Change the connection of RRF from vdd! to net7. Step 2: [subckt=single_ended_miller_compensated_pmos] Remove MM8 only. Step 3: [subckt=LG_nmos_l1] Reconnect the bulk of MM2 to Vbiasp. Step 4: [subckt=single_ended_miller_compensated_pmos] Remove MM9 and insert PMOS device M100 connected to gate net35, source gnd!, bulk gnd! and drain net38, with w=0.35u and l=0.24u. Step 5: [subckt=single_ended_miller_compensated_pmos] Replace MM13 with transistor M101 on source gnd!, gate net38, drain Voutp, bulk gnd!, using NMOS, width 0.35u, and length 0.5u. Step 6: [subckt=single_ended_miller_compensated_pmos] Add resistor R100 with resistance 1kOhm, between vdd! and Voutp. Step 7: [subckt=LG_nmos_l1] Remove MM10 only. Step 8: [subckt=LG_nmos_l1] Remove MM1 and insert NMOS device M100 connected to gate Vbiasp, source vdd!, bulk vdd! and drain Vbiasn, with w=1u and l=0.5u. Step 9: [subckt=LG_nmos_l1] Between Vbiasn and Vbiasp add 4.7kOhm resistor R100. Output only the final rewritten netlist.
+```

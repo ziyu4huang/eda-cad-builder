@@ -1,0 +1,58 @@
+SYSTEM:
+```
+Judge whether A and B describe the same circuit (connectivity and parameters), not textual similarity. Device/node renaming and statement reordering are non-semantic.
+Answer ONLY yes or no. No punctuation, markdown, or explanation.
+
+```
+
+USER:
+```
+Instruction:
+Are netlist A and netlist B the same circuit? Two netlists are equivalent when their device-net graphs are identical up to renaming of device instances and internal nodes; reordering of statements is also irrelevant. Any change to a connection or a parameter value breaks equivalence. Answer only yes or no.
+
+Netlist A:
+
+
+M0 VOUT1 VIN2 net11 net18 PMOS W=1.44u L=1u
+M1 net13 VIN1 net11 net18 PMOS W=5.76u L=1u
+M2 net11 net1004 VDD VDD PMOS W=360n L=250n
+M3 VOUT1 net17 net20 VSS NMOS W=3.84u L=180n
+M4 net13 net17 net19 VSS NMOS W=360n L=360n
+M5 net20 net13 VSS VSS NMOS W=480n L=250n
+M6 net19 net13 VSS VSS NMOS W=1.44u L=360n
+M7 net1004 VB1 VSS VSS NMOS W=1.44u L=180n
+M8 VB1 VB1 VSS VSS NMOS W=1.44u L=500n
+M9 neta net1007 VSS VSS NMOS W=2.88u L=360n
+M10 net1004 net1004 VDD VDD PMOS W=7.68u L=720n
+M11 VB1 neta VDD VDD PMOS W=5.76u L=130n
+M12 neta neta VDD VDD PMOS W=1.44u L=720n
+M13 VB2 net1007 VSS VSS NMOS W=960n L=360n
+M14 net1007 net1007 VSS VSS NMOS W=1.92u L=360n
+M15 VB2 VB2 VDD VDD PMOS W=2.88u L=720n
+M16 net1007 VB2 VDD VDD PMOS W=720n L=180n
+.end
+
+
+Netlist B:
+
+
+MEQ013 n_eq_002 n_eq_012 n_eq_010 VSS NMOS W=3.84u L=180n
+MEQ011 n_eq_003 n_eq_012 n_eq_011 VSS NMOS W=360n L=360n
+MEQ008 n_eq_003 n_eq_007 n_eq_005 n_eq_009 PMOS W=5.76u L=1u
+MEQ005 n_eq_013 n_eq_013 VSS VSS NMOS W=1.44u L=500n
+MEQ014 n_eq_004 n_eq_004 VDD VDD PMOS W=2.88u L=720n
+MEQ003 n_eq_005 n_eq_001 VDD VDD PMOS W=360n L=250n
+MEQ004 n_eq_001 n_eq_001 VDD VDD PMOS W=7.68u L=720n
+MEQ012 n_eq_008 n_eq_004 VDD VDD PMOS W=720n L=180n
+MEQ009 n_eq_013 n_eq_006 VDD VDD PMOS W=5.76u L=130n
+MEQ007 n_eq_008 n_eq_008 VSS VSS NMOS W=1.92u L=360n
+MEQ016 n_eq_006 n_eq_008 VSS VSS NMOS w=2u L=360n
+MEQ001 n_eq_004 n_eq_008 VSS VSS NMOS W=960n L=360n
+MEQ010 n_eq_001 n_eq_013 VSS VSS NMOS W=1.44u L=180n
+MEQ006 n_eq_002 n_eq_014 n_eq_005 n_eq_009 PMOS W=1.44u L=1u
+MEQ002 n_eq_010 n_eq_003 VSS VSS NMOS W=480n L=250n
+MEQ017 n_eq_006 n_eq_006 VDD VDD PMOS W=1.44u L=720n
+MEQ015 n_eq_011 n_eq_003 VSS VSS NMOS W=1.44u L=360n
+.end
+
+```

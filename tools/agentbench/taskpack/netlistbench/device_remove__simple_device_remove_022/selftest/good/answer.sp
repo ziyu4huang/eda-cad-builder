@@ -1,0 +1,9 @@
+* simple_device_remove_022
+* source_path=corpus/db/simple/391.sp
+M5 VOUT2 VIN2 net012 VSS NMOS W=960n L=720n
+M3 VOUT1 VIN1 net012 VSS NMOS W=3.84u L=130n
+M0 net012 net013 VSS VSS NMOS W=360n L=360n
+M9 VOUT2 VB1 VDD VDD PMOS W=7.68u L=250n
+M8 VOUT1 VB1 VDD VDD PMOS W=1.44u L=1u
+C0 VOUT1 net013 20f
+.end

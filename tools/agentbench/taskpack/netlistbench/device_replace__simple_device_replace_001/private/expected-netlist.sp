@@ -1,0 +1,8 @@
+* simple_device_replace_001
+* source_path=corpus/db/simple/973.sp
+M100 IB1 IB1 VSS VSS PMOS w=0.35u l=0.24u
+M2 IIN1 IB1 VSS VSS NMOS W=1.44u L=360n
+M1 IB2 IIN1 VSS VSS NMOS W=5.76u L=720n
+M0 IOUT1 IB2 IIN1 VSS NMOS W=2.88u L=250n
+R0 VDD IOUT1 18k
+.end

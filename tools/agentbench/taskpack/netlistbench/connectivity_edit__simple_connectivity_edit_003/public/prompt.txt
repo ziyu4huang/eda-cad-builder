@@ -1,0 +1,26 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+R0 VDD net30 560
+R2 VIN1 VSS 6.8k
+R1 VDD VOUT1 33k
+M2 VOUT1 net30 VSS VSS NMOS W=7.68u L=130n
+M1 VOUT1 VIN1 VSS VSS NMOS W=2.88u L=720n
+M0 net30 VB1 VIN1 VSS NMOS W=7.68u L=500n
+.end
+
+Instruction:
+Move the gate node of M1 to VDD.
+```

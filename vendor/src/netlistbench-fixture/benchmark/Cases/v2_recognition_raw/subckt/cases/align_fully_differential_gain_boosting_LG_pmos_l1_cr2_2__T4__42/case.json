@@ -1,0 +1,18 @@
+{
+  "case_id": "align_fully_differential_gain_boosting_LG_pmos_l1_cr2_2__T4__42",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_recognition",
+  "task": "T4",
+  "source_id": "align_fully_differential_gain_boosting_LG_pmos_l1_cr2_2",
+  "source_path": "corpus/db/complex/align_fully_differential_gain_boosting_LG_pmos_l1_cr2_2.sp",
+  "target": "lg_pmos_l1",
+  "instruction": "Given the netlist below, list the formal ports of subckt `lg_pmos_l1` in the order they appear in its definition. Return a JSON object with a single key \"ports\" whose value is the ordered list. Example: {\"ports\": [\"in\", \"out\", \"vdd\", \"vss\"]}.",
+  "expected": {
+    "ports": [
+      "biasp",
+      "vbiasn",
+      "vbiasp"
+    ]
+  },
+  "seed": 42
+}

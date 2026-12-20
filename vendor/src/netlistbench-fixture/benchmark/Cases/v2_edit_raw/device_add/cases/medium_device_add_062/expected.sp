@@ -1,0 +1,30 @@
+* medium_device_add_062
+* source_path=corpus/db/medium/1108.sp
+M5 VOUT2 net30 net22 VSS NMOS W=720n L=360n
+M4 VOUT1 net11 net14 VSS NMOS W=5.76u L=130n
+M3 net22 net31 net21 VSS NMOS W=960n L=130n
+M2 net14 net10 net13 VSS NMOS W=960n L=130n
+M1 net21 VIN2 VSS VSS NMOS W=360n L=360n
+M0 net13 VIN1 VSS VSS NMOS W=3.84u L=500n
+R7 VOUT2 net33 2.2k
+R6 VOUT1 net34 1k
+R5 VB3 net30 120
+R4 VB2 net31 47k
+R3 net11 VB3 3.3k
+R2 net10 VB2 27k
+R1 VB1 VIN2 8.2k
+R0 VIN1 VB1 22k
+C11 net11 VOUT2 1p
+C10 net30 VOUT1 1p
+C9 net33 VIN2 1p
+C8 net34 VIN1 10p
+C7 net10 net22 500f
+C6 net31 net14 50f
+C5 VIN1 net21 2p
+C4 VIN2 net13 5p
+C3 net31 VSS 5p
+C2 net30 VSS 50f
+C1 net11 VSS 200f
+C0 net10 VSS 10p
+L100 net34 net11 47n
+.end

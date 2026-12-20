@@ -1,0 +1,42 @@
+SYSTEM:
+```
+You read circuit netlists and answer structured-recognition questions.
+Return only a single JSON object. Do not include any prose, explanations, or markdown code fences in your response.
+```
+
+USER:
+```
+Netlist:
+```spice
+* ALIGN circuit fully_differential_pmos_LG_nmos_l1_cr13_1
+.SUBCKT fully_differential_pmos Vbiasn Vbiasp Vinn Vinp Voutn Voutp
+MM7 Voutp Vinn net12 net16 PMOS W=720n L=250n
+MM6 Voutn Vinp net12 net16 PMOS W=480n L=500n
+MM5 net12 Vbiasp vdd! vdd! PMOS W=2.88u L=130n
+MM9 Voutp Vbiasn gnd! gnd! NMOS W=5.76u L=1u
+MM8 Voutn Vbiasn gnd! gnd! NMOS W=2.88u L=720n
+.ENDS
+
+.SUBCKT LG_nmos_l1 Biasn Vbiasn Vbiasp
+MM2 Vbiasn Vbiasn gnd! gnd! NMOS W=360n L=720n
+MM10 Vbiasp Biasn gnd! gnd! NMOS W=2.88u L=500n
+MM1 Vbiasn Vbiasp vdd! vdd! PMOS W=720n L=1u
+MM0 Vbiasp Vbiasp vdd! vdd! PMOS W=7.68u L=720n
+.ENDS
+
+.SUBCKT CR13_2 Vbiasn Vbiasp
+MM2 Vbiasp Vbiasn gnd! gnd! NMOS W=5.76u L=1u
+MM0 Vbiasn Vbiasn gnd! gnd! NMOS W=1.92u L=130n
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=480n L=720n
+MM1 Vbiasn Vbiasp vdd! vdd! PMOS W=480n L=500n
+.ENDS
+
+xiota LG_Vbiasn LG_Vbiasp Vinn Vinp Voutn Voutp fully_differential_pmos
+xiLG_nmos_l1 Biasn LG_Vbiasn LG_Vbiasp LG_nmos_l1
+xibCR13_2 Biasn Vbiasp CR13_2
+.end
+```
+
+Question:
+Device `XIBCR13_2` is an instance of subckt `cr13_2`. Given the netlist below, return a JSON object mapping each formal port of `cr13_2` to the actual net connected at that position. Example: {"in": "net3", "out": "net7", "vdd": "vdd", "vss": "vss"}.
+```

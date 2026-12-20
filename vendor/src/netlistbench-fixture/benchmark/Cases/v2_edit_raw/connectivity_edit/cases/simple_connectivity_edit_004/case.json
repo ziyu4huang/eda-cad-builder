@@ -1,0 +1,85 @@
+{
+  "case_id": "simple_connectivity_edit_004",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_connectivity_edit",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/connectivity_edit/cases/simple_connectivity_edit_004/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/connectivity_edit/cases/simple_connectivity_edit_004/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Reconnect R0 from net03 to net20.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_pin_reconnect",
+        "device": "R0",
+        "pin_role": "terminal_2",
+        "old_node": "net03",
+        "new_node": "net20"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "instance_pin",
+        "instance_id": "R0",
+        "pin_role": "terminal_2"
+      }
+    ],
+    "description": "One existing device terminal connection may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_target_pin"
+      }
+    ],
+    "description": "All non-target connections and existing statements must be preserved."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "connectivity_edit",
+      "generated",
+      "tier_basic",
+      "l1",
+      "two_terminal_reconnect"
+    ],
+    "difficulty": "L1",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated connectivity-edit case."
+  },
+  "generator": {
+    "base_group": "001",
+    "task_template": "connectivity_edit",
+    "strategy": "two_terminal_reconnect",
+    "instruction_variant": 0
+  },
+  "notes": "Generated connectivity-edit case using rule two_terminal_reconnect."
+}

@@ -1,0 +1,40 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net9 net9 VSS VSS NMOS W=480n L=720n
+M1 VOUT1 net9 VSS VSS NMOS W=1.44u L=1u
+M2 net20 VIN1 net16 VSS NMOS W=360n L=250n
+M3 net11 VIN2 net16 VSS NMOS W=5.76u L=1u
+M4 net16 net1005 VSS VSS NMOS W=5.76u L=500n
+M5 net9 net11 VDD VDD PMOS W=7.68u L=130n
+M6 VOUT1 net20 VDD VDD PMOS W=1.44u L=250n
+M7 net20 net20 VDD VDD PMOS W=720n L=250n
+M8 net11 net11 VDD VDD PMOS W=1.92u L=720n
+M9 net1005 net1005 VSS VSS NMOS W=480n L=180n
+M10 VB1 net1007 VSS VSS NMOS W=720n L=720n
+M11 net1005 VB1 VDD VDD PMOS W=7.68u L=180n
+M12 VB1 VB1 VDD VDD PMOS W=2.88u L=130n
+M13 net014 net014 VSS VSS NMOS W=3.84u L=720n
+M14 net15 net014 VSS VSS NMOS W=7.68u L=500n
+M15 VB2 net1007 net15 VSS NMOS W=480n L=250n
+M16 net1007 net1007 VSS VSS NMOS W=1.92u L=180n
+M17 net014 VB2 VDD VDD PMOS W=360n L=250n
+M18 VB2 VB2 VDD VDD PMOS W=720n L=130n
+M19 net1007 VB2 VDD VDD PMOS W=480n L=1u
+.end
+
+Instruction:
+Step 1: Remove M5 only. Step 2: Replace M0 with transistor M100 on source VSS, gate net9, drain net9, bulk VSS, using PMOS, width 0.35u, and length 0.18u. Step 3: Remove M17 only. Step 4: Between VIN1 and net16 add 47nH inductor L100. Step 5: Change the connection of M1 terminal bulk to VIN2. Step 6: Update transistor M6 so that W=2e-6. Step 7: Update transistor M16 so that L=0.18u. Step 8: Change the connection of M11 terminal source to net20. Step 9: Replace M12 with transistor M101 on source VDD, gate VB1, drain VB1, bulk VDD, using NMOS, width 8u, and length 0.18u. Step 10: Reconnect the bulk of M2 to ctrl_7cb4f0. Step 11: Reconnect the gate of M15 to VB1. Step 12: Substitute M4 with MOS transistor M102 with width 4u and length 0.18u PMOS. Connect source to VSS, gate to net1005, drain to net16 and bulk to VSS. Step 13: Set the width of M13 to 0.000001. Step 14: Change the width of transistor M14 to 4u. Step 15: Remove device M8. Return only the resulting SPICE netlist (no explanation).
+```

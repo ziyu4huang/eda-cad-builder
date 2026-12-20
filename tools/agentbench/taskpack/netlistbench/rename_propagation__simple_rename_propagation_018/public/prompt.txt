@@ -1,0 +1,25 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+R2 net21 net22 5.6k
+R0 VDD net21 15k
+R1 VDD net22 82k
+M1 net22 net21 VSS VSS NMOS W=3.84u L=130n
+M0 net21 net21 VSS VSS NMOS W=3.84u L=720n
+.end
+
+Instruction:
+Update the netlist so that node net21 is renamed to netk consistently across all device connections.
+```

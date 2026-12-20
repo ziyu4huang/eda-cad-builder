@@ -1,0 +1,157 @@
+{
+  "format": "spice_ir_v0",
+  "devices": {
+    "M2": {
+      "kind": "mos",
+      "name": "M2",
+      "nodes": [
+        "vout1",
+        "vref1",
+        "ib2",
+        "vdd"
+      ],
+      "model": "pmos",
+      "params": {
+        "w": {
+          "raw": "720n",
+          "numeric": "7.2E-7"
+        },
+        "l": {
+          "raw": "130n",
+          "numeric": "1.3E-7"
+        }
+      }
+    },
+    "M3": {
+      "kind": "mos",
+      "name": "M3",
+      "nodes": [
+        "net020",
+        "vin1",
+        "ib1",
+        "vdd"
+      ],
+      "model": "pmos",
+      "params": {
+        "w": {
+          "raw": "1.92u",
+          "numeric": "0.00000192"
+        },
+        "l": {
+          "raw": "130n",
+          "numeric": "1.3E-7"
+        }
+      }
+    },
+    "M0": {
+      "kind": "mos",
+      "name": "M0",
+      "nodes": [
+        "net020",
+        "vin2",
+        "ib4",
+        "vdd"
+      ],
+      "model": "pmos",
+      "params": {
+        "w": {
+          "raw": "960n",
+          "numeric": "9.6E-7"
+        },
+        "l": {
+          "raw": "130n",
+          "numeric": "1.3E-7"
+        }
+      }
+    },
+    "M1": {
+      "kind": "mos",
+      "name": "M1",
+      "nodes": [
+        "vout1",
+        "vref1",
+        "ib3",
+        "vdd"
+      ],
+      "model": "pmos",
+      "params": {
+        "w": {
+          "raw": "2.88u",
+          "numeric": "0.00000288"
+        },
+        "l": {
+          "raw": "720n",
+          "numeric": "7.2E-7"
+        }
+      }
+    },
+    "M4": {
+      "kind": "mos",
+      "name": "M4",
+      "nodes": [
+        "vout1",
+        "vout1",
+        "vss",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "1.92u",
+          "numeric": "0.00000192"
+        },
+        "l": {
+          "raw": "500n",
+          "numeric": "5E-7"
+        }
+      }
+    },
+    "M5": {
+      "kind": "mos",
+      "name": "M5",
+      "nodes": [
+        "net020",
+        "net020",
+        "vss",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "5.76u",
+          "numeric": "0.00000576"
+        },
+        "l": {
+          "raw": "360n",
+          "numeric": "3.6E-7"
+        }
+      }
+    },
+    "R1": {
+      "kind": "resistor",
+      "name": "R1",
+      "nodes": [
+        "ib4",
+        "ib3"
+      ],
+      "value": {
+        "raw": "27k",
+        "numeric": "2.7E+4"
+      }
+    },
+    "R0": {
+      "kind": "resistor",
+      "name": "R0",
+      "nodes": [
+        "ib2",
+        "ib1"
+      ],
+      "value": {
+        "raw": "68k",
+        "numeric": "6.8E+4"
+      }
+    }
+  },
+  "directives": [],
+  "subckts": {}
+}

@@ -1,0 +1,82 @@
+SYSTEM:
+```
+Judge whether A and B describe the same circuit (connectivity and parameters), not textual similarity. Device/node renaming and statement reordering are non-semantic.
+Answer ONLY yes or no. No punctuation, markdown, or explanation.
+
+```
+
+USER:
+```
+Instruction:
+Decide whether netlist A and netlist B describe the same SPICE circuit. Equivalence is determined by the circuit graph: same set of devices, same parameter values, and the same device-to-net connectivity. Device instance names, internal node names, and statement order are NOT significant. Answer only yes or no.
+
+Netlist A:
+
+
+M0 net9 net9 VSS VSS NMOS W=360n L=360n
+M1 net8 net9 VSS VSS NMOS W=5.76u L=180n
+M2 net20 VREF1 net16 VSS NMOS W=1.92u L=720n
+M3 net11 net20 net16 VSS NMOS W=5.76u L=720n
+M4 net16 net1005 VSS VSS NMOS W=1.44u L=250n
+M5 net9 net11 VDD VDD PMOS W=1.92u L=360n
+M6 net8 net20 VDD VDD PMOS W=1.44u L=500n
+M7 net20 net20 VDD VDD PMOS W=1.44u L=130n
+M8 net11 net11 VDD VDD PMOS W=480n L=130n
+M9 VB1 net1005 VSS VSS NMOS W=360n L=720n
+M10 net1005 net1005 VSS VSS NMOS W=720n L=720n
+M11 neta net1007 VSS VSS NMOS W=5.76u L=500n
+M12 VB1 VB1 VDD VDD PMOS W=720n L=720n
+M13 net1005 neta VDD VDD PMOS W=3.84u L=130n
+M14 neta neta VDD VDD PMOS W=5.76u L=180n
+M15 net1007 net1007 VSS VSS NMOS W=1.92u L=180n
+M16 net10 net1007 VSS VSS NMOS W=1.92u L=180n
+M17 net1007 net10 VDD VDD PMOS W=360n L=500n
+R0 VDD net1007 220
+R1 VDD net10 150
+M18 net21 net8 VOUT1 VDD PMOS W=3.84u L=250n
+M19 VOUT1 net12 VDD VDD PMOS W=1.92u L=1u
+M20 net12 VB4 VDD VDD PMOS W=1.44u L=500n
+M21 net21 VB3 VSS VSS NMOS W=3.84u L=360n
+M22 net12 VB2 net21 VSS NMOS W=1.92u L=360n
+R2 net20 VSS 10k
+R3 VOUT1 net20 220
+C0 net8 VSS 50f
+C1 net12 VOUT1 1p
+.end
+
+
+Netlist B:
+
+
+MEQ004 n_eq_017 n_eq_010 VDD VDD PMOS W=1.92u L=360n
+REQ004 VDD n_eq_015 220
+MEQ009 n_eq_004 n_eq_016 n_eq_012 VSS NMOS W=1.92u L=720n
+CEQ002 n_eq_003 VSS 50f
+MEQ019 n_eq_005 n_eq_011 VDD VDD PMOS W=3.84u L=130n
+MEQ007 n_eq_015 n_eq_009 VDD VDD PMOS W=360n L=500n
+MEQ015 n_eq_003 n_eq_004 VDD VDD PMOS W=1.44u L=500n
+MEQ023 n_eq_010 n_eq_004 n_eq_012 VSS NMOS W=5.76u L=720n
+MEQ022 n_eq_005 n_eq_005 VSS VSS NMOS W=720n L=720n
+MEQ010 n_eq_009 n_eq_015 VSS VSS NMOS W=1.92u L=180n
+MEQ018 n_eq_008 n_eq_003 n_eq_007 VDD PMOS W=3.84u L=250n
+MEQ006 n_eq_014 n_eq_001 VDD VDD PMOS W=1.44u L=500n
+MEQ005 n_eq_003 n_eq_017 VSS VSS NMOS W=5.76u L=180n
+MEQ014 n_eq_012 n_eq_005 VSS VSS NMOS W=1.44u L=250n
+MEQ012 n_eq_006 n_eq_006 VDD VDD PMOS W=720n L=720n
+MEQ013 n_eq_007 n_eq_014 VDD VDD PMOS W=1.92u L=1u
+MEQ016 n_eq_004 n_eq_004 VDD VDD PMOS W=1.44u L=130n
+MEQ021 n_eq_014 n_eq_002 n_eq_008 VSS NMOS W=1.92u L=360n
+REQ003 n_eq_007 n_eq_004 220
+MEQ008 n_eq_017 n_eq_017 VSS VSS NMOS W=360n L=360n
+CEQ001 n_eq_014 n_eq_007 1p
+MEQ003 n_eq_015 n_eq_015 VSS VSS NMOS W=1.92u L=180n
+MEQ002 n_eq_010 n_eq_010 VDD VDD PMOS w=960n L=130n
+MEQ020 n_eq_011 n_eq_011 VDD VDD PMOS W=5.76u L=180n
+MEQ011 n_eq_006 n_eq_005 VSS VSS NMOS W=360n L=720n
+MEQ017 n_eq_008 n_eq_013 VSS VSS NMOS W=3.84u L=360n
+REQ002 VDD n_eq_009 150
+MEQ001 n_eq_011 n_eq_015 VSS VSS NMOS W=5.76u L=500n
+REQ001 n_eq_004 VSS 10k
+.end
+
+```

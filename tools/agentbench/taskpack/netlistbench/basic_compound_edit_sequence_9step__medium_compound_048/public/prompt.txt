@@ -1,0 +1,37 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 net12 net11 net18 PMOS W=7.68u L=130n
+M1 net13 VSS net11 net18 PMOS W=960n L=130n
+M2 net11 net1004 VDD VDD PMOS W=1.92u L=130n
+M3 VOUT1 net17 net20 VSS NMOS W=960n L=720n
+M4 net13 net17 net19 VSS NMOS W=1.92u L=720n
+M5 net20 net13 VSS VSS NMOS W=360n L=500n
+M6 net19 net13 VSS VSS NMOS W=960n L=720n
+M7 VB1 VB1 VSS VSS NMOS W=2.88u L=360n
+M8 net1004 net1007 VSS VSS NMOS W=1.92u L=250n
+M9 VB1 net1004 VDD VDD PMOS W=5.76u L=180n
+M10 net1004 net1004 VDD VDD PMOS W=3.84u L=720n
+R0 VDD net1007 820
+M11 net1007 net1007 VSS VSS NMOS W=5.76u L=1u
+M12 VIN1 VCLK1 net11 VSS NMOS W=360n L=720n
+M13 net11 VCLK2 net12 VSS NMOS W=2.88u L=500n
+C0 net12 VOUT1 200f
+C1 net11 VSS 1p
+.end
+
+Instruction:
+Step 1: Update the netlist so that node net1007 is renamed to nete consistently across all device connections. Step 2: Remove M6 and insert NMOS device M100 connected to gate net13, source VSS, bulk VSS and drain net19, with w=0.8u and l=2.4e-7. Step 3: Delete M2. Step 4: Change the width of transistor M3 to 1u. Step 5: Remove M7 only. Step 6: Delete M9. Step 7: Reconnect the source of M5 to ctrl_120fb5. Step 8: Replace C0 with a capacitor C100 with capacitance 10pF. Step 9: Remove device M1. Return only the resulting SPICE netlist (no explanation).
+```

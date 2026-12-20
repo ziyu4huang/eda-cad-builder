@@ -1,0 +1,365 @@
+{
+  "format": "spice_ir_v0",
+  "devices": {
+    "XIOTA": {
+      "kind": "subckt_instance",
+      "name": "XIOTA",
+      "nodes": [
+        "lg_vbiasp",
+        "vinn",
+        "vinp",
+        "voutp"
+      ],
+      "subckt": "single_ended_current_mirror_pmos",
+      "connections": [
+        {
+          "port": "vbiasp",
+          "node": "lg_vbiasp"
+        },
+        {
+          "port": "vinn",
+          "node": "vinn"
+        },
+        {
+          "port": "vinp",
+          "node": "vinp"
+        },
+        {
+          "port": "voutp",
+          "node": "voutp"
+        }
+      ]
+    },
+    "XILG_PMOS": {
+      "kind": "subckt_instance",
+      "name": "XILG_PMOS",
+      "nodes": [
+        "biasn",
+        "lg_vbiasp"
+      ],
+      "subckt": "lg_pmos",
+      "connections": [
+        {
+          "port": "biasn",
+          "node": "biasn"
+        },
+        {
+          "port": "vbiasp",
+          "node": "lg_vbiasp"
+        }
+      ]
+    },
+    "XIBCR1_1": {
+      "kind": "subckt_instance",
+      "name": "XIBCR1_1",
+      "nodes": [
+        "biasn"
+      ],
+      "subckt": "cr1_1",
+      "connections": [
+        {
+          "port": "vbiasn",
+          "node": "biasn"
+        }
+      ]
+    }
+  },
+  "directives": [],
+  "subckts": {
+    "cr1_1": {
+      "name": "cr1_1",
+      "ports": [
+        "vbiasn"
+      ],
+      "devices": {
+        "RRF": {
+          "kind": "resistor",
+          "name": "RRF",
+          "nodes": [
+            "vdd!",
+            "vbiasn"
+          ],
+          "value": {
+            "raw": "1k",
+            "numeric": "1E+3"
+          }
+        },
+        "MM0": {
+          "kind": "mos",
+          "name": "MM0",
+          "nodes": [
+            "vbiasn",
+            "vbiasn",
+            "gnd!",
+            "gnd!"
+          ],
+          "model": "nmos",
+          "params": {
+            "w": {
+              "raw": "1.44u",
+              "numeric": "0.00000144"
+            },
+            "l": {
+              "raw": "360n",
+              "numeric": "3.6E-7"
+            }
+          }
+        }
+      },
+      "directives": []
+    },
+    "lg_pmos": {
+      "name": "lg_pmos",
+      "ports": [
+        "biasn",
+        "vbiasp"
+      ],
+      "devices": {
+        "MM10": {
+          "kind": "mos",
+          "name": "MM10",
+          "nodes": [
+            "vbiasp",
+            "biasn",
+            "gnd!",
+            "gnd!"
+          ],
+          "model": "nmos",
+          "params": {
+            "w": {
+              "raw": "960n",
+              "numeric": "9.6E-7"
+            },
+            "l": {
+              "raw": "500n",
+              "numeric": "5E-7"
+            }
+          }
+        },
+        "MM3": {
+          "kind": "mos",
+          "name": "MM3",
+          "nodes": [
+            "vbiasp",
+            "vbiasp",
+            "vdd!",
+            "vdd!"
+          ],
+          "model": "pmos",
+          "params": {
+            "w": {
+              "raw": "720n",
+              "numeric": "7.2E-7"
+            },
+            "l": {
+              "raw": "360n",
+              "numeric": "3.6E-7"
+            }
+          }
+        }
+      },
+      "directives": []
+    },
+    "single_ended_current_mirror_pmos": {
+      "name": "single_ended_current_mirror_pmos",
+      "ports": [
+        "vbiasp",
+        "vinn",
+        "vinp",
+        "voutp"
+      ],
+      "devices": {
+        "MM3": {
+          "kind": "mos",
+          "name": "MM3",
+          "nodes": [
+            "voutp",
+            "net17",
+            "vdd!",
+            "vdd!"
+          ],
+          "model": "pmos",
+          "params": {
+            "w": {
+              "raw": "480n",
+              "numeric": "4.8E-7"
+            },
+            "l": {
+              "raw": "1u",
+              "numeric": "0.000001"
+            }
+          }
+        },
+        "MM2": {
+          "kind": "mos",
+          "name": "MM2",
+          "nodes": [
+            "net17",
+            "net17",
+            "vdd!",
+            "vdd!"
+          ],
+          "model": "pmos",
+          "params": {
+            "w": {
+              "raw": "2.88u",
+              "numeric": "0.00000288"
+            },
+            "l": {
+              "raw": "1u",
+              "numeric": "0.000001"
+            }
+          }
+        },
+        "MM7": {
+          "kind": "mos",
+          "name": "MM7",
+          "nodes": [
+            "net9",
+            "vinn",
+            "net13",
+            "net22"
+          ],
+          "model": "pmos",
+          "params": {
+            "w": {
+              "raw": "1.92u",
+              "numeric": "0.00000192"
+            },
+            "l": {
+              "raw": "720n",
+              "numeric": "7.2E-7"
+            }
+          }
+        },
+        "MM6": {
+          "kind": "mos",
+          "name": "MM6",
+          "nodes": [
+            "net15",
+            "vinp",
+            "net13",
+            "net22"
+          ],
+          "model": "pmos",
+          "params": {
+            "w": {
+              "raw": "480n",
+              "numeric": "4.8E-7"
+            },
+            "l": {
+              "raw": "720n",
+              "numeric": "7.2E-7"
+            }
+          }
+        },
+        "MM5": {
+          "kind": "mos",
+          "name": "MM5",
+          "nodes": [
+            "net13",
+            "vbiasp",
+            "vdd!",
+            "vdd!"
+          ],
+          "model": "pmos",
+          "params": {
+            "w": {
+              "raw": "3.84u",
+              "numeric": "0.00000384"
+            },
+            "l": {
+              "raw": "130n",
+              "numeric": "1.3E-7"
+            }
+          }
+        },
+        "MM1": {
+          "kind": "mos",
+          "name": "MM1",
+          "nodes": [
+            "voutp",
+            "net9",
+            "gnd!",
+            "gnd!"
+          ],
+          "model": "nmos",
+          "params": {
+            "w": {
+              "raw": "1.44u",
+              "numeric": "0.00000144"
+            },
+            "l": {
+              "raw": "180n",
+              "numeric": "1.8E-7"
+            }
+          }
+        },
+        "MM0": {
+          "kind": "mos",
+          "name": "MM0",
+          "nodes": [
+            "net17",
+            "net15",
+            "gnd!",
+            "gnd!"
+          ],
+          "model": "nmos",
+          "params": {
+            "w": {
+              "raw": "1.44u",
+              "numeric": "0.00000144"
+            },
+            "l": {
+              "raw": "130n",
+              "numeric": "1.3E-7"
+            }
+          }
+        },
+        "MM9": {
+          "kind": "mos",
+          "name": "MM9",
+          "nodes": [
+            "net9",
+            "net9",
+            "gnd!",
+            "gnd!"
+          ],
+          "model": "nmos",
+          "params": {
+            "w": {
+              "raw": "3.84u",
+              "numeric": "0.00000384"
+            },
+            "l": {
+              "raw": "720n",
+              "numeric": "7.2E-7"
+            }
+          }
+        },
+        "MM8": {
+          "kind": "mos",
+          "name": "MM8",
+          "nodes": [
+            "net15",
+            "net15",
+            "gnd!",
+            "gnd!"
+          ],
+          "model": "nmos",
+          "params": {
+            "w": {
+              "raw": "360n",
+              "numeric": "3.6E-7"
+            },
+            "l": {
+              "raw": "720n",
+              "numeric": "7.2E-7"
+            }
+          }
+        }
+      },
+      "directives": []
+    }
+  }
+}

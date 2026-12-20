@@ -1,0 +1,18 @@
+# NetlistBench 轉錄題(鐵則 3;tools/make_netlistbench_taskpack.sh 產生)— kind=edit,上游 commit 見 vendor/src/netlistbench-fixture/PIN.txt
+# 授權:資料 CC-BY-4.0 / oracle scripts Apache-2.0(見 NOTICE.md)。
+task: "device_remove__complex_device_remove_095"
+bench: netlistbench
+profile: core
+budget:
+  seconds: 60
+verifiers:
+  - name: netlistbench-oracle
+    tb: private/oracle.json
+    top: netlistbench
+    dut: solution/answer.sp
+validity:
+  - glob: solution/answer.sp
+hidden:
+  - private/oracle.json
+  - private/case.json
+  - private/expected-netlist.sp

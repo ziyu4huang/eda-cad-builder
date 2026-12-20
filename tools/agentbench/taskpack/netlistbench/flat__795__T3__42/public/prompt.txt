@@ -1,0 +1,77 @@
+SYSTEM:
+```
+You read circuit netlists and answer structured-recognition questions.
+Return only a single JSON object. Do not include any prose, explanations, or markdown code fences in your response.
+```
+
+USER:
+```
+Netlist:
+```spice
+* AnalogGenie circuit id=795
+M49 net255 VCLK2 VOUT1 VSS NMOS W=5.76u L=250n
+M48 net247 VCLK1 net252 VSS NMOS W=3.84u L=130n
+M47 net246 VCLK2 VOUT1 VSS NMOS W=7.68u L=250n
+M46 net259 VCLK1 net244 VSS NMOS W=7.68u L=1u
+M45 net245 VCLK2 net247 VSS NMOS W=720n L=180n
+M44 VCONT1 VCLK1 net243 VSS NMOS W=2.88u L=1u
+M43 net237 VCLK2 net247 VSS NMOS W=7.68u L=1u
+M42 VIN1 VCLK1 net235 VSS NMOS W=5.76u L=1u
+M41 net233 VCLK2 net259 VSS NMOS W=480n L=130n
+M40 VIN1 VCLK1 net232 VSS NMOS W=3.84u L=1u
+M39 net255 VCLK1 VSS VSS NMOS W=7.68u L=130n
+M38 net252 VCLK2 VSS VSS NMOS W=720n L=500n
+M35 net246 VCLK1 VSS VSS NMOS W=3.84u L=180n
+M34 net244 VCLK2 VSS VSS NMOS W=5.76u L=180n
+M27 net254 net247 IB2 VSS NMOS W=3.84u L=1u
+M26 net263 VSS IB2 VSS NMOS W=960n L=720n
+M25 VOUT1 VB5 net265 VSS NMOS W=7.68u L=360n
+M24 net249 VB5 net266 VSS NMOS W=2.88u L=360n
+M23 net265 net249 VSS VSS NMOS W=7.68u L=130n
+M22 net266 net249 VSS VSS NMOS W=5.76u L=500n
+M21 net245 VCLK1 VSS VSS NMOS W=720n L=130n
+M20 net243 VCLK2 VSS VSS NMOS W=5.76u L=130n
+M17 net237 VCLK1 VSS VSS NMOS W=360n L=130n
+M16 net235 VCLK2 VSS VSS NMOS W=960n L=180n
+M13 net233 VCLK1 VSS VSS NMOS W=480n L=250n
+M12 net232 VCLK2 VSS VSS NMOS W=5.76u L=250n
+M9 net240 net259 IB1 VSS NMOS W=2.88u L=720n
+M8 net260 VSS IB1 VSS NMOS W=1.92u L=130n
+M5 VCONT1 VB2 net267 VSS NMOS W=2.88u L=360n
+M4 net234 VB2 net268 VSS NMOS W=480n L=1u
+M7 net267 net234 VSS VSS NMOS W=960n L=180n
+M6 net268 net234 VSS VSS NMOS W=3.84u L=360n
+C7 net255 net252 20f
+C6 net246 net244 2p
+C5 VOUT1 net247 100f
+C3 net245 net243 10p
+C1 net247 VIN1 500f
+C0 net237 net235 5p
+C2 net233 net232 10f
+C4 VCONT1 net259 500f
+M31 net254 VB6 VDD VDD PMOS W=2.88u L=130n
+M30 net263 VB6 VDD VDD PMOS W=3.84u L=130n
+M29 VOUT1 VB4 net254 VDD PMOS W=480n L=250n
+M28 net249 VB4 net263 VDD PMOS W=960n L=1u
+M1 net240 VB3 VDD VDD PMOS W=2.88u L=1u
+M0 net260 VB3 VDD VDD PMOS W=2.88u L=500n
+M3 VCONT1 VB1 net240 VDD PMOS W=960n L=1u
+M2 net234 VB1 net260 VDD PMOS W=1.44u L=500n
+.end
+```
+
+Question:
+Given the netlist below, list all devices/pins connected to net `net259`.
+
+Return JSON:
+{"node": "net259", "incidents": [...]}
+
+Format:
+- MOSFET/BJT: use `<device>:<pin>` for each pin connected to `net259`. MOS pins: S/B/D/G. BJT pins: B/C/E.(does not imply pin order)
+- R/C/L/diode/voltage-source/current-source: use `<device>` only.
+- If one MOSFET/BJT has multiple pins on `net259`, include each pin separately.
+- Order does not matter.
+
+Example:
+{"node": "out", "incidents": ["M1:D", "M2:G", "R1", "C3"]}
+```

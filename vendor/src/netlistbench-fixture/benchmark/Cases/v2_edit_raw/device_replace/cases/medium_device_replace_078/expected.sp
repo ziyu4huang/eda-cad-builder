@@ -1,0 +1,24 @@
+* medium_device_replace_078
+* source_path=corpus/db/medium/1097.sp
+M8 net19 VB1 VSS VSS NMOS W=480n L=360n
+M7 net24 net27 net38 net38 NMOS W=720n L=180n
+M6 VDD VOUT2 net36 VSS NMOS W=7.68u L=130n
+M4 net24 VCLK1 VOUT2 VSS NMOS W=960n L=360n
+M3 VDD VOUT1 net37 VSS NMOS W=480n L=180n
+M2 net12 VCLK1 VOUT1 VSS NMOS W=5.76u L=720n
+M0 net12 net10 net39 net39 NMOS W=720n L=360n
+M100 VOUT2 VCLK2 net24 VDD NMOS w=0.35u l=0.5u
+M1 VOUT1 VCLK2 net12 VDD PMOS W=360n L=250n
+R1 net36 VSS 39k
+R0 net37 VSS 3.9k
+L5 net38 net19 33n
+L4 VIN2 net27 6.8n
+L3 VDD net24 68n
+L2 net39 net19 15n
+L1 VIN1 net10 10n
+L0 VDD net12 100n
+C3 net27 net38 5p
+C2 VDD VOUT2 5p
+C1 net10 net39 100f
+C0 VDD VOUT1 100f
+.end

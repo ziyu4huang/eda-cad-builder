@@ -1,0 +1,41 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 gnd! gnd! NMOS W=5.76u L=250n
+M1 net2 net1 gnd! gnd! NMOS W=5.76u L=720n
+M2 net1 net3 net0 gnd! NMOS W=960n L=1u
+M3 net4 net3 net2 gnd! NMOS W=7.68u L=720n
+M4 net5 net6 net7 gnd! NMOS W=5.76u L=180n
+M5 net8 net9 net7 gnd! NMOS W=2.88u L=360n
+M6 net7 net10 gnd! gnd! NMOS W=1.44u L=360n
+M7 net1 net11 net8 vdd! PMOS W=2.88u L=720n
+M8 net4 net11 net5 vdd! PMOS W=7.68u L=180n
+M9 net5 net12 vdd! vdd! PMOS W=3.84u L=500n
+M10 net8 net12 vdd! vdd! PMOS W=2.88u L=250n
+M11 net10 net10 net13 gnd! NMOS W=5.76u L=250n
+M12 net13 net13 gnd! gnd! NMOS W=960n L=500n
+M13 net10 net3 vdd! vdd! PMOS W=2.88u L=180n
+M14 net13 net14 net15 gnd! NMOS W=2.88u L=130n
+M15 net14 net15 gnd! gnd! NMOS W=1.44u L=720n
+M16 net15 net16 gnd! gnd! NMOS W=5.76u L=180n
+M17 net16 net16 gnd! gnd! NMOS W=360n L=130n
+M18 net13 net13 vdd! vdd! PMOS W=360n L=500n
+M19 net14 net13 vdd! vdd! PMOS W=720n L=720n
+M20 net16 net13 vdd! vdd! PMOS W=720n L=180n
+.end
+
+Instruction:
+Step 1: Remove M3 only. Step 2: Add 0.9V V100 as a voltage source between net13 and net4. Voltage polarity: + at net13. Step 3: Add capacitor C100 with capacitance 3pF, between net15 and net6. Step 4: Add capacitor C101 with capacitance 100pF, between net14 and net13. Step 5: Reconnect the source of M11 to ctrl_7a3c4c. Step 6: Insert a NMOS device named M100 with source net11, drain net6, bulk gnd!, gate net1, and with w=4u and l=0.35u. Step 7: Reconnect the drain of M17 to gnd!. Step 8: Add 75uA I100 as a current source between net3 and net14. Positive direction: towards net3. Step 9: Change M20 bulk connection to net2. Step 10: Between net1 and net9 add 47nH inductor L100. Step 11: Substitute M8 with MOS transistor M101 with width 8u and length 0.24u PMOS. Connect source to net5, gate to net11, drain to net4 and bulk to vdd!. Step 12: Remove device M5. Apply all steps in order and output only the final netlist.
+```

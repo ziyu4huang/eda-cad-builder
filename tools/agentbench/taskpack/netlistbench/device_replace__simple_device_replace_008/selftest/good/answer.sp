@@ -1,0 +1,8 @@
+* simple_device_replace_008
+* source_path=corpus/db/simple/955.sp
+M100 VOUT1 IB2 VDD VDD NMOS w=2e-6 l=2.4e-7
+M0 IB2 IB2 VDD VDD PMOS W=1.44u L=250n
+M4 IB1 IB1 VSS VSS NMOS W=720n L=250n
+M3 net16 VIN1 VSS VSS NMOS W=960n L=250n
+M2 VOUT1 IB1 net16 VSS NMOS W=960n L=720n
+.end

@@ -1,0 +1,26 @@
+* medium_subckt_internal_compound_036
+* source_path=corpus/db/medium/align_single_ended_cascode_pmos_LG_load_biasn_cr15_1.sp
+.SUBCKT single_ended_cascode_pmos Vbiasn1 Vbiasn2 Vbiasp1 Vbiasp2 Vinn Vinp
+MM4 net28 Vinn net12 net22 PMOS W=360n L=130n
+MM3 net29 Vinp net12 net22 PMOS W=960n L=720n
+MM6 net16 Vbiasp2 net25 vdd! PMOS W=960n L=180n
+MM2 net25 net16 vdd! vdd! PMOS W=7.68u L=250n
+MM1 net24 net16 vdd! vdd! PMOS W=2.88u L=360n
+MM10 net29 Vbiasn1 gnd! gnd! NMOS W=480n L=130n
+MM9 net28 Vbiasn1 gnd! gnd! NMOS W=2.88u L=1u
+MM8 net16 Vbiasn2 net29 gnd! NMOS w=0.000001 L=250n
+MM7 Voutp Vbiasn2 net28 gnd! NMOS W=480n L=500n
+.ENDS
+.SUBCKT LG_load_biasn Vbiasn1 Vbiasn2 Biasp
+M100 Vbiasn1 Vbiasn1 gnd! gnd! NMOS w=0.35u l=0.24u
+MM14 Vbiasn2 Biasp vdd! vdd! PMOS W=960n L=250n
+.ENDS
+.SUBCKT CR15_1 Vbiasp
+RR1 Vbiasp gnd! 1.5k
+MM2 Vbiasp Vbiasp vdd! vdd! PMOS W=3.84u L=130n
+R100 gnd! 0 1k
+.ENDS
+xiota LG_Vbiasn1 LG_Vbiasn2 LG_Vbiasp1 LG_Vbiasp2 Vinn Vinp single_ended_cascode_pmos
+xiLG_load_biasn Biasp LG_Vbiasn1 LG_Vbiasn2 LG_load_biasn
+xibCR15_1 Biasp CR15_1
+.end

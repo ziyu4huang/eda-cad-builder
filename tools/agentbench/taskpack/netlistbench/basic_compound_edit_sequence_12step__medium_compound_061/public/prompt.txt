@@ -1,0 +1,31 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 net12 VSS VSS NMOS W=720n L=500n
+M1 net12 net12 VSS VSS NMOS W=3.84u L=1u
+M2 VOUT1 VIN2 net10 net14 PMOS W=7.68u L=130n
+M3 net12 VIN1 net10 net14 PMOS W=480n L=1u
+M4 net10 net1004 VDD VDD PMOS W=1.92u L=180n
+M5 net1004 net1007 VSS VSS NMOS W=3.84u L=130n
+M6 net1004 net1004 VDD VDD PMOS W=1.44u L=500n
+M7 VB1 net1007 VSS VSS NMOS W=1.44u L=360n
+M8 net1007 net1007 VSS VSS NMOS W=7.68u L=360n
+M9 VB1 VB1 VDD VDD PMOS W=960n L=180n
+M10 net1007 VB1 VDD VDD PMOS W=1.44u L=360n
+.end
+
+Instruction:
+Step 1: Set the width of M8 to 4u. Step 2: Add current source I100 with current 75uA from VDD to net14. Step 3: Remove device M1. Step 4: Update the netlist so that node net12 is renamed to netz consistently across all device connections. Step 5: Add PMOS transistor M100 with gate VB1, drain VIN2, source VSS, bulk VDD, width 1u, and length 2.4e-7. Step 6: Delete M7. Step 7: Substitute M4 with MOS transistor M101 with width 8u and length 2.4e-7 PMOS. Connect source to VDD, gate to net1004, drain to net10 and bulk to VDD. Step 8: Remove M6 and insert PMOS device M102 connected to gate net1004, source VDD, bulk VDD and drain net1004, with w=0.8u and l=0.24u. Step 9: Change the width of transistor M9 to 0.000002. Step 10: Update transistor M10 so that W=4u. Step 11: Insert a 4.7kOhm resistor named R100 between net1004 and VIN1. Step 12: Remove M2 only. Apply all steps in order and output only the final netlist.
+```

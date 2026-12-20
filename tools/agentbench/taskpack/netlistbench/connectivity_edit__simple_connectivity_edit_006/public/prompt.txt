@@ -1,0 +1,27 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M6 VOUT1 net5 VSS VSS NMOS W=480n L=720n
+M5 net5 IIN2 VSS VSS NMOS W=480n L=720n
+M4 IIN2 IIN1 VSS VSS NMOS W=720n L=360n
+M3 IIN1 IIN1 VSS VSS NMOS W=7.68u L=360n
+M2 VOUT1 net5 VDD VDD PMOS W=480n L=360n
+M1 net5 IB1 VDD VDD PMOS W=7.68u L=1u
+M0 IB1 IB1 VDD VDD PMOS W=960n L=1u
+.end
+
+Instruction:
+Reconnect the bulk of M2 to IIN2.
+```

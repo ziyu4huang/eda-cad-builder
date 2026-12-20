@@ -1,0 +1,45 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 VSS net16 VSS NMOS W=360n L=1u
+M1 net1004 net12 net16 VSS NMOS W=360n L=500n
+M2 net16 net1005 VSS VSS NMOS W=960n L=720n
+M3 VOUT1 net1004 VDD VDD PMOS W=360n L=500n
+M4 net1004 net1004 VDD VDD PMOS W=360n L=130n
+M5 net1004 net1005 VSS VSS NMOS W=960n L=130n
+M6 net1005 net1005 VSS VSS NMOS W=5.76u L=130n
+M7 neta net1007 VSS VSS NMOS W=3.84u L=130n
+M8 net1004 net1004 VDD VDD PMOS W=360n L=250n
+M9 net1005 neta VDD VDD PMOS W=360n L=1u
+M10 neta neta VDD VDD PMOS W=1.92u L=130n
+M11 net023 net024 net1007 VSS NMOS W=960n L=250n
+M12 net025 net010 net023 VSS NMOS W=7.68u L=250n
+M13 net024 net024 net023 VSS NMOS W=1.44u L=720n
+M14 net010 net010 net025 VSS NMOS W=7.68u L=500n
+M15 net1007 net1007 VSS VSS NMOS W=1.92u L=500n
+M16 VB1 net025 VSS VSS NMOS W=480n L=360n
+M17 net024 VB1 VDD VDD PMOS W=1.44u L=360n
+M18 net010 VB1 VDD VDD PMOS W=3.84u L=1u
+M19 net1007 VB1 VDD VDD PMOS W=3.84u L=250n
+M20 VB1 VB1 VDD VDD PMOS W=2.88u L=250n
+M21 VIN1 VCLK1 net11 VSS NMOS W=960n L=1u
+M22 net11 VCLK2 net12 VSS NMOS W=720n L=720n
+C0 net12 VOUT1 100f
+C1 net11 VSS 1p
+.end
+
+Instruction:
+Step 1: Change all device-connection references of node net023 to nets. Step 2: Add current source I100 with current 75uA from VCLK2 to net1004. Step 3: Replace M16 with transistor M100 on source VSS, gate net025, drain VB1, bulk VSS, using NMOS, width 8u, and length 0.24u. Step 4: Update the netlist so that node neta is renamed to netw consistently across all device connections. Step 5: Replace M20 with transistor M101 on source VDD, gate VB1, drain VB1, bulk VDD, using PMOS, width 2e-6, and length 0.24u. Step 6: Change all device-connection references of node net11 to netk. Step 7: Add M102 as a MOS transistor with width 4u, and length 0.18u and with bulk VDD, source VB1, drain net024, gate VCLK2. Transistor type is PMOS. Step 8: Between VCLK1 and 0 add 10kOhm resistor R100. Step 9: Remove M0 only. Step 10: Change the width of transistor M14 to 2e-6. Step 11: Substitute M15 with MOS transistor M103 with width 2e-6 and length 0.35u PMOS. Connect source to VSS, gate to net1007, drain to net1007 and bulk to VSS. Step 12: Change capacitor C0 to 0.0000000000015F capacitance. Apply all steps in order and output only the final netlist.
+```

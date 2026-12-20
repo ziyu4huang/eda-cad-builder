@@ -1,0 +1,40 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M3 net12 net7 VDD VDD PMOS W=2.88u L=1u
+M0 net16 net8 VDD VDD PMOS W=2.88u L=720n
+L7 net10 net7 68n
+L6 net12 net10 22n
+L5 net6 net7 10n
+L4 net15 net6 1n
+L3 net10 net8 22n
+L2 net13 net10 100n
+L1 net6 net8 33n
+L0 net16 net6 22n
+C7 net7 VSS 10p
+C6 net12 VSS 50f
+C5 net7 VSS 20f
+C4 net15 VSS 10p
+C3 net8 VSS 20f
+C2 net13 VSS 10f
+C1 net8 VSS 50f
+C0 net16 VSS 1p
+M2 net15 net7 VSS VSS NMOS W=5.76u L=130n
+M1 net13 net8 VSS VSS NMOS W=1.44u L=500n
+.end
+
+Instruction:
+Step 1: Add 0.9V V100 as a voltage source between VSS and net10. Voltage polarity: + at VSS. Step 2: Delete M2. Step 3: Substitute C3 with capacitor C100 with capacitance 2pF. Step 4: Substitute M1 with MOS transistor M100 with width 2e-6 and length 0.24u NMOS. Connect source to VSS, gate to net8, drain to net13 and bulk to VSS. Step 5: Set the length of M3 to 0.0000005. Step 6: Delete C2. Step 7: Set the width of M0 to 4e-6. Step 8: Remove C1 only. Step 9: Delete C7. Step 10: Remove L7 only. Step 11: Add capacitor C101 with capacitance 0.4pF, between net10 and net12. Step 12: Delete C4. Step 13: Add 0.9V V101 as a voltage source between net7 and net12. Voltage polarity: + at net7. Step 14: Change capacitor C0 to 0.8pF capacitance. Step 15: Add capacitor C102 with capacitance 3pF, between net12 and net7. Apply all steps in order and output only the final netlist.
+```

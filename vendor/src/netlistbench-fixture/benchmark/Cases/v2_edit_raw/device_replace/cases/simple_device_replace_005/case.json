@@ -1,0 +1,96 @@
+{
+  "case_id": "simple_device_replace_005",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_device_replace",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/device_replace/cases/simple_device_replace_005/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/device_replace/cases/simple_device_replace_005/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Replace R0 with a 5e-5A current source I100 from net4 to VSS.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_remove",
+        "device": "R0"
+      },
+      {
+        "kind": "device_add",
+        "device": "I100",
+        "device_type": "current_source",
+        "nodes": [
+          "net4",
+          "VSS"
+        ],
+        "value": "5e-5"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "instance_ids",
+        "instance_ids": [
+          "R0"
+        ]
+      },
+      {
+        "scope": "new_statement"
+      }
+    ],
+    "description": "One existing device may be replaced by one new device on the same nodes."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_replaced_statement"
+      }
+    ],
+    "description": "All non-target statements must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "device_replace",
+      "generated",
+      "tier_basic",
+      "l1",
+      "replace_with_current_source"
+    ],
+    "difficulty": "L1",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated device-replace case."
+  },
+  "generator": {
+    "base_group": "001",
+    "task_template": "device_replace",
+    "strategy": "replace_with_current_source",
+    "instruction_variant": 0
+  },
+  "notes": "Generated device-replace case replacing R0 with I100."
+}

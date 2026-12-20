@@ -1,0 +1,85 @@
+{
+  "case_id": "complex_connectivity_edit_098",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_connectivity_edit",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/connectivity_edit/cases/complex_connectivity_edit_098/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/connectivity_edit/cases/complex_connectivity_edit_098/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Move the drain node of M11 to ctrl_89d7fd.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_pin_reconnect",
+        "device": "M11",
+        "pin_role": "drain",
+        "old_node": "net5",
+        "new_node": "ctrl_89d7fd"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "instance_pin",
+        "instance_id": "M11",
+        "pin_role": "drain"
+      }
+    ],
+    "description": "One existing device terminal connection may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_target_pin"
+      }
+    ],
+    "description": "All non-target connections and existing statements must be preserved."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "connectivity_edit",
+      "generated",
+      "tier_basic",
+      "l1",
+      "mos_pin_reconnect"
+    ],
+    "difficulty": "L1",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated connectivity-edit case."
+  },
+  "generator": {
+    "base_group": "001",
+    "task_template": "connectivity_edit",
+    "strategy": "mos_pin_reconnect",
+    "instruction_variant": 2
+  },
+  "notes": "Generated connectivity-edit case using rule mos_pin_reconnect."
+}

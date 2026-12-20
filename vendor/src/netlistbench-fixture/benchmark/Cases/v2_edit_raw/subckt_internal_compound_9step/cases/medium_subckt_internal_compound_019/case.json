@@ -1,0 +1,260 @@
+{
+  "case_id": "medium_subckt_internal_compound_019",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_9step/cases/medium_subckt_internal_compound_019/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_9step/cases/medium_subckt_internal_compound_019/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=CR9_1] Set the resistance of resistor RR1 to 15kOhm. Step 2: [subckt=LG_load_biasp_LV] Change the connection of MM3 terminal drain to gnd!. Step 3: [subckt=LG_load_biasp_LV] Update transistor MM1 so that L=0.24u. Step 4: [subckt=fully_differential_cascode] Change the connection of MM2 terminal drain to vdd!. Step 5: [subckt=fully_differential_cascode] Add resistor R100 with resistance 17Ohm, between Vbiasp2 and gnd!. Step 6: [subckt=CR9_1] Reconnect only the gate of MM0 to vdd!. Step 7: [subckt=CR9_1] Delete RRF. Step 8: [subckt=fully_differential_cascode] Remove MM6 only. Step 9: [subckt=fully_differential_cascode] Set the length of MM5 to 0.5u. Output only the final rewritten netlist.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_param_edit",
+        "device": "RR1",
+        "param": "value",
+        "old_value": "10k",
+        "new_value": "15k",
+        "rule_id": "resistor_value",
+        "scope_subckt": "CR9_1"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "MM3",
+        "pin_role": "drain",
+        "old_node": "net8",
+        "new_node": "gnd!",
+        "rule_id": "mos_pin_reconnect",
+        "scope_subckt": "LG_load_biasp_LV"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "MM1",
+        "param": "l",
+        "old_value": "500n",
+        "new_value": "0.24u",
+        "rule_id": "mos_length",
+        "scope_subckt": "LG_load_biasp_LV"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "MM2",
+        "pin_role": "drain",
+        "old_node": "net22",
+        "new_node": "vdd!",
+        "rule_id": "mos_pin_reconnect",
+        "scope_subckt": "fully_differential_cascode"
+      },
+      {
+        "kind": "device_add",
+        "device": "R100",
+        "device_type": "resistor",
+        "nodes": [
+          "Vbiasp2",
+          "gnd!"
+        ],
+        "value": "17",
+        "rule_id": "add_resistor",
+        "scope_subckt": "fully_differential_cascode"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "MM0",
+        "pin_role": "gate",
+        "old_node": "Vbiasn",
+        "new_node": "vdd!",
+        "rule_id": "mos_gate_reconnect_only",
+        "scope_subckt": "CR9_1"
+      },
+      {
+        "kind": "device_remove",
+        "device": "RRF",
+        "scope_subckt": "CR9_1"
+      },
+      {
+        "kind": "device_remove",
+        "device": "MM6",
+        "scope_subckt": "fully_differential_cascode"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "MM5",
+        "param": "l",
+        "old_value": "1u",
+        "new_value": "0.5u",
+        "rule_id": "mos_length",
+        "scope_subckt": "fully_differential_cascode"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "device",
+        "name": "RR1"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "MM3",
+        "pin_role": "drain"
+      },
+      {
+        "scope": "device",
+        "name": "MM1"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "MM2",
+        "pin_role": "drain"
+      },
+      {
+        "scope": "device",
+        "name": "R100"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "MM0",
+        "pin_role": "gate"
+      },
+      {
+        "scope": "device",
+        "name": "RRF"
+      },
+      {
+        "scope": "device",
+        "name": "MM6"
+      },
+      {
+        "scope": "device",
+        "name": "MM5"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "device",
+            "name": "RR1"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "MM3",
+            "pin_role": "drain"
+          },
+          {
+            "scope": "device",
+            "name": "MM1"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "MM2",
+            "pin_role": "drain"
+          },
+          {
+            "scope": "device",
+            "name": "R100"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "MM0",
+            "pin_role": "gate"
+          },
+          {
+            "scope": "device",
+            "name": "RRF"
+          },
+          {
+            "scope": "device",
+            "name": "MM6"
+          },
+          {
+            "scope": "device",
+            "name": "MM5"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l3"
+    ],
+    "difficulty": "L3",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 4245428907,
+    "sequence": [
+      "parameter_edit",
+      "connectivity_edit",
+      "parameter_edit",
+      "connectivity_edit",
+      "device_add",
+      "connectivity_edit",
+      "device_remove",
+      "device_remove",
+      "parameter_edit"
+    ],
+    "num_steps": 9,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace"
+    ],
+    "scope_mode": "subckt_internal",
+    "attempts": 2,
+    "step_scope_subckts": [
+      "CR9_1",
+      "LG_load_biasp_LV",
+      "LG_load_biasp_LV",
+      "fully_differential_cascode",
+      "fully_differential_cascode",
+      "CR9_1",
+      "CR9_1",
+      "fully_differential_cascode",
+      "fully_differential_cascode"
+    ]
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

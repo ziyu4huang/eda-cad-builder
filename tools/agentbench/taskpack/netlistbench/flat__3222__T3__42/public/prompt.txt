@@ -1,0 +1,53 @@
+SYSTEM:
+```
+You read circuit netlists and answer structured-recognition questions.
+Return only a single JSON object. Do not include any prose, explanations, or markdown code fences in your response.
+```
+
+USER:
+```
+Netlist:
+```spice
+* AnalogGenie circuit id=3222
+M0 net9 net9 VSS VSS NMOS W=720n L=180n
+M1 VOUT1 net9 VSS VSS NMOS W=360n L=360n
+M2 net20 VSS net16 VSS NMOS W=5.76u L=1u
+M3 net11 net23 net16 VSS NMOS W=5.76u L=1u
+M4 net16 net1005 VSS VSS NMOS W=3.84u L=720n
+M5 net9 net11 VDD VDD PMOS W=2.88u L=720n
+M6 VOUT1 net20 VDD VDD PMOS W=2.88u L=720n
+M7 net20 net20 VDD VDD PMOS W=7.68u L=250n
+M8 net11 net11 VDD VDD PMOS W=720n L=720n
+M9 net1005 net1005 VSS VSS NMOS W=360n L=130n
+M10 VB1 net1007 VSS VSS NMOS W=5.76u L=180n
+M11 net1005 VB1 VDD VDD PMOS W=960n L=500n
+M12 VB1 VB1 VDD VDD PMOS W=360n L=720n
+M13 net1007 net1007 VSS VSS NMOS W=1.44u L=720n
+M14 net10 net1007 VSS VSS NMOS W=5.76u L=130n
+M15 net1007 net10 VDD VDD PMOS W=7.68u L=1u
+R0 VDD net1007 82k
+R1 VDD net10 120
+M16 VIN1 VCLK1 net21 VSS NMOS W=1.92u L=720n
+M17 net22 VCLK2 net23 VSS NMOS W=5.76u L=250n
+M18 net22 VCLK1 VSS VSS NMOS W=360n L=180n
+M19 net21 VCLK2 VSS VSS NMOS W=2.88u L=500n
+C0 net23 VOUT1 50f
+C1 net22 net21 500f
+.end
+```
+
+Question:
+Given the netlist below, list all devices/pins connected to net `vb1`.
+
+Return JSON:
+{"node": "vb1", "incidents": [...]}
+
+Format:
+- MOSFET/BJT: use `<device>:<pin>` for each pin connected to `vb1`. MOS pins: S/B/D/G. BJT pins: B/C/E.(does not imply pin order)
+- R/C/L/diode/voltage-source/current-source: use `<device>` only.
+- If one MOSFET/BJT has multiple pins on `vb1`, include each pin separately.
+- Order does not matter.
+
+Example:
+{"node": "out", "incidents": ["M1:D", "M2:G", "R1", "C3"]}
+```

@@ -1,0 +1,161 @@
+{
+  "case_id": "complex_subckt_internal_compound_078",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_3step/cases/complex_subckt_internal_compound_078/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_3step/cases/complex_subckt_internal_compound_078/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=CR5_2] Remove MM5 and insert NMOS device M100 connected to gate net014, source gnd!, bulk gnd! and drain net014, with w=0.5u and l=0.18u. Step 2: [subckt=LG_npmos] Remove device MM4. Step 3: [subckt=CR5_2] Reconnect only the gate of MM4 to gnd!. Return only the resulting SPICE netlist (no explanation).",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_replace",
+        "old_device": "MM5",
+        "new_device": "M100",
+        "new_device_type": "mos",
+        "nodes": [
+          "net014",
+          "net014",
+          "gnd!",
+          "gnd!"
+        ],
+        "model": "NMOS",
+        "params": {
+          "w": "0.5u",
+          "l": "0.18u"
+        },
+        "rule_id": "replace_with_mos",
+        "scope_subckt": "CR5_2"
+      },
+      {
+        "kind": "device_remove",
+        "device": "MM4",
+        "scope_subckt": "LG_npmos"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "MM4",
+        "pin_role": "gate",
+        "old_node": "net014",
+        "new_node": "gnd!",
+        "rule_id": "mos_gate_reconnect_only",
+        "scope_subckt": "CR5_2"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "device",
+        "name": "MM5"
+      },
+      {
+        "scope": "device",
+        "name": "M100"
+      },
+      {
+        "scope": "device",
+        "name": "MM4"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "MM4",
+        "pin_role": "gate"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "device",
+            "name": "MM5"
+          },
+          {
+            "scope": "device",
+            "name": "M100"
+          },
+          {
+            "scope": "device",
+            "name": "MM4"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "MM4",
+            "pin_role": "gate"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l2"
+    ],
+    "difficulty": "L2",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 2824417281,
+    "sequence": [
+      "device_replace",
+      "device_remove",
+      "connectivity_edit"
+    ],
+    "num_steps": 3,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace"
+    ],
+    "scope_mode": "subckt_internal",
+    "attempts": 1,
+    "step_scope_subckts": [
+      "CR5_2",
+      "LG_npmos",
+      "CR5_2"
+    ]
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

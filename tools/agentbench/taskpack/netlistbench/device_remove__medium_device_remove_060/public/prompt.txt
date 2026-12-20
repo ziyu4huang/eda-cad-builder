@@ -1,0 +1,38 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 net17 VDD VDD PMOS W=7.68u L=720n
+M1 net17 net17 VDD VDD PMOS W=360n L=130n
+M2 net9 net12 net13 net22 PMOS W=1.92u L=500n
+M3 net15 VSS net13 net22 PMOS W=7.68u L=720n
+M4 net13 net1004 VDD VDD PMOS W=360n L=180n
+M5 VOUT1 net9 VSS VSS NMOS W=360n L=500n
+M6 net17 net15 VSS VSS NMOS W=480n L=500n
+M7 net9 net9 VSS VSS NMOS W=720n L=180n
+M8 net15 net15 VSS VSS NMOS W=1.44u L=360n
+M9 net1004 net1007 VSS VSS NMOS W=2.88u L=360n
+M10 net1004 net1004 VDD VDD PMOS W=480n L=720n
+R0 net05 VSS 220
+R1 VDD net1007 270
+M11 net1007 net1007 net05 VSS NMOS W=720n L=180n
+M12 VIN1 VCLK1 net11 VSS NMOS W=960n L=360n
+M13 net11 VCLK2 net12 VSS NMOS W=2.88u L=180n
+C0 net12 VOUT1 20f
+C1 net11 VSS 20f
+.end
+
+Instruction:
+Remove device M1.
+```

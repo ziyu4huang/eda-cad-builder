@@ -1,0 +1,43 @@
+SYSTEM:
+```
+You read circuit netlists and answer structured-recognition questions.
+Return only a single JSON object. Do not include any prose, explanations, or markdown code fences in your response.
+```
+
+USER:
+```
+Netlist:
+```spice
+* AnalogGenie circuit id=2948
+M0 VOUT1 net1005 VSS VSS NMOS W=480n L=720n
+M1 net011 VSS net16 VSS NMOS W=3.84u L=180n
+M2 net07 net12 net16 VSS NMOS W=720n L=1u
+M3 net16 net1005 VSS VSS NMOS W=720n L=250n
+M4 net011 net07 VDD VDD PMOS W=960n L=1u
+M5 net07 net07 VDD VDD PMOS W=3.84u L=1u
+M6 VOUT1 net011 VDD VDD PMOS W=2.88u L=180n
+C0 VOUT1 net011 2p
+M7 net1005 net1005 VSS VSS NMOS W=1.44u L=130n
+M8 VB1 net1007 VSS VSS NMOS W=1.92u L=1u
+M9 net1005 VB1 VDD VDD PMOS W=1.92u L=250n
+M10 VB1 VB1 VDD VDD PMOS W=720n L=250n
+M11 net023 net024 net1007 VSS NMOS W=720n L=720n
+M12 net025 net010 net023 VSS NMOS W=1.92u L=130n
+M13 net024 net024 net023 VSS NMOS W=5.76u L=250n
+M14 net010 net010 net025 VSS NMOS W=960n L=720n
+M15 net1007 net1007 VSS VSS NMOS W=7.68u L=130n
+M16 VB2 net025 VSS VSS NMOS W=960n L=180n
+M17 net024 VB2 VDD VDD PMOS W=7.68u L=250n
+M18 net010 VB2 VDD VDD PMOS W=5.76u L=180n
+M19 net1007 VB2 VDD VDD PMOS W=480n L=720n
+M20 VB2 VB2 VDD VDD PMOS W=2.88u L=130n
+M21 VIN1 VCLK1 net11 VSS NMOS W=5.76u L=180n
+M22 net11 VCLK2 net12 VSS NMOS W=1.44u L=360n
+C1 net12 VOUT1 50f
+C2 net11 VSS 500f
+.end
+```
+
+Question:
+Given the netlist below, what are the parameters of device `M18`? Return a JSON object whose keys are parameter names and whose values are their values exactly as they appear. Example: {"W": "2u", "L": "180n"}.
+```

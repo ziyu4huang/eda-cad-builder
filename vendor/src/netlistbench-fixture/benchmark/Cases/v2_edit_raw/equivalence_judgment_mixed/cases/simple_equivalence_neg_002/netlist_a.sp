@@ -1,0 +1,11 @@
+* simple_equivalence_neg_002
+* source_path=corpus/db/simple/296.sp
+M5 VOUT1 VB1 net016 VSS NMOS W=480n L=360n
+M4 net04 VB1 net018 VSS NMOS W=1.44u L=360n
+M3 net016 VIN2 IB1 VSS NMOS W=3.84u L=180n
+M1 net018 VIN1 IB1 VSS NMOS W=7.68u L=130n
+M9 net017 net019 VDD VDD PMOS W=1.44u L=720n
+M8 net019 net019 VDD VDD PMOS W=3.84u L=720n
+M7 VOUT1 net04 net017 VDD PMOS W=2.88u L=250n
+M6 net04 net04 net019 VDD PMOS W=960n L=130n
+.end

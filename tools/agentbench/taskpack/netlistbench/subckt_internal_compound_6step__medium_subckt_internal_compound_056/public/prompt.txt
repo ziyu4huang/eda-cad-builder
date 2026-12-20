@@ -1,0 +1,45 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT single_ended_pmos Vbiasp Vinn Vinp Voutp
+MM9 Voutp net12 gnd! gnd! NMOS W=960n L=1u
+MM8 net12 net12 gnd! gnd! NMOS W=1.44u L=720n
+MM7 Voutp Vinn net10 net14 PMOS W=1.92u L=1u
+MM6 net12 Vinp net10 net14 PMOS W=1.92u L=180n
+MM5 net10 Vbiasp vdd! vdd! PMOS W=960n L=500n
+.ENDS
+.SUBCKT LG_pmos_l1 Biasp Vbiasn Vbiasp
+MM0 Vbiasp Vbiasn gnd! gnd! NMOS W=960n L=720n
+MM8 Vbiasn Vbiasn gnd! gnd! NMOS W=1.92u L=360n
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=1.44u L=500n
+MM10 Vbiasn Biasp vdd! vdd! PMOS W=2.88u L=720n
+.ENDS
+.SUBCKT CR5_2 Vbiasn Vbiasp
+MM5 net014 net014 gnd! gnd! NMOS W=960n L=180n
+MM4 net15 net014 gnd! gnd! NMOS W=720n L=500n
+MM2 Vbiasp Vbiasn net15 gnd! NMOS W=2.88u L=180n
+MM0 Vbiasn Vbiasn gnd! gnd! NMOS W=720n L=360n
+MM6 net014 Vbiasp vdd! vdd! PMOS W=2.88u L=720n
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=720n L=130n
+MM1 Vbiasn Vbiasp vdd! vdd! PMOS W=720n L=720n
+.ENDS
+xiota LG_Vbiasp Vinn Vinp Voutp single_ended_pmos
+xiLG_pmos_l1 Biasp LG_Vbiasn LG_Vbiasp LG_pmos_l1
+xibCR5_2 Biasn Biasp CR5_2
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=single_ended_pmos] Reconnect the source of MM9 to net14. Step 2: [subckt=LG_pmos_l1] Add inductor L100 with inductance 10nH, between Biasp and gnd!. Step 3: [subckt=CR5_2] Between Vbiasp and vdd! add I100 as a current source with current 35uA. Negative direction: towards Vbiasp. Step 4: [subckt=CR5_2] Replace MM6 with transistor M100 on source vdd!, gate Vbiasp, drain net014, bulk vdd!, using NMOS, width 0.5u, and length 2.4e-7. Step 5: [subckt=single_ended_pmos] Move the drain node of MM5 to net12. Step 6: [subckt=CR5_2] Add inductor L100 with inductance 100nH, between net15 and Vbiasp. Apply all steps in order and output only the final netlist.
+```

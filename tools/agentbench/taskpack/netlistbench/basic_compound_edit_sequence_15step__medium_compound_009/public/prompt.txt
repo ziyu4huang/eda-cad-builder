@@ -1,0 +1,46 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net27 net12 VSS VSS NMOS W=360n L=180n
+M1 net21 net12 VSS VSS NMOS W=2.88u L=720n
+M2 net12 net1003 net27 VSS NMOS W=5.76u L=360n
+M3 net20 net1003 net21 VSS NMOS W=7.68u L=180n
+M4 net32 net20 net10 VSS NMOS W=480n L=1u
+M5 net26 net13 net10 VSS NMOS W=1.44u L=1u
+M6 net10 VB2 VSS VSS NMOS W=5.76u L=180n
+M7 net12 VB3 net26 VDD PMOS W=720n L=720n
+M8 net20 VB3 net32 VDD PMOS W=7.68u L=500n
+M9 net32 VB1 VDD VDD PMOS W=1.92u L=130n
+M10 net26 VB1 VDD VDD PMOS W=7.68u L=720n
+M11 net9 net1003 VSS VSS NMOS W=5.76u L=130n
+M12 net1003 net1003 net9 VSS NMOS W=3.84u L=1u
+M13 net1003 net1006 VDD VDD PMOS W=3.84u L=360n
+R0 VB4 VSS 150
+M14 net1006 net12 VB4 VSS NMOS W=480n L=1u
+M15 net12 VB4 VSS VSS NMOS W=7.68u L=1u
+M16 net1006 net1006 VDD VDD PMOS W=7.68u L=360n
+M17 net12 net1006 VDD VDD PMOS W=960n L=500n
+C0 VOUT1 VSS 100f
+C1 VIN1 VSS 2p
+M18 net13 net20 VOUT1 VOUT1 PMOS W=5.76u L=130n
+M19 net10 VCONT1 VIN1 VIN1 PMOS W=960n L=130n
+M20 net13 VCONT3 VSS VSS NMOS W=360n L=180n
+M21 net10 VCONT2 VSS VSS NMOS W=1.92u L=130n
+L0 net10 net13 15n
+.end
+
+Instruction:
+Step 1: Add 0.6V V100 as a voltage source between VB3 and VIN1. Voltage polarity: + at VB3. Step 2: Replace M8 with transistor M100 on source net32, gate VB3, drain net20, bulk VDD, using PMOS, width 0.8u, and length 0.35u. Step 3: Add PMOS transistor M101 with gate VCONT3, drain VIN1, source VDD, bulk VDD, width 0.5u, and length 0.18u. Step 4: Remove device M4. Step 5: Set the length of M11 to 5e-7. Step 6: Insert a NMOS device named M102 with source net1003, drain VB1, bulk VSS, gate VIN1, and with w=4u and l=0.18u. Step 7: Move the gate node of M21 to net1006. Step 8: Remove M14 only. Step 9: Remove C1 and insert resistor R100 with 2.2kOhm. Step 10: Remove M5 only. Step 11: Rename node net13 to netj everywhere it appears in device connections. Step 12: Insert a 2e-12F capacitor named C100 between net1006 and net20. Step 13: Reconnect only the gate of M19 to ctrl_406e3d. Step 14: Delete M15. Step 15: Move the gate node of M0 to ctrl_64d581. Output only the final rewritten netlist.
+```

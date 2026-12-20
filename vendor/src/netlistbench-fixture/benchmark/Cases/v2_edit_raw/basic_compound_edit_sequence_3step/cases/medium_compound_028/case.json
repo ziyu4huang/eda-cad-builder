@@ -1,0 +1,136 @@
+{
+  "case_id": "medium_compound_028",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/basic_compound_edit_sequence_3step/cases/medium_compound_028/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/basic_compound_edit_sequence_3step/cases/medium_compound_028/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Step 1: Change M2 gate connection to net024. Step 2: Update transistor M7 so that L=0.00000024. Step 3: Delete M17. Output only the final rewritten netlist.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_pin_reconnect",
+        "device": "M2",
+        "pin_role": "gate",
+        "old_node": "net1005",
+        "new_node": "net024",
+        "rule_id": "mos_gate_reconnect_only"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "M7",
+        "param": "l",
+        "old_value": "130n",
+        "new_value": "0.00000024",
+        "rule_id": "mos_length"
+      },
+      {
+        "kind": "device_remove",
+        "device": "M17"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "instance_pin",
+        "instance_id": "M2",
+        "pin_role": "gate"
+      },
+      {
+        "scope": "device",
+        "name": "M7"
+      },
+      {
+        "scope": "device",
+        "name": "M17"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "instance_pin",
+            "instance_id": "M2",
+            "pin_role": "gate"
+          },
+          {
+            "scope": "device",
+            "name": "M7"
+          },
+          {
+            "scope": "device",
+            "name": "M17"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l2"
+    ],
+    "difficulty": "L2",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 3777611571,
+    "sequence": [
+      "connectivity_edit",
+      "parameter_edit",
+      "device_remove"
+    ],
+    "num_steps": 3,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace",
+      "rename_propagation"
+    ],
+    "scope_mode": "flat",
+    "attempts": 1
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

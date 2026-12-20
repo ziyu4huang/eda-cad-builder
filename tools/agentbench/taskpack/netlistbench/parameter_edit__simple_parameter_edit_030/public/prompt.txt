@@ -1,0 +1,26 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+C0 net22 VSS 50f
+M3 net18 net19 net22 VSS NMOS W=5.76u L=180n
+M2 net19 net19 net18 VSS NMOS W=3.84u L=500n
+M1 net18 net18 VSS VSS NMOS W=960n L=130n
+M0 IB1 net22 VSS VSS NMOS W=480n L=250n
+R0 VDD net19 1.5k
+.end
+
+Instruction:
+Update transistor M1 so that W=4e-6.
+```

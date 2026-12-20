@@ -1,0 +1,16 @@
+* medium_connectivity_edit_035
+* source_path=corpus/db/medium/953.sp
+M3 VOUT1 net13 VDD VDD PMOS W=720n L=1u
+M2 VOUT2 net13 VDD VDD PMOS W=1.44u L=1u
+M1 net30 net30 VDD VDD PMOS W=960n L=360n
+M0 net13 net13 VDD VDD PMOS W=1.44u L=130n
+M10 IB1 net29 VSS VSS NMOS W=5.76u L=1u
+M9 net15 net29 VSS VSS NMOS W=1.92u L=250n
+M8 net26 net29 VSS net20 NMOS W=1.44u L=720n
+M7 VOUT1 VIN2 net26 VSS NMOS W=480n L=720n
+M6 VOUT2 VIN1 net26 VSS NMOS W=960n L=180n
+M5 net30 net20 net15 VSS NMOS W=2.88u L=1u
+M4 net13 VCM1 net15 VSS NMOS W=960n L=1u
+R1 VOUT1 net20 390
+R0 VOUT2 net20 1.8k
+.end

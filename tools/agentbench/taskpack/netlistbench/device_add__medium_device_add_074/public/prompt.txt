@@ -1,0 +1,30 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M3 VOUT1 net17 VDD VDD PMOS W=2.88u L=720n
+M2 net17 IB1 VDD VDD PMOS W=480n L=720n
+M1 net11 IB1 VDD VDD PMOS W=480n L=130n
+M0 IB1 IB1 VDD VDD PMOS W=480n L=250n
+M6 VOUT1 net11 VSS VSS NMOS W=3.84u L=180n
+M5 net17 VIN1 VSS VSS NMOS W=360n L=250n
+M4 net11 VIN1 VSS VSS NMOS W=1.92u L=500n
+C1 net17 VIN1 20f
+C0 net11 VIN1 10p
+R0 VOUT1 VSS 47k
+.end
+
+Instruction:
+Insert a 0.4pF capacitor named C100 between VOUT1 and VSS.
+```

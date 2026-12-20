@@ -1,0 +1,97 @@
+{
+  "format": "spice_ir_v0",
+  "devices": {
+    "M1": {
+      "kind": "mos",
+      "name": "M1",
+      "nodes": [
+        "iout2",
+        "vin1",
+        "net15",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "960n",
+          "numeric": "9.6E-7"
+        },
+        "l": {
+          "raw": "250n",
+          "numeric": "2.5E-7"
+        }
+      }
+    },
+    "M0": {
+      "kind": "mos",
+      "name": "M0",
+      "nodes": [
+        "iout1",
+        "vin2",
+        "net13",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "2.88u",
+          "numeric": "0.00000288"
+        },
+        "l": {
+          "raw": "250n",
+          "numeric": "2.5E-7"
+        }
+      }
+    },
+    "C1": {
+      "kind": "capacitor",
+      "name": "C1",
+      "nodes": [
+        "iout1",
+        "vin1"
+      ],
+      "value": {
+        "raw": "100f",
+        "numeric": "1E-13"
+      }
+    },
+    "C0": {
+      "kind": "capacitor",
+      "name": "C0",
+      "nodes": [
+        "iout2",
+        "vin2"
+      ],
+      "value": {
+        "raw": "50f",
+        "numeric": "5E-14"
+      }
+    },
+    "L1": {
+      "kind": "inductor",
+      "name": "L1",
+      "nodes": [
+        "vss",
+        "net15"
+      ],
+      "value": {
+        "raw": "4.7n",
+        "numeric": "4.7E-9"
+      }
+    },
+    "L0": {
+      "kind": "inductor",
+      "name": "L0",
+      "nodes": [
+        "net13",
+        "vss"
+      ],
+      "value": {
+        "raw": "47n",
+        "numeric": "4.7E-8"
+      }
+    }
+  },
+  "directives": [],
+  "subckts": {}
+}

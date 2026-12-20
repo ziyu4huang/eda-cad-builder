@@ -1,0 +1,29 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M1 net15 net14 VSS VSS NMOS W=2.88u L=720n
+L2 net12 net15 15n
+L1 net14 net16 33n
+L0 net16 net15 6.8n
+C3 net12 net14 100f
+C2 net12 net15 1p
+C1 net14 net16 20f
+C0 net16 net15 1p
+M0 net16 net12 VDD VDD PMOS W=1.44u L=130n
+.end
+
+Instruction:
+Step 1: Add inductor L100 with inductance 47nH, between VDD and net14. Step 2: Change the connection of M1 terminal source to VDD. Step 3: Between net16 and VDD add I100 as a current source with current 75uA. Negative direction: towards net16. Step 4: Delete C0. Step 5: Add M100 as a MOS transistor with width 4u, and length 0.18u and with bulk 0, source net16, drain VSS, gate net14. Transistor type is NMOS. Step 6: Update C3 so that its capacitance is 1e-12F. Step 7: Add 1.8V V100 as a voltage source between net14 and 0. Voltage polarity: + at net14. Step 8: Change the connection of C2 from net15 to net14. Step 9: Add capacitor C100 with capacitance 0.4pF, between VSS and net15. Step 10: Remove M0 only. Step 11: Add inductor L101 with inductance 1nH, between net15 and net12. Step 12: Replace L2 with a capacitor C101 with capacitance 2e-12F. Step 13: Between net16 and 0 add 0.4pF capacitor C102. Step 14: Remove C1 only. Step 15: Remove L0 and insert inductor L102 with 22nH inductance. Return only the resulting SPICE netlist (no explanation).
+```

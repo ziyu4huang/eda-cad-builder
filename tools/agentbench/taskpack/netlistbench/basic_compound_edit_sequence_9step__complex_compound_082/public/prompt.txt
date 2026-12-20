@@ -1,0 +1,36 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 vdd! vdd! PMOS W=5.76u L=180n
+M1 net2 net3 vdd! vdd! PMOS W=720n L=1u
+M2 net1 net3 vdd! vdd! PMOS W=720n L=180n
+M3 net4 net2 vdd! vdd! PMOS W=480n L=130n
+M4 net0 net5 gnd! gnd! NMOS W=5.76u L=250n
+M5 net2 net6 net7 gnd! NMOS W=2.88u L=720n
+M6 net1 net8 net7 gnd! NMOS W=960n L=500n
+M7 net7 net5 gnd! gnd! NMOS W=360n L=250n
+M8 net4 net5 gnd! gnd! NMOS W=960n L=180n
+M9 net5 net5 gnd! gnd! NMOS W=2.88u L=250n
+M10 net3 net9 gnd! gnd! NMOS W=960n L=180n
+M11 net9 net9 gnd! gnd! NMOS W=5.76u L=500n
+M12 net5 net3 vdd! vdd! PMOS W=5.76u L=250n
+M13 net3 net3 vdd! vdd! PMOS W=480n L=180n
+M14 net9 net10 vdd! vdd! PMOS W=3.84u L=500n
+M15 net10 net10 net11 vdd! PMOS W=7.68u L=1u
+.end
+
+Instruction:
+Step 1: Add capacitor C100 with capacitance 2e-12F, between net2 and gnd!. Step 2: Move the bulk node of M13 to net7. Step 3: Rename node net10 to netg everywhere it appears in device connections. Step 4: Remove M11 only. Step 5: Add PMOS transistor M100 with gate net6, drain net9, source net8, bulk vdd!, width 0.5u, and length 0.35u. Step 6: Update transistor M6 so that W=5e-7. Step 7: Move the drain node of M1 to net8. Step 8: Remove M10 and insert PMOS device M101 connected to gate net9, source gnd!, bulk gnd! and drain net3, with w=1u and l=0.24u. Step 9: Reconnect only the bulk of M0 to netg. Apply all steps in order and output only the final netlist.
+```

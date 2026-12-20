@@ -1,0 +1,146 @@
+{
+  "case_id": "complex_subckt_internal_compound_075",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_3step/cases/complex_subckt_internal_compound_075/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_3step/cases/complex_subckt_internal_compound_075/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=fully_differential_miller_compensated] Add 1.8V V100 as a voltage source between net22 and Voutp. Voltage polarity: + at net22. Step 2: [subckt=fully_differential_miller_compensated] Reconnect only the gate of MM4 to net15. Step 3: [subckt=LG_pmos_l1] Delete MM0. Output only the final rewritten netlist.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_add",
+        "device": "V100",
+        "device_type": "voltage_source",
+        "nodes": [
+          "net22",
+          "Voutp"
+        ],
+        "value": "1.8",
+        "rule_id": "add_voltage_source",
+        "scope_subckt": "fully_differential_miller_compensated"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "MM4",
+        "pin_role": "gate",
+        "old_node": "Vbiasn",
+        "new_node": "net15",
+        "rule_id": "mos_gate_reconnect_only",
+        "scope_subckt": "fully_differential_miller_compensated"
+      },
+      {
+        "kind": "device_remove",
+        "device": "MM0",
+        "scope_subckt": "LG_pmos_l1"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "device",
+        "name": "V100"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "MM4",
+        "pin_role": "gate"
+      },
+      {
+        "scope": "device",
+        "name": "MM0"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "device",
+            "name": "V100"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "MM4",
+            "pin_role": "gate"
+          },
+          {
+            "scope": "device",
+            "name": "MM0"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l2"
+    ],
+    "difficulty": "L2",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 2824417281,
+    "sequence": [
+      "device_add",
+      "connectivity_edit",
+      "device_remove"
+    ],
+    "num_steps": 3,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace"
+    ],
+    "scope_mode": "subckt_internal",
+    "attempts": 1,
+    "step_scope_subckts": [
+      "fully_differential_miller_compensated",
+      "fully_differential_miller_compensated",
+      "LG_pmos_l1"
+    ]
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

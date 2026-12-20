@@ -1,0 +1,31 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 vdd! vdd! PMOS W=1.44u L=180n
+M1 net2 net1 vdd! vdd! PMOS W=1.92u L=360n
+M2 net3 net4 gnd! gnd! NMOS W=960n L=720n
+M3 net0 net5 net3 gnd! NMOS W=7.68u L=1u
+M4 net2 net6 net3 gnd! NMOS W=720n L=130n
+M5 net4 net4 gnd! gnd! NMOS W=360n L=180n
+M6 net4 net7 vdd! vdd! PMOS W=480n L=500n
+M7 net7 net8 net9 gnd! NMOS W=720n L=360n
+M8 net8 net9 gnd! gnd! NMOS W=7.68u L=180n
+M9 net7 net7 vdd! vdd! PMOS W=7.68u L=500n
+M10 net8 net7 vdd! vdd! PMOS W=360n L=180n
+.end
+
+Instruction:
+Step 1: Remove M3 only. Step 2: Between net3 and net2 add V100 with 0.9V voltage as a voltage source. net2 is the positive terminal. Step 3: Move the source node of M1 to ctrl_abaad9. Apply all steps in order and output only the final netlist.
+```

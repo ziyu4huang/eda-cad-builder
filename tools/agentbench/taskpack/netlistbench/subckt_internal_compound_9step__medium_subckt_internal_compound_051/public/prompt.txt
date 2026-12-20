@@ -1,0 +1,43 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT fully_differential_cascode_pmos Vbiasn1 Vbiasn2 Vbiasp Vinn Vinp
+MM1 Voutp2 Vbiasn2 net17 gnd! NMOS W=2.88u L=500n
+MM0 Voutp1 Vbiasn2 net18 gnd! NMOS W=2.88u L=250n
+MM9 net18 Vbiasn1 gnd! gnd! NMOS W=5.76u L=250n
+MM8 net17 Vbiasn1 gnd! gnd! NMOS W=1.92u L=1u
+MM5 net13 Vbiasp vdd! vdd! PMOS W=480n L=720n
+MM7 Voutp1 Vinn net13 net20 PMOS W=5.76u L=360n
+MM6 Voutp2 Vinp net13 net20 PMOS W=3.84u L=500n
+.ENDS
+.SUBCKT LG_load_biasn Vbiasn1 Vbiasn2 Biasp
+MM15 Vbiasn2 Vbiasn2 Vbiasn1 gnd! NMOS W=960n L=250n
+MM13 Vbiasn1 Vbiasn1 gnd! gnd! NMOS W=2.88u L=130n
+MM14 Vbiasn2 Biasp vdd! vdd! PMOS W=7.68u L=130n
+.ENDS
+.SUBCKT CR13_2 Vbiasn Vbiasp
+MM2 Vbiasp Vbiasn gnd! gnd! NMOS W=3.84u L=720n
+MM0 Vbiasn Vbiasn gnd! gnd! NMOS W=1.92u L=500n
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=960n L=1u
+MM1 Vbiasn Vbiasp vdd! vdd! PMOS W=1.44u L=500n
+.ENDS
+xiota LG_Vbiasn1 LG_Vbiasn2 LG_Vbiasp Vinn Vinp fully_differential_cascode_pmos
+xiLG_load_biasn Biasp LG_Vbiasn1 LG_Vbiasn2 LG_load_biasn
+xibCR13_2 Biasn Biasp CR13_2
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=LG_load_biasn] Remove MM15 only. Step 2: [subckt=fully_differential_cascode_pmos] Add 20uA I100 as a current source between Vbiasn2 and Voutp1. Positive direction: towards Vbiasn2. Step 3: [subckt=fully_differential_cascode_pmos] Change MM8 gate connection to net18. Step 4: [subckt=CR13_2] Insert a 4.7kOhm resistor named R100 between vdd! and Vbiasp. Step 5: [subckt=LG_load_biasn] Remove device MM13. Step 6: [subckt=LG_load_biasn] Replace MM14 with transistor M100 on source vdd!, gate Biasp, drain Vbiasn2, bulk vdd!, using PMOS, width 1u, and length 0.18u. Step 7: [subckt=fully_differential_cascode_pmos] Update transistor MM9 so that L=0.35u. Step 8: [subckt=fully_differential_cascode_pmos] Move the bulk node of MM6 to Voutp1. Step 9: [subckt=CR13_2] Remove MM1 and insert PMOS device M100 connected to gate Vbiasp, source vdd!, bulk vdd! and drain Vbiasn, with w=2e-6 and l=0.18u. Apply all steps in order and output only the final netlist.
+```

@@ -1,0 +1,43 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 vdd! vdd! PMOS W=1.92u L=130n
+M1 net1 net1 vdd! vdd! PMOS W=480n L=1u
+M2 net2 net3 net4 net5 PMOS W=3.84u L=360n
+M3 net6 net7 net4 net5 PMOS W=5.76u L=720n
+M4 net4 net8 vdd! vdd! PMOS W=1.92u L=720n
+M5 net0 net2 gnd! gnd! NMOS W=1.92u L=500n
+M6 net1 net6 gnd! gnd! NMOS W=3.84u L=360n
+M7 net2 net2 gnd! gnd! NMOS W=480n L=720n
+M8 net6 net6 gnd! gnd! NMOS W=360n L=1u
+M9 net8 net9 gnd! gnd! NMOS W=480n L=1u
+M10 net9 net9 gnd! gnd! NMOS W=2.88u L=360n
+M11 net8 net8 vdd! vdd! PMOS W=360n L=180n
+M12 net9 net10 vdd! vdd! PMOS W=720n L=130n
+M13 net11 net12 net13 gnd! NMOS W=7.68u L=180n
+M14 net14 net15 net11 gnd! NMOS W=360n L=360n
+M15 net12 net12 net11 gnd! NMOS W=3.84u L=130n
+M16 net15 net15 net14 gnd! NMOS W=1.44u L=500n
+M17 net13 net13 gnd! gnd! NMOS W=360n L=360n
+M18 net10 net14 gnd! gnd! NMOS W=360n L=250n
+M19 net12 net10 vdd! vdd! PMOS W=1.44u L=180n
+M20 net15 net10 vdd! vdd! PMOS W=3.84u L=180n
+M21 net13 net10 vdd! vdd! PMOS W=3.84u L=720n
+M22 net10 net10 vdd! vdd! PMOS W=480n L=500n
+.end
+
+Instruction:
+Step 1: Reconnect only the bulk of M3 to ctrl_57ff96. Step 2: Replace M16 with transistor M100 on source net14, gate net15, drain net15, bulk gnd!, using PMOS, width 0.5u, and length 0.35u. Step 3: Rename node net8 to netz everywhere it appears in device connections. Return only the resulting SPICE netlist (no explanation).
+```

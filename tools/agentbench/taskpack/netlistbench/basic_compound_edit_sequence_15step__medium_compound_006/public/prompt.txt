@@ -1,0 +1,34 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 net2 gnd! NMOS W=7.68u L=130n
+M1 net3 net1 net4 gnd! NMOS W=480n L=720n
+M2 net4 net0 gnd! gnd! NMOS W=360n L=130n
+M3 net2 net0 gnd! gnd! NMOS W=3.84u L=1u
+M4 net5 net6 vdd! vdd! PMOS W=7.68u L=130n
+M5 net3 net7 net5 net8 PMOS W=960n L=720n
+M6 net0 net9 net5 net8 PMOS W=360n L=500n
+M7 net10 net11 gnd! gnd! NMOS W=3.84u L=720n
+M8 net11 net11 net10 gnd! NMOS W=720n L=130n
+M9 net11 net1 vdd! vdd! PMOS W=1.44u L=250n
+M10 net11 net12 gnd! gnd! NMOS W=5.76u L=180n
+M11 net12 net12 gnd! gnd! NMOS W=3.84u L=500n
+M12 net11 net11 vdd! vdd! PMOS W=7.68u L=720n
+M13 net12 net11 vdd! vdd! PMOS W=2.88u L=720n
+.end
+
+Instruction:
+Step 1: Between net3 and net0 add V100 with 0.6V voltage as a voltage source. net0 is the positive terminal. Step 2: Update transistor M7 so that L=0.00000018. Step 3: Update transistor M3 so that W=0.5u. Step 4: Remove M1 only. Step 5: Between net5 and gnd! add 47nH inductor L100. Step 6: Reconnect only the gate of M2 to ctrl_ff7821. Step 7: Between net7 and gnd! add 17Ohm resistor R100. Step 8: Between vdd! and net6 add 3pF capacitor C100. Step 9: Change the width of transistor M0 to 0.000001. Step 10: Substitute M8 with MOS transistor M100 with width 0.8u and length 0.24u PMOS. Connect source to net10, gate to net11, drain to net11 and bulk to gnd!. Step 11: Update transistor M6 so that W=1e-6. Step 12: Change M9 bulk connection to ctrl_a84ffe. Step 13: Change the connection of M4 terminal drain to ctrl_92b024. Step 14: Between ctrl_ff7821 and vdd! add V101 with 0.6V voltage as a voltage source. vdd! is the positive terminal. Step 15: Change the width of transistor M13 to 0.000002. Output only the final rewritten netlist.
+```

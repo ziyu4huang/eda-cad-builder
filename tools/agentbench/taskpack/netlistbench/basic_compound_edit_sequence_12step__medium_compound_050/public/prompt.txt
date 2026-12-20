@@ -1,0 +1,33 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 net2 net3 PMOS W=960n L=1u
+M1 net4 net5 net2 net3 PMOS W=1.44u L=500n
+M2 net2 net6 vdd! vdd! PMOS W=480n L=180n
+M3 net0 net7 gnd! gnd! NMOS W=3.84u L=180n
+M4 net4 net7 gnd! gnd! NMOS W=720n L=500n
+M5 net7 net7 gnd! gnd! NMOS W=5.76u L=360n
+M6 net6 net8 gnd! gnd! NMOS W=960n L=1u
+M7 net7 net6 vdd! vdd! PMOS W=360n L=1u
+M8 net6 net6 vdd! vdd! PMOS W=2.88u L=180n
+M9 net9 net9 vdd! vdd! PMOS W=480n L=250n
+M10 net8 net9 vdd! vdd! PMOS W=1.44u L=360n
+M11 net8 net8 gnd! gnd! NMOS W=1.44u L=250n
+M12 net9 net8 net10 gnd! NMOS W=360n L=500n
+.end
+
+Instruction:
+Step 1: Set the length of M1 to 2.4e-7. Step 2: Change all device-connection references of node net7 to netl. Step 3: Update transistor M11 so that W=1u. Step 4: Change the width of transistor M8 to 0.0000005. Step 5: Change the width of transistor M0 to 4e-6. Step 6: Insert a 10nH inductor named L100 between net3 and net9. Step 7: Remove device M9. Step 8: Between gnd! and net0 add V100 with 1.2V voltage as a voltage source. net0 is the positive terminal. Step 9: Update transistor M12 so that W=0.000004. Step 10: Change the width of transistor M10 to 0.000004. Step 11: Delete M2. Step 12: Delete M6. Output only the final rewritten netlist.
+```

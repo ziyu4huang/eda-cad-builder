@@ -1,0 +1,25 @@
+SYSTEM:
+```
+You read circuit netlists and answer structured-recognition questions.
+Return only a single JSON object. Do not include any prose, explanations, or markdown code fences in your response.
+```
+
+USER:
+```
+Netlist:
+```spice
+* AnalogGenie circuit id=413
+M1 VOUT1 net32 VSS VSS NMOS W=360n L=360n
+M0 net32 VOUT1 VSS VSS NMOS W=7.68u L=1u
+R1 VDD VOUT1 1.5k
+R0 VDD net32 820
+C1 VDD VOUT1 100f
+C0 VDD net32 50f
+L1 VDD VOUT1 22n
+L0 VDD net32 3.3n
+.end
+```
+
+Question:
+Given the netlist below, what are the parameters of device `M1`? Return a JSON object whose keys are parameter names and whose values are their values exactly as they appear. Example: {"W": "2u", "L": "180n"}.
+```

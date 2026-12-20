@@ -1,0 +1,357 @@
+{
+  "case_id": "medium_compound_011",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/basic_compound_edit_sequence_12step/cases/medium_compound_011/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/basic_compound_edit_sequence_12step/cases/medium_compound_011/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Step 1: Add inductor L100 with inductance 1nH, between net14 and net16. Step 2: Substitute C2 with capacitor C100 with capacitance 2pF. Step 3: Set the length of M1 to 1.8e-7. Step 4: Between net15 and net14 add 3pF capacitor C101. Step 5: Reconnect C3 from net14 to ctrl_9d73a1. Step 6: Between net16 and 0 add 2e-12F capacitor C102. Step 7: Replace L1 with a 2e4Ohm resistor R100. Step 8: Reconnect C1 from net14 to net12. Step 9: Remove C0 and insert voltage source V100 with 0.6V. Voltage polarity: - at net15. Step 10: Insert a 4.7kOhm resistor named R101 between net15 and ctrl_9d73a1. Step 11: Reconnect L0 from net15 to ctrl_86fbab. Step 12: Replace L2 with a 47kOhm resistor R102. Apply all steps in order and output only the final netlist.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_add",
+        "device": "L100",
+        "device_type": "inductor",
+        "nodes": [
+          "net14",
+          "net16"
+        ],
+        "value": "1n",
+        "rule_id": "add_inductor"
+      },
+      {
+        "kind": "device_replace",
+        "old_device": "C2",
+        "new_device": "C100",
+        "new_device_type": "capacitor",
+        "nodes": [
+          "net12",
+          "net15"
+        ],
+        "value": "2p",
+        "rule_id": "replace_with_capacitor"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "M1",
+        "param": "l",
+        "old_value": "720n",
+        "new_value": "1.8e-7",
+        "rule_id": "mos_length"
+      },
+      {
+        "kind": "device_add",
+        "device": "C101",
+        "device_type": "capacitor",
+        "nodes": [
+          "net15",
+          "net14"
+        ],
+        "value": "3p",
+        "rule_id": "add_capacitor"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "C3",
+        "pin_role": "terminal_2",
+        "old_node": "net14",
+        "new_node": "ctrl_9d73a1",
+        "rule_id": "two_terminal_reconnect"
+      },
+      {
+        "kind": "device_add",
+        "device": "C102",
+        "device_type": "capacitor",
+        "nodes": [
+          "net16",
+          "0"
+        ],
+        "value": "2e-12",
+        "rule_id": "add_capacitor"
+      },
+      {
+        "kind": "device_replace",
+        "old_device": "L1",
+        "new_device": "R100",
+        "new_device_type": "resistor",
+        "nodes": [
+          "net14",
+          "net16"
+        ],
+        "value": "2e4",
+        "rule_id": "replace_with_resistor"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "C1",
+        "pin_role": "terminal_1",
+        "old_node": "net14",
+        "new_node": "net12",
+        "rule_id": "two_terminal_reconnect"
+      },
+      {
+        "kind": "device_replace",
+        "old_device": "C0",
+        "new_device": "V100",
+        "new_device_type": "voltage_source",
+        "nodes": [
+          "net16",
+          "net15"
+        ],
+        "value": "0.6",
+        "rule_id": "replace_with_voltage_source"
+      },
+      {
+        "kind": "device_add",
+        "device": "R101",
+        "device_type": "resistor",
+        "nodes": [
+          "net15",
+          "ctrl_9d73a1"
+        ],
+        "value": "4.7k",
+        "rule_id": "add_resistor"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "L0",
+        "pin_role": "terminal_2",
+        "old_node": "net15",
+        "new_node": "ctrl_86fbab",
+        "rule_id": "two_terminal_reconnect"
+      },
+      {
+        "kind": "device_replace",
+        "old_device": "L2",
+        "new_device": "R102",
+        "new_device_type": "resistor",
+        "nodes": [
+          "net12",
+          "net15"
+        ],
+        "value": "47k",
+        "rule_id": "replace_with_resistor"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "device",
+        "name": "L100"
+      },
+      {
+        "scope": "device",
+        "name": "C2"
+      },
+      {
+        "scope": "device",
+        "name": "C100"
+      },
+      {
+        "scope": "device",
+        "name": "M1"
+      },
+      {
+        "scope": "device",
+        "name": "C101"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "C3",
+        "pin_role": "terminal_2"
+      },
+      {
+        "scope": "device",
+        "name": "C102"
+      },
+      {
+        "scope": "device",
+        "name": "L1"
+      },
+      {
+        "scope": "device",
+        "name": "R100"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "C1",
+        "pin_role": "terminal_1"
+      },
+      {
+        "scope": "device",
+        "name": "C0"
+      },
+      {
+        "scope": "device",
+        "name": "V100"
+      },
+      {
+        "scope": "device",
+        "name": "R101"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "L0",
+        "pin_role": "terminal_2"
+      },
+      {
+        "scope": "device",
+        "name": "L2"
+      },
+      {
+        "scope": "device",
+        "name": "R102"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "device",
+            "name": "L100"
+          },
+          {
+            "scope": "device",
+            "name": "C2"
+          },
+          {
+            "scope": "device",
+            "name": "C100"
+          },
+          {
+            "scope": "device",
+            "name": "M1"
+          },
+          {
+            "scope": "device",
+            "name": "C101"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "C3",
+            "pin_role": "terminal_2"
+          },
+          {
+            "scope": "device",
+            "name": "C102"
+          },
+          {
+            "scope": "device",
+            "name": "L1"
+          },
+          {
+            "scope": "device",
+            "name": "R100"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "C1",
+            "pin_role": "terminal_1"
+          },
+          {
+            "scope": "device",
+            "name": "C0"
+          },
+          {
+            "scope": "device",
+            "name": "V100"
+          },
+          {
+            "scope": "device",
+            "name": "R101"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "L0",
+            "pin_role": "terminal_2"
+          },
+          {
+            "scope": "device",
+            "name": "L2"
+          },
+          {
+            "scope": "device",
+            "name": "R102"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l3"
+    ],
+    "difficulty": "L3",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 1360404148,
+    "sequence": [
+      "device_add",
+      "device_replace",
+      "parameter_edit",
+      "device_add",
+      "connectivity_edit",
+      "device_add",
+      "device_replace",
+      "connectivity_edit",
+      "device_replace",
+      "device_add",
+      "connectivity_edit",
+      "device_replace"
+    ],
+    "num_steps": 12,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace",
+      "rename_propagation"
+    ],
+    "scope_mode": "flat",
+    "attempts": 51
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

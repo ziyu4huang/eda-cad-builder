@@ -1,0 +1,149 @@
+{
+  "case_id": "complex_compound_069",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/basic_compound_edit_sequence_3step/cases/complex_compound_069/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/basic_compound_edit_sequence_3step/cases/complex_compound_069/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Step 1: Add M100 as a MOS transistor with width 1u, and length 2.4e-7 and with bulk vdd!, source gnd!, drain gnd!, gate net7. Transistor type is PMOS. Step 2: Reconnect the drain of M3 to ctrl_699feb. Step 3: Set the width of M12 to 5e-7. Return only the resulting SPICE netlist (no explanation).",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_add",
+        "device": "M100",
+        "device_type": "mos",
+        "nodes": [
+          "gnd!",
+          "net7",
+          "gnd!",
+          "vdd!"
+        ],
+        "model": "PMOS",
+        "params": {
+          "w": "1u",
+          "l": "2.4e-7"
+        },
+        "rule_id": "add_mos"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "M3",
+        "pin_role": "drain",
+        "old_node": "net1",
+        "new_node": "ctrl_699feb",
+        "rule_id": "mos_pin_reconnect"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "M12",
+        "param": "w",
+        "old_value": "1.92u",
+        "new_value": "5e-7",
+        "rule_id": "mos_width"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "device",
+        "name": "M100"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "M3",
+        "pin_role": "drain"
+      },
+      {
+        "scope": "device",
+        "name": "M12"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "device",
+            "name": "M100"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "M3",
+            "pin_role": "drain"
+          },
+          {
+            "scope": "device",
+            "name": "M12"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l2"
+    ],
+    "difficulty": "L2",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 3777611571,
+    "sequence": [
+      "device_add",
+      "connectivity_edit",
+      "parameter_edit"
+    ],
+    "num_steps": 3,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace",
+      "rename_propagation"
+    ],
+    "scope_mode": "flat",
+    "attempts": 1
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

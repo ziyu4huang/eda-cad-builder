@@ -1,0 +1,40 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 net23 net11 net18 PMOS W=3.84u L=250n
+M1 net13 VSS net11 net18 PMOS W=720n L=130n
+M2 net11 net1004 VDD VDD PMOS W=480n L=1u
+M3 VOUT1 net17 net20 VSS NMOS W=360n L=130n
+M4 net13 net17 net19 VSS NMOS W=960n L=720n
+M5 net20 net13 VSS VSS NMOS W=7.68u L=250n
+M6 net19 net13 VSS VSS NMOS W=720n L=720n
+M7 net1004 net1007 VSS VSS NMOS W=720n L=720n
+M8 net1004 net1004 VDD VDD PMOS W=3.84u L=500n
+M9 VB1 VB1 VDD VDD PMOS W=2.88u L=500n
+M10 net1007 VB1 VDD VDD PMOS W=960n L=180n
+R0 net15 VSS 82k
+M11 net1007 net1007 VSS VSS NMOS W=1.44u L=1u
+M12 VB1 net1007 net15 VSS NMOS W=480n L=250n
+M13 VIN1 VCLK1 net21 VSS NMOS W=7.68u L=130n
+M14 net22 VCLK2 net23 VSS NMOS W=720n L=1u
+M15 net22 VCLK1 VSS VSS NMOS W=360n L=360n
+M16 net21 VCLK2 VSS VSS NMOS W=360n L=1u
+C0 net23 VOUT1 2p
+C1 net22 net21 10p
+.end
+
+Instruction:
+Step 1: Rename node VB1 to nete everywhere it appears in device connections. Step 2: Move the gate node of M1 to ctrl_9514e1. Step 3: Delete M6. Step 4: Rename node net1004 to netd everywhere it appears in device connections. Step 5: Remove M14 and insert NMOS device M100 connected to gate VCLK2, source net23, bulk VSS and drain net22, with w=0.35u and l=2.4e-7. Step 6: Between net15 and net17 add 3pF capacitor C100. Step 7: Remove M11 only. Step 8: Remove M5 and insert PMOS device M101 connected to gate net13, source VSS, bulk VSS and drain net20, with w=8u and l=0.5u. Step 9: Substitute M0 with MOS transistor M102 with width 2e-6 and length 2.4e-7 NMOS. Connect source to net11, gate to net23, drain to VOUT1 and bulk to net18. Step 10: Substitute M13 with MOS transistor M103 with width 8u and length 0.24u PMOS. Connect source to net21, gate to VCLK1, drain to VIN1 and bulk to VSS. Step 11: Delete M4. Step 12: Substitute M15 with MOS transistor M104 with width 8u and length 0.35u NMOS. Connect source to VSS, gate to VCLK1, drain to net22 and bulk to VSS. Output only the final rewritten netlist.
+```

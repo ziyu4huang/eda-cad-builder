@@ -1,0 +1,35 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 net2 net3 PMOS W=1.44u L=360n
+M1 net4 net5 net2 net3 PMOS W=2.88u L=720n
+M2 net2 net6 vdd! vdd! PMOS W=480n L=360n
+M3 net0 net7 gnd! gnd! NMOS W=480n L=720n
+M4 net4 net7 gnd! gnd! NMOS W=1.44u L=180n
+M5 net7 net7 gnd! gnd! NMOS W=1.92u L=360n
+M6 net6 net8 gnd! gnd! NMOS W=7.68u L=180n
+M7 net8 net8 gnd! gnd! NMOS W=1.44u L=720n
+M8 net7 net6 vdd! vdd! PMOS W=2.88u L=500n
+M9 net6 net6 vdd! vdd! PMOS W=3.84u L=500n
+M10 net8 net9 vdd! vdd! PMOS W=960n L=130n
+M11 net9 net10 gnd! gnd! NMOS W=480n L=500n
+M12 net11 net10 gnd! gnd! NMOS W=5.76u L=500n
+M13 net9 net9 vdd! vdd! PMOS W=5.76u L=250n
+M14 net10 net9 vdd! vdd! PMOS W=480n L=360n
+.end
+
+Instruction:
+Step 1: Substitute M9 with MOS transistor M100 with width 0.5u and length 0.5u NMOS. Connect source to vdd!, gate to net6, drain to net6 and bulk to vdd!. Step 2: Substitute M12 with MOS transistor M101 with width 1u and length 0.35u NMOS. Connect source to gnd!, gate to net10, drain to net11 and bulk to gnd!. Step 3: Substitute M7 with MOS transistor M102 with width 8u and length 2.4e-7 NMOS. Connect source to gnd!, gate to net8, drain to net8 and bulk to gnd!. Step 4: Between gnd! and net8 add V100 with 1.8V voltage as a voltage source. net8 is the positive terminal. Step 5: Remove M2 only. Step 6: Substitute M8 with MOS transistor M103 with width 0.35u and length 0.18u PMOS. Connect source to vdd!, gate to net6, drain to net7 and bulk to vdd!. Step 7: Move the source node of M1 to net11. Step 8: Substitute M14 with MOS transistor M104 with width 0.8u and length 0.18u NMOS. Connect source to vdd!, gate to net9, drain to net10 and bulk to vdd!. Step 9: Change M10 gate connection to ctrl_b29bee. Step 10: Reconnect the source of M13 to net5. Step 11: Set the width of M4 to 2e-6. Step 12: Set the width of M3 to 0.000002. Step 13: Between net10 and net4 add 0.4pF capacitor C100. Step 14: Between net2 and vdd! add 2e-12F capacitor C101. Step 15: Remove M6 and insert NMOS device M105 connected to gate net8, source gnd!, bulk gnd! and drain net6, with w=0.8u and l=0.24u. Apply all steps in order and output only the final netlist.
+```

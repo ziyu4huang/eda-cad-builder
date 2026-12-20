@@ -1,0 +1,58 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net38 net17 VDD VDD PMOS W=1.44u L=180n
+M1 net17 net17 VDD VDD PMOS W=3.84u L=500n
+M2 net9 net35 net13 net22 PMOS W=720n L=250n
+M3 net15 VREF1 net13 net22 PMOS W=1.92u L=1u
+M4 net13 net1004 VDD VDD PMOS W=960n L=720n
+M5 net38 net9 VSS VSS NMOS W=2.88u L=720n
+M6 net17 net15 VSS VSS NMOS W=5.76u L=130n
+M7 net9 net9 VSS VSS NMOS W=480n L=720n
+M8 net15 net15 VSS VSS NMOS W=2.88u L=1u
+M9 VB1 VB1 VSS VSS NMOS W=360n L=360n
+M10 net1004 net6 VSS VSS NMOS W=960n L=250n
+M11 net6 net6 VSS VSS NMOS W=1.92u L=130n
+M12 VB1 net1004 VDD VDD PMOS W=1.92u L=720n
+M13 net1004 net1004 VDD VDD PMOS W=3.84u L=1u
+M14 net6 net1006 VDD VDD PMOS W=7.68u L=500n
+M15 net1006 net1006 VDD VDD PMOS W=5.76u L=500n
+M16 VB2 net1006 VDD VDD PMOS W=480n L=360n
+R0 net15 VSS 470
+M17 VB2 VB2 VSS VSS NMOS W=7.68u L=1u
+M18 net1006 VB2 net15 VSS NMOS W=360n L=130n
+M19 net33 net18 net014 net014 PMOS W=960n L=130n
+M20 net18 net18 net014 net014 PMOS W=1.44u L=180n
+M21 net27 net38 net014 net014 PMOS W=1.92u L=1u
+M22 net20 VCONT5 VOUT1 VOUT1 PMOS W=720n L=250n
+M23 net15 VCONT3 VIN1 VIN1 PMOS W=480n L=360n
+M24 net33 VCONT2 VIN1 VIN1 PMOS W=720n L=500n
+M25 net014 VCONT1 VIN1 VIN1 PMOS W=360n L=180n
+C0 VOUT1 VSS 200f
+C1 VOUT1 net36 10f
+C2 net33 net15 20f
+L0 net33 net20 68n
+M26 net27 VB3 VSS VSS NMOS W=5.76u L=1u
+M27 net18 net27 VSS VSS NMOS W=1.92u L=360n
+M28 net27 net27 VSS VSS NMOS W=5.76u L=1u
+M29 net20 VCONT4 VSS VSS NMOS W=1.44u L=250n
+R1 net35 VSS 82k
+R2 VOUT1 net35 8.2k
+D0 net36 net15 DIODE
+.end
+
+Instruction:
+Add a voltage source V100 between VCONT3 and net18 with 0.6V voltage. Voltage polarity: + at net18.
+```

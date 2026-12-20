@@ -1,0 +1,162 @@
+{
+  "case_id": "complex_subckt_internal_compound_085",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_3step/cases/complex_subckt_internal_compound_085/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_3step/cases/complex_subckt_internal_compound_085/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=CR3_2] Add capacitor C100 with capacitance 2e-12F, between Vbiasp and net15. Step 2: [subckt=fully_differential_gain_boosting] Change MM0 gate connection to net20. Step 3: [subckt=CR3_2] Replace RR0 with a voltage source V100 with 1.2V. Voltage polarity: + at net15. Output only the final rewritten netlist.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_add",
+        "device": "C100",
+        "device_type": "capacitor",
+        "nodes": [
+          "Vbiasp",
+          "net15"
+        ],
+        "value": "2e-12",
+        "rule_id": "add_capacitor",
+        "scope_subckt": "CR3_2"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "MM0",
+        "pin_role": "gate",
+        "old_node": "Vinn",
+        "new_node": "net20",
+        "rule_id": "mos_gate_reconnect_only",
+        "scope_subckt": "fully_differential_gain_boosting"
+      },
+      {
+        "kind": "device_replace",
+        "old_device": "RR0",
+        "new_device": "V100",
+        "new_device_type": "voltage_source",
+        "nodes": [
+          "net15",
+          "gnd!"
+        ],
+        "value": "1.2",
+        "rule_id": "replace_with_voltage_source",
+        "scope_subckt": "CR3_2"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "device",
+        "name": "C100"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "MM0",
+        "pin_role": "gate"
+      },
+      {
+        "scope": "device",
+        "name": "RR0"
+      },
+      {
+        "scope": "device",
+        "name": "V100"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "device",
+            "name": "C100"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "MM0",
+            "pin_role": "gate"
+          },
+          {
+            "scope": "device",
+            "name": "RR0"
+          },
+          {
+            "scope": "device",
+            "name": "V100"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l2"
+    ],
+    "difficulty": "L2",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 2824417281,
+    "sequence": [
+      "device_add",
+      "connectivity_edit",
+      "device_replace"
+    ],
+    "num_steps": 3,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace"
+    ],
+    "scope_mode": "subckt_internal",
+    "attempts": 1,
+    "step_scope_subckts": [
+      "CR3_2",
+      "fully_differential_gain_boosting",
+      "CR3_2"
+    ]
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

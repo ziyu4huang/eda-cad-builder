@@ -1,0 +1,38 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 VSS net13 VSS NMOS W=720n L=130n
+M1 net11 net12 net13 VSS NMOS W=960n L=360n
+M2 net13 net1005 VSS VSS NMOS W=1.44u L=250n
+M3 net11 net18 net19 VDD PMOS W=5.76u L=500n
+M4 VOUT1 net18 net20 VDD PMOS W=960n L=720n
+M5 net20 net11 VDD VDD PMOS W=720n L=500n
+M6 net19 net11 VDD VDD PMOS W=3.84u L=180n
+M7 net1005 net1005 VSS VSS NMOS W=1.92u L=720n
+M8 net1005 net1006 VDD VDD PMOS W=720n L=250n
+M9 net1006 VB1 VSS VSS NMOS W=2.88u L=180n
+M10 net010 VB1 VSS VSS NMOS W=1.44u L=360n
+M11 net1006 net1006 VDD VDD PMOS W=1.44u L=180n
+M12 VB1 net1006 VDD VDD PMOS W=2.88u L=720n
+R0 VB1 net010 390
+M13 VIN1 VCLK1 net11 VSS NMOS W=960n L=250n
+M14 net11 VCLK2 net12 VSS NMOS W=3.84u L=720n
+C0 net12 VOUT1 100f
+C1 net11 VSS 20f
+.end
+
+Instruction:
+Step 1: Between VOUT1 and net12 add 100nH inductor L100. Step 2: Delete M9. Step 3: Substitute M4 with MOS transistor M100 with width 1u and length 0.24u PMOS. Connect source to net20, gate to net18, drain to VOUT1 and bulk to VDD. Step 4: Remove M8 only. Step 5: Remove M6 only. Step 6: Remove R0 and insert voltage source V100 with 0.9V. Voltage polarity: - at net010. Step 7: Update the netlist so that node net1005 is renamed to neth consistently across all device connections. Step 8: Set the width of M13 to 0.000001. Step 9: Set the length of M10 to 0.00000035. Step 10: Reconnect the drain of M3 to net19. Step 11: Remove device M5. Step 12: Substitute C0 with voltage source V101 using voltage 0.6V. net12 is the positive terminal. Return only the resulting SPICE netlist (no explanation).
+```

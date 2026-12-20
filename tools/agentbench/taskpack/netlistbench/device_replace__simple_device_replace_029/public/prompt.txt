@@ -1,0 +1,26 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+L0 net013 IB1 6.8n
+L1 net015 IB1 3.3n
+M4 VCONT1 net015 VCONT1 VSS NMOS W=7.68u L=720n
+M1 VCONT1 net013 VCONT1 VSS NMOS W=2.88u L=250n
+M0 net015 net013 VDD VDD PMOS W=7.68u L=250n
+M3 net013 net015 VDD VDD PMOS W=480n L=720n
+.end
+
+Instruction:
+Replace L0 with a 4.7kOhm resistor R100.
+```

@@ -1,0 +1,36 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 vdd! vdd! PMOS W=7.68u L=500n
+M1 net2 net1 vdd! vdd! PMOS W=480n L=1u
+M2 net3 net2 vdd! vdd! PMOS W=2.88u L=1u
+M3 net4 net0 vdd! vdd! PMOS W=960n L=500n
+M4 net3 net3 gnd! gnd! NMOS W=1.44u L=500n
+M5 net0 net5 net6 gnd! NMOS W=3.84u L=500n
+M6 net2 net7 net6 gnd! NMOS W=960n L=500n
+M7 net6 net8 gnd! gnd! NMOS W=720n L=1u
+M8 net4 net3 gnd! gnd! NMOS W=480n L=720n
+M9 net8 net8 gnd! gnd! NMOS W=1.92u L=130n
+M10 net9 net10 gnd! gnd! NMOS W=1.44u L=130n
+M11 net10 net10 gnd! gnd! NMOS W=1.92u L=130n
+M12 net8 net9 vdd! vdd! PMOS W=960n L=250n
+M13 net9 net9 vdd! vdd! PMOS W=3.84u L=180n
+M14 net10 net11 vdd! vdd! PMOS W=360n L=360n
+M15 net11 net11 vdd! vdd! PMOS W=480n L=720n
+.end
+
+Instruction:
+Step 1: Add PMOS transistor M100 with gate gnd!, drain vdd!, source net11, bulk vdd!, width 0.5u, and length 0.35u. Step 2: Between net11 and vdd! add 2e-12F capacitor C100. Step 3: Remove M8 only. Step 4: Reconnect the bulk of M10 to net8. Step 5: Replace M12 with transistor M101 on source vdd!, gate net9, drain net8, bulk vdd!, using PMOS, width 8u, and length 0.18u. Step 6: Reconnect only the gate of M9 to ctrl_aac285. Step 7: Reconnect the source of M15 to ctrl_4a03d8. Step 8: Replace M2 with transistor M102 on source vdd!, gate net2, drain net3, bulk vdd!, using PMOS, width 4u, and length 0.18u. Step 9: Delete M14. Step 10: Set the length of M7 to 5e-7. Step 11: Change M13 gate connection to net1. Step 12: Add M103 as a MOS transistor with width 4u, and length 2.4e-7 and with bulk 0, source ctrl_4a03d8, drain net1, gate ctrl_aac285. Transistor type is NMOS. Return only the resulting SPICE netlist (no explanation).
+```

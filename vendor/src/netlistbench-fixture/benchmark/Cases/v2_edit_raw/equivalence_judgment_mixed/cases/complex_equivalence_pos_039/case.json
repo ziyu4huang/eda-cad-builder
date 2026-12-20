@@ -1,0 +1,135 @@
+{
+  "case_id": "complex_equivalence_pos_039",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_equivalence_judgment",
+  "representation": "spice_netlist_pair",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/equivalence_judgment_mixed/cases/complex_equivalence_pos_039/netlist_a.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/equivalence_judgment_mixed/cases/complex_equivalence_pos_039/netlist_b.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Decide whether netlist A and netlist B describe the same SPICE circuit. Equivalence is determined by the circuit graph: same set of devices, same parameter values, and the same device-to-net connectivity. Device instance names, internal node names, and statement order are NOT significant. Answer only yes or no.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "equivalence_judgment",
+        "expected_answer": "yes",
+        "equivalent": true
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "entire_artifact",
+    "description": "Judgment family; no editable region applies because the task is pairwise equivalence classification."
+  },
+  "protected_region": {
+    "mode": "entire_artifact",
+    "description": "Judgment family; both paired artifacts are fixed reference inputs."
+  },
+  "oracle_ref": {
+    "id": "oracle.equivalence_label",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "pairwise_equivalence_v0",
+    "required_checks": [
+      "label_match"
+    ],
+    "forbidden_transforms": [
+      "free_form_explanation",
+      "multi_token_answer"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "equivalence_judgment",
+      "generated",
+      "tier_basic",
+      "positive"
+    ],
+    "difficulty": "unlabeled",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated positive equivalence-judgment case."
+  },
+  "judgment_label": {
+    "equivalent": true,
+    "expected_answer": "yes"
+  },
+  "generator": {
+    "base_group": "001",
+    "task_template": "equivalence_judgment",
+    "strategy": "rename_devices_rename_nodes_reorder_lines",
+    "prompt_variant": 0,
+    "transform_info": {
+      "device_rename_map": {
+        "M0": "MEQ017",
+        "M1": "MEQ014",
+        "M2": "MEQ010",
+        "M3": "MEQ006",
+        "M4": "MEQ004",
+        "M5": "MEQ018",
+        "M6": "MEQ022",
+        "M7": "MEQ002",
+        "M8": "MEQ016",
+        "M9": "MEQ009",
+        "M10": "MEQ001",
+        "M11": "MEQ023",
+        "M12": "MEQ021",
+        "M13": "MEQ007",
+        "M14": "MEQ015",
+        "M15": "MEQ024",
+        "M16": "MEQ026",
+        "M17": "MEQ005",
+        "M18": "MEQ003",
+        "M19": "MEQ008",
+        "M20": "MEQ025",
+        "M21": "MEQ013",
+        "M22": "MEQ020",
+        "M23": "MEQ027",
+        "M24": "MEQ019",
+        "M25": "MEQ012",
+        "M26": "MEQ011",
+        "R0": "REQ002",
+        "R1": "REQ001",
+        "C0": "CEQ002",
+        "C1": "CEQ001"
+      },
+      "node_rename_map": {
+        "net12": "n_eq_013",
+        "VB1": "n_eq_011",
+        "net37": "n_eq_022",
+        "net23": "n_eq_018",
+        "net36": "n_eq_004",
+        "net10": "n_eq_015",
+        "net35": "n_eq_014",
+        "net8": "n_eq_012",
+        "net34": "n_eq_006",
+        "net1003": "n_eq_008",
+        "net33": "n_eq_017",
+        "net31": "n_eq_024",
+        "VREF1": "n_eq_009",
+        "net17": "n_eq_016",
+        "net20": "n_eq_005",
+        "VB2": "n_eq_010",
+        "net9": "n_eq_019",
+        "net1006": "n_eq_007",
+        "VB3": "n_eq_002",
+        "net21": "n_eq_001",
+        "VOUT1": "n_eq_020",
+        "VB4": "n_eq_023",
+        "VB6": "n_eq_021",
+        "VB5": "n_eq_003"
+      },
+      "statement_reordered": true
+    }
+  },
+  "notes": "Netlist B is generated from netlist A using semantics-preserving renaming and statement reordering."
+}

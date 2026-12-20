@@ -1,0 +1,39 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 gnd! gnd! NMOS W=1.92u L=500n
+M1 net1 net1 gnd! gnd! NMOS W=7.68u L=130n
+M2 net0 net2 net3 net4 PMOS W=960n L=250n
+M3 net1 net5 net3 net4 PMOS W=1.44u L=180n
+M4 net3 net6 vdd! vdd! PMOS W=7.68u L=1u
+M5 net6 net7 gnd! gnd! NMOS W=5.76u L=720n
+M6 net7 net7 gnd! gnd! NMOS W=5.76u L=180n
+M7 net6 net6 vdd! vdd! PMOS W=7.68u L=250n
+M8 net7 net8 vdd! vdd! PMOS W=960n L=500n
+M9 net9 net10 net11 gnd! NMOS W=5.76u L=180n
+M10 net12 net13 net9 gnd! NMOS W=480n L=360n
+M11 net10 net10 net9 gnd! NMOS W=5.76u L=250n
+M12 net13 net13 net12 gnd! NMOS W=3.84u L=130n
+M13 net11 net11 gnd! gnd! NMOS W=2.88u L=500n
+M14 net8 net12 gnd! gnd! NMOS W=1.92u L=500n
+M15 net10 net8 vdd! vdd! PMOS W=7.68u L=1u
+M16 net13 net8 vdd! vdd! PMOS W=1.44u L=1u
+M17 net11 net8 vdd! vdd! PMOS W=720n L=130n
+M18 net8 net8 vdd! vdd! PMOS W=5.76u L=360n
+.end
+
+Instruction:
+Step 1: Update transistor M17 so that L=2.4e-7. Step 2: Insert a 100nH inductor named L100 between net6 and net9. Step 3: Substitute M15 with MOS transistor M100 with width 0.8u and length 0.24u PMOS. Connect source to vdd!, gate to net8, drain to net10 and bulk to vdd!. Step 4: Update the netlist so that node net4 is renamed to neth consistently across all device connections. Step 5: Remove device M8. Step 6: Move the gate node of M18 to net6. Return only the resulting SPICE netlist (no explanation).
+```

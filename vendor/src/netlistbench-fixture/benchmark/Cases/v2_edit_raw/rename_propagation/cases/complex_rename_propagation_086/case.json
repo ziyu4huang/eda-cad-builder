@@ -1,0 +1,86 @@
+{
+  "case_id": "complex_rename_propagation_086",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_rename_propagation",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/rename_propagation/cases/complex_rename_propagation_086/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/rename_propagation/cases/complex_rename_propagation_086/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Update the netlist so that node net16 is renamed to netw consistently across all device connections.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "node_rename_propagation",
+        "old_node": "net16",
+        "new_node": "netw",
+        "affected_devices": [
+          "M2",
+          "M3",
+          "M4"
+        ]
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "node_name",
+        "node": "net16"
+      }
+    ],
+    "description": "A single node name may be renamed consistently across all device-connection positions."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_target_node_references"
+      }
+    ],
+    "description": "All non-target tokens and all directives must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "rename_propagation",
+      "generated",
+      "tier_basic",
+      "l1"
+    ],
+    "difficulty": "L1",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated rename-propagation case."
+  },
+  "generator": {
+    "base_group": "001",
+    "task_template": "rename_propagation",
+    "strategy": "node_rename",
+    "instruction_variant": 2
+  },
+  "notes": "Generated rename-propagation case renaming net16 to netw."
+}

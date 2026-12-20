@@ -1,0 +1,44 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net9 net9 VSS VSS NMOS W=3.84u L=250n
+M1 VOUT1 net9 VSS VSS NMOS W=1.92u L=180n
+M2 net20 VSS net16 VSS NMOS W=1.44u L=180n
+M3 net11 net12 net16 VSS NMOS W=720n L=130n
+M4 net16 net1005 VSS VSS NMOS W=360n L=180n
+M5 net9 net11 VDD VDD PMOS W=360n L=1u
+M6 VOUT1 net20 VDD VDD PMOS W=2.88u L=250n
+M7 net20 net20 VDD VDD PMOS W=360n L=180n
+M8 net11 net11 VDD VDD PMOS W=2.88u L=500n
+M9 net1005 net1005 VSS VSS NMOS W=720n L=500n
+M10 VB1 net6 VSS VSS NMOS W=5.76u L=720n
+M11 net6 net6 VSS VSS NMOS W=3.84u L=720n
+M12 net1005 VB1 VDD VDD PMOS W=480n L=720n
+M13 VB1 VB1 VDD VDD PMOS W=360n L=500n
+M14 net6 net1006 VDD VDD PMOS W=360n L=1u
+M15 net1006 net1006 VDD VDD PMOS W=720n L=360n
+M16 VB2 net1006 VDD VDD PMOS W=480n L=720n
+R0 net15 VSS 22k
+M17 VB2 VB2 VSS VSS NMOS W=360n L=1u
+M18 net1006 VB2 net15 VSS NMOS W=480n L=180n
+M19 VIN1 VCLK1 net11 VSS NMOS W=360n L=360n
+M20 net11 VCLK2 net12 VSS NMOS W=960n L=250n
+C0 net12 VOUT1 20f
+C1 net11 VSS 10p
+.end
+
+Instruction:
+Step 1: Change the length of transistor M12 to 3.5e-7. Step 2: Rename node net15 to netl everywhere it appears in device connections. Step 3: Remove device M20. Step 4: Change the connection of M2 terminal source to net6. Step 5: Update transistor M1 so that W=4u. Step 6: Between VSS and net9 add 1nH inductor L100. Step 7: Remove device M0. Step 8: Add resistor R100 with resistance 4.7kOhm, between net1005 and net16. Step 9: Delete M8. Step 10: Move the gate node of M9 to VB2. Step 11: Change M14 gate connection to VDD. Step 12: Add 0.6V V100 as a voltage source between netl and VCLK1. Voltage polarity: + at netl. Return only the resulting SPICE netlist (no explanation).
+```

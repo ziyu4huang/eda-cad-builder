@@ -1,0 +1,17 @@
+{
+  "case_id": "align_single_ended_low_voltage_cascode_pmos_LG_pmos_cr14_2__T5__42",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_recognition",
+  "task": "T5",
+  "source_id": "align_single_ended_low_voltage_cascode_pmos_LG_pmos_cr14_2",
+  "source_path": "corpus/db/medium/align_single_ended_low_voltage_cascode_pmos_LG_pmos_cr14_2.sp",
+  "target": "XIOTA",
+  "instruction": "Device `XIOTA` is an instance of subckt `single_ended_low_voltage_cascode_pmos`. Given the netlist below, return a JSON object mapping each formal port of `single_ended_low_voltage_cascode_pmos` to the actual net connected at that position. Example: {\"in\": \"net3\", \"out\": \"net7\", \"vdd\": \"vdd\", \"vss\": \"vss\"}.",
+  "expected": {
+    "vbiasp": "lg_vbiasp",
+    "vinn": "vinn",
+    "vinp": "vinp",
+    "voutp": "voutp"
+  },
+  "seed": 42
+}

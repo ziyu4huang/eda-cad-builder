@@ -1,0 +1,236 @@
+{
+  "case_id": "medium_compound_053",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/basic_compound_edit_sequence_9step/cases/medium_compound_053/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/basic_compound_edit_sequence_9step/cases/medium_compound_053/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Step 1: Remove M16 only. Step 2: Change the length of transistor M4 to 0.00000035. Step 3: Remove device M7. Step 4: Move the gate node of M12 to ctrl_5ab7ce. Step 5: Change the length of transistor M13 to 1.8e-7. Step 6: Rename node VB1 to netz everywhere it appears in device connections. Step 7: Change M0 gate connection to net9. Step 8: Remove device M6. Step 9: Add a voltage source V100 between VDD and net1007 with 0.6V voltage. Voltage polarity: + at net1007. Output only the final rewritten netlist.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_remove",
+        "device": "M16"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "M4",
+        "param": "l",
+        "old_value": "250n",
+        "new_value": "0.00000035",
+        "rule_id": "mos_length"
+      },
+      {
+        "kind": "device_remove",
+        "device": "M7"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "M12",
+        "pin_role": "gate",
+        "old_node": "net1004",
+        "new_node": "ctrl_5ab7ce",
+        "rule_id": "mos_gate_reconnect_only"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "M13",
+        "param": "l",
+        "old_value": "250n",
+        "new_value": "1.8e-7",
+        "rule_id": "mos_length"
+      },
+      {
+        "kind": "node_rename_propagation",
+        "old_node": "VB1",
+        "new_node": "netz",
+        "affected_devices": [
+          "M9",
+          "M11"
+        ]
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "M0",
+        "pin_role": "gate",
+        "old_node": "net17",
+        "new_node": "net9",
+        "rule_id": "mos_gate_reconnect_only"
+      },
+      {
+        "kind": "device_remove",
+        "device": "M6"
+      },
+      {
+        "kind": "device_add",
+        "device": "V100",
+        "device_type": "voltage_source",
+        "nodes": [
+          "net1007",
+          "VDD"
+        ],
+        "value": "0.6",
+        "rule_id": "add_voltage_source"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "device",
+        "name": "M16"
+      },
+      {
+        "scope": "device",
+        "name": "M4"
+      },
+      {
+        "scope": "device",
+        "name": "M7"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "M12",
+        "pin_role": "gate"
+      },
+      {
+        "scope": "device",
+        "name": "M13"
+      },
+      {
+        "scope": "node_name",
+        "node": "VB1"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "M0",
+        "pin_role": "gate"
+      },
+      {
+        "scope": "device",
+        "name": "M6"
+      },
+      {
+        "scope": "device",
+        "name": "V100"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "device",
+            "name": "M16"
+          },
+          {
+            "scope": "device",
+            "name": "M4"
+          },
+          {
+            "scope": "device",
+            "name": "M7"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "M12",
+            "pin_role": "gate"
+          },
+          {
+            "scope": "device",
+            "name": "M13"
+          },
+          {
+            "scope": "node_name",
+            "node": "VB1"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "M0",
+            "pin_role": "gate"
+          },
+          {
+            "scope": "device",
+            "name": "M6"
+          },
+          {
+            "scope": "device",
+            "name": "V100"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l3"
+    ],
+    "difficulty": "L3",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 3028086169,
+    "sequence": [
+      "device_remove",
+      "parameter_edit",
+      "device_remove",
+      "connectivity_edit",
+      "parameter_edit",
+      "rename_propagation",
+      "connectivity_edit",
+      "device_remove",
+      "device_add"
+    ],
+    "num_steps": 9,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace",
+      "rename_propagation"
+    ],
+    "scope_mode": "flat",
+    "attempts": 1
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

@@ -1,0 +1,41 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net14 net1003 net013 VSS NMOS W=960n L=130n
+M1 VOUT1 net1003 net10 VSS NMOS W=960n L=180n
+M2 net10 net14 VSS VSS NMOS W=480n L=720n
+M3 net013 net14 VSS VSS NMOS W=1.92u L=360n
+M4 net12 VB1 VDD VDD PMOS W=3.84u L=180n
+M5 VOUT1 net12 net12 net19 PMOS W=960n L=720n
+M6 net14 VSS net12 net19 PMOS W=480n L=180n
+M7 net9 net1003 VSS VSS NMOS W=3.84u L=180n
+M8 net1003 net1003 net9 VSS NMOS W=7.68u L=250n
+M9 net1003 net1006 VDD VDD PMOS W=3.84u L=1u
+M10 net014 net014 VSS VSS NMOS W=360n L=720n
+M11 net15 net014 VSS VSS NMOS W=720n L=720n
+M12 net1006 VB2 net15 VSS NMOS W=480n L=720n
+M13 VB2 VB2 VSS VSS NMOS W=960n L=720n
+M14 net014 net1006 VDD VDD PMOS W=360n L=500n
+M15 net1006 net1006 VDD VDD PMOS W=2.88u L=130n
+M16 VB2 net1006 VDD VDD PMOS W=3.84u L=500n
+M17 VIN1 VCLK1 net11 VSS NMOS W=3.84u L=250n
+M18 net11 VCLK2 net12 VSS NMOS W=3.84u L=360n
+C0 net12 VOUT1 200f
+C1 net11 VSS 500f
+.end
+
+Instruction:
+Step 1: Move the bulk node of M1 to VB1. Step 2: Add inductor L100 with inductance 100nH, between VDD and VIN1. Step 3: Change M10 gate connection to net9. Step 4: Add M100 as a MOS transistor with width 4u, and length 0.18u and with bulk VDD, source net12, drain VDD, gate VSS. Transistor type is PMOS. Step 5: Between net14 and VCLK1 add 2e-12F capacitor C100. Step 6: Remove M17 only. Step 7: Remove M8 only. Step 8: Insert a 10nH inductor named L101 between VOUT1 and VB2. Step 9: Remove M13 and insert NMOS device M101 connected to gate VB2, source VSS, bulk VSS and drain VB2, with w=8u and l=2.4e-7. Step 10: Set the width of M11 to 0.000001. Step 11: Between net14 and VB1 add 4.7kOhm resistor R100. Step 12: Update the netlist so that node net013 is renamed to netg consistently across all device connections. Step 13: Add 0.6V V100 as a voltage source between net14 and VCLK2. Voltage polarity: + at net14. Step 14: Remove M5 and insert PMOS device M102 connected to gate net12, source net12, bulk net19 and drain VOUT1, with w=0.8u and l=2.4e-7. Step 15: Remove M2 only. Output only the final rewritten netlist.
+```

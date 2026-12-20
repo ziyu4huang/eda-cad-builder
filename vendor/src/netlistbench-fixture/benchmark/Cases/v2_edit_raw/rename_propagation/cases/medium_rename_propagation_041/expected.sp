@@ -1,0 +1,15 @@
+* medium_rename_propagation_041
+* source_path=corpus/db/medium/1165.sp
+L3 net16 VSS 100n
+L2 nets VSS 68n
+L1 VDD VOUT2 1n
+L0 VDD VOUT1 1n
+M3 VOUT2 VDD VIN2 VSS NMOS W=1.44u L=1u
+M2 VOUT1 VDD VIN1 VSS NMOS W=960n L=130n
+M1 VOUT2 VOUT1 net16 VSS NMOS W=7.68u L=500n
+M0 VOUT1 VOUT2 nets VSS NMOS W=2.88u L=180n
+C3 net16 VCONT1 10p
+C2 nets VCONT1 100f
+C1 VOUT2 net16 20f
+C0 VOUT1 nets 10p
+.end

@@ -1,0 +1,25 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+R2 VIN1 VSS 150
+R1 VDD VOUT2 6.8k
+R0 VDD VOUT1 56k
+M1 VOUT2 VIN1 VSS VSS NMOS W=2.88u L=180n
+M0 VOUT1 VB1 VIN1 VSS NMOS W=480n L=130n
+.end
+
+Instruction:
+Set the resistance of resistor R0 to 4700Ohm.
+```

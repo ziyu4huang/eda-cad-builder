@@ -1,0 +1,43 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net28 net12 net12 net22 PMOS W=1.44u L=250n
+M1 net29 VSS net12 net22 PMOS W=1.44u L=180n
+M2 net12 VB1 VDD VDD PMOS W=480n L=360n
+M3 net16 VB2 net25 VDD PMOS W=3.84u L=500n
+M4 VOUT1 VB2 net24 VDD PMOS W=960n L=360n
+M5 net25 net16 VDD VDD PMOS W=7.68u L=180n
+M6 net24 net16 VDD VDD PMOS W=360n L=360n
+M7 net29 net1001 VSS VSS NMOS W=7.68u L=720n
+M8 net28 net1001 VSS VSS NMOS W=720n L=360n
+M9 net16 net1003 net29 VSS NMOS W=7.68u L=720n
+M10 VOUT1 net1003 net28 VSS NMOS W=360n L=180n
+M11 net1003 net1003 net1001 VSS NMOS W=1.44u L=1u
+M12 net1001 net1001 VSS VSS NMOS W=7.68u L=720n
+M13 net1003 net1006 VDD VDD PMOS W=1.44u L=720n
+M14 net1006 net1006 VDD VDD PMOS W=3.84u L=720n
+M15 VB3 net1006 VDD VDD PMOS W=960n L=1u
+R0 net15 VSS 470
+M16 VB3 VB3 VSS VSS NMOS W=2.88u L=1u
+M17 net1006 VB3 net15 VSS NMOS W=720n L=360n
+M18 VIN1 VCLK1 net11 VSS NMOS W=960n L=130n
+M19 net11 VCLK2 net12 VSS NMOS W=1.44u L=1u
+C0 net12 VOUT1 1p
+C1 net11 VSS 100f
+.end
+
+Instruction:
+Step 1: Add inductor L100 with inductance 1nH, between VSS and net22. Step 2: Delete M6. Step 3: Move the bulk node of M3 to net16. Step 4: Insert a 1nH inductor named L101 between net11 and net25. Step 5: Add M100 as a MOS transistor with width 4u, and length 2.4e-7 and with bulk 0, source net29, drain net11, gate VDD. Transistor type is NMOS. Step 6: Add a voltage source V100 between net24 and VDD with 1.8V voltage. Voltage polarity: + at VDD. Step 7: Change all device-connection references of node net1001 to nete. Step 8: Reconnect only the gate of M14 to ctrl_b5b403. Step 9: Remove M9 and insert NMOS device M101 connected to gate net1003, source net29, bulk VSS and drain net16, with w=4u and l=0.18u. Return only the resulting SPICE netlist (no explanation).
+```

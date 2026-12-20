@@ -1,0 +1,15 @@
+{
+  "case_id": "1054__T2b__42",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_recognition",
+  "task": "T2b",
+  "source_id": "1054",
+  "source_path": "corpus/db_clean/complex/1054.sp",
+  "target": "C1",
+  "instruction": "Given the netlist below, list the nets connected to each terminal of device `C1`. Return a JSON object with keys \"n1\" and \"n2\", where \"n1\" is the first node listed in the device line.",
+  "expected": {
+    "n1": "ib4",
+    "n2": "net50"
+  },
+  "seed": 42
+}

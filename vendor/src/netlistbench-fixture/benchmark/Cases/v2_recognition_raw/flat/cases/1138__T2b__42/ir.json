@@ -1,0 +1,187 @@
+{
+  "format": "spice_ir_v0",
+  "devices": {
+    "L3": {
+      "kind": "inductor",
+      "name": "L3",
+      "nodes": [
+        "net22",
+        "vss"
+      ],
+      "value": {
+        "raw": "15n",
+        "numeric": "1.5E-8"
+      }
+    },
+    "L2": {
+      "kind": "inductor",
+      "name": "L2",
+      "nodes": [
+        "net11",
+        "net10"
+      ],
+      "value": {
+        "raw": "68n",
+        "numeric": "6.8E-8"
+      }
+    },
+    "L1": {
+      "kind": "inductor",
+      "name": "L1",
+      "nodes": [
+        "vdd",
+        "net18"
+      ],
+      "value": {
+        "raw": "15n",
+        "numeric": "1.5E-8"
+      }
+    },
+    "L0": {
+      "kind": "inductor",
+      "name": "L0",
+      "nodes": [
+        "vdd",
+        "net8"
+      ],
+      "value": {
+        "raw": "15n",
+        "numeric": "1.5E-8"
+      }
+    },
+    "C3": {
+      "kind": "capacitor",
+      "name": "C3",
+      "nodes": [
+        "vdd",
+        "net22"
+      ],
+      "value": {
+        "raw": "200f",
+        "numeric": "2E-13"
+      }
+    },
+    "C2": {
+      "kind": "capacitor",
+      "name": "C2",
+      "nodes": [
+        "net10",
+        "vss"
+      ],
+      "value": {
+        "raw": "500f",
+        "numeric": "5E-13"
+      }
+    },
+    "C1": {
+      "kind": "capacitor",
+      "name": "C1",
+      "nodes": [
+        "net11",
+        "net10"
+      ],
+      "value": {
+        "raw": "2p",
+        "numeric": "2E-12"
+      }
+    },
+    "C0": {
+      "kind": "capacitor",
+      "name": "C0",
+      "nodes": [
+        "net18",
+        "net8"
+      ],
+      "value": {
+        "raw": "5p",
+        "numeric": "5E-12"
+      }
+    },
+    "M3": {
+      "kind": "mos",
+      "name": "M3",
+      "nodes": [
+        "ib1",
+        "ib1",
+        "vss",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "480n",
+          "numeric": "4.8E-7"
+        },
+        "l": {
+          "raw": "500n",
+          "numeric": "5E-7"
+        }
+      }
+    },
+    "M2": {
+      "kind": "mos",
+      "name": "M2",
+      "nodes": [
+        "net10",
+        "ib1",
+        "vss",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "5.76u",
+          "numeric": "0.00000576"
+        },
+        "l": {
+          "raw": "180n",
+          "numeric": "1.8E-7"
+        }
+      }
+    },
+    "M1": {
+      "kind": "mos",
+      "name": "M1",
+      "nodes": [
+        "net18",
+        "net8",
+        "net11",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "1.92u",
+          "numeric": "0.00000192"
+        },
+        "l": {
+          "raw": "250n",
+          "numeric": "2.5E-7"
+        }
+      }
+    },
+    "M0": {
+      "kind": "mos",
+      "name": "M0",
+      "nodes": [
+        "net8",
+        "net18",
+        "net11",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "5.76u",
+          "numeric": "0.00000576"
+        },
+        "l": {
+          "raw": "500n",
+          "numeric": "5E-7"
+        }
+      }
+    }
+  },
+  "directives": [],
+  "subckts": {}
+}

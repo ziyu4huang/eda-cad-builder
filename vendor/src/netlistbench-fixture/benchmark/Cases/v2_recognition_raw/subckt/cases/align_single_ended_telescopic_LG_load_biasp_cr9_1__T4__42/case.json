@@ -1,0 +1,20 @@
+{
+  "case_id": "align_single_ended_telescopic_LG_load_biasp_cr9_1__T4__42",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_recognition",
+  "task": "T4",
+  "source_id": "align_single_ended_telescopic_LG_load_biasp_cr9_1",
+  "source_path": "corpus/db/medium/align_single_ended_telescopic_LG_load_biasp_cr9_1.sp",
+  "target": "single_ended_telescopic",
+  "instruction": "Given the netlist below, list the formal ports of subckt `single_ended_telescopic` in the order they appear in its definition. Return a JSON object with a single key \"ports\" whose value is the ordered list. Example: {\"ports\": [\"in\", \"out\", \"vdd\", \"vss\"]}.",
+  "expected": {
+    "ports": [
+      "vbiasn",
+      "vbiasp2",
+      "vinn",
+      "vinp",
+      "voutp"
+    ]
+  },
+  "seed": 42
+}

@@ -1,0 +1,49 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net025 net012 VDD VDD PMOS W=1.92u L=1u
+M1 net024 net012 VDD VDD PMOS W=5.76u L=360n
+M2 net8 VB1 net025 VDD PMOS W=2.88u L=1u
+M3 net012 VB1 net024 VDD PMOS W=1.44u L=360n
+M4 net11 net20 net14 net27 PMOS W=7.68u L=180n
+M5 net16 VREF1 net14 net27 PMOS W=360n L=360n
+M6 net14 VB2 VDD VDD PMOS W=2.88u L=180n
+M7 net29 net11 VSS VSS NMOS W=480n L=1u
+M8 net32 net16 VSS VSS NMOS W=720n L=180n
+M9 net33 net11 VSS VSS NMOS W=7.68u L=130n
+M10 net26 net16 VSS VSS NMOS W=960n L=130n
+M11 net8 net1003 net29 VSS NMOS W=5.76u L=360n
+M12 net012 net1003 net32 VSS NMOS W=480n L=360n
+M13 net11 net1003 net33 VSS NMOS W=1.44u L=250n
+M14 net16 net1003 net26 VSS NMOS W=5.76u L=500n
+M15 net9 net1003 VSS VSS NMOS W=480n L=360n
+M16 net1003 net1003 net9 VSS NMOS W=7.68u L=180n
+M17 net1003 net1006 VDD VDD PMOS W=360n L=130n
+R0 net1006 VSS 33k
+M18 net1006 net1006 VDD VDD PMOS W=720n L=250n
+M19 net21 net8 VOUT1 VDD PMOS W=2.88u L=130n
+M20 VOUT1 net12 VDD VDD PMOS W=720n L=360n
+M21 net12 VB4 VDD VDD PMOS W=720n L=360n
+M22 net21 VB3 VSS VSS NMOS W=5.76u L=500n
+M23 net12 VB5 net21 VSS NMOS W=960n L=360n
+R1 net20 VSS 15k
+R2 VOUT1 net20 470
+C0 net8 VSS 5p
+C1 net12 VOUT1 10p
+.end
+
+Instruction:
+Step 1: Substitute M0 with MOS transistor M100 with width 1u and length 0.24u NMOS. Connect source to VDD, gate to net012, drain to net025 and bulk to VDD. Step 2: Delete M1. Step 3: Rename node net33 to netm everywhere it appears in device connections. Step 4: Change the connection of M12 terminal gate to net14. Step 5: Substitute R1 with resistor R100 with 2e4Ohm resistance. Step 6: Move the gate node of M15 to net14. Step 7: Rename node VOUT1 to netq everywhere it appears in device connections. Step 8: Substitute M17 with MOS transistor M101 with width 0.8u and length 0.18u NMOS. Connect source to VDD, gate to net1006, drain to net1003 and bulk to VDD. Step 9: Insert a 10nH inductor named L100 between net8 and VB1. Step 10: Delete R0. Step 11: Update transistor M10 so that W=2u. Step 12: Change the length of transistor M4 to 1.8e-7. Apply all steps in order and output only the final netlist.
+```

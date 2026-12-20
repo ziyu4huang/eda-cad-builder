@@ -1,0 +1,38 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 net17 VDD VDD PMOS W=1.44u L=360n
+M1 net17 net17 VDD VDD PMOS W=3.84u L=720n
+M2 net9 VIN2 net13 net22 PMOS W=1.92u L=130n
+M3 net15 VIN1 net13 net22 PMOS W=1.92u L=130n
+M4 net13 net1004 VDD VDD PMOS W=3.84u L=250n
+M5 VOUT1 net9 VSS VSS NMOS W=1.92u L=500n
+M6 net17 net15 VSS VSS NMOS W=1.44u L=180n
+M7 net9 net9 VSS VSS NMOS W=960n L=500n
+M8 net15 net15 VSS VSS NMOS W=480n L=180n
+M9 VB1 VB1 VSS VSS NMOS W=7.68u L=1u
+M10 net1004 net1007 VSS VSS NMOS W=1.92u L=720n
+M11 VB1 net1004 VDD VDD PMOS W=960n L=500n
+M12 net1004 net1004 VDD VDD PMOS W=960n L=500n
+R0 net1007 VSS 39k
+M13 VB2 net12 net1007 VSS NMOS W=360n L=250n
+M14 net12 net1007 VSS VSS NMOS W=960n L=500n
+M15 VB2 VB2 VDD VDD PMOS W=720n L=130n
+M16 net12 VB2 VDD VDD PMOS W=3.84u L=500n
+.end
+
+Instruction:
+Step 1: Remove device M9. Step 2: Substitute M2 with MOS transistor M100 with width 0.35u and length 2.4e-7 PMOS. Connect source to net13, gate to VIN2, drain to net9 and bulk to net22. Step 3: Move the gate node of M11 to ctrl_414678. Step 4: Change the connection of M5 terminal bulk to VB1. Step 5: Set the width of M3 to 4e-6. Step 6: Substitute M7 with MOS transistor M101 with width 1u and length 2.4e-7 PMOS. Connect source to VSS, gate to net9, drain to net9 and bulk to VSS. Step 7: Insert a 3pF capacitor named C100 between net1004 and ctrl_414678. Step 8: Between VIN2 and VDD add I100 as a current source with current 20uA. Negative direction: towards VIN2. Step 9: Change M4 gate connection to ctrl_414678. Step 10: Remove device M14. Step 11: Change the connection of M8 terminal source to ctrl_95e1b3. Step 12: Between ctrl_414678 and net22 add I101 as a current source with current 35uA. Negative direction: towards ctrl_414678. Step 13: Update transistor M0 so that L=2.4e-7. Step 14: Change the width of transistor M1 to 0.000001. Step 15: Add 75uA I102 as a current source between VDD and net17. Positive direction: towards VDD. Apply all steps in order and output only the final netlist.
+```

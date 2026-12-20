@@ -1,0 +1,49 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net025 net012 VDD VDD PMOS W=1.92u L=1u
+M1 net024 net012 VDD VDD PMOS W=5.76u L=360n
+M2 net8 VB1 net025 VDD PMOS W=2.88u L=1u
+M3 net012 VB1 net024 VDD PMOS W=1.44u L=360n
+M4 net11 net20 net14 net27 PMOS W=7.68u L=180n
+M5 net16 VREF1 net14 net27 PMOS W=360n L=360n
+M6 net14 VB2 VDD VDD PMOS W=2.88u L=180n
+M7 net29 net11 VSS VSS NMOS W=480n L=1u
+M8 net32 net16 VSS VSS NMOS W=720n L=180n
+M9 net33 net11 VSS VSS NMOS W=7.68u L=130n
+M10 net26 net16 VSS VSS NMOS W=960n L=130n
+M11 net8 net1003 net29 VSS NMOS W=5.76u L=360n
+M12 net012 net1003 net32 VSS NMOS W=480n L=360n
+M13 net11 net1003 net33 VSS NMOS W=1.44u L=250n
+M14 net16 net1003 net26 VSS NMOS W=5.76u L=500n
+M15 net9 net1003 VSS VSS NMOS W=480n L=360n
+M16 net1003 net1003 net9 VSS NMOS W=7.68u L=180n
+M17 net1003 net1006 VDD VDD PMOS W=360n L=130n
+R0 net1006 VSS 33k
+M18 net1006 net1006 VDD VDD PMOS W=720n L=250n
+M19 net21 net8 VOUT1 VDD PMOS W=2.88u L=130n
+M20 VOUT1 net12 VDD VDD PMOS W=720n L=360n
+M21 net12 VB4 VDD VDD PMOS W=720n L=360n
+M22 net21 VB3 VSS VSS NMOS W=5.76u L=500n
+M23 net12 VB5 net21 VSS NMOS W=960n L=360n
+R1 net20 VSS 15k
+R2 VOUT1 net20 470
+C0 net8 VSS 5p
+C1 net12 VOUT1 10p
+.end
+
+Instruction:
+Step 1: Move the bulk node of M8 to VREF1. Step 2: Change the width of transistor M2 to 1u. Step 3: Remove device M15. Step 4: Change all device-connection references of node net012 to netj. Step 5: Replace M17 with transistor M100 on source VDD, gate net1006, drain net1003, bulk VDD, using NMOS, width 0.8u, and length 0.24u. Step 6: Insert a 3pF capacitor named C100 between net11 and VB3. Output only the final rewritten netlist.
+```

@@ -1,0 +1,32 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M5 net21 VRF2 IB1 VSS NMOS W=360n L=500n
+M4 net17 VRF1 IB1 VSS NMOS W=960n L=1u
+M3 VOUT1 VLO2 net21 VSS NMOS W=1.92u L=500n
+M2 VOUT2 VLO1 net21 VSS NMOS W=720n L=180n
+M1 VOUT2 VLO2 net17 VSS NMOS W=7.68u L=1u
+M0 VOUT1 VLO1 net17 VSS NMOS W=1.92u L=130n
+R5 VB1 VLO2 1.2k
+R4 VLO1 VB1 100k
+R3 VB2 VRF2 22k
+R2 VRF1 VB2 1.8k
+R1 VDD VOUT2 270
+R0 VDD VOUT1 68k
+.end
+
+Instruction:
+Step 1: Change M5 bulk connection to ctrl_a54bc2. Step 2: Update the netlist so that node VB2 is renamed to netg consistently across all device connections. Step 3: Reconnect the source of M3 to VB1. Step 4: Set the resistance of resistor R0 to 20000Ohm. Step 5: Between VOUT2 and VLO2 add 2e-12F capacitor C100. Step 6: Add a voltage source V100 between VLO2 and ctrl_a54bc2 with 0.9V voltage. Voltage polarity: + at ctrl_a54bc2. Step 7: Move the gate node of M4 to VOUT2. Step 8: Reconnect the bulk of M0 to ctrl_d26b0b. Step 9: Remove M1 and insert PMOS device M100 connected to gate VLO2, source net17, bulk VSS and drain VOUT2, with w=0.8u and l=0.18u. Step 10: Remove M2 and insert NMOS device M101 connected to gate VLO1, source net21, bulk VSS and drain VOUT2, with w=2e-6 and l=0.5u. Step 11: Remove device R4. Step 12: Add resistor R100 with resistance 4.7kOhm, between net21 and VB1. Step 13: Add 1.2V V101 as a voltage source between VOUT2 and VRF1. Voltage polarity: + at VOUT2. Step 14: Reconnect R5 from VB1 to VDD. Step 15: Add 20uA I100 as a current source between net21 and VRF2. Positive direction: towards net21. Output only the final rewritten netlist.
+```

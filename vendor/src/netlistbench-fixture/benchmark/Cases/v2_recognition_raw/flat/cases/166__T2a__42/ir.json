@@ -1,0 +1,94 @@
+{
+  "format": "spice_ir_v0",
+  "devices": {
+    "R0": {
+      "kind": "resistor",
+      "name": "R0",
+      "nodes": [
+        "vout1",
+        "vss"
+      ],
+      "value": {
+        "raw": "2.7k",
+        "numeric": "2.7E+3"
+      }
+    },
+    "C0": {
+      "kind": "capacitor",
+      "name": "C0",
+      "nodes": [
+        "vout1",
+        "vss"
+      ],
+      "value": {
+        "raw": "5p",
+        "numeric": "5E-12"
+      }
+    },
+    "M0": {
+      "kind": "mos",
+      "name": "M0",
+      "nodes": [
+        "net9",
+        "vin1",
+        "vss",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "960n",
+          "numeric": "9.6E-7"
+        },
+        "l": {
+          "raw": "130n",
+          "numeric": "1.3E-7"
+        }
+      }
+    },
+    "M2": {
+      "kind": "mos",
+      "name": "M2",
+      "nodes": [
+        "vout1",
+        "net9",
+        "vdd",
+        "vdd"
+      ],
+      "model": "pmos",
+      "params": {
+        "w": {
+          "raw": "7.68u",
+          "numeric": "0.00000768"
+        },
+        "l": {
+          "raw": "1u",
+          "numeric": "0.000001"
+        }
+      }
+    },
+    "M1": {
+      "kind": "mos",
+      "name": "M1",
+      "nodes": [
+        "net9",
+        "net9",
+        "vdd",
+        "vdd"
+      ],
+      "model": "pmos",
+      "params": {
+        "w": {
+          "raw": "7.68u",
+          "numeric": "0.00000768"
+        },
+        "l": {
+          "raw": "250n",
+          "numeric": "2.5E-7"
+        }
+      }
+    }
+  },
+  "directives": [],
+  "subckts": {}
+}

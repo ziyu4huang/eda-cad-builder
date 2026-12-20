@@ -1,0 +1,40 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net9 net9 VSS VSS NMOS W=480n L=720n
+M1 VOUT1 net9 VSS VSS NMOS W=1.44u L=1u
+M2 net20 VIN1 net16 VSS NMOS W=360n L=250n
+M3 net11 VIN2 net16 VSS NMOS W=5.76u L=1u
+M4 net16 net1005 VSS VSS NMOS W=5.76u L=500n
+M5 net9 net11 VDD VDD PMOS W=7.68u L=130n
+M6 VOUT1 net20 VDD VDD PMOS W=1.44u L=250n
+M7 net20 net20 VDD VDD PMOS W=720n L=250n
+M8 net11 net11 VDD VDD PMOS W=1.92u L=720n
+M9 net1005 net1005 VSS VSS NMOS W=480n L=180n
+M10 VB1 net1007 VSS VSS NMOS W=720n L=720n
+M11 net1005 VB1 VDD VDD PMOS W=7.68u L=180n
+M12 VB1 VB1 VDD VDD PMOS W=2.88u L=130n
+M13 net014 net014 VSS VSS NMOS W=3.84u L=720n
+M14 net15 net014 VSS VSS NMOS W=7.68u L=500n
+M15 VB2 net1007 net15 VSS NMOS W=480n L=250n
+M16 net1007 net1007 VSS VSS NMOS W=1.92u L=180n
+M17 net014 VB2 VDD VDD PMOS W=360n L=250n
+M18 VB2 VB2 VDD VDD PMOS W=720n L=130n
+M19 net1007 VB2 VDD VDD PMOS W=480n L=1u
+.end
+
+Instruction:
+Step 1: Between net014 and net9 add 1nH inductor L100. Step 2: Substitute M0 with MOS transistor M100 with width 8u and length 0.35u NMOS. Connect source to VSS, gate to net9, drain to net9 and bulk to VSS. Step 3: Update transistor M4 so that L=2.4e-7. Step 4: Update the netlist so that node net20 is renamed to netq consistently across all device connections. Step 5: Change M11 gate connection to VOUT1. Step 6: Add current source I100 with current 20uA from net014 to VIN2. Step 7: Substitute M19 with MOS transistor M101 with width 2e-6 and length 0.18u NMOS. Connect source to VDD, gate to VB2, drain to net1007 and bulk to VDD. Step 8: Change the connection of M16 terminal drain to net11. Step 9: Change the connection of M8 terminal source to ctrl_4ee5b2. Step 10: Set the width of M9 to 2e-6. Step 11: Add M102 as a MOS transistor with width 0.5u, and length 2.4e-7 and with bulk 0, source VDD, drain net1007, gate net15. Transistor type is NMOS. Step 12: Add 5e-5A I101 as a current source between 0 and VB2. Positive direction: towards 0. Apply all steps in order and output only the final netlist.
+```

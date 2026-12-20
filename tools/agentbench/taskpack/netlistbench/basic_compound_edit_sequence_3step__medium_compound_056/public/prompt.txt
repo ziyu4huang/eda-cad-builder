@@ -1,0 +1,32 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M7 net12 net12 VSS VSS NMOS W=480n L=360n
+M6 VOUT1 net12 VSS VSS NMOS W=360n L=500n
+M3 VDD VIN1 IB1 VSS NMOS W=480n L=720n
+M1 VDD VIN2 IB2 VSS NMOS W=7.68u L=130n
+R3 IB4 net9 5.6k
+R2 net9 IB3 470
+R0 net9 IB1 12k
+R1 IB2 net9 330
+M2 VOUT1 VREF1 IB5 VDD PMOS W=360n L=720n
+M0 net12 net9 IB5 VDD PMOS W=3.84u L=130n
+M5 VSS VIN1 IB3 VDD PMOS W=5.76u L=130n
+M4 VSS VIN2 IB4 VDD PMOS W=720n L=720n
+.end
+
+Instruction:
+Step 1: Add inductor L100 with inductance 100nH, between IB4 and net12. Step 2: Reconnect the gate of M0 to VSS. Step 3: Substitute M5 with MOS transistor M100 with width 0.35u and length 0.24u NMOS. Connect source to IB3, gate to VIN1, drain to VSS and bulk to VDD. Return only the resulting SPICE netlist (no explanation).
+```

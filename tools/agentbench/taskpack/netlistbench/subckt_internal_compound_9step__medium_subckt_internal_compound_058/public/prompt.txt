@@ -1,0 +1,44 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT fully_differential_miller_compensated Vbiasn Vbiasp Vinn Vinp Voutn
+MM7 Voutp net15 vdd! vdd! PMOS W=3.84u L=130n
+MM1 net22 Vbiasp vdd! vdd! PMOS W=7.68u L=360n
+MM2 net15 Vbiasp vdd! vdd! PMOS W=2.88u L=130n
+MM5 Voutn net22 vdd! vdd! PMOS W=1.92u L=250n
+MM8 Voutp Vbiasn gnd! gnd! NMOS W=360n L=130n
+MM3 net22 Vinp net21 gnd! NMOS W=7.68u L=500n
+MM0 net15 Vinn net21 gnd! NMOS W=720n L=180n
+MM4 net21 Vbiasn gnd! gnd! NMOS W=1.44u L=720n
+MM6 Voutn Vbiasn gnd! gnd! NMOS W=720n L=720n
+CC1 Voutp net15 1p
+CC0 Voutn net22 1p
+.ENDS
+.SUBCKT LG_nmos Biasp Vbiasn
+MM8 Vbiasn Vbiasn gnd! gnd! NMOS W=480n L=500n
+MM10 Vbiasn Biasp vdd! vdd! PMOS W=3.84u L=1u
+.ENDS
+.SUBCKT CR15_1 Vbiasp
+RR1 Vbiasp gnd! 180
+MM2 Vbiasp Vbiasp vdd! vdd! PMOS W=960n L=360n
+.ENDS
+xiota LG_Vbiasn LG_Vbiasp Vinn Vinp Voutn fully_differential_miller_compensated
+xiLG_nmos Biasp LG_Vbiasn LG_nmos
+xibCR15_1 Biasp CR15_1
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=fully_differential_miller_compensated] Reconnect only the gate of MM3 to Vbiasn. Step 2: [subckt=fully_differential_miller_compensated] Change the connection of MM1 terminal source to ctrl_04e6e5. Step 3: [subckt=fully_differential_miller_compensated] Add capacitor C100 with capacitance 2e-12F, between vdd! and 0. Step 4: [subckt=CR15_1] Remove device MM2. Step 5: [subckt=fully_differential_miller_compensated] Move the source node of MM4 to ctrl_04e6e5. Step 6: [subckt=CR15_1] Set the resistance of resistor RR1 to 1.5e+4Ohm. Step 7: [subckt=CR15_1] Add inductor L100 with inductance 47nH, between gnd! and Vbiasp. Step 8: [subckt=LG_nmos] Between vdd! and Biasp add I100 as a current source with current 20uA. Negative direction: towards vdd!. Step 9: [subckt=LG_nmos] Set the width of MM8 to 0.5u. Output only the final rewritten netlist.
+```

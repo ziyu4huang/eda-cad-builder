@@ -1,0 +1,15 @@
+{
+  "case_id": "1989__T1__42",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_recognition",
+  "task": "T1",
+  "source_id": "1989",
+  "source_path": "corpus/db_clean/medium/1989.sp",
+  "target": "M6",
+  "instruction": "Given the netlist below, what are the parameters of device `M6`? Return a JSON object whose keys are parameter names and whose values are their values exactly as they appear. Example: {\"W\": \"2u\", \"L\": \"180n\"}.",
+  "expected": {
+    "W": "1.44u",
+    "L": "360n"
+  },
+  "seed": 42
+}

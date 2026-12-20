@@ -1,0 +1,40 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 net23 net11 net18 PMOS W=3.84u L=250n
+M1 net13 VSS net11 net18 PMOS W=720n L=130n
+M2 net11 net1004 VDD VDD PMOS W=480n L=1u
+M3 VOUT1 net17 net20 VSS NMOS W=360n L=130n
+M4 net13 net17 net19 VSS NMOS W=960n L=720n
+M5 net20 net13 VSS VSS NMOS W=7.68u L=250n
+M6 net19 net13 VSS VSS NMOS W=720n L=720n
+M7 net1004 net1007 VSS VSS NMOS W=720n L=720n
+M8 net1004 net1004 VDD VDD PMOS W=3.84u L=500n
+M9 VB1 VB1 VDD VDD PMOS W=2.88u L=500n
+M10 net1007 VB1 VDD VDD PMOS W=960n L=180n
+R0 net15 VSS 82k
+M11 net1007 net1007 VSS VSS NMOS W=1.44u L=1u
+M12 VB1 net1007 net15 VSS NMOS W=480n L=250n
+M13 VIN1 VCLK1 net21 VSS NMOS W=7.68u L=130n
+M14 net22 VCLK2 net23 VSS NMOS W=720n L=1u
+M15 net22 VCLK1 VSS VSS NMOS W=360n L=360n
+M16 net21 VCLK2 VSS VSS NMOS W=360n L=1u
+C0 net23 VOUT1 2p
+C1 net22 net21 10p
+.end
+
+Instruction:
+Step 1: Between VSS and net13 add 100pF capacitor C100. Step 2: Update the netlist so that node net18 is renamed to nety consistently across all device connections. Step 3: Set the length of M6 to 0.0000005. Step 4: Change capacitor C1 to 0.4pF capacitance. Step 5: Remove C0 only. Step 6: Reconnect only the bulk of M5 to net21. Step 7: Remove M3 and insert NMOS device M100 connected to gate net17, source net20, bulk VSS and drain VOUT1, with w=0.35u and l=0.35u. Step 8: Change the connection of M14 terminal bulk to ctrl_986d73. Step 9: Substitute M15 with MOS transistor M101 with width 0.35u and length 0.18u PMOS. Connect source to VSS, gate to VCLK1, drain to net22 and bulk to VSS. Return only the resulting SPICE netlist (no explanation).
+```

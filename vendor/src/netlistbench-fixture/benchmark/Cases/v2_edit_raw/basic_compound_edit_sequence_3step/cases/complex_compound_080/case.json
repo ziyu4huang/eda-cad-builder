@@ -1,0 +1,158 @@
+{
+  "case_id": "complex_compound_080",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/basic_compound_edit_sequence_3step/cases/complex_compound_080/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/basic_compound_edit_sequence_3step/cases/complex_compound_080/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Step 1: Update transistor M0 so that W=5e-7. Step 2: Rename node net15 to neth everywhere it appears in device connections. Step 3: Substitute M9 with MOS transistor M100 with width 0.8u and length 0.35u NMOS. Connect source to gnd!, gate to net7, drain to net7 and bulk to gnd!. Apply all steps in order and output only the final netlist.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_param_edit",
+        "device": "M0",
+        "param": "w",
+        "old_value": "480n",
+        "new_value": "5e-7",
+        "rule_id": "mos_width"
+      },
+      {
+        "kind": "node_rename_propagation",
+        "old_node": "net15",
+        "new_node": "neth",
+        "affected_devices": [
+          "M16",
+          "M18",
+          "M22"
+        ]
+      },
+      {
+        "kind": "device_replace",
+        "old_device": "M9",
+        "new_device": "M100",
+        "new_device_type": "mos",
+        "nodes": [
+          "net7",
+          "net7",
+          "gnd!",
+          "gnd!"
+        ],
+        "model": "NMOS",
+        "params": {
+          "w": "0.8u",
+          "l": "0.35u"
+        },
+        "rule_id": "replace_with_mos"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "device",
+        "name": "M0"
+      },
+      {
+        "scope": "node_name",
+        "node": "net15"
+      },
+      {
+        "scope": "device",
+        "name": "M9"
+      },
+      {
+        "scope": "device",
+        "name": "M100"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "device",
+            "name": "M0"
+          },
+          {
+            "scope": "node_name",
+            "node": "net15"
+          },
+          {
+            "scope": "device",
+            "name": "M9"
+          },
+          {
+            "scope": "device",
+            "name": "M100"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l2"
+    ],
+    "difficulty": "L2",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 3777611571,
+    "sequence": [
+      "parameter_edit",
+      "rename_propagation",
+      "device_replace"
+    ],
+    "num_steps": 3,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace",
+      "rename_propagation"
+    ],
+    "scope_mode": "flat",
+    "attempts": 1
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

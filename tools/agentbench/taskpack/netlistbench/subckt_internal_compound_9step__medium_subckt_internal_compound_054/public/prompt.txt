@@ -1,0 +1,45 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT fully_differential Vbiasn Vbiasp Vinn Vinp Voutn Voutp
+MM1 Voutn Vbiasp vdd! vdd! PMOS W=5.76u L=130n
+MM2 Voutp Vbiasp vdd! vdd! PMOS W=960n L=250n
+MM4 net14 Vbiasn gnd! gnd! NMOS W=1.44u L=720n
+MM3 Voutn Vinp net14 gnd! NMOS W=480n L=500n
+MM0 Voutp Vinn net14 gnd! NMOS W=7.68u L=180n
+.ENDS
+.SUBCKT LG_npmos Biasn Vbiasn Vbiasp
+MM4 Vbiasp Vbiasn gnd! gnd! NMOS W=1.44u L=500n
+MM2 Vbiasn Vbiasn gnd! gnd! NMOS W=7.68u L=130n
+MM10 neta Biasn gnd! gnd! NMOS W=3.84u L=1u
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=3.84u L=360n
+MM1 Vbiasn neta vdd! vdd! PMOS W=1.92u L=250n
+MM0 neta neta vdd! vdd! PMOS W=2.88u L=180n
+.ENDS
+.SUBCKT CR2_2_wilson Vbiasn Vbiasp
+RR0 Vbiasn gnd! 390
+MM2 Vbiasp net12 Vbiasn gnd! NMOS W=720n L=180n
+MM0 net12 Vbiasn gnd! gnd! NMOS W=1.44u L=360n
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=960n L=360n
+MM1 net12 Vbiasp vdd! vdd! PMOS W=960n L=360n
+.ENDS
+xiota LG_Vbiasn LG_Vbiasp Vinn Vinp Voutn Voutp fully_differential
+xiLG_npmos Biasn LG_Vbiasn LG_Vbiasp LG_npmos
+xibCR2_2_wilson Biasn Vbiasp CR2_2_wilson
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=fully_differential] Change the connection of MM4 terminal drain to vdd!. Step 2: [subckt=LG_npmos] Set the width of MM2 to 0.5u. Step 3: [subckt=LG_npmos] Remove MM3 only. Step 4: [subckt=fully_differential] Between Vinp and Voutp add I100 as a current source with current 20uA. Negative direction: towards Vinp. Step 5: [subckt=LG_npmos] Change MM10 gate connection to gnd!. Step 6: [subckt=LG_npmos] Change the length of transistor MM1 to 2.4e-7. Step 7: [subckt=CR2_2_wilson] Delete MM2. Step 8: [subckt=LG_npmos] Remove device MM0. Step 9: [subckt=CR2_2_wilson] Change the width of transistor MM0 to 0.000001. Return only the resulting SPICE netlist (no explanation).
+```

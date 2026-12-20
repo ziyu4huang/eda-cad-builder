@@ -1,0 +1,24 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net6 VB1 IB1 VSS NMOS W=1.44u L=1u
+C1 net6 IB1 200f
+C0 IB1 VSS 200f
+L0 VDD net6 15n
+.end
+
+Instruction:
+Substitute L0 with resistor R100 with 47kOhm resistance.
+```

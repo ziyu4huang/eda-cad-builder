@@ -1,0 +1,60 @@
+SYSTEM:
+```
+You read circuit netlists and answer structured-recognition questions.
+Return only a single JSON object. Do not include any prose, explanations, or markdown code fences in your response.
+```
+
+USER:
+```
+Netlist:
+```spice
+* AnalogGenie circuit id=1054
+M23 net38 net38 VDD VDD PMOS W=2.88u L=130n
+M22 VOUT2 net56 VDD VDD PMOS W=2.88u L=360n
+M21 net56 net56 VDD VDD PMOS W=5.76u L=130n
+M20 VOUT1 net56 VDD VDD PMOS W=1.44u L=250n
+M9 net50 VCLK2 net46 VDD PMOS W=360n L=360n
+M8 net18 VCLK2 net23 VDD PMOS W=5.76u L=180n
+M3 net62 net46 VDD VDD PMOS W=2.88u L=500n
+M2 net62 net62 VDD VDD PMOS W=960n L=720n
+M1 net59 net59 VDD VDD PMOS W=480n L=130n
+M0 net59 net23 VDD VDD PMOS W=3.84u L=180n
+M27 VOUT2 IB4 VSS VSS NMOS W=3.84u L=180n
+M26 VOUT1 IB3 VSS VSS NMOS W=480n L=250n
+M25 net56 IB5 VSS VSS NMOS W=480n L=500n
+M24 net38 net38 IB5 VSS NMOS W=360n L=130n
+M19 VIN2 VCLK3 net45 VSS NMOS W=1.44u L=500n
+M18 VIN4 VCLK1 net45 VSS NMOS W=1.44u L=250n
+M17 VIN1 VCLK3 net26 VSS NMOS W=480n L=1u
+M16 VIN3 VCLK1 net26 VSS NMOS W=3.84u L=500n
+M15 net62 net45 IB1 VSS NMOS W=960n L=360n
+M14 net59 net26 IB1 VSS NMOS W=3.84u L=180n
+M13 net50 VCLK1 VB1 VSS NMOS W=1.44u L=180n
+M12 net46 VCLK2 VB1 VSS NMOS W=1.92u L=1u
+M11 net18 VCLK1 VB1 VSS NMOS W=3.84u L=180n
+M10 net23 VCLK2 VB1 VSS NMOS W=3.84u L=130n
+M7 net62 net46 IB2 VSS NMOS W=3.84u L=1u
+M6 net59 net23 IB2 VSS NMOS W=2.88u L=130n
+M5 VDD net59 IB4 VSS NMOS W=7.68u L=130n
+M4 VDD net62 IB3 VSS NMOS W=7.68u L=250n
+C1 IB4 net50 5p
+C0 IB3 net18 10f
+.end
+```
+
+Question:
+Given the netlist below, find all neighbor devices/pins connected directly to `M26:D`.
+
+Return JSON in this format:
+{"device": "M26", "terminal": "D", "neighbors": [...]}
+
+Neighbor format:
+- Directly connected means another device pin shares the same net as the queried pin.
+- MOSFET/BJT pins: use `<device>:<pin>` where the pin touches the shared net. MOS pins: S/D/B/G. BJT pins: B/E/C. (does not imply pin order)
+- Resistors, capacitors, inductors, diodes, voltage sources, and current sources: use `<device>` only.
+- Exclude `M26:D` itself.
+- If one MOSFET/BJT touches the shared net through multiple pins, list each pin separately.
+
+Example:
+{"device": "M1", "terminal": "D", "neighbors": ["M2:G", "R1"]}
+```

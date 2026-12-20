@@ -1,0 +1,42 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT fully_differential_cascode Vbiasn Vbiasp1 Vbiasp2 Vinn Vinp Voutn Voutp
+MM3 Voutn Vinp net16 gnd! NMOS W=720n L=720n
+MM0 Voutp Vinn net16 gnd! NMOS W=720n L=130n
+MM4 net16 Vbiasn gnd! gnd! NMOS W=1.92u L=720n
+MM6 Voutp Vbiasp2 net22 vdd! PMOS W=720n L=720n
+MM5 Voutn Vbiasp2 net21 vdd! PMOS W=2.88u L=1u
+MM1 net21 Vbiasp1 vdd! vdd! PMOS W=720n L=250n
+MM2 net22 Vbiasp1 vdd! vdd! PMOS W=2.88u L=130n
+.ENDS
+.SUBCKT LG_load_biasp_LV Biasn Vbiasp2
+MM0 Vbiasp2 Biasn gnd! gnd! NMOS W=360n L=720n
+MM3 net8 Vbiasp2 vdd! vdd! PMOS W=1.44u L=250n
+MM1 Vbiasp2 Vbiasp2 net8 vdd! PMOS W=5.76u L=500n
+.ENDS
+.SUBCKT CR9_1 Vbiasn
+RR1 net05 gnd! 10k
+RRF vdd! Vbiasn 120
+MM0 Vbiasn Vbiasn net05 gnd! NMOS W=1.44u L=250n
+.ENDS
+xiota LG_Vbiasn LG_Vbiasp1 LG_Vbiasp2 Vinn Vinp Voutn Voutp fully_differential_cascode
+xiLG_load_biasp_LV Biasn LG_Vbiasp2 LG_load_biasp_LV
+xibCR9_1 Biasn CR9_1
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=CR9_1] Remove MM0 and insert PMOS device M100 connected to gate Vbiasn, source net05, bulk gnd! and drain Vbiasn, with w=2e-6 and l=0.24u. Step 2: [subckt=fully_differential_cascode] Delete MM5. Step 3: [subckt=LG_load_biasp_LV] Add NMOS transistor M100 with gate net8, drain gnd!, source net8, bulk 0, width 4u, and length 0.35u. Step 4: [subckt=CR9_1] Reconnect RRF from Vbiasn to gnd!. Step 5: [subckt=fully_differential_cascode] Insert a 100pF capacitor named C100 between Vbiasn and Voutp. Step 6: [subckt=fully_differential_cascode] Replace MM0 with transistor M100 on source net16, gate Vinn, drain Voutp, bulk gnd!, using NMOS, width 1u, and length 0.24u. Apply all steps in order and output only the final netlist.
+```

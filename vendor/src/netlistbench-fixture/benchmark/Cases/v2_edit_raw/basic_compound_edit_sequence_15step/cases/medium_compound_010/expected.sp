@@ -1,0 +1,15 @@
+* medium_compound_010
+* source_path=corpus/db/medium/2092.sp
+M1 net38 net35 VSS VSS NMOS w=0.000001 L=720n
+M3 VOUT1 net1004 VDD VDD PMOS W=720n L=1u
+M4 net33 net1004 VDD ctrl_a7354a PMOS W=5.76u L=250n
+M5 net38 VIN2 net33 net39 PMOS w=2e-6 L=720n
+M6 net35 VIN1 net33 net39 PMOS W=7.68u l=0.18u
+M7 net1004 net1007 VSS net1007 NMOS W=1.44u L=180n
+M8 net1004 net1004 VDD VDD PMOS w=0.000002 L=500n
+M9 net1007 net1007 VSS VIN1 NMOS W=7.68u L=500n
+M100 net10 net1007 VSS VSS PMOS w=1u l=0.24u
+M11 net1007 net10 VDD VDD PMOS W=7.68u L=1u
+L100 VOUT1 net38 47n
+I100 net1004 0 DC 20u
+.end

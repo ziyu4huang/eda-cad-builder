@@ -1,0 +1,277 @@
+{
+  "case_id": "medium_compound_063",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/basic_compound_edit_sequence_9step/cases/medium_compound_063/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/basic_compound_edit_sequence_9step/cases/medium_compound_063/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Step 1: Remove M0 only. Step 2: Change all device-connection references of node VB1 to neth. Step 3: Add resistor R100 with resistance 10kOhm, between VB2 and neth. Step 4: Between net011 and net1006 add I100 as a current source with current 20uA. Negative direction: towards net011. Step 5: Change all device-connection references of node net16 to netf. Step 6: Remove M5 and insert NMOS device M100 connected to gate net07, source VDD, bulk VDD and drain net07, with w=4u and l=0.18u. Step 7: Delete M13. Step 8: Substitute M8 with MOS transistor M101 with width 0.35u and length 2.4e-7 NMOS. Connect source to VSS, gate to net1005, drain to net1005 and bulk to VSS. Step 9: Set the capacitance of capacitor C0 to 0.0000000000008F. Apply all steps in order and output only the final netlist.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_remove",
+        "device": "M0"
+      },
+      {
+        "kind": "node_rename_propagation",
+        "old_node": "VB1",
+        "new_node": "neth",
+        "affected_devices": [
+          "M7",
+          "M9"
+        ]
+      },
+      {
+        "kind": "device_add",
+        "device": "R100",
+        "device_type": "resistor",
+        "nodes": [
+          "VB2",
+          "neth"
+        ],
+        "value": "10k",
+        "rule_id": "add_resistor"
+      },
+      {
+        "kind": "device_add",
+        "device": "I100",
+        "device_type": "current_source",
+        "nodes": [
+          "net011",
+          "net1006"
+        ],
+        "value": "20u",
+        "rule_id": "add_current_source"
+      },
+      {
+        "kind": "node_rename_propagation",
+        "old_node": "net16",
+        "new_node": "netf",
+        "affected_devices": [
+          "M1",
+          "M2",
+          "M3"
+        ]
+      },
+      {
+        "kind": "device_replace",
+        "old_device": "M5",
+        "new_device": "M100",
+        "new_device_type": "mos",
+        "nodes": [
+          "net07",
+          "net07",
+          "VDD",
+          "VDD"
+        ],
+        "model": "NMOS",
+        "params": {
+          "w": "4u",
+          "l": "0.18u"
+        },
+        "rule_id": "replace_with_mos"
+      },
+      {
+        "kind": "device_remove",
+        "device": "M13"
+      },
+      {
+        "kind": "device_replace",
+        "old_device": "M8",
+        "new_device": "M101",
+        "new_device_type": "mos",
+        "nodes": [
+          "net1005",
+          "net1005",
+          "VSS",
+          "VSS"
+        ],
+        "model": "NMOS",
+        "params": {
+          "w": "0.35u",
+          "l": "2.4e-7"
+        },
+        "rule_id": "replace_with_mos"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "C0",
+        "param": "value",
+        "old_value": "100f",
+        "new_value": "0.0000000000008",
+        "rule_id": "capacitor_value"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "device",
+        "name": "M0"
+      },
+      {
+        "scope": "node_name",
+        "node": "VB1"
+      },
+      {
+        "scope": "device",
+        "name": "R100"
+      },
+      {
+        "scope": "device",
+        "name": "I100"
+      },
+      {
+        "scope": "node_name",
+        "node": "net16"
+      },
+      {
+        "scope": "device",
+        "name": "M5"
+      },
+      {
+        "scope": "device",
+        "name": "M100"
+      },
+      {
+        "scope": "device",
+        "name": "M13"
+      },
+      {
+        "scope": "device",
+        "name": "M8"
+      },
+      {
+        "scope": "device",
+        "name": "M101"
+      },
+      {
+        "scope": "device",
+        "name": "C0"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "device",
+            "name": "M0"
+          },
+          {
+            "scope": "node_name",
+            "node": "VB1"
+          },
+          {
+            "scope": "device",
+            "name": "R100"
+          },
+          {
+            "scope": "device",
+            "name": "I100"
+          },
+          {
+            "scope": "node_name",
+            "node": "net16"
+          },
+          {
+            "scope": "device",
+            "name": "M5"
+          },
+          {
+            "scope": "device",
+            "name": "M100"
+          },
+          {
+            "scope": "device",
+            "name": "M13"
+          },
+          {
+            "scope": "device",
+            "name": "M8"
+          },
+          {
+            "scope": "device",
+            "name": "M101"
+          },
+          {
+            "scope": "device",
+            "name": "C0"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l3"
+    ],
+    "difficulty": "L3",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 3028086169,
+    "sequence": [
+      "device_remove",
+      "rename_propagation",
+      "device_add",
+      "device_add",
+      "rename_propagation",
+      "device_replace",
+      "device_remove",
+      "device_replace",
+      "parameter_edit"
+    ],
+    "num_steps": 9,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace",
+      "rename_propagation"
+    ],
+    "scope_mode": "flat",
+    "attempts": 1
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

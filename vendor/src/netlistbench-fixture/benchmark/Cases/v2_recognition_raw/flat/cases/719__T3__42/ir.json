@@ -1,0 +1,181 @@
+{
+  "format": "spice_ir_v0",
+  "devices": {
+    "C0": {
+      "kind": "capacitor",
+      "name": "C0",
+      "nodes": [
+        "ib3",
+        "net16"
+      ],
+      "value": {
+        "raw": "100f",
+        "numeric": "1E-13"
+      }
+    },
+    "C1": {
+      "kind": "capacitor",
+      "name": "C1",
+      "nodes": [
+        "net16",
+        "ib2"
+      ],
+      "value": {
+        "raw": "10p",
+        "numeric": "1E-11"
+      }
+    },
+    "R0": {
+      "kind": "resistor",
+      "name": "R0",
+      "nodes": [
+        "ib3",
+        "net16"
+      ],
+      "value": {
+        "raw": "1.5k",
+        "numeric": "1.5E+3"
+      }
+    },
+    "R1": {
+      "kind": "resistor",
+      "name": "R1",
+      "nodes": [
+        "net16",
+        "ib2"
+      ],
+      "value": {
+        "raw": "2.2k",
+        "numeric": "2.2E+3"
+      }
+    },
+    "M0": {
+      "kind": "mos",
+      "name": "M0",
+      "nodes": [
+        "vdd",
+        "vin1",
+        "ib2",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "7.68u",
+          "numeric": "0.00000768"
+        },
+        "l": {
+          "raw": "1u",
+          "numeric": "0.000001"
+        }
+      }
+    },
+    "M1": {
+      "kind": "mos",
+      "name": "M1",
+      "nodes": [
+        "vdd",
+        "vin2",
+        "ib3",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "1.92u",
+          "numeric": "0.00000192"
+        },
+        "l": {
+          "raw": "1u",
+          "numeric": "0.000001"
+        }
+      }
+    },
+    "M2": {
+      "kind": "mos",
+      "name": "M2",
+      "nodes": [
+        "vout1",
+        "vout1",
+        "vss",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "480n",
+          "numeric": "4.8E-7"
+        },
+        "l": {
+          "raw": "500n",
+          "numeric": "5E-7"
+        }
+      }
+    },
+    "M3": {
+      "kind": "mos",
+      "name": "M3",
+      "nodes": [
+        "net13",
+        "net13",
+        "vss",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "1.92u",
+          "numeric": "0.00000192"
+        },
+        "l": {
+          "raw": "180n",
+          "numeric": "1.8E-7"
+        }
+      }
+    },
+    "M4": {
+      "kind": "mos",
+      "name": "M4",
+      "nodes": [
+        "vout1",
+        "vref1",
+        "ib1",
+        "vdd"
+      ],
+      "model": "pmos",
+      "params": {
+        "w": {
+          "raw": "360n",
+          "numeric": "3.6E-7"
+        },
+        "l": {
+          "raw": "130n",
+          "numeric": "1.3E-7"
+        }
+      }
+    },
+    "M5": {
+      "kind": "mos",
+      "name": "M5",
+      "nodes": [
+        "net13",
+        "net16",
+        "ib1",
+        "vdd"
+      ],
+      "model": "pmos",
+      "params": {
+        "w": {
+          "raw": "5.76u",
+          "numeric": "0.00000576"
+        },
+        "l": {
+          "raw": "720n",
+          "numeric": "7.2E-7"
+        }
+      }
+    }
+  },
+  "directives": [],
+  "subckts": {}
+}

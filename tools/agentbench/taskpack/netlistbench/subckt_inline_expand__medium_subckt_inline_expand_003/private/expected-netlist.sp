@@ -1,0 +1,18 @@
+* medium_subckt_inline_expand_003
+* source_path=corpus/db/medium/align_fully_differential_LG_nmos_cr15_1.sp
+.SUBCKT LG_nmos Biasp Vbiasn
+MM8 Vbiasn Vbiasn gnd! gnd! NMOS W=720n L=1u
+MM10 Vbiasn Biasp vdd! vdd! PMOS W=1.92u L=180n
+.ENDS
+.SUBCKT CR15_1 Vbiasp
+RR1 Vbiasp gnd! 560
+MM2 Vbiasp Vbiasp vdd! vdd! PMOS W=1.92u L=180n
+.ENDS
+MM1_sub1 Voutn LG_Vbiasp vdd! vdd! PMOS W=480n L=720n
+MM2_sub1 Voutp LG_Vbiasp vdd! vdd! PMOS W=3.84u L=130n
+MM4_sub1 net14 LG_Vbiasn gnd! gnd! NMOS W=480n L=130n
+MM3_sub1 Voutn Vinp net14 gnd! NMOS W=360n L=1u
+MM0_sub1 Voutp Vinn net14 gnd! NMOS W=3.84u L=1u
+xiLG_nmos Biasp LG_Vbiasn LG_nmos
+xibCR15_1 Biasp CR15_1
+.end

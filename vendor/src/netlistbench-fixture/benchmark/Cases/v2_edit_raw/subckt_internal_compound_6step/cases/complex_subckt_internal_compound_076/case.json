@@ -1,0 +1,242 @@
+{
+  "case_id": "complex_subckt_internal_compound_076",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_6step/cases/complex_subckt_internal_compound_076/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_6step/cases/complex_subckt_internal_compound_076/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=CR5_2] Remove MM2 and insert PMOS device M100 connected to gate Vbiasn, source net15, bulk gnd! and drain Vbiasp, with w=0.35u and l=0.24u. Step 2: [subckt=LG_nmos] Change the connection of MM10 terminal source to gnd!. Step 3: [subckt=fully_differential_gain_boosting] Remove MM6 and insert NMOS device M100 connected to gate net24, source net25, bulk vdd and drain Voutn, with w=8u and l=0.35u. Step 4: [subckt=fully_differential] Remove MM0 only. Step 5: [subckt=CR5_2] Add resistor R100 with resistance 1kOhm, between net15 and Vbiasp. Step 6: [subckt=CR5_2] Between vdd! and net15 add V100 with 0.6V voltage as a voltage source. net15 is the positive terminal. Output only the final rewritten netlist.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_replace",
+        "old_device": "MM2",
+        "new_device": "M100",
+        "new_device_type": "mos",
+        "nodes": [
+          "Vbiasp",
+          "Vbiasn",
+          "net15",
+          "gnd!"
+        ],
+        "model": "PMOS",
+        "params": {
+          "w": "0.35u",
+          "l": "0.24u"
+        },
+        "rule_id": "replace_with_mos",
+        "scope_subckt": "CR5_2"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "MM10",
+        "pin_role": "source",
+        "old_node": "vdd!",
+        "new_node": "gnd!",
+        "rule_id": "mos_pin_reconnect",
+        "scope_subckt": "LG_nmos"
+      },
+      {
+        "kind": "device_replace",
+        "old_device": "MM6",
+        "new_device": "M100",
+        "new_device_type": "mos",
+        "nodes": [
+          "Voutn",
+          "net24",
+          "net25",
+          "vdd"
+        ],
+        "model": "NMOS",
+        "params": {
+          "w": "8u",
+          "l": "0.35u"
+        },
+        "rule_id": "replace_with_mos",
+        "scope_subckt": "fully_differential_gain_boosting"
+      },
+      {
+        "kind": "device_remove",
+        "device": "MM0",
+        "scope_subckt": "fully_differential"
+      },
+      {
+        "kind": "device_add",
+        "device": "R100",
+        "device_type": "resistor",
+        "nodes": [
+          "net15",
+          "Vbiasp"
+        ],
+        "value": "1k",
+        "rule_id": "add_resistor",
+        "scope_subckt": "CR5_2"
+      },
+      {
+        "kind": "device_add",
+        "device": "V100",
+        "device_type": "voltage_source",
+        "nodes": [
+          "net15",
+          "vdd!"
+        ],
+        "value": "0.6",
+        "rule_id": "add_voltage_source",
+        "scope_subckt": "CR5_2"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "device",
+        "name": "MM2"
+      },
+      {
+        "scope": "device",
+        "name": "M100"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "MM10",
+        "pin_role": "source"
+      },
+      {
+        "scope": "device",
+        "name": "MM6"
+      },
+      {
+        "scope": "device",
+        "name": "M100"
+      },
+      {
+        "scope": "device",
+        "name": "MM0"
+      },
+      {
+        "scope": "device",
+        "name": "R100"
+      },
+      {
+        "scope": "device",
+        "name": "V100"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "device",
+            "name": "MM2"
+          },
+          {
+            "scope": "device",
+            "name": "M100"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "MM10",
+            "pin_role": "source"
+          },
+          {
+            "scope": "device",
+            "name": "MM6"
+          },
+          {
+            "scope": "device",
+            "name": "M100"
+          },
+          {
+            "scope": "device",
+            "name": "MM0"
+          },
+          {
+            "scope": "device",
+            "name": "R100"
+          },
+          {
+            "scope": "device",
+            "name": "V100"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l3"
+    ],
+    "difficulty": "L3",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 3350431612,
+    "sequence": [
+      "device_replace",
+      "connectivity_edit",
+      "device_replace",
+      "device_remove",
+      "device_add",
+      "device_add"
+    ],
+    "num_steps": 6,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace"
+    ],
+    "scope_mode": "subckt_internal",
+    "attempts": 1,
+    "step_scope_subckts": [
+      "CR5_2",
+      "LG_nmos",
+      "fully_differential_gain_boosting",
+      "fully_differential",
+      "CR5_2",
+      "CR5_2"
+    ]
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

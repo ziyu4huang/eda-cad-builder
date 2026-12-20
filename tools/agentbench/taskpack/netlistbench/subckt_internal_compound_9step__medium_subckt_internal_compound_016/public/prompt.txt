@@ -1,0 +1,44 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT fully_differential_cascode Vbiasn Vbiasp1 Vbiasp2 Vinn Vinp Voutn Voutp
+MM3 Voutn Vinp net16 gnd! NMOS W=2.88u L=130n
+MM0 Voutp Vinn net16 gnd! NMOS W=1.92u L=500n
+MM4 net16 Vbiasn gnd! gnd! NMOS W=2.88u L=720n
+MM6 Voutp Vbiasp2 net22 vdd! PMOS W=1.44u L=500n
+MM5 Voutn Vbiasp2 net21 vdd! PMOS W=5.76u L=130n
+MM1 net21 Vbiasp1 vdd! vdd! PMOS W=480n L=720n
+MM2 net22 Vbiasp1 vdd! vdd! PMOS W=3.84u L=720n
+.ENDS
+.SUBCKT LG_load_biasp Biasn Vbiasp1 Vbiasp2
+MM0 Vbiasp2 Biasn gnd! gnd! NMOS W=360n L=360n
+MM1 Vbiasp2 Vbiasp2 Vbiasp1 vdd! PMOS W=480n L=1u
+MM3 Vbiasp1 Vbiasp1 vdd! vdd! PMOS W=720n L=360n
+.ENDS
+.SUBCKT CR7_1 Vbiasn
+RR1 Vbiasn net7 47k
+RR0 vdd! net7 470
+RRF vdd! Vbiasn 18k
+MM1 net7 Vbiasn gnd! gnd! NMOS W=720n L=130n
+MM0 Vbiasn Vbiasn gnd! gnd! NMOS W=5.76u L=360n
+.ENDS
+xiota LG_Vbiasn LG_Vbiasp1 LG_Vbiasp2 Vinn Vinp Voutn Voutp fully_differential_cascode
+xiLG_load_biasp Biasn LG_Vbiasp1 LG_Vbiasp2 LG_load_biasp
+xibCR7_1 Biasn CR7_1
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=CR7_1] Set the length of MM0 to 3.5e-7. Step 2: [subckt=fully_differential_cascode] Set the length of MM6 to 0.00000018. Step 3: [subckt=CR7_1] Reconnect RR0 from net7 to Vbiasn. Step 4: [subckt=fully_differential_cascode] Add NMOS transistor M100 with gate Vbiasn, drain Voutp, source Vinp, bulk 0, width 2e-6, and length 2.4e-7. Step 5: [subckt=fully_differential_cascode] Remove device MM1. Step 6: [subckt=LG_load_biasp] Move the source node of MM0 to vdd!. Step 7: [subckt=fully_differential_cascode] Remove device MM5. Step 8: [subckt=CR7_1] Update transistor MM1 so that L=2.4e-7. Step 9: [subckt=fully_differential_cascode] Update transistor MM2 so that W=0.5u. Output only the final rewritten netlist.
+```

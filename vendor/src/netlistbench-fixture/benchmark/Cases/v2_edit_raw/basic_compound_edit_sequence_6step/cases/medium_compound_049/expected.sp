@@ -1,0 +1,16 @@
+* medium_compound_049
+* source_path=corpus/db/medium/align_single_ended_telescopic_LG_load_biasp_LV_cr12_1_flat.sp
+M0 net0 net1 net2 gnd! NMOS W=2.88u L=500n
+M1 net3 net4 net2 gnd! NMOS w=0.000002 L=1u
+M2 net2 net5 gnd! gnd! NMOS W=1.92u L=180n
+M3 net3 net6 net7 vdd! PMOS W=360n L=360n
+M4 net0 net6 net8 vdd! PMOS W=480n L=500n
+M5 net8 net3 vdd! vdd! PMOS W=1.92u L=720n
+M6 net7 net3 vdd! vdd! PMOS W=960n L=180n
+M100 net6 net9 gnd! gnd! NMOS w=4u l=0.5u
+M9 net6 net6 net10 vdd! PMOS W=3.84u L=360n
+M10 net9 net9 gnd! net8 NMOS W=720n L=1u
+M11 nett net9 gnd! gnd! NMOS W=960n L=1u
+M12 net9 nett vdd! vdd! PMOS W=1.92u L=360n
+I100 net6 net7 DC 5e-5
+.end

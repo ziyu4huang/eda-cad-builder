@@ -1,0 +1,43 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 VSS net16 VSS NMOS W=1.92u L=720n
+M1 net1004 net12 net16 VSS NMOS W=1.44u L=500n
+M2 net16 net1005 VSS VSS NMOS W=7.68u L=500n
+M3 VOUT1 net1004 VDD VDD PMOS W=480n L=720n
+M4 net1004 net1004 VDD VDD PMOS W=3.84u L=180n
+M5 net1005 net1005 VSS VSS NMOS W=480n L=360n
+M6 net1004 net1007 VSS VSS NMOS W=3.84u L=360n
+M7 net1005 net1004 VDD VDD PMOS W=2.88u L=180n
+M8 net1004 net1004 VDD VDD PMOS W=360n L=500n
+M9 net023 net024 net1007 VSS NMOS W=720n L=1u
+M10 net025 net010 net023 VSS NMOS W=1.92u L=180n
+M11 net024 net024 net023 VSS NMOS W=720n L=180n
+M12 net010 net010 net025 VSS NMOS W=5.76u L=250n
+M13 net1007 net1007 VSS VSS NMOS W=5.76u L=360n
+M14 VB1 net025 VSS VSS NMOS W=5.76u L=500n
+M15 net024 VB1 VDD VDD PMOS W=1.44u L=1u
+M16 net010 VB1 VDD VDD PMOS W=960n L=180n
+M17 net1007 VB1 VDD VDD PMOS W=7.68u L=360n
+M18 VB1 VB1 VDD VDD PMOS W=480n L=1u
+M19 VIN1 VCLK1 net11 VSS NMOS W=5.76u L=130n
+M20 net11 VCLK2 net12 VSS NMOS W=7.68u L=500n
+C0 net12 VOUT1 5p
+C1 net11 VSS 1p
+.end
+
+Instruction:
+Step 1: Remove M14 only. Step 2: Remove M9 only. Step 3: Substitute M6 with MOS transistor M100 with width 0.35u and length 0.35u PMOS. Connect source to VSS, gate to net1007, drain to net1004 and bulk to VSS. Step 4: Insert a 1kOhm resistor named R100 between net1005 and VCLK1. Step 5: Move the gate node of M0 to ctrl_c84f18. Step 6: Remove device M15. Step 7: Remove device M5. Step 8: Update transistor M2 so that L=0.24u. Step 9: Replace M13 with transistor M101 on source VSS, gate net1007, drain net1007, bulk VSS, using NMOS, width 0.35u, and length 0.24u. Step 10: Add current source I100 with current 20uA from VB1 to VSS. Step 11: Between VCLK1 and VIN1 add 2e-12F capacitor C100. Step 12: Update the netlist so that node net024 is renamed to netv consistently across all device connections. Apply all steps in order and output only the final netlist.
+```

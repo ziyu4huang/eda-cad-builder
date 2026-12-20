@@ -1,0 +1,35 @@
+SYSTEM:
+```
+You read circuit netlists and answer structured-recognition questions.
+Return only a single JSON object. Do not include any prose, explanations, or markdown code fences in your response.
+```
+
+USER:
+```
+Netlist:
+```spice
+* AnalogGenie circuit id=2837
+M0 VOUT1 VSS net13 VSS NMOS W=360n L=250n
+M1 net11 net12 net13 VSS NMOS W=480n L=720n
+M2 net13 net1005 VSS VSS NMOS W=360n L=500n
+M3 net11 net18 net19 VDD PMOS W=1.92u L=180n
+M4 VOUT1 net18 net20 VDD PMOS W=7.68u L=130n
+M5 net20 net11 VDD VDD PMOS W=3.84u L=360n
+M6 net19 net11 VDD VDD PMOS W=960n L=180n
+M7 net1005 net1005 VSS VSS NMOS W=7.68u L=180n
+M8 net1005 net1006 VDD VDD PMOS W=5.76u L=250n
+M9 net1006 net1006 VDD VDD PMOS W=2.88u L=360n
+M10 VB1 net1006 VDD VDD PMOS W=1.44u L=180n
+R0 net15 VSS 3.3k
+M11 VB1 VB1 VSS VSS NMOS W=5.76u L=250n
+M12 net1006 VB1 net15 VSS NMOS W=7.68u L=500n
+M13 VIN1 VCLK1 net11 VSS NMOS W=2.88u L=130n
+M14 net11 VCLK2 net12 VSS NMOS W=1.44u L=250n
+C0 net12 VOUT1 2p
+C1 net11 VSS 5p
+.end
+```
+
+Question:
+Given the netlist below, list the nets connected to each terminal of device `M13`. Return a JSON object with keys "S", "D", "G", "B"(does not imply pin order).
+```

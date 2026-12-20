@@ -1,0 +1,36 @@
+SYSTEM:
+```
+You read circuit netlists and answer structured-recognition questions.
+Return only a single JSON object. Do not include any prose, explanations, or markdown code fences in your response.
+```
+
+USER:
+```
+Netlist:
+```spice
+* AnalogGenie circuit id=220
+R1 VOUT2 VDD 4.7k
+R0 VOUT1 VDD 68k
+R3 net09 net06 15k
+R2 net06 net07 27k
+M1 net06 VB1 VSS VSS NMOS W=1.92u L=250n
+M2 VOUT2 VIN2 net09 VSS NMOS W=1.92u L=1u
+M0 VOUT1 VIN1 net07 VSS NMOS W=960n L=1u
+.end
+```
+
+Question:
+Given the netlist below, list all devices/pins connected to net `vout2`.
+
+Return JSON:
+{"node": "vout2", "incidents": [...]}
+
+Format:
+- MOSFET/BJT: use `<device>:<pin>` for each pin connected to `vout2`. MOS pins: S/B/D/G. BJT pins: B/C/E.(does not imply pin order)
+- R/C/L/diode/voltage-source/current-source: use `<device>` only.
+- If one MOSFET/BJT has multiple pins on `vout2`, include each pin separately.
+- Order does not matter.
+
+Example:
+{"node": "out", "incidents": ["M1:D", "M2:G", "R1", "C3"]}
+```

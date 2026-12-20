@@ -1,0 +1,35 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 net2 net3 PMOS W=1.44u L=360n
+M1 net4 net5 net2 net3 PMOS W=2.88u L=720n
+M2 net2 net6 vdd! vdd! PMOS W=480n L=360n
+M3 net0 net7 gnd! gnd! NMOS W=480n L=720n
+M4 net4 net7 gnd! gnd! NMOS W=1.44u L=180n
+M5 net7 net7 gnd! gnd! NMOS W=1.92u L=360n
+M6 net6 net8 gnd! gnd! NMOS W=7.68u L=180n
+M7 net8 net8 gnd! gnd! NMOS W=1.44u L=720n
+M8 net7 net6 vdd! vdd! PMOS W=2.88u L=500n
+M9 net6 net6 vdd! vdd! PMOS W=3.84u L=500n
+M10 net8 net9 vdd! vdd! PMOS W=960n L=130n
+M11 net9 net10 gnd! gnd! NMOS W=480n L=500n
+M12 net11 net10 gnd! gnd! NMOS W=5.76u L=500n
+M13 net9 net9 vdd! vdd! PMOS W=5.76u L=250n
+M14 net10 net9 vdd! vdd! PMOS W=480n L=360n
+.end
+
+Instruction:
+Step 1: Add a voltage source V100 between net11 and net8 with 0.9V voltage. Voltage polarity: + at net8. Step 2: Add 20uA I100 as a current source between net8 and net4. Positive direction: towards net8. Step 3: Rename node net0 to nety everywhere it appears in device connections. Step 4: Change the connection of M4 terminal source to ctrl_42d480. Step 5: Delete M14. Step 6: Delete M12. Step 7: Change the connection of M8 terminal bulk to ctrl_1ac8d8. Step 8: Set the length of M7 to 0.00000035. Step 9: Substitute M9 with MOS transistor M100 with width 1u and length 0.35u PMOS. Connect source to vdd!, gate to net6, drain to net6 and bulk to vdd!. Return only the resulting SPICE netlist (no explanation).
+```

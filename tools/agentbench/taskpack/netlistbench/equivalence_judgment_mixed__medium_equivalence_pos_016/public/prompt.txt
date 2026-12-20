@@ -1,0 +1,54 @@
+SYSTEM:
+```
+Judge whether A and B describe the same circuit (connectivity and parameters), not textual similarity. Device/node renaming and statement reordering are non-semantic.
+Answer ONLY yes or no. No punctuation, markdown, or explanation.
+
+```
+
+USER:
+```
+Instruction:
+Are netlist A and netlist B the same circuit? Two netlists are equivalent when their device-net graphs are identical up to renaming of device instances and internal nodes; reordering of statements is also irrelevant. Any change to a connection or a parameter value breaks equivalence. Answer only yes or no.
+
+Netlist A:
+
+
+M0 VOUT1 net1005 VSS VSS NMOS W=480n L=500n
+M1 net011 VIN1 net16 VSS NMOS W=1.92u L=130n
+M2 net07 VIN2 net16 VSS NMOS W=2.88u L=130n
+M3 net16 net1005 VSS VSS NMOS W=7.68u L=250n
+M4 net011 net07 VDD VDD PMOS W=2.88u L=500n
+M5 net07 net07 VDD VDD PMOS W=480n L=720n
+M6 VOUT1 net011 VDD VDD PMOS W=3.84u L=360n
+C0 VOUT1 net011 100f
+M7 VB1 net1005 VSS VSS NMOS W=720n L=130n
+M8 net1005 net1005 VSS VSS NMOS W=360n L=130n
+M9 VB1 VB1 VDD VDD PMOS W=3.84u L=360n
+M10 net1005 net1006 VDD VDD PMOS W=2.88u L=500n
+R0 VDD net6 3.9k
+R1 net1006 VSS 47k
+M11 net1006 net1006 net6 VDD PMOS W=5.76u L=180n
+.end
+
+
+Netlist B:
+
+
+MEQ007 n_eq_010 n_eq_009 VSS VSS NMOS W=480n L=500n
+REQ002 VDD n_eq_007 3.9k
+MEQ008 n_eq_006 n_eq_005 n_eq_003 VSS NMOS W=2.88u L=130n
+MEQ012 n_eq_008 n_eq_008 VDD VDD PMOS W=3.84u L=360n
+MEQ004 n_eq_008 n_eq_009 VSS VSS NMOS W=720n L=130n
+MEQ009 n_eq_009 n_eq_001 VDD VDD PMOS W=2.88u L=500n
+CEQ001 n_eq_010 n_eq_002 100f
+MEQ011 n_eq_010 n_eq_002 VDD VDD PMOS W=3.84u L=360n
+MEQ006 n_eq_009 n_eq_009 VSS VSS NMOS W=360n L=130n
+MEQ001 n_eq_006 n_eq_006 VDD VDD PMOS W=480n L=720n
+MEQ003 n_eq_002 n_eq_006 VDD VDD PMOS W=2.88u L=500n
+REQ001 n_eq_001 VSS 47k
+MEQ005 n_eq_001 n_eq_001 n_eq_007 VDD PMOS W=5.76u L=180n
+MEQ010 n_eq_002 n_eq_004 n_eq_003 VSS NMOS W=1.92u L=130n
+MEQ002 n_eq_003 n_eq_009 VSS VSS NMOS W=7.68u L=250n
+.end
+
+```

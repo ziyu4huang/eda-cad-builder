@@ -1,0 +1,233 @@
+{
+  "case_id": "complex_subckt_internal_compound_078",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_6step/cases/complex_subckt_internal_compound_078/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_6step/cases/complex_subckt_internal_compound_078/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=single_ended_current_mirror_pmos] Remove MM3 only. Step 2: [subckt=CR5_2] Remove MM3 and insert PMOS device M100 connected to gate Vbiasp, source vdd!, bulk vdd! and drain Vbiasp, with w=2e-6 and l=0.5u. Step 3: [subckt=CR5_2] Remove device MM6. Step 4: [subckt=LG_npmos] Change the length of transistor MM3 to 2.4e-7. Step 5: [subckt=CR5_2] Substitute MM1 with MOS transistor M101 with width 8u and length 0.18u PMOS. Connect source to vdd!, gate to Vbiasp, drain to Vbiasn and bulk to vdd!. Step 6: [subckt=single_ended_current_mirror_pmos] Add resistor R100 with resistance 1kOhm, between vdd! and gnd!. Return only the resulting SPICE netlist (no explanation).",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_remove",
+        "device": "MM3",
+        "scope_subckt": "single_ended_current_mirror_pmos"
+      },
+      {
+        "kind": "device_replace",
+        "old_device": "MM3",
+        "new_device": "M100",
+        "new_device_type": "mos",
+        "nodes": [
+          "Vbiasp",
+          "Vbiasp",
+          "vdd!",
+          "vdd!"
+        ],
+        "model": "PMOS",
+        "params": {
+          "w": "2e-6",
+          "l": "0.5u"
+        },
+        "rule_id": "replace_with_mos",
+        "scope_subckt": "CR5_2"
+      },
+      {
+        "kind": "device_remove",
+        "device": "MM6",
+        "scope_subckt": "CR5_2"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "MM3",
+        "param": "l",
+        "old_value": "500n",
+        "new_value": "2.4e-7",
+        "rule_id": "mos_length",
+        "scope_subckt": "LG_npmos"
+      },
+      {
+        "kind": "device_replace",
+        "old_device": "MM1",
+        "new_device": "M101",
+        "new_device_type": "mos",
+        "nodes": [
+          "Vbiasn",
+          "Vbiasp",
+          "vdd!",
+          "vdd!"
+        ],
+        "model": "PMOS",
+        "params": {
+          "w": "8u",
+          "l": "0.18u"
+        },
+        "rule_id": "replace_with_mos",
+        "scope_subckt": "CR5_2"
+      },
+      {
+        "kind": "device_add",
+        "device": "R100",
+        "device_type": "resistor",
+        "nodes": [
+          "vdd!",
+          "gnd!"
+        ],
+        "value": "1k",
+        "rule_id": "add_resistor",
+        "scope_subckt": "single_ended_current_mirror_pmos"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "device",
+        "name": "MM3"
+      },
+      {
+        "scope": "device",
+        "name": "MM3"
+      },
+      {
+        "scope": "device",
+        "name": "M100"
+      },
+      {
+        "scope": "device",
+        "name": "MM6"
+      },
+      {
+        "scope": "device",
+        "name": "MM3"
+      },
+      {
+        "scope": "device",
+        "name": "MM1"
+      },
+      {
+        "scope": "device",
+        "name": "M101"
+      },
+      {
+        "scope": "device",
+        "name": "R100"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "device",
+            "name": "MM3"
+          },
+          {
+            "scope": "device",
+            "name": "MM3"
+          },
+          {
+            "scope": "device",
+            "name": "M100"
+          },
+          {
+            "scope": "device",
+            "name": "MM6"
+          },
+          {
+            "scope": "device",
+            "name": "MM3"
+          },
+          {
+            "scope": "device",
+            "name": "MM1"
+          },
+          {
+            "scope": "device",
+            "name": "M101"
+          },
+          {
+            "scope": "device",
+            "name": "R100"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l3"
+    ],
+    "difficulty": "L3",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 3350431612,
+    "sequence": [
+      "device_remove",
+      "device_replace",
+      "device_remove",
+      "parameter_edit",
+      "device_replace",
+      "device_add"
+    ],
+    "num_steps": 6,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace"
+    ],
+    "scope_mode": "subckt_internal",
+    "attempts": 1,
+    "step_scope_subckts": [
+      "single_ended_current_mirror_pmos",
+      "CR5_2",
+      "CR5_2",
+      "LG_npmos",
+      "CR5_2",
+      "single_ended_current_mirror_pmos"
+    ]
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

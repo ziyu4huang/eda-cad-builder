@@ -1,0 +1,50 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net38 VREF1 net16 VSS NMOS W=7.68u L=1u
+M1 VB1 net35 net16 VSS NMOS W=960n L=180n
+M2 net16 net1005 VSS VSS NMOS W=1.92u L=500n
+M3 net38 VB1 VDD VDD PMOS W=360n L=180n
+M4 VB1 VB1 VDD VDD PMOS W=480n L=360n
+M5 net1005 net1005 VSS VSS NMOS W=3.84u L=500n
+M6 net1005 net1006 VDD VDD PMOS W=1.44u L=180n
+M7 net1006 VB2 VSS VSS NMOS W=2.88u L=180n
+M8 net010 VB2 VSS VSS NMOS W=360n L=720n
+M9 net1006 net1006 VDD VDD PMOS W=480n L=180n
+M10 VB2 net1006 VDD VDD PMOS W=360n L=180n
+R0 VB2 net010 12k
+M11 net33 net18 net014 net014 PMOS W=720n L=130n
+M12 net18 net18 net014 net014 PMOS W=720n L=180n
+M13 net27 net38 net014 net014 PMOS W=5.76u L=250n
+M14 net20 VCONT5 VOUT1 VOUT1 PMOS W=1.92u L=500n
+M15 net15 VCONT3 VIN1 VIN1 PMOS W=7.68u L=500n
+M16 net33 VCONT2 VIN1 VIN1 PMOS W=960n L=500n
+M17 net014 VCONT1 VIN1 VIN1 PMOS W=360n L=500n
+C0 VOUT1 VSS 1p
+C1 VOUT1 net36 50f
+C2 net33 net15 500f
+L0 net33 net20 10n
+M18 net27 VB3 VSS VSS NMOS W=1.44u L=130n
+M19 net18 net27 VSS VSS NMOS W=1.92u L=500n
+M20 net27 net27 VSS VSS NMOS W=480n L=1u
+M21 net20 VCONT4 VSS VSS NMOS W=5.76u L=180n
+R1 net35 VSS 56k
+R2 VOUT1 net35 10k
+D0 net36 net15 DIODE
+.end
+
+Instruction:
+Delete M19.
+```

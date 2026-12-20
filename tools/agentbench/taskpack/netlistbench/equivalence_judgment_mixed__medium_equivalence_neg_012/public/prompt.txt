@@ -1,0 +1,48 @@
+SYSTEM:
+```
+Judge whether A and B describe the same circuit (connectivity and parameters), not textual similarity. Device/node renaming and statement reordering are non-semantic.
+Answer ONLY yes or no. No punctuation, markdown, or explanation.
+
+```
+
+USER:
+```
+Instruction:
+Decide whether netlist A and netlist B describe the same SPICE circuit. Equivalence is determined by the circuit graph: same set of devices, same parameter values, and the same device-to-net connectivity. Device instance names, internal node names, and statement order are NOT significant. Answer only yes or no.
+
+Netlist A:
+
+
+M5 net16 VCLK2 IB1 VSS NMOS W=360n L=250n
+M4 net6 VCLK1 IB1 VSS NMOS W=2.88u L=720n
+M3 net5 net7 net16 VSS NMOS W=1.92u L=180n
+M2 net7 net5 net16 VSS NMOS W=3.84u L=360n
+M1 net7 LOGICD2 net6 VSS NMOS W=3.84u L=180n
+M0 net5 LOGICD1 net6 VSS NMOS W=720n L=720n
+R0 net013 net5 3.9k
+R1 net012 net7 120
+C1 VSS net7 500f
+C0 VSS net5 1p
+L0 VDD net013 10n
+L1 VDD net012 2n
+.end
+
+
+Netlist B:
+
+
+MEQ002 n_eq_003 n_eq_001 n_eq_005 VSS NMOS W=3.84u L=360n
+LEQ001 VDD n_eq_007 2n
+MEQ005 n_eq_001 n_eq_004 n_eq_010 VSS NMOS W=720n L=720n
+REQ001 n_eq_007 n_eq_003 120
+CEQ002 VSS n_eq_003 500f
+CEQ001 VSS n_eq_001 1p
+MEQ006 n_eq_005 n_eq_009 n_eq_002 VSS NMOS W=360n L=250n
+MEQ004 n_eq_003 n_eq_006 n_eq_010 VSS NMOS W=3.84u L=180n
+MEQ003 n_eq_001 n_eq_003 n_eq_005 VSS NMOS W=1.92u L=180n
+LEQ002 VDD n_eq_008 10n
+MEQ001 n_eq_010 n_eq_011 n_eq_010 VSS NMOS W=2.88u L=720n
+REQ002 n_eq_008 n_eq_001 3.9k
+.end
+
+```

@@ -1,0 +1,39 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 VSS net11 VSS NMOS W=960n L=250n
+M1 net13 net12 net11 VSS NMOS W=3.84u L=250n
+M2 net11 VB1 VSS VSS NMOS W=1.92u L=720n
+M3 net13 net1002 net016 VDD PMOS W=720n L=180n
+M4 VOUT1 net1002 net014 VDD PMOS W=720n L=180n
+M5 net014 net13 VDD VDD PMOS W=960n L=130n
+M6 net016 net13 VDD VDD PMOS W=5.76u L=250n
+M7 net1002 net1007 VSS VSS NMOS W=3.84u L=720n
+M8 net8 net1002 VDD VDD PMOS W=7.68u L=500n
+M9 net1002 net1002 net8 VDD PMOS W=7.68u L=720n
+R0 net1007 net7 82k
+R1 VDD net7 680
+R2 VDD net1007 150
+M10 net7 net1007 VSS VSS NMOS W=480n L=250n
+M11 net1007 net1007 VSS VSS NMOS W=2.88u L=250n
+M12 VIN1 VCLK1 net11 VSS NMOS W=360n L=130n
+M13 net11 VCLK2 net12 VSS NMOS W=3.84u L=180n
+C0 net12 VOUT1 10p
+C1 net11 VSS 20f
+.end
+
+Instruction:
+Step 1: Delete M9. Step 2: Replace M7 with transistor M100 on source VSS, gate net1007, drain net1002, bulk VSS, using NMOS, width 8u, and length 0.24u. Step 3: Remove M8 and insert PMOS device M101 connected to gate net1002, source VDD, bulk VDD and drain net8, with w=0.8u and l=0.35u. Step 4: Replace M3 with transistor M102 on source net016, gate net1002, drain net13, bulk VDD, using PMOS, width 1u, and length 0.24u. Step 5: Set the length of M13 to 0.00000035. Step 6: Substitute R0 with current source I100 using current 5e-5A. Positive direction: towards net7. Step 7: Change the connection of M1 terminal bulk to ctrl_6b9c5e. Step 8: Remove M5 and insert PMOS device M103 connected to gate net13, source VDD, bulk VDD and drain net014, with w=0.5u and l=0.24u. Step 9: Reconnect the bulk of M0 to VIN1. Step 10: Between ctrl_6b9c5e and net8 add I101 as a current source with current 75uA. Negative direction: towards ctrl_6b9c5e. Step 11: Remove device C0. Step 12: Remove M12 only. Step 13: Substitute M2 with MOS transistor M104 with width 2e-6 and length 0.5u PMOS. Connect source to VSS, gate to VB1, drain to net11 and bulk to VSS. Step 14: Delete M4. Step 15: Substitute M6 with MOS transistor M105 with width 4u and length 0.24u NMOS. Connect source to VDD, gate to net13, drain to net016 and bulk to VDD. Output only the final rewritten netlist.
+```

@@ -1,0 +1,315 @@
+{
+  "case_id": "complex_compound_087",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/basic_compound_edit_sequence_12step/cases/complex_compound_087/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/basic_compound_edit_sequence_12step/cases/complex_compound_087/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Step 1: Set the width of M12 to 0.000002. Step 2: Update the netlist so that node net11 is renamed to netm consistently across all device connections. Step 3: Remove M24 only. Step 4: Remove M4 only. Step 5: Change the connection of M28 terminal source to ctrl_98f770. Step 6: Set the width of M18 to 0.000004. Step 7: Delete M15. Step 8: Change the connection of M13 terminal source to net38. Step 9: Change capacitor C2 to 3pF capacitance. Step 10: Substitute R2 with inductor L100 with inductance 10nH. Step 11: Change the connection of M9 terminal gate to ctrl_98f770. Step 12: Substitute R1 with voltage source V100 using voltage 0.6V. net38 is the positive terminal. Apply all steps in order and output only the final netlist.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_param_edit",
+        "device": "M12",
+        "param": "w",
+        "old_value": "480n",
+        "new_value": "0.000002",
+        "rule_id": "mos_width"
+      },
+      {
+        "kind": "node_rename_propagation",
+        "old_node": "net11",
+        "new_node": "netm",
+        "affected_devices": [
+          "M3",
+          "M5",
+          "M8",
+          "M22",
+          "M23",
+          "M29",
+          "M30"
+        ]
+      },
+      {
+        "kind": "device_remove",
+        "device": "M24"
+      },
+      {
+        "kind": "device_remove",
+        "device": "M4"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "M28",
+        "pin_role": "source",
+        "old_node": "VSS",
+        "new_node": "ctrl_98f770",
+        "rule_id": "mos_pin_reconnect"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "M18",
+        "param": "w",
+        "old_value": "480n",
+        "new_value": "0.000004",
+        "rule_id": "mos_width"
+      },
+      {
+        "kind": "device_remove",
+        "device": "M15"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "M13",
+        "pin_role": "source",
+        "old_node": "VIN1",
+        "new_node": "net38",
+        "rule_id": "mos_pin_reconnect"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "C2",
+        "param": "value",
+        "old_value": "100f",
+        "new_value": "3p",
+        "rule_id": "capacitor_value"
+      },
+      {
+        "kind": "device_replace",
+        "old_device": "R2",
+        "new_device": "L100",
+        "new_device_type": "inductor",
+        "nodes": [
+          "VOUT1",
+          "net38"
+        ],
+        "value": "10n",
+        "rule_id": "replace_with_inductor"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "M9",
+        "pin_role": "gate",
+        "old_node": "net1005",
+        "new_node": "ctrl_98f770",
+        "rule_id": "mos_pin_reconnect"
+      },
+      {
+        "kind": "device_replace",
+        "old_device": "R1",
+        "new_device": "V100",
+        "new_device_type": "voltage_source",
+        "nodes": [
+          "net38",
+          "VSS"
+        ],
+        "value": "0.6",
+        "rule_id": "replace_with_voltage_source"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "device",
+        "name": "M12"
+      },
+      {
+        "scope": "node_name",
+        "node": "net11"
+      },
+      {
+        "scope": "device",
+        "name": "M24"
+      },
+      {
+        "scope": "device",
+        "name": "M4"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "M28",
+        "pin_role": "source"
+      },
+      {
+        "scope": "device",
+        "name": "M18"
+      },
+      {
+        "scope": "device",
+        "name": "M15"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "M13",
+        "pin_role": "source"
+      },
+      {
+        "scope": "device",
+        "name": "C2"
+      },
+      {
+        "scope": "device",
+        "name": "R2"
+      },
+      {
+        "scope": "device",
+        "name": "L100"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "M9",
+        "pin_role": "gate"
+      },
+      {
+        "scope": "device",
+        "name": "R1"
+      },
+      {
+        "scope": "device",
+        "name": "V100"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "device",
+            "name": "M12"
+          },
+          {
+            "scope": "node_name",
+            "node": "net11"
+          },
+          {
+            "scope": "device",
+            "name": "M24"
+          },
+          {
+            "scope": "device",
+            "name": "M4"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "M28",
+            "pin_role": "source"
+          },
+          {
+            "scope": "device",
+            "name": "M18"
+          },
+          {
+            "scope": "device",
+            "name": "M15"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "M13",
+            "pin_role": "source"
+          },
+          {
+            "scope": "device",
+            "name": "C2"
+          },
+          {
+            "scope": "device",
+            "name": "R2"
+          },
+          {
+            "scope": "device",
+            "name": "L100"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "M9",
+            "pin_role": "gate"
+          },
+          {
+            "scope": "device",
+            "name": "R1"
+          },
+          {
+            "scope": "device",
+            "name": "V100"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l3"
+    ],
+    "difficulty": "L3",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 1360404148,
+    "sequence": [
+      "parameter_edit",
+      "rename_propagation",
+      "device_remove",
+      "device_remove",
+      "connectivity_edit",
+      "parameter_edit",
+      "device_remove",
+      "connectivity_edit",
+      "parameter_edit",
+      "device_replace",
+      "connectivity_edit",
+      "device_replace"
+    ],
+    "num_steps": 12,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace",
+      "rename_propagation"
+    ],
+    "scope_mode": "flat",
+    "attempts": 1
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

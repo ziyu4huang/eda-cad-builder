@@ -1,0 +1,37 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 net12 net11 net18 PMOS W=7.68u L=130n
+M1 net13 VSS net11 net18 PMOS W=960n L=130n
+M2 net11 net1004 VDD VDD PMOS W=1.92u L=130n
+M3 VOUT1 net17 net20 VSS NMOS W=960n L=720n
+M4 net13 net17 net19 VSS NMOS W=1.92u L=720n
+M5 net20 net13 VSS VSS NMOS W=360n L=500n
+M6 net19 net13 VSS VSS NMOS W=960n L=720n
+M7 VB1 VB1 VSS VSS NMOS W=2.88u L=360n
+M8 net1004 net1007 VSS VSS NMOS W=1.92u L=250n
+M9 VB1 net1004 VDD VDD PMOS W=5.76u L=180n
+M10 net1004 net1004 VDD VDD PMOS W=3.84u L=720n
+R0 VDD net1007 820
+M11 net1007 net1007 VSS VSS NMOS W=5.76u L=1u
+M12 VIN1 VCLK1 net11 VSS NMOS W=360n L=720n
+M13 net11 VCLK2 net12 VSS NMOS W=2.88u L=500n
+C0 net12 VOUT1 200f
+C1 net11 VSS 1p
+.end
+
+Instruction:
+Step 1: Add inductor L100 with inductance 1nH, between VCLK2 and net1007. Step 2: Reconnect the drain of M4 to net20. Step 3: Move the gate node of M12 to VB1. Step 4: Rename node net12 to netp everywhere it appears in device connections. Step 5: Add inductor L101 with inductance 100nH, between net11 and VIN1. Step 6: Insert a PMOS device named M100 with source net13, drain net20, bulk VDD, gate net13, and with w=0.5u and l=2.4e-7. Step 7: Remove M8 and insert NMOS device M101 connected to gate net1007, source VSS, bulk VSS and drain net1004, with w=0.8u and l=2.4e-7. Step 8: Remove M3 only. Step 9: Set the width of M10 to 1e-6. Step 10: Remove M11 and insert NMOS device M102 connected to gate net1007, source VSS, bulk VSS and drain net1007, with w=4u and l=2.4e-7. Step 11: Remove device C1. Step 12: Remove device M6. Step 13: Remove M9 only. Step 14: Change the connection of M7 terminal drain to net19. Step 15: Delete M1. Apply all steps in order and output only the final netlist.
+```

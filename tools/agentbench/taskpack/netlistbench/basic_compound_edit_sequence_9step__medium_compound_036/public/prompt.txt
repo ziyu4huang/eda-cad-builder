@@ -1,0 +1,31 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M2 net21 VB1 VDD VDD PMOS W=5.76u L=130n
+M1 VOUT2 VB1 VDD VDD PMOS W=960n L=1u
+M0 VOUT1 VB1 VDD VDD PMOS W=2.88u L=1u
+M10 net24 VCM2 VSS VSS NMOS W=5.76u L=130n
+M9 net24 VCM1 VSS VSS NMOS W=5.76u L=130n
+M8 net21 net21 net24 VSS NMOS W=360n L=360n
+M7 net14 VOUT2 VSS VSS NMOS W=480n L=250n
+M6 net14 VOUT1 VSS VSS NMOS W=720n L=500n
+M5 net15 net21 net14 VSS NMOS W=5.76u L=250n
+M4 VOUT2 VIN2 net15 VSS NMOS W=720n L=720n
+M3 VOUT1 VIN1 net15 VSS NMOS W=7.68u L=500n
+.end
+
+Instruction:
+Step 1: Remove M1 and insert NMOS device M100 connected to gate VB1, source VDD, bulk VDD and drain VOUT2, with w=1u and l=0.35u. Step 2: Remove device M0. Step 3: Replace M5 with transistor M101 on source net14, gate net21, drain net15, bulk VSS, using PMOS, width 2e-6, and length 0.24u. Step 4: Substitute M6 with MOS transistor M102 with width 8u and length 0.18u PMOS. Connect source to VSS, gate to VOUT1, drain to net14 and bulk to VSS. Step 5: Between VDD and VOUT1 add 2e-12F capacitor C100. Step 6: Delete M9. Step 7: Remove device M8. Step 8: Change the length of transistor M7 to 0.24u. Step 9: Add capacitor C101 with capacitance 2e-12F, between net14 and net24. Apply all steps in order and output only the final netlist.
+```

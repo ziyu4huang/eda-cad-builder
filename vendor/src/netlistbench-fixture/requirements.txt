@@ -1,0 +1,9 @@
+# NetlistBench runtime dependencies (Python 3.10+)
+#
+# The oracle and runners rely almost entirely on the Python standard library.
+# Only two third-party packages are needed:
+networkx>=3.0      # VF2 isomorphism audit for equivalence-judgment labels (eval_circuit_isomorphism.py)
+numpy>=1.23        # seeded sampling in recognition-case generation (generate_recognition_cases.py)
+
+# Note: querying model providers uses urllib from the standard library; no
+# provider SDK is required. API keys are read from environment variables only.

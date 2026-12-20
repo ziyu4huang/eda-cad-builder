@@ -1,0 +1,38 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 gnd! gnd! NMOS W=480n L=720n
+M1 net2 net3 net4 gnd! NMOS W=720n L=720n
+M2 net5 net6 net4 gnd! NMOS W=1.44u L=500n
+M3 net4 net1 gnd! gnd! NMOS W=2.88u L=500n
+M4 net2 net5 vdd! vdd! PMOS W=720n L=130n
+M5 net5 net5 vdd! vdd! PMOS W=480n L=720n
+M6 net0 net2 vdd! vdd! PMOS W=3.84u L=500n
+M7 net7 net1 gnd! gnd! NMOS W=7.68u L=500n
+M8 net1 net1 gnd! gnd! NMOS W=1.92u L=180n
+M9 net7 net7 vdd! vdd! PMOS W=1.44u L=360n
+M10 net1 net8 vdd! vdd! PMOS W=720n L=130n
+M11 net8 net9 net10 gnd! NMOS W=2.88u L=250n
+M12 net9 net10 gnd! gnd! NMOS W=960n L=500n
+M13 net10 net11 gnd! gnd! NMOS W=7.68u L=720n
+M14 net11 net11 gnd! gnd! NMOS W=960n L=360n
+M15 net8 net8 vdd! vdd! PMOS W=1.44u L=500n
+M16 net9 net8 vdd! vdd! PMOS W=480n L=1u
+M17 net11 net8 vdd! vdd! PMOS W=1.92u L=250n
+.end
+
+Instruction:
+Step 1: Update transistor M5 so that W=0.0000005. Step 2: Remove device M11. Step 3: Replace M9 with transistor M100 on source vdd!, gate net7, drain net7, bulk vdd!, using NMOS, width 0.8u, and length 0.24u. Step 4: Change all device-connection references of node net2 to netf. Step 5: Add capacitor C100 with capacitance 0.4pF, between net5 and net10. Step 6: Update transistor M3 so that L=0.35u. Step 7: Update transistor M12 so that L=0.5u. Step 8: Reconnect only the bulk of M16 to gnd!. Step 9: Substitute M17 with MOS transistor M101 with width 4u and length 0.5u PMOS. Connect source to vdd!, gate to net8, drain to net11 and bulk to vdd!. Step 10: Delete M8. Step 11: Substitute M2 with MOS transistor M102 with width 0.8u and length 0.35u NMOS. Connect source to net4, gate to net6, drain to net5 and bulk to gnd!. Step 12: Replace M10 with transistor M103 on source vdd!, gate net8, drain net1, bulk vdd!, using NMOS, width 2e-6, and length 0.35u. Apply all steps in order and output only the final netlist.
+```

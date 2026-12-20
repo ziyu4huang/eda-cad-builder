@@ -1,0 +1,29 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M1 net15 net14 VSS VSS NMOS W=2.88u L=720n
+L2 net12 net15 15n
+L1 net14 net16 33n
+L0 net16 net15 6.8n
+C3 net12 net14 100f
+C2 net12 net15 1p
+C1 net14 net16 20f
+C0 net16 net15 1p
+M0 net16 net12 VDD VDD PMOS W=1.44u L=130n
+.end
+
+Instruction:
+Step 1: Add inductor L100 with inductance 1nH, between net14 and net16. Step 2: Substitute C2 with capacitor C100 with capacitance 2pF. Step 3: Set the length of M1 to 1.8e-7. Step 4: Between net15 and net14 add 3pF capacitor C101. Step 5: Reconnect C3 from net14 to ctrl_9d73a1. Step 6: Between net16 and 0 add 2e-12F capacitor C102. Step 7: Replace L1 with a 2e4Ohm resistor R100. Step 8: Reconnect C1 from net14 to net12. Step 9: Remove C0 and insert voltage source V100 with 0.6V. Voltage polarity: - at net15. Step 10: Insert a 4.7kOhm resistor named R101 between net15 and ctrl_9d73a1. Step 11: Reconnect L0 from net15 to ctrl_86fbab. Step 12: Replace L2 with a 47kOhm resistor R102. Apply all steps in order and output only the final netlist.
+```

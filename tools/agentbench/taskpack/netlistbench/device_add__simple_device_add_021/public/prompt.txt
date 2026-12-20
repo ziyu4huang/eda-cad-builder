@@ -1,0 +1,28 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 IB1 net047 VSS NMOS W=480n L=360n
+M2 net047 VIN1 VSS VSS NMOS W=360n L=130n
+M4 net046 net046 VSS VSS NMOS W=5.76u L=500n
+M5 IB1 IB1 net046 VSS NMOS W=1.92u L=500n
+M7 VDD VDD VDD VDD PMOS W=720n L=720n
+M6 VDD VDD VDD VDD PMOS W=960n L=250n
+M3 IB2 IB2 VDD VDD PMOS W=960n L=360n
+M1 VOUT1 IB2 VDD VDD PMOS W=3.84u L=130n
+.end
+
+Instruction:
+Add NMOS transistor M100 with gate VSS, drain VSS, source VIN1, bulk 0, width 1u, and length 0.18u.
+```

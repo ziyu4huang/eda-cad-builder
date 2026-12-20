@@ -1,0 +1,47 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT single_ended_current_mirror_pmos Vbiasp Vinn Vinp Voutp
+MM3 Voutp net17 vdd! vdd! PMOS W=480n L=1u
+MM2 net17 net17 vdd! vdd! PMOS W=7.68u L=500n
+MM7 net9 Vinn net13 net22 PMOS W=1.44u L=250n
+MM6 net15 Vinp net13 net22 PMOS W=5.76u L=250n
+MM5 net13 Vbiasp vdd! vdd! PMOS W=3.84u L=1u
+MM1 Voutp net9 gnd! gnd! NMOS W=5.76u L=1u
+MM0 net17 net15 gnd! gnd! NMOS W=5.76u L=130n
+MM9 net9 net9 gnd! gnd! NMOS W=360n L=130n
+MM8 net15 net15 gnd! gnd! NMOS W=720n L=500n
+.ENDS
+.SUBCKT LG_nmos_l1 Biasn Vbiasn Vbiasp
+MM2 Vbiasn Vbiasn gnd! gnd! NMOS W=1.92u L=500n
+MM10 Vbiasp Biasn gnd! gnd! NMOS W=2.88u L=360n
+MM1 Vbiasn Vbiasp vdd! vdd! PMOS W=480n L=360n
+MM0 Vbiasp Vbiasp vdd! vdd! PMOS W=1.92u L=130n
+.ENDS
+.SUBCKT CR3_2 Vbiasn Vbiasp
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=1.44u L=720n
+MM1 Vbiasn Vbiasp vdd! vdd! PMOS W=1.92u L=500n
+RR0 net15 gnd! 33k
+MM0 Vbiasn Vbiasn gnd! gnd! NMOS W=1.44u L=250n
+MM2 Vbiasp Vbiasn net15 gnd! NMOS W=3.84u L=720n
+.ENDS
+xiota LG_Vbiasp Vinn Vinp Voutp single_ended_current_mirror_pmos
+xiLG_nmos_l1 Biasn LG_Vbiasn LG_Vbiasp LG_nmos_l1
+xibCR3_2 Biasn Vbiasp CR3_2
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=LG_nmos_l1] Replace MM2 with transistor M100 on source gnd!, gate Vbiasn, drain Vbiasn, bulk gnd!, using NMOS, width 0.8u, and length 2.4e-7. Step 2: [subckt=single_ended_current_mirror_pmos] Add M100 as a MOS transistor with width 0.5u, and length 0.35u and with bulk vdd!, source gnd!, drain Vinn, gate Vinp. Transistor type is PMOS. Step 3: [subckt=CR3_2] Update transistor MM0 so that W=4u. Step 4: [subckt=single_ended_current_mirror_pmos] Set the width of MM8 to 0.000002. Step 5: [subckt=LG_nmos_l1] Add PMOS transistor M101 with gate gnd!, drain Biasn, source Vbiasp, bulk vdd!, width 0.5u, and length 2.4e-7. Step 6: [subckt=CR3_2] Remove MM1 and insert NMOS device M100 connected to gate Vbiasp, source vdd!, bulk vdd! and drain Vbiasn, with w=8u and l=0.24u. Step 7: [subckt=single_ended_current_mirror_pmos] Change the connection of MM6 terminal drain to ctrl_e4303d. Step 8: [subckt=single_ended_current_mirror_pmos] Remove device MM3. Step 9: [subckt=single_ended_current_mirror_pmos] Replace MM0 with transistor M101 on source gnd!, gate net15, drain net17, bulk gnd!, using NMOS, width 2e-6, and length 0.5u. Apply all steps in order and output only the final netlist.
+```

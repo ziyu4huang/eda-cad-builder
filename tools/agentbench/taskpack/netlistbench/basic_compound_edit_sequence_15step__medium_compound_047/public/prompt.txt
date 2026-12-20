@@ -1,0 +1,40 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 net23 net11 net18 PMOS W=3.84u L=250n
+M1 net13 VSS net11 net18 PMOS W=720n L=130n
+M2 net11 net1004 VDD VDD PMOS W=480n L=1u
+M3 VOUT1 net17 net20 VSS NMOS W=360n L=130n
+M4 net13 net17 net19 VSS NMOS W=960n L=720n
+M5 net20 net13 VSS VSS NMOS W=7.68u L=250n
+M6 net19 net13 VSS VSS NMOS W=720n L=720n
+M7 net1004 net1007 VSS VSS NMOS W=720n L=720n
+M8 net1004 net1004 VDD VDD PMOS W=3.84u L=500n
+M9 VB1 VB1 VDD VDD PMOS W=2.88u L=500n
+M10 net1007 VB1 VDD VDD PMOS W=960n L=180n
+R0 net15 VSS 82k
+M11 net1007 net1007 VSS VSS NMOS W=1.44u L=1u
+M12 VB1 net1007 net15 VSS NMOS W=480n L=250n
+M13 VIN1 VCLK1 net21 VSS NMOS W=7.68u L=130n
+M14 net22 VCLK2 net23 VSS NMOS W=720n L=1u
+M15 net22 VCLK1 VSS VSS NMOS W=360n L=360n
+M16 net21 VCLK2 VSS VSS NMOS W=360n L=1u
+C0 net23 VOUT1 2p
+C1 net22 net21 10p
+.end
+
+Instruction:
+Step 1: Substitute M0 with MOS transistor M100 with width 0.35u and length 2.4e-7 NMOS. Connect source to net11, gate to net23, drain to VOUT1 and bulk to net18. Step 2: Change the width of transistor M14 to 0.0000005. Step 3: Change the length of transistor M1 to 5e-7. Step 4: Change all device-connection references of node net17 to nett. Step 5: Remove device M10. Step 6: Update transistor M8 so that W=2e-6. Step 7: Change M16 gate connection to ctrl_94a08c. Step 8: Remove M15 only. Step 9: Reconnect the source of M13 to ctrl_0ba2c8. Step 10: Move the gate node of M9 to net19. Step 11: Change the length of transistor M7 to 5e-7. Step 12: Add capacitor C100 with capacitance 3pF, between net23 and 0. Step 13: Add NMOS transistor M101 with gate VSS, drain VSS, source VDD, bulk 0, width 0.5u, and length 0.18u. Step 14: Change the connection of M6 terminal bulk to net13. Step 15: Between VOUT1 and VB1 add 100nH inductor L100. Return only the resulting SPICE netlist (no explanation).
+```

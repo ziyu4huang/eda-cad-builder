@@ -1,0 +1,121 @@
+{
+  "case_id": "medium_subckt_inline_expand_589",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_subckt_inline_expand",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_inline_expand/cases/medium_subckt_inline_expand_589/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_inline_expand/cases/medium_subckt_inline_expand_589/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Inline-expand instance xiota of subckt single_ended_telescopic into equivalent top-level device statements while preserving netlist semantics.\nConstraints:\n- Device names in the expanded block use `<name>_<instance_tag>`.\n- Instance tag for this expansion: `sub1`.\n- Internal node names are preserved; only formal ports are mapped positionally to the instance's actual nodes.\n- Global nodes such as `0`, `gnd!`, `vdd!`, and `vss!` remain unchanged.\n- Ensure no unreferenced `single_ended_telescopic` definition remains after expansion.\n- Keep all unrelated statements unchanged.\nOutput must be a complete netlist ending with .end and preserving all non-target statements verbatim.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "subckt_inline_expand",
+        "subckt_name": "single_ended_telescopic",
+        "instance_name": "xiota",
+        "formal_ports": [
+          "Vbiasn",
+          "Vbiasp2",
+          "Vinn",
+          "Vinp",
+          "Voutp"
+        ],
+        "actual_nodes": [
+          "LG_Vbiasn",
+          "LG_Vbiasp2",
+          "Vinn",
+          "Vinp",
+          "Voutp"
+        ],
+        "flattened_device_count": 7,
+        "remove_subckt_definition": true,
+        "subckt_instance_count": 1
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "subckt_definition",
+        "name": "single_ended_telescopic"
+      },
+      {
+        "scope": "subckt_instance_call",
+        "name": "xiota"
+      }
+    ],
+    "description": "The selected subckt instance call must be replaced by flattened devices. The referenced subckt definition may be removed only if unused after the edit."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_target_subckt_block_and_instance"
+      }
+    ],
+    "description": "All unrelated top-level statements and non-target subckts must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_drop",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "subckt_inline_expand",
+      "generated",
+      "tier_extended",
+      "l3"
+    ],
+    "difficulty": "L3",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated subckt inline-expand case."
+  },
+  "generator": {
+    "base_group": "subckt_seed",
+    "task_template": "subckt_inline_expand",
+    "strategy": "flatten_single_instance_simple_subckt",
+    "instruction_variant": 0,
+    "transform_info": {
+      "port_map": {
+        "vbiasn": "LG_Vbiasn",
+        "vbiasp2": "LG_Vbiasp2",
+        "vinn": "Vinn",
+        "vinp": "Vinp",
+        "voutp": "Voutp"
+      },
+      "internal_node_map": {},
+      "flattened_devices": [
+        "MM3_sub1 Voutp Vinp net11 gnd! NMOS W=720n L=1u",
+        "MM0_sub1 net13 Vinn net11 gnd! NMOS W=2.88u L=500n",
+        "MM4_sub1 net11 LG_Vbiasn gnd! gnd! NMOS W=720n L=250n",
+        "MM6_sub1 net13 LG_Vbiasp2 net016 vdd! PMOS W=2.88u L=1u",
+        "MM5_sub1 Voutp LG_Vbiasp2 net014 vdd! PMOS W=1.92u L=130n",
+        "MM1_sub1 net014 net13 vdd! vdd! PMOS W=720n L=1u",
+        "MM2_sub1 net016 net13 vdd! vdd! PMOS W=5.76u L=720n"
+      ]
+    }
+  },
+  "notes": "Generated subckt inline-expand case flattening xiota of single_ended_telescopic into top-level devices."
+}

@@ -1,0 +1,2056 @@
+* simple_parameter_edit_001
+* source_path=corpus/db/simple/426.sp
+M0 VDD net11 IB1 VSS NMOS W=960n L=360n
+C1 IB1 net11 10f
+C0 IB1 VSS 10p
+L0 net11 VB1 2n
+.end
+
+* simple_parameter_edit_002
+* source_path=corpus/db/simple/1084.sp
+M0 net20 VB1 VIN1 VSS NMOS W=1.44u L=130n
+M1 VOUT1 VIN1 VSS VSS NMOS W=960n L=130n
+R2 VIN1 VSS 2.7k
+M3 VOUT1 net20 VDD VDD PMOS W=1.44u L=500n
+M2 net20 net20 VDD VDD PMOS W=3.84u L=130n
+.end
+
+* simple_parameter_edit_003
+* source_path=corpus/db/simple/17.sp
+R1 VOUT1 VSS 1.5k
+R0 VDD net2 270
+M1 net2 VIN1 VSS VSS NMOS W=3.84u L=130n
+M0 VDD net2 VOUT1 VSS NMOS W=720n L=1u
+.end
+
+* simple_parameter_edit_004
+* source_path=corpus/db/simple/558.sp
+R0 VDD VOUT1 2.2k
+M7 VOUT1 VB1 IB1 VSS NMOS W=1.92u L=720n
+M8 VDD LOGICB1 IB1 VSS NMOS W=3.84u L=180n
+M0 VDD LOGICB2 IB2 VSS NMOS W=7.68u L=130n
+M1 VOUT1 VB1 IB2 VSS NMOS W=2.88u L=360n
+M2 VDD LOGICA1 IB1 VSS NMOS W=3.84u L=360n
+M3 VDD LOGICA2 IB2 VSS NMOS W=360n L=720n
+.end
+
+* simple_parameter_edit_005
+* source_path=corpus/db/simple/495.sp
+C1 VLO1 VRF1 2p
+C0 VOUT1 VLO1 100f
+C2 VOUT2 VLO2 100f
+C3 VLO2 VRF1 10f
+R1 VOUT2 VSS 27k
+R0 VOUT1 VSS 56k
+M1 VOUT2 VLO2 VRF1 VSS NMOS W=2.88u L=180n
+M0 VOUT1 VLO1 VRF1 VSS NMOS W=5.76u L=250n
+.end
+
+* simple_parameter_edit_006
+* source_path=corpus/db/simple/208.sp
+M1 VOUT1 VIN1 VSS VSS NMOS W=2.88u L=360n
+R0 VIN1 VOUT1 680
+R1 VOUT1 VDD 82k
+.end
+
+* simple_parameter_edit_007
+* source_path=corpus/db/simple/104.sp
+R0 VDD net2 470
+M2 net2 net2 VSS VSS NMOS W=720n L=500n
+M0 IOUT1 net2 VSS VSS NMOS W=1.92u L=1u
+M3 IOUT1 net2 VSS VSS NMOS W=480n L=180n
+.end
+
+* simple_parameter_edit_008
+* source_path=corpus/db/simple/163.sp
+M1 VOUT2 VIN2 IB1 VSS NMOS W=2.88u L=360n
+M0 VOUT1 VIN1 IB1 VSS NMOS W=480n L=500n
+M2 VOUT1 IB2 VDD VDD PMOS W=3.84u L=360n
+M3 VOUT2 IB2 VDD VDD PMOS W=960n L=1u
+M4 IB2 IB2 VDD VDD PMOS W=5.76u L=180n
+C1 VOUT1 VSS 20f
+C0 VOUT2 VSS 100f
+.end
+
+* simple_parameter_edit_009
+* source_path=corpus/db/simple/205.sp
+M1 net04 VIN1 VSS VSS NMOS W=3.84u L=250n
+M0 VOUT1 VB2 net04 VSS NMOS W=360n L=250n
+M2 net04 VB1 VDD VDD PMOS W=3.84u L=1u
+R0 VDD VOUT1 180
+.end
+
+* simple_parameter_edit_010
+* source_path=corpus/db/simple/821.sp
+M1 VOUT2 VOUT1 VSS VSS NMOS W=7.68u L=1u
+M0 VOUT1 VOUT2 VSS VSS NMOS W=1.44u L=500n
+L1 VDD VOUT2 100n
+L0 VDD VOUT1 15n
+C1 VOUT2 VSS 10p
+C0 VOUT1 VSS 200f
+.end
+
+* simple_parameter_edit_011
+* source_path=corpus/db/simple/100.sp
+M0 IOUT1 net4 VSS VSS NMOS W=7.68u L=720n
+R0 VDD net4 39k
+R1 net4 VSS 680
+.end
+
+* simple_parameter_edit_012
+* source_path=corpus/db/simple/498.sp
+M2 VIF2 VLO2 net4 VSS NMOS W=7.68u L=500n
+M3 VIF1 VLO1 net4 VSS NMOS W=1.92u L=130n
+M0 net4 VRF1 VSS VSS NMOS W=3.84u L=250n
+R1 VDD VIF2 27k
+R0 VDD VIF1 12k
+.end
+
+* simple_parameter_edit_013
+* source_path=corpus/db/simple/483.sp
+L3 VDD VOUT1 33n
+L2 VIN1 VSS 2n
+L1 VIN2 VSS 22n
+L0 VDD VOUT2 3.3n
+M3 VOUT1 VDD net09 VSS NMOS W=720n L=500n
+M1 net09 VB1 VIN1 VSS NMOS W=480n L=180n
+M0 net010 VB1 VIN2 VSS NMOS W=7.68u L=250n
+M2 VOUT2 VDD net010 VSS NMOS W=3.84u L=1u
+.end
+
+* simple_parameter_edit_014
+* source_path=corpus/db/simple/1082.sp
+R2 VIN1 VSS 150
+R1 VDD VOUT2 6.8k
+R0 VDD VOUT1 56k
+M1 VOUT2 VIN1 VSS VSS NMOS W=2.88u L=180n
+M0 VOUT1 VB1 VIN1 VSS NMOS W=480n L=130n
+.end
+
+* simple_parameter_edit_015
+* source_path=corpus/db/simple/937.sp
+M0 VREF1 VREF1 VDD VDD PMOS W=3.84u L=180n
+M1 VREF1 VREF1 VSS VSS NMOS W=960n L=130n
+.end
+
+* simple_parameter_edit_016
+* source_path=corpus/db/simple/179.sp
+M2 VOUT1 net6 VDD VDD PMOS W=960n L=360n
+R0 VB1 net7 270
+R1 net6 VOUT1 39k
+M0 net11 VIN1 VSS VSS NMOS W=1.44u L=500n
+M1 VOUT1 net7 net11 VSS NMOS W=960n L=1u
+C1 VSS net6 500f
+C0 net7 VOUT1 5p
+.end
+
+* simple_parameter_edit_017
+* source_path=corpus/db/simple/848.sp
+M0 net39 VIN1 net38 VSS NMOS W=360n L=1u
+M3 IB1 IB1 VSS VSS NMOS W=1.44u L=250n
+M2 net38 IB1 VSS VSS NMOS W=1.44u L=1u
+M1 VOUT1 VIN2 net38 VSS NMOS W=5.76u L=1u
+M5 VOUT1 net39 VDD VDD PMOS W=360n L=360n
+M4 net39 net39 VDD VDD PMOS W=480n L=250n
+.end
+
+* simple_parameter_edit_018
+* source_path=corpus/db/simple/718.sp
+M2 VOUT1 VREF1 IB2 VDD PMOS W=720n L=130n
+M3 net020 VIN1 IB1 VDD PMOS W=1.92u L=130n
+M0 net020 VIN2 IB4 VDD PMOS W=960n L=130n
+M1 VOUT1 VREF1 IB3 VDD PMOS W=2.88u L=720n
+M4 VOUT1 VOUT1 VSS VSS NMOS W=1.92u L=500n
+M5 net020 net020 VSS VSS NMOS W=5.76u L=360n
+R1 IB4 IB3 27k
+R0 IB2 IB1 68k
+.end
+
+* simple_parameter_edit_019
+* source_path=corpus/db/simple/220.sp
+R1 VOUT2 VDD 4.7k
+R0 VOUT1 VDD 68k
+R3 net09 net06 15k
+R2 net06 net07 27k
+M1 net06 VB1 VSS VSS NMOS W=1.92u L=250n
+M2 VOUT2 VIN2 net09 VSS NMOS W=1.92u L=1u
+M0 VOUT1 VIN1 net07 VSS NMOS W=960n L=1u
+.end
+
+* simple_parameter_edit_020
+* source_path=corpus/db/simple/48.sp
+M1 VOUT1 VIN1 VDD VDD PMOS W=960n L=720n
+R0 VDD VOUT1 270
+M0 VOUT1 VB1 VSS VSS NMOS W=3.84u L=720n
+.end
+
+* simple_parameter_edit_021
+* source_path=corpus/db/simple/454.sp
+R0 VOUT1 IB1 22k
+M4 VDD VDD IB1 VSS NMOS W=2.88u L=130n
+M3 VOUT1 VB1 VIN1 VDD PMOS W=1.92u L=720n
+.end
+
+* simple_parameter_edit_022
+* source_path=corpus/db/simple/453.sp
+M2 net3 VB1 VDD VDD PMOS W=720n L=180n
+M0 net3 net3 VDD VDD PMOS W=5.76u L=130n
+M1 VOUT1 VB1 VIN1 VSS NMOS W=7.68u L=180n
+R0 net3 VOUT1 6.8k
+.end
+
+* simple_parameter_edit_023
+* source_path=corpus/db/simple/723.sp
+M5 net05 IIN1 net019 VSS NMOS W=360n L=360n
+M4 IIN1 IIN1 net05 VSS NMOS W=960n L=360n
+M0 net019 net05 net021 VSS NMOS W=1.44u L=180n
+M1 net021 net019 VSS VSS NMOS W=720n L=1u
+M2 IOUT1 net05 net022 VSS NMOS W=480n L=500n
+M3 net022 net019 VSS VSS NMOS W=7.68u L=720n
+.end
+
+* simple_parameter_edit_024
+* source_path=corpus/db/simple/315.sp
+M3 VOUT2 VIN2 net25 VSS NMOS W=720n L=250n
+M1 VOUT1 VIN1 net24 VSS NMOS W=480n L=180n
+M0 net24 VOUT1 VSS VSS NMOS W=960n L=250n
+M2 net25 VOUT2 VSS VSS NMOS W=720n L=500n
+M11 VOUT2 IB1 VDD VDD PMOS W=960n L=1u
+M10 VOUT1 IB1 VDD VDD PMOS W=2.88u L=1u
+M4 IB1 IB1 VDD VDD PMOS W=2.88u L=1u
+.end
+
+* simple_parameter_edit_025
+* source_path=corpus/db/simple/462.sp
+C0 VOUT1 VSS 2p
+M0 VOUT1 VIN1 VSS VSS NMOS W=7.68u L=250n
+L0 VDD VOUT1 1n
+.end
+
+* simple_parameter_edit_026
+* source_path=corpus/db/simple/162.sp
+C0 VOUT1 VSS 1p
+M1 VDD VOUT1 VOUT1 VSS NMOS W=480n L=500n
+M0 VOUT1 VIN1 VSS VSS NMOS W=960n L=180n
+R0 VDD VOUT1 15k
+.end
+
+* simple_parameter_edit_027
+* source_path=corpus/db/simple/449.sp
+M4 VOUT1 VIN1 VSS VSS NMOS W=3.84u L=1u
+M3 net012 VOUT1 VDD VDD PMOS W=2.88u L=360n
+R0 net012 VOUT1 100k
+.end
+
+* simple_parameter_edit_028
+* source_path=corpus/db/simple/333.sp
+M8 net4 net4 VSS VSS NMOS W=960n L=250n
+M2 net3 net4 VSS VSS NMOS W=960n L=720n
+M0 VOUT1 net3 VSS VSS NMOS W=2.88u L=180n
+M7 net3 VIN2 net1 VDD PMOS W=1.44u L=180n
+M6 net4 VIN1 net1 VDD PMOS W=5.76u L=250n
+M5 net1 VB1 VDD VDD PMOS W=720n L=500n
+M4 VOUT1 VB1 VDD VDD PMOS W=2.88u L=360n
+.end
+
+* simple_parameter_edit_029
+* source_path=corpus/db/simple/427.sp
+M0 net6 VB1 IB1 VSS NMOS W=1.44u L=1u
+C1 net6 IB1 200f
+C0 IB1 VSS 200f
+L0 VDD net6 15n
+.end
+
+* simple_parameter_edit_030
+* source_path=corpus/db/simple/191.sp
+C0 net22 VSS 50f
+M3 net18 net19 net22 VSS NMOS W=5.76u L=180n
+M2 net19 net19 net18 VSS NMOS W=3.84u L=500n
+M1 net18 net18 VSS VSS NMOS W=960n L=130n
+M0 IB1 net22 VSS VSS NMOS W=480n L=250n
+R0 VDD net19 1.5k
+.end
+
+* medium_parameter_edit_031
+* source_path=corpus/db/medium/align_fully_differential_LG_npmos_cr5_2_flat.sp
+M0 net0 net1 vdd! vdd! PMOS W=5.76u L=500n
+M1 net2 net1 vdd! vdd! PMOS W=960n L=180n
+M2 net3 net4 gnd! gnd! NMOS W=7.68u L=1u
+M3 net0 net5 net3 gnd! NMOS W=720n L=180n
+M4 net2 net6 net3 gnd! NMOS W=7.68u L=720n
+M5 net1 net4 gnd! gnd! NMOS W=3.84u L=1u
+M6 net4 net4 gnd! gnd! NMOS W=3.84u L=500n
+M7 net7 net8 gnd! gnd! NMOS W=1.92u L=720n
+M8 net1 net1 vdd! vdd! PMOS W=360n L=130n
+M9 net4 net7 vdd! vdd! PMOS W=480n L=1u
+M10 net7 net7 vdd! vdd! PMOS W=7.68u L=720n
+M11 net9 net9 gnd! gnd! NMOS W=7.68u L=500n
+M12 net10 net9 gnd! gnd! NMOS W=3.84u L=1u
+M13 net11 net8 net10 gnd! NMOS W=360n L=180n
+M14 net8 net8 gnd! gnd! NMOS W=1.92u L=250n
+M15 net9 net11 vdd! vdd! PMOS W=5.76u L=180n
+M16 net11 net11 vdd! vdd! PMOS W=1.44u L=500n
+M17 net8 net11 vdd! vdd! PMOS W=480n L=500n
+.end
+
+* medium_parameter_edit_032
+* source_path=corpus/db/medium/align_single_ended_pmos_LG_pmos_l1_cr14_2_flat.sp
+M0 net0 net1 gnd! gnd! NMOS W=480n L=180n
+M1 net1 net1 gnd! gnd! NMOS W=360n L=720n
+M2 net0 net2 net3 net4 PMOS W=1.92u L=360n
+M3 net1 net5 net3 net4 PMOS W=360n L=360n
+M4 net3 net6 vdd! vdd! PMOS W=1.92u L=250n
+M5 net6 net7 gnd! gnd! NMOS W=360n L=720n
+M6 net7 net7 gnd! gnd! NMOS W=3.84u L=130n
+M7 net6 net6 vdd! vdd! PMOS W=7.68u L=130n
+M8 net7 net8 vdd! vdd! PMOS W=480n L=720n
+M9 net8 net9 gnd! gnd! NMOS W=1.92u L=1u
+M10 net10 net9 gnd! gnd! NMOS W=5.76u L=720n
+M11 net8 net8 vdd! vdd! PMOS W=360n L=1u
+M12 net9 net8 vdd! vdd! PMOS W=960n L=130n
+.end
+
+* medium_parameter_edit_033
+* source_path=corpus/db/medium/2597.sp
+M0 net9 net9 VSS VSS NMOS W=5.76u L=250n
+M1 net8 net9 VSS VSS NMOS W=1.44u L=720n
+M2 net20 VREF1 net16 VSS NMOS W=720n L=250n
+M3 net11 net20 net16 VSS NMOS W=3.84u L=130n
+M4 net16 net1005 VSS VSS NMOS W=3.84u L=250n
+M5 net9 net11 VDD VDD PMOS W=720n L=180n
+M6 net8 net20 VDD VDD PMOS W=480n L=250n
+M7 net20 net20 VDD VDD PMOS W=360n L=180n
+M8 net11 net11 VDD VDD PMOS W=7.68u L=250n
+M9 net1005 net1005 VSS VSS NMOS W=960n L=250n
+M10 net1005 net1006 VDD VDD PMOS W=5.76u L=720n
+R0 net1006 VSS 2.2k
+M11 net1006 net1006 VDD VDD PMOS W=7.68u L=180n
+M12 net21 net8 VOUT1 VDD PMOS W=360n L=250n
+M13 VOUT1 net12 VDD VDD PMOS W=1.44u L=1u
+M14 net12 VB1 VDD VDD PMOS W=720n L=180n
+M15 net21 VB3 VSS VSS NMOS W=960n L=180n
+M16 net12 VB2 net21 VSS NMOS W=2.88u L=500n
+R1 net20 VSS 120
+R2 VOUT1 net20 1.5k
+C0 net8 VSS 100f
+C1 net12 VOUT1 10f
+.end
+
+* medium_parameter_edit_034
+* source_path=corpus/db/medium/2235.sp
+M0 net9 net9 VSS VSS NMOS W=1.92u L=500n
+M1 net10 net9 VSS VSS NMOS W=480n L=360n
+M2 net20 VREF1 net16 VSS NMOS W=480n L=130n
+M3 net11 net7 net16 VSS NMOS W=5.76u L=720n
+M4 net16 net1005 VSS VSS NMOS W=720n L=130n
+M5 net9 net11 VDD VDD PMOS W=480n L=500n
+M6 net10 net20 VDD VDD PMOS W=360n L=500n
+M7 net20 net20 VDD VDD PMOS W=1.92u L=720n
+M8 net11 net11 VDD VDD PMOS W=1.92u L=720n
+M9 net1005 net1005 VSS VSS NMOS W=3.84u L=180n
+M10 net1005 net1006 VDD VDD PMOS W=3.84u L=500n
+M11 net1006 VB1 VSS VSS NMOS W=720n L=250n
+M12 VB1 VB1 VSS VSS NMOS W=720n L=130n
+M13 net1006 net1006 VDD VDD PMOS W=7.68u L=130n
+M14 VB1 net1006 VDD VDD PMOS W=960n L=180n
+M15 VIN1 net10 VOUT1 VOUT1 NMOS W=720n L=250n
+R0 net11 VSS 47k
+R1 net7 VSS 330
+R2 VOUT1 net7 47k
+C0 VOUT1 net11 10p
+.end
+
+* medium_parameter_edit_035
+* source_path=corpus/db/medium/align_single_ended_low_voltage_cascode_current_mirror_LG_pnmos_4_cr13_1_flat.sp
+M0 net0 net1 net2 gnd! NMOS W=7.68u L=1u
+M1 net3 net4 net2 gnd! NMOS W=960n L=180n
+M2 net2 net5 gnd! gnd! NMOS W=7.68u L=180n
+M3 net3 net6 net7 vdd! PMOS W=720n L=130n
+M4 net0 net6 net8 vdd! PMOS W=2.88u L=360n
+M5 net8 net3 vdd! vdd! PMOS W=960n L=130n
+M6 net7 net3 vdd! vdd! PMOS W=360n L=250n
+M7 net5 net5 gnd! gnd! NMOS W=5.76u L=130n
+M8 net9 net10 gnd! gnd! NMOS W=360n L=180n
+M9 net10 net10 gnd! gnd! NMOS W=480n L=130n
+M10 net5 net9 vdd! vdd! PMOS W=1.92u L=720n
+M11 net9 net9 vdd! vdd! PMOS W=3.84u L=720n
+M12 net10 net11 vdd! vdd! PMOS W=7.68u L=1u
+M13 net11 net12 gnd! gnd! NMOS W=5.76u L=500n
+M14 net12 net12 gnd! gnd! NMOS W=5.76u L=1u
+M15 net11 net11 vdd! vdd! PMOS W=720n L=720n
+M16 net12 net11 vdd! vdd! PMOS W=960n L=1u
+.end
+
+* medium_parameter_edit_036
+* source_path=corpus/db/medium/2588.sp
+M0 net28 net20 net12 net22 PMOS W=960n L=360n
+M1 net29 VREF1 net12 net22 PMOS W=360n L=1u
+M2 net12 VB1 VDD VDD PMOS W=360n L=130n
+M3 net16 VB3 net25 VDD PMOS W=720n L=130n
+M4 net8 VB3 net24 VDD PMOS W=360n L=500n
+M5 net25 net16 VDD VDD PMOS W=5.76u L=720n
+M6 net24 net16 VDD VDD PMOS W=5.76u L=720n
+M7 net29 VB2 VSS VSS NMOS W=720n L=250n
+M8 net28 VB2 VSS VSS NMOS W=7.68u L=1u
+M9 net16 net1003 net29 VSS NMOS W=1.92u L=130n
+M10 net8 net1003 net28 VSS NMOS W=1.44u L=180n
+M11 net9 net1003 VSS VSS NMOS W=1.44u L=500n
+M12 net1003 net1003 net9 VSS NMOS W=720n L=130n
+M13 net1003 net1006 VDD VDD PMOS W=360n L=250n
+R0 net1006 VSS 820
+M14 net1006 net1006 VDD VDD PMOS W=360n L=130n
+M15 net21 net8 VOUT1 VDD PMOS W=360n L=180n
+M16 VOUT1 net12 VDD VDD PMOS W=5.76u L=180n
+M17 net12 VB4 VDD VDD PMOS W=960n L=250n
+M18 net21 VB6 VSS VSS NMOS W=720n L=180n
+M19 net12 VB5 net21 VSS NMOS W=1.44u L=250n
+R1 net20 VSS 2.2k
+R2 VOUT1 net20 56k
+C0 net8 VSS 500f
+C1 net12 VOUT1 5p
+.end
+
+* medium_parameter_edit_037
+* source_path=corpus/db/medium/2817.sp
+M0 VOUT1 VSS net16 VSS NMOS W=3.84u L=720n
+M1 net1004 net12 net16 VSS NMOS W=2.88u L=130n
+M2 net16 net1005 VSS VSS NMOS W=7.68u L=1u
+M3 VOUT1 net1004 VDD VDD PMOS W=2.88u L=500n
+M4 net1004 net1004 VDD VDD PMOS W=480n L=360n
+M5 net1004 net1005 VSS VSS NMOS W=5.76u L=130n
+M6 net1005 net1005 VSS VSS NMOS W=480n L=500n
+M7 net1004 net1004 VDD VDD PMOS W=7.68u L=1u
+M8 net1005 net1006 VDD VDD PMOS W=7.68u L=180n
+R0 VDD net6 150
+R1 net1006 VSS 56k
+M9 net1006 net1006 net6 VDD PMOS W=7.68u L=130n
+M10 VIN1 VCLK1 net11 VSS NMOS W=5.76u L=250n
+M11 net11 VCLK2 net12 VSS NMOS W=7.68u L=360n
+C0 net12 VOUT1 10p
+C1 net11 VSS 200f
+.end
+
+* medium_parameter_edit_038
+* source_path=corpus/db/medium/3282.sp
+M0 VOUT1 net17 VDD VDD PMOS W=2.88u L=360n
+M1 net17 net17 VDD VDD PMOS W=5.76u L=250n
+M2 net9 net23 net13 net22 PMOS W=360n L=500n
+M3 net15 VSS net13 net22 PMOS W=1.44u L=1u
+M4 net13 net1004 VDD VDD PMOS W=5.76u L=1u
+M5 VOUT1 net9 VSS VSS NMOS W=5.76u L=360n
+M6 net17 net15 VSS VSS NMOS W=7.68u L=180n
+M7 net9 net9 VSS VSS NMOS W=360n L=360n
+M8 net15 net15 VSS VSS NMOS W=960n L=130n
+M9 net1004 net1007 VSS VSS NMOS W=5.76u L=180n
+M10 net1004 net1004 VDD VDD PMOS W=1.92u L=130n
+M11 VB1 net1007 VSS VSS NMOS W=720n L=1u
+M12 net1007 net1007 VSS VSS NMOS W=480n L=1u
+M13 VB1 VB1 VDD VDD PMOS W=480n L=180n
+M14 net1007 VB1 VDD VDD PMOS W=960n L=180n
+M15 VIN1 VCLK1 net21 VSS NMOS W=720n L=720n
+M16 net22 VCLK2 net23 VSS NMOS W=5.76u L=180n
+M17 net22 VCLK1 VSS VSS NMOS W=480n L=720n
+M18 net21 VCLK2 VSS VSS NMOS W=720n L=250n
+C0 net23 VOUT1 500f
+C1 net22 net21 500f
+.end
+
+* medium_parameter_edit_039
+* source_path=corpus/db/medium/2264.sp
+M0 net9 net9 VSS VSS NMOS W=3.84u L=130n
+M1 net10 net9 VSS VSS NMOS W=480n L=1u
+M2 net20 VREF1 net16 VSS NMOS W=1.44u L=720n
+M3 net11 net7 net16 VSS NMOS W=1.44u L=130n
+M4 net16 net1005 VSS VSS NMOS W=2.88u L=1u
+M5 net9 net11 VDD VDD PMOS W=480n L=130n
+M6 net10 net20 VDD VDD PMOS W=3.84u L=180n
+M7 net20 net20 VDD VDD PMOS W=3.84u L=500n
+M8 net11 net11 VDD VDD PMOS W=1.44u L=250n
+M9 VB1 net1005 VSS VSS NMOS W=360n L=500n
+M10 net1005 net1005 VSS VSS NMOS W=2.88u L=180n
+M11 neta net1007 VSS VSS NMOS W=480n L=130n
+M12 VB1 VB1 VDD VDD PMOS W=360n L=500n
+M13 net1005 neta VDD VDD PMOS W=720n L=360n
+M14 neta neta VDD VDD PMOS W=960n L=250n
+R0 net1007 net7 39k
+R1 VDD net7 10k
+R2 VDD net1007 12k
+M15 net7 net1007 VSS VSS NMOS W=7.68u L=130n
+M16 net1007 net1007 VSS VSS NMOS W=5.76u L=720n
+M17 VIN1 net10 VOUT1 VOUT1 NMOS W=3.84u L=500n
+R3 net11 VSS 560
+R4 net7 VSS 1k
+R5 VOUT1 net7 18k
+C0 VOUT1 net11 10p
+.end
+
+* medium_parameter_edit_040
+* source_path=corpus/db/medium/2741.sp
+M0 VOUT1 net17 VDD VDD PMOS W=7.68u L=250n
+M1 net17 net17 VDD VDD PMOS W=5.76u L=720n
+M2 net9 net12 net13 net22 PMOS W=360n L=1u
+M3 net15 VSS net13 net22 PMOS W=5.76u L=250n
+M4 net13 net1004 VDD VDD PMOS W=960n L=500n
+M5 VOUT1 net9 VSS VSS NMOS W=5.76u L=1u
+M6 net17 net15 VSS VSS NMOS W=360n L=130n
+M7 net9 net9 VSS VSS NMOS W=1.92u L=180n
+M8 net15 net15 VSS VSS NMOS W=2.88u L=130n
+M9 VB1 VB1 VSS VSS NMOS W=5.76u L=180n
+M10 net1004 net1007 VSS VSS NMOS W=5.76u L=720n
+M11 VB1 net1004 VDD VDD PMOS W=1.44u L=250n
+M12 net1004 net1004 VDD VDD PMOS W=720n L=180n
+R0 net1007 net7 560
+R1 VDD net7 27k
+R2 VDD net1007 18k
+M13 net7 net1007 VSS VSS NMOS W=3.84u L=250n
+M14 net1007 net1007 VSS VSS NMOS W=2.88u L=500n
+M15 VIN1 VCLK1 net11 VSS NMOS W=720n L=250n
+M16 net11 VCLK2 net12 VSS NMOS W=5.76u L=130n
+C0 net12 VOUT1 1p
+C1 net11 VSS 20f
+.end
+
+* medium_parameter_edit_041
+* source_path=corpus/db/medium/3265.sp
+M0 VOUT1 net17 VDD VDD PMOS W=2.88u L=250n
+M1 net17 net17 VDD VDD PMOS W=3.84u L=360n
+M2 net9 net23 net13 net22 PMOS W=720n L=1u
+M3 net15 VSS net13 net22 PMOS W=5.76u L=180n
+M4 net13 net1004 VDD VDD PMOS W=360n L=250n
+M5 VOUT1 net9 VSS VSS NMOS W=480n L=500n
+M6 net17 net15 VSS VSS NMOS W=5.76u L=1u
+M7 net9 net9 VSS VSS NMOS W=3.84u L=720n
+M8 net15 net15 VSS VSS NMOS W=5.76u L=130n
+M9 VB1 VB1 VSS VSS NMOS W=2.88u L=720n
+M10 net1004 net1007 VSS VSS NMOS W=2.88u L=360n
+M11 VB1 net1004 VDD VDD PMOS W=360n L=180n
+M12 net1004 net1004 VDD VDD PMOS W=720n L=130n
+M13 VB2 VB2 VDD VDD PMOS W=1.44u L=500n
+M14 net1007 VB2 VDD VDD PMOS W=1.92u L=720n
+R0 net15 VSS 10k
+M15 net1007 net1007 VSS VSS NMOS W=360n L=180n
+M16 VB2 net1007 net15 VSS NMOS W=1.92u L=360n
+M17 VIN1 VCLK1 net21 VSS NMOS W=960n L=500n
+M18 net22 VCLK2 net23 VSS NMOS W=480n L=1u
+M19 net22 VCLK1 VSS VSS NMOS W=360n L=130n
+M20 net21 VCLK2 VSS VSS NMOS W=2.88u L=500n
+C0 net23 VOUT1 1p
+C1 net22 net21 20f
+.end
+
+* medium_parameter_edit_042
+* source_path=corpus/db/medium/2422.sp
+M0 net9 net9 VSS VSS NMOS W=7.68u L=1u
+M1 net9 net9 VSS VSS NMOS W=3.84u L=720n
+M2 net20 VREF1 net16 VSS NMOS W=2.88u L=130n
+M3 net11 net9 net16 VSS NMOS W=5.76u L=180n
+M4 net16 net1005 VSS VSS NMOS W=1.44u L=360n
+M5 net9 net11 VDD VDD PMOS W=1.44u L=500n
+M6 net9 net20 VDD VDD PMOS W=5.76u L=1u
+M7 net20 net20 VDD VDD PMOS W=3.84u L=500n
+M8 net11 net11 VDD VDD PMOS W=1.44u L=360n
+M9 net1005 net1005 VSS VSS NMOS W=3.84u L=250n
+M10 net1005 net1006 VDD VDD PMOS W=2.88u L=500n
+M11 net014 net014 VSS VSS NMOS W=1.92u L=720n
+M12 net15 net014 VSS VSS NMOS W=960n L=130n
+M13 net1006 VB1 net15 VSS NMOS W=720n L=720n
+M14 VB1 VB1 VSS VSS NMOS W=7.68u L=720n
+M15 net014 net1006 VDD VDD PMOS W=480n L=180n
+M16 net1006 net1006 VDD VDD PMOS W=480n L=250n
+M17 VB1 net1006 VDD VDD PMOS W=720n L=500n
+M18 VOUT2 net12 VOUT1 VDD PMOS W=360n L=250n
+M19 VOUT1 VOUT2 VIN1 VDD PMOS W=960n L=130n
+M20 net25 net9 net28 VDD PMOS W=7.68u L=250n
+M21 net28 VB2 VIN1 VDD PMOS W=1.44u L=250n
+M22 net12 net12 net29 VDD PMOS W=1.92u L=720n
+M23 net29 net9 VIN1 VDD PMOS W=2.88u L=500n
+M24 VOUT2 net25 VSS VSS NMOS W=3.84u L=500n
+M25 VOUT2 VB3 VSS VSS NMOS W=1.44u L=1u
+M26 net25 net25 VSS VSS NMOS W=7.68u L=1u
+M27 net12 VB3 VSS VSS NMOS W=360n L=720n
+.end
+
+* medium_parameter_edit_043
+* source_path=corpus/db/medium/2254.sp
+M0 net9 net9 VSS VSS NMOS W=3.84u L=500n
+M1 net10 net9 VSS VSS NMOS W=360n L=180n
+M2 net20 VREF1 net16 VSS NMOS W=720n L=720n
+M3 net11 net7 net16 VSS NMOS W=960n L=360n
+M4 net16 net1005 VSS VSS NMOS W=5.76u L=1u
+M5 net9 net11 VDD VDD PMOS W=5.76u L=720n
+M6 net10 net20 VDD VDD PMOS W=3.84u L=360n
+M7 net20 net20 VDD VDD PMOS W=3.84u L=250n
+M8 net11 net11 VDD VDD PMOS W=960n L=130n
+M9 net1005 net1005 VSS VSS NMOS W=7.68u L=250n
+M10 VB1 net1007 VSS VSS NMOS W=960n L=500n
+M11 net1005 VB1 VDD VDD PMOS W=1.44u L=1u
+M12 VB1 VB1 VDD VDD PMOS W=7.68u L=360n
+R0 net05 VSS 470
+R1 VDD net1007 47k
+M13 net1007 net1007 net05 VSS NMOS W=5.76u L=500n
+M14 VIN1 net10 VOUT1 VOUT1 NMOS W=360n L=180n
+R2 net11 VSS 1k
+R3 net7 VSS 22k
+R4 VOUT1 net7 2.7k
+C0 VOUT1 net11 10p
+.end
+
+* medium_parameter_edit_044
+* source_path=corpus/db/medium/1392.sp
+M0 net28 net13 net12 net22 PMOS W=360n L=360n
+M1 net29 net20 net12 net22 PMOS W=720n L=1u
+M2 net12 VB1 VDD VDD PMOS W=5.76u L=360n
+M3 net16 VB2 net25 VDD PMOS W=720n L=130n
+M4 net20 VB2 net24 VDD PMOS W=3.84u L=720n
+M5 net25 net16 VDD VDD PMOS W=1.92u L=720n
+M6 net24 net16 VDD VDD PMOS W=360n L=360n
+M7 net29 net1001 VSS VSS NMOS W=720n L=360n
+M8 net28 net1001 VSS VSS NMOS W=480n L=360n
+M9 net16 net1003 net29 VSS NMOS W=960n L=180n
+M10 net20 net1003 net28 VSS NMOS W=480n L=130n
+M11 net1003 net1003 net1001 VSS NMOS W=480n L=500n
+M12 net1001 net1001 VSS VSS NMOS W=480n L=180n
+M13 net1003 net1006 VDD VDD PMOS W=2.88u L=720n
+R0 net1006 VSS 12k
+M14 net1006 net1006 VDD VDD PMOS W=720n L=1u
+C0 VOUT1 VSS 10p
+C1 VIN1 VSS 50f
+M15 net13 net20 VOUT1 VOUT1 PMOS W=5.76u L=720n
+M16 net10 VCONT1 VIN1 VIN1 PMOS W=960n L=360n
+M17 net13 VCONT3 VSS VSS NMOS W=3.84u L=360n
+M18 net10 VCONT2 VSS VSS NMOS W=7.68u L=180n
+L0 net10 net13 2n
+.end
+
+* medium_parameter_edit_045
+* source_path=corpus/db/medium/320.sp
+M9 net036 VIN2 IB1 VSS NMOS W=5.76u L=500n
+M8 net038 VIN1 IB1 VSS NMOS W=7.68u L=250n
+M4 net040 VB1 net042 VSS NMOS W=960n L=500n
+M5 VOUT1 VB1 net041 VSS NMOS W=1.92u L=500n
+M1 net042 net040 VSS VSS NMOS W=5.76u L=720n
+M3 net041 net040 VSS VSS NMOS W=1.44u L=250n
+M14 net038 VB3 VDD VDD PMOS W=1.44u L=360n
+M13 net036 VB3 VDD VDD PMOS W=1.92u L=500n
+M6 net040 VB2 net038 VDD PMOS W=7.68u L=180n
+M7 VOUT1 VB2 net036 VDD PMOS W=960n L=360n
+M11 net042 VIN1 IB2 VDD PMOS W=960n L=500n
+M10 net041 VIN2 IB2 VDD PMOS W=960n L=130n
+.end
+
+* medium_parameter_edit_046
+* source_path=corpus/db/medium/2937.sp
+M0 VOUT1 net1005 VSS VSS NMOS W=720n L=1u
+M1 net011 VSS net16 VSS NMOS W=5.76u L=360n
+M2 net07 net12 net16 VSS NMOS W=3.84u L=250n
+M3 net16 net1005 VSS VSS NMOS W=3.84u L=500n
+M4 net011 net07 VDD VDD PMOS W=720n L=360n
+M5 net07 net07 VDD VDD PMOS W=7.68u L=1u
+M6 VOUT1 net011 VDD VDD PMOS W=3.84u L=130n
+C0 VOUT1 net011 2p
+M7 net1005 net1005 VSS VSS NMOS W=5.76u L=360n
+M8 net1005 net1006 VDD VDD PMOS W=1.44u L=180n
+M9 net1006 net1006 VDD VDD PMOS W=960n L=500n
+M10 VB1 net1006 VDD VDD PMOS W=1.44u L=360n
+R0 net15 VSS 1.2k
+M11 VB1 VB1 VSS VSS NMOS W=720n L=130n
+M12 net1006 VB1 net15 VSS NMOS W=2.88u L=180n
+M13 VIN1 VCLK1 net11 VSS NMOS W=3.84u L=1u
+M14 net11 VCLK2 net12 VSS NMOS W=720n L=180n
+C1 net12 VOUT1 10f
+C2 net11 VSS 100f
+.end
+
+* medium_parameter_edit_047
+* source_path=corpus/db/medium/align_single_ended_cascode_LG_load_biasn_cr16_1_flat.sp
+M0 net0 net1 gnd! gnd! NMOS W=360n L=250n
+M1 net2 net1 gnd! gnd! NMOS W=5.76u L=1u
+M2 net1 net3 net0 gnd! NMOS W=360n L=180n
+M3 net4 net3 net2 gnd! NMOS W=1.92u L=130n
+M4 net5 net6 net7 gnd! NMOS W=5.76u L=500n
+M5 net8 net9 net7 gnd! NMOS W=960n L=1u
+M6 net7 net10 gnd! gnd! NMOS W=2.88u L=720n
+M7 net1 net11 net8 vdd! PMOS W=480n L=180n
+M8 net4 net11 net5 vdd! PMOS W=3.84u L=720n
+M9 net5 net12 vdd! vdd! PMOS W=360n L=720n
+M10 net8 net12 vdd! vdd! PMOS W=480n L=720n
+M11 net10 net10 net13 gnd! NMOS W=360n L=1u
+M12 net13 net13 gnd! gnd! NMOS W=5.76u L=180n
+M13 net10 net3 vdd! vdd! PMOS W=5.76u L=1u
+M14 net13 net13 net14 vdd! PMOS W=720n L=500n
+.end
+
+* medium_parameter_edit_048
+* source_path=corpus/db/medium/2673.sp
+M0 net28 net12 net12 net22 PMOS W=2.88u L=180n
+M1 net29 VSS net12 net22 PMOS W=360n L=1u
+M2 net12 VB1 VDD VDD PMOS W=960n L=720n
+M3 net16 VB2 net25 VDD PMOS W=360n L=500n
+M4 VOUT1 VB2 net24 VDD PMOS W=3.84u L=1u
+M5 net25 net16 VDD VDD PMOS W=960n L=720n
+M6 net24 net16 VDD VDD PMOS W=3.84u L=720n
+M7 net29 net1001 VSS VSS NMOS W=360n L=1u
+M8 net28 net1001 VSS VSS NMOS W=5.76u L=500n
+M9 net16 net1003 net29 VSS NMOS W=1.92u L=180n
+M10 VOUT1 net1003 net28 VSS NMOS W=5.76u L=360n
+M11 net1003 net1003 net1001 VSS NMOS W=1.92u L=500n
+M12 net1001 net1001 VSS VSS NMOS W=5.76u L=720n
+M13 net1003 net1006 VDD VDD PMOS W=480n L=180n
+M14 net1006 VB4 VB3 VSS NMOS W=1.44u L=130n
+M15 VB4 VB3 VSS VSS NMOS W=480n L=1u
+M16 VB3 net15 VSS VSS NMOS W=480n L=360n
+M17 net15 net15 VSS VSS NMOS W=360n L=720n
+M18 net1006 net1006 VDD VDD PMOS W=360n L=1u
+M19 VB4 net1006 VDD VDD PMOS W=720n L=1u
+M20 net15 net1006 VDD VDD PMOS W=480n L=720n
+M21 VIN1 VCLK1 net11 VSS NMOS W=3.84u L=130n
+M22 net11 VCLK2 net12 VSS NMOS W=7.68u L=180n
+C0 net12 VOUT1 100f
+C1 net11 VSS 5p
+.end
+
+* medium_parameter_edit_049
+* source_path=corpus/db/medium/3226.sp
+M0 net9 net9 VSS VSS NMOS W=1.44u L=130n
+M1 VOUT1 net9 VSS VSS NMOS W=2.88u L=360n
+M2 net20 VSS net16 VSS NMOS W=7.68u L=180n
+M3 net11 net23 net16 VSS NMOS W=1.92u L=130n
+M4 net16 net1005 VSS VSS NMOS W=720n L=1u
+M5 net9 net11 VDD VDD PMOS W=5.76u L=130n
+M6 VOUT1 net20 VDD VDD PMOS W=360n L=130n
+M7 net20 net20 VDD VDD PMOS W=480n L=360n
+M8 net11 net11 VDD VDD PMOS W=7.68u L=180n
+M9 net1005 net1005 VSS VSS NMOS W=5.76u L=720n
+M10 VB1 net1007 VSS VSS NMOS W=1.92u L=250n
+M11 net1005 VB1 VDD VDD PMOS W=480n L=1u
+M12 VB1 VB1 VDD VDD PMOS W=1.44u L=360n
+R0 net1007 VSS 820
+M13 VB2 net12 net1007 VSS NMOS W=360n L=500n
+M14 net12 net1007 VSS VSS NMOS W=960n L=1u
+M15 VB2 VB2 VDD VDD PMOS W=480n L=360n
+M16 net12 VB2 VDD VDD PMOS W=720n L=250n
+M17 VIN1 VCLK1 net21 VSS NMOS W=3.84u L=1u
+M18 net22 VCLK2 net23 VSS NMOS W=1.44u L=720n
+M19 net22 VCLK1 VSS VSS NMOS W=480n L=130n
+M20 net21 VCLK2 VSS VSS NMOS W=1.92u L=180n
+C0 net23 VOUT1 10p
+C1 net22 net21 2p
+.end
+
+* medium_parameter_edit_050
+* source_path=corpus/db/medium/1136.sp
+M1 net18 net5 VDD VDD PMOS W=7.68u L=360n
+M0 net5 net18 VDD VDD PMOS W=1.92u L=1u
+L0 net5 net18 6.8n
+C3 IB1 VSS 200f
+C2 net18 net7 2p
+C1 net5 net13 50f
+C0 net18 net5 50f
+M3 net18 net13 IB1 VSS NMOS W=3.84u L=360n
+M2 net5 net7 IB1 VSS NMOS W=720n L=180n
+R1 VB1 net13 270
+R0 net7 VB1 180
+.end
+
+* medium_parameter_edit_051
+* source_path=corpus/db/medium/1165.sp
+L3 net16 VSS 100n
+L2 net9 VSS 68n
+L1 VDD VOUT2 1n
+L0 VDD VOUT1 1n
+M3 VOUT2 VDD VIN2 VSS NMOS W=1.44u L=1u
+M2 VOUT1 VDD VIN1 VSS NMOS W=960n L=130n
+M1 VOUT2 VOUT1 net16 VSS NMOS W=7.68u L=500n
+M0 VOUT1 VOUT2 net9 VSS NMOS W=2.88u L=180n
+C3 net16 VCONT1 10p
+C2 net9 VCONT1 100f
+C1 VOUT2 net16 20f
+C0 VOUT1 net9 10p
+.end
+
+* medium_parameter_edit_052
+* source_path=corpus/db/medium/align_single_ended_miller_compensated_pmos_LG_pnmos_4_cr14_2_flat.sp
+M0 net0 net1 gnd! gnd! NMOS W=1.92u L=250n
+M1 net1 net2 gnd! gnd! NMOS W=3.84u L=250n
+M2 net2 net2 gnd! gnd! NMOS W=5.76u L=250n
+M3 net0 net3 vdd! vdd! PMOS W=360n L=250n
+M4 net4 net3 vdd! vdd! PMOS W=360n L=1u
+M5 net1 net5 net4 net6 PMOS W=3.84u L=250n
+M6 net2 net7 net4 net6 PMOS W=5.76u L=500n
+M7 net8 net8 gnd! gnd! NMOS W=5.76u L=180n
+M8 net3 net9 gnd! gnd! NMOS W=960n L=250n
+M9 net9 net9 gnd! gnd! NMOS W=480n L=250n
+M10 net8 net3 vdd! vdd! PMOS W=3.84u L=1u
+M11 net3 net3 vdd! vdd! PMOS W=960n L=180n
+M12 net9 net10 vdd! vdd! PMOS W=960n L=130n
+M13 net10 net11 gnd! gnd! NMOS W=720n L=1u
+M14 net12 net11 gnd! gnd! NMOS W=480n L=180n
+M15 net10 net10 vdd! vdd! PMOS W=720n L=1u
+M16 net11 net10 vdd! vdd! PMOS W=360n L=250n
+.end
+
+* medium_parameter_edit_053
+* source_path=corpus/db/medium/3117.sp
+M0 net16 net20 VDD VDD PMOS W=5.76u L=1u
+M1 net12 net20 VDD VDD PMOS W=7.68u L=500n
+M2 net9 net12 VDD VDD PMOS W=2.88u L=720n
+M3 VOUT1 net16 VDD VDD PMOS W=1.92u L=250n
+M4 net9 net9 VSS VSS NMOS W=1.92u L=130n
+M5 net16 VSS net15 VSS NMOS W=5.76u L=1u
+M6 net12 net12 net15 VSS NMOS W=2.88u L=250n
+M7 net15 net1005 VSS VSS NMOS W=960n L=1u
+M8 VOUT1 net9 VSS VSS NMOS W=360n L=130n
+M9 net1005 net1005 VSS VSS NMOS W=720n L=1u
+M10 net1005 net1006 VDD VDD PMOS W=2.88u L=130n
+R0 VDD net6 120
+R1 net1006 VSS 1.8k
+M11 net1006 net1006 net6 VDD PMOS W=1.44u L=360n
+M12 VIN1 VCLK1 net11 VSS NMOS W=7.68u L=130n
+M13 net11 VCLK2 net12 VSS NMOS W=720n L=1u
+C0 net12 VOUT1 1p
+C1 net11 VSS 10f
+.end
+
+* medium_parameter_edit_054
+* source_path=corpus/db/medium/3079.sp
+M0 VOUT1 net12 VSS VSS NMOS W=1.92u L=500n
+M1 net12 net12 VSS VSS NMOS W=1.92u L=180n
+M2 VOUT1 net12 net10 net14 PMOS W=2.88u L=1u
+M3 net12 VSS net10 net14 PMOS W=2.88u L=360n
+M4 net10 net1004 VDD VDD PMOS W=1.92u L=1u
+M5 VB1 VB1 VSS VSS NMOS W=1.44u L=720n
+M6 net1004 net6 VSS VSS NMOS W=3.84u L=720n
+M7 net6 net6 VSS VSS NMOS W=1.44u L=250n
+M8 VB1 net1004 VDD VDD PMOS W=720n L=720n
+M9 net1004 net1004 VDD VDD PMOS W=960n L=250n
+M10 net6 net1006 VDD VDD PMOS W=1.44u L=1u
+R0 VB2 VSS 56k
+M11 net1006 net12 VB2 VSS NMOS W=7.68u L=250n
+M12 net12 VB2 VSS VSS NMOS W=3.84u L=180n
+M13 net1006 net1006 VDD VDD PMOS W=2.88u L=250n
+M14 net12 net1006 VDD VDD PMOS W=2.88u L=1u
+M15 VIN1 VCLK1 net11 VSS NMOS W=5.76u L=360n
+M16 net11 VCLK2 net12 VSS NMOS W=960n L=360n
+C0 net12 VOUT1 10f
+C1 net11 VSS 20f
+.end
+
+* medium_parameter_edit_055
+* source_path=corpus/db/medium/2268.sp
+M0 net9 net9 VSS VSS NMOS W=1.44u L=500n
+M1 net10 net9 VSS VSS NMOS W=5.76u L=500n
+M2 net20 VREF1 net16 VSS NMOS W=7.68u L=500n
+M3 net11 net7 net16 VSS NMOS W=2.88u L=1u
+M4 net16 net1005 VSS VSS NMOS W=2.88u L=180n
+M5 net9 net11 VDD VDD PMOS W=360n L=500n
+M6 net10 net20 VDD VDD PMOS W=7.68u L=130n
+M7 net20 net20 VDD VDD PMOS W=1.92u L=180n
+M8 net11 net11 VDD VDD PMOS W=2.88u L=250n
+M9 VB1 net1005 VSS VSS NMOS W=2.88u L=1u
+M10 net1005 net1005 VSS VSS NMOS W=3.84u L=720n
+M11 VB1 VB1 VDD VDD PMOS W=360n L=500n
+M12 net1005 net1006 VDD VDD PMOS W=1.44u L=720n
+R0 net1006 VSS 3.9k
+M13 net1006 net1006 VDD VDD PMOS W=360n L=500n
+M14 VIN1 net10 VOUT1 VOUT1 NMOS W=7.68u L=1u
+R1 net11 VSS 15k
+R2 net7 VSS 6.8k
+R3 VOUT1 net7 180
+C0 VOUT1 net11 20f
+.end
+
+* medium_parameter_edit_056
+* source_path=corpus/db/medium/2776.sp
+M0 VOUT1 net17 VDD VDD PMOS W=480n L=1u
+M1 net17 net17 VDD VDD PMOS W=480n L=720n
+M2 net9 net12 net13 net22 PMOS W=2.88u L=130n
+M3 net15 VSS net13 net22 PMOS W=720n L=130n
+M4 net13 net1004 VDD VDD PMOS W=960n L=360n
+M5 VOUT1 net9 VSS VSS NMOS W=480n L=500n
+M6 net17 net15 VSS VSS NMOS W=3.84u L=250n
+M7 net9 net9 VSS VSS NMOS W=360n L=360n
+M8 net15 net15 VSS VSS NMOS W=3.84u L=360n
+M9 VB1 VB1 VSS VSS NMOS W=480n L=130n
+M10 net1004 net6 VSS VSS NMOS W=5.76u L=720n
+M11 net6 net6 VSS VSS NMOS W=480n L=250n
+M12 VB1 net1004 VDD VDD PMOS W=480n L=250n
+M13 net1004 net1004 VDD VDD PMOS W=5.76u L=360n
+M14 net6 net1006 VDD VDD PMOS W=7.68u L=180n
+M15 net1006 VB2 VSS VSS NMOS W=7.68u L=720n
+M16 net010 VB2 VSS VSS NMOS W=7.68u L=720n
+M17 net1006 net1006 VDD VDD PMOS W=960n L=360n
+M18 VB2 net1006 VDD VDD PMOS W=5.76u L=360n
+R0 VB2 net010 150
+M19 VIN1 VCLK1 net11 VSS NMOS W=720n L=130n
+M20 net11 VCLK2 net12 VSS NMOS W=1.92u L=1u
+C0 net12 VOUT1 2p
+C1 net11 VSS 10f
+.end
+
+* medium_parameter_edit_057
+* source_path=corpus/db/medium/2761.sp
+M0 VOUT1 net17 VDD VDD PMOS W=1.44u L=130n
+M1 net17 net17 VDD VDD PMOS W=720n L=130n
+M2 net9 net12 net13 net22 PMOS W=960n L=250n
+M3 net15 VSS net13 net22 PMOS W=360n L=250n
+M4 net13 net1004 VDD VDD PMOS W=480n L=1u
+M5 VOUT1 net9 VSS VSS NMOS W=360n L=130n
+M6 net17 net15 VSS VSS NMOS W=960n L=1u
+M7 net9 net9 VSS VSS NMOS W=960n L=130n
+M8 net15 net15 VSS VSS NMOS W=720n L=1u
+M9 net1004 net1007 VSS VSS NMOS W=2.88u L=130n
+M10 net1004 net1004 VDD VDD PMOS W=3.84u L=500n
+M11 net023 net024 net1007 VSS NMOS W=7.68u L=180n
+M12 net025 net010 net023 VSS NMOS W=5.76u L=1u
+M13 net024 net024 net023 VSS NMOS W=3.84u L=1u
+M14 net010 net010 net025 VSS NMOS W=5.76u L=250n
+M15 net1007 net1007 VSS VSS NMOS W=480n L=500n
+M16 VB1 net025 VSS VSS NMOS W=480n L=360n
+M17 net024 VB1 VDD VDD PMOS W=480n L=720n
+M18 net010 VB1 VDD VDD PMOS W=720n L=250n
+M19 net1007 VB1 VDD VDD PMOS W=5.76u L=360n
+M20 VB1 VB1 VDD VDD PMOS W=1.92u L=1u
+M21 VIN1 VCLK1 net11 VSS NMOS W=960n L=720n
+M22 net11 VCLK2 net12 VSS NMOS W=3.84u L=360n
+C0 net12 VOUT1 200f
+C1 net11 VSS 100f
+.end
+
+* medium_parameter_edit_058
+* source_path=corpus/db/medium/340.sp
+M5 net016 VIN1 IB1 VSS NMOS W=360n L=250n
+M4 net04 VB1 net016 VSS NMOS W=720n L=250n
+M1 net08 VB1 net019 VSS NMOS W=960n L=500n
+M3 net019 VIN2 IB1 VSS NMOS W=360n L=250n
+M12 VOUT1 VB4 VSS VSS NMOS W=7.68u L=1u
+M11 VOUT2 VB4 VSS VSS NMOS W=3.84u L=1u
+C1 VOUT1 VSS 10p
+C0 VOUT2 VSS 50f
+M9 net04 VB2 net017 VDD PMOS W=1.92u L=250n
+M8 net08 VB2 net018 VDD PMOS W=360n L=720n
+M6 net017 VB3 VDD VDD PMOS W=3.84u L=180n
+M7 net018 VB3 VDD VDD PMOS W=720n L=360n
+M13 VOUT1 net04 VDD VDD PMOS W=1.92u L=500n
+M10 VOUT2 net08 VDD VDD PMOS W=720n L=250n
+.end
+
+* medium_parameter_edit_059
+* source_path=corpus/db/medium/2074.sp
+M0 VOUT1 net38 VSS VSS NMOS W=7.68u L=180n
+M1 net38 net35 VSS VSS NMOS W=720n L=250n
+M2 net35 net35 VSS VSS NMOS W=720n L=360n
+M3 VOUT1 net1004 VDD VDD PMOS W=3.84u L=180n
+M4 net33 net1004 VDD VDD PMOS W=720n L=180n
+M5 net38 VIN2 net33 net39 PMOS W=1.44u L=720n
+M6 net35 VIN1 net33 net39 PMOS W=5.76u L=250n
+C0 VOUT1 net38 10f
+M7 VB1 VB1 VSS VSS NMOS W=480n L=180n
+M8 net1004 net1007 VSS VSS NMOS W=1.92u L=720n
+M9 VB1 net1004 VDD VDD PMOS W=1.44u L=500n
+M10 net1004 net1004 VDD VDD PMOS W=7.68u L=250n
+M11 VB2 net1007 VSS VSS NMOS W=480n L=250n
+M12 net1007 net1007 VSS VSS NMOS W=720n L=360n
+M13 VB2 VB2 VDD VDD PMOS W=960n L=180n
+M14 net1007 VB2 VDD VDD PMOS W=480n L=180n
+.end
+
+* medium_parameter_edit_060
+* source_path=corpus/db/medium/1019.sp
+M5 net29 VIN2 net12 VDD PMOS W=5.76u L=250n
+M4 net34 VIN1 net12 VDD PMOS W=1.92u L=180n
+M3 net28 net8 VDD VDD PMOS W=2.88u L=250n
+M2 net12 net8 VDD VDD PMOS W=5.76u L=130n
+M1 net36 net8 VDD VDD PMOS W=360n L=360n
+M0 net35 net8 VDD VDD PMOS W=720n L=250n
+M11 net35 net7 VSS VSS NMOS W=1.92u L=360n
+M10 net29 net7 VSS VSS NMOS W=3.84u L=250n
+M9 net11 net7 VSS VSS NMOS W=5.76u L=250n
+M8 net34 net7 VSS VSS NMOS W=1.92u L=1u
+M7 net28 VIN2 net11 VDD NMOS W=3.84u L=1u
+M6 net36 VIN1 net11 VDD NMOS W=7.68u L=250n
+.end
+
+* medium_parameter_edit_061
+* source_path=corpus/db/medium/1158.sp
+L1 VDD VOUT2 6.8n
+L0 VDD VOUT1 47n
+C3 net26 VOUT2 500f
+C2 net26 VOUT1 20f
+C1 net14 VOUT2 20f
+C0 net14 VOUT1 100f
+R1 VB1 net13 2.2k
+R0 VCONT1 net14 150
+M3 VOUT2 VB3 VSS VSS NMOS W=3.84u L=360n
+M2 VOUT1 VB2 VSS VSS NMOS W=720n L=1u
+M1 VOUT2 net13 VOUT2 VSS NMOS W=960n L=500n
+M0 VOUT1 net13 VOUT1 VSS NMOS W=7.68u L=180n
+.end
+
+* medium_parameter_edit_062
+* source_path=corpus/db/medium/2379.sp
+M0 net27 net12 VSS VSS NMOS W=360n L=130n
+M1 net21 net12 VSS VSS NMOS W=720n L=130n
+M2 net12 net1003 net27 VSS NMOS W=1.44u L=180n
+M3 net9 net1003 net21 VSS NMOS W=960n L=500n
+M4 net32 VREF1 net10 VSS NMOS W=7.68u L=1u
+M5 net26 net9 net10 VSS NMOS W=7.68u L=130n
+M6 net10 net1001 VSS VSS NMOS W=360n L=180n
+M7 net12 VB2 net26 VDD PMOS W=1.44u L=720n
+M8 net9 VB2 net32 VDD PMOS W=2.88u L=250n
+M9 net32 VB1 VDD VDD PMOS W=5.76u L=720n
+M10 net26 VB1 VDD VDD PMOS W=480n L=500n
+M11 net1003 net1003 net1001 VSS NMOS W=1.92u L=180n
+M12 net1001 net1001 VSS VSS NMOS W=480n L=500n
+M13 net1003 net1006 VDD VDD PMOS W=1.92u L=1u
+M14 net1006 VB3 VSS VSS NMOS W=720n L=180n
+M15 VB3 VB3 VSS VSS NMOS W=5.76u L=1u
+M16 net1006 net1006 VDD VDD PMOS W=7.68u L=720n
+M17 VB3 net1006 VDD VDD PMOS W=1.92u L=250n
+M18 VOUT2 net12 VOUT1 VDD PMOS W=960n L=180n
+M19 VOUT1 VOUT2 VIN1 VDD PMOS W=1.92u L=1u
+M20 net25 net9 net28 VDD PMOS W=960n L=250n
+M21 net28 VB5 VIN1 VDD PMOS W=1.92u L=130n
+M22 net12 net12 net29 VDD PMOS W=360n L=500n
+M23 net29 net9 VIN1 VDD PMOS W=7.68u L=360n
+M24 VOUT2 net25 VSS VSS NMOS W=5.76u L=360n
+M25 VOUT2 VB4 VSS VSS NMOS W=7.68u L=1u
+M26 net25 net25 VSS VSS NMOS W=2.88u L=500n
+M27 net12 VB4 VSS VSS NMOS W=480n L=130n
+.end
+
+* medium_parameter_edit_063
+* source_path=corpus/db/medium/2659.sp
+M0 net27 net12 VSS VSS NMOS W=3.84u L=720n
+M1 net21 net12 VSS VSS NMOS W=960n L=360n
+M2 net12 net1003 net27 VSS NMOS W=2.88u L=1u
+M3 VOUT1 net1003 net21 VSS NMOS W=1.44u L=130n
+M4 net32 VSS net10 VSS NMOS W=1.44u L=130n
+M5 net26 net12 net10 VSS NMOS W=960n L=250n
+M6 net10 VB2 VSS VSS NMOS W=7.68u L=180n
+M7 net12 VB3 net26 VDD PMOS W=360n L=360n
+M8 VOUT1 VB3 net32 VDD PMOS W=360n L=720n
+M9 net32 VB1 VDD VDD PMOS W=3.84u L=250n
+M10 net26 VB1 VDD VDD PMOS W=720n L=500n
+M11 net9 net1003 VSS VSS NMOS W=480n L=250n
+M12 net1003 net1003 net9 VSS NMOS W=480n L=250n
+M13 net1003 net1006 VDD VDD PMOS W=3.84u L=1u
+R0 VDD net6 3.3k
+R1 net1006 VSS 10k
+M14 net1006 net1006 net6 VDD PMOS W=5.76u L=250n
+M15 VIN1 VCLK1 net11 VSS NMOS W=1.44u L=1u
+M16 net11 VCLK2 net12 VSS NMOS W=720n L=360n
+C0 net12 VOUT1 1p
+C1 net11 VSS 50f
+.end
+
+* medium_parameter_edit_064
+* source_path=corpus/db/medium/align_single_ended_LG_pnmos_cr3_2_flat.sp
+M0 net0 net1 net2 gnd! NMOS W=960n L=720n
+M1 net3 net4 net2 gnd! NMOS W=3.84u L=130n
+M2 net2 net5 gnd! gnd! NMOS W=1.44u L=180n
+M3 net0 net3 vdd! vdd! PMOS W=960n L=720n
+M4 net3 net3 vdd! vdd! PMOS W=960n L=1u
+M5 net5 net5 gnd! gnd! NMOS W=720n L=1u
+M6 net6 net7 gnd! gnd! NMOS W=1.92u L=360n
+M7 net7 net7 gnd! gnd! NMOS W=1.44u L=360n
+M8 net5 net6 vdd! vdd! PMOS W=2.88u L=130n
+M9 net6 net6 vdd! vdd! PMOS W=2.88u L=130n
+M10 net7 net8 vdd! vdd! PMOS W=3.84u L=1u
+M11 net8 net8 vdd! vdd! PMOS W=5.76u L=1u
+M12 net9 net8 vdd! vdd! PMOS W=1.92u L=130n
+M13 net9 net9 gnd! gnd! NMOS W=960n L=720n
+M14 net8 net9 net10 gnd! NMOS W=360n L=250n
+.end
+
+* medium_parameter_edit_065
+* source_path=corpus/db/medium/3150.sp
+M0 net16 net20 VDD VDD PMOS W=960n L=720n
+M1 net12 net20 VDD VDD PMOS W=1.44u L=500n
+M2 net9 net12 VDD VDD PMOS W=7.68u L=360n
+M3 VOUT1 net16 VDD VDD PMOS W=360n L=180n
+M4 net9 net9 VSS VSS NMOS W=1.44u L=180n
+M5 net16 VSS net15 VSS NMOS W=480n L=180n
+M6 net12 net12 net15 VSS NMOS W=5.76u L=130n
+M7 net15 net1005 VSS VSS NMOS W=1.92u L=500n
+M8 VOUT1 net9 VSS VSS NMOS W=1.44u L=720n
+M9 VB1 net1005 VSS VSS NMOS W=960n L=360n
+M10 net1005 net1005 VSS VSS NMOS W=5.76u L=250n
+M11 VB1 VB1 VDD VDD PMOS W=360n L=720n
+M12 net1005 net1006 VDD VDD PMOS W=1.44u L=360n
+M13 net1006 net1006 VDD VDD PMOS W=5.76u L=250n
+M14 VB2 net1006 VDD VDD PMOS W=960n L=250n
+R0 net15 VSS 120
+M15 VB2 VB2 VSS VSS NMOS W=2.88u L=130n
+M16 net1006 VB2 net15 VSS NMOS W=7.68u L=130n
+M17 VIN1 VCLK1 net11 VSS NMOS W=3.84u L=360n
+M18 net11 VCLK2 net12 VSS NMOS W=960n L=360n
+C0 net12 VOUT1 2p
+C1 net11 VSS 200f
+.end
+
+* medium_parameter_edit_066
+* source_path=corpus/db/medium/1870.sp
+M0 VOUT1 net17 VDD VDD PMOS W=360n L=720n
+M1 net17 net17 VDD VDD PMOS W=7.68u L=250n
+M2 net9 VIN2 net13 net22 PMOS W=7.68u L=130n
+M3 net15 VIN1 net13 net22 PMOS W=7.68u L=180n
+M4 net13 net1004 VDD VDD PMOS W=720n L=500n
+M5 VOUT1 net9 VSS VSS NMOS W=1.92u L=360n
+M6 net17 net15 VSS VSS NMOS W=480n L=500n
+M7 net9 net9 VSS VSS NMOS W=1.44u L=1u
+M8 net15 net15 VSS VSS NMOS W=480n L=250n
+M9 net1004 net1007 VSS VSS NMOS W=2.88u L=1u
+M10 net1004 net1004 VDD VDD PMOS W=7.68u L=130n
+M11 VB1 net1007 VSS VSS NMOS W=960n L=180n
+M12 net010 net1007 VSS VSS NMOS W=1.44u L=250n
+M13 VB1 VB1 VDD VDD PMOS W=960n L=500n
+M14 net1007 VB1 VDD VDD PMOS W=7.68u L=130n
+R0 net1007 net010 3.3k
+.end
+
+* medium_parameter_edit_067
+* source_path=corpus/db/medium/1869.sp
+M0 VOUT1 net17 VDD VDD PMOS W=1.92u L=720n
+M1 net17 net17 VDD VDD PMOS W=5.76u L=130n
+M2 net9 VIN2 net13 net22 PMOS W=1.44u L=720n
+M3 net15 VIN1 net13 net22 PMOS W=960n L=500n
+M4 net13 net1004 VDD VDD PMOS W=2.88u L=720n
+M5 VOUT1 net9 VSS VSS NMOS W=480n L=180n
+M6 net17 net15 VSS VSS NMOS W=480n L=180n
+M7 net9 net9 VSS VSS NMOS W=1.44u L=360n
+M8 net15 net15 VSS VSS NMOS W=960n L=250n
+M9 net1004 net1007 VSS VSS NMOS W=480n L=180n
+M10 net1004 net1004 VDD VDD PMOS W=1.92u L=720n
+M11 VB1 net1007 VSS VSS NMOS W=720n L=180n
+M12 net1007 net1007 VSS VSS NMOS W=360n L=130n
+M13 VB1 VB1 VDD VDD PMOS W=1.44u L=1u
+M14 net1007 VB1 VDD VDD PMOS W=7.68u L=360n
+.end
+
+* medium_parameter_edit_068
+* source_path=corpus/db/medium/1840.sp
+M0 net9 net9 VSS VSS NMOS W=3.84u L=1u
+M1 VOUT1 net9 VSS VSS NMOS W=360n L=720n
+M2 net20 VIN1 net16 VSS NMOS W=2.88u L=130n
+M3 net11 VIN2 net16 VSS NMOS W=5.76u L=1u
+M4 net16 net1005 VSS VSS NMOS W=360n L=180n
+M5 net9 net11 VDD VDD PMOS W=720n L=500n
+M6 VOUT1 net20 VDD VDD PMOS W=960n L=1u
+M7 net20 net20 VDD VDD PMOS W=1.92u L=720n
+M8 net11 net11 VDD VDD PMOS W=3.84u L=250n
+M9 VB1 net1005 VSS VSS NMOS W=3.84u L=130n
+M10 net1005 net1005 VSS VSS NMOS W=2.88u L=130n
+M11 VB1 VB1 VDD VDD PMOS W=3.84u L=130n
+M12 net1005 net1006 VDD VDD PMOS W=1.44u L=130n
+M13 net014 net014 VSS VSS NMOS W=7.68u L=250n
+M14 net15 net014 VSS VSS NMOS W=360n L=180n
+M15 net1006 VB2 net15 VSS NMOS W=5.76u L=250n
+M16 VB2 VB2 VSS VSS NMOS W=1.92u L=130n
+M17 net014 net1006 VDD VDD PMOS W=1.44u L=720n
+M18 net1006 net1006 VDD VDD PMOS W=5.76u L=360n
+M19 VB2 net1006 VDD VDD PMOS W=480n L=720n
+.end
+
+* medium_parameter_edit_069
+* source_path=corpus/db/medium/3273.sp
+M0 VOUT1 net17 VDD VDD PMOS W=960n L=360n
+M1 net17 net17 VDD VDD PMOS W=1.92u L=720n
+M2 net9 net23 net13 net22 PMOS W=720n L=1u
+M3 net15 VSS net13 net22 PMOS W=3.84u L=500n
+M4 net13 net1004 VDD VDD PMOS W=480n L=500n
+M5 VOUT1 net9 VSS VSS NMOS W=5.76u L=1u
+M6 net17 net15 VSS VSS NMOS W=3.84u L=360n
+M7 net9 net9 VSS VSS NMOS W=480n L=360n
+M8 net15 net15 VSS VSS NMOS W=720n L=360n
+M9 net1004 VB1 VSS VSS NMOS W=2.88u L=1u
+M10 VB1 VB1 VSS VSS NMOS W=2.88u L=720n
+M11 neta net1007 VSS VSS NMOS W=480n L=180n
+M12 net1004 net1004 VDD VDD PMOS W=2.88u L=500n
+M13 VB1 neta VDD VDD PMOS W=480n L=1u
+M14 neta neta VDD VDD PMOS W=360n L=250n
+M15 VB2 net1007 VSS VSS NMOS W=1.44u L=130n
+M16 net010 net1007 VSS VSS NMOS W=960n L=500n
+M17 VB2 VB2 VDD VDD PMOS W=360n L=180n
+M18 net1007 VB2 VDD VDD PMOS W=1.44u L=500n
+R0 net1007 net010 1.2k
+M19 VIN1 VCLK1 net21 VSS NMOS W=7.68u L=1u
+M20 net22 VCLK2 net23 VSS NMOS W=480n L=720n
+M21 net22 VCLK1 VSS VSS NMOS W=7.68u L=250n
+M22 net21 VCLK2 VSS VSS NMOS W=480n L=360n
+C0 net23 VOUT1 5p
+C1 net22 net21 200f
+.end
+
+* medium_parameter_edit_070
+* source_path=corpus/db/medium/2200.sp
+M0 net27 net12 VSS VSS NMOS W=5.76u L=500n
+M1 net21 net12 VSS VSS NMOS W=1.44u L=360n
+M2 net12 net1003 net27 VSS NMOS W=1.44u L=180n
+M3 net10 net1003 net21 VSS NMOS W=1.44u L=1u
+M4 net32 VREF1 net10 VSS NMOS W=2.88u L=250n
+M5 net26 net7 net10 VSS NMOS W=480n L=500n
+M6 net10 net1001 VSS VSS NMOS W=360n L=130n
+M7 net12 VB2 net26 VDD PMOS W=360n L=500n
+M8 net10 VB2 net32 VDD PMOS W=720n L=130n
+M9 net32 VB1 VDD VDD PMOS W=2.88u L=360n
+M10 net26 VB1 VDD VDD PMOS W=2.88u L=360n
+M11 net1003 net1003 net1001 VSS NMOS W=7.68u L=500n
+M12 net1001 net1001 VSS VSS NMOS W=3.84u L=500n
+M13 net1003 net1006 VDD VDD PMOS W=1.92u L=180n
+M14 net1006 VB3 VSS VSS NMOS W=720n L=250n
+M15 net010 VB3 VSS VSS NMOS W=7.68u L=130n
+M16 net1006 net1006 VDD VDD PMOS W=5.76u L=720n
+M17 VB3 net1006 VDD VDD PMOS W=2.88u L=250n
+R0 VB3 net010 2.2k
+M18 VIN1 net10 VOUT1 VOUT1 NMOS W=960n L=720n
+R1 net11 VSS 2.7k
+R2 net7 VSS 82k
+R3 VOUT1 net7 100k
+C0 VOUT1 net11 2p
+.end
+
+* medium_parameter_edit_071
+* source_path=corpus/db/medium/2606.sp
+M0 net9 net9 VSS VSS NMOS W=1.92u L=360n
+M1 net8 net9 VSS VSS NMOS W=720n L=130n
+M2 net20 VREF1 net16 VSS NMOS W=3.84u L=250n
+M3 net11 net20 net16 VSS NMOS W=5.76u L=180n
+M4 net16 net1005 VSS VSS NMOS W=2.88u L=500n
+M5 net9 net11 VDD VDD PMOS W=1.92u L=500n
+M6 net8 net20 VDD VDD PMOS W=1.92u L=1u
+M7 net20 net20 VDD VDD PMOS W=7.68u L=360n
+M8 net11 net11 VDD VDD PMOS W=2.88u L=130n
+M9 net1005 net1005 VSS VSS NMOS W=3.84u L=130n
+M10 VB1 net1007 VSS VSS NMOS W=3.84u L=360n
+M11 net1005 VB1 VDD VDD PMOS W=720n L=1u
+M12 VB1 VB1 VDD VDD PMOS W=2.88u L=360n
+M13 VB2 net1007 VSS VSS NMOS W=5.76u L=720n
+M14 net1007 net1007 VSS VSS NMOS W=480n L=500n
+M15 VB2 VB2 VDD VDD PMOS W=720n L=130n
+M16 net1007 VB2 VDD VDD PMOS W=1.92u L=130n
+M17 net21 net8 VOUT1 VDD PMOS W=3.84u L=1u
+M18 VOUT1 net12 VDD VDD PMOS W=1.44u L=360n
+M19 net12 VB4 VDD VDD PMOS W=1.44u L=180n
+M20 net21 VB3 VSS VSS NMOS W=3.84u L=180n
+M21 net12 VB5 net21 VSS NMOS W=960n L=180n
+R0 net20 VSS 1.2k
+R1 VOUT1 net20 39k
+C0 net8 VSS 50f
+C1 net12 VOUT1 200f
+.end
+
+* medium_parameter_edit_072
+* source_path=corpus/db/medium/390.sp
+M5 VOUT1 VB1 net015 VSS NMOS W=7.68u L=720n
+M4 net07 VB1 net018 VSS NMOS W=3.84u L=130n
+M3 net015 VIN2 IB1 VSS NMOS W=2.88u L=360n
+M1 net018 VIN1 IB1 VSS NMOS W=720n L=180n
+C1 VOUT1 VSS 5p
+C0 VOUT1 VIN2 50f
+M9 net016 net019 VDD VDD PMOS W=3.84u L=500n
+M8 net019 net019 VDD VDD PMOS W=360n L=180n
+M7 VOUT1 net07 net016 VDD PMOS W=960n L=250n
+M6 net07 net07 net019 VDD PMOS W=1.44u L=720n
+.end
+
+* medium_parameter_edit_073
+* source_path=corpus/db/medium/2104.sp
+M0 VOUT1 net38 VSS VSS NMOS W=720n L=250n
+M1 net38 net35 VSS VSS NMOS W=3.84u L=250n
+M2 net35 net35 VSS VSS NMOS W=360n L=720n
+M3 VOUT1 net1004 VDD VDD PMOS W=1.44u L=130n
+M4 net33 net1004 VDD VDD PMOS W=720n L=360n
+M5 net38 VIN2 net33 net39 PMOS W=5.76u L=360n
+M6 net35 VIN1 net33 net39 PMOS W=360n L=250n
+C0 VOUT1 net38 100f
+M7 net1004 VB1 VSS VSS NMOS W=1.44u L=360n
+M8 VB1 VB1 VSS VSS NMOS W=1.44u L=250n
+M9 net1004 net1004 VDD VDD PMOS W=7.68u L=360n
+M10 VB1 net1006 VDD VDD PMOS W=1.92u L=180n
+R0 net1006 VSS 220
+M11 net1006 net1006 VDD VDD PMOS W=720n L=180n
+.end
+
+* medium_parameter_edit_074
+* source_path=corpus/db/medium/2981.sp
+M0 VOUT1 net38 VSS VSS NMOS W=7.68u L=360n
+M1 net38 net35 VSS VSS NMOS W=3.84u L=130n
+M2 net35 net35 VSS VSS NMOS W=2.88u L=1u
+M3 VOUT1 net1004 VDD VDD PMOS W=960n L=250n
+M4 net33 net1004 VDD VDD PMOS W=960n L=250n
+M5 net38 net12 net33 net39 PMOS W=1.92u L=360n
+M6 net35 VSS net33 net39 PMOS W=720n L=180n
+C0 VOUT1 net38 20f
+M7 VB1 VB1 VSS VSS NMOS W=720n L=720n
+M8 net1004 net1007 VSS VSS NMOS W=960n L=180n
+M9 VB1 net1004 VDD VDD PMOS W=3.84u L=180n
+M10 net1004 net1004 VDD VDD PMOS W=5.76u L=130n
+R0 VDD net1007 820
+M11 net9 net1007 VSS VSS NMOS W=2.88u L=1u
+M12 net1007 net1007 VSS VSS NMOS W=2.88u L=500n
+M13 net9 net9 VDD VDD PMOS W=1.92u L=720n
+M14 net1007 net9 VDD VDD PMOS W=360n L=250n
+M15 VIN1 VCLK1 net11 VSS NMOS W=1.44u L=360n
+M16 net11 VCLK2 net12 VSS NMOS W=960n L=250n
+C1 net12 VOUT1 50f
+C2 net11 VSS 10f
+.end
+
+* medium_parameter_edit_075
+* source_path=corpus/db/medium/1945.sp
+M0 VOUT1 VIN1 net13 VSS NMOS W=3.84u L=180n
+M1 net11 VIN2 net13 VSS NMOS W=7.68u L=720n
+M2 net13 net1005 VSS VSS NMOS W=1.44u L=500n
+M3 net11 net18 net19 VDD PMOS W=7.68u L=1u
+M4 VOUT1 net18 net20 VDD PMOS W=3.84u L=720n
+M5 net20 net11 VDD VDD PMOS W=360n L=500n
+M6 net19 net11 VDD VDD PMOS W=480n L=360n
+M7 net1005 net1005 VSS VSS NMOS W=1.92u L=500n
+M8 net1005 net1006 VDD VDD PMOS W=1.44u L=250n
+M9 net014 net014 VSS VSS NMOS W=3.84u L=130n
+M10 net15 net014 VSS VSS NMOS W=1.92u L=500n
+M11 net1006 VB1 net15 VSS NMOS W=480n L=250n
+M12 VB1 VB1 VSS VSS NMOS W=720n L=130n
+M13 net014 net1006 VDD VDD PMOS W=960n L=720n
+M14 net1006 net1006 VDD VDD PMOS W=1.92u L=1u
+M15 VB1 net1006 VDD VDD PMOS W=2.88u L=1u
+.end
+
+* medium_parameter_edit_076
+* source_path=corpus/db/medium/align_single_ended_current_mirror_LG_pnmos_4_cr15_1_flat.sp
+M0 net0 net0 gnd! gnd! NMOS W=1.44u L=500n
+M1 net1 net0 gnd! gnd! NMOS W=360n L=500n
+M2 net2 net3 net4 gnd! NMOS W=5.76u L=180n
+M3 net5 net6 net4 gnd! NMOS W=1.92u L=360n
+M4 net4 net7 gnd! gnd! NMOS W=360n L=130n
+M5 net0 net5 vdd! vdd! PMOS W=1.92u L=360n
+M6 net1 net2 vdd! vdd! PMOS W=1.92u L=500n
+M7 net2 net2 vdd! vdd! PMOS W=480n L=180n
+M8 net5 net5 vdd! vdd! PMOS W=360n L=360n
+M9 net7 net7 gnd! gnd! NMOS W=1.92u L=360n
+M10 net8 net9 gnd! gnd! NMOS W=960n L=250n
+M11 net9 net9 gnd! gnd! NMOS W=360n L=130n
+M12 net7 net8 vdd! vdd! PMOS W=1.92u L=1u
+M13 net8 net8 vdd! vdd! PMOS W=1.44u L=720n
+M14 net9 net10 vdd! vdd! PMOS W=360n L=130n
+M15 net10 net10 vdd! vdd! PMOS W=7.68u L=1u
+.end
+
+* medium_parameter_edit_077
+* source_path=corpus/db/medium/2666.sp
+M0 net28 net12 net12 net22 PMOS W=960n L=130n
+M1 net29 VSS net12 net22 PMOS W=1.92u L=250n
+M2 net12 VB1 VDD VDD PMOS W=5.76u L=130n
+M3 net16 VB2 net25 VDD PMOS W=7.68u L=360n
+M4 VOUT1 VB2 net24 VDD PMOS W=720n L=360n
+M5 net25 net16 VDD VDD PMOS W=3.84u L=250n
+M6 net24 net16 VDD VDD PMOS W=7.68u L=1u
+M7 net29 net1001 VSS VSS NMOS W=1.44u L=720n
+M8 net28 net1001 VSS VSS NMOS W=3.84u L=130n
+M9 net16 net1003 net29 VSS NMOS W=360n L=1u
+M10 VOUT1 net1003 net28 VSS NMOS W=360n L=360n
+M11 net1003 net1003 net1001 VSS NMOS W=3.84u L=720n
+M12 net1001 net1001 VSS VSS NMOS W=7.68u L=360n
+M13 net1003 net1006 VDD VDD PMOS W=5.76u L=1u
+M14 net1006 VB3 VSS VSS NMOS W=1.92u L=130n
+M15 net010 VB3 VSS VSS NMOS W=1.92u L=500n
+M16 net1006 net1006 VDD VDD PMOS W=5.76u L=500n
+M17 VB3 net1006 VDD VDD PMOS W=360n L=360n
+R0 VB3 net010 100k
+M18 VIN1 VCLK1 net11 VSS NMOS W=360n L=180n
+M19 net11 VCLK2 net12 VSS NMOS W=1.92u L=720n
+C0 net12 VOUT1 20f
+C1 net11 VSS 10f
+.end
+
+* medium_parameter_edit_078
+* source_path=corpus/db/medium/2031.sp
+M0 VOUT1 net1005 VSS VSS NMOS W=960n L=500n
+M1 net011 VIN1 net16 VSS NMOS W=5.76u L=720n
+M2 net07 VIN2 net16 VSS NMOS W=360n L=130n
+M3 net16 net1005 VSS VSS NMOS W=480n L=180n
+M4 net011 net07 VDD VDD PMOS W=480n L=250n
+M5 net07 net07 VDD VDD PMOS W=2.88u L=250n
+M6 VOUT1 net011 VDD VDD PMOS W=720n L=1u
+C0 VOUT1 net011 10p
+M7 net1005 net1005 VSS VSS NMOS W=3.84u L=130n
+M8 net1005 net1006 VDD VDD PMOS W=960n L=250n
+M9 net1006 VB1 VSS VSS NMOS W=360n L=360n
+M10 net010 VB1 VSS VSS NMOS W=1.92u L=250n
+M11 net1006 net1006 VDD VDD PMOS W=1.92u L=250n
+M12 VB1 net1006 VDD VDD PMOS W=720n L=250n
+R0 VB1 net010 6.8k
+.end
+
+* medium_parameter_edit_079
+* source_path=corpus/db/medium/align_single_ended_low_voltage_cascode_current_mirror_LG_pmos_l1_cr16_1_flat.sp
+M0 net0 net1 net2 gnd! NMOS W=1.44u L=250n
+M1 net3 net4 net2 gnd! NMOS W=5.76u L=500n
+M2 net2 net5 gnd! gnd! NMOS W=7.68u L=360n
+M3 net3 net6 net7 vdd! PMOS W=5.76u L=250n
+M4 net0 net6 net8 vdd! PMOS W=7.68u L=180n
+M5 net8 net3 vdd! vdd! PMOS W=2.88u L=360n
+M6 net7 net3 vdd! vdd! PMOS W=360n L=1u
+M7 net9 net5 gnd! gnd! NMOS W=7.68u L=360n
+M8 net5 net5 gnd! gnd! NMOS W=2.88u L=1u
+M9 net9 net9 vdd! vdd! PMOS W=1.44u L=360n
+M10 net5 net10 vdd! vdd! PMOS W=7.68u L=360n
+M11 net10 net10 net11 vdd! PMOS W=2.88u L=360n
+.end
+
+* medium_parameter_edit_080
+* source_path=corpus/db/medium/align_single_ended_pmos_LG_pnmos_cr16_1_flat.sp
+M0 net0 net1 gnd! gnd! NMOS W=7.68u L=500n
+M1 net1 net1 gnd! gnd! NMOS W=480n L=1u
+M2 net0 net2 net3 net4 PMOS W=5.76u L=720n
+M3 net1 net5 net3 net4 PMOS W=5.76u L=1u
+M4 net3 net6 vdd! vdd! PMOS W=5.76u L=250n
+M5 net7 net7 gnd! gnd! NMOS W=3.84u L=720n
+M6 net6 net8 gnd! gnd! NMOS W=960n L=360n
+M7 net8 net8 gnd! gnd! NMOS W=960n L=720n
+M8 net7 net6 vdd! vdd! PMOS W=1.92u L=130n
+M9 net6 net6 vdd! vdd! PMOS W=1.44u L=250n
+M10 net8 net9 vdd! vdd! PMOS W=5.76u L=130n
+M11 net9 net9 net10 vdd! PMOS W=5.76u L=130n
+.end
+
+* complex_parameter_edit_081
+* source_path=corpus/db/complex/align_single_ended_current_mirror_LG_pnmos_4_cr3_2_flat.sp
+M0 net0 net0 gnd! gnd! NMOS W=5.76u L=180n
+M1 net1 net0 gnd! gnd! NMOS W=360n L=130n
+M2 net2 net3 net4 gnd! NMOS W=1.44u L=500n
+M3 net5 net6 net4 gnd! NMOS W=7.68u L=360n
+M4 net4 net7 gnd! gnd! NMOS W=1.44u L=250n
+M5 net0 net5 vdd! vdd! PMOS W=1.92u L=180n
+M6 net1 net2 vdd! vdd! PMOS W=3.84u L=500n
+M7 net2 net2 vdd! vdd! PMOS W=960n L=1u
+M8 net5 net5 vdd! vdd! PMOS W=480n L=360n
+M9 net7 net7 gnd! gnd! NMOS W=5.76u L=250n
+M10 net8 net9 gnd! gnd! NMOS W=480n L=130n
+M11 net9 net9 gnd! gnd! NMOS W=2.88u L=500n
+M12 net7 net8 vdd! vdd! PMOS W=3.84u L=180n
+M13 net8 net8 vdd! vdd! PMOS W=960n L=1u
+M14 net9 net10 vdd! vdd! PMOS W=7.68u L=130n
+M15 net10 net10 vdd! vdd! PMOS W=960n L=1u
+M16 net11 net10 vdd! vdd! PMOS W=5.76u L=180n
+M17 net11 net11 gnd! gnd! NMOS W=5.76u L=720n
+M18 net10 net11 net12 gnd! NMOS W=360n L=500n
+.end
+
+* complex_parameter_edit_082
+* source_path=corpus/db/complex/align_single_ended_current_mirror_pmos_LG_pmos_l1_cr4_2_flat.sp
+M0 net0 net1 vdd! vdd! PMOS W=1.92u L=130n
+M1 net1 net1 vdd! vdd! PMOS W=480n L=1u
+M2 net2 net3 net4 net5 PMOS W=3.84u L=360n
+M3 net6 net7 net4 net5 PMOS W=5.76u L=720n
+M4 net4 net8 vdd! vdd! PMOS W=1.92u L=720n
+M5 net0 net2 gnd! gnd! NMOS W=1.92u L=500n
+M6 net1 net6 gnd! gnd! NMOS W=3.84u L=360n
+M7 net2 net2 gnd! gnd! NMOS W=480n L=720n
+M8 net6 net6 gnd! gnd! NMOS W=360n L=1u
+M9 net8 net9 gnd! gnd! NMOS W=480n L=1u
+M10 net9 net9 gnd! gnd! NMOS W=2.88u L=360n
+M11 net8 net8 vdd! vdd! PMOS W=360n L=180n
+M12 net9 net10 vdd! vdd! PMOS W=720n L=130n
+M13 net11 net12 net13 gnd! NMOS W=7.68u L=180n
+M14 net14 net15 net11 gnd! NMOS W=360n L=360n
+M15 net12 net12 net11 gnd! NMOS W=3.84u L=130n
+M16 net15 net15 net14 gnd! NMOS W=1.44u L=500n
+M17 net13 net13 gnd! gnd! NMOS W=360n L=360n
+M18 net10 net14 gnd! gnd! NMOS W=360n L=250n
+M19 net12 net10 vdd! vdd! PMOS W=1.44u L=180n
+M20 net15 net10 vdd! vdd! PMOS W=3.84u L=180n
+M21 net13 net10 vdd! vdd! PMOS W=3.84u L=720n
+M22 net10 net10 vdd! vdd! PMOS W=480n L=500n
+.end
+
+* complex_parameter_edit_083
+* source_path=corpus/db/complex/3465.sp
+M0 VOUT1 net1005 VSS VSS NMOS W=720n L=180n
+M1 net011 net93 net16 VSS NMOS W=720n L=1u
+M2 net07 VOUT1 net16 VSS NMOS W=2.88u L=500n
+M3 net16 net1005 VSS VSS NMOS W=480n L=130n
+M4 net011 net07 VDD VDD PMOS W=960n L=130n
+M5 net07 net07 VDD VDD PMOS W=3.84u L=360n
+M6 VOUT1 net011 VDD VDD PMOS W=1.44u L=130n
+C0 VOUT1 net011 1p
+M7 VB1 net1005 VSS VSS NMOS W=3.84u L=180n
+M8 net1005 net1005 VSS VSS NMOS W=960n L=720n
+M9 neta net1007 VSS VSS NMOS W=480n L=250n
+M10 VB1 VB1 VDD VDD PMOS W=1.92u L=1u
+M11 net1005 neta VDD VDD PMOS W=1.44u L=250n
+M12 neta neta VDD VDD PMOS W=480n L=500n
+M13 net023 net024 net1007 VSS NMOS W=1.44u L=720n
+M14 net025 net010 net023 VSS NMOS W=7.68u L=360n
+M15 net024 net024 net023 VSS NMOS W=360n L=1u
+M16 net010 net010 net025 VSS NMOS W=960n L=250n
+M17 net1007 net1007 VSS VSS NMOS W=480n L=500n
+M18 VB2 net025 VSS VSS NMOS W=2.88u L=500n
+M19 net024 VB2 VDD VDD PMOS W=5.76u L=720n
+M20 net010 VB2 VDD VDD PMOS W=360n L=1u
+M21 net1007 VB2 VDD VDD PMOS W=360n L=250n
+M22 VB2 VB2 VDD VDD PMOS W=480n L=720n
+M23 net97 VCLK3 VSS VSS NMOS W=5.76u L=250n
+M24 net94 VCLK2 VSS VSS NMOS W=7.68u L=1u
+M25 net97 VCLK4 VOUT1 VSS NMOS W=720n L=250n
+M26 net94 VCLK1 VOUT1 VOUT1 NMOS W=720n L=720n
+M27 VIN1 VCLK2 net95 VSS NMOS W=480n L=1u
+M28 net95 VCLK1 VSS VSS NMOS W=480n L=180n
+M29 VIN2 VCLK2 net96 VSS NMOS W=3.84u L=720n
+M30 net92 VCLK2 VSS VSS NMOS W=7.68u L=180n
+M31 net92 VCLK1 VSS VSS NMOS W=960n L=250n
+M32 net93 VCLK4 net91 VSS NMOS W=1.44u L=250n
+M33 net96 VCLK1 VSS VSS NMOS W=1.44u L=500n
+M34 net91 VCLK3 VSS VSS NMOS W=480n L=360n
+C1 net97 VOUT1 2p
+C2 VOUT1 net94 1p
+C3 VOUT1 net95 50f
+C4 net92 net93 200f
+C5 net93 net96 5p
+C6 VSS net91 10p
+.end
+
+* complex_parameter_edit_084
+* source_path=corpus/db/complex/797.sp
+C7 VOUT1 net161 10p
+C0 net161 VIN1 20f
+C6 net173 net171 200f
+C3 net172 net170 100f
+C2 net160 net159 100f
+C4 VCONT1 net161 1p
+C5 VOUT1 net174 100f
+C1 net174 VIN1 10p
+M17 net173 VCLK2 VOUT1 VSS NMOS W=360n L=250n
+M16 net161 VCLK1 net171 VSS NMOS W=3.84u L=1u
+M15 net172 VCLK2 net174 VSS NMOS W=360n L=500n
+M14 VCONT1 VCLK1 net170 VSS NMOS W=360n L=130n
+M11 net160 VCLK2 net161 VSS NMOS W=1.92u L=130n
+M10 VIN1 VCLK1 net159 VSS NMOS W=7.68u L=130n
+M35 net173 VCLK1 VSS VSS NMOS W=960n L=720n
+M34 net171 VCLK2 VSS VSS NMOS W=3.84u L=720n
+M9 net166 net161 IB1 VSS NMOS W=1.92u L=360n
+M8 net184 VSS IB1 VSS NMOS W=2.88u L=720n
+M5 VCONT1 VB2 net190 VSS NMOS W=7.68u L=360n
+M4 net162 VB2 net191 VSS NMOS W=960n L=180n
+M21 net172 VCLK1 VSS VSS NMOS W=1.44u L=1u
+M20 net170 VCLK2 VSS VSS NMOS W=5.76u L=500n
+M27 net179 net174 IB2 VSS NMOS W=2.88u L=250n
+M26 net188 VSS IB2 VSS NMOS W=480n L=250n
+M13 net160 VCLK1 VSS VSS NMOS W=5.76u L=1u
+M12 net159 VCLK2 VSS VSS NMOS W=3.84u L=130n
+M7 net190 net162 VSS VSS NMOS W=3.84u L=180n
+M6 net191 net162 VSS VSS NMOS W=480n L=250n
+M25 VOUT1 VB5 net192 VSS NMOS W=360n L=130n
+M24 net175 VB5 net193 VSS NMOS W=480n L=180n
+M23 net192 net175 VSS VSS NMOS W=480n L=500n
+M22 net193 net175 VSS VSS NMOS W=960n L=1u
+M1 net166 VB3 VDD VDD PMOS W=480n L=720n
+M0 net184 VB3 VDD VDD PMOS W=5.76u L=180n
+M3 VCONT1 VB1 net166 VDD PMOS W=360n L=360n
+M2 net162 VB1 net184 VDD PMOS W=960n L=130n
+M31 net179 VB6 VDD VDD PMOS W=3.84u L=130n
+M30 net188 VB6 VDD VDD PMOS W=3.84u L=500n
+M29 VOUT1 VB4 net179 VDD PMOS W=720n L=360n
+M28 net175 VB4 net188 VDD PMOS W=1.44u L=130n
+.end
+
+* complex_parameter_edit_085
+* source_path=corpus/db/complex/2558.sp
+M0 net025 net012 VDD VDD PMOS W=5.76u L=360n
+M1 net024 net012 VDD VDD PMOS W=480n L=720n
+M2 net8 VB1 net025 VDD PMOS W=2.88u L=180n
+M3 net012 VB1 net024 VDD PMOS W=360n L=720n
+M4 net11 net20 net14 net27 PMOS W=480n L=1u
+M5 net16 VREF1 net14 net27 PMOS W=720n L=720n
+M6 net14 VB2 VDD VDD PMOS W=960n L=250n
+M7 net29 net11 VSS VSS NMOS W=5.76u L=500n
+M8 net32 net16 VSS VSS NMOS W=1.44u L=250n
+M9 net33 net11 VSS VSS NMOS W=7.68u L=130n
+M10 net26 net16 VSS VSS NMOS W=1.44u L=500n
+M11 net8 net1003 net29 VSS NMOS W=1.44u L=1u
+M12 net012 net1003 net32 VSS NMOS W=360n L=1u
+M13 net11 net1003 net33 VSS NMOS W=3.84u L=1u
+M14 net16 net1003 net26 VSS NMOS W=5.76u L=250n
+M15 net9 net1003 VSS VSS NMOS W=480n L=720n
+M16 net1003 net1003 net9 VSS NMOS W=3.84u L=250n
+M17 net1003 net1006 VDD VDD PMOS W=360n L=720n
+M18 net1006 VB4 VB3 VSS NMOS W=3.84u L=180n
+M19 VB4 VB3 VSS VSS NMOS W=720n L=720n
+M20 VB3 net15 VSS VSS NMOS W=960n L=130n
+M21 net15 net15 VSS VSS NMOS W=5.76u L=500n
+M22 net1006 net1006 VDD VDD PMOS W=360n L=180n
+M23 VB4 net1006 VDD VDD PMOS W=960n L=720n
+M24 net15 net1006 VDD VDD PMOS W=960n L=500n
+M25 net21 net8 VOUT1 VDD PMOS W=5.76u L=1u
+M26 VOUT1 net12 VDD VDD PMOS W=360n L=500n
+M27 net12 VB5 VDD VDD PMOS W=3.84u L=720n
+M28 net21 VB7 VSS VSS NMOS W=480n L=1u
+M29 net12 VB6 net21 VSS NMOS W=7.68u L=500n
+R0 net20 VSS 270
+R1 VOUT1 net20 100k
+C0 net8 VSS 10f
+C1 net12 VOUT1 1p
+.end
+
+* complex_parameter_edit_086
+* source_path=corpus/db/complex/align_single_ended_low_voltage_cascode_current_mirror_LG_pmos_l1_cr4_2_flat.sp
+M0 net0 net1 net2 gnd! NMOS W=1.92u L=720n
+M1 net3 net4 net2 gnd! NMOS W=5.76u L=1u
+M2 net2 net5 gnd! gnd! NMOS W=1.44u L=360n
+M3 net3 net6 net7 vdd! PMOS W=360n L=720n
+M4 net0 net6 net8 vdd! PMOS W=7.68u L=250n
+M5 net8 net3 vdd! vdd! PMOS W=3.84u L=720n
+M6 net7 net3 vdd! vdd! PMOS W=1.92u L=360n
+M7 net9 net5 gnd! gnd! NMOS W=360n L=180n
+M8 net5 net5 gnd! gnd! NMOS W=2.88u L=500n
+M9 net9 net9 vdd! vdd! PMOS W=480n L=360n
+M10 net5 net10 vdd! vdd! PMOS W=1.92u L=1u
+M11 net11 net12 net13 gnd! NMOS W=360n L=720n
+M12 net14 net15 net11 gnd! NMOS W=1.44u L=180n
+M13 net12 net12 net11 gnd! NMOS W=3.84u L=720n
+M14 net15 net15 net14 gnd! NMOS W=2.88u L=250n
+M15 net13 net13 gnd! gnd! NMOS W=720n L=1u
+M16 net10 net14 gnd! gnd! NMOS W=3.84u L=720n
+M17 net12 net10 vdd! vdd! PMOS W=7.68u L=130n
+M18 net15 net10 vdd! vdd! PMOS W=480n L=130n
+M19 net13 net10 vdd! vdd! PMOS W=480n L=1u
+M20 net10 net10 vdd! vdd! PMOS W=480n L=130n
+.end
+
+* complex_parameter_edit_087
+* source_path=corpus/db/complex/align_single_ended_LG_npmos_cr4_2_flat.sp
+M0 net0 net1 net2 gnd! NMOS W=7.68u L=500n
+M1 net3 net4 net2 gnd! NMOS W=7.68u L=720n
+M2 net2 net5 gnd! gnd! NMOS W=7.68u L=720n
+M3 net0 net3 vdd! vdd! PMOS W=960n L=250n
+M4 net3 net3 vdd! vdd! PMOS W=720n L=360n
+M5 net6 net5 gnd! gnd! NMOS W=1.92u L=130n
+M6 net5 net5 gnd! gnd! NMOS W=960n L=130n
+M7 net7 net8 gnd! gnd! NMOS W=5.76u L=250n
+M8 net6 net6 vdd! vdd! PMOS W=5.76u L=250n
+M9 net5 net7 vdd! vdd! PMOS W=1.92u L=720n
+M10 net7 net7 vdd! vdd! PMOS W=3.84u L=250n
+M11 net9 net10 net8 gnd! NMOS W=7.68u L=250n
+M12 net11 net12 net9 gnd! NMOS W=2.88u L=360n
+M13 net10 net10 net9 gnd! NMOS W=7.68u L=130n
+M14 net12 net12 net11 gnd! NMOS W=1.44u L=1u
+M15 net8 net8 gnd! gnd! NMOS W=1.92u L=360n
+M16 net13 net11 gnd! gnd! NMOS W=1.44u L=1u
+M17 net10 net13 vdd! vdd! PMOS W=2.88u L=1u
+M18 net12 net13 vdd! vdd! PMOS W=2.88u L=250n
+M19 net8 net13 vdd! vdd! PMOS W=360n L=250n
+M20 net13 net13 vdd! vdd! PMOS W=5.76u L=180n
+.end
+
+* complex_parameter_edit_088
+* source_path=corpus/db/complex/align_single_ended_two_stage_LG_nmos_l1_cr4_2_flat.sp
+M0 net0 net1 vdd! vdd! PMOS W=480n L=360n
+M1 net2 net1 vdd! vdd! PMOS W=960n L=250n
+M2 net3 net2 vdd! vdd! PMOS W=3.84u L=360n
+M3 net4 net0 vdd! vdd! PMOS W=3.84u L=360n
+M4 net3 net3 gnd! gnd! NMOS W=1.92u L=180n
+M5 net0 net5 net6 gnd! NMOS W=480n L=360n
+M6 net2 net7 net6 gnd! NMOS W=960n L=720n
+M7 net6 net8 gnd! gnd! NMOS W=360n L=720n
+M8 net4 net3 gnd! gnd! NMOS W=5.76u L=250n
+M9 net8 net8 gnd! gnd! NMOS W=480n L=250n
+M10 net9 net10 gnd! gnd! NMOS W=3.84u L=180n
+M11 net8 net9 vdd! vdd! PMOS W=1.44u L=500n
+M12 net9 net9 vdd! vdd! PMOS W=960n L=180n
+M13 net11 net12 net10 gnd! NMOS W=1.92u L=250n
+M14 net13 net14 net11 gnd! NMOS W=2.88u L=720n
+M15 net12 net12 net11 gnd! NMOS W=7.68u L=720n
+M16 net14 net14 net13 gnd! NMOS W=7.68u L=500n
+M17 net10 net10 gnd! gnd! NMOS W=2.88u L=250n
+M18 net15 net13 gnd! gnd! NMOS W=960n L=250n
+M19 net12 net15 vdd! vdd! PMOS W=7.68u L=500n
+M20 net14 net15 vdd! vdd! PMOS W=2.88u L=500n
+M21 net10 net15 vdd! vdd! PMOS W=2.88u L=720n
+M22 net15 net15 vdd! vdd! PMOS W=2.88u L=360n
+.end
+
+* complex_parameter_edit_089
+* source_path=corpus/db/complex/align_fully_differential_miller_compensated_LG_pmos_l1_cr6_3_flat.sp
+M0 net0 net1 vdd! vdd! PMOS W=5.76u L=180n
+M1 net2 net3 vdd! vdd! PMOS W=5.76u L=360n
+M2 net1 net3 vdd! vdd! PMOS W=1.44u L=1u
+M3 net4 net2 vdd! vdd! PMOS W=960n L=250n
+M4 net0 net5 gnd! gnd! NMOS W=720n L=500n
+M5 net2 net6 net7 gnd! NMOS W=2.88u L=180n
+M6 net1 net8 net7 gnd! NMOS W=1.44u L=500n
+M7 net7 net5 gnd! gnd! NMOS W=480n L=720n
+M8 net4 net5 gnd! gnd! NMOS W=720n L=130n
+M9 net3 net5 gnd! gnd! NMOS W=720n L=1u
+M10 net5 net5 gnd! gnd! NMOS W=960n L=720n
+M11 net3 net3 vdd! vdd! PMOS W=3.84u L=500n
+M12 net5 net9 vdd! vdd! PMOS W=7.68u L=500n
+M13 net9 net10 net11 gnd! NMOS W=480n L=250n
+M14 net10 net11 gnd! gnd! NMOS W=720n L=130n
+M15 net11 net12 gnd! gnd! NMOS W=2.88u L=250n
+M16 net12 net12 gnd! gnd! NMOS W=720n L=500n
+M17 net9 net9 vdd! vdd! PMOS W=1.44u L=250n
+M18 net10 net9 vdd! vdd! PMOS W=5.76u L=1u
+M19 net12 net9 vdd! vdd! PMOS W=1.92u L=130n
+.end
+
+* complex_parameter_edit_090
+* source_path=corpus/db/complex/2294.sp
+M0 net27 net12 VSS VSS NMOS W=3.84u L=360n
+M1 net21 net12 VSS VSS NMOS W=5.76u L=500n
+M2 net12 net1003 net27 VSS NMOS W=2.88u L=720n
+M3 net14 net1003 net21 VSS NMOS W=5.76u L=500n
+M4 net32 VREF1 net10 VSS NMOS W=1.92u L=720n
+M5 net26 net38 net10 VSS NMOS W=1.44u L=130n
+M6 net10 net1001 VSS VSS NMOS W=720n L=500n
+M7 net12 VB2 net26 VDD PMOS W=3.84u L=250n
+M8 net14 VB2 net32 VDD PMOS W=1.44u L=720n
+M9 net32 VB1 VDD VDD PMOS W=1.44u L=720n
+M10 net26 VB1 VDD VDD PMOS W=1.44u L=130n
+M11 net1003 net1003 net1001 VSS NMOS W=360n L=720n
+M12 net1001 net1001 VSS VSS NMOS W=7.68u L=720n
+M13 net1003 net1006 VDD VDD PMOS W=1.44u L=1u
+M14 net1006 net1006 VDD VDD PMOS W=960n L=720n
+M15 VB3 net1006 VDD VDD PMOS W=960n L=500n
+R0 net15 VSS 39k
+M16 VB3 VB3 VSS VSS NMOS W=480n L=1u
+M17 net1006 VB3 net15 VSS NMOS W=960n L=180n
+R1 VOUT1 VSS 1.2k
+R2 net44 VSS 100
+R3 net38 VSS 270
+R4 VOUT1 net38 68k
+C0 VOUT1 net44 20f
+M18 net30 net16 VSS VSS NMOS W=480n L=130n
+M19 net24 net14 IB1 IB1 NMOS W=480n L=500n
+M20 VDD net17 net30 VSS NMOS W=7.68u L=360n
+M21 net16 net16 VSS VSS NMOS W=7.68u L=1u
+M22 VIN1 net30 VOUT1 VOUT1 NMOS W=1.92u L=130n
+M23 VSS IB1 net30 VSS PMOS W=5.76u L=500n
+M24 net30 net24 VDD VDD PMOS W=1.92u L=500n
+M25 net24 net24 VDD VDD PMOS W=3.84u L=500n
+M26 net16 net14 net17 VDD PMOS W=480n L=720n
+M27 net17 VB4 VDD VDD PMOS W=3.84u L=180n
+.end
+
+* complex_parameter_edit_091
+* source_path=corpus/db/complex/align_single_ended_miller_compensated_LG_pnmos_cr5_2_flat.sp
+M0 net0 net1 gnd! gnd! NMOS W=720n L=720n
+M1 net2 net3 net4 gnd! NMOS W=1.44u L=360n
+M2 net5 net6 net4 gnd! NMOS W=1.44u L=1u
+M3 net4 net1 gnd! gnd! NMOS W=720n L=130n
+M4 net2 net5 vdd! vdd! PMOS W=7.68u L=1u
+M5 net5 net5 vdd! vdd! PMOS W=480n L=130n
+M6 net0 net2 vdd! vdd! PMOS W=480n L=180n
+M7 net1 net1 gnd! gnd! NMOS W=1.44u L=250n
+M8 net7 net8 gnd! gnd! NMOS W=360n L=1u
+M9 net8 net8 gnd! gnd! NMOS W=360n L=720n
+M10 net1 net7 vdd! vdd! PMOS W=960n L=1u
+M11 net7 net7 vdd! vdd! PMOS W=1.92u L=1u
+M12 net8 net9 vdd! vdd! PMOS W=480n L=360n
+M13 net10 net10 gnd! gnd! NMOS W=3.84u L=500n
+M14 net11 net10 gnd! gnd! NMOS W=960n L=1u
+M15 net9 net12 net11 gnd! NMOS W=7.68u L=360n
+M16 net12 net12 gnd! gnd! NMOS W=5.76u L=720n
+M17 net10 net9 vdd! vdd! PMOS W=3.84u L=720n
+M18 net9 net9 vdd! vdd! PMOS W=360n L=500n
+M19 net12 net9 vdd! vdd! PMOS W=720n L=500n
+.end
+
+* complex_parameter_edit_092
+* source_path=corpus/db/complex/2330.sp
+M0 net9 net9 VSS VSS NMOS W=5.76u L=500n
+M1 net14 net9 VSS VSS NMOS W=2.88u L=500n
+M2 net20 VREF1 net16 VSS NMOS W=2.88u L=720n
+M3 net11 net38 net16 VSS NMOS W=960n L=130n
+M4 net16 net1005 VSS VSS NMOS W=720n L=500n
+M5 net9 net11 VDD VDD PMOS W=3.84u L=1u
+M6 net14 net20 VDD VDD PMOS W=1.92u L=180n
+M7 net20 net20 VDD VDD PMOS W=2.88u L=500n
+M8 net11 net11 VDD VDD PMOS W=1.44u L=360n
+M9 net1005 net1005 VSS VSS NMOS W=5.76u L=1u
+M10 net1005 net1006 VDD VDD PMOS W=3.84u L=130n
+M11 net1006 net1006 VDD VDD PMOS W=360n L=360n
+M12 VB1 net1006 VDD VDD PMOS W=2.88u L=130n
+R0 net15 VSS 2.7k
+M13 VB1 VB1 VSS VSS NMOS W=7.68u L=720n
+M14 net1006 VB1 net15 VSS NMOS W=3.84u L=130n
+R1 VOUT1 VSS 33k
+R2 net44 VSS 470
+R3 net38 VSS 4.7k
+R4 VOUT1 net38 100
+C0 VOUT1 net44 50f
+M15 net30 net16 VSS VSS NMOS W=360n L=360n
+M16 net24 net14 IB1 IB1 NMOS W=5.76u L=1u
+M17 VDD net17 net30 VSS NMOS W=360n L=720n
+M18 net16 net16 VSS VSS NMOS W=1.92u L=720n
+M19 VIN1 net30 VOUT1 VOUT1 NMOS W=5.76u L=720n
+M20 VSS IB1 net30 VSS PMOS W=960n L=250n
+M21 net30 net24 VDD VDD PMOS W=360n L=360n
+M22 net24 net24 VDD VDD PMOS W=480n L=720n
+M23 net16 net14 net17 VDD PMOS W=7.68u L=360n
+M24 net17 VB2 VDD VDD PMOS W=2.88u L=250n
+.end
+
+* complex_parameter_edit_093
+* source_path=corpus/db/complex/1323.sp
+M0 net38 net17 VDD VDD PMOS W=3.84u L=250n
+M1 net17 net17 VDD VDD PMOS W=3.84u L=250n
+M2 net9 net35 net13 net22 PMOS W=5.76u L=1u
+M3 net15 VREF1 net13 net22 PMOS W=3.84u L=180n
+M4 net13 net1004 VDD VDD PMOS W=720n L=500n
+M5 net38 net9 VSS VSS NMOS W=720n L=1u
+M6 net17 net15 VSS VSS NMOS W=480n L=360n
+M7 net9 net9 VSS VSS NMOS W=960n L=720n
+M8 net15 net15 VSS VSS NMOS W=5.76u L=1u
+M9 net1004 net1007 VSS VSS NMOS W=720n L=1u
+M10 net1004 net1004 VDD VDD PMOS W=480n L=500n
+M11 net023 net024 net1007 VSS NMOS W=1.44u L=360n
+M12 net025 net010 net023 VSS NMOS W=360n L=130n
+M13 net024 net024 net023 VSS NMOS W=480n L=720n
+M14 net010 net010 net025 VSS NMOS W=1.44u L=130n
+M15 net1007 net1007 VSS VSS NMOS W=1.92u L=250n
+M16 VB1 net025 VSS VSS NMOS W=360n L=720n
+M17 net024 VB1 VDD VDD PMOS W=360n L=500n
+M18 net010 VB1 VDD VDD PMOS W=7.68u L=360n
+M19 net1007 VB1 VDD VDD PMOS W=360n L=180n
+M20 VB1 VB1 VDD VDD PMOS W=1.92u L=720n
+M21 net33 net18 net014 net014 PMOS W=2.88u L=1u
+M22 net18 net18 net014 net014 PMOS W=7.68u L=130n
+M23 net27 net38 net014 net014 PMOS W=3.84u L=360n
+M24 net20 VCONT5 VOUT1 VOUT1 PMOS W=1.44u L=250n
+M25 net15 VCONT3 VIN1 VIN1 PMOS W=360n L=500n
+M26 net33 VCONT2 VIN1 VIN1 PMOS W=3.84u L=1u
+M27 net014 VCONT1 VIN1 VIN1 PMOS W=720n L=1u
+C0 VOUT1 VSS 10f
+C1 VOUT1 net36 500f
+C2 net33 net15 50f
+L0 net33 net20 10n
+M28 net27 VB2 VSS VSS NMOS W=360n L=720n
+M29 net18 net27 VSS VSS NMOS W=960n L=1u
+M30 net27 net27 VSS VSS NMOS W=480n L=720n
+M31 net20 VCONT4 VSS VSS NMOS W=1.92u L=500n
+R0 net35 VSS 220
+R1 VOUT1 net35 220
+D0 net36 net15 DIODE
+.end
+
+* complex_parameter_edit_094
+* source_path=corpus/db/complex/align_single_ended_cascode_pmos_LG_load_biasn_cr5_2_flat.sp
+M0 net0 net1 net2 net3 PMOS W=5.76u L=130n
+M1 net4 net5 net2 net3 PMOS W=5.76u L=130n
+M2 net2 net6 vdd! vdd! PMOS W=1.44u L=720n
+M3 net7 net8 net9 vdd! PMOS W=720n L=500n
+M4 net10 net8 net11 vdd! PMOS W=720n L=360n
+M5 net9 net7 vdd! vdd! PMOS W=2.88u L=360n
+M6 net11 net7 vdd! vdd! PMOS W=720n L=1u
+M7 net4 net12 gnd! gnd! NMOS W=2.88u L=250n
+M8 net0 net12 gnd! gnd! NMOS W=360n L=130n
+M9 net7 net13 net4 gnd! NMOS W=5.76u L=250n
+M10 net10 net13 net0 gnd! NMOS W=1.44u L=360n
+M11 net12 net12 net14 gnd! NMOS W=7.68u L=500n
+M12 net14 net14 gnd! gnd! NMOS W=2.88u L=500n
+M13 net12 net13 vdd! vdd! PMOS W=3.84u L=130n
+M14 net15 net15 gnd! gnd! NMOS W=1.44u L=720n
+M15 net16 net15 gnd! gnd! NMOS W=360n L=500n
+M16 net14 net17 net16 gnd! NMOS W=5.76u L=500n
+M17 net17 net17 gnd! gnd! NMOS W=3.84u L=360n
+M18 net15 net14 vdd! vdd! PMOS W=7.68u L=250n
+M19 net14 net14 vdd! vdd! PMOS W=480n L=180n
+M20 net17 net14 vdd! vdd! PMOS W=3.84u L=500n
+.end
+
+* complex_parameter_edit_095
+* source_path=corpus/db/complex/align_fully_differential_miller_compensated_LG_pmos_cr4_2_flat.sp
+M0 net0 net1 vdd! vdd! PMOS W=960n L=250n
+M1 net2 net3 vdd! vdd! PMOS W=480n L=250n
+M2 net1 net3 vdd! vdd! PMOS W=1.44u L=500n
+M3 net4 net2 vdd! vdd! PMOS W=480n L=500n
+M4 net0 net5 gnd! gnd! NMOS W=3.84u L=180n
+M5 net2 net6 net7 gnd! NMOS W=960n L=130n
+M6 net1 net8 net7 gnd! NMOS W=480n L=180n
+M7 net7 net5 gnd! gnd! NMOS W=1.92u L=500n
+M8 net4 net5 gnd! gnd! NMOS W=360n L=180n
+M9 net3 net9 gnd! gnd! NMOS W=1.92u L=130n
+M10 net3 net3 vdd! vdd! PMOS W=3.84u L=250n
+M11 net10 net11 net9 gnd! NMOS W=1.92u L=360n
+M12 net12 net13 net10 gnd! NMOS W=2.88u L=500n
+M13 net11 net11 net10 gnd! NMOS W=480n L=500n
+M14 net13 net13 net12 gnd! NMOS W=2.88u L=500n
+M15 net9 net9 gnd! gnd! NMOS W=960n L=180n
+M16 net14 net12 gnd! gnd! NMOS W=960n L=250n
+M17 net11 net14 vdd! vdd! PMOS W=3.84u L=360n
+M18 net13 net14 vdd! vdd! PMOS W=960n L=1u
+M19 net9 net14 vdd! vdd! PMOS W=2.88u L=180n
+M20 net14 net14 vdd! vdd! PMOS W=1.44u L=250n
+.end
+
+* complex_parameter_edit_096
+* source_path=corpus/db/complex/align_fully_differential_miller_compensated_LG_pnmos_4_cr2_2_flat.sp
+M0 net0 net1 vdd! vdd! PMOS W=1.92u L=500n
+M1 net2 net3 vdd! vdd! PMOS W=5.76u L=180n
+M2 net1 net3 vdd! vdd! PMOS W=2.88u L=130n
+M3 net4 net2 vdd! vdd! PMOS W=360n L=720n
+M4 net0 net5 gnd! gnd! NMOS W=360n L=720n
+M5 net2 net6 net7 gnd! NMOS W=720n L=130n
+M6 net1 net8 net7 gnd! NMOS W=2.88u L=1u
+M7 net7 net5 gnd! gnd! NMOS W=720n L=360n
+M8 net4 net5 gnd! gnd! NMOS W=7.68u L=1u
+M9 net5 net5 gnd! gnd! NMOS W=7.68u L=250n
+M10 net3 net9 gnd! gnd! NMOS W=480n L=500n
+M11 net9 net9 gnd! gnd! NMOS W=960n L=360n
+M12 net5 net3 vdd! vdd! PMOS W=1.44u L=1u
+M13 net3 net3 vdd! vdd! PMOS W=1.92u L=720n
+M14 net9 net10 vdd! vdd! PMOS W=3.84u L=360n
+M15 net10 net11 net12 gnd! NMOS W=960n L=250n
+M16 net11 net12 gnd! gnd! NMOS W=3.84u L=180n
+M17 net10 net10 vdd! vdd! PMOS W=3.84u L=360n
+M18 net11 net10 vdd! vdd! PMOS W=1.92u L=720n
+.end
+
+* complex_parameter_edit_097
+* source_path=corpus/db/complex/2353.sp
+M0 net9 net9 VSS VSS NMOS W=5.76u L=720n
+M1 net14 net9 VSS VSS NMOS W=5.76u L=250n
+M2 net20 VREF1 net16 VSS NMOS W=1.92u L=250n
+M3 net11 net38 net16 VSS NMOS W=480n L=250n
+M4 net16 net1005 VSS VSS NMOS W=960n L=250n
+M5 net9 net11 VDD VDD PMOS W=360n L=500n
+M6 net14 net20 VDD VDD PMOS W=3.84u L=360n
+M7 net20 net20 VDD VDD PMOS W=2.88u L=720n
+M8 net11 net11 VDD VDD PMOS W=1.44u L=360n
+M9 VB1 net1005 VSS VSS NMOS W=2.88u L=360n
+M10 net1005 net1005 VSS VSS NMOS W=480n L=250n
+M11 neta net1007 VSS VSS NMOS W=3.84u L=130n
+M12 VB1 VB1 VDD VDD PMOS W=960n L=250n
+M13 net1005 neta VDD VDD PMOS W=720n L=130n
+M14 neta neta VDD VDD PMOS W=5.76u L=250n
+M15 net014 net014 VSS VSS NMOS W=7.68u L=500n
+M16 net15 net014 VSS VSS NMOS W=7.68u L=720n
+M17 VB2 net1007 net15 VSS NMOS W=960n L=130n
+M18 net1007 net1007 VSS VSS NMOS W=2.88u L=360n
+M19 net014 VB2 VDD VDD PMOS W=720n L=250n
+M20 VB2 VB2 VDD VDD PMOS W=720n L=720n
+M21 net1007 VB2 VDD VDD PMOS W=7.68u L=130n
+R0 VOUT1 VSS 150
+R1 net44 VSS 560
+R2 net38 VSS 39k
+R3 VOUT1 net38 5.6k
+C0 VOUT1 net44 10f
+M22 net30 net16 VSS VSS NMOS W=2.88u L=250n
+M23 net24 net14 IB1 IB1 NMOS W=720n L=1u
+M24 VDD net17 net30 VSS NMOS W=1.44u L=500n
+M25 net16 net16 VSS VSS NMOS W=960n L=250n
+M26 VIN1 net30 VOUT1 VOUT1 NMOS W=3.84u L=360n
+M27 VSS IB1 net30 VSS PMOS W=480n L=500n
+M28 net30 net24 VDD VDD PMOS W=2.88u L=180n
+M29 net24 net24 VDD VDD PMOS W=960n L=250n
+M30 net16 net14 net17 VDD PMOS W=1.92u L=250n
+M31 net17 VB3 VDD VDD PMOS W=480n L=1u
+.end
+
+* complex_parameter_edit_098
+* source_path=corpus/db/complex/align_fully_differential_gain_boosting_LG_nmos_l1_cr12_1_flat.sp
+M0 net0 net1 net2 gnd! NMOS W=1.44u L=500n
+M1 net3 net4 net5 gnd! NMOS W=7.68u L=500n
+M2 net2 net6 net7 gnd! NMOS W=7.68u L=250n
+M3 net5 net8 net7 gnd! NMOS W=1.92u L=500n
+M4 net7 net9 gnd! gnd! NMOS W=1.44u L=500n
+M5 net0 net10 net11 vdd PMOS W=2.88u L=250n
+M6 net3 net12 net13 vdd PMOS W=720n L=500n
+M7 net11 net14 vdd! vdd! PMOS W=5.76u L=360n
+M8 net13 net14 vdd! vdd! PMOS W=2.88u L=180n
+M9 net10 net15 vdd! vdd! PMOS W=960n L=360n
+M10 net12 net15 vdd! vdd! PMOS W=720n L=500n
+M11 net16 net17 gnd! gnd! NMOS W=1.92u L=500n
+M12 net10 net11 net16 gnd! NMOS W=720n L=130n
+M13 net12 net13 net16 gnd! NMOS W=5.76u L=250n
+M14 net4 net18 vdd! vdd! PMOS W=1.92u L=360n
+M15 net1 net18 vdd! vdd! PMOS W=360n L=130n
+M16 net19 net20 gnd! gnd! NMOS W=480n L=180n
+M17 net4 net5 net19 gnd! NMOS W=1.44u L=250n
+M18 net1 net2 net19 gnd! NMOS W=3.84u L=250n
+M19 net9 net9 gnd! gnd! NMOS W=960n L=500n
+M20 net14 net21 gnd! gnd! NMOS W=480n L=1u
+M21 net9 net14 vdd! vdd! PMOS W=1.92u L=500n
+M22 net14 net14 vdd! vdd! PMOS W=1.92u L=180n
+M23 net21 net21 gnd! gnd! NMOS W=5.76u L=500n
+M24 net22 net21 gnd! gnd! NMOS W=1.92u L=720n
+M25 net21 net22 vdd! vdd! PMOS W=5.76u L=180n
+.end
+
+* complex_parameter_edit_099
+* source_path=corpus/db/complex/align_fully_differential_gain_boosting_LG_pnmos_4_cr13_1_flat.sp
+M0 net0 net1 net2 gnd! NMOS W=7.68u L=720n
+M1 net3 net4 net5 gnd! NMOS W=1.92u L=180n
+M2 net2 net6 net7 gnd! NMOS W=7.68u L=250n
+M3 net5 net8 net7 gnd! NMOS W=2.88u L=130n
+M4 net7 net9 gnd! gnd! NMOS W=7.68u L=180n
+M5 net0 net10 net11 vdd PMOS W=720n L=130n
+M6 net3 net12 net13 vdd PMOS W=7.68u L=720n
+M7 net11 net14 vdd! vdd! PMOS W=720n L=250n
+M8 net13 net14 vdd! vdd! PMOS W=720n L=130n
+M9 net10 net15 vdd! vdd! PMOS W=1.44u L=720n
+M10 net12 net15 vdd! vdd! PMOS W=3.84u L=250n
+M11 net16 net17 gnd! gnd! NMOS W=3.84u L=1u
+M12 net10 net11 net16 gnd! NMOS W=360n L=180n
+M13 net12 net13 net16 gnd! NMOS W=1.44u L=130n
+M14 net4 net18 vdd! vdd! PMOS W=2.88u L=180n
+M15 net1 net18 vdd! vdd! PMOS W=360n L=130n
+M16 net19 net20 gnd! gnd! NMOS W=7.68u L=130n
+M17 net4 net5 net19 gnd! NMOS W=5.76u L=360n
+M18 net1 net2 net19 gnd! NMOS W=5.76u L=250n
+M19 net9 net9 gnd! gnd! NMOS W=1.92u L=500n
+M20 net14 net21 gnd! gnd! NMOS W=7.68u L=720n
+M21 net21 net21 gnd! gnd! NMOS W=960n L=130n
+M22 net9 net14 vdd! vdd! PMOS W=360n L=180n
+M23 net14 net14 vdd! vdd! PMOS W=2.88u L=250n
+M24 net21 net22 vdd! vdd! PMOS W=960n L=1u
+M25 net22 net23 gnd! gnd! NMOS W=960n L=360n
+M26 net23 net23 gnd! gnd! NMOS W=3.84u L=720n
+M27 net22 net22 vdd! vdd! PMOS W=480n L=130n
+M28 net23 net22 vdd! vdd! PMOS W=3.84u L=720n
+.end
+
+* complex_parameter_edit_100
+* source_path=corpus/db/complex/3475.sp
+M0 net12 VB1 net37 VDD PMOS W=3.84u L=720n
+M1 net23 VB1 net36 VDD PMOS W=2.88u L=360n
+M2 net10 VB1 net35 VDD PMOS W=5.76u L=360n
+M3 net75 VB1 net34 VDD PMOS W=2.88u L=250n
+M4 net37 net12 VDD VDD PMOS W=1.44u L=250n
+M5 net36 net23 VDD VDD PMOS W=720n L=500n
+M6 net35 net12 VDD VDD PMOS W=360n L=500n
+M7 net34 net23 VDD VDD PMOS W=360n L=180n
+M8 net10 net1003 net33 VSS NMOS W=1.92u L=250n
+M9 net75 net1003 net31 VSS NMOS W=960n L=500n
+M10 net23 VSS net17 VSS NMOS W=1.92u L=720n
+M11 net12 net60 net17 VSS NMOS W=7.68u L=180n
+M12 net17 VB2 VSS VSS NMOS W=2.88u L=250n
+M13 net33 net10 VSS VSS NMOS W=1.92u L=180n
+M14 net31 net10 VSS VSS NMOS W=360n L=180n
+M15 net9 net1003 VSS VSS NMOS W=960n L=500n
+M16 net1003 net1003 net9 VSS NMOS W=360n L=500n
+M17 net1003 net1006 VDD VDD PMOS W=1.44u L=500n
+M18 net1006 VB3 VSS VSS NMOS W=7.68u L=500n
+M19 net010 VB3 VSS VSS NMOS W=1.92u L=360n
+M20 net1006 net1006 VDD VDD PMOS W=3.84u L=360n
+M21 VB3 net1006 VDD VDD PMOS W=480n L=360n
+R0 VB3 net010 18k
+M22 net63 VCLK2 VOUT1 VSS NMOS W=720n L=130n
+M23 net60 VCLK3 net62 VSS NMOS W=3.84u L=250n
+M24 net63 VCLK3 VSS VSS NMOS W=960n L=250n
+M25 net62 VCLK2 VSS VSS NMOS W=480n L=1u
+M26 VOUT1 net72 net68 VSS NMOS W=1.44u L=500n
+M27 net72 VOUT1 net71 VSS NMOS W=480n L=250n
+M28 net68 net75 net67 VSS NMOS W=5.76u L=720n
+M29 net71 VSS net67 VSS NMOS W=2.88u L=1u
+M30 net67 VCLK1 VSS VSS NMOS W=5.76u L=720n
+C0 net60 net75 1p
+C1 net62 net63 1p
+C2 net60 VOUT1 100f
+M31 net71 VCLK1 VDD VDD PMOS W=720n L=720n
+M32 net68 VCLK1 VDD VDD PMOS W=1.92u L=1u
+M33 VOUT1 VCLK1 VDD VDD PMOS W=1.44u L=250n
+M34 VOUT1 net72 VDD VDD PMOS W=720n L=360n
+M35 net72 VOUT1 VDD VDD PMOS W=720n L=720n
+M36 net72 VCLK1 VDD VDD PMOS W=480n L=180n
+.end

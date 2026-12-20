@@ -1,0 +1,16 @@
+{
+  "case_id": "align_single_ended_current_mirror_LG_pnmos_cr3_2__T5__42",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_recognition",
+  "task": "T5",
+  "source_id": "align_single_ended_current_mirror_LG_pnmos_cr3_2",
+  "source_path": "corpus/db/complex/align_single_ended_current_mirror_LG_pnmos_cr3_2.sp",
+  "target": "XILG_PNMOS",
+  "instruction": "Device `XILG_PNMOS` is an instance of subckt `lg_pnmos`. Given the netlist below, return a JSON object mapping each formal port of `lg_pnmos` to the actual net connected at that position. Example: {\"in\": \"net3\", \"out\": \"net7\", \"vdd\": \"vdd\", \"vss\": \"vss\"}.",
+  "expected": {
+    "biasp": "biasp",
+    "vbiasn": "lg_vbiasn",
+    "vbiasp": "lg_vbiasp"
+  },
+  "seed": 42
+}

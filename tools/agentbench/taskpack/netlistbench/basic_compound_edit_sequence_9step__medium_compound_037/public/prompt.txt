@@ -1,0 +1,41 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 net38 VSS VSS NMOS W=5.76u L=180n
+M1 net38 net35 VSS VSS NMOS W=720n L=250n
+M2 net35 net35 VSS VSS NMOS W=720n L=500n
+M3 VOUT1 net1004 VDD VDD PMOS W=3.84u L=130n
+M4 net33 net1004 VDD VDD PMOS W=2.88u L=250n
+M5 net38 net12 net33 net39 PMOS W=1.44u L=180n
+M6 net35 VSS net33 net39 PMOS W=5.76u L=180n
+C0 VOUT1 net38 10f
+M7 VB1 VB1 VSS VSS NMOS W=360n L=130n
+M8 net1004 net1007 VSS VSS NMOS W=7.68u L=360n
+M9 VB1 net1004 VDD VDD PMOS W=720n L=360n
+M10 net1004 net1004 VDD VDD PMOS W=720n L=500n
+M11 VB2 VB2 VDD VDD PMOS W=360n L=720n
+M12 net1007 VB2 VDD VDD PMOS W=7.68u L=500n
+R0 net15 VSS 220
+M13 net1007 net1007 VSS VSS NMOS W=2.88u L=180n
+M14 VB2 net1007 net15 VSS NMOS W=5.76u L=360n
+M15 VIN1 VCLK1 net11 VSS NMOS W=720n L=360n
+M16 net11 VCLK2 net12 VSS NMOS W=960n L=360n
+C1 net12 VOUT1 10f
+C2 net11 VSS 100f
+.end
+
+Instruction:
+Step 1: Move the source node of M2 to ctrl_7fdee3. Step 2: Replace M5 with transistor M100 on source net33, gate net12, drain net38, bulk net39, using PMOS, width 4u, and length 0.18u. Step 3: Replace M10 with transistor M101 on source VDD, gate net1004, drain net1004, bulk VDD, using PMOS, width 8u, and length 0.35u. Step 4: Update the netlist so that node net11 is renamed to netr consistently across all device connections. Step 5: Delete M0. Step 6: Rename node VB1 to netw everywhere it appears in device connections. Step 7: Change the width of transistor M1 to 2u. Step 8: Set the width of M13 to 0.5u. Step 9: Change M14 gate connection to ctrl_92026f. Apply all steps in order and output only the final netlist.
+```

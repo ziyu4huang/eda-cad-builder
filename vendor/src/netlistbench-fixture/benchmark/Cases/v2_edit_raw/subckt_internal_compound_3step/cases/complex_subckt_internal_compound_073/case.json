@@ -1,0 +1,150 @@
+{
+  "case_id": "complex_subckt_internal_compound_073",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_3step/cases/complex_subckt_internal_compound_073/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_3step/cases/complex_subckt_internal_compound_073/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=fully_differential_miller_compensated] Update transistor MM3 so that W=0.0000005. Step 2: [subckt=LG_nmos_l1] Move the gate node of MM0 to ctrl_8fc996. Step 3: [subckt=fully_differential_miller_compensated] Between Voutn and net22 add 10nH inductor L100. Return only the resulting SPICE netlist (no explanation).",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_param_edit",
+        "device": "MM3",
+        "param": "w",
+        "old_value": "1.92u",
+        "new_value": "0.0000005",
+        "rule_id": "mos_width",
+        "scope_subckt": "fully_differential_miller_compensated"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "MM0",
+        "pin_role": "gate",
+        "old_node": "Vbiasp",
+        "new_node": "ctrl_8fc996",
+        "rule_id": "mos_pin_reconnect",
+        "scope_subckt": "LG_nmos_l1"
+      },
+      {
+        "kind": "device_add",
+        "device": "L100",
+        "device_type": "inductor",
+        "nodes": [
+          "Voutn",
+          "net22"
+        ],
+        "value": "10n",
+        "rule_id": "add_inductor",
+        "scope_subckt": "fully_differential_miller_compensated"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "device",
+        "name": "MM3"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "MM0",
+        "pin_role": "gate"
+      },
+      {
+        "scope": "device",
+        "name": "L100"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "device",
+            "name": "MM3"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "MM0",
+            "pin_role": "gate"
+          },
+          {
+            "scope": "device",
+            "name": "L100"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l2"
+    ],
+    "difficulty": "L2",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 2824417281,
+    "sequence": [
+      "parameter_edit",
+      "connectivity_edit",
+      "device_add"
+    ],
+    "num_steps": 3,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace"
+    ],
+    "scope_mode": "subckt_internal",
+    "attempts": 1,
+    "step_scope_subckts": [
+      "fully_differential_miller_compensated",
+      "LG_nmos_l1",
+      "fully_differential_miller_compensated"
+    ]
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

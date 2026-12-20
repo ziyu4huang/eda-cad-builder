@@ -1,0 +1,38 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT single_ended Vbiasn Vinn Vinp Voutp
+MM3 Voutp Vinp net16 gnd! NMOS W=1.44u L=180n
+MM0 Vbiasp Vinn net16 gnd! NMOS W=3.84u L=360n
+MM4 net16 Vbiasn gnd! gnd! NMOS W=480n L=1u
+MM1 Voutp Vbiasp vdd! vdd! PMOS W=360n L=1u
+MM2 Vbiasp Vbiasp vdd! vdd! PMOS W=7.68u L=180n
+.ENDS
+.SUBCKT LG_nmos Biasp Vbiasn
+MM8 Vbiasn Vbiasn gnd! gnd! NMOS W=1.92u L=360n
+MM10 Vbiasn Biasp vdd! vdd! PMOS W=2.88u L=720n
+.ENDS
+.SUBCKT CR15_1 Vbiasp
+RR1 Vbiasp gnd! 100
+MM2 Vbiasp Vbiasp vdd! vdd! PMOS W=2.88u L=360n
+.ENDS
+xiota LG_Vbiasn Vinn Vinp Voutp single_ended
+xiLG_nmos Biasp LG_Vbiasn LG_nmos
+xibCR15_1 Biasp CR15_1
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=single_ended] Add current source I100 with current 5e-5A from Vbiasp to gnd!. Step 2: [subckt=single_ended] Change the length of transistor MM1 to 0.00000024. Step 3: [subckt=CR15_1] Add M100 as a MOS transistor with width 1u, and length 0.35u and with bulk vdd!, source gnd!, drain vdd!, gate Vbiasp. Transistor type is PMOS. Step 4: [subckt=single_ended] Substitute MM3 with MOS transistor M100 with width 1u and length 0.35u NMOS. Connect source to net16, gate to Vinp, drain to Voutp and bulk to gnd!. Step 5: [subckt=CR15_1] Change MM2 gate connection to ctrl_34909a. Step 6: [subckt=CR15_1] Insert a 100pF capacitor named C100 between vdd! and Vbiasp. Step 7: [subckt=CR15_1] Remove RR1 only. Step 8: [subckt=single_ended] Reconnect only the gate of MM2 to Vbiasn. Step 9: [subckt=single_ended] Replace MM4 with transistor M101 on source gnd!, gate Vbiasn, drain net16, bulk gnd!, using PMOS, width 2e-6, and length 0.18u. Apply all steps in order and output only the final netlist.
+```

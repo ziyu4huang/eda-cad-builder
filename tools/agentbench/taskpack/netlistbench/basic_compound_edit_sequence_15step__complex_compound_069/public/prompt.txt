@@ -1,0 +1,42 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 vdd! vdd! PMOS W=480n L=500n
+M1 net2 net1 vdd! vdd! PMOS W=3.84u L=360n
+M2 net3 net4 net0 vdd! PMOS W=360n L=1u
+M3 net1 net4 net2 vdd! PMOS W=5.76u L=360n
+M4 net5 net6 net7 net8 PMOS W=1.92u L=180n
+M5 net9 net10 net7 net8 PMOS W=960n L=180n
+M6 net7 net11 vdd! vdd! PMOS W=1.44u L=360n
+M7 net12 net5 gnd! gnd! NMOS W=1.92u L=500n
+M8 net13 net9 gnd! gnd! NMOS W=360n L=360n
+M9 net14 net5 gnd! gnd! NMOS W=360n L=180n
+M10 net15 net9 gnd! gnd! NMOS W=1.92u L=180n
+M11 net3 net16 net12 gnd! NMOS W=3.84u L=1u
+M12 net1 net16 net13 gnd! NMOS W=1.92u L=130n
+M13 net5 net16 net14 gnd! NMOS W=3.84u L=720n
+M14 net9 net16 net15 gnd! NMOS W=360n L=180n
+M15 net17 net18 gnd! gnd! NMOS W=7.68u L=180n
+M16 net18 net18 net17 gnd! NMOS W=360n L=720n
+M17 net18 net16 vdd! vdd! PMOS W=960n L=250n
+M18 net18 net19 net20 gnd! NMOS W=7.68u L=500n
+M19 net19 net20 gnd! gnd! NMOS W=480n L=360n
+M20 net18 net18 vdd! vdd! PMOS W=3.84u L=180n
+M21 net19 net18 vdd! vdd! PMOS W=5.76u L=130n
+.end
+
+Instruction:
+Step 1: Set the length of M5 to 0.00000018. Step 2: Change the width of transistor M16 to 0.000001. Step 3: Replace M7 with transistor M100 on source gnd!, gate net5, drain net12, bulk gnd!, using PMOS, width 8u, and length 0.5u. Step 4: Change the width of transistor M17 to 0.000001. Step 5: Remove M3 and insert PMOS device M101 connected to gate net4, source net2, bulk vdd! and drain net1, with w=8u and l=2.4e-7. Step 6: Remove device M20. Step 7: Delete M6. Step 8: Replace M12 with transistor M102 on source net13, gate net16, drain net1, bulk gnd!, using PMOS, width 2e-6, and length 2.4e-7. Step 9: Set the width of M0 to 0.000004. Step 10: Update transistor M18 so that W=2e-6. Step 11: Update transistor M21 so that W=0.000002. Step 12: Update the netlist so that node net14 is renamed to netn consistently across all device connections. Step 13: Replace M14 with transistor M103 on source net15, gate net16, drain net9, bulk gnd!, using PMOS, width 2e-6, and length 0.18u. Step 14: Change M10 bulk connection to net9. Step 15: Remove M11 and insert PMOS device M104 connected to gate net16, source net12, bulk gnd! and drain net3, with w=8u and l=0.18u. Return only the resulting SPICE netlist (no explanation).
+```

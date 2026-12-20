@@ -1,0 +1,7 @@
+* AnalogGenie circuit id=166
+R0 VOUT1 VSS 2.7k
+C0 VOUT1 VSS 5p
+M0 net9 VIN1 VSS VSS NMOS W=960n L=130n
+M2 VOUT1 net9 VDD VDD PMOS W=7.68u L=1u
+M1 net9 net9 VDD VDD PMOS W=7.68u L=250n
+.end

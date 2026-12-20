@@ -1,0 +1,26 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+R1 net07 VOUT1 68k
+R0 VIN1 net09 15k
+C1 VSS IB1 2p
+C0 net09 net07 20f
+M0 VOUT1 net07 VSS VSS NMOS W=480n L=250n
+M2 VOUT1 net07 IB1 VDD PMOS W=1.92u L=720n
+.end
+
+Instruction:
+Remove R1 and insert inductor L100 with 22nH inductance.
+```

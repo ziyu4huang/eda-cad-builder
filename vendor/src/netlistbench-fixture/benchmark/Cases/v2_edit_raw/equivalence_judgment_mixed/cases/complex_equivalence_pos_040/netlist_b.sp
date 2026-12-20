@@ -1,0 +1,72 @@
+* complex_equivalence_pos_040
+* source_path=corpus/db/complex/1107.sp
+LEQ005 n_eq_005 n_eq_036 2n
+CEQ006 n_eq_015 VSS 5p
+CEQ011 n_eq_023 VSS 10f
+LEQ006 n_eq_020 n_eq_014 100n
+REQ012 n_eq_023 n_eq_044 560
+REQ006 n_eq_038 n_eq_044 33k
+CEQ002 n_eq_032 VSS 2p
+CEQ009 n_eq_016 VSS 2p
+MEQ012 n_eq_036 n_eq_009 n_eq_020 VSS NMOS W=7.68u L=1u
+MEQ008 n_eq_008 n_eq_023 n_eq_042 VSS NMOS W=1.44u L=130n
+LEQ011 n_eq_042 n_eq_054 2n
+LEQ007 n_eq_007 n_eq_039 1n
+CEQ005 n_eq_017 VSS 10p
+MEQ001 n_eq_037 n_eq_003 VSS VSS NMOS W=2.88u L=1u
+LEQ016 n_eq_040 n_eq_037 15n
+LEQ015 n_eq_022 n_eq_053 15n
+REQ001 n_eq_041 n_eq_044 15k
+REQ009 n_eq_016 n_eq_028 680
+LEQ008 n_eq_004 n_eq_019 3.3n
+CEQ004 n_eq_041 VSS 1p
+REQ011 n_eq_030 n_eq_028 180
+LEQ004 n_eq_033 n_eq_048 6.8n
+REQ002 n_eq_002 n_eq_028 270
+MEQ015 n_eq_013 n_eq_006 n_eq_040 VSS NMOS W=7.68u L=250n
+LEQ022 n_eq_012 n_eq_001 2n
+MEQ007 n_eq_045 n_eq_018 VSS VSS NMOS W=1.44u L=1u
+CEQ013 n_eq_034 n_eq_001 500f
+MEQ006 n_eq_014 n_eq_032 n_eq_055 VSS NMOS W=5.76u L=130n
+CEQ003 n_eq_009 VSS 100f
+REQ010 n_eq_017 n_eq_025 2.7k
+REQ007 n_eq_032 n_eq_025 5.6k
+CEQ010 n_eq_035 VSS 2p
+LEQ023 n_eq_018 n_eq_050 6.8n
+LEQ018 n_eq_055 n_eq_021 33n
+LEQ002 n_eq_048 n_eq_018 22n
+LEQ013 VDD n_eq_001 6.8n
+LEQ009 n_eq_053 n_eq_043 68n
+CEQ008 n_eq_047 VSS 10f
+MEQ014 n_eq_053 n_eq_035 n_eq_005 VSS NMOS W=2.88u L=360n
+MEQ016 n_eq_010 n_eq_016 n_eq_004 VSS NMOS W=480n L=130n
+LEQ021 n_eq_026 n_eq_045 33n
+MEQ013 n_eq_043 n_eq_038 n_eq_046 VSS NMOS W=2.88u L=500n
+MEQ011 n_eq_051 n_eq_050 VSS VSS NMOS W=960n L=130n
+CEQ007 n_eq_031 VSS 50f
+LEQ010 n_eq_011 n_eq_013 100n
+CEQ001 n_eq_006 VSS 50f
+MEQ005 n_eq_024 n_eq_002 n_eq_011 VSS NMOS W=3.84u L=500n
+CEQ015 n_eq_002 VSS 50f
+LEQ003 n_eq_003 n_eq_049 4.7n
+MEQ010 n_eq_019 n_eq_017 n_eq_026 VSS NMOS W=480n L=500n
+MEQ002 n_eq_012 n_eq_041 n_eq_027 VSS NMOS W=360n L=360n
+REQ004 n_eq_035 n_eq_044 3.9k
+REQ008 n_eq_009 n_eq_028 39k
+REQ014 n_eq_031 n_eq_049 8.2k
+REQ003 n_eq_015 n_eq_025 39k
+LEQ014 n_eq_027 n_eq_024 1n
+MEQ004 n_eq_054 n_eq_030 n_eq_007 VSS NMOS W=2.88u L=250n
+CEQ012 n_eq_030 VSS 100f
+MEQ009 n_eq_039 n_eq_015 n_eq_052 VSS NMOS W=5.76u L=130n
+REQ015 n_eq_049 n_eq_029 1.5k
+MEQ003 n_eq_021 n_eq_048 VSS VSS NMOS W=1.92u L=500n
+LEQ020 n_eq_046 n_eq_010 47n
+LEQ017 n_eq_052 n_eq_051 15n
+LEQ012 n_eq_043 n_eq_008 6.8n
+REQ013 n_eq_022 n_eq_047 100k
+LEQ019 n_eq_008 n_eq_012 68n
+REQ005 n_eq_006 n_eq_025 5.6k
+CEQ014 n_eq_038 VSS 2p
+LEQ001 n_eq_050 n_eq_003 2n
+.end

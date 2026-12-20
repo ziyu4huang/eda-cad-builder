@@ -1,0 +1,14 @@
+* medium_connectivity_edit_032
+* source_path=corpus/db/medium/align_fully_differential_pmos_LG_nmos_cr14_2_flat.sp
+M0 net0 net1 net2 net3 PMOS W=2.88u L=180n
+M1 net4 net5 net2 net3 PMOS W=960n L=500n
+M2 net2 net6 vdd! vdd! PMOS W=360n L=500n
+M3 net0 net7 gnd! gnd! NMOS W=720n L=250n
+M4 net4 net7 gnd! gnd! NMOS W=960n L=250n
+M5 net7 net7 gnd! gnd! NMOS W=1.92u L=250n
+M6 net7 net8 vdd! vdd! PMOS W=1.44u L=1u
+M7 net8 net9 gnd! gnd! NMOS W=3.84u L=720n
+M8 net10 net9 gnd! gnd! NMOS W=1.44u L=130n
+M9 net8 net8 vdd! vdd! PMOS W=720n L=360n
+M10 net9 net8 vdd! vdd! PMOS W=2.88u L=180n
+.end

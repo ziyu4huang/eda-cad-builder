@@ -1,0 +1,40 @@
+SYSTEM:
+```
+Judge whether A and B describe the same circuit (connectivity and parameters), not textual similarity. Device/node renaming and statement reordering are non-semantic.
+Answer ONLY yes or no. No punctuation, markdown, or explanation.
+
+```
+
+USER:
+```
+Instruction:
+Are netlist A and netlist B the same circuit? Two netlists are equivalent when their device-net graphs are identical up to renaming of device instances and internal nodes; reordering of statements is also irrelevant. Any change to a connection or a parameter value breaks equivalence. Answer only yes or no.
+
+Netlist A:
+
+
+M5 VOUT1 VOUT2 net38 VSS NMOS W=960n L=360n
+M4 VOUT2 VOUT1 net38 VSS NMOS W=480n L=720n
+M3 VOUT2 VOUT2 net41 VSS NMOS W=720n L=180n
+M2 VOUT1 VOUT1 net41 VSS NMOS W=1.44u L=1u
+M1 net41 VIN2 VSS VSS NMOS W=1.92u L=360n
+M0 net38 VIN1 VSS VSS NMOS W=360n L=130n
+L1 VDD VOUT2 33n
+L0 VDD VOUT1 10n
+.end
+
+
+Netlist B:
+
+
+MEQ004 n_eq_006 n_eq_006 n_eq_001 VSS NMOS W=720n L=180n
+MEQ002 n_eq_005 n_eq_005 n_eq_001 VSS NMOS w=2u L=1u
+LEQ002 VDD n_eq_006 33n
+MEQ003 n_eq_001 n_eq_004 VSS VSS NMOS W=1.92u L=360n
+LEQ001 VDD n_eq_005 10n
+MEQ005 n_eq_006 n_eq_005 n_eq_003 VSS NMOS W=480n L=720n
+MEQ006 n_eq_005 n_eq_006 n_eq_003 VSS NMOS W=960n L=360n
+MEQ001 n_eq_003 n_eq_002 VSS VSS NMOS W=360n L=130n
+.end
+
+```

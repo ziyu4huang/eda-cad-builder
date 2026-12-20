@@ -1,0 +1,36 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 vdd! vdd! PMOS W=7.68u L=500n
+M1 net2 net1 vdd! vdd! PMOS W=480n L=1u
+M2 net3 net2 vdd! vdd! PMOS W=2.88u L=1u
+M3 net4 net0 vdd! vdd! PMOS W=960n L=500n
+M4 net3 net3 gnd! gnd! NMOS W=1.44u L=500n
+M5 net0 net5 net6 gnd! NMOS W=3.84u L=500n
+M6 net2 net7 net6 gnd! NMOS W=960n L=500n
+M7 net6 net8 gnd! gnd! NMOS W=720n L=1u
+M8 net4 net3 gnd! gnd! NMOS W=480n L=720n
+M9 net8 net8 gnd! gnd! NMOS W=1.92u L=130n
+M10 net9 net10 gnd! gnd! NMOS W=1.44u L=130n
+M11 net10 net10 gnd! gnd! NMOS W=1.92u L=130n
+M12 net8 net9 vdd! vdd! PMOS W=960n L=250n
+M13 net9 net9 vdd! vdd! PMOS W=3.84u L=180n
+M14 net10 net11 vdd! vdd! PMOS W=360n L=360n
+M15 net11 net11 vdd! vdd! PMOS W=480n L=720n
+.end
+
+Instruction:
+Step 1: Rename node vdd! to netz everywhere it appears in device connections. Step 2: Reconnect the source of M7 to net5. Step 3: Add resistor R100 with resistance 4.7kOhm, between net5 and net4. Step 4: Update transistor M8 so that L=0.00000024. Step 5: Replace M6 with transistor M100 on source net6, gate net7, drain net2, bulk gnd!, using PMOS, width 4u, and length 0.24u. Step 6: Remove device M11. Return only the resulting SPICE netlist (no explanation).
+```

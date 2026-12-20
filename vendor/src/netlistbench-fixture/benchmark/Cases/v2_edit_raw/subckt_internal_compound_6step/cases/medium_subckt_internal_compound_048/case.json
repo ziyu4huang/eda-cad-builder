@@ -1,0 +1,205 @@
+{
+  "case_id": "medium_subckt_internal_compound_048",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_6step/cases/medium_subckt_internal_compound_048/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_6step/cases/medium_subckt_internal_compound_048/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=CR2_2_wilson] Change MM2 bulk connection to ctrl_7dc7ae. Step 2: [subckt=CR2_2_wilson] Change the length of transistor MM3 to 0.0000005. Step 3: [subckt=CR2_2_wilson] Set the width of MM1 to 1u. Step 4: [subckt=single_ended_current_mirror] Delete MM4. Step 5: [subckt=LG_nmos] Reconnect only the bulk of MM8 to Vbiasn. Step 6: [subckt=CR2_2_wilson] Add capacitor C100 with capacitance 2e-12F, between ctrl_7dc7ae and Vbiasp. Output only the final rewritten netlist.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_pin_reconnect",
+        "device": "MM2",
+        "pin_role": "bulk",
+        "old_node": "gnd!",
+        "new_node": "ctrl_7dc7ae",
+        "rule_id": "mos_bulk_reconnect_only",
+        "scope_subckt": "CR2_2_wilson"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "MM3",
+        "param": "l",
+        "old_value": "250n",
+        "new_value": "0.0000005",
+        "rule_id": "mos_length",
+        "scope_subckt": "CR2_2_wilson"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "MM1",
+        "param": "w",
+        "old_value": "2.88u",
+        "new_value": "1u",
+        "rule_id": "mos_width",
+        "scope_subckt": "CR2_2_wilson"
+      },
+      {
+        "kind": "device_remove",
+        "device": "MM4",
+        "scope_subckt": "single_ended_current_mirror"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "MM8",
+        "pin_role": "bulk",
+        "old_node": "gnd!",
+        "new_node": "Vbiasn",
+        "rule_id": "mos_bulk_reconnect_only",
+        "scope_subckt": "LG_nmos"
+      },
+      {
+        "kind": "device_add",
+        "device": "C100",
+        "device_type": "capacitor",
+        "nodes": [
+          "ctrl_7dc7ae",
+          "Vbiasp"
+        ],
+        "value": "2e-12",
+        "rule_id": "add_capacitor",
+        "scope_subckt": "CR2_2_wilson"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "instance_pin",
+        "instance_id": "MM2",
+        "pin_role": "bulk"
+      },
+      {
+        "scope": "device",
+        "name": "MM3"
+      },
+      {
+        "scope": "device",
+        "name": "MM1"
+      },
+      {
+        "scope": "device",
+        "name": "MM4"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "MM8",
+        "pin_role": "bulk"
+      },
+      {
+        "scope": "device",
+        "name": "C100"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "instance_pin",
+            "instance_id": "MM2",
+            "pin_role": "bulk"
+          },
+          {
+            "scope": "device",
+            "name": "MM3"
+          },
+          {
+            "scope": "device",
+            "name": "MM1"
+          },
+          {
+            "scope": "device",
+            "name": "MM4"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "MM8",
+            "pin_role": "bulk"
+          },
+          {
+            "scope": "device",
+            "name": "C100"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l3"
+    ],
+    "difficulty": "L3",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 3350431612,
+    "sequence": [
+      "connectivity_edit",
+      "parameter_edit",
+      "parameter_edit",
+      "device_remove",
+      "connectivity_edit",
+      "device_add"
+    ],
+    "num_steps": 6,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace"
+    ],
+    "scope_mode": "subckt_internal",
+    "attempts": 1,
+    "step_scope_subckts": [
+      "CR2_2_wilson",
+      "CR2_2_wilson",
+      "CR2_2_wilson",
+      "single_ended_current_mirror",
+      "LG_nmos",
+      "CR2_2_wilson"
+    ]
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

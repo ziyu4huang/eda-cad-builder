@@ -1,0 +1,37 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 gnd! gnd! NMOS W=7.68u L=720n
+M1 net1 net2 gnd! gnd! NMOS W=480n L=720n
+M2 net2 net2 gnd! gnd! NMOS W=5.76u L=500n
+M3 net0 net3 vdd! vdd! PMOS W=7.68u L=500n
+M4 net4 net3 vdd! vdd! PMOS W=5.76u L=180n
+M5 net1 net5 net4 net6 PMOS W=1.44u L=250n
+M6 net2 net7 net4 net6 PMOS W=1.92u L=250n
+M7 net8 net8 gnd! gnd! NMOS W=360n L=180n
+M8 net3 net9 gnd! gnd! NMOS W=3.84u L=250n
+M9 net9 net9 gnd! gnd! NMOS W=3.84u L=500n
+M10 net8 net3 vdd! vdd! PMOS W=5.76u L=720n
+M11 net3 net3 vdd! vdd! PMOS W=5.76u L=500n
+M12 net9 net10 vdd! vdd! PMOS W=3.84u L=360n
+M13 net10 net11 gnd! gnd! NMOS W=2.88u L=250n
+M14 net11 net11 gnd! gnd! NMOS W=3.84u L=720n
+M15 net10 net10 vdd! vdd! PMOS W=7.68u L=250n
+M16 net11 net10 vdd! vdd! PMOS W=2.88u L=250n
+.end
+
+Instruction:
+Step 1: Replace M1 with transistor M100 on source gnd!, gate net2, drain net1, bulk gnd!, using NMOS, width 4u, and length 2.4e-7. Step 2: Remove M9 and insert PMOS device M101 connected to gate net9, source gnd!, bulk gnd! and drain net9, with w=0.5u and l=0.5u. Step 3: Remove device M10. Step 4: Insert a 1nH inductor named L100 between net4 and net5. Step 5: Between net9 and net4 add 0.4pF capacitor C100. Step 6: Update transistor M7 so that W=0.0000005. Step 7: Substitute M5 with MOS transistor M102 with width 0.35u and length 0.24u PMOS. Connect source to net4, gate to net5, drain to net1 and bulk to net6. Step 8: Replace M8 with transistor M103 on source gnd!, gate net9, drain net3, bulk gnd!, using PMOS, width 0.35u, and length 0.18u. Step 9: Reconnect only the bulk of M12 to net5. Return only the resulting SPICE netlist (no explanation).
+```

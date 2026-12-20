@@ -1,0 +1,41 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 gnd! gnd! NMOS W=480n L=500n
+M1 net1 net2 gnd! gnd! NMOS W=720n L=720n
+M2 net2 net2 gnd! gnd! NMOS W=7.68u L=1u
+M3 net0 net3 vdd! vdd! PMOS W=720n L=360n
+M4 net4 net3 vdd! vdd! PMOS W=360n L=250n
+M5 net1 net5 net4 net6 PMOS W=7.68u L=720n
+M6 net2 net7 net4 net6 PMOS W=360n L=130n
+M7 net3 net8 gnd! gnd! NMOS W=5.76u L=130n
+M8 net8 net8 gnd! gnd! NMOS W=5.76u L=360n
+M9 net3 net3 vdd! vdd! PMOS W=720n L=1u
+M10 net8 net9 vdd! vdd! PMOS W=1.92u L=250n
+M11 net10 net11 net12 gnd! NMOS W=3.84u L=360n
+M12 net13 net14 net10 gnd! NMOS W=480n L=500n
+M13 net11 net11 net10 gnd! NMOS W=360n L=360n
+M14 net14 net14 net13 gnd! NMOS W=480n L=360n
+M15 net12 net12 gnd! gnd! NMOS W=480n L=180n
+M16 net9 net13 gnd! gnd! NMOS W=7.68u L=1u
+M17 net11 net9 vdd! vdd! PMOS W=480n L=500n
+M18 net14 net9 vdd! vdd! PMOS W=7.68u L=180n
+M19 net12 net9 vdd! vdd! PMOS W=7.68u L=130n
+M20 net9 net9 vdd! vdd! PMOS W=480n L=360n
+.end
+
+Instruction:
+Step 1: Set the width of M13 to 4u. Step 2: Add M100 as a MOS transistor with width 4u, and length 0.18u and with bulk vdd!, source gnd!, drain net13, gate net13. Transistor type is PMOS. Step 3: Set the width of M20 to 1e-6. Step 4: Add resistor R100 with resistance 2e4Ohm, between net8 and net5. Step 5: Change all device-connection references of node net14 to netb. Step 6: Insert a 17Ohm resistor named R101 between net5 and net0. Step 7: Add current source I100 with current 20uA from net10 to gnd!. Step 8: Change all device-connection references of node net3 to netp. Step 9: Remove M15 only. Return only the resulting SPICE netlist (no explanation).
+```

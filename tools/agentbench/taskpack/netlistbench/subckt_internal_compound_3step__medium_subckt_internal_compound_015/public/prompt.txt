@@ -1,0 +1,47 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT single_ended_two_stage Vbiasn Vinn Vinp Voutp
+MM1 net16 net20 vdd! vdd! PMOS W=1.92u L=500n
+MM2 net12 net20 vdd! vdd! PMOS W=1.44u L=250n
+MM9 net9 net12 vdd! vdd! PMOS W=360n L=1u
+MM5 Voutp net16 vdd! vdd! PMOS W=7.68u L=500n
+MM7 net9 net9 gnd! gnd! NMOS W=360n L=720n
+MM3 net16 Vinp net15 gnd! NMOS W=360n L=250n
+MM0 net12 Vinn net15 gnd! NMOS W=1.44u L=130n
+MM4 net15 Vbiasn gnd! gnd! NMOS W=480n L=180n
+MM6 Voutp net9 gnd! gnd! NMOS W=7.68u L=500n
+.ENDS
+.SUBCKT LG_nmos_l1 Biasn Vbiasn Vbiasp
+MM2 Vbiasn Vbiasn gnd! gnd! NMOS W=960n L=360n
+MM10 Vbiasp Biasn gnd! gnd! NMOS W=5.76u L=180n
+MM1 Vbiasn Vbiasp vdd! vdd! PMOS W=1.44u L=500n
+MM0 Vbiasp Vbiasp vdd! vdd! PMOS W=2.88u L=180n
+.ENDS
+.SUBCKT CR12_1 Vbiasn
+MM0 Vbiasn Vbiasn gnd! gnd! NMOS W=960n L=360n
+MM1 net10 Vbiasn gnd! gnd! NMOS W=720n L=1u
+MM2 Vbiasn net10 vdd! vdd! PMOS W=2.88u L=180n
+RRF vdd! Vbiasn 27k
+RR0 vdd! net10 150
+.ENDS
+xiota LG_Vbiasn Vinn Vinp Voutp single_ended_two_stage
+xiLG_nmos_l1 Biasn LG_Vbiasn LG_Vbiasp LG_nmos_l1
+xibCR12_1 Biasn CR12_1
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=LG_nmos_l1] Replace MM2 with transistor M100 on source gnd!, gate Vbiasn, drain Vbiasn, bulk gnd!, using PMOS, width 4u, and length 0.35u. Step 2: [subckt=single_ended_two_stage] Change the connection of MM4 terminal drain to Vinn. Step 3: [subckt=single_ended_two_stage] Add M100 as a MOS transistor with width 1u, and length 2.4e-7 and with bulk vdd!, source net15, drain net15, gate gnd!. Transistor type is PMOS. Return only the resulting SPICE netlist (no explanation).
+```

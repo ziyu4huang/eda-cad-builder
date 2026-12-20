@@ -1,0 +1,36 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M13 net85 VCLK1 VDD VDD PMOS W=1.92u L=360n
+M12 net71 VCLK1 VDD VDD PMOS W=5.76u L=500n
+M0 net78 VCLK2 VDD VDD PMOS W=2.88u L=360n
+M8 net85 VCLK1 VDD VDD PMOS W=1.92u L=180n
+M7 net71 VCLK1 VDD VDD PMOS W=360n L=1u
+M2 VOUT1 VOUT2 net78 VDD PMOS W=480n L=1u
+M1 VOUT2 VOUT1 net78 VDD PMOS W=480n L=720n
+M15 net88 VCLK3 net77 VSS NMOS W=360n L=130n
+M14 net89 VCLK3 net77 VSS NMOS W=360n L=500n
+M11 net77 VCLK1 VSS VSS NMOS W=360n L=720n
+M10 net85 VIN1 net88 VSS NMOS W=5.76u L=180n
+M9 net71 VIN2 net89 VSS NMOS W=5.76u L=130n
+M6 VOUT1 net85 VSS VSS NMOS W=480n L=130n
+M5 VOUT1 VOUT2 VSS VSS NMOS W=360n L=180n
+M4 VOUT2 VOUT1 VSS VSS NMOS W=2.88u L=720n
+M3 VOUT2 net71 VSS VSS NMOS W=480n L=720n
+.end
+
+Instruction:
+Update the netlist so that node VCLK1 is renamed to neta consistently across all device connections.
+```

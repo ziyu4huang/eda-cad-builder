@@ -1,0 +1,15 @@
+* medium_device_remove_076
+* source_path=corpus/db/medium/2095.sp
+M0 VOUT1 net38 VSS VSS NMOS W=7.68u L=250n
+M1 net38 net35 VSS VSS NMOS W=1.92u L=500n
+M2 net35 net35 VSS VSS NMOS W=1.44u L=1u
+M3 VOUT1 net1004 VDD VDD PMOS W=360n L=180n
+M4 net33 net1004 VDD VDD PMOS W=7.68u L=360n
+M5 net38 VIN2 net33 net39 PMOS W=1.92u L=1u
+M6 net35 VIN1 net33 net39 PMOS W=2.88u L=180n
+C0 VOUT1 net38 20f
+M7 net1004 net1007 VSS VSS NMOS W=960n L=720n
+M8 net1004 net1004 VDD VDD PMOS W=720n L=180n
+R0 VDD net1007 2.2k
+M9 net1007 net1007 VSS VSS NMOS W=1.44u L=180n
+.end

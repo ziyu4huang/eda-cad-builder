@@ -1,0 +1,17 @@
+{
+  "case_id": "389__T2a__42",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_recognition",
+  "task": "T2a",
+  "source_id": "389",
+  "source_path": "corpus/db_clean/simple/389.sp",
+  "target": "M2",
+  "instruction": "Given the netlist below, list the nets connected to each terminal of device `M2`. Return a JSON object with keys \"S\", \"D\", \"G\", \"B\"(does not imply pin order).",
+  "expected": {
+    "D": "vin2",
+    "G": "vclk1",
+    "S": "vout2",
+    "B": "vss"
+  },
+  "seed": 42
+}

@@ -1,0 +1,204 @@
+{
+  "case_id": "medium_compound_003",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/basic_compound_edit_sequence_6step/cases/medium_compound_003/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/basic_compound_edit_sequence_6step/cases/medium_compound_003/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Step 1: Remove device C7. Step 2: Reconnect L5 from net7 to net12. Step 3: Replace C1 with an inductor L100 with inductance 2nH. Step 4: Change all device-connection references of node net16 to netr. Step 5: Between net12 and net15 add 10nH inductor L101. Step 6: Set the capacitance of capacitor C4 to 1pF. Apply all steps in order and output only the final netlist.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_remove",
+        "device": "C7"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "L5",
+        "pin_role": "terminal_2",
+        "old_node": "net7",
+        "new_node": "net12",
+        "rule_id": "two_terminal_reconnect"
+      },
+      {
+        "kind": "device_replace",
+        "old_device": "C1",
+        "new_device": "L100",
+        "new_device_type": "inductor",
+        "nodes": [
+          "net8",
+          "VSS"
+        ],
+        "value": "2n",
+        "rule_id": "replace_with_inductor"
+      },
+      {
+        "kind": "node_rename_propagation",
+        "old_node": "net16",
+        "new_node": "netr",
+        "affected_devices": [
+          "M0",
+          "L0",
+          "C0"
+        ]
+      },
+      {
+        "kind": "device_add",
+        "device": "L101",
+        "device_type": "inductor",
+        "nodes": [
+          "net12",
+          "net15"
+        ],
+        "value": "10n",
+        "rule_id": "add_inductor"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "C4",
+        "param": "value",
+        "old_value": "10p",
+        "new_value": "1p",
+        "rule_id": "capacitor_value"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "device",
+        "name": "C7"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "L5",
+        "pin_role": "terminal_2"
+      },
+      {
+        "scope": "device",
+        "name": "C1"
+      },
+      {
+        "scope": "device",
+        "name": "L100"
+      },
+      {
+        "scope": "node_name",
+        "node": "net16"
+      },
+      {
+        "scope": "device",
+        "name": "L101"
+      },
+      {
+        "scope": "device",
+        "name": "C4"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "device",
+            "name": "C7"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "L5",
+            "pin_role": "terminal_2"
+          },
+          {
+            "scope": "device",
+            "name": "C1"
+          },
+          {
+            "scope": "device",
+            "name": "L100"
+          },
+          {
+            "scope": "node_name",
+            "node": "net16"
+          },
+          {
+            "scope": "device",
+            "name": "L101"
+          },
+          {
+            "scope": "device",
+            "name": "C4"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l3"
+    ],
+    "difficulty": "L3",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 2395172942,
+    "sequence": [
+      "device_remove",
+      "connectivity_edit",
+      "device_replace",
+      "rename_propagation",
+      "device_add",
+      "parameter_edit"
+    ],
+    "num_steps": 6,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace",
+      "rename_propagation"
+    ],
+    "scope_mode": "flat",
+    "attempts": 1
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

@@ -1,0 +1,102 @@
+{
+  "case_id": "medium_device_replace_078",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_device_replace",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/device_replace/cases/medium_device_replace_078/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/device_replace/cases/medium_device_replace_078/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Substitute M5 with MOS transistor M100 with width 0.35u and length 0.5u NMOS. Connect source to net24, gate to VCLK2, drain to VOUT2 and bulk to VDD.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_remove",
+        "device": "M5"
+      },
+      {
+        "kind": "device_add",
+        "device": "M100",
+        "device_type": "mos",
+        "nodes": [
+          "VOUT2",
+          "VCLK2",
+          "net24",
+          "VDD"
+        ],
+        "model": "NMOS",
+        "params": {
+          "w": "0.35u",
+          "l": "0.5u"
+        }
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "instance_ids",
+        "instance_ids": [
+          "M5"
+        ]
+      },
+      {
+        "scope": "new_statement"
+      }
+    ],
+    "description": "One existing device may be replaced by one new device on the same nodes."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_replaced_statement"
+      }
+    ],
+    "description": "All non-target statements must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "device_replace",
+      "generated",
+      "tier_basic",
+      "l1",
+      "replace_with_mos"
+    ],
+    "difficulty": "L1",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated device-replace case."
+  },
+  "generator": {
+    "base_group": "001",
+    "task_template": "device_replace",
+    "strategy": "replace_with_mos",
+    "instruction_variant": 2
+  },
+  "notes": "Generated device-replace case replacing M5 with M100."
+}

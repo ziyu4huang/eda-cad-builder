@@ -1,0 +1,20 @@
+{
+  "case_id": "453__T3__42",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_recognition",
+  "task": "T3",
+  "source_id": "453",
+  "source_path": "corpus/db_clean/simple/453.sp",
+  "target": "net3",
+  "instruction": "Given the netlist below, list all devices/pins connected to net `net3`.\n\nReturn JSON:\n{\"node\": \"net3\", \"incidents\": [...]}\n\nFormat:\n- MOSFET/BJT: use `<device>:<pin>` for each pin connected to `net3`. MOS pins: S/B/D/G. BJT pins: B/C/E.(does not imply pin order)\n- R/C/L/diode/voltage-source/current-source: use `<device>` only.\n- If one MOSFET/BJT has multiple pins on `net3`, include each pin separately.\n- Order does not matter.\n\nExample:\n{\"node\": \"out\", \"incidents\": [\"M1:D\", \"M2:G\", \"R1\", \"C3\"]}",
+  "expected": {
+    "node": "net3",
+    "incidents": [
+      "M2:D",
+      "M0:D",
+      "M0:G",
+      "R0"
+    ]
+  },
+  "seed": 42
+}

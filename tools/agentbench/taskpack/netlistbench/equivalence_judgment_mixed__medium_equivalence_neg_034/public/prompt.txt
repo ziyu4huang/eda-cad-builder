@@ -1,0 +1,58 @@
+SYSTEM:
+```
+Judge whether A and B describe the same circuit (connectivity and parameters), not textual similarity. Device/node renaming and statement reordering are non-semantic.
+Answer ONLY yes or no. No punctuation, markdown, or explanation.
+
+```
+
+USER:
+```
+Instruction:
+Compare the two netlists at the circuit level. They are equivalent if and only if every device has a matching counterpart with identical kind, parameter values, and pin-by-pin connections, regardless of device or node naming and statement ordering. Answer only yes or no.
+
+Netlist A:
+
+
+M0 net0 net1 gnd! gnd! NMOS W=2.88u L=180n
+M1 net2 net3 net4 gnd! NMOS W=2.88u L=180n
+M2 net5 net6 net4 gnd! NMOS W=3.84u L=130n
+M3 net4 net1 gnd! gnd! NMOS W=1.92u L=180n
+M4 net2 net5 vdd! vdd! PMOS W=3.84u L=500n
+M5 net5 net5 vdd! vdd! PMOS W=960n L=250n
+M6 net0 net2 vdd! vdd! PMOS W=5.76u L=1u
+M7 net1 net1 gnd! gnd! NMOS W=960n L=360n
+M8 net7 net8 gnd! gnd! NMOS W=720n L=1u
+M9 net8 net8 gnd! gnd! NMOS W=2.88u L=1u
+M10 net1 net7 vdd! vdd! PMOS W=1.44u L=250n
+M11 net7 net7 vdd! vdd! PMOS W=960n L=360n
+M12 net8 net9 vdd! vdd! PMOS W=360n L=360n
+M13 net9 net10 net11 gnd! NMOS W=7.68u L=180n
+M14 net10 net11 gnd! gnd! NMOS W=480n L=180n
+M15 net9 net9 vdd! vdd! PMOS W=360n L=500n
+M16 net10 net9 vdd! vdd! PMOS W=360n L=720n
+.end
+
+
+Netlist B:
+
+
+MEQ014 n_eq_012 n_eq_012 vdd! vdd! PMOS W=960n L=360n
+MEQ016 n_eq_010 n_eq_010 vdd! vdd! PMOS W=960n L=250n
+MEQ010 n_eq_001 n_eq_001 vdd! vdd! PMOS W=360n L=500n
+MEQ001 n_eq_009 n_eq_012 vdd! vdd! PMOS W=1.44u L=250n
+MEQ011 n_eq_003 n_eq_002 gnd! gnd! NMOS W=480n L=180n
+MEQ017 n_eq_009 n_eq_009 gnd! gnd! NMOS W=960n L=360n
+MEQ002 n_eq_011 n_eq_001 n_eq_009 vdd! PMOS W=360n L=360n
+MEQ003 n_eq_011 n_eq_011 gnd! gnd! NMOS W=2.88u L=1u
+MEQ005 n_eq_010 n_eq_006 n_eq_004 gnd! NMOS W=3.84u L=130n
+MEQ004 n_eq_004 n_eq_009 gnd! gnd! NMOS W=1.92u L=180n
+MEQ015 n_eq_003 n_eq_001 vdd! vdd! PMOS W=360n L=720n
+MEQ009 n_eq_007 n_eq_008 vdd! vdd! PMOS W=5.76u L=1u
+MEQ012 n_eq_008 n_eq_005 n_eq_004 gnd! NMOS W=2.88u L=180n
+MEQ007 n_eq_008 n_eq_010 vdd! vdd! PMOS W=3.84u L=500n
+MEQ013 n_eq_001 n_eq_003 n_eq_002 gnd! NMOS W=7.68u L=180n
+MEQ008 n_eq_007 n_eq_009 gnd! gnd! NMOS W=2.88u L=180n
+MEQ006 n_eq_012 n_eq_011 gnd! gnd! NMOS W=720n L=1u
+.end
+
+```

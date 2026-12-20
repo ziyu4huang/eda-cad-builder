@@ -1,0 +1,39 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 VSS net16 VSS NMOS W=7.68u L=1u
+M1 net1004 net12 net16 VSS NMOS W=720n L=720n
+M2 net16 net1005 VSS VSS NMOS W=720n L=130n
+M3 VOUT1 net1004 VDD VDD PMOS W=7.68u L=250n
+M4 net1004 net1004 VDD VDD PMOS W=720n L=1u
+M5 net1005 net1005 VSS VSS NMOS W=360n L=250n
+M6 net1004 net6 VSS VSS NMOS W=7.68u L=130n
+M7 net6 net6 VSS VSS NMOS W=360n L=250n
+M8 net1005 net1004 VDD VDD PMOS W=720n L=130n
+M9 net1004 net1004 VDD VDD PMOS W=1.44u L=130n
+M10 net6 net1006 VDD VDD PMOS W=5.76u L=1u
+M11 net1006 VB1 VSS VSS NMOS W=1.44u L=130n
+M12 VB1 VB1 VSS VSS NMOS W=2.88u L=1u
+M13 net1006 net1006 VDD VDD PMOS W=5.76u L=130n
+M14 VB1 net1006 VDD VDD PMOS W=3.84u L=360n
+M15 VIN1 VCLK1 net11 VSS NMOS W=3.84u L=130n
+M16 net11 VCLK2 net12 VSS NMOS W=360n L=720n
+C0 net12 VOUT1 500f
+C1 net11 VSS 2p
+.end
+
+Instruction:
+Step 1: Replace M13 with transistor M100 on source VDD, gate net1006, drain net1006, bulk VDD, using PMOS, width 8u, and length 0.24u. Step 2: Remove M5 only. Step 3: Reconnect only the gate of M3 to net6. Step 4: Change the length of transistor M0 to 0.24u. Step 5: Add 35uA I100 as a current source between net6 and VB1. Positive direction: towards net6. Step 6: Remove M2 and insert NMOS device M101 connected to gate net1005, source VSS, bulk VSS and drain net16, with w=0.35u and l=2.4e-7. Step 7: Remove M1 only. Step 8: Change the length of transistor M6 to 5e-7. Step 9: Change the length of transistor M11 to 0.5u. Step 10: Add 5e-5A I101 as a current source between VCLK1 and VOUT1. Positive direction: towards VCLK1. Step 11: Remove M14 and insert NMOS device M102 connected to gate net1006, source VDD, bulk VDD and drain VB1, with w=2e-6 and l=0.24u. Step 12: Delete M9. Step 13: Substitute C1 with voltage source V100 using voltage 1.8V. net11 is the positive terminal. Step 14: Change the connection of M7 terminal gate to ctrl_be69e2. Step 15: Between net11 and 0 add 10nH inductor L100. Output only the final rewritten netlist.
+```

@@ -1,0 +1,30 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M5 VOUT1 VB1 net015 VSS NMOS W=7.68u L=720n
+M4 net07 VB1 net018 VSS NMOS W=3.84u L=130n
+M3 net015 VIN2 IB1 VSS NMOS W=2.88u L=360n
+M1 net018 VIN1 IB1 VSS NMOS W=720n L=180n
+C1 VOUT1 VSS 5p
+C0 VOUT1 VIN2 50f
+M9 net016 net019 VDD VDD PMOS W=3.84u L=500n
+M8 net019 net019 VDD VDD PMOS W=360n L=180n
+M7 VOUT1 net07 net016 VDD PMOS W=960n L=250n
+M6 net07 net07 net019 VDD PMOS W=1.44u L=720n
+.end
+
+Instruction:
+Set the width of M7 to 0.000001.
+```

@@ -1,0 +1,57 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net9 net9 VSS VSS NMOS W=720n L=250n
+M1 net8 net9 VSS VSS NMOS W=480n L=1u
+M2 net20 net38 net16 VSS NMOS W=5.76u L=130n
+M3 net11 VREF1 net16 VSS NMOS W=7.68u L=1u
+M4 net16 net1005 VSS VSS NMOS W=2.88u L=720n
+M5 net9 net11 VIN1 VIN1 PMOS W=1.44u L=720n
+M6 net8 net20 VIN1 VIN1 PMOS W=960n L=500n
+M7 net20 net20 VIN1 VIN1 PMOS W=360n L=360n
+M8 net11 net11 VIN1 VIN1 PMOS W=3.84u L=1u
+M9 VB1 net1005 VSS VSS NMOS W=720n L=360n
+M10 net1005 net1005 VSS VSS NMOS W=3.84u L=250n
+M11 neta net1007 VSS VSS NMOS W=480n L=720n
+M12 VB1 VB1 VIN1 VIN1 PMOS W=480n L=130n
+M13 net1005 neta VIN1 VIN1 PMOS W=3.84u L=360n
+M14 neta neta VIN1 VIN1 PMOS W=2.88u L=720n
+R0 VIN1 net1007 1k
+M15 net1007 net1007 VSS VSS NMOS W=480n L=500n
+M16 VOUT1 net36 VIN1 VIN1 PMOS W=480n L=1u
+M17 net36 net34 VIN1 VIN1 PMOS W=1.44u L=1u
+M18 net34 net34 VIN1 VIN1 PMOS W=480n L=720n
+M19 net26 net26 VIN1 VIN1 PMOS W=2.88u L=720n
+M20 net20 net20 VIN1 VIN1 PMOS W=7.68u L=720n
+M21 net17 net20 VIN1 VIN1 PMOS W=7.68u L=1u
+M22 net11 VB4 VIN1 VIN1 PMOS W=5.76u L=500n
+M23 net36 net11 VSS VSS NMOS W=7.68u L=250n
+M24 net34 net8 VSS VSS NMOS W=960n L=250n
+M25 net25 VB2 VSS VSS NMOS W=480n L=1u
+M26 net20 VB3 net25 VSS NMOS W=360n L=1u
+M27 net26 net17 net25 VSS NMOS W=720n L=500n
+M28 net17 net8 VSS VSS NMOS W=7.68u L=500n
+M29 net11 net11 VSS VSS NMOS W=720n L=360n
+M30 net11 net8 VSS VSS NMOS W=3.84u L=130n
+C0 VOUT1 net38 200f
+C1 VOUT1 net8 1p
+C2 net8 net17 100f
+R1 net38 VSS 4.7k
+R2 VOUT1 net38 180
+.end
+
+Instruction:
+Step 1: Set the width of M12 to 0.000002. Step 2: Update the netlist so that node net11 is renamed to netm consistently across all device connections. Step 3: Remove M24 only. Step 4: Remove M4 only. Step 5: Change the connection of M28 terminal source to ctrl_98f770. Step 6: Set the width of M18 to 0.000004. Step 7: Delete M15. Step 8: Change the connection of M13 terminal source to net38. Step 9: Change capacitor C2 to 3pF capacitance. Step 10: Substitute R2 with inductor L100 with inductance 10nH. Step 11: Change the connection of M9 terminal gate to ctrl_98f770. Step 12: Substitute R1 with voltage source V100 using voltage 0.6V. net38 is the positive terminal. Apply all steps in order and output only the final netlist.
+```

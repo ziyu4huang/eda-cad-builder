@@ -1,0 +1,39 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 net38 VSS VSS NMOS W=5.76u L=250n
+M1 net38 net35 VSS VSS NMOS W=7.68u L=360n
+M2 net35 net35 VSS VSS NMOS W=7.68u L=180n
+M3 VOUT1 net1004 VDD VDD PMOS W=480n L=250n
+M4 net33 net1004 VDD VDD PMOS W=7.68u L=1u
+M5 net38 net12 net33 net39 PMOS W=7.68u L=180n
+M6 net35 VSS net33 net39 PMOS W=7.68u L=360n
+C0 VOUT1 net38 50f
+M7 net1004 net1007 VSS VSS NMOS W=1.92u L=360n
+M8 net1004 net1004 VDD VDD PMOS W=360n L=500n
+R0 net1007 VSS 1k
+M9 VB1 net12 net1007 VSS NMOS W=480n L=130n
+M10 net12 net1007 VSS VSS NMOS W=1.44u L=500n
+M11 VB1 VB1 VDD VDD PMOS W=7.68u L=250n
+M12 net12 VB1 VDD VDD PMOS W=2.88u L=250n
+M13 VIN1 VCLK1 net11 VSS NMOS W=480n L=500n
+M14 net11 VCLK2 net12 VSS NMOS W=720n L=360n
+C1 net12 VOUT1 200f
+C2 net11 VSS 2p
+.end
+
+Instruction:
+Step 1: Move the gate node of M5 to VSS. Step 2: Insert a 100nH inductor named L100 between net38 and VDD. Step 3: Change M14 bulk connection to ctrl_1d9be8. Step 4: Delete M11. Step 5: Delete M2. Step 6: Update transistor M0 so that W=0.000004. Step 7: Rename node VB1 to neth everywhere it appears in device connections. Step 8: Move the gate node of M1 to ctrl_d8d8f8. Step 9: Change the length of transistor M8 to 0.35u. Step 10: Remove M6 only. Step 11: Change the length of transistor M4 to 0.35u. Step 12: Update transistor M7 so that W=0.0000005. Step 13: Move the gate node of M3 to ctrl_887a16. Step 14: Remove device M10. Step 15: Set the length of M13 to 0.35u. Return only the resulting SPICE netlist (no explanation).
+```

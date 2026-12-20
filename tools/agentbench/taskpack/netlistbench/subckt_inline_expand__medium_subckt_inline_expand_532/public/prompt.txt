@@ -1,0 +1,51 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT single_ended_pmos Vbiasp Vinn Vinp Voutp
+MM9 Voutp net12 gnd! gnd! NMOS W=5.76u L=130n
+MM8 net12 net12 gnd! gnd! NMOS W=1.44u L=250n
+MM7 Voutp Vinn net10 net14 PMOS W=2.88u L=130n
+MM6 net12 Vinp net10 net14 PMOS W=2.88u L=500n
+MM5 net10 Vbiasp vdd! vdd! PMOS W=1.44u L=500n
+.ENDS
+.SUBCKT LG_nmos_l1 Biasn Vbiasn Vbiasp
+MM2 Vbiasn Vbiasn gnd! gnd! NMOS W=960n L=360n
+MM10 Vbiasp Biasn gnd! gnd! NMOS W=960n L=720n
+MM1 Vbiasn Vbiasp vdd! vdd! PMOS W=7.68u L=250n
+MM0 Vbiasp Vbiasp vdd! vdd! PMOS W=720n L=180n
+.ENDS
+.SUBCKT CR11_1 Vbiasn
+RRF vdd! Vbiasn 100
+MM1 net9 Vbiasn gnd! gnd! NMOS W=5.76u L=720n
+MM0 Vbiasn Vbiasn gnd! gnd! NMOS W=1.92u L=360n
+MM3 net9 net9 vdd! vdd! PMOS W=480n L=1u
+MM2 Vbiasn net9 vdd! vdd! PMOS W=720n L=360n
+.ENDS
+xiota LG_Vbiasp Vinn Vinp Voutp single_ended_pmos
+xiLG_nmos_l1 Biasn LG_Vbiasn LG_Vbiasp LG_nmos_l1
+xibCR11_1 Biasn CR11_1
+.end
+
+Instruction:
+Flatten hierarchical call xiota (single_ended_pmos) into top-level devices with equivalent connectivity.
+Constraints:
+- Expanded device names follow `<name>_<instance_tag>`.
+- Instance tag for this expansion: `sub1`.
+- Apply only positional formal-to-actual port mapping; keep internal non-port nodes unchanged.
+- Keep global nodes (`0`, `gnd!`, `vdd!`, `vss!`) unchanged.
+- Ensure there is no leftover unreferenced `single_ended_pmos` definition.
+- Preserve all unrelated statements.
+Output must be a complete netlist ending with .end and preserving all non-target statements verbatim.
+```

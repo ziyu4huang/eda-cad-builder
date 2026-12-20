@@ -1,0 +1,52 @@
+SYSTEM:
+```
+You read circuit netlists and answer structured-recognition questions.
+Return only a single JSON object. Do not include any prose, explanations, or markdown code fences in your response.
+```
+
+USER:
+```
+Netlist:
+```spice
+* AnalogGenie circuit id=1309
+M0 net38 net17 VDD VDD PMOS W=720n L=130n
+M1 net17 net17 VDD VDD PMOS W=480n L=500n
+M2 net9 net35 net13 net22 PMOS W=7.68u L=360n
+M3 net15 VREF1 net13 net22 PMOS W=1.44u L=250n
+M4 net13 net1004 VDD VDD PMOS W=960n L=1u
+M5 net38 net9 VSS VSS NMOS W=5.76u L=130n
+M6 net17 net15 VSS VSS NMOS W=3.84u L=250n
+M7 net9 net9 VSS VSS NMOS W=2.88u L=1u
+M8 net15 net15 VSS VSS NMOS W=7.68u L=180n
+M9 net1004 VB1 VSS VSS NMOS W=1.44u L=720n
+M10 VB1 VB1 VSS VSS NMOS W=480n L=720n
+M11 neta net1007 VSS VSS NMOS W=7.68u L=1u
+M12 net1004 net1004 VDD VDD PMOS W=960n L=360n
+M13 VB1 neta VDD VDD PMOS W=720n L=130n
+M14 neta neta VDD VDD PMOS W=720n L=130n
+R0 VDD net1007 10k
+M15 net1007 net1007 VSS VSS NMOS W=3.84u L=250n
+M16 net33 net18 net014 net014 PMOS W=1.44u L=360n
+M17 net18 net18 net014 net014 PMOS W=480n L=500n
+M18 net27 net38 net014 net014 PMOS W=360n L=250n
+M19 net20 VCONT5 VOUT1 VOUT1 PMOS W=5.76u L=1u
+M20 net15 VCONT3 VIN1 VIN1 PMOS W=720n L=180n
+M21 net33 VCONT2 VIN1 VIN1 PMOS W=1.44u L=720n
+M22 net014 VCONT1 VIN1 VIN1 PMOS W=960n L=180n
+C0 VOUT1 VSS 100f
+C1 VOUT1 net36 500f
+C2 net33 net15 5p
+L0 net33 net20 15n
+M23 net27 VB2 VSS VSS NMOS W=720n L=360n
+M24 net18 net27 VSS VSS NMOS W=360n L=250n
+M25 net27 net27 VSS VSS NMOS W=360n L=130n
+M26 net20 VCONT4 VSS VSS NMOS W=720n L=720n
+R1 net35 VSS 1.5k
+R2 VOUT1 net35 390
+D0 net36 net15 DIODE
+.end
+```
+
+Question:
+Given the netlist below, list the nets connected to each terminal of device `R2`. Return a JSON object with keys "n1" and "n2", where "n1" is the first node listed in the device line.
+```

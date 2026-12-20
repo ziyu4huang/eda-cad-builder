@@ -1,0 +1,12 @@
+* medium_compound_005
+* source_path=corpus/db/medium/336.sp
+M3 netm VIN1 IB2 VDD PMOS W=2.88u L=720n
+M101 net048 VIN2 IB1 VDD PMOS w=4u l=0.24u
+M5 netm VB1 VDD VDD PMOS W=3.84u L=360n
+M100 net046 VIN1 IB1 VDD PMOS w=2e-6 l=0.24u
+M10 netm net048 VSS VSS NMOS W=1.92u L=1u
+M1 net048 VB1 VSS VSS NMOS W=480n L=500n
+M102 VOUT1 net046 VSS VSS PMOS w=0.5u l=2.4e-7
+V100 IB1 net048 DC 1.8
+L100 VIN2 IB2 47n
+.end

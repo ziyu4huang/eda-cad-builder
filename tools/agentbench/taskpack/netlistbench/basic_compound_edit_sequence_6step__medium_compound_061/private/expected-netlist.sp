@@ -1,0 +1,14 @@
+* medium_compound_061
+* source_path=corpus/db/medium/2139.sp
+M0 VOUT1 netz VSS VSS NMOS W=720n L=500n
+M1 netz netz VSS VSS NMOS W=3.84u L=1u
+M2 VOUT1 VIN2 net10 net14 PMOS W=7.68u L=130n
+M3 netz VIN1 net10 net14 PMOS W=480n L=1u
+M4 net10 net1004 VDD VDD PMOS W=1.92u L=180n
+M5 net1004 net1007 VSS VSS NMOS W=3.84u L=130n
+M6 net1004 net1004 net1007 VDD PMOS W=1.44u L=500n
+M7 VB1 net1007 VSS VSS NMOS W=1.44u l=1.8e-7
+M9 VB1 VB1 VDD VDD PMOS W=960n L=180n
+M100 net1007 VB1 VDD VDD NMOS w=0.5u l=0.35u
+C100 VIN2 VDD 0.4p
+.end

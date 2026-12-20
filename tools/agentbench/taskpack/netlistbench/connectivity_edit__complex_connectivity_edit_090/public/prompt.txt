@@ -1,0 +1,60 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net9 net9 VSS VSS NMOS W=360n L=360n
+M1 net8 net9 VSS VSS NMOS W=5.76u L=720n
+M2 net20 net38 net16 VSS NMOS W=7.68u L=180n
+M3 net11 VREF1 net16 VSS NMOS W=720n L=180n
+M4 net16 net1005 VSS VSS NMOS W=1.92u L=250n
+M5 net9 net11 VIN1 VIN1 PMOS W=1.92u L=130n
+M6 net8 net20 VIN1 VIN1 PMOS W=3.84u L=250n
+M7 net20 net20 VIN1 VIN1 PMOS W=1.44u L=1u
+M8 net11 net11 VIN1 VIN1 PMOS W=480n L=1u
+M9 VB1 net1005 VSS VSS NMOS W=480n L=180n
+M10 net1005 net1005 VSS VSS NMOS W=7.68u L=360n
+M11 neta net1007 VSS VSS NMOS W=1.44u L=180n
+M12 VB1 VB1 VIN1 VIN1 PMOS W=7.68u L=180n
+M13 net1005 neta VIN1 VIN1 PMOS W=960n L=500n
+M14 neta neta VIN1 VIN1 PMOS W=1.44u L=360n
+R0 net1007 VSS 47k
+M15 VB2 net12 net1007 VSS NMOS W=1.44u L=360n
+M16 net12 net1007 VSS VSS NMOS W=3.84u L=130n
+M17 VB2 VB2 VIN1 VIN1 PMOS W=7.68u L=180n
+M18 net12 VB2 VIN1 VIN1 PMOS W=720n L=180n
+M19 VOUT1 net36 VIN1 VIN1 PMOS W=960n L=720n
+M20 net36 net34 VIN1 VIN1 PMOS W=1.44u L=250n
+M21 net34 net34 VIN1 VIN1 PMOS W=960n L=250n
+M22 net26 net26 VIN1 VIN1 PMOS W=720n L=360n
+M23 net20 net20 VIN1 VIN1 PMOS W=1.44u L=1u
+M24 net17 net20 VIN1 VIN1 PMOS W=1.44u L=130n
+M25 net11 VB4 VIN1 VIN1 PMOS W=1.44u L=720n
+M26 net36 net11 VSS VSS NMOS W=2.88u L=130n
+M27 net34 net8 VSS VSS NMOS W=2.88u L=1u
+M28 net25 VB5 VSS VSS NMOS W=2.88u L=1u
+M29 net20 VB3 net25 VSS NMOS W=2.88u L=250n
+M30 net26 net17 net25 VSS NMOS W=2.88u L=720n
+M31 net17 net8 VSS VSS NMOS W=1.92u L=130n
+M32 net11 net11 VSS VSS NMOS W=960n L=500n
+M33 net11 net8 VSS VSS NMOS W=960n L=360n
+C0 VOUT1 net38 50f
+C1 VOUT1 net8 100f
+C2 net8 net17 10p
+R1 net38 VSS 1.8k
+R2 VOUT1 net38 390
+.end
+
+Instruction:
+Change the connection of C1 from net8 to ctrl_598336.
+```

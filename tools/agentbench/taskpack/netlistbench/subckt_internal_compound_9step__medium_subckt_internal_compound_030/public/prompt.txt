@@ -1,0 +1,45 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT single_ended_low_voltage_cascode_pmos Vbiasp Vinn Vinp Voutp
+MM7 Voutp Vinn net11 net18 PMOS W=5.76u L=1u
+MM6 net13 Vinp net11 net18 PMOS W=720n L=500n
+MM5 net11 Vbiasp vdd! vdd! PMOS W=7.68u L=720n
+MM1 Voutp net17 net20 gnd! NMOS W=360n L=180n
+MM0 net13 net17 net19 gnd! NMOS W=1.44u L=360n
+MM9 net20 net13 gnd! gnd! NMOS W=7.68u L=130n
+MM8 net19 net13 gnd! gnd! NMOS W=360n L=130n
+.ENDS
+.SUBCKT LG_pnmos_4 Biasp Vbiasn Vbiasp
+MM1 Vbiasn Vbiasn gnd! gnd! NMOS W=5.76u L=250n
+MM0 Vbiasp net6 gnd! gnd! NMOS W=480n L=360n
+MM8 net6 net6 gnd! gnd! NMOS W=3.84u L=180n
+MM2 Vbiasn Vbiasp vdd! vdd! PMOS W=1.92u L=720n
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=1.44u L=720n
+MM10 net6 Biasp vdd! vdd! PMOS W=5.76u L=360n
+.ENDS
+.SUBCKT CR16_1 Vbiasp
+RR0 vdd! net6 330
+RR1 Vbiasp gnd! 47k
+MM2 Vbiasp Vbiasp net6 vdd! PMOS W=480n L=1u
+.ENDS
+xiota LG_Vbiasp Vinn Vinp Voutp single_ended_low_voltage_cascode_pmos
+xiLG_pnmos_4 Biasp LG_Vbiasn LG_Vbiasp LG_pnmos_4
+xibCR16_1 Biasp CR16_1
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=single_ended_low_voltage_cascode_pmos] Remove MM7 and insert PMOS device M100 connected to gate Vinn, source net11, bulk net18 and drain Voutp, with w=4u and l=0.24u. Step 2: [subckt=LG_pnmos_4] Replace MM1 with transistor M100 on source gnd!, gate Vbiasn, drain Vbiasn, bulk gnd!, using NMOS, width 0.8u, and length 0.24u. Step 3: [subckt=CR16_1] Reconnect the drain of MM2 to gnd!. Step 4: [subckt=single_ended_low_voltage_cascode_pmos] Replace MM9 with transistor M101 on source gnd!, gate net13, drain net20, bulk gnd!, using NMOS, width 8u, and length 0.5u. Step 5: [subckt=LG_pnmos_4] Change the connection of MM8 terminal bulk to vdd!. Step 6: [subckt=single_ended_low_voltage_cascode_pmos] Remove MM0 only. Step 7: [subckt=single_ended_low_voltage_cascode_pmos] Change the width of transistor MM1 to 5e-7. Step 8: [subckt=LG_pnmos_4] Change the connection of MM2 terminal source to gnd!. Step 9: [subckt=single_ended_low_voltage_cascode_pmos] Insert a NMOS device named M102 with source vdd!, drain net19, bulk gnd!, gate Vinn, and with w=1u and l=2.4e-7. Apply all steps in order and output only the final netlist.
+```

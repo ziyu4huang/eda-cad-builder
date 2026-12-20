@@ -1,0 +1,102 @@
+{
+  "case_id": "medium_device_replace_072",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_device_replace",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/device_replace/cases/medium_device_replace_072/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/device_replace/cases/medium_device_replace_072/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Remove M7 and insert PMOS device M100 connected to gate net8, source gnd!, bulk gnd! and drain net7, with w=2e-6 and l=0.24u.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_remove",
+        "device": "M7"
+      },
+      {
+        "kind": "device_add",
+        "device": "M100",
+        "device_type": "mos",
+        "nodes": [
+          "net7",
+          "net8",
+          "gnd!",
+          "gnd!"
+        ],
+        "model": "PMOS",
+        "params": {
+          "w": "2e-6",
+          "l": "0.24u"
+        }
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "instance_ids",
+        "instance_ids": [
+          "M7"
+        ]
+      },
+      {
+        "scope": "new_statement"
+      }
+    ],
+    "description": "One existing device may be replaced by one new device on the same nodes."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_replaced_statement"
+      }
+    ],
+    "description": "All non-target statements must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "device_replace",
+      "generated",
+      "tier_basic",
+      "l1",
+      "replace_with_mos"
+    ],
+    "difficulty": "L1",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated device-replace case."
+  },
+  "generator": {
+    "base_group": "001",
+    "task_template": "device_replace",
+    "strategy": "replace_with_mos",
+    "instruction_variant": 1
+  },
+  "notes": "Generated device-replace case replacing M7 with M100."
+}

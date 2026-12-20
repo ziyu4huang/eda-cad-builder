@@ -1,0 +1,36 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 net1005 VSS VSS NMOS W=1.44u L=360n
+M1 net011 VIN1 net16 VSS NMOS W=480n L=360n
+M2 net07 VIN2 net16 VSS NMOS W=480n L=1u
+M3 net16 net1005 VSS VSS NMOS W=5.76u L=360n
+M4 net011 net07 VDD VDD PMOS W=1.92u L=720n
+M5 net07 net07 VDD VDD PMOS W=360n L=1u
+M6 VOUT1 net011 VDD VDD PMOS W=480n L=720n
+C0 VOUT1 net011 100f
+M7 VB1 net1005 VSS VSS NMOS W=480n L=360n
+M8 net1005 net1005 VSS VSS NMOS W=2.88u L=250n
+M9 VB1 VB1 VDD VDD PMOS W=480n L=720n
+M10 net1005 net1006 VDD VDD PMOS W=1.92u L=1u
+M11 net1006 VB2 VSS VSS NMOS W=360n L=360n
+M12 VB2 VB2 VSS VSS NMOS W=2.88u L=720n
+M13 net1006 net1006 VDD VDD PMOS W=1.92u L=250n
+M14 VB2 net1006 VDD VDD PMOS W=480n L=250n
+.end
+
+Instruction:
+Step 1: Add capacitor C100 with capacitance 0.4pF, between net1006 and net07. Step 2: Remove device C0. Step 3: Remove M12 and insert NMOS device M100 connected to gate VB2, source VSS, bulk VSS and drain VB2, with w=0.8u and l=0.35u. Step 4: Reconnect only the gate of M9 to ctrl_12b841. Step 5: Add 20uA I100 as a current source between net1006 and VIN2. Positive direction: towards net1006. Step 6: Insert a NMOS device named M101 with source net1005, drain VIN1, bulk VSS, gate net07, and with w=2e-6 and l=0.18u. Step 7: Remove M10 only. Step 8: Add inductor L100 with inductance 10nH, between ctrl_12b841 and VIN1. Step 9: Between VIN1 and net1005 add 100pF capacitor C101. Step 10: Replace M13 with transistor M102 on source VDD, gate net1006, drain net1006, bulk VDD, using PMOS, width 2e-6, and length 0.18u. Step 11: Between VOUT1 and net07 add 1kOhm resistor R100. Step 12: Substitute M5 with MOS transistor M103 with width 0.5u and length 0.18u NMOS. Connect source to VDD, gate to net07, drain to net07 and bulk to VDD. Apply all steps in order and output only the final netlist.
+```

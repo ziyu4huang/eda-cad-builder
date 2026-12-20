@@ -1,0 +1,29 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M1 net15 net14 VSS VSS NMOS W=2.88u L=720n
+L2 net12 net15 15n
+L1 net14 net16 33n
+L0 net16 net15 6.8n
+C3 net12 net14 100f
+C2 net12 net15 1p
+C1 net14 net16 20f
+C0 net16 net15 1p
+M0 net16 net12 VDD VDD PMOS W=1.44u L=130n
+.end
+
+Instruction:
+Step 1: Remove L0 and insert current source I100 with current 5e-5A. Positive direction: towards net15. Step 2: Change the length of transistor M1 to 3.5e-7. Step 3: Insert a 100pF capacitor named C100 between net12 and VDD. Step 4: Delete C2. Step 5: Remove C1 and insert current source I101 with current 20uA. Positive direction: towards net16. Step 6: Reconnect C3 from net14 to net15. Step 7: Delete L2. Step 8: Between VSS and VDD add 2e-12F capacitor C101. Step 9: Update transistor M0 so that L=0.00000035. Output only the final rewritten netlist.
+```

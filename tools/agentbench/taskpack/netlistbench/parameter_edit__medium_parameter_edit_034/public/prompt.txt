@@ -1,0 +1,40 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net9 net9 VSS VSS NMOS W=1.92u L=500n
+M1 net10 net9 VSS VSS NMOS W=480n L=360n
+M2 net20 VREF1 net16 VSS NMOS W=480n L=130n
+M3 net11 net7 net16 VSS NMOS W=5.76u L=720n
+M4 net16 net1005 VSS VSS NMOS W=720n L=130n
+M5 net9 net11 VDD VDD PMOS W=480n L=500n
+M6 net10 net20 VDD VDD PMOS W=360n L=500n
+M7 net20 net20 VDD VDD PMOS W=1.92u L=720n
+M8 net11 net11 VDD VDD PMOS W=1.92u L=720n
+M9 net1005 net1005 VSS VSS NMOS W=3.84u L=180n
+M10 net1005 net1006 VDD VDD PMOS W=3.84u L=500n
+M11 net1006 VB1 VSS VSS NMOS W=720n L=250n
+M12 VB1 VB1 VSS VSS NMOS W=720n L=130n
+M13 net1006 net1006 VDD VDD PMOS W=7.68u L=130n
+M14 VB1 net1006 VDD VDD PMOS W=960n L=180n
+M15 VIN1 net10 VOUT1 VOUT1 NMOS W=720n L=250n
+R0 net11 VSS 47k
+R1 net7 VSS 330
+R2 VOUT1 net7 47k
+C0 VOUT1 net11 10p
+.end
+
+Instruction:
+Change the length of transistor M8 to 0.00000024.
+```

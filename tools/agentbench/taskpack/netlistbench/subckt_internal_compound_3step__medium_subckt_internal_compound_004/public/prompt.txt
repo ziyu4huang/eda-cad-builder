@@ -1,0 +1,45 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT single_ended_low_voltage_cascode_pmos Vbiasp Vinn Vinp Voutp
+MM7 Voutp Vinn net11 net18 PMOS W=360n L=720n
+MM6 net13 Vinp net11 net18 PMOS W=3.84u L=130n
+MM5 net11 Vbiasp vdd! vdd! PMOS W=1.92u L=1u
+MM1 Voutp net17 net20 gnd! NMOS W=3.84u L=1u
+MM0 net13 net17 net19 gnd! NMOS W=3.84u L=360n
+MM9 net20 net13 gnd! gnd! NMOS W=960n L=180n
+MM8 net19 net13 gnd! gnd! NMOS W=7.68u L=720n
+.ENDS
+.SUBCKT LG_nmos_l1 Biasn Vbiasn Vbiasp
+MM2 Vbiasn Vbiasn gnd! gnd! NMOS W=1.92u L=720n
+MM10 Vbiasp Biasn gnd! gnd! NMOS W=1.44u L=180n
+MM1 Vbiasn Vbiasp vdd! vdd! PMOS W=2.88u L=250n
+MM0 Vbiasp Vbiasp vdd! vdd! PMOS W=720n L=250n
+.ENDS
+.SUBCKT CR2_2_wilson Vbiasn Vbiasp
+RR0 Vbiasn gnd! 5.6k
+MM2 Vbiasp net12 Vbiasn gnd! NMOS W=1.92u L=130n
+MM0 net12 Vbiasn gnd! gnd! NMOS W=5.76u L=1u
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=720n L=180n
+MM1 net12 Vbiasp vdd! vdd! PMOS W=480n L=180n
+.ENDS
+xiota LG_Vbiasp Vinn Vinp Voutp single_ended_low_voltage_cascode_pmos
+xiLG_nmos_l1 Biasn LG_Vbiasn LG_Vbiasp LG_nmos_l1
+xibCR2_2_wilson Biasn Vbiasp CR2_2_wilson
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=LG_nmos_l1] Remove MM0 and insert PMOS device M100 connected to gate Vbiasp, source vdd!, bulk vdd! and drain Vbiasp, with w=0.8u and l=2.4e-7. Step 2: [subckt=LG_nmos_l1] Change the length of transistor MM2 to 0.00000018. Step 3: [subckt=LG_nmos_l1] Move the bulk node of MM1 to Vbiasp. Return only the resulting SPICE netlist (no explanation).
+```

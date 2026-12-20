@@ -1,0 +1,121 @@
+{
+  "format": "spice_ir_v0",
+  "devices": {
+    "C1": {
+      "kind": "capacitor",
+      "name": "C1",
+      "nodes": [
+        "vlo1",
+        "vrf1"
+      ],
+      "value": {
+        "raw": "2p",
+        "numeric": "2E-12"
+      }
+    },
+    "C0": {
+      "kind": "capacitor",
+      "name": "C0",
+      "nodes": [
+        "vout1",
+        "vlo1"
+      ],
+      "value": {
+        "raw": "100f",
+        "numeric": "1E-13"
+      }
+    },
+    "C2": {
+      "kind": "capacitor",
+      "name": "C2",
+      "nodes": [
+        "vout2",
+        "vlo2"
+      ],
+      "value": {
+        "raw": "100f",
+        "numeric": "1E-13"
+      }
+    },
+    "C3": {
+      "kind": "capacitor",
+      "name": "C3",
+      "nodes": [
+        "vlo2",
+        "vrf1"
+      ],
+      "value": {
+        "raw": "10f",
+        "numeric": "1E-14"
+      }
+    },
+    "R1": {
+      "kind": "resistor",
+      "name": "R1",
+      "nodes": [
+        "vout2",
+        "vss"
+      ],
+      "value": {
+        "raw": "27k",
+        "numeric": "2.7E+4"
+      }
+    },
+    "R0": {
+      "kind": "resistor",
+      "name": "R0",
+      "nodes": [
+        "vout1",
+        "vss"
+      ],
+      "value": {
+        "raw": "56k",
+        "numeric": "5.6E+4"
+      }
+    },
+    "M1": {
+      "kind": "mos",
+      "name": "M1",
+      "nodes": [
+        "vout2",
+        "vlo2",
+        "vrf1",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "2.88u",
+          "numeric": "0.00000288"
+        },
+        "l": {
+          "raw": "180n",
+          "numeric": "1.8E-7"
+        }
+      }
+    },
+    "M0": {
+      "kind": "mos",
+      "name": "M0",
+      "nodes": [
+        "vout1",
+        "vlo1",
+        "vrf1",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "5.76u",
+          "numeric": "0.00000576"
+        },
+        "l": {
+          "raw": "250n",
+          "numeric": "2.5E-7"
+        }
+      }
+    }
+  },
+  "directives": [],
+  "subckts": {}
+}

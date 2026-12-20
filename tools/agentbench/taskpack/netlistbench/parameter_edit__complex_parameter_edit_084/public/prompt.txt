@@ -1,0 +1,60 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+C7 VOUT1 net161 10p
+C0 net161 VIN1 20f
+C6 net173 net171 200f
+C3 net172 net170 100f
+C2 net160 net159 100f
+C4 VCONT1 net161 1p
+C5 VOUT1 net174 100f
+C1 net174 VIN1 10p
+M17 net173 VCLK2 VOUT1 VSS NMOS W=360n L=250n
+M16 net161 VCLK1 net171 VSS NMOS W=3.84u L=1u
+M15 net172 VCLK2 net174 VSS NMOS W=360n L=500n
+M14 VCONT1 VCLK1 net170 VSS NMOS W=360n L=130n
+M11 net160 VCLK2 net161 VSS NMOS W=1.92u L=130n
+M10 VIN1 VCLK1 net159 VSS NMOS W=7.68u L=130n
+M35 net173 VCLK1 VSS VSS NMOS W=960n L=720n
+M34 net171 VCLK2 VSS VSS NMOS W=3.84u L=720n
+M9 net166 net161 IB1 VSS NMOS W=1.92u L=360n
+M8 net184 VSS IB1 VSS NMOS W=2.88u L=720n
+M5 VCONT1 VB2 net190 VSS NMOS W=7.68u L=360n
+M4 net162 VB2 net191 VSS NMOS W=960n L=180n
+M21 net172 VCLK1 VSS VSS NMOS W=1.44u L=1u
+M20 net170 VCLK2 VSS VSS NMOS W=5.76u L=500n
+M27 net179 net174 IB2 VSS NMOS W=2.88u L=250n
+M26 net188 VSS IB2 VSS NMOS W=480n L=250n
+M13 net160 VCLK1 VSS VSS NMOS W=5.76u L=1u
+M12 net159 VCLK2 VSS VSS NMOS W=3.84u L=130n
+M7 net190 net162 VSS VSS NMOS W=3.84u L=180n
+M6 net191 net162 VSS VSS NMOS W=480n L=250n
+M25 VOUT1 VB5 net192 VSS NMOS W=360n L=130n
+M24 net175 VB5 net193 VSS NMOS W=480n L=180n
+M23 net192 net175 VSS VSS NMOS W=480n L=500n
+M22 net193 net175 VSS VSS NMOS W=960n L=1u
+M1 net166 VB3 VDD VDD PMOS W=480n L=720n
+M0 net184 VB3 VDD VDD PMOS W=5.76u L=180n
+M3 VCONT1 VB1 net166 VDD PMOS W=360n L=360n
+M2 net162 VB1 net184 VDD PMOS W=960n L=130n
+M31 net179 VB6 VDD VDD PMOS W=3.84u L=130n
+M30 net188 VB6 VDD VDD PMOS W=3.84u L=500n
+M29 VOUT1 VB4 net179 VDD PMOS W=720n L=360n
+M28 net175 VB4 net188 VDD PMOS W=1.44u L=130n
+.end
+
+Instruction:
+Change the width of transistor M27 to 0.000002.
+```

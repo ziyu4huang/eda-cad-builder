@@ -1,0 +1,36 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 vdd! vdd! PMOS W=5.76u L=180n
+M1 net2 net3 vdd! vdd! PMOS W=720n L=1u
+M2 net1 net3 vdd! vdd! PMOS W=720n L=180n
+M3 net4 net2 vdd! vdd! PMOS W=480n L=130n
+M4 net0 net5 gnd! gnd! NMOS W=5.76u L=250n
+M5 net2 net6 net7 gnd! NMOS W=2.88u L=720n
+M6 net1 net8 net7 gnd! NMOS W=960n L=500n
+M7 net7 net5 gnd! gnd! NMOS W=360n L=250n
+M8 net4 net5 gnd! gnd! NMOS W=960n L=180n
+M9 net5 net5 gnd! gnd! NMOS W=2.88u L=250n
+M10 net3 net9 gnd! gnd! NMOS W=960n L=180n
+M11 net9 net9 gnd! gnd! NMOS W=5.76u L=500n
+M12 net5 net3 vdd! vdd! PMOS W=5.76u L=250n
+M13 net3 net3 vdd! vdd! PMOS W=480n L=180n
+M14 net9 net10 vdd! vdd! PMOS W=3.84u L=500n
+M15 net10 net10 net11 vdd! PMOS W=7.68u L=1u
+.end
+
+Instruction:
+Step 1: Substitute M7 with MOS transistor M100 with width 1u and length 0.35u PMOS. Connect source to gnd!, gate to net5, drain to net7 and bulk to gnd!. Step 2: Rename node net4 to netv everywhere it appears in device connections. Step 3: Reconnect the drain of M1 to net9. Step 4: Remove M12 and insert PMOS device M101 connected to gate net3, source vdd!, bulk vdd! and drain net5, with w=2e-6 and l=0.24u. Step 5: Change M2 gate connection to gnd!. Step 6: Update the netlist so that node net0 is renamed to netf consistently across all device connections. Step 7: Update transistor M11 so that W=1u. Step 8: Between vdd! and 0 add 0.4pF capacitor C100. Step 9: Update transistor M5 so that W=0.000001. Step 10: Change the length of transistor M9 to 0.00000018. Step 11: Remove M15 and insert NMOS device M102 connected to gate net10, source net11, bulk vdd! and drain net10, with w=0.35u and l=2.4e-7. Step 12: Remove M6 only. Step 13: Remove device M14. Step 14: Delete M13. Step 15: Change the length of transistor M10 to 5e-7. Return only the resulting SPICE netlist (no explanation).
+```

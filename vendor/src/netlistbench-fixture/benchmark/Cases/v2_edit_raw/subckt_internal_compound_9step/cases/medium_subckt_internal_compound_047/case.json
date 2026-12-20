@@ -1,0 +1,284 @@
+{
+  "case_id": "medium_subckt_internal_compound_047",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_9step/cases/medium_subckt_internal_compound_047/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_9step/cases/medium_subckt_internal_compound_047/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=single_ended_low_voltage_cascode_pmos] Remove MM6 only. Step 2: [subckt=LG_npmos] Remove device MM2. Step 3: [subckt=single_ended_low_voltage_cascode_pmos] Remove MM9 only. Step 4: [subckt=CR7_1] Remove device RR0. Step 5: [subckt=LG_npmos] Change the length of transistor MM0 to 1.8e-7. Step 6: [subckt=CR7_1] Remove MM1 and insert PMOS device M100 connected to gate Vbiasn, source gnd!, bulk gnd! and drain net7, with w=0.35u and l=0.24u. Step 7: [subckt=single_ended_low_voltage_cascode_pmos] Add M100 as a MOS transistor with width 4u, and length 0.35u and with bulk gnd!, source Vinn, drain Vinn, gate Voutp. Transistor type is NMOS. Step 8: [subckt=single_ended_low_voltage_cascode_pmos] Change MM1 bulk connection to ctrl_71a6ec. Step 9: [subckt=CR7_1] Substitute RRF with resistor R100 with 10kOhm resistance. Apply all steps in order and output only the final netlist.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_remove",
+        "device": "MM6",
+        "scope_subckt": "single_ended_low_voltage_cascode_pmos"
+      },
+      {
+        "kind": "device_remove",
+        "device": "MM2",
+        "scope_subckt": "LG_npmos"
+      },
+      {
+        "kind": "device_remove",
+        "device": "MM9",
+        "scope_subckt": "single_ended_low_voltage_cascode_pmos"
+      },
+      {
+        "kind": "device_remove",
+        "device": "RR0",
+        "scope_subckt": "CR7_1"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "MM0",
+        "param": "l",
+        "old_value": "500n",
+        "new_value": "1.8e-7",
+        "rule_id": "mos_length",
+        "scope_subckt": "LG_npmos"
+      },
+      {
+        "kind": "device_replace",
+        "old_device": "MM1",
+        "new_device": "M100",
+        "new_device_type": "mos",
+        "nodes": [
+          "net7",
+          "Vbiasn",
+          "gnd!",
+          "gnd!"
+        ],
+        "model": "PMOS",
+        "params": {
+          "w": "0.35u",
+          "l": "0.24u"
+        },
+        "rule_id": "replace_with_mos",
+        "scope_subckt": "CR7_1"
+      },
+      {
+        "kind": "device_add",
+        "device": "M100",
+        "device_type": "mos",
+        "nodes": [
+          "Vinn",
+          "Voutp",
+          "Vinn",
+          "gnd!"
+        ],
+        "model": "NMOS",
+        "params": {
+          "w": "4u",
+          "l": "0.35u"
+        },
+        "rule_id": "add_mos",
+        "scope_subckt": "single_ended_low_voltage_cascode_pmos"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "MM1",
+        "pin_role": "bulk",
+        "old_node": "gnd!",
+        "new_node": "ctrl_71a6ec",
+        "rule_id": "mos_bulk_reconnect_only",
+        "scope_subckt": "single_ended_low_voltage_cascode_pmos"
+      },
+      {
+        "kind": "device_replace",
+        "old_device": "RRF",
+        "new_device": "R100",
+        "new_device_type": "resistor",
+        "nodes": [
+          "vdd!",
+          "Vbiasn"
+        ],
+        "value": "10k",
+        "rule_id": "replace_with_resistor",
+        "scope_subckt": "CR7_1"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "device",
+        "name": "MM6"
+      },
+      {
+        "scope": "device",
+        "name": "MM2"
+      },
+      {
+        "scope": "device",
+        "name": "MM9"
+      },
+      {
+        "scope": "device",
+        "name": "RR0"
+      },
+      {
+        "scope": "device",
+        "name": "MM0"
+      },
+      {
+        "scope": "device",
+        "name": "MM1"
+      },
+      {
+        "scope": "device",
+        "name": "M100"
+      },
+      {
+        "scope": "device",
+        "name": "M100"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "MM1",
+        "pin_role": "bulk"
+      },
+      {
+        "scope": "device",
+        "name": "RRF"
+      },
+      {
+        "scope": "device",
+        "name": "R100"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "device",
+            "name": "MM6"
+          },
+          {
+            "scope": "device",
+            "name": "MM2"
+          },
+          {
+            "scope": "device",
+            "name": "MM9"
+          },
+          {
+            "scope": "device",
+            "name": "RR0"
+          },
+          {
+            "scope": "device",
+            "name": "MM0"
+          },
+          {
+            "scope": "device",
+            "name": "MM1"
+          },
+          {
+            "scope": "device",
+            "name": "M100"
+          },
+          {
+            "scope": "device",
+            "name": "M100"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "MM1",
+            "pin_role": "bulk"
+          },
+          {
+            "scope": "device",
+            "name": "RRF"
+          },
+          {
+            "scope": "device",
+            "name": "R100"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l3"
+    ],
+    "difficulty": "L3",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 4245428907,
+    "sequence": [
+      "device_remove",
+      "device_remove",
+      "device_remove",
+      "device_remove",
+      "parameter_edit",
+      "device_replace",
+      "device_add",
+      "connectivity_edit",
+      "device_replace"
+    ],
+    "num_steps": 9,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace"
+    ],
+    "scope_mode": "subckt_internal",
+    "attempts": 1,
+    "step_scope_subckts": [
+      "single_ended_low_voltage_cascode_pmos",
+      "LG_npmos",
+      "single_ended_low_voltage_cascode_pmos",
+      "CR7_1",
+      "LG_npmos",
+      "CR7_1",
+      "single_ended_low_voltage_cascode_pmos",
+      "single_ended_low_voltage_cascode_pmos",
+      "CR7_1"
+    ]
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

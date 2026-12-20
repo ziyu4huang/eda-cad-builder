@@ -1,0 +1,17 @@
+{
+  "case_id": "2750__T2a__42",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_recognition",
+  "task": "T2a",
+  "source_id": "2750",
+  "source_path": "corpus/db_clean/complex/2750.sp",
+  "target": "M16",
+  "instruction": "Given the netlist below, list the nets connected to each terminal of device `M16`. Return a JSON object with keys \"S\", \"D\", \"G\", \"B\"(does not imply pin order).",
+  "expected": {
+    "D": "net025",
+    "G": "net010",
+    "S": "net023",
+    "B": "vss"
+  },
+  "seed": 42
+}

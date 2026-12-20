@@ -1,0 +1,209 @@
+{
+  "case_id": "medium_compound_013",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/basic_compound_edit_sequence_6step/cases/medium_compound_013/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/basic_compound_edit_sequence_6step/cases/medium_compound_013/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Step 1: Update the netlist so that node IB2 is renamed to neth consistently across all device connections. Step 2: Delete M4. Step 3: Reconnect C3 from VSS to neth. Step 4: Substitute C11 with voltage source V100 using voltage 1.8V. net22 is the positive terminal. Step 5: Set the capacitance of capacitor C9 to 1pF. Step 6: Insert a PMOS device named M100 with source VCONT1, drain IB1, bulk VDD, gate neth, and with w=2e-6 and l=2.4e-7. Apply all steps in order and output only the final netlist.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "node_rename_propagation",
+        "old_node": "IB2",
+        "new_node": "neth",
+        "affected_devices": [
+          "M7",
+          "M6"
+        ]
+      },
+      {
+        "kind": "device_remove",
+        "device": "M4"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "C3",
+        "pin_role": "terminal_2",
+        "old_node": "VSS",
+        "new_node": "neth",
+        "rule_id": "two_terminal_reconnect"
+      },
+      {
+        "kind": "device_replace",
+        "old_device": "C11",
+        "new_device": "V100",
+        "new_device_type": "voltage_source",
+        "nodes": [
+          "net22",
+          "VSS"
+        ],
+        "value": "1.8",
+        "rule_id": "replace_with_voltage_source"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "C9",
+        "param": "value",
+        "old_value": "100f",
+        "new_value": "1p",
+        "rule_id": "capacitor_value"
+      },
+      {
+        "kind": "device_add",
+        "device": "M100",
+        "device_type": "mos",
+        "nodes": [
+          "IB1",
+          "neth",
+          "VCONT1",
+          "VDD"
+        ],
+        "model": "PMOS",
+        "params": {
+          "w": "2e-6",
+          "l": "2.4e-7"
+        },
+        "rule_id": "add_mos"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "node_name",
+        "node": "IB2"
+      },
+      {
+        "scope": "device",
+        "name": "M4"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "C3",
+        "pin_role": "terminal_2"
+      },
+      {
+        "scope": "device",
+        "name": "C11"
+      },
+      {
+        "scope": "device",
+        "name": "V100"
+      },
+      {
+        "scope": "device",
+        "name": "C9"
+      },
+      {
+        "scope": "device",
+        "name": "M100"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "node_name",
+            "node": "IB2"
+          },
+          {
+            "scope": "device",
+            "name": "M4"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "C3",
+            "pin_role": "terminal_2"
+          },
+          {
+            "scope": "device",
+            "name": "C11"
+          },
+          {
+            "scope": "device",
+            "name": "V100"
+          },
+          {
+            "scope": "device",
+            "name": "C9"
+          },
+          {
+            "scope": "device",
+            "name": "M100"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l3"
+    ],
+    "difficulty": "L3",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 2395172942,
+    "sequence": [
+      "rename_propagation",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace",
+      "parameter_edit",
+      "device_add"
+    ],
+    "num_steps": 6,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace",
+      "rename_propagation"
+    ],
+    "scope_mode": "flat",
+    "attempts": 1
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

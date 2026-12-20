@@ -1,0 +1,36 @@
+SYSTEM:
+```
+Judge whether A and B describe the same circuit (connectivity and parameters), not textual similarity. Device/node renaming and statement reordering are non-semantic.
+Answer ONLY yes or no. No punctuation, markdown, or explanation.
+
+```
+
+USER:
+```
+Instruction:
+Are netlist A and netlist B the same circuit? Two netlists are equivalent when their device-net graphs are identical up to renaming of device instances and internal nodes; reordering of statements is also irrelevant. Any change to a connection or a parameter value breaks equivalence. Answer only yes or no.
+
+Netlist A:
+
+
+M2 VOUT1 net14 VDD VDD PMOS W=960n L=180n
+M3 VOUT2 net14 VDD VDD PMOS W=720n L=180n
+M1 VOUT2 VIN2 IB1 VSS NMOS W=2.88u L=1u
+M0 VOUT1 VIN1 IB1 VSS NMOS W=720n L=500n
+R1 VOUT1 net14 15k
+R0 net14 VOUT2 390
+.end
+
+
+Netlist B:
+
+
+MEQ004 n_eq_002 n_eq_004 VDD VDD PMOS W=960n L=180n
+MEQ001 n_eq_001 n_eq_003 n_eq_006 VSS NMOS W=2.88u L=1u
+REQ001 n_eq_004 n_eq_001 390
+MEQ003 n_eq_001 n_eq_004 VDD VDD PMOS W=720n L=180n
+REQ002 n_eq_002 n_eq_004 15k
+MEQ002 n_eq_002 n_eq_005 VDD VSS NMOS W=720n L=500n
+.end
+
+```

@@ -1,0 +1,32 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M7 net12 net12 VSS VSS NMOS W=480n L=360n
+M6 VOUT1 net12 VSS VSS NMOS W=360n L=500n
+M3 VDD VIN1 IB1 VSS NMOS W=480n L=720n
+M1 VDD VIN2 IB2 VSS NMOS W=7.68u L=130n
+R3 IB4 net9 5.6k
+R2 net9 IB3 470
+R0 net9 IB1 12k
+R1 IB2 net9 330
+M2 VOUT1 VREF1 IB5 VDD PMOS W=360n L=720n
+M0 net12 net9 IB5 VDD PMOS W=3.84u L=130n
+M5 VSS VIN1 IB3 VDD PMOS W=5.76u L=130n
+M4 VSS VIN2 IB4 VDD PMOS W=720n L=720n
+.end
+
+Instruction:
+Step 1: Remove R3 only. Step 2: Between VREF1 and IB2 add 10nH inductor L100. Step 3: Move the drain node of M4 to ctrl_1a76de. Step 4: Replace M6 with transistor M100 on source VSS, gate net12, drain VOUT1, bulk VSS, using NMOS, width 0.8u, and length 0.5u. Step 5: Rename node net9 to netz everywhere it appears in device connections. Step 6: Remove device M7. Step 7: Between VDD and VIN1 add I100 as a current source with current 75uA. Negative direction: towards VDD. Step 8: Reconnect only the bulk of M3 to IB3. Step 9: Add resistor R100 with resistance 4.7kOhm, between VIN1 and IB5. Step 10: Change the connection of M5 terminal gate to VSS. Step 11: Delete M2. Step 12: Move the bulk node of M1 to IB4. Output only the final rewritten netlist.
+```

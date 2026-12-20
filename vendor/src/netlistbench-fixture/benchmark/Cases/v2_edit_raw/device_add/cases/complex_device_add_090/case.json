@@ -1,0 +1,81 @@
+{
+  "case_id": "complex_device_add_090",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_device_add",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/device_add/cases/complex_device_add_090/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/device_add/cases/complex_device_add_090/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Add a voltage source V100 between VSS and net32 with 1.2V voltage. Voltage polarity: + at net32.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_add",
+        "device": "V100",
+        "device_type": "voltage_source",
+        "nodes": [
+          "net32",
+          "VSS"
+        ],
+        "value": "1.2"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "entire_artifact",
+    "description": "One new device statement may be inserted before .end."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_existing_statements"
+      }
+    ],
+    "description": "All pre-existing statements must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "device_add",
+      "generated",
+      "tier_basic",
+      "l1",
+      "add_voltage_source"
+    ],
+    "difficulty": "L1",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated device-add case."
+  },
+  "generator": {
+    "base_group": "001",
+    "task_template": "device_add",
+    "strategy": "add_voltage_source",
+    "instruction_variant": 0
+  },
+  "notes": "Generated device-add case using rule add_voltage_source."
+}

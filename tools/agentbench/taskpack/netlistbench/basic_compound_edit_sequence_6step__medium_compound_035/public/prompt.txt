@@ -1,0 +1,32 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M11 net24 VREF1 VSS VSS NMOS W=480n L=180n
+M10 net2 VREF2 VSS VSS NMOS W=3.84u L=360n
+M9 net24 VIN2 VSS VSS NMOS W=1.44u L=130n
+M8 net2 VIN1 VSS VSS NMOS W=1.44u L=360n
+M7 net25 VOUT2 net24 VSS NMOS W=480n L=360n
+M6 net26 VOUT1 net2 VSS NMOS W=1.44u L=180n
+M5 VOUT1 VCLK1 net25 VSS NMOS W=960n L=360n
+M4 VOUT2 VCLK1 net26 VSS NMOS W=1.44u L=180n
+M3 VOUT1 VCLK1 VDD VDD PMOS W=480n L=360n
+M2 VOUT1 VOUT2 VDD VDD PMOS W=1.44u L=360n
+M1 VOUT2 VOUT1 VDD VDD PMOS W=480n L=720n
+M0 VOUT2 VCLK1 VDD VDD PMOS W=1.92u L=130n
+.end
+
+Instruction:
+Step 1: Insert a PMOS device named M100 with source VDD, drain VSS, bulk VDD, gate VREF1, and with w=4u and l=2.4e-7. Step 2: Update the netlist so that node VCLK1 is renamed to netk consistently across all device connections. Step 3: Substitute M11 with MOS transistor M101 with width 8u and length 0.5u NMOS. Connect source to VSS, gate to VREF1, drain to net24 and bulk to VSS. Step 4: Change M6 gate connection to VREF1. Step 5: Update transistor M10 so that W=0.000002. Step 6: Remove M7 only. Output only the final rewritten netlist.
+```

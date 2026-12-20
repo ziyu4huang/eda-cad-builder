@@ -1,0 +1,12 @@
+* medium_connectivity_edit_059
+* source_path=corpus/db/medium/566.sp
+M4 net5 VCLK1 net6 VDD PMOS W=720n L=720n
+M6 LOGICQ1 net6 VDD VDD PMOS W=960n L=720n
+M3 net6 net3 VDD VDD PMOS W=3.84u L=720n
+M0 net3 LOGICD1 VDD VDD PMOS W=7.68u L=360n
+M7 LOGICQ1 net5 VSS VSS NMOS W=5.76u L=250n
+M5 net5 net2 VSS VSS NMOS W=720n L=250n
+M2 net2 LOGICD1 VSS VSS NMOS W=360n L=720n
+M1 net3 VCLK1 net2 VSS NMOS W=3.84u L=360n
+C0 LOGICQ1 VSS 20f
+.end

@@ -1,0 +1,87 @@
+{
+  "case_id": "medium_subckt_port_swap_059",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_subckt_port_swap",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_port_swap/cases/medium_subckt_port_swap_059/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_port_swap/cases/medium_subckt_port_swap_059/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "In the .subckt LG_nmos definition line, swap the positions of port Biasp and port Vbiasn in the port list. Update all X-instance calls of LG_nmos accordingly. Do not change any device statements inside the subckt body. Do not modify any other statement.\nOutput must be a complete netlist ending with .end and preserving all non-target statements verbatim.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "subckt_port_swap",
+        "subckt_name": "LG_nmos",
+        "port_a": "Biasp",
+        "port_b": "Vbiasn",
+        "affected_instance_count": 1
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "subckt_ports",
+        "name": "LG_nmos"
+      },
+      {
+        "scope": "subckt_instance_nodes",
+        "name": "LG_nmos"
+      }
+    ],
+    "description": "Only the selected subckt port order and its instance call sites may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_target_subckt_ports_and_instances"
+      }
+    ],
+    "description": "All non-target statements and connections must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "subckt_port_swap",
+      "generated",
+      "tier_basic",
+      "l2"
+    ],
+    "difficulty": "L2",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated subckt-port-swap case."
+  },
+  "generator": {
+    "base_group": "subckt_seed",
+    "task_template": "subckt_port_swap",
+    "strategy": "swap_ports",
+    "instruction_variant": 1
+  },
+  "notes": "Swapped ports Biasp and Vbiasn in LG_nmos and swapped corresponding instance nodes."
+}

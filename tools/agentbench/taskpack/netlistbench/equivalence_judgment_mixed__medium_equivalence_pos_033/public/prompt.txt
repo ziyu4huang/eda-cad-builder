@@ -1,0 +1,56 @@
+SYSTEM:
+```
+Judge whether A and B describe the same circuit (connectivity and parameters), not textual similarity. Device/node renaming and statement reordering are non-semantic.
+Answer ONLY yes or no. No punctuation, markdown, or explanation.
+
+```
+
+USER:
+```
+Instruction:
+Are netlist A and netlist B the same circuit? Two netlists are equivalent when their device-net graphs are identical up to renaming of device instances and internal nodes; reordering of statements is also irrelevant. Any change to a connection or a parameter value breaks equivalence. Answer only yes or no.
+
+Netlist A:
+
+
+M0 VOUT1 net12 VSS VSS NMOS W=3.84u L=130n
+M1 net12 net12 VSS VSS NMOS W=3.84u L=180n
+M2 VOUT1 net12 net10 net14 PMOS W=1.44u L=180n
+M3 net12 VSS net10 net14 PMOS W=3.84u L=720n
+M4 net10 net1004 VDD VDD PMOS W=7.68u L=720n
+M5 net1004 VB1 VSS VSS NMOS W=720n L=360n
+M6 VB1 VB1 VSS VSS NMOS W=720n L=500n
+M7 net1004 net1004 VDD VDD PMOS W=720n L=360n
+M8 VB1 net1006 VDD VDD PMOS W=5.76u L=180n
+R0 VDD net6 39k
+R1 net1006 VSS 1k
+M9 net1006 net1006 net6 VDD PMOS W=1.92u L=180n
+M10 VIN1 VCLK1 net11 VSS NMOS W=480n L=720n
+M11 net11 VCLK2 net12 VSS NMOS W=960n L=720n
+C0 net12 VOUT1 20f
+C1 net11 VSS 2p
+.end
+
+
+Netlist B:
+
+
+MEQ010 n_eq_003 n_eq_003 VSS VSS NMOS W=3.84u L=180n
+MEQ001 n_eq_006 n_eq_006 VDD VDD PMOS W=720n L=360n
+MEQ002 n_eq_005 n_eq_001 VDD VDD PMOS W=5.76u L=180n
+CEQ002 n_eq_003 n_eq_010 20f
+MEQ011 n_eq_007 n_eq_004 n_eq_003 VSS NMOS W=960n L=720n
+MEQ009 n_eq_006 n_eq_005 VSS VSS NMOS W=720n L=360n
+MEQ008 n_eq_012 n_eq_008 n_eq_007 VSS NMOS W=480n L=720n
+REQ002 VDD n_eq_002 39k
+CEQ001 n_eq_007 VSS 2p
+MEQ005 n_eq_011 n_eq_006 VDD VDD PMOS W=7.68u L=720n
+MEQ003 n_eq_010 n_eq_003 VSS VSS NMOS W=3.84u L=130n
+MEQ004 n_eq_010 n_eq_003 n_eq_011 n_eq_009 PMOS W=1.44u L=180n
+REQ001 n_eq_001 VSS 1k
+MEQ007 n_eq_001 n_eq_001 n_eq_002 VDD PMOS W=1.92u L=180n
+MEQ012 n_eq_005 n_eq_005 VSS VSS NMOS W=720n L=500n
+MEQ006 n_eq_003 VSS n_eq_011 n_eq_009 PMOS W=3.84u L=720n
+.end
+
+```

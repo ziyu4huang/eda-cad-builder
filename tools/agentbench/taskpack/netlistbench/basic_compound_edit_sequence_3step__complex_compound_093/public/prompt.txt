@@ -1,0 +1,49 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 net17 VDD VDD PMOS W=720n L=250n
+M1 net17 net17 VDD VDD PMOS W=3.84u L=180n
+M2 net9 net12 net13 net22 PMOS W=5.76u L=1u
+M3 net15 VSS net13 net22 PMOS W=720n L=500n
+M4 net13 net1004 VDD VDD PMOS W=720n L=1u
+M5 VOUT1 net9 VSS VSS NMOS W=5.76u L=720n
+M6 net17 net15 VSS VSS NMOS W=960n L=500n
+M7 net9 net9 VSS VSS NMOS W=7.68u L=250n
+M8 net15 net15 VSS VSS NMOS W=3.84u L=720n
+M9 net1004 VB1 VSS VSS NMOS W=1.92u L=130n
+M10 VB1 VB1 VSS VSS NMOS W=3.84u L=1u
+M11 neta net1007 VSS VSS NMOS W=480n L=250n
+M12 net1004 net1004 VDD VDD PMOS W=720n L=130n
+M13 VB1 neta VDD VDD PMOS W=960n L=130n
+M14 neta neta VDD VDD PMOS W=2.88u L=180n
+M15 net023 net024 net1007 VSS NMOS W=7.68u L=130n
+M16 net025 net010 net023 VSS NMOS W=1.44u L=360n
+M17 net024 net024 net023 VSS NMOS W=7.68u L=1u
+M18 net010 net010 net025 VSS NMOS W=960n L=250n
+M19 net1007 net1007 VSS VSS NMOS W=1.92u L=180n
+M20 VB2 net025 VSS VSS NMOS W=7.68u L=720n
+M21 net024 VB2 VDD VDD PMOS W=960n L=360n
+M22 net010 VB2 VDD VDD PMOS W=7.68u L=500n
+M23 net1007 VB2 VDD VDD PMOS W=3.84u L=130n
+M24 VB2 VB2 VDD VDD PMOS W=720n L=130n
+M25 VIN1 VCLK1 net11 VSS NMOS W=720n L=250n
+M26 net11 VCLK2 net12 VSS NMOS W=720n L=180n
+C0 net12 VOUT1 10p
+C1 net11 VSS 5p
+.end
+
+Instruction:
+Step 1: Between VCLK1 and net12 add I100 as a current source with current 35uA. Negative direction: towards VCLK1. Step 2: Set the width of M23 to 2u. Step 3: Move the gate node of M0 to ctrl_e67e70. Return only the resulting SPICE netlist (no explanation).
+```

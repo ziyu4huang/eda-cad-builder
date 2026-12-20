@@ -1,0 +1,46 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net9 net9 VSS VSS NMOS W=1.92u L=360n
+M1 net8 net9 VSS VSS NMOS W=720n L=130n
+M2 net20 VREF1 net16 VSS NMOS W=3.84u L=250n
+M3 net11 net20 net16 VSS NMOS W=5.76u L=180n
+M4 net16 net1005 VSS VSS NMOS W=2.88u L=500n
+M5 net9 net11 VDD VDD PMOS W=1.92u L=500n
+M6 net8 net20 VDD VDD PMOS W=1.92u L=1u
+M7 net20 net20 VDD VDD PMOS W=7.68u L=360n
+M8 net11 net11 VDD VDD PMOS W=2.88u L=130n
+M9 net1005 net1005 VSS VSS NMOS W=3.84u L=130n
+M10 VB1 net1007 VSS VSS NMOS W=3.84u L=360n
+M11 net1005 VB1 VDD VDD PMOS W=720n L=1u
+M12 VB1 VB1 VDD VDD PMOS W=2.88u L=360n
+M13 VB2 net1007 VSS VSS NMOS W=5.76u L=720n
+M14 net1007 net1007 VSS VSS NMOS W=480n L=500n
+M15 VB2 VB2 VDD VDD PMOS W=720n L=130n
+M16 net1007 VB2 VDD VDD PMOS W=1.92u L=130n
+M17 net21 net8 VOUT1 VDD PMOS W=3.84u L=1u
+M18 VOUT1 net12 VDD VDD PMOS W=1.44u L=360n
+M19 net12 VB4 VDD VDD PMOS W=1.44u L=180n
+M20 net21 VB3 VSS VSS NMOS W=3.84u L=180n
+M21 net12 VB5 net21 VSS NMOS W=960n L=180n
+R0 net20 VSS 1.2k
+R1 VOUT1 net20 39k
+C0 net8 VSS 50f
+C1 net12 VOUT1 200f
+.end
+
+Instruction:
+Set the resistance of resistor R0 to 2e+4Ohm.
+```

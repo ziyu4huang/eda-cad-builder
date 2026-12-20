@@ -1,0 +1,16 @@
+* medium_rename_propagation_056
+* source_path=corpus/db/medium/826.sp
+R0 VDD netn 12k
+M11 net47 VIN1 VSS VSS NMOS W=720n L=250n
+M10 netn net43 net47 VSS NMOS W=5.76u L=500n
+M9 net53 net47 IB1 VSS NMOS W=360n L=130n
+M8 net50 VB4 IB1 VSS NMOS W=960n L=360n
+M5 net43 VB2 net55 VSS NMOS W=960n L=130n
+M4 net51 VB2 net54 VSS NMOS W=720n L=130n
+M7 net55 net51 VSS VSS NMOS W=3.84u L=130n
+M6 net54 net51 VSS VSS NMOS W=7.68u L=360n
+M0 net50 VB3 VDD VDD PMOS W=5.76u L=250n
+M1 net53 VB3 VDD VDD PMOS W=1.92u L=500n
+M3 net43 VB1 net53 VDD PMOS W=3.84u L=720n
+M2 net51 VB1 net50 VDD PMOS W=360n L=130n
+.end

@@ -1,0 +1,8 @@
+* simple_equivalence_neg_005
+* source_path=corpus/db/simple/556.sp
+M5 VOUT1 LOGICB1 IB1 VSS NMOS W=480n L=720n
+M6 VOUT2 VB1 IB1 VSS NMOS W=3.84u L=500n
+M0 VOUT1 LOGICA1 IB1 VSS NMOS W=480n L=360n
+R0 VDD VOUT1 8.2k
+R1 VDD VOUT2 8.2k
+.end

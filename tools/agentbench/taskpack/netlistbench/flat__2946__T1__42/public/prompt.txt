@@ -1,0 +1,38 @@
+SYSTEM:
+```
+You read circuit netlists and answer structured-recognition questions.
+Return only a single JSON object. Do not include any prose, explanations, or markdown code fences in your response.
+```
+
+USER:
+```
+Netlist:
+```spice
+* AnalogGenie circuit id=2946
+M0 VOUT1 net1005 VSS VSS NMOS W=480n L=130n
+M1 net011 VSS net16 VSS NMOS W=7.68u L=360n
+M2 net07 net12 net16 VSS NMOS W=480n L=130n
+M3 net16 net1005 VSS VSS NMOS W=960n L=360n
+M4 net011 net07 VDD VDD PMOS W=7.68u L=130n
+M5 net07 net07 VDD VDD PMOS W=5.76u L=500n
+M6 VOUT1 net011 VDD VDD PMOS W=360n L=720n
+C0 VOUT1 net011 2p
+M7 net1005 net1005 VSS VSS NMOS W=5.76u L=500n
+M8 VB1 net1007 VSS VSS NMOS W=3.84u L=130n
+M9 net1005 VB1 VDD VDD PMOS W=1.92u L=180n
+M10 VB1 VB1 VDD VDD PMOS W=1.44u L=500n
+R0 net1007 VSS 1k
+M11 VB2 net12 net1007 VSS NMOS W=5.76u L=130n
+M12 net12 net1007 VSS VSS NMOS W=480n L=130n
+M13 VB2 VB2 VDD VDD PMOS W=360n L=1u
+M14 net12 VB2 VDD VDD PMOS W=3.84u L=130n
+M15 VIN1 VCLK1 net11 VSS NMOS W=480n L=500n
+M16 net11 VCLK2 net12 VSS NMOS W=2.88u L=130n
+C1 net12 VOUT1 100f
+C2 net11 VSS 100f
+.end
+```
+
+Question:
+Given the netlist below, what are the parameters of device `M14`? Return a JSON object whose keys are parameter names and whose values are their values exactly as they appear. Example: {"W": "2u", "L": "180n"}.
+```

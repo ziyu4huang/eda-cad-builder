@@ -1,0 +1,35 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 net38 VSS VSS NMOS W=3.84u L=250n
+M1 net38 net35 VSS VSS NMOS W=5.76u L=720n
+M2 net35 net35 VSS VSS NMOS W=2.88u L=250n
+M3 VOUT1 net1004 VDD VDD PMOS W=720n L=1u
+M4 net33 net1004 VDD VDD PMOS W=5.76u L=250n
+M5 net38 VIN2 net33 net39 PMOS W=720n L=720n
+M6 net35 VIN1 net33 net39 PMOS W=7.68u L=130n
+C0 VOUT1 net38 10f
+M7 net1004 net1007 VSS VSS NMOS W=1.44u L=180n
+M8 net1004 net1004 VDD VDD PMOS W=1.92u L=500n
+M9 net1007 net1007 VSS VSS NMOS W=7.68u L=500n
+M10 net10 net1007 VSS VSS NMOS W=3.84u L=720n
+M11 net1007 net10 VDD VDD PMOS W=7.68u L=1u
+R0 VDD net1007 3.3k
+R1 VDD net10 68k
+.end
+
+Instruction:
+Step 1: Remove device R0. Step 2: Change M7 bulk connection to net1007. Step 3: Insert a 47nH inductor named L100 between VOUT1 and net38. Step 4: Delete M0. Step 5: Remove M10 and insert PMOS device M100 connected to gate net1007, source VSS, bulk VSS and drain net10, with w=1u and l=0.24u. Step 6: Change the width of transistor M5 to 2e-6. Step 7: Change the connection of M9 terminal bulk to VIN1. Step 8: Set the width of M8 to 0.000002. Step 9: Update transistor M6 so that L=0.18u. Step 10: Remove R1 only. Step 11: Change the width of transistor M1 to 0.000001. Step 12: Change M4 bulk connection to ctrl_a7354a. Step 13: Delete M2. Step 14: Delete C0. Step 15: Add current source I100 with current 20uA from net1004 to 0. Output only the final rewritten netlist.
+```

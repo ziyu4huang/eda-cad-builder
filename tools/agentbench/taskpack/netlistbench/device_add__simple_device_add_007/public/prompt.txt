@@ -1,0 +1,23 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+R1 net6 VIN1 2.7k
+R0 VDD VOUT1 390
+M0 VOUT1 VB1 net6 VSS NMOS W=5.76u L=360n
+.end
+
+Instruction:
+Add 5e-5A I100 as a current source between net6 and VSS. Positive direction: towards net6.
+```

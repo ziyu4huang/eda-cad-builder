@@ -1,0 +1,32 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M5 net21 VRF2 IB1 VSS NMOS W=360n L=500n
+M4 net17 VRF1 IB1 VSS NMOS W=960n L=1u
+M3 VOUT1 VLO2 net21 VSS NMOS W=1.92u L=500n
+M2 VOUT2 VLO1 net21 VSS NMOS W=720n L=180n
+M1 VOUT2 VLO2 net17 VSS NMOS W=7.68u L=1u
+M0 VOUT1 VLO1 net17 VSS NMOS W=1.92u L=130n
+R5 VB1 VLO2 1.2k
+R4 VLO1 VB1 100k
+R3 VB2 VRF2 22k
+R2 VRF1 VB2 1.8k
+R1 VDD VOUT2 270
+R0 VDD VOUT1 68k
+.end
+
+Instruction:
+Step 1: Add 35uA I100 as a current source between VLO1 and net21. Positive direction: towards VLO1. Step 2: Change M4 bulk connection to IB1. Step 3: Change the length of transistor M1 to 0.00000035. Step 4: Remove M0 only. Step 5: Substitute R5 with current source I101 using current 5e-5A. Positive direction: towards VLO2. Step 6: Reconnect the source of M2 to VDD. Step 7: Add a voltage source V100 between VLO2 and VRF2 with 0.6V voltage. Voltage polarity: + at VRF2. Step 8: Change the connection of M5 terminal bulk to VB1. Step 9: Change resistor R2 to 4.7kOhm resistance. Return only the resulting SPICE netlist (no explanation).
+```

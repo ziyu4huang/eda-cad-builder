@@ -1,0 +1,24 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M1 IB1 VIN1 VDD VDD PMOS W=3.84u L=1u
+M4 VOUT1 VB2 net07 VDD PMOS W=3.84u L=130n
+M5 net07 VB3 VDD VDD PMOS W=720n L=360n
+M2 VOUT1 VB1 IB1 VSS NMOS W=360n L=130n
+.end
+
+Instruction:
+Rename node IB1 to netq everywhere it appears in device connections.
+```

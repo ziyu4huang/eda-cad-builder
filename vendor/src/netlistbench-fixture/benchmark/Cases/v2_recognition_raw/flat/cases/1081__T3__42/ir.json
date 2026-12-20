@@ -1,0 +1,121 @@
+{
+  "format": "spice_ir_v0",
+  "devices": {
+    "M1": {
+      "kind": "mos",
+      "name": "M1",
+      "nodes": [
+        "net16",
+        "net6",
+        "net15",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "1.44u",
+          "numeric": "0.00000144"
+        },
+        "l": {
+          "raw": "250n",
+          "numeric": "2.5E-7"
+        }
+      }
+    },
+    "M0": {
+      "kind": "mos",
+      "name": "M0",
+      "nodes": [
+        "vout1",
+        "vb1",
+        "net16",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "5.76u",
+          "numeric": "0.00000576"
+        },
+        "l": {
+          "raw": "500n",
+          "numeric": "5E-7"
+        }
+      }
+    },
+    "L4": {
+      "kind": "inductor",
+      "name": "L4",
+      "nodes": [
+        "vin1",
+        "net6"
+      ],
+      "value": {
+        "raw": "1n",
+        "numeric": "1E-9"
+      }
+    },
+    "L3": {
+      "kind": "inductor",
+      "name": "L3",
+      "nodes": [
+        "net12",
+        "vss"
+      ],
+      "value": {
+        "raw": "33n",
+        "numeric": "3.3E-8"
+      }
+    },
+    "L2": {
+      "kind": "inductor",
+      "name": "L2",
+      "nodes": [
+        "net15",
+        "net12"
+      ],
+      "value": {
+        "raw": "1n",
+        "numeric": "1E-9"
+      }
+    },
+    "L1": {
+      "kind": "inductor",
+      "name": "L1",
+      "nodes": [
+        "vdd",
+        "vb1"
+      ],
+      "value": {
+        "raw": "22n",
+        "numeric": "2.2E-8"
+      }
+    },
+    "L0": {
+      "kind": "inductor",
+      "name": "L0",
+      "nodes": [
+        "vb1",
+        "vout1"
+      ],
+      "value": {
+        "raw": "6.8n",
+        "numeric": "6.8E-9"
+      }
+    },
+    "C0": {
+      "kind": "capacitor",
+      "name": "C0",
+      "nodes": [
+        "net6",
+        "net12"
+      ],
+      "value": {
+        "raw": "10f",
+        "numeric": "1E-14"
+      }
+    }
+  },
+  "directives": [],
+  "subckts": {}
+}

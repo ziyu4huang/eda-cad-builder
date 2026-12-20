@@ -1,0 +1,45 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT fully_differential_cascode_pmos Vbiasn1 Vbiasn2 Vbiasp Vinn Vinp
+MM1 Voutp2 Vbiasn2 net17 gnd! NMOS W=3.84u L=250n
+MM0 Voutp1 Vbiasn2 net18 gnd! NMOS W=5.76u L=130n
+MM9 net18 Vbiasn1 gnd! gnd! NMOS W=2.88u L=500n
+MM8 net17 Vbiasn1 gnd! gnd! NMOS W=1.44u L=1u
+MM5 net13 Vbiasp vdd! vdd! PMOS W=1.92u L=360n
+MM7 Voutp1 Vinn net13 net20 PMOS W=2.88u L=720n
+MM6 Voutp2 Vinp net13 net20 PMOS W=360n L=250n
+.ENDS
+.SUBCKT LG_load_biasn Vbiasn1 Vbiasn2 Biasp
+MM15 Vbiasn2 Vbiasn2 Vbiasn1 gnd! NMOS W=7.68u L=180n
+MM13 Vbiasn1 Vbiasn1 gnd! gnd! NMOS W=2.88u L=130n
+MM14 Vbiasn2 Biasp vdd! vdd! PMOS W=960n L=180n
+.ENDS
+.SUBCKT CR3_2 Vbiasn Vbiasp
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=3.84u L=500n
+MM1 Vbiasn Vbiasp vdd! vdd! PMOS W=7.68u L=720n
+RR0 net15 gnd! 6.8k
+MM0 Vbiasn Vbiasn gnd! gnd! NMOS W=720n L=250n
+MM2 Vbiasp Vbiasn net15 gnd! NMOS W=480n L=360n
+.ENDS
+xiota LG_Vbiasn1 LG_Vbiasn2 LG_Vbiasp Vinn Vinp fully_differential_cascode_pmos
+xiLG_load_biasn Biasp LG_Vbiasn1 LG_Vbiasn2 LG_load_biasn
+xibCR3_2 Biasn Biasp CR3_2
+.end
+
+Instruction:
+In the .subckt LG_load_biasn header, swap Vbiasn1 and Biasp in the port list. Update every X-instance call of LG_load_biasn as needed. The device connections inside the subckt body must not change. Do not modify any other statement.
+Output must be a complete netlist ending with .end and preserving all non-target statements verbatim.
+```

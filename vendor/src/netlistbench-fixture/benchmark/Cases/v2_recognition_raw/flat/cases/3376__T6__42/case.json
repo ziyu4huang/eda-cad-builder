@@ -1,0 +1,23 @@
+{
+  "case_id": "3376__T6__42",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_recognition",
+  "task": "T6",
+  "source_id": "3376",
+  "source_path": "corpus/db_clean/medium/3376.sp",
+  "target": {
+    "device": "M2",
+    "terminal": "D",
+    "via_net": "net13"
+  },
+  "instruction": "Given the netlist below, find all neighbor devices/pins connected directly to `M2:D`.\n\nReturn JSON in this format:\n{\"device\": \"M2\", \"terminal\": \"D\", \"neighbors\": [...]}\n\nNeighbor format:\n- Directly connected means another device pin shares the same net as the queried pin.\n- MOSFET/BJT pins: use `<device>:<pin>` where the pin touches the shared net. MOS pins: S/D/B/G. BJT pins: B/E/C. (does not imply pin order)\n- Resistors, capacitors, inductors, diodes, voltage sources, and current sources: use `<device>` only.\n- Exclude `M2:D` itself.\n- If one MOSFET/BJT touches the shared net through multiple pins, list each pin separately.\n\nExample:\n{\"device\": \"M1\", \"terminal\": \"D\", \"neighbors\": [\"M2:G\", \"R1\"]}",
+  "expected": {
+    "device": "M2",
+    "terminal": "D",
+    "neighbors": [
+      "M0:S",
+      "M1:S"
+    ]
+  },
+  "seed": 42
+}

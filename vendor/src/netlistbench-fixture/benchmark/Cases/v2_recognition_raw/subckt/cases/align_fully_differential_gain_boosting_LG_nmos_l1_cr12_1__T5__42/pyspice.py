@@ -1,0 +1,63 @@
+from PySpice.Spice.Netlist import Circuit
+from PySpice.Spice.Netlist import SubCircuitFactory
+
+circuit = Circuit('align_fully_differential_gain_boosting_LG_nmos_l1_cr12_1')
+
+class subckt_cr12_1(SubCircuitFactory):
+    __name__ = 'cr12_1'
+    __nodes__ = ('vbiasn',)
+    def __init__(self):
+        super().__init__()
+        self.M('M0', 'vbiasn', 'vbiasn', 'gnd!', 'gnd!', 'nmos', l='250n', w='3.84u')
+        self.M('M1', 'net10', 'vbiasn', 'gnd!', 'gnd!', 'nmos', l='500n', w='960n')
+        self.M('M2', 'vbiasn', 'net10', 'vdd!', 'vdd!', 'pmos', l='1u', w='480n')
+        self.R('RF', 'vdd!', 'vbiasn', '47k')
+        self.R('R0', 'vdd!', 'net10', '100k')
+
+class subckt_fully_differential(SubCircuitFactory):
+    __name__ = 'fully_differential'
+    __nodes__ = ('vinn', 'vinp', 'voutn', 'voutp')
+    def __init__(self):
+        super().__init__()
+        self.M('M1', 'voutn', 'vbiasp', 'vdd!', 'vdd!', 'pmos', l='500n', w='1.44u')
+        self.M('M2', 'voutp', 'vbiasp', 'vdd!', 'vdd!', 'pmos', l='500n', w='7.68u')
+        self.M('M4', 'net14', 'vbiasn', 'gnd!', 'gnd!', 'nmos', l='250n', w='7.68u')
+        self.M('M3', 'voutn', 'vinp', 'net14', 'gnd!', 'nmos', l='500n', w='1.92u')
+        self.M('M0', 'voutp', 'vinn', 'net14', 'gnd!', 'nmos', l='500n', w='1.44u')
+
+class subckt_fully_differential_gain_boosting(SubCircuitFactory):
+    __name__ = 'fully_differential_gain_boosting'
+    __nodes__ = ('vbiasn', 'vbiasp', 'vinn', 'vinp', 'voutn', 'voutp')
+    def __init__(self):
+        super().__init__()
+        self.M('M8', 'voutn', 'net22', 'net23', 'gnd!', 'nmos', l='250n', w='2.88u')
+        self.M('M7', 'voutp', 'net19', 'net21', 'gnd!', 'nmos', l='500n', w='720n')
+        self.M('M3', 'net23', 'vinp', 'net15', 'gnd!', 'nmos', l='360n', w='5.76u')
+        self.M('M0', 'net21', 'vinn', 'net15', 'gnd!', 'nmos', l='180n', w='2.88u')
+        self.M('M4', 'net15', 'vbiasn', 'gnd!', 'gnd!', 'nmos', l='360n', w='960n')
+        self.M('M6', 'voutn', 'net24', 'net25', 'vdd', 'pmos', l='500n', w='720n')
+        self.M('M5', 'voutp', 'net20', 'net12', 'vdd', 'pmos', l='500n', w='1.92u')
+        self.M('M1', 'net25', 'vbiasp', 'vdd!', 'vdd!', 'pmos', l='130n', w='720n')
+        self.M('M2', 'net12', 'vbiasp', 'vdd!', 'vdd!', 'pmos', l='250n', w='5.76u')
+        self.X('I3', 'fully_differential', 'net12', 'net25', 'net24', 'net20', '/')
+        self.X('I1', 'fully_differential', 'net23', 'net21', 'net19', 'net22', '/')
+
+class subckt_lg_nmos_l1(SubCircuitFactory):
+    __name__ = 'lg_nmos_l1'
+    __nodes__ = ('biasn', 'vbiasn', 'vbiasp')
+    def __init__(self):
+        super().__init__()
+        self.M('M2', 'vbiasn', 'vbiasn', 'gnd!', 'gnd!', 'nmos', l='360n', w='1.92u')
+        self.M('M10', 'vbiasp', 'biasn', 'gnd!', 'gnd!', 'nmos', l='130n', w='360n')
+        self.M('M1', 'vbiasn', 'vbiasp', 'vdd!', 'vdd!', 'pmos', l='180n', w='480n')
+        self.M('M0', 'vbiasp', 'vbiasp', 'vdd!', 'vdd!', 'pmos', l='250n', w='1.44u')
+
+circuit.subcircuit(subckt_cr12_1())
+circuit.subcircuit(subckt_fully_differential())
+circuit.subcircuit(subckt_fully_differential_gain_boosting())
+circuit.subcircuit(subckt_lg_nmos_l1())
+
+circuit.X('IOTA', 'fully_differential_gain_boosting', 'lg_vbiasn', 'lg_vbiasp', 'vinn', 'vinp', 'voutn', 'voutp')
+circuit.X('ILG_NMOS_L1', 'lg_nmos_l1', 'biasn', 'lg_vbiasn', 'lg_vbiasp')
+circuit.X('IBCR12_1', 'cr12_1', 'biasn')
+

@@ -1,0 +1,202 @@
+{
+  "case_id": "medium_subckt_internal_compound_059",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_6step/cases/medium_subckt_internal_compound_059/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_6step/cases/medium_subckt_internal_compound_059/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=single_ended_low_voltage_cascode_pmos] Reconnect the bulk of MM5 to net11. Step 2: [subckt=CR7_1] Update transistor MM1 so that W=0.0000005. Step 3: [subckt=CR7_1] Update RR1 so that its resistance is 2e+4Ohm. Step 4: [subckt=single_ended_low_voltage_cascode_pmos] Move the drain node of MM7 to ctrl_f61404. Step 5: [subckt=CR7_1] Remove RRF only. Step 6: [subckt=LG_nmos_l1] Change the length of transistor MM0 to 0.00000035. Return only the resulting SPICE netlist (no explanation).",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_pin_reconnect",
+        "device": "MM5",
+        "pin_role": "bulk",
+        "old_node": "vdd!",
+        "new_node": "net11",
+        "rule_id": "mos_pin_reconnect",
+        "scope_subckt": "single_ended_low_voltage_cascode_pmos"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "MM1",
+        "param": "w",
+        "old_value": "960n",
+        "new_value": "0.0000005",
+        "rule_id": "mos_width",
+        "scope_subckt": "CR7_1"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "RR1",
+        "param": "value",
+        "old_value": "82k",
+        "new_value": "2e+4",
+        "rule_id": "resistor_value",
+        "scope_subckt": "CR7_1"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "MM7",
+        "pin_role": "drain",
+        "old_node": "Voutp",
+        "new_node": "ctrl_f61404",
+        "rule_id": "mos_pin_reconnect",
+        "scope_subckt": "single_ended_low_voltage_cascode_pmos"
+      },
+      {
+        "kind": "device_remove",
+        "device": "RRF",
+        "scope_subckt": "CR7_1"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "MM0",
+        "param": "l",
+        "old_value": "180n",
+        "new_value": "0.00000035",
+        "rule_id": "mos_length",
+        "scope_subckt": "LG_nmos_l1"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "instance_pin",
+        "instance_id": "MM5",
+        "pin_role": "bulk"
+      },
+      {
+        "scope": "device",
+        "name": "MM1"
+      },
+      {
+        "scope": "device",
+        "name": "RR1"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "MM7",
+        "pin_role": "drain"
+      },
+      {
+        "scope": "device",
+        "name": "RRF"
+      },
+      {
+        "scope": "device",
+        "name": "MM0"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "instance_pin",
+            "instance_id": "MM5",
+            "pin_role": "bulk"
+          },
+          {
+            "scope": "device",
+            "name": "MM1"
+          },
+          {
+            "scope": "device",
+            "name": "RR1"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "MM7",
+            "pin_role": "drain"
+          },
+          {
+            "scope": "device",
+            "name": "RRF"
+          },
+          {
+            "scope": "device",
+            "name": "MM0"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l3"
+    ],
+    "difficulty": "L3",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 3350431612,
+    "sequence": [
+      "connectivity_edit",
+      "parameter_edit",
+      "parameter_edit",
+      "connectivity_edit",
+      "device_remove",
+      "parameter_edit"
+    ],
+    "num_steps": 6,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace"
+    ],
+    "scope_mode": "subckt_internal",
+    "attempts": 1,
+    "step_scope_subckts": [
+      "single_ended_low_voltage_cascode_pmos",
+      "CR7_1",
+      "CR7_1",
+      "single_ended_low_voltage_cascode_pmos",
+      "CR7_1",
+      "LG_nmos_l1"
+    ]
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

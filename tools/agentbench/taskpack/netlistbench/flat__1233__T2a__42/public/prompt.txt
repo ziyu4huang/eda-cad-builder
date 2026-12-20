@@ -1,0 +1,59 @@
+SYSTEM:
+```
+You read circuit netlists and answer structured-recognition questions.
+Return only a single JSON object. Do not include any prose, explanations, or markdown code fences in your response.
+```
+
+USER:
+```
+Netlist:
+```spice
+* AnalogGenie circuit id=1233
+M0 net28 net35 net12 net22 PMOS W=7.68u L=720n
+M1 net29 VREF1 net12 net22 PMOS W=1.44u L=1u
+M2 net12 VB1 VDD VDD PMOS W=7.68u L=720n
+M3 net16 VB2 net25 VDD PMOS W=1.92u L=500n
+M4 net38 VB2 net24 VDD PMOS W=5.76u L=130n
+M5 net25 net16 VDD VDD PMOS W=1.92u L=360n
+M6 net24 net16 VDD VDD PMOS W=1.44u L=500n
+M7 net29 net1001 VSS VSS NMOS W=360n L=250n
+M8 net28 net1001 VSS VSS NMOS W=480n L=360n
+M9 net16 net1003 net29 VSS NMOS W=360n L=1u
+M10 net38 net1003 net28 VSS NMOS W=1.44u L=720n
+M11 net1003 net1003 net1001 VSS NMOS W=720n L=180n
+M12 net1001 net1001 VSS VSS NMOS W=3.84u L=250n
+M13 net1003 net1006 VDD VDD PMOS W=1.92u L=130n
+M14 net023 net024 VB3 VSS NMOS W=360n L=130n
+M15 net025 net010 net023 VSS NMOS W=1.92u L=180n
+M16 net024 net024 net023 VSS NMOS W=5.76u L=180n
+M17 net010 net010 net025 VSS NMOS W=3.84u L=130n
+M18 VB3 VB3 VSS VSS NMOS W=720n L=250n
+M19 net1006 net025 VSS VSS NMOS W=7.68u L=250n
+M20 net024 net1006 VDD VDD PMOS W=7.68u L=130n
+M21 net010 net1006 VDD VDD PMOS W=480n L=130n
+M22 VB3 net1006 VDD VDD PMOS W=1.92u L=500n
+M23 net1006 net1006 VDD VDD PMOS W=480n L=180n
+M24 net33 net18 net014 net014 PMOS W=3.84u L=500n
+M25 net18 net18 net014 net014 PMOS W=2.88u L=720n
+M26 net27 net38 net014 net014 PMOS W=2.88u L=360n
+M27 net20 VCONT5 VOUT1 VOUT1 PMOS W=960n L=720n
+M28 net15 VCONT3 VIN1 VIN1 PMOS W=1.92u L=720n
+M29 net33 VCONT2 VIN1 VIN1 PMOS W=480n L=500n
+M30 net014 VCONT1 VIN1 VIN1 PMOS W=480n L=1u
+C0 VOUT1 VSS 50f
+C1 VOUT1 net36 100f
+C2 net33 net15 10f
+L0 net33 net20 1n
+M31 net27 VB4 VSS VSS NMOS W=7.68u L=500n
+M32 net18 net27 VSS VSS NMOS W=1.44u L=250n
+M33 net27 net27 VSS VSS NMOS W=3.84u L=1u
+M34 net20 VCONT4 VSS VSS NMOS W=7.68u L=360n
+R0 net35 VSS 4.7k
+R1 VOUT1 net35 8.2k
+D0 net36 net15 DIODE
+.end
+```
+
+Question:
+Given the netlist below, list the nets connected to each terminal of device `M9`. Return a JSON object with keys "S", "D", "G", "B"(does not imply pin order).
+```

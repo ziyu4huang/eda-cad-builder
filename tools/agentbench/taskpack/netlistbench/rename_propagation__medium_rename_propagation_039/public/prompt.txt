@@ -1,0 +1,42 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net9 net9 VSS VSS NMOS W=7.68u L=360n
+M1 VOUT1 net9 VSS VSS NMOS W=360n L=720n
+M2 net20 VSS net16 VSS NMOS W=2.88u L=180n
+M3 net11 net12 net16 VSS NMOS W=2.88u L=130n
+M4 net16 net1005 VSS VSS NMOS W=360n L=250n
+M5 net9 net11 VDD VDD PMOS W=2.88u L=720n
+M6 VOUT1 net20 VDD VDD PMOS W=5.76u L=720n
+M7 net20 net20 VDD VDD PMOS W=2.88u L=360n
+M8 net11 net11 VDD VDD PMOS W=360n L=500n
+M9 net1005 net1005 VSS VSS NMOS W=480n L=180n
+M10 VB1 net1007 VSS VSS NMOS W=7.68u L=250n
+M11 net1005 VB1 VDD VDD PMOS W=1.92u L=360n
+M12 VB1 VB1 VDD VDD PMOS W=2.88u L=720n
+M13 VB2 VB2 VDD VDD PMOS W=7.68u L=180n
+M14 net1007 VB2 VDD VDD PMOS W=1.92u L=180n
+R0 net15 VSS 12k
+M15 net1007 net1007 VSS VSS NMOS W=5.76u L=500n
+M16 VB2 net1007 net15 VSS NMOS W=960n L=720n
+M17 VIN1 VCLK1 net11 VSS NMOS W=2.88u L=250n
+M18 net11 VCLK2 net12 VSS NMOS W=1.44u L=1u
+C0 net12 VOUT1 1p
+C1 net11 VSS 5p
+.end
+
+Instruction:
+Change all device-connection references of node VB2 to netp.
+```

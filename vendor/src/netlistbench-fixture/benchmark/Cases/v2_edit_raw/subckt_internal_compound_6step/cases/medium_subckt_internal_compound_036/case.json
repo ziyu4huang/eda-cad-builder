@@ -1,0 +1,211 @@
+{
+  "case_id": "medium_subckt_internal_compound_036",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_6step/cases/medium_subckt_internal_compound_036/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_6step/cases/medium_subckt_internal_compound_036/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=single_ended_cascode_pmos] Set the width of MM8 to 0.000001. Step 2: [subckt=single_ended_cascode_pmos] Remove device MM5. Step 3: [subckt=single_ended_cascode_pmos] Delete MM0. Step 4: [subckt=LG_load_biasn] Remove MM15 only. Step 5: [subckt=LG_load_biasn] Replace MM13 with transistor M100 on source gnd!, gate Vbiasn1, drain Vbiasn1, bulk gnd!, using NMOS, width 0.35u, and length 0.24u. Step 6: [subckt=CR15_1] Add resistor R100 with resistance 1kOhm, between gnd! and 0. Return only the resulting SPICE netlist (no explanation).",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_param_edit",
+        "device": "MM8",
+        "param": "w",
+        "old_value": "360n",
+        "new_value": "0.000001",
+        "rule_id": "mos_width",
+        "scope_subckt": "single_ended_cascode_pmos"
+      },
+      {
+        "kind": "device_remove",
+        "device": "MM5",
+        "scope_subckt": "single_ended_cascode_pmos"
+      },
+      {
+        "kind": "device_remove",
+        "device": "MM0",
+        "scope_subckt": "single_ended_cascode_pmos"
+      },
+      {
+        "kind": "device_remove",
+        "device": "MM15",
+        "scope_subckt": "LG_load_biasn"
+      },
+      {
+        "kind": "device_replace",
+        "old_device": "MM13",
+        "new_device": "M100",
+        "new_device_type": "mos",
+        "nodes": [
+          "Vbiasn1",
+          "Vbiasn1",
+          "gnd!",
+          "gnd!"
+        ],
+        "model": "NMOS",
+        "params": {
+          "w": "0.35u",
+          "l": "0.24u"
+        },
+        "rule_id": "replace_with_mos",
+        "scope_subckt": "LG_load_biasn"
+      },
+      {
+        "kind": "device_add",
+        "device": "R100",
+        "device_type": "resistor",
+        "nodes": [
+          "gnd!",
+          "0"
+        ],
+        "value": "1k",
+        "rule_id": "add_resistor",
+        "scope_subckt": "CR15_1"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "device",
+        "name": "MM8"
+      },
+      {
+        "scope": "device",
+        "name": "MM5"
+      },
+      {
+        "scope": "device",
+        "name": "MM0"
+      },
+      {
+        "scope": "device",
+        "name": "MM15"
+      },
+      {
+        "scope": "device",
+        "name": "MM13"
+      },
+      {
+        "scope": "device",
+        "name": "M100"
+      },
+      {
+        "scope": "device",
+        "name": "R100"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "device",
+            "name": "MM8"
+          },
+          {
+            "scope": "device",
+            "name": "MM5"
+          },
+          {
+            "scope": "device",
+            "name": "MM0"
+          },
+          {
+            "scope": "device",
+            "name": "MM15"
+          },
+          {
+            "scope": "device",
+            "name": "MM13"
+          },
+          {
+            "scope": "device",
+            "name": "M100"
+          },
+          {
+            "scope": "device",
+            "name": "R100"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l3"
+    ],
+    "difficulty": "L3",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 3350431612,
+    "sequence": [
+      "parameter_edit",
+      "device_remove",
+      "device_remove",
+      "device_remove",
+      "device_replace",
+      "device_add"
+    ],
+    "num_steps": 6,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace"
+    ],
+    "scope_mode": "subckt_internal",
+    "attempts": 2,
+    "step_scope_subckts": [
+      "single_ended_cascode_pmos",
+      "single_ended_cascode_pmos",
+      "single_ended_cascode_pmos",
+      "LG_load_biasn",
+      "LG_load_biasn",
+      "CR15_1"
+    ]
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

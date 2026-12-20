@@ -1,0 +1,37 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 vdd! vdd! PMOS W=960n L=1u
+M1 net2 net3 vdd! vdd! PMOS W=480n L=720n
+M2 net1 net3 vdd! vdd! PMOS W=3.84u L=180n
+M3 net4 net2 vdd! vdd! PMOS W=480n L=130n
+M4 net0 net5 gnd! gnd! NMOS W=720n L=720n
+M5 net2 net6 net7 gnd! NMOS W=1.44u L=250n
+M6 net1 net8 net7 gnd! NMOS W=3.84u L=180n
+M7 net7 net5 gnd! gnd! NMOS W=720n L=500n
+M8 net4 net5 gnd! gnd! NMOS W=360n L=360n
+M9 net3 net5 gnd! gnd! NMOS W=5.76u L=360n
+M10 net5 net5 gnd! gnd! NMOS W=720n L=500n
+M11 net3 net3 vdd! vdd! PMOS W=720n L=250n
+M12 net5 net9 vdd! vdd! PMOS W=7.68u L=1u
+M13 net9 net10 net11 gnd! NMOS W=5.76u L=1u
+M14 net10 net11 gnd! gnd! NMOS W=480n L=720n
+M15 net9 net9 vdd! vdd! PMOS W=720n L=1u
+M16 net10 net9 vdd! vdd! PMOS W=2.88u L=500n
+.end
+
+Instruction:
+Step 1: Reconnect only the gate of M14 to net7. Step 2: Remove M0 only. Step 3: Update the netlist so that node net3 is renamed to netk consistently across all device connections. Step 4: Move the gate node of M6 to net5. Step 5: Set the width of M10 to 1e-6. Step 6: Reconnect the source of M5 to ctrl_6213ff. Step 7: Add 1.2V V100 as a voltage source between net7 and net5. Voltage polarity: + at net7. Step 8: Reconnect only the gate of M13 to ctrl_fd6b69. Step 9: Add NMOS transistor M100 with gate gnd!, drain net4, source net0, bulk 0, width 4u, and length 0.35u. Step 10: Add PMOS transistor M101 with gate net1, drain net11, source net10, bulk vdd!, width 2e-6, and length 0.18u. Step 11: Delete M7. Step 12: Delete M16. Step 13: Remove device M4. Step 14: Move the source node of M3 to net6. Step 15: Substitute M12 with MOS transistor M102 with width 0.5u and length 0.24u PMOS. Connect source to vdd!, gate to net9, drain to net5 and bulk to vdd!. Apply all steps in order and output only the final netlist.
+```

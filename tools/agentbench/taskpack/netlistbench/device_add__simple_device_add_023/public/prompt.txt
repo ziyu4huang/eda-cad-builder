@@ -1,0 +1,24 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+R1 VDD VOUT1 560
+R0 VIN1 VSS 1.8k
+M2 VDD VOUT1 VIN1 VSS NMOS W=3.84u L=720n
+M1 VOUT1 VIN1 VSS VSS NMOS W=960n L=360n
+.end
+
+Instruction:
+Between VSS and VOUT1 add 0.4pF capacitor C100.
+```

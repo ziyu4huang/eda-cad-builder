@@ -1,0 +1,57 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net27 net12 VSS VSS NMOS W=480n L=250n
+M1 net21 net12 VSS VSS NMOS W=5.76u L=1u
+M2 net12 net1003 net27 VSS NMOS W=1.92u L=130n
+M3 net8 net1003 net21 VSS NMOS W=7.68u L=250n
+M4 net32 net38 net10 VSS NMOS W=480n L=1u
+M5 net26 VREF1 net10 VSS NMOS W=480n L=500n
+M6 net10 VB2 VSS VSS NMOS W=7.68u L=130n
+M7 net12 VB3 net26 VIN1 PMOS W=1.92u L=250n
+M8 net8 VB3 net32 VIN1 PMOS W=3.84u L=720n
+M9 net32 VB1 VIN1 VIN1 PMOS W=5.76u L=250n
+M10 net26 VB1 VIN1 VIN1 PMOS W=720n L=130n
+M11 net9 net1003 VSS VSS NMOS W=5.76u L=720n
+M12 net1003 net1003 net9 VSS NMOS W=360n L=250n
+M13 net1003 net1006 VIN1 VIN1 PMOS W=7.68u L=360n
+R0 VIN1 net6 220
+R1 net1006 VSS 18k
+M14 net1006 net1006 net6 VIN1 PMOS W=720n L=720n
+M15 VOUT1 net36 VIN1 VIN1 PMOS W=5.76u L=250n
+M16 net36 net34 VIN1 VIN1 PMOS W=960n L=500n
+M17 net34 net34 VIN1 VIN1 PMOS W=5.76u L=360n
+M18 net26 net26 VIN1 VIN1 PMOS W=1.92u L=720n
+M19 net20 net20 VIN1 VIN1 PMOS W=2.88u L=180n
+M20 net17 net20 VIN1 VIN1 PMOS W=1.92u L=720n
+M21 net11 VB4 VIN1 VIN1 PMOS W=1.92u L=180n
+M22 net36 net11 VSS VSS NMOS W=7.68u L=130n
+M23 net34 net8 VSS VSS NMOS W=960n L=250n
+M24 net25 VB5 VSS VSS NMOS W=360n L=130n
+M25 net20 VB6 net25 VSS NMOS W=7.68u L=250n
+M26 net26 net17 net25 VSS NMOS W=5.76u L=720n
+M27 net17 net8 VSS VSS NMOS W=360n L=720n
+M28 net11 net11 VSS VSS NMOS W=720n L=130n
+M29 net11 net8 VSS VSS NMOS W=720n L=250n
+C0 VOUT1 net38 5p
+C1 VOUT1 net8 1p
+C2 net8 net17 50f
+R2 net38 VSS 270
+R3 VOUT1 net38 5.6k
+.end
+
+Instruction:
+Step 1: Add inductor L100 with inductance 10nH, between net32 and net6. Step 2: Add a voltage source V100 between VB5 and net6 with 1.2V voltage. Voltage polarity: + at net6. Step 3: Remove M13 and insert PMOS device M100 connected to gate net1006, source VIN1, bulk VIN1 and drain net1003, with w=8u and l=0.24u. Step 4: Remove C2 only. Step 5: Delete C0. Step 6: Change the width of transistor M4 to 0.0000005. Step 7: Remove device M28. Step 8: Replace R3 with a 75uA current source I100 from VOUT1 to net38. Step 9: Reconnect the bulk of M21 to ctrl_2cd1de. Step 10: Reconnect the gate of M17 to ctrl_a5005e. Step 11: Insert a 17Ohm resistor named R100 between net26 and ctrl_2cd1de. Step 12: Set the length of M0 to 2.4e-7. Return only the resulting SPICE netlist (no explanation).
+```

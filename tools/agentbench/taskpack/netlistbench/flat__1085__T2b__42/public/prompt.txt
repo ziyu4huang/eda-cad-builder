@@ -1,0 +1,27 @@
+SYSTEM:
+```
+You read circuit netlists and answer structured-recognition questions.
+Return only a single JSON object. Do not include any prose, explanations, or markdown code fences in your response.
+```
+
+USER:
+```
+Netlist:
+```spice
+* AnalogGenie circuit id=1085
+M4 net38 VB1 VDD VDD PMOS W=3.84u L=180n
+M3 net38 net37 VDD VDD PMOS W=1.44u L=130n
+M2 net37 net37 VDD VDD PMOS W=720n L=360n
+R0 VDD net33 100k
+R2 net34 VSS 82k
+M5 net33 net34 VSS VSS NMOS W=5.76u L=180n
+M0 net37 net33 net34 VSS NMOS W=960n L=130n
+M1 net38 net34 VSS VSS NMOS W=5.76u L=1u
+L2 net38 VOUT1 22n
+L1 VIN1 net33 3.3n
+.end
+```
+
+Question:
+Given the netlist below, list the nets connected to each terminal of device `L2`. Return a JSON object with keys "n1" and "n2", where "n1" is the first node listed in the device line.
+```

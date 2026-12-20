@@ -1,0 +1,31 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 vdd! vdd! PMOS W=1.44u L=180n
+M1 net2 net1 vdd! vdd! PMOS W=1.92u L=360n
+M2 net3 net4 gnd! gnd! NMOS W=960n L=720n
+M3 net0 net5 net3 gnd! NMOS W=7.68u L=1u
+M4 net2 net6 net3 gnd! NMOS W=720n L=130n
+M5 net4 net4 gnd! gnd! NMOS W=360n L=180n
+M6 net4 net7 vdd! vdd! PMOS W=480n L=500n
+M7 net7 net8 net9 gnd! NMOS W=720n L=360n
+M8 net8 net9 gnd! gnd! NMOS W=7.68u L=180n
+M9 net7 net7 vdd! vdd! PMOS W=7.68u L=500n
+M10 net8 net7 vdd! vdd! PMOS W=360n L=180n
+.end
+
+Instruction:
+Step 1: Reconnect only the bulk of M6 to ctrl_00dccb. Step 2: Remove M8 only. Step 3: Add resistor R100 with resistance 1kOhm, between vdd! and net0. Step 4: Replace M1 with transistor M100 on source vdd!, gate net1, drain net2, bulk vdd!, using PMOS, width 8u, and length 2.4e-7. Step 5: Change M4 bulk connection to net6. Step 6: Insert a 17Ohm resistor named R101 between net5 and net4. Step 7: Remove M7 only. Step 8: Set the width of M5 to 1e-6. Step 9: Remove M3 only. Step 10: Remove M2 and insert PMOS device M101 connected to gate net4, source gnd!, bulk gnd! and drain net3, with w=4u and l=2.4e-7. Step 11: Insert a 1nH inductor named L100 between ctrl_00dccb and net6. Step 12: Reconnect only the bulk of M10 to ctrl_eabe7d. Step 13: Remove M0 only. Step 14: Move the gate node of M9 to ctrl_89986c. Step 15: Add a voltage source V100 between net0 and net2 with 1.8V voltage. Voltage polarity: + at net2. Output only the final rewritten netlist.
+```

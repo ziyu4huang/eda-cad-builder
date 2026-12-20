@@ -1,0 +1,16 @@
+* medium_device_add_049
+* source_path=corpus/db/medium/2013.sp
+M0 VOUT1 VIN2 net11 net18 PMOS W=720n L=250n
+M1 net13 VIN1 net11 net18 PMOS W=720n L=360n
+M2 net11 net1004 VDD VDD PMOS W=480n L=130n
+M3 VOUT1 net17 net20 VSS NMOS W=7.68u L=1u
+M4 net13 net17 net19 VSS NMOS W=720n L=1u
+M5 net20 net13 VSS VSS NMOS W=720n L=1u
+M6 net19 net13 VSS VSS NMOS W=1.92u L=1u
+M7 net1004 net1007 VSS VSS NMOS W=7.68u L=360n
+M8 net1004 net1004 VDD VDD PMOS W=960n L=720n
+R0 net05 VSS 220
+R1 VDD net1007 150
+M9 net1007 net1007 net05 VSS NMOS W=3.84u L=500n
+V100 net20 net1004 DC 0.9
+.end

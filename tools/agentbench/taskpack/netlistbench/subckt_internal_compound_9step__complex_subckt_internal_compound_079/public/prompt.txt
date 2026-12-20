@@ -1,0 +1,49 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT single_ended_low_voltage_cascode_current_mirror Vbiasn Vinn Vinp Voutp
+MM3 Voutp Vinp net13 gnd! NMOS W=960n L=720n
+MM0 net11 Vinn net13 gnd! NMOS W=3.84u L=500n
+MM4 net13 Vbiasn gnd! gnd! NMOS W=480n L=500n
+MM6 net11 net18 net19 vdd! PMOS W=1.44u L=720n
+MM5 Voutp net18 net20 vdd! PMOS W=960n L=500n
+MM1 net20 net11 vdd! vdd! PMOS W=1.92u L=250n
+MM2 net19 net11 vdd! vdd! PMOS W=2.88u L=1u
+.ENDS
+.SUBCKT LG_pnmos_4 Biasp Vbiasn Vbiasp
+MM1 Vbiasn Vbiasn gnd! gnd! NMOS W=360n L=720n
+MM0 Vbiasp net6 gnd! gnd! NMOS W=360n L=500n
+MM8 net6 net6 gnd! gnd! NMOS W=1.44u L=720n
+MM2 Vbiasn Vbiasp vdd! vdd! PMOS W=7.68u L=360n
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=3.84u L=360n
+MM10 net6 Biasp vdd! vdd! PMOS W=1.92u L=130n
+.ENDS
+.SUBCKT CR5_2 Vbiasn Vbiasp
+MM5 net014 net014 gnd! gnd! NMOS W=720n L=720n
+MM4 net15 net014 gnd! gnd! NMOS W=480n L=180n
+MM2 Vbiasp Vbiasn net15 gnd! NMOS W=5.76u L=720n
+MM0 Vbiasn Vbiasn gnd! gnd! NMOS W=5.76u L=500n
+MM6 net014 Vbiasp vdd! vdd! PMOS W=960n L=180n
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=360n L=360n
+MM1 Vbiasn Vbiasp vdd! vdd! PMOS W=7.68u L=500n
+.ENDS
+xiota LG_Vbiasn Vinn Vinp Voutp single_ended_low_voltage_cascode_current_mirror
+xiLG_pnmos_4 Biasp LG_Vbiasn LG_Vbiasp LG_pnmos_4
+xibCR5_2 Biasn Biasp CR5_2
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=LG_pnmos_4] Move the bulk node of MM3 to ctrl_e13120. Step 2: [subckt=LG_pnmos_4] Change the length of transistor MM0 to 1.8e-7. Step 3: [subckt=LG_pnmos_4] Remove MM8 only. Step 4: [subckt=CR5_2] Delete MM1. Step 5: [subckt=single_ended_low_voltage_cascode_current_mirror] Remove device MM3. Step 6: [subckt=LG_pnmos_4] Update transistor MM2 so that L=2.4e-7. Step 7: [subckt=CR5_2] Add resistor R100 with resistance 4.7kOhm, between net15 and vdd!. Step 8: [subckt=LG_pnmos_4] Delete MM1. Step 9: [subckt=single_ended_low_voltage_cascode_current_mirror] Remove MM2 and insert NMOS device M100 connected to gate net11, source vdd!, bulk vdd! and drain net19, with w=8u and l=0.24u. Apply all steps in order and output only the final netlist.
+```

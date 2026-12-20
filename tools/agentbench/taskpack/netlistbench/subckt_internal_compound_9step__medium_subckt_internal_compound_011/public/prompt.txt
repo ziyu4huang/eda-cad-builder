@@ -1,0 +1,41 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT single_ended_pmos Vbiasp Vinn Vinp Voutp
+MM9 Voutp net12 gnd! gnd! NMOS W=960n L=500n
+MM8 net12 net12 gnd! gnd! NMOS W=1.92u L=500n
+MM7 Voutp Vinn net10 net14 PMOS W=960n L=180n
+MM6 net12 Vinp net10 net14 PMOS W=720n L=180n
+MM5 net10 Vbiasp vdd! vdd! PMOS W=360n L=360n
+.ENDS
+.SUBCKT LG_pmos Biasn Vbiasp
+MM10 Vbiasp Biasn gnd! gnd! NMOS W=1.44u L=1u
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=7.68u L=130n
+.ENDS
+.SUBCKT CR11_1 Vbiasn
+RRF vdd! Vbiasn 180
+MM1 net9 Vbiasn gnd! gnd! NMOS W=960n L=1u
+MM0 Vbiasn Vbiasn gnd! gnd! NMOS W=1.44u L=720n
+MM3 net9 net9 vdd! vdd! PMOS W=360n L=720n
+MM2 Vbiasn net9 vdd! vdd! PMOS W=2.88u L=500n
+.ENDS
+xiota LG_Vbiasp Vinn Vinp Voutp single_ended_pmos
+xiLG_pmos Biasn LG_Vbiasp LG_pmos
+xibCR11_1 Biasn CR11_1
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=CR11_1] Remove MM0 and insert NMOS device M100 connected to gate Vbiasn, source gnd!, bulk gnd! and drain Vbiasn, with w=4u and l=0.35u. Step 2: [subckt=single_ended_pmos] Replace MM6 with transistor M100 on source net10, gate Vinp, drain net12, bulk net14, using PMOS, width 4u, and length 2.4e-7. Step 3: [subckt=CR11_1] Reconnect the gate of MM2 to gnd!. Step 4: [subckt=CR11_1] Change the connection of MM1 terminal bulk to vdd!. Step 5: [subckt=LG_pmos] Move the gate node of MM10 to Vbiasp. Step 6: [subckt=LG_pmos] Remove device MM3. Step 7: [subckt=CR11_1] Reconnect only the bulk of MM3 to ctrl_c8d1b1. Step 8: [subckt=single_ended_pmos] Move the gate node of MM7 to net10. Step 9: [subckt=single_ended_pmos] Insert a 10kOhm resistor named R100 between Voutp and gnd!. Output only the final rewritten netlist.
+```

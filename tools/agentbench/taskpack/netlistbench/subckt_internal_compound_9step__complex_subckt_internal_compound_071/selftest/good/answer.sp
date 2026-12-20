@@ -1,0 +1,33 @@
+* complex_subckt_internal_compound_071
+* source_path=corpus/db/complex/align_single_ended_miller_compensated_LG_npmos_cr5_2.sp
+.SUBCKT single_ended_miller_compensated Vbiasn Vinn Vinp Voutn
+MM6 Voutn Vbiasn gnd! gnd! NMOS W=3.84u L=1u
+MM0 net07 Vinn net16 gnd! NMOS W=480n L=720n
+MM1 net011 net07 vdd! vdd! PMOS W=3.84u L=360n
+MM5 Voutn net011 vdd! vdd! PMOS w=5e-7 L=360n
+CC0 Voutn net011 1p
+L100 Voutn Vinp 10n
+.ENDS
+.SUBCKT LG_npmos Biasn Vbiasn Vbiasp
+MM4 Vbiasp Vbiasn gnd! gnd! NMOS W=2.88u L=250n
+MM2 Vbiasn Vbiasn gnd! gnd! NMOS W=360n l=0.0000005
+MM10 neta Biasn gnd! gnd! NMOS W=2.88u L=250n
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=1.92u L=130n
+MM1 ctrl_804293 neta vdd! vdd! PMOS W=7.68u L=130n
+MM0 neta neta vdd! vdd! PMOS W=7.68u L=250n
+L100 Vbiasp gnd! 47n
+.ENDS
+.SUBCKT CR5_2 Vbiasn Vbiasp
+MM5 net014 net014 gnd! gnd! NMOS W=3.84u L=180n
+MM4 net15 net014 gnd! gnd! NMOS W=3.84u L=250n
+MM2 Vbiasp Vbiasn net15 gnd! NMOS W=720n L=360n
+MM0 Vbiasn Vbiasn gnd! gnd! NMOS W=3.84u L=130n
+MM6 net014 Vbiasp vdd! vdd! PMOS W=360n L=720n
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=1.92u L=180n
+MM1 Vbiasn Vbiasp vdd! vdd! PMOS W=5.76u L=500n
+L100 Vbiasp 0 100n
+.ENDS
+xiota LG_Vbiasn Vinn Vinp Voutn single_ended_miller_compensated
+xiLG_npmos Biasn LG_Vbiasn LG_Vbiasp LG_npmos
+xibCR5_2 Biasn Vbiasp CR5_2
+.end

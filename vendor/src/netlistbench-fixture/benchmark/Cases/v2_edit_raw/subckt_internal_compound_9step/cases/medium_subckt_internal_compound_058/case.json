@@ -1,0 +1,270 @@
+{
+  "case_id": "medium_subckt_internal_compound_058",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_9step/cases/medium_subckt_internal_compound_058/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_9step/cases/medium_subckt_internal_compound_058/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=fully_differential_miller_compensated] Reconnect only the gate of MM3 to Vbiasn. Step 2: [subckt=fully_differential_miller_compensated] Change the connection of MM1 terminal source to ctrl_04e6e5. Step 3: [subckt=fully_differential_miller_compensated] Add capacitor C100 with capacitance 2e-12F, between vdd! and 0. Step 4: [subckt=CR15_1] Remove device MM2. Step 5: [subckt=fully_differential_miller_compensated] Move the source node of MM4 to ctrl_04e6e5. Step 6: [subckt=CR15_1] Set the resistance of resistor RR1 to 1.5e+4Ohm. Step 7: [subckt=CR15_1] Add inductor L100 with inductance 47nH, between gnd! and Vbiasp. Step 8: [subckt=LG_nmos] Between vdd! and Biasp add I100 as a current source with current 20uA. Negative direction: towards vdd!. Step 9: [subckt=LG_nmos] Set the width of MM8 to 0.5u. Output only the final rewritten netlist.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_pin_reconnect",
+        "device": "MM3",
+        "pin_role": "gate",
+        "old_node": "Vinp",
+        "new_node": "Vbiasn",
+        "rule_id": "mos_gate_reconnect_only",
+        "scope_subckt": "fully_differential_miller_compensated"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "MM1",
+        "pin_role": "source",
+        "old_node": "vdd!",
+        "new_node": "ctrl_04e6e5",
+        "rule_id": "mos_pin_reconnect",
+        "scope_subckt": "fully_differential_miller_compensated"
+      },
+      {
+        "kind": "device_add",
+        "device": "C100",
+        "device_type": "capacitor",
+        "nodes": [
+          "vdd!",
+          "0"
+        ],
+        "value": "2e-12",
+        "rule_id": "add_capacitor",
+        "scope_subckt": "fully_differential_miller_compensated"
+      },
+      {
+        "kind": "device_remove",
+        "device": "MM2",
+        "scope_subckt": "CR15_1"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "MM4",
+        "pin_role": "source",
+        "old_node": "gnd!",
+        "new_node": "ctrl_04e6e5",
+        "rule_id": "mos_pin_reconnect",
+        "scope_subckt": "fully_differential_miller_compensated"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "RR1",
+        "param": "value",
+        "old_value": "180",
+        "new_value": "1.5e+4",
+        "rule_id": "resistor_value",
+        "scope_subckt": "CR15_1"
+      },
+      {
+        "kind": "device_add",
+        "device": "L100",
+        "device_type": "inductor",
+        "nodes": [
+          "gnd!",
+          "Vbiasp"
+        ],
+        "value": "47n",
+        "rule_id": "add_inductor",
+        "scope_subckt": "CR15_1"
+      },
+      {
+        "kind": "device_add",
+        "device": "I100",
+        "device_type": "current_source",
+        "nodes": [
+          "vdd!",
+          "Biasp"
+        ],
+        "value": "20u",
+        "rule_id": "add_current_source",
+        "scope_subckt": "LG_nmos"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "MM8",
+        "param": "w",
+        "old_value": "480n",
+        "new_value": "0.5u",
+        "rule_id": "mos_width",
+        "scope_subckt": "LG_nmos"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "instance_pin",
+        "instance_id": "MM3",
+        "pin_role": "gate"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "MM1",
+        "pin_role": "source"
+      },
+      {
+        "scope": "device",
+        "name": "C100"
+      },
+      {
+        "scope": "device",
+        "name": "MM2"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "MM4",
+        "pin_role": "source"
+      },
+      {
+        "scope": "device",
+        "name": "RR1"
+      },
+      {
+        "scope": "device",
+        "name": "L100"
+      },
+      {
+        "scope": "device",
+        "name": "I100"
+      },
+      {
+        "scope": "device",
+        "name": "MM8"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "instance_pin",
+            "instance_id": "MM3",
+            "pin_role": "gate"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "MM1",
+            "pin_role": "source"
+          },
+          {
+            "scope": "device",
+            "name": "C100"
+          },
+          {
+            "scope": "device",
+            "name": "MM2"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "MM4",
+            "pin_role": "source"
+          },
+          {
+            "scope": "device",
+            "name": "RR1"
+          },
+          {
+            "scope": "device",
+            "name": "L100"
+          },
+          {
+            "scope": "device",
+            "name": "I100"
+          },
+          {
+            "scope": "device",
+            "name": "MM8"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l3"
+    ],
+    "difficulty": "L3",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 4245428907,
+    "sequence": [
+      "connectivity_edit",
+      "connectivity_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "parameter_edit",
+      "device_add",
+      "device_add",
+      "parameter_edit"
+    ],
+    "num_steps": 9,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace"
+    ],
+    "scope_mode": "subckt_internal",
+    "attempts": 1,
+    "step_scope_subckts": [
+      "fully_differential_miller_compensated",
+      "fully_differential_miller_compensated",
+      "fully_differential_miller_compensated",
+      "CR15_1",
+      "fully_differential_miller_compensated",
+      "CR15_1",
+      "CR15_1",
+      "LG_nmos",
+      "LG_nmos"
+    ]
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

@@ -1,0 +1,119 @@
+{
+  "case_id": "medium_equivalence_neg_035",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_equivalence_judgment_negative",
+  "representation": "spice_netlist_pair",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/equivalence_judgment_mixed/cases/medium_equivalence_neg_035/netlist_a.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/equivalence_judgment_mixed/cases/medium_equivalence_neg_035/netlist_b.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Are netlist A and netlist B the same circuit? Two netlists are equivalent when their device-net graphs are identical up to renaming of device instances and internal nodes; reordering of statements is also irrelevant. Any change to a connection or a parameter value breaks equivalence. Answer only yes or no.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "equivalence_judgment",
+        "expected_answer": "no",
+        "equivalent": false
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "entire_artifact",
+    "description": "Judgment family; no editable region applies because the task is pairwise equivalence classification."
+  },
+  "protected_region": {
+    "mode": "entire_artifact",
+    "description": "Judgment family; both paired artifacts are fixed reference inputs."
+  },
+  "oracle_ref": {
+    "id": "oracle.equivalence_label",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "pairwise_equivalence_v0",
+    "required_checks": [
+      "label_match"
+    ],
+    "forbidden_transforms": [
+      "free_form_explanation",
+      "multi_token_answer"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "equivalence_judgment",
+      "generated",
+      "tier_basic",
+      "negative",
+      "change_scalar_value"
+    ],
+    "difficulty": "unlabeled",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated negative equivalence-judgment case."
+  },
+  "judgment_label": {
+    "equivalent": false,
+    "expected_answer": "no"
+  },
+  "generator": {
+    "base_group": "001",
+    "task_template": "equivalence_judgment_negative",
+    "strategy": "rename_devices_rename_nodes_reorder_lines+change_scalar_value",
+    "prompt_variant": 2,
+    "positive_transform_info": {
+      "device_rename_map": {
+        "M0": "MEQ006",
+        "M1": "MEQ008",
+        "M2": "MEQ003",
+        "M3": "MEQ013",
+        "M4": "MEQ011",
+        "M5": "MEQ002",
+        "M6": "MEQ015",
+        "M7": "MEQ010",
+        "M8": "MEQ005",
+        "M9": "MEQ016",
+        "M10": "MEQ004",
+        "M11": "MEQ009",
+        "M12": "MEQ017",
+        "M13": "MEQ001",
+        "M14": "MEQ007",
+        "M15": "MEQ014",
+        "M16": "MEQ012"
+      },
+      "node_rename_map": {
+        "VOUT1": "n_eq_002",
+        "VIN2": "n_eq_014",
+        "net11": "n_eq_005",
+        "net18": "n_eq_009",
+        "net13": "n_eq_003",
+        "VIN1": "n_eq_007",
+        "net1004": "n_eq_001",
+        "net17": "n_eq_012",
+        "net20": "n_eq_010",
+        "net19": "n_eq_011",
+        "VB1": "n_eq_013",
+        "neta": "n_eq_006",
+        "net1007": "n_eq_008",
+        "VB2": "n_eq_004"
+      },
+      "statement_reordered": true,
+      "strategy": "rename_devices_rename_nodes_reorder_lines"
+    },
+    "negative_transform_info": {
+      "negative_strategy": "change_scalar_value",
+      "device": "MEQ016",
+      "old_value": "2.88u",
+      "new_value": "2u"
+    }
+  },
+  "notes": "Netlist B starts from an equivalent transform of netlist A and then applies one controlled non-equivalent mutation."
+}

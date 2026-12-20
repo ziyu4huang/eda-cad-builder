@@ -1,0 +1,25 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+L0 net8 net5 3.3n
+R2 VIN1 net8 560
+R1 net5 VSS 6.8k
+R0 VDD VOUT1 1k
+M1 VOUT1 net5 VSS VSS NMOS W=2.88u L=250n
+.end
+
+Instruction:
+Remove L0 and insert voltage source V100 with 0.6V. Voltage polarity: - at net5.
+```

@@ -1,0 +1,39 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 net2 gnd! NMOS W=2.88u L=500n
+M1 net3 net4 net2 gnd! NMOS W=720n L=250n
+M2 net2 net5 gnd! gnd! NMOS W=360n L=1u
+M3 net0 net3 vdd! vdd! PMOS W=480n L=360n
+M4 net3 net3 vdd! vdd! PMOS W=1.92u L=360n
+M5 net5 net5 gnd! gnd! NMOS W=480n L=720n
+M6 net6 net7 gnd! gnd! NMOS W=960n L=500n
+M7 net5 net6 vdd! vdd! PMOS W=360n L=250n
+M8 net6 net6 vdd! vdd! PMOS W=1.44u L=1u
+M9 net8 net9 net7 gnd! NMOS W=960n L=720n
+M10 net10 net11 net8 gnd! NMOS W=7.68u L=720n
+M11 net9 net9 net8 gnd! NMOS W=2.88u L=130n
+M12 net11 net11 net10 gnd! NMOS W=3.84u L=180n
+M13 net7 net7 gnd! gnd! NMOS W=2.88u L=250n
+M14 net12 net10 gnd! gnd! NMOS W=720n L=1u
+M15 net9 net12 vdd! vdd! PMOS W=960n L=360n
+M16 net11 net12 vdd! vdd! PMOS W=480n L=130n
+M17 net7 net12 vdd! vdd! PMOS W=1.44u L=500n
+M18 net12 net12 vdd! vdd! PMOS W=480n L=720n
+.end
+
+Instruction:
+Step 1: Remove M6 and insert PMOS device M100 connected to gate net7, source gnd!, bulk gnd! and drain net6, with w=2e-6 and l=0.35u. Step 2: Update the netlist so that node net10 is renamed to nett consistently across all device connections. Step 3: Remove M11 only. Step 4: Set the length of M9 to 0.18u. Step 5: Change the width of transistor M8 to 2u. Step 6: Delete M18. Step 7: Replace M16 with transistor M101 on source vdd!, gate net12, drain net11, bulk vdd!, using NMOS, width 0.35u, and length 0.24u. Step 8: Change the length of transistor M17 to 0.00000018. Step 9: Add a voltage source V100 between vdd! and net0 with 1.8V voltage. Voltage polarity: + at net0. Step 10: Remove device M3. Step 11: Remove M0 and insert NMOS device M102 connected to gate net1, source net2, bulk gnd! and drain net0, with w=2e-6 and l=0.5u. Step 12: Remove device M4. Return only the resulting SPICE netlist (no explanation).
+```

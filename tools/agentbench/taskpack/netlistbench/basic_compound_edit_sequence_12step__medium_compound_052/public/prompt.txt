@@ -1,0 +1,48 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net9 net9 VSS VSS NMOS W=2.88u L=720n
+M1 net9 net9 VSS VSS NMOS W=360n L=130n
+M2 net20 VREF1 net16 VSS NMOS W=3.84u L=1u
+M3 net11 net9 net16 VSS NMOS W=480n L=500n
+M4 net16 net1005 VSS VSS NMOS W=480n L=500n
+M5 net9 net11 VDD VDD PMOS W=360n L=180n
+M6 net9 net20 VDD VDD PMOS W=1.92u L=1u
+M7 net20 net20 VDD VDD PMOS W=960n L=180n
+M8 net11 net11 VDD VDD PMOS W=5.76u L=360n
+M9 net1005 net1005 VSS VSS NMOS W=3.84u L=720n
+M10 VB1 net1007 VSS VSS NMOS W=5.76u L=250n
+M11 net1005 VB1 VDD VDD PMOS W=480n L=720n
+M12 VB1 VB1 VDD VDD PMOS W=480n L=180n
+M13 VB2 VB2 VDD VDD PMOS W=2.88u L=250n
+M14 net1007 VB2 VDD VDD PMOS W=480n L=500n
+R0 net15 VSS 2.2k
+M15 net1007 net1007 VSS VSS NMOS W=1.92u L=720n
+M16 VB2 net1007 net15 VSS NMOS W=2.88u L=1u
+M17 VOUT2 net12 VOUT1 VDD PMOS W=960n L=130n
+M18 VOUT1 VOUT2 VIN1 VDD PMOS W=7.68u L=360n
+M19 net25 net9 net28 VDD PMOS W=3.84u L=720n
+M20 net28 VB4 VIN1 VDD PMOS W=5.76u L=250n
+M21 net12 net12 net29 VDD PMOS W=1.92u L=720n
+M22 net29 net9 VIN1 VDD PMOS W=3.84u L=720n
+M23 VOUT2 net25 VSS VSS NMOS W=1.92u L=250n
+M24 VOUT2 VB3 VSS VSS NMOS W=720n L=500n
+M25 net25 net25 VSS VSS NMOS W=480n L=250n
+M26 net12 VB3 VSS VSS NMOS W=2.88u L=720n
+.end
+
+Instruction:
+Step 1: Remove M17 only. Step 2: Change the width of transistor M4 to 0.000002. Step 3: Reconnect the drain of M3 to net28. Step 4: Change resistor R0 to 20kOhm resistance. Step 5: Remove device M5. Step 6: Change the width of transistor M1 to 0.000002. Step 7: Reconnect the gate of M18 to net1005. Step 8: Add a voltage source V100 between VOUT1 and net11 with 1.8V voltage. Voltage polarity: + at net11. Step 9: Between net12 and net9 add 17Ohm resistor R100. Step 10: Substitute M0 with MOS transistor M100 with width 1u and length 2.4e-7 PMOS. Connect source to VSS, gate to net9, drain to net9 and bulk to VSS. Step 11: Delete M24. Step 12: Replace M6 with transistor M101 on source VDD, gate net20, drain net9, bulk VDD, using PMOS, width 0.5u, and length 0.18u. Apply all steps in order and output only the final netlist.
+```

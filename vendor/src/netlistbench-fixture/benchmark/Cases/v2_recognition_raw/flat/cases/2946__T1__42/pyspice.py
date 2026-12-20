@@ -1,0 +1,26 @@
+from PySpice.Spice.Netlist import Circuit
+
+circuit = Circuit('2946')
+
+circuit.M('0', 'vout1', 'net1005', 'vss', 'vss', 'nmos', l='130n', w='480n')
+circuit.M('1', 'net011', 'vss', 'net16', 'vss', 'nmos', l='360n', w='7.68u')
+circuit.M('2', 'net07', 'net12', 'net16', 'vss', 'nmos', l='130n', w='480n')
+circuit.M('3', 'net16', 'net1005', 'vss', 'vss', 'nmos', l='360n', w='960n')
+circuit.M('4', 'net011', 'net07', 'vdd', 'vdd', 'pmos', l='130n', w='7.68u')
+circuit.M('5', 'net07', 'net07', 'vdd', 'vdd', 'pmos', l='500n', w='5.76u')
+circuit.M('6', 'vout1', 'net011', 'vdd', 'vdd', 'pmos', l='720n', w='360n')
+circuit.C('0', 'vout1', 'net011', '2p')
+circuit.M('7', 'net1005', 'net1005', 'vss', 'vss', 'nmos', l='500n', w='5.76u')
+circuit.M('8', 'vb1', 'net1007', 'vss', 'vss', 'nmos', l='130n', w='3.84u')
+circuit.M('9', 'net1005', 'vb1', 'vdd', 'vdd', 'pmos', l='180n', w='1.92u')
+circuit.M('10', 'vb1', 'vb1', 'vdd', 'vdd', 'pmos', l='500n', w='1.44u')
+circuit.R('0', 'net1007', 'vss', '1k')
+circuit.M('11', 'vb2', 'net12', 'net1007', 'vss', 'nmos', l='130n', w='5.76u')
+circuit.M('12', 'net12', 'net1007', 'vss', 'vss', 'nmos', l='130n', w='480n')
+circuit.M('13', 'vb2', 'vb2', 'vdd', 'vdd', 'pmos', l='1u', w='360n')
+circuit.M('14', 'net12', 'vb2', 'vdd', 'vdd', 'pmos', l='130n', w='3.84u')
+circuit.M('15', 'vin1', 'vclk1', 'net11', 'vss', 'nmos', l='500n', w='480n')
+circuit.M('16', 'net11', 'vclk2', 'net12', 'vss', 'nmos', l='130n', w='2.88u')
+circuit.C('1', 'net12', 'vout1', '100f')
+circuit.C('2', 'net11', 'vss', '100f')
+

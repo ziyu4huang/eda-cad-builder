@@ -1,0 +1,20 @@
+* complex_device_replace_084
+* source_path=corpus/db/complex/align_fully_differential_miller_compensated_LG_pmos_l1_cr14_2_flat.sp
+M0 net0 net1 vdd! vdd! PMOS W=960n L=360n
+M1 net2 net3 vdd! vdd! PMOS W=960n L=500n
+M2 net1 net3 vdd! vdd! PMOS W=960n L=360n
+M3 net4 net2 vdd! vdd! PMOS W=720n L=180n
+M4 net0 net5 gnd! gnd! NMOS W=480n L=720n
+M5 net2 net6 net7 gnd! NMOS W=1.92u L=500n
+M6 net1 net8 net7 gnd! NMOS W=2.88u L=180n
+M7 net7 net5 gnd! gnd! NMOS W=960n L=500n
+M8 net4 net5 gnd! gnd! NMOS W=960n L=180n
+M9 net3 net5 gnd! gnd! NMOS W=3.84u L=360n
+M10 net5 net5 gnd! gnd! NMOS W=7.68u L=180n
+M11 net3 net3 vdd! vdd! PMOS W=7.68u L=1u
+M12 net5 net9 vdd! vdd! PMOS W=2.88u L=250n
+M13 net9 net10 gnd! gnd! NMOS W=5.76u L=360n
+M14 net11 net10 gnd! gnd! NMOS W=480n L=500n
+M15 net9 net9 vdd! vdd! PMOS W=480n L=360n
+M16 net10 net9 vdd! vdd! PMOS W=7.68u L=180n
+.end

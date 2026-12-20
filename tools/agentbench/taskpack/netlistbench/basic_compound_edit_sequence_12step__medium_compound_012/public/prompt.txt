@@ -1,0 +1,32 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M5 net21 VRF2 IB1 VSS NMOS W=360n L=500n
+M4 net17 VRF1 IB1 VSS NMOS W=960n L=1u
+M3 VOUT1 VLO2 net21 VSS NMOS W=1.92u L=500n
+M2 VOUT2 VLO1 net21 VSS NMOS W=720n L=180n
+M1 VOUT2 VLO2 net17 VSS NMOS W=7.68u L=1u
+M0 VOUT1 VLO1 net17 VSS NMOS W=1.92u L=130n
+R5 VB1 VLO2 1.2k
+R4 VLO1 VB1 100k
+R3 VB2 VRF2 22k
+R2 VRF1 VB2 1.8k
+R1 VDD VOUT2 270
+R0 VDD VOUT1 68k
+.end
+
+Instruction:
+Step 1: Insert a 47nH inductor named L100 between net17 and VLO2. Step 2: Add 0.9V V100 as a voltage source between net21 and IB1. Voltage polarity: + at net21. Step 3: Rename node VOUT2 to netb everywhere it appears in device connections. Step 4: Update transistor M0 so that W=2u. Step 5: Add inductor L101 with inductance 10nH, between VRF1 and VB1. Step 6: Remove M5 and insert NMOS device M100 connected to gate VRF2, source IB1, bulk VSS and drain net21, with w=2e-6 and l=0.18u. Step 7: Add 20uA I100 as a current source between VDD and VRF1. Positive direction: towards VDD. Step 8: Reconnect the source of M3 to netb. Step 9: Move the drain node of M4 to ctrl_6e2e15. Step 10: Remove device R5. Step 11: Change resistor R2 to 1000Ohm resistance. Step 12: Remove device R0. Output only the final rewritten netlist.
+```

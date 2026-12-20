@@ -1,0 +1,44 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT single_ended_pmos Vbiasp Vinn Vinp Voutp
+MM9 Voutp net12 gnd! gnd! NMOS W=7.68u L=500n
+MM8 net12 net12 gnd! gnd! NMOS W=480n L=1u
+MM7 Voutp Vinn net10 net14 PMOS W=5.76u L=720n
+MM6 net12 Vinp net10 net14 PMOS W=5.76u L=1u
+MM5 net10 Vbiasp vdd! vdd! PMOS W=5.76u L=250n
+.ENDS
+.SUBCKT LG_pnmos Biasp Vbiasn Vbiasp
+MM1 Vbiasn Vbiasn gnd! gnd! NMOS W=3.84u L=720n
+MM0 Vbiasp net6 gnd! gnd! NMOS W=960n L=360n
+MM8 net6 net6 gnd! gnd! NMOS W=960n L=720n
+MM2 Vbiasn Vbiasp vdd! vdd! PMOS W=1.92u L=130n
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=1.44u L=250n
+MM10 net6 Biasp vdd! vdd! PMOS W=5.76u L=130n
+.ENDS
+.SUBCKT CR16_1 Vbiasp
+RR0 vdd! net6 56k
+RR1 Vbiasp gnd! 3.3k
+MM2 Vbiasp Vbiasp net6 vdd! PMOS W=5.76u L=130n
+.ENDS
+xiota LG_Vbiasp Vinn Vinp Voutp single_ended_pmos
+xiLG_pnmos Biasp LG_Vbiasn LG_Vbiasp LG_pnmos
+xibCR16_1 Biasp CR16_1
+.end
+
+Instruction:
+In the .subckt LG_pnmos definition line, swap the positions of port Biasp and port Vbiasn in the port list. Update all X-instance calls of LG_pnmos accordingly. Do not change any device statements inside the subckt body. Do not modify any other statement.
+Output must be a complete netlist ending with .end and preserving all non-target statements verbatim.
+```

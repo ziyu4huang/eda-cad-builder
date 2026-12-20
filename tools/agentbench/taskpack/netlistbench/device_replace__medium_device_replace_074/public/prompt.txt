@@ -1,0 +1,34 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M12 net25 net25 net18 net18 PMOS W=360n L=360n
+M4 VOUT1 net18 VDD VDD PMOS W=7.68u L=180n
+M3 net26 net26 VDD VDD PMOS W=960n L=360n
+M2 net18 net26 VDD VDD PMOS W=5.76u L=1u
+M1 net18 net11 VDD VDD PMOS W=2.88u L=1u
+M0 net11 net11 VDD VDD PMOS W=480n L=360n
+M11 VOUT1 VB1 VSS VSS NMOS W=720n L=1u
+M10 net26 VB1 VSS VSS NMOS W=960n L=130n
+M9 net25 VB1 VSS VSS NMOS W=7.68u L=180n
+M8 net10 VB1 VSS VSS NMOS W=720n L=130n
+M7 net18 VIN1 net10 VSS NMOS W=1.44u L=1u
+M6 net11 VIN2 net10 VSS NMOS W=1.92u L=360n
+C1 VOUT1 VSS 200f
+C0 VOUT1 net25 1p
+.end
+
+Instruction:
+Remove C0 and insert voltage source V100 with 0.6V. Voltage polarity: - at net25.
+```

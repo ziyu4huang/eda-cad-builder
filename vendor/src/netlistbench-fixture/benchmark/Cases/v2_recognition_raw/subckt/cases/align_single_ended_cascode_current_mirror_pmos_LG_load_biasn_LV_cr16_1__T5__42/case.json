@@ -1,0 +1,14 @@
+{
+  "case_id": "align_single_ended_cascode_current_mirror_pmos_LG_load_biasn_LV_cr16_1__T5__42",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_recognition",
+  "task": "T5",
+  "source_id": "align_single_ended_cascode_current_mirror_pmos_LG_load_biasn_LV_cr16_1",
+  "source_path": "corpus/db/complex/align_single_ended_cascode_current_mirror_pmos_LG_load_biasn_LV_cr16_1.sp",
+  "target": "XIBCR16_1",
+  "instruction": "Device `XIBCR16_1` is an instance of subckt `cr16_1`. Given the netlist below, return a JSON object mapping each formal port of `cr16_1` to the actual net connected at that position. Example: {\"in\": \"net3\", \"out\": \"net7\", \"vdd\": \"vdd\", \"vss\": \"vss\"}.",
+  "expected": {
+    "vbiasp": "biasp"
+  },
+  "seed": 42
+}

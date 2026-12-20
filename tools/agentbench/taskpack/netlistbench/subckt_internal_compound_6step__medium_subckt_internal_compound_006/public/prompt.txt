@@ -1,0 +1,43 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT fully_differential Vbiasn Vbiasp Vinn Vinp Voutn Voutp
+MM1 Voutn Vbiasp vdd! vdd! PMOS W=1.92u L=720n
+MM2 Voutp Vbiasp vdd! vdd! PMOS W=3.84u L=130n
+MM4 net14 Vbiasn gnd! gnd! NMOS W=1.44u L=500n
+MM3 Voutn Vinp net14 gnd! NMOS W=5.76u L=250n
+MM0 Voutp Vinn net14 gnd! NMOS W=7.68u L=720n
+.ENDS
+.SUBCKT LG_pmos_l1 Biasp Vbiasn Vbiasp
+MM0 Vbiasp Vbiasn gnd! gnd! NMOS W=2.88u L=360n
+MM8 Vbiasn Vbiasn gnd! gnd! NMOS W=1.44u L=500n
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=5.76u L=360n
+MM10 Vbiasn Biasp vdd! vdd! PMOS W=3.84u L=720n
+.ENDS
+.SUBCKT CR2_2_wilson Vbiasn Vbiasp
+RR0 Vbiasn gnd! 220
+MM2 Vbiasp net12 Vbiasn gnd! NMOS W=5.76u L=500n
+MM0 net12 Vbiasn gnd! gnd! NMOS W=1.44u L=130n
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=1.44u L=1u
+MM1 net12 Vbiasp vdd! vdd! PMOS W=960n L=720n
+.ENDS
+xiota LG_Vbiasn LG_Vbiasp Vinn Vinp Voutn Voutp fully_differential
+xiLG_pmos_l1 Biasp LG_Vbiasn LG_Vbiasp LG_pmos_l1
+xibCR2_2_wilson Biasn Biasp CR2_2_wilson
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=CR2_2_wilson] Set the width of MM1 to 1e-6. Step 2: [subckt=LG_pmos_l1] Add inductor L100 with inductance 47nH, between Biasp and Vbiasn. Step 3: [subckt=fully_differential] Reconnect only the gate of MM4 to ctrl_a91364. Step 4: [subckt=LG_pmos_l1] Between Biasp and Vbiasp add 2e4Ohm resistor R100. Step 5: [subckt=fully_differential] Delete MM2. Step 6: [subckt=LG_pmos_l1] Between Vbiasp and Biasp add 0.4pF capacitor C100. Apply all steps in order and output only the final netlist.
+```

@@ -1,0 +1,17 @@
+{
+  "case_id": "align_single_ended_current_mirror_LG_npmos_cr13_1__T5__42",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_recognition",
+  "task": "T5",
+  "source_id": "align_single_ended_current_mirror_LG_npmos_cr13_1",
+  "source_path": "corpus/db/medium/align_single_ended_current_mirror_LG_npmos_cr13_1.sp",
+  "target": "XIOTA",
+  "instruction": "Device `XIOTA` is an instance of subckt `single_ended_current_mirror`. Given the netlist below, return a JSON object mapping each formal port of `single_ended_current_mirror` to the actual net connected at that position. Example: {\"in\": \"net3\", \"out\": \"net7\", \"vdd\": \"vdd\", \"vss\": \"vss\"}.",
+  "expected": {
+    "vbiasn": "lg_vbiasn",
+    "vinn": "vinn",
+    "vinp": "vinp",
+    "voutn": "voutn"
+  },
+  "seed": 42
+}

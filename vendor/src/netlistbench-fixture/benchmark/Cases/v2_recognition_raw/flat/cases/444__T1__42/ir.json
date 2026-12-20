@@ -1,0 +1,127 @@
+{
+  "format": "spice_ir_v0",
+  "devices": {
+    "R1": {
+      "kind": "resistor",
+      "name": "R1",
+      "nodes": [
+        "vdd",
+        "vout2"
+      ],
+      "value": {
+        "raw": "820",
+        "numeric": "8.2E+2"
+      }
+    },
+    "R0": {
+      "kind": "resistor",
+      "name": "R0",
+      "nodes": [
+        "vdd",
+        "vout1"
+      ],
+      "value": {
+        "raw": "820",
+        "numeric": "8.2E+2"
+      }
+    },
+    "M2": {
+      "kind": "mos",
+      "name": "M2",
+      "nodes": [
+        "vout2",
+        "vin2",
+        "net3",
+        "net13"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "3.84u",
+          "numeric": "0.00000384"
+        },
+        "l": {
+          "raw": "250n",
+          "numeric": "2.5E-7"
+        }
+      }
+    },
+    "M3": {
+      "kind": "mos",
+      "name": "M3",
+      "nodes": [
+        "vout1",
+        "vin1",
+        "net3",
+        "net13"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "720n",
+          "numeric": "7.2E-7"
+        },
+        "l": {
+          "raw": "180n",
+          "numeric": "1.8E-7"
+        }
+      }
+    },
+    "M1": {
+      "kind": "mos",
+      "name": "M1",
+      "nodes": [
+        "ib1",
+        "ib1",
+        "net13",
+        "net13"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "3.84u",
+          "numeric": "0.00000384"
+        },
+        "l": {
+          "raw": "250n",
+          "numeric": "2.5E-7"
+        }
+      }
+    },
+    "M0": {
+      "kind": "mos",
+      "name": "M0",
+      "nodes": [
+        "net3",
+        "ib1",
+        "net13",
+        "net13"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "3.84u",
+          "numeric": "0.00000384"
+        },
+        "l": {
+          "raw": "360n",
+          "numeric": "3.6E-7"
+        }
+      }
+    },
+    "L0": {
+      "kind": "inductor",
+      "name": "L0",
+      "nodes": [
+        "vss",
+        "net13"
+      ],
+      "value": {
+        "raw": "22n",
+        "numeric": "2.2E-8"
+      }
+    }
+  },
+  "directives": [],
+  "subckts": {}
+}

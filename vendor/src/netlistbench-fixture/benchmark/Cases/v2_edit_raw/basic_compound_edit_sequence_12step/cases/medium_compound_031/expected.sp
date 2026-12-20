@@ -1,0 +1,24 @@
+* medium_compound_031
+* source_path=corpus/db/medium/2219.sp
+M0 net28 net7 net12 net22 PMOS w=1u L=720n
+M1 nety VREF1 net12 net22 PMOS W=5.76u L=180n
+M2 net12 VB1 net12 VDD PMOS W=480n L=720n
+M3 net16 VB2 net25 VDD PMOS W=2.88u L=130n
+M100 net25 net16 VDD VDD NMOS w=4u l=0.24u
+M6 net24 ctrl_565b9d VDD VDD PMOS W=720n L=1u
+M7 nety net1001 VSS VSS NMOS W=1.44u L=250n
+M8 net28 net1001 VSS ctrl_000fe7 NMOS W=3.84u L=250n
+M9 net16 net1003 nety VSS NMOS W=960n L=180n
+M10 net10 net1003 net28 VSS NMOS W=2.88u L=250n
+M11 net1003 net1003 net1001 VSS NMOS W=360n L=130n
+M12 net1001 net1001 VSS VSS NMOS W=2.88u L=1u
+M13 net1003 net1006 VDD VDD PMOS W=1.92u L=500n
+R0 net1006 VSS 470
+M14 net1006 net1006 VDD VDD PMOS w=4u L=180n
+R1 net11 VSS 680
+R2 net7 VSS 15k
+R3 VOUT1 net7 12k
+L101 VOUT1 net11 100n
+I100 net11 VB2 DC 5e-5
+L100 net22 net28 100n
+.end

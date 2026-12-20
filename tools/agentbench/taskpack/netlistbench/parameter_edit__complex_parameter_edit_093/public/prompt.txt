@@ -1,0 +1,59 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net38 net17 VDD VDD PMOS W=3.84u L=250n
+M1 net17 net17 VDD VDD PMOS W=3.84u L=250n
+M2 net9 net35 net13 net22 PMOS W=5.76u L=1u
+M3 net15 VREF1 net13 net22 PMOS W=3.84u L=180n
+M4 net13 net1004 VDD VDD PMOS W=720n L=500n
+M5 net38 net9 VSS VSS NMOS W=720n L=1u
+M6 net17 net15 VSS VSS NMOS W=480n L=360n
+M7 net9 net9 VSS VSS NMOS W=960n L=720n
+M8 net15 net15 VSS VSS NMOS W=5.76u L=1u
+M9 net1004 net1007 VSS VSS NMOS W=720n L=1u
+M10 net1004 net1004 VDD VDD PMOS W=480n L=500n
+M11 net023 net024 net1007 VSS NMOS W=1.44u L=360n
+M12 net025 net010 net023 VSS NMOS W=360n L=130n
+M13 net024 net024 net023 VSS NMOS W=480n L=720n
+M14 net010 net010 net025 VSS NMOS W=1.44u L=130n
+M15 net1007 net1007 VSS VSS NMOS W=1.92u L=250n
+M16 VB1 net025 VSS VSS NMOS W=360n L=720n
+M17 net024 VB1 VDD VDD PMOS W=360n L=500n
+M18 net010 VB1 VDD VDD PMOS W=7.68u L=360n
+M19 net1007 VB1 VDD VDD PMOS W=360n L=180n
+M20 VB1 VB1 VDD VDD PMOS W=1.92u L=720n
+M21 net33 net18 net014 net014 PMOS W=2.88u L=1u
+M22 net18 net18 net014 net014 PMOS W=7.68u L=130n
+M23 net27 net38 net014 net014 PMOS W=3.84u L=360n
+M24 net20 VCONT5 VOUT1 VOUT1 PMOS W=1.44u L=250n
+M25 net15 VCONT3 VIN1 VIN1 PMOS W=360n L=500n
+M26 net33 VCONT2 VIN1 VIN1 PMOS W=3.84u L=1u
+M27 net014 VCONT1 VIN1 VIN1 PMOS W=720n L=1u
+C0 VOUT1 VSS 10f
+C1 VOUT1 net36 500f
+C2 net33 net15 50f
+L0 net33 net20 10n
+M28 net27 VB2 VSS VSS NMOS W=360n L=720n
+M29 net18 net27 VSS VSS NMOS W=960n L=1u
+M30 net27 net27 VSS VSS NMOS W=480n L=720n
+M31 net20 VCONT4 VSS VSS NMOS W=1.92u L=500n
+R0 net35 VSS 220
+R1 VOUT1 net35 220
+D0 net36 net15 DIODE
+.end
+
+Instruction:
+Change the length of transistor M12 to 0.00000024.
+```

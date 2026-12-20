@@ -1,0 +1,24 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VDD net11 IB1 VSS NMOS W=960n L=360n
+C1 IB1 net11 10f
+C0 IB1 VSS 10p
+L0 net11 VB1 2n
+.end
+
+Instruction:
+Set the capacitance of capacitor C1 to 0.8pF.
+```

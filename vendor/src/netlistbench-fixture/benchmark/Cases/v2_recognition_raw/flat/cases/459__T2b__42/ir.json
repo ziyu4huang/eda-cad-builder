@@ -1,0 +1,139 @@
+{
+  "format": "spice_ir_v0",
+  "devices": {
+    "R3": {
+      "kind": "resistor",
+      "name": "R3",
+      "nodes": [
+        "ib1",
+        "ib2"
+      ],
+      "value": {
+        "raw": "3.3k",
+        "numeric": "3.3E+3"
+      }
+    },
+    "R2": {
+      "kind": "resistor",
+      "name": "R2",
+      "nodes": [
+        "ib3",
+        "ib4"
+      ],
+      "value": {
+        "raw": "6.8k",
+        "numeric": "6.8E+3"
+      }
+    },
+    "R1": {
+      "kind": "resistor",
+      "name": "R1",
+      "nodes": [
+        "vdd",
+        "vout2"
+      ],
+      "value": {
+        "raw": "1.8k",
+        "numeric": "1.8E+3"
+      }
+    },
+    "R0": {
+      "kind": "resistor",
+      "name": "R0",
+      "nodes": [
+        "vdd",
+        "vout1"
+      ],
+      "value": {
+        "raw": "4.7k",
+        "numeric": "4.7E+3"
+      }
+    },
+    "M3": {
+      "kind": "mos",
+      "name": "M3",
+      "nodes": [
+        "vout2",
+        "vin1",
+        "ib2",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "1.92u",
+          "numeric": "0.00000192"
+        },
+        "l": {
+          "raw": "500n",
+          "numeric": "5E-7"
+        }
+      }
+    },
+    "M2": {
+      "kind": "mos",
+      "name": "M2",
+      "nodes": [
+        "vout2",
+        "vin4",
+        "ib4",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "1.92u",
+          "numeric": "0.00000192"
+        },
+        "l": {
+          "raw": "180n",
+          "numeric": "1.8E-7"
+        }
+      }
+    },
+    "M1": {
+      "kind": "mos",
+      "name": "M1",
+      "nodes": [
+        "vout1",
+        "vin3",
+        "ib3",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "1.92u",
+          "numeric": "0.00000192"
+        },
+        "l": {
+          "raw": "250n",
+          "numeric": "2.5E-7"
+        }
+      }
+    },
+    "M0": {
+      "kind": "mos",
+      "name": "M0",
+      "nodes": [
+        "vout1",
+        "vin2",
+        "ib1",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "3.84u",
+          "numeric": "0.00000384"
+        },
+        "l": {
+          "raw": "720n",
+          "numeric": "7.2E-7"
+        }
+      }
+    }
+  },
+  "directives": [],
+  "subckts": {}
+}

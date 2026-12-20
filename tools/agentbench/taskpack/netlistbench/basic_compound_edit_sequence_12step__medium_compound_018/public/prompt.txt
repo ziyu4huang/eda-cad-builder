@@ -1,0 +1,37 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 net12 net11 net18 PMOS W=1.92u L=720n
+M1 net13 VSS net11 net18 PMOS W=480n L=360n
+M2 net11 net1004 VDD VDD PMOS W=960n L=500n
+M3 VOUT1 net17 net20 VSS NMOS W=3.84u L=130n
+M4 net13 net17 net19 VSS NMOS W=1.92u L=250n
+M5 net20 net13 VSS VSS NMOS W=360n L=500n
+M6 net19 net13 VSS VSS NMOS W=2.88u L=360n
+M7 net1004 VB1 VSS VSS NMOS W=7.68u L=250n
+M8 VB1 VB1 VSS VSS NMOS W=360n L=500n
+M9 net1004 net1004 VDD VDD PMOS W=2.88u L=130n
+M10 VB1 net1006 VDD VDD PMOS W=1.44u L=500n
+R0 net1006 VSS 100
+M11 net1006 net1006 VDD VDD PMOS W=5.76u L=180n
+M12 VIN1 VCLK1 net11 VSS NMOS W=720n L=360n
+M13 net11 VCLK2 net12 VSS NMOS W=1.44u L=130n
+C0 net12 VOUT1 2p
+C1 net11 VSS 500f
+.end
+
+Instruction:
+Step 1: Change all device-connection references of node net12 to netb. Step 2: Change the connection of M10 terminal source to ctrl_79a276. Step 3: Remove M8 only. Step 4: Remove device M12. Step 5: Add 1.8V V100 as a voltage source between net20 and VB1. Voltage polarity: + at net20. Step 6: Move the bulk node of M5 to ctrl_8997a5. Step 7: Between net17 and netb add 2e-12F capacitor C100. Step 8: Remove M11 and insert PMOS device M100 connected to gate net1006, source VDD, bulk VDD and drain net1006, with w=0.5u and l=2.4e-7. Step 9: Remove M3 and insert NMOS device M101 connected to gate net17, source net20, bulk VSS and drain VOUT1, with w=0.5u and l=0.24u. Step 10: Update transistor M1 so that L=0.0000005. Step 11: Between net11 and net18 add V101 with 0.9V voltage as a voltage source. net18 is the positive terminal. Step 12: Insert a PMOS device named M102 with source netb, drain net1004, bulk VDD, gate ctrl_8997a5, and with w=2e-6 and l=0.18u. Output only the final rewritten netlist.
+```

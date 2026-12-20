@@ -1,0 +1,47 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT fully_differential Vbiasn Vbiasp Vinn Vinp Voutn Voutp
+MM1 Voutn Vbiasp vdd! vdd! PMOS W=7.68u L=250n
+MM2 Voutp Vbiasp vdd! vdd! PMOS W=960n L=180n
+MM4 net14 Vbiasn gnd! gnd! NMOS W=480n L=500n
+MM3 Voutn Vinp net14 gnd! NMOS W=3.84u L=720n
+MM0 Voutp Vinn net14 gnd! NMOS W=720n L=180n
+.ENDS
+.SUBCKT LG_nmos Biasp Vbiasn
+MM8 Vbiasn Vbiasn gnd! gnd! NMOS W=2.88u L=130n
+MM10 Vbiasn Biasp vdd! vdd! PMOS W=1.92u L=1u
+.ENDS
+.SUBCKT CR16_1 Vbiasp
+RR0 vdd! net6 270
+RR1 Vbiasp gnd! 12k
+MM2 Vbiasp Vbiasp net6 vdd! PMOS W=5.76u L=180n
+.ENDS
+xiota LG_Vbiasn LG_Vbiasp Vinn Vinp Voutn Voutp fully_differential
+xiLG_nmos Biasp LG_Vbiasn LG_nmos
+xibCR16_1 Biasp CR16_1
+.end
+
+Instruction:
+Flatten hierarchical call xiLG_nmos (LG_nmos) into top-level devices with equivalent connectivity.
+Constraints:
+- Expanded device names follow `<name>_<instance_tag>`.
+- Instance tag for this expansion: `sub1`.
+- Apply only positional formal-to-actual port mapping; keep internal non-port nodes unchanged.
+- Keep global nodes (`0`, `gnd!`, `vdd!`, `vss!`) unchanged.
+- Ensure there is no leftover unreferenced `LG_nmos` definition.
+- Preserve all unrelated statements.
+Output must be a complete netlist ending with .end and preserving all non-target statements verbatim.
+```

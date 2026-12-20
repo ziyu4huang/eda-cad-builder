@@ -1,0 +1,28 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M2 VOUT1 IB2 IB2 VSS NMOS W=2.88u L=500n
+M1 VOUT2 IB1 IB2 VSS NMOS W=720n L=360n
+M0 IB1 VIN1 IB1 VSS NMOS W=3.84u L=500n
+M5 IB2 VIN2 IB1 VSS NMOS W=5.76u L=1u
+R5 VOUT1 VIN1 1k
+R4 VOUT2 VIN2 1.5k
+R3 VDD VOUT1 680
+R2 VDD VOUT2 5.6k
+.end
+
+Instruction:
+Remove R3 only.
+```

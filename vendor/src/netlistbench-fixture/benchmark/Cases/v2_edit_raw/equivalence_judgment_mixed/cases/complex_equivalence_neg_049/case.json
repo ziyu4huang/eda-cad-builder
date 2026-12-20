@@ -1,0 +1,172 @@
+{
+  "case_id": "complex_equivalence_neg_049",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_equivalence_judgment_negative",
+  "representation": "spice_netlist_pair",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/equivalence_judgment_mixed/cases/complex_equivalence_neg_049/netlist_a.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/equivalence_judgment_mixed/cases/complex_equivalence_neg_049/netlist_b.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Compare the two netlists at the circuit level. They are equivalent if and only if every device has a matching counterpart with identical kind, parameter values, and pin-by-pin connections, regardless of device or node naming and statement ordering. Answer only yes or no.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "equivalence_judgment",
+        "expected_answer": "no",
+        "equivalent": false
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "entire_artifact",
+    "description": "Judgment family; no editable region applies because the task is pairwise equivalence classification."
+  },
+  "protected_region": {
+    "mode": "entire_artifact",
+    "description": "Judgment family; both paired artifacts are fixed reference inputs."
+  },
+  "oracle_ref": {
+    "id": "oracle.equivalence_label",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "pairwise_equivalence_v0",
+    "required_checks": [
+      "label_match"
+    ],
+    "forbidden_transforms": [
+      "free_form_explanation",
+      "multi_token_answer"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "equivalence_judgment",
+      "generated",
+      "tier_basic",
+      "negative",
+      "change_connection"
+    ],
+    "difficulty": "unlabeled",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated negative equivalence-judgment case."
+  },
+  "judgment_label": {
+    "equivalent": false,
+    "expected_answer": "no"
+  },
+  "generator": {
+    "base_group": "001",
+    "task_template": "equivalence_judgment_negative",
+    "strategy": "rename_devices_rename_nodes_reorder_lines+change_connection",
+    "prompt_variant": 1,
+    "positive_transform_info": {
+      "device_rename_map": {
+        "M36": "MEQ041",
+        "M35": "MEQ045",
+        "M34": "MEQ044",
+        "M33": "MEQ039",
+        "M32": "MEQ031",
+        "M31": "MEQ020",
+        "M30": "MEQ004",
+        "M27": "MEQ001",
+        "M26": "MEQ017",
+        "M23": "MEQ019",
+        "M22": "MEQ040",
+        "M21": "MEQ005",
+        "M20": "MEQ010",
+        "M19": "MEQ016",
+        "M12": "MEQ032",
+        "M11": "MEQ012",
+        "M5": "MEQ018",
+        "M0": "MEQ037",
+        "M6": "MEQ036",
+        "M4": "MEQ014",
+        "M3": "MEQ015",
+        "M2": "MEQ002",
+        "M1": "MEQ013",
+        "M44": "MEQ030",
+        "M43": "MEQ043",
+        "M42": "MEQ028",
+        "M41": "MEQ042",
+        "M40": "MEQ024",
+        "M39": "MEQ038",
+        "M38": "MEQ025",
+        "M37": "MEQ011",
+        "M29": "MEQ007",
+        "M28": "MEQ035",
+        "M25": "MEQ022",
+        "M24": "MEQ003",
+        "M18": "MEQ027",
+        "M17": "MEQ029",
+        "M16": "MEQ033",
+        "M15": "MEQ006",
+        "M14": "MEQ008",
+        "M13": "MEQ034",
+        "M10": "MEQ026",
+        "M9": "MEQ021",
+        "M8": "MEQ009",
+        "M7": "MEQ023",
+        "C4": "CEQ001",
+        "C3": "CEQ003",
+        "C2": "CEQ005",
+        "C1": "CEQ002",
+        "C0": "CEQ004"
+      },
+      "node_rename_map": {
+        "net023": "n_eq_018",
+        "net021": "n_eq_003",
+        "net0100": "n_eq_004",
+        "net029": "n_eq_022",
+        "net09": "n_eq_014",
+        "net034": "n_eq_034",
+        "net064": "n_eq_016",
+        "net073": "n_eq_002",
+        "net82": "n_eq_026",
+        "net059": "n_eq_013",
+        "net025": "n_eq_011",
+        "net049": "n_eq_009",
+        "net81": "n_eq_027",
+        "net041": "n_eq_005",
+        "net036": "n_eq_010",
+        "net066": "n_eq_017",
+        "net87": "n_eq_023",
+        "net050": "n_eq_012",
+        "net040": "n_eq_032",
+        "net86": "n_eq_001",
+        "net78": "n_eq_024",
+        "net75": "n_eq_006",
+        "VOUT1": "n_eq_008",
+        "net88": "n_eq_028",
+        "VIN2": "n_eq_030",
+        "VIN1": "n_eq_021",
+        "net0101": "n_eq_007",
+        "net062": "n_eq_033",
+        "net0102": "n_eq_029",
+        "IB1": "n_eq_031",
+        "net068": "n_eq_025",
+        "net0103": "n_eq_015",
+        "net044": "n_eq_019",
+        "net0104": "n_eq_020"
+      },
+      "statement_reordered": true,
+      "strategy": "rename_devices_rename_nodes_reorder_lines"
+    },
+    "negative_transform_info": {
+      "negative_strategy": "change_connection",
+      "device": "MEQ014",
+      "old_node": "VDD",
+      "new_node": "n_eq_006"
+    }
+  },
+  "notes": "Netlist B starts from an equivalent transform of netlist A and then applies one controlled non-equivalent mutation."
+}

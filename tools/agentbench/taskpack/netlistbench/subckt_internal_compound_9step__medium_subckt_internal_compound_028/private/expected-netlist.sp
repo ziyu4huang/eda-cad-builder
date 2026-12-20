@@ -1,0 +1,25 @@
+* medium_subckt_internal_compound_028
+* source_path=corpus/db/medium/align_single_ended_pmos_LG_pmos_l1_cr3_2.sp
+.SUBCKT single_ended_pmos Vbiasp Vinn Vinp Voutp
+MM9 Voutp net12 gnd! gnd! NMOS w=0.000001 L=500n
+MM8 net12 net12 gnd! Voutp NMOS W=1.92u L=500n
+MM7 Voutp Vinn net10 net14 PMOS W=3.84u L=180n
+MM6 net12 Vinp net10 net14 PMOS W=960n L=130n
+.ENDS
+.SUBCKT LG_pmos_l1 Biasp Vbiasn Vbiasp
+MM0 Vbiasp Vbiasn gnd! gnd! NMOS w=0.0000005 L=360n
+MM8 Vbiasn Vbiasn gnd! gnd! NMOS W=1.92u L=130n
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS w=0.000002 L=180n
+MM10 Vbiasn Biasp vdd! vdd! PMOS W=1.92u L=250n
+R100 Biasp gnd! 2e4
+.ENDS
+.SUBCKT CR3_2 Vbiasn Vbiasp
+MM1 Vbiasn Vbiasp vdd! vdd! PMOS W=360n L=180n
+RR0 net15 ctrl_b289c6 220
+MM0 Vbiasn Vbiasn ctrl_b289c6 gnd! NMOS W=480n L=360n
+MM2 Vbiasp Vbiasn net15 gnd! NMOS W=360n L=130n
+.ENDS
+xiota LG_Vbiasp Vinn Vinp Voutp single_ended_pmos
+xiLG_pmos_l1 Biasp LG_Vbiasn LG_Vbiasp LG_pmos_l1
+xibCR3_2 Biasn Biasp CR3_2
+.end

@@ -1,0 +1,270 @@
+{
+  "case_id": "complex_subckt_internal_compound_092",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_9step/cases/complex_subckt_internal_compound_092/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_9step/cases/complex_subckt_internal_compound_092/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=fully_differential_gain_boosting] Substitute MM5 with MOS transistor M100 with width 0.8u and length 0.24u PMOS. Connect source to net12, gate to net20, drain to Voutp and bulk to vdd. Step 2: [subckt=LG_npmos] Reconnect only the bulk of MM4 to Vbiasp. Step 3: [subckt=fully_differential_gain_boosting] Update transistor MM2 so that W=1u. Step 4: [subckt=fully_differential_gain_boosting] Change the length of transistor MM0 to 1.8e-7. Step 5: [subckt=LG_npmos] Remove device MM3. Step 6: [subckt=fully_differential] Add resistor R100 with resistance 1kOhm, between gnd! and Vbiasn. Step 7: [subckt=fully_differential_gain_boosting] Remove MM8 only. Step 8: [subckt=LG_npmos] Change the length of transistor MM0 to 0.24u. Step 9: [subckt=fully_differential_gain_boosting] Remove MM6 only. Apply all steps in order and output only the final netlist.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_replace",
+        "old_device": "MM5",
+        "new_device": "M100",
+        "new_device_type": "mos",
+        "nodes": [
+          "Voutp",
+          "net20",
+          "net12",
+          "vdd"
+        ],
+        "model": "PMOS",
+        "params": {
+          "w": "0.8u",
+          "l": "0.24u"
+        },
+        "rule_id": "replace_with_mos",
+        "scope_subckt": "fully_differential_gain_boosting"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "MM4",
+        "pin_role": "bulk",
+        "old_node": "gnd!",
+        "new_node": "Vbiasp",
+        "rule_id": "mos_bulk_reconnect_only",
+        "scope_subckt": "LG_npmos"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "MM2",
+        "param": "w",
+        "old_value": "7.68u",
+        "new_value": "1u",
+        "rule_id": "mos_width",
+        "scope_subckt": "fully_differential_gain_boosting"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "MM0",
+        "param": "l",
+        "old_value": "500n",
+        "new_value": "1.8e-7",
+        "rule_id": "mos_length",
+        "scope_subckt": "fully_differential_gain_boosting"
+      },
+      {
+        "kind": "device_remove",
+        "device": "MM3",
+        "scope_subckt": "LG_npmos"
+      },
+      {
+        "kind": "device_add",
+        "device": "R100",
+        "device_type": "resistor",
+        "nodes": [
+          "gnd!",
+          "Vbiasn"
+        ],
+        "value": "1k",
+        "rule_id": "add_resistor",
+        "scope_subckt": "fully_differential"
+      },
+      {
+        "kind": "device_remove",
+        "device": "MM8",
+        "scope_subckt": "fully_differential_gain_boosting"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "MM0",
+        "param": "l",
+        "old_value": "360n",
+        "new_value": "0.24u",
+        "rule_id": "mos_length",
+        "scope_subckt": "LG_npmos"
+      },
+      {
+        "kind": "device_remove",
+        "device": "MM6",
+        "scope_subckt": "fully_differential_gain_boosting"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "device",
+        "name": "MM5"
+      },
+      {
+        "scope": "device",
+        "name": "M100"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "MM4",
+        "pin_role": "bulk"
+      },
+      {
+        "scope": "device",
+        "name": "MM2"
+      },
+      {
+        "scope": "device",
+        "name": "MM0"
+      },
+      {
+        "scope": "device",
+        "name": "MM3"
+      },
+      {
+        "scope": "device",
+        "name": "R100"
+      },
+      {
+        "scope": "device",
+        "name": "MM8"
+      },
+      {
+        "scope": "device",
+        "name": "MM0"
+      },
+      {
+        "scope": "device",
+        "name": "MM6"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "device",
+            "name": "MM5"
+          },
+          {
+            "scope": "device",
+            "name": "M100"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "MM4",
+            "pin_role": "bulk"
+          },
+          {
+            "scope": "device",
+            "name": "MM2"
+          },
+          {
+            "scope": "device",
+            "name": "MM0"
+          },
+          {
+            "scope": "device",
+            "name": "MM3"
+          },
+          {
+            "scope": "device",
+            "name": "R100"
+          },
+          {
+            "scope": "device",
+            "name": "MM8"
+          },
+          {
+            "scope": "device",
+            "name": "MM0"
+          },
+          {
+            "scope": "device",
+            "name": "MM6"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l3"
+    ],
+    "difficulty": "L3",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 4245428907,
+    "sequence": [
+      "device_replace",
+      "connectivity_edit",
+      "parameter_edit",
+      "parameter_edit",
+      "device_remove",
+      "device_add",
+      "device_remove",
+      "parameter_edit",
+      "device_remove"
+    ],
+    "num_steps": 9,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace"
+    ],
+    "scope_mode": "subckt_internal",
+    "attempts": 1,
+    "step_scope_subckts": [
+      "fully_differential_gain_boosting",
+      "LG_npmos",
+      "fully_differential_gain_boosting",
+      "fully_differential_gain_boosting",
+      "LG_npmos",
+      "fully_differential",
+      "fully_differential_gain_boosting",
+      "LG_npmos",
+      "fully_differential_gain_boosting"
+    ]
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

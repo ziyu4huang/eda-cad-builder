@@ -1,0 +1,9 @@
+* simple_device_add_011
+* source_path=corpus/db/simple/510.sp
+R4 VDD VIF1 120
+R3 VDD VIF2 220
+M5 VIF1 VLO1 IB1 VSS NMOS W=5.76u L=1u
+M4 VIF2 VLO2 IB1 VSS NMOS W=2.88u L=720n
+C1 IB1 IIN1 10f
+L1 IIN1 VDD 100n
+.end

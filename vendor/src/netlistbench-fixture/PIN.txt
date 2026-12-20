@@ -1,0 +1,24 @@
+NetlistBench fixture pin
+========================
+
+URL:     https://github.com/WoshiMayou/NetlistBench
+Commit:  413c56f4fedd2c574d4be0ffcc66480504f8d364 (HEAD of default branch at fetch time; repo has 2 commits total)
+Fetched: 2026-12-20
+
+License: split — scripts/ under Apache-2.0; benchmark/Cases/, prompts/ under
+CC-BY-4.0 (DATA_LICENSE.md). Original AnalogGenie / ALIGN source corpora are
+NOT redistributed upstream and are not licensed by this fixture.
+
+Excluded (vs upstream tree):
+  .git/            (VCS metadata)
+  .gitignore/      (repo vendor convention: upstream .gitignore removed)
+  example_run/     (pre-generated demo model outputs; not needed offline; ~524K)
+  __pycache__/     (none present)
+
+Kept: LICENSE, DATA_LICENSE.md, CITATION.cff, README.md, SECURITY.md,
+requirements.txt, prompts/, scripts/ (oracle; reused by the verifier),
+benchmark/Cases/ (2342 cases across 24 families; MANIFEST.json inside
+benchmark/Cases/netbench_v2/).
+
+No files matching key/token/secret/credential names; scripts/api_client.py
+reads API keys from environment variables only (never stored in the tree).

@@ -1,0 +1,44 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 net1005 VSS VSS NMOS W=5.76u L=180n
+M1 net011 VSS net16 VSS NMOS W=7.68u L=180n
+M2 net07 net12 net16 VSS NMOS W=480n L=720n
+M3 net16 net1005 VSS VSS NMOS W=720n L=1u
+M4 net011 net07 VDD VDD PMOS W=360n L=130n
+M5 net07 net07 VDD VDD PMOS W=1.92u L=500n
+M6 VOUT1 net011 VDD VDD PMOS W=480n L=1u
+C0 VOUT1 net011 5p
+M7 net1005 net1005 VSS VSS NMOS W=7.68u L=360n
+M8 net1005 net1006 VDD VDD PMOS W=1.44u L=130n
+M9 net023 net024 VB1 VSS NMOS W=480n L=720n
+M10 net025 net010 net023 VSS NMOS W=960n L=130n
+M11 net024 net024 net023 VSS NMOS W=2.88u L=500n
+M12 net010 net010 net025 VSS NMOS W=960n L=500n
+M13 VB1 VB1 VSS VSS NMOS W=2.88u L=360n
+M14 net1006 net025 VSS VSS NMOS W=1.44u L=250n
+M15 net024 net1006 VDD VDD PMOS W=360n L=250n
+M16 net010 net1006 VDD VDD PMOS W=360n L=180n
+M17 VB1 net1006 VDD VDD PMOS W=360n L=360n
+M18 net1006 net1006 VDD VDD PMOS W=1.92u L=500n
+M19 VIN1 VCLK1 net11 VSS NMOS W=7.68u L=500n
+M20 net11 VCLK2 net12 VSS NMOS W=720n L=500n
+C1 net12 VOUT1 20f
+C2 net11 VSS 50f
+.end
+
+Instruction:
+Step 1: Remove C1 only. Step 2: Change the length of transistor M16 to 0.00000035. Step 3: Delete M8. Step 4: Set the width of M17 to 0.5u. Step 5: Substitute M19 with MOS transistor M100 with width 1u and length 0.5u PMOS. Connect source to net11, gate to VCLK1, drain to VIN1 and bulk to VSS. Step 6: Substitute M12 with MOS transistor M101 with width 0.5u and length 0.18u PMOS. Connect source to net025, gate to net010, drain to net010 and bulk to VSS. Step 7: Add M102 as a MOS transistor with width 4u, and length 0.18u and with bulk VDD, source VSS, drain VDD, gate VCLK2. Transistor type is PMOS. Step 8: Remove C0 only. Step 9: Rename node net024 to neta everywhere it appears in device connections. Return only the resulting SPICE netlist (no explanation).
+```

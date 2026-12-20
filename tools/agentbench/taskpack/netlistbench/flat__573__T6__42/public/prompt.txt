@@ -1,0 +1,38 @@
+SYSTEM:
+```
+You read circuit netlists and answer structured-recognition questions.
+Return only a single JSON object. Do not include any prose, explanations, or markdown code fences in your response.
+```
+
+USER:
+```
+Netlist:
+```spice
+* AnalogGenie circuit id=573
+M5 VOUT1 VOUT2 net38 VSS NMOS W=960n L=360n
+M4 VOUT2 VOUT1 net38 VSS NMOS W=480n L=720n
+M3 VOUT2 VOUT2 net41 VSS NMOS W=720n L=180n
+M2 VOUT1 VOUT1 net41 VSS NMOS W=1.44u L=1u
+M1 net41 VIN2 VSS VSS NMOS W=1.92u L=360n
+M0 net38 VIN1 VSS VSS NMOS W=360n L=130n
+L1 VDD VOUT2 33n
+L0 VDD VOUT1 10n
+.end
+```
+
+Question:
+Given the netlist below, find all neighbor devices/pins connected directly to `M3:D`.
+
+Return JSON in this format:
+{"device": "M3", "terminal": "D", "neighbors": [...]}
+
+Neighbor format:
+- Directly connected means another device pin shares the same net as the queried pin.
+- MOSFET/BJT pins: use `<device>:<pin>` where the pin touches the shared net. MOS pins: S/D/B/G. BJT pins: B/E/C. (does not imply pin order)
+- Resistors, capacitors, inductors, diodes, voltage sources, and current sources: use `<device>` only.
+- Exclude `M3:D` itself.
+- If one MOSFET/BJT touches the shared net through multiple pins, list each pin separately.
+
+Example:
+{"device": "M1", "terminal": "D", "neighbors": ["M2:G", "R1"]}
+```

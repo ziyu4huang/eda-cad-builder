@@ -1,0 +1,32 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 vdd! vdd! PMOS W=480n L=1u
+M1 net1 net1 vdd! vdd! PMOS W=2.88u L=1u
+M2 net2 net3 net4 net5 PMOS W=1.92u L=720n
+M3 net6 net7 net4 net5 PMOS W=480n L=720n
+M4 net4 net8 vdd! vdd! PMOS W=3.84u L=130n
+M5 net0 net2 gnd! gnd! NMOS W=1.44u L=180n
+M6 net1 net6 gnd! gnd! NMOS W=1.44u L=130n
+M7 net2 net2 gnd! gnd! NMOS W=3.84u L=720n
+M8 net6 net6 gnd! gnd! NMOS W=360n L=720n
+M9 net8 net9 gnd! gnd! NMOS W=960n L=500n
+M10 net8 net8 vdd! vdd! PMOS W=720n L=360n
+M11 net9 net9 gnd! gnd! NMOS W=1.44u L=360n
+.end
+
+Instruction:
+Step 1: Change the width of transistor M2 to 0.0000005. Step 2: Replace M1 with transistor M100 on source vdd!, gate net1, drain net1, bulk vdd!, using PMOS, width 0.8u, and length 0.35u. Step 3: Add M101 as a MOS transistor with width 0.5u, and length 0.35u and with bulk vdd!, source net7, drain gnd!, gate net2. Transistor type is PMOS. Step 4: Change the connection of M5 terminal bulk to ctrl_539149. Step 5: Update transistor M0 so that W=1e-6. Step 6: Remove M4 and insert NMOS device M102 connected to gate net8, source vdd!, bulk vdd! and drain net4, with w=0.5u and l=2.4e-7. Step 7: Remove M6 and insert PMOS device M103 connected to gate net6, source gnd!, bulk gnd! and drain net1, with w=8u and l=2.4e-7. Step 8: Substitute M9 with MOS transistor M104 with width 0.35u and length 0.18u NMOS. Connect source to gnd!, gate to net9, drain to net8 and bulk to gnd!. Step 9: Add PMOS transistor M105 with gate net8, drain net3, source vdd!, bulk vdd!, width 1u, and length 0.18u. Step 10: Change the width of transistor M11 to 0.000001. Step 11: Add a voltage source V100 between net6 and vdd! with 0.6V voltage. Voltage polarity: + at vdd!. Step 12: Remove M10 only. Step 13: Insert a NMOS device named M106 with source net6, drain net8, bulk 0, gate net6, and with w=2e-6 and l=0.18u. Step 14: Reconnect the drain of M3 to net5. Step 15: Reconnect only the bulk of M8 to ctrl_1e8dd3. Apply all steps in order and output only the final netlist.
+```

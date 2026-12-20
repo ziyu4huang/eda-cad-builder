@@ -1,0 +1,39 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 VSS net11 VSS NMOS W=960n L=250n
+M1 net13 net12 net11 VSS NMOS W=3.84u L=250n
+M2 net11 VB1 VSS VSS NMOS W=1.92u L=720n
+M3 net13 net1002 net016 VDD PMOS W=720n L=180n
+M4 VOUT1 net1002 net014 VDD PMOS W=720n L=180n
+M5 net014 net13 VDD VDD PMOS W=960n L=130n
+M6 net016 net13 VDD VDD PMOS W=5.76u L=250n
+M7 net1002 net1007 VSS VSS NMOS W=3.84u L=720n
+M8 net8 net1002 VDD VDD PMOS W=7.68u L=500n
+M9 net1002 net1002 net8 VDD PMOS W=7.68u L=720n
+R0 net1007 net7 82k
+R1 VDD net7 680
+R2 VDD net1007 150
+M10 net7 net1007 VSS VSS NMOS W=480n L=250n
+M11 net1007 net1007 VSS VSS NMOS W=2.88u L=250n
+M12 VIN1 VCLK1 net11 VSS NMOS W=360n L=130n
+M13 net11 VCLK2 net12 VSS NMOS W=3.84u L=180n
+C0 net12 VOUT1 10p
+C1 net11 VSS 20f
+.end
+
+Instruction:
+Step 1: Substitute M6 with MOS transistor M100 with width 0.35u and length 0.18u NMOS. Connect source to VDD, gate to net13, drain to net016 and bulk to VDD. Step 2: Replace M10 with transistor M101 on source VSS, gate net1007, drain net7, bulk VSS, using NMOS, width 0.35u, and length 2.4e-7. Step 3: Change all device-connection references of node net014 to netk. Step 4: Set the width of M2 to 0.000004. Step 5: Insert a 1kOhm resistor named R100 between net11 and net13. Step 6: Remove device M7. Step 7: Delete C1. Step 8: Reconnect R0 from net1007 to ctrl_174fce. Step 9: Update transistor M13 so that L=0.0000005. Step 10: Replace R2 with a 330Ohm resistor R101. Step 11: Reconnect the source of M1 to ctrl_707583. Step 12: Set the width of M3 to 2u. Output only the final rewritten netlist.
+```

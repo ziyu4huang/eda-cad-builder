@@ -1,0 +1,11 @@
+* simple_equivalence_pos_009
+* source_path=corpus/db/simple/975.sp
+M5 IB2 IB2 VSS VDD PMOS W=3.84u L=720n
+M4 net9 IB2 IIN1 VDD PMOS W=2.88u L=180n
+M1 IOUT1 net15 VDD VDD PMOS W=480n L=250n
+M0 net15 net15 VDD VDD PMOS W=1.44u L=130n
+M7 IOUT1 net9 VSS VSS NMOS W=1.44u L=250n
+M6 net9 net9 VSS VSS NMOS W=360n L=720n
+M3 IB1 IB1 VSS VSS NMOS W=1.44u L=1u
+M2 net15 IB1 IIN1 VSS NMOS W=3.84u L=1u
+.end

@@ -1,0 +1,43 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT single_ended_pmos Vbiasp Vinn Vinp Voutp
+MM9 Voutp net12 gnd! gnd! NMOS W=7.68u L=500n
+MM8 net12 net12 gnd! gnd! NMOS W=480n L=1u
+MM7 Voutp Vinn net10 net14 PMOS W=5.76u L=720n
+MM6 net12 Vinp net10 net14 PMOS W=5.76u L=1u
+MM5 net10 Vbiasp vdd! vdd! PMOS W=5.76u L=250n
+.ENDS
+.SUBCKT LG_pnmos Biasp Vbiasn Vbiasp
+MM1 Vbiasn Vbiasn gnd! gnd! NMOS W=3.84u L=720n
+MM0 Vbiasp net6 gnd! gnd! NMOS W=960n L=360n
+MM8 net6 net6 gnd! gnd! NMOS W=960n L=720n
+MM2 Vbiasn Vbiasp vdd! vdd! PMOS W=1.92u L=130n
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=1.44u L=250n
+MM10 net6 Biasp vdd! vdd! PMOS W=5.76u L=130n
+.ENDS
+.SUBCKT CR16_1 Vbiasp
+RR0 vdd! net6 56k
+RR1 Vbiasp gnd! 3.3k
+MM2 Vbiasp Vbiasp net6 vdd! PMOS W=5.76u L=130n
+.ENDS
+xiota LG_Vbiasp Vinn Vinp Voutp single_ended_pmos
+xiLG_pnmos Biasp LG_Vbiasn LG_Vbiasp LG_pnmos
+xibCR16_1 Biasp CR16_1
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=single_ended_pmos] Remove device MM5. Step 2: [subckt=LG_pnmos] Delete MM1. Step 3: [subckt=single_ended_pmos] Update transistor MM8 so that L=3.5e-7. Step 4: [subckt=single_ended_pmos] Update transistor MM9 so that L=0.18u. Step 5: [subckt=CR16_1] Replace RR1 with a capacitor C100 with capacitance 1pF. Step 6: [subckt=LG_pnmos] Change the connection of MM3 terminal gate to net6. Step 7: [subckt=LG_pnmos] Insert a 1kOhm resistor named R100 between Vbiasp and vdd!. Step 8: [subckt=single_ended_pmos] Change MM6 bulk connection to ctrl_ab394c. Step 9: [subckt=single_ended_pmos] Change the length of transistor MM7 to 5e-7. Apply all steps in order and output only the final netlist.
+```

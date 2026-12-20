@@ -1,0 +1,174 @@
+{
+  "benchmark": "NetlistBench",
+  "version": "v2",
+  "schema_version": "0.1.0",
+  "description": "NetlistBench v2 \u2014 circuit-netlist benchmark with refined instruction prompts (pin-order disclaimer in recognition; explicit polarity and unit names in device_add). Ground truths and case_ids inherited deterministically from seed=42.",
+  "created": "2026-05-22",
+  "layout": "symlink-aliased; physical data lives at ../v2_edit_raw and ../v2_recognition_raw.",
+  "totals": {
+    "families": 24,
+    "cases": 2342
+  },
+  "disabled_families": {
+    "subckt_extract": "Corpus has dangling top-level I/O nodes (Vinn/Vinp/Voutn/Voutp/bias); port inference from flat connectivity diverges from the design-intent port list in expected.sp. Inherited from v1.",
+    "subckt_port_add/delete/promote/rename": "Inherited disabled status from v1.",
+    "subckt_interface_compound_2step/3step": "Inherited disabled status from v1."
+  },
+  "groups": {
+    "edit": {
+      "description": "Single-step and multi-step netlist edits over SPICE artifacts.",
+      "cases_root": "benchmark/Cases/v2_edit_raw",
+      "exclude_families": [
+        "equivalence_judgment_mixed"
+      ],
+      "runner": "scripts/run_all_families.py",
+      "scorer": "scripts/run_family_reports.py",
+      "output_contract": "full SPICE netlist",
+      "case_count": 1542,
+      "families": [
+        {
+          "name": "basic_compound_edit_sequence_12step",
+          "count": 100
+        },
+        {
+          "name": "basic_compound_edit_sequence_15step",
+          "count": 97
+        },
+        {
+          "name": "basic_compound_edit_sequence_3step",
+          "count": 100
+        },
+        {
+          "name": "basic_compound_edit_sequence_6step",
+          "count": 100
+        },
+        {
+          "name": "basic_compound_edit_sequence_9step",
+          "count": 100
+        },
+        {
+          "name": "connectivity_edit",
+          "count": 100
+        },
+        {
+          "name": "device_add",
+          "count": 100
+        },
+        {
+          "name": "device_remove",
+          "count": 100
+        },
+        {
+          "name": "device_replace",
+          "count": 100
+        },
+        {
+          "name": "parameter_edit",
+          "count": 100
+        },
+        {
+          "name": "rename_propagation",
+          "count": 100
+        },
+        {
+          "name": "subckt_inline_expand",
+          "count": 45
+        },
+        {
+          "name": "subckt_internal_compound_3step",
+          "count": 100
+        },
+        {
+          "name": "subckt_internal_compound_6step",
+          "count": 100
+        },
+        {
+          "name": "subckt_internal_compound_9step",
+          "count": 100
+        },
+        {
+          "name": "subckt_port_swap",
+          "count": 100
+        }
+      ]
+    },
+    "judgment": {
+      "description": "Pairwise circuit-equivalence judgment (yes/no).",
+      "cases_root": "benchmark/Cases/v2_edit_raw",
+      "include_families": [
+        "equivalence_judgment_mixed"
+      ],
+      "runner": "scripts/run_all_families.py",
+      "scorer": "scripts/run_family_reports.py",
+      "output_contract": "label (yes/no)",
+      "case_count": 100,
+      "families": [
+        {
+          "name": "equivalence_judgment_mixed",
+          "count": 100
+        }
+      ]
+    },
+    "recognition": {
+      "description": "Structured-output recognition tasks. v2 reorders pin keys in the JSON schema description and adds (does not imply pin order) disclaimer for T2A/T2B/T3/T6.",
+      "cases_root": "benchmark/Cases/v2_recognition_raw",
+      "runner": "scripts/run_recognition_on_cases.py",
+      "scorer": "scripts/eval_recognition.py",
+      "output_contract": "strict JSON object",
+      "case_count": 700,
+      "subdirs": [
+        "flat",
+        "subckt"
+      ],
+      "task_dispatch_field": "task",
+      "families": [
+        {
+          "name": "T1",
+          "display_name": "device_parameter",
+          "count": 100,
+          "subdir": "flat"
+        },
+        {
+          "name": "T2a",
+          "display_name": "semantic_terminal_connectivity",
+          "count": 100,
+          "subdir": "flat"
+        },
+        {
+          "name": "T2b",
+          "display_name": "ordered_terminal_connectivity",
+          "count": 100,
+          "subdir": "flat"
+        },
+        {
+          "name": "T3",
+          "display_name": "node_incidence",
+          "count": 100,
+          "subdir": "flat"
+        },
+        {
+          "name": "T4",
+          "display_name": "subckt_port_list",
+          "count": 100,
+          "subdir": "subckt"
+        },
+        {
+          "name": "T5",
+          "display_name": "instance_port_mapping",
+          "count": 100,
+          "subdir": "subckt"
+        },
+        {
+          "name": "T6",
+          "display_name": "terminal_neighbor_incidence",
+          "count": 100,
+          "subdir": "flat"
+        }
+      ]
+    }
+  },
+  "sources": {
+    "v2_edit_origin": "scripts/generate_all_families.py (seed=42, equiv compressed to 100 vs v1's 200)",
+    "v2_recognition_origin": "scripts/generate_recognition_cases.py (reuses v5_clean_recognition source_manifest.json)"
+  }
+}

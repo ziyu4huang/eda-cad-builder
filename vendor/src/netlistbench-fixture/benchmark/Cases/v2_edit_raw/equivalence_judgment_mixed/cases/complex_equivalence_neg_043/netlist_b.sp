@@ -1,0 +1,38 @@
+* complex_equivalence_neg_043
+* source_path=corpus/db/complex/1221.sp
+MEQ007 n_eq_022 n_eq_001 n_eq_005 n_eq_005 PMOS W=5.76u L=720n
+MEQ018 n_eq_024 n_eq_013 n_eq_022 VSS NMOS W=480n L=720n
+MEQ017 n_eq_014 n_eq_024 VSS VSS NMOS W=1.44u L=1u
+MEQ022 n_eq_019 n_eq_023 VSS VSS NMOS W=960n L=250n
+REQ002 n_eq_029 VSS 18k
+MEQ006 n_eq_013 n_eq_020 VDD VDD PMOS W=960n L=250n
+MEQ010 n_eq_028 n_eq_022 VSS VSS NMOS W=360n L=500n
+LEQ001 n_eq_012 n_eq_019 4.7n
+MEQ019 n_eq_020 n_eq_020 n_eq_026 n_eq_004 PMOS W=2.88u L=360n
+MEQ002 n_eq_019 n_eq_010 n_eq_006 n_eq_006 PMOS W=3.84u L=180n
+MEQ014 n_eq_012 n_eq_018 n_eq_003 n_eq_003 PMOS W=1.92u L=130n
+DEQ001 n_eq_021 n_eq_011 DIODE
+REQ003 VDD n_eq_026 120
+MEQ026 n_eq_013 n_eq_013 n_eq_030 VSS NMOS W=720n L=500n
+MEQ020 n_eq_015 n_eq_009 VSS VSS NMOS W=480n L=130n
+MEQ009 n_eq_011 n_eq_002 n_eq_003 n_eq_003 PMOS W=5.76u L=720n
+MEQ024 n_eq_028 n_eq_028 n_eq_005 n_eq_005 PMOS W=960n L=360n
+MEQ023 n_eq_004 n_eq_017 n_eq_015 VSS NMOS W=5.76u L=1u
+MEQ011 n_eq_022 n_eq_022 VSS VSS NMOS W=480n L=500n
+REQ001 n_eq_020 VSS 820
+MEQ008 n_eq_004 n_eq_027 VDD VDD PMOS W=480n L=360n
+MEQ003 n_eq_022 n_eq_016 VSS VSS NMOS W=360n L=250n
+CEQ002 n_eq_012 n_eq_011 500f
+MEQ001 n_eq_024 n_eq_025 n_eq_007 VDD PMOS W=360n L=1u
+CEQ003 n_eq_006 VSS 1p
+CEQ001 n_eq_006 n_eq_021 20f
+MEQ012 n_eq_001 n_eq_013 n_eq_014 VSS NMOS W=720n L=500n
+MEQ025 n_eq_005 n_eq_008 n_eq_003 n_eq_003 PMOS W=1.44u L=720n
+REQ004 n_eq_006 n_eq_029 10k
+MEQ005 n_eq_001 n_eq_025 n_eq_004 VDD PMOS W=5.76u L=720n
+MEQ021 n_eq_012 n_eq_028 n_eq_005 n_eq_005 PMOS W=720n L=250n
+MEQ013 n_eq_022 n_eq_024 VSS VSS NMOS W=720n L=180n
+MEQ015 n_eq_030 n_eq_013 VSS VSS NMOS W=5.76u L=500n
+MEQ004 n_eq_007 n_eq_029 n_eq_015 VSS NMOS W=3.84u L=500n
+MEQ016 n_eq_007 n_eq_027 VDD VDD PMOS W=5.76u L=180n
+.end

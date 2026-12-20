@@ -1,0 +1,30 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M3 net028 net02 VDD VDD PMOS W=960n L=500n
+M2 net018 net08 VDD VDD PMOS W=1.92u L=130n
+M1 net02 net02 net028 VDD PMOS W=720n L=250n
+M0 net08 net02 net018 VDD PMOS W=3.84u L=180n
+M9 net029 net08 VDD VDD PMOS W=5.76u L=500n
+M6 IOUT1 net02 net030 VDD PMOS W=2.88u L=720n
+M7 IOUT2 net02 net029 VDD PMOS W=1.92u L=360n
+M8 net030 net08 VDD VDD PMOS W=720n L=720n
+R1 net08 VSS 390
+R0 net02 VSS 2.2k
+.end
+
+Instruction:
+Change the connection of M8 terminal source to net028.
+```

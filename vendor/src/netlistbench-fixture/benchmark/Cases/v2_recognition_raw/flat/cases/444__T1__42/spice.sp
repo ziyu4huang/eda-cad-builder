@@ -1,0 +1,9 @@
+* AnalogGenie circuit id=444
+R1 VDD VOUT2 820
+R0 VDD VOUT1 820
+M2 VOUT2 VIN2 net3 net13 NMOS W=3.84u L=250n
+M3 VOUT1 VIN1 net3 net13 NMOS W=720n L=180n
+M1 IB1 IB1 net13 net13 NMOS W=3.84u L=250n
+M0 net3 IB1 net13 net13 NMOS W=3.84u L=360n
+L0 VSS net13 22n
+.end

@@ -1,0 +1,36 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 VSS net16 VSS NMOS W=3.84u L=720n
+M1 net1004 net12 net16 VSS NMOS W=2.88u L=130n
+M2 net16 net1005 VSS VSS NMOS W=7.68u L=1u
+M3 VOUT1 net1004 VDD VDD PMOS W=2.88u L=500n
+M4 net1004 net1004 VDD VDD PMOS W=480n L=360n
+M5 net1004 net1005 VSS VSS NMOS W=5.76u L=130n
+M6 net1005 net1005 VSS VSS NMOS W=480n L=500n
+M7 net1004 net1004 VDD VDD PMOS W=7.68u L=1u
+M8 net1005 net1006 VDD VDD PMOS W=7.68u L=180n
+R0 VDD net6 150
+R1 net1006 VSS 56k
+M9 net1006 net1006 net6 VDD PMOS W=7.68u L=130n
+M10 VIN1 VCLK1 net11 VSS NMOS W=5.76u L=250n
+M11 net11 VCLK2 net12 VSS NMOS W=7.68u L=360n
+C0 net12 VOUT1 10p
+C1 net11 VSS 200f
+.end
+
+Instruction:
+Change the width of transistor M5 to 4u.
+```

@@ -1,0 +1,42 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 VSS net13 VSS NMOS W=480n L=130n
+M1 net11 net12 net13 VSS NMOS W=3.84u L=1u
+M2 net13 net1005 VSS VSS NMOS W=480n L=500n
+M3 net11 net18 net19 VDD PMOS W=720n L=250n
+M4 VOUT1 net18 net20 VDD PMOS W=1.92u L=180n
+M5 net20 net11 VDD VDD PMOS W=3.84u L=1u
+M6 net19 net11 VDD VDD PMOS W=480n L=130n
+M7 net1005 net1005 VSS VSS NMOS W=720n L=250n
+M8 VB1 net6 VSS VSS NMOS W=1.92u L=250n
+M9 net6 net6 VSS VSS NMOS W=3.84u L=130n
+M10 net1005 VB1 VDD VDD PMOS W=3.84u L=130n
+M11 VB1 VB1 VDD VDD PMOS W=720n L=360n
+M12 net6 net1006 VDD VDD PMOS W=480n L=500n
+R0 VB2 VSS 6.8k
+M13 net1006 net12 VB2 VSS NMOS W=2.88u L=500n
+M14 net12 VB2 VSS VSS NMOS W=5.76u L=130n
+M15 net1006 net1006 VDD VDD PMOS W=1.44u L=720n
+M16 net12 net1006 VDD VDD PMOS W=960n L=250n
+M17 VIN1 VCLK1 net11 VSS NMOS W=3.84u L=180n
+M18 net11 VCLK2 net12 VSS NMOS W=5.76u L=1u
+C0 net12 VOUT1 2p
+C1 net11 VSS 1p
+.end
+
+Instruction:
+Step 1: Update the netlist so that node net19 is renamed to netx consistently across all device connections. Step 2: Rename node net6 to neta everywhere it appears in device connections. Step 3: Between VIN1 and net20 add I100 as a current source with current 5e-5A. Negative direction: towards VIN1. Step 4: Reconnect the drain of M11 to net20. Step 5: Delete C0. Step 6: Reconnect R0 from VSS to net20. Step 7: Remove M18 and insert NMOS device M100 connected to gate VCLK2, source net12, bulk VSS and drain net11, with w=8u and l=2.4e-7. Step 8: Set the width of M17 to 2u. Step 9: Change the connection of M0 terminal source to ctrl_46afb0. Step 10: Remove C1 only. Step 11: Delete M15. Step 12: Remove device M14. Return only the resulting SPICE netlist (no explanation).
+```

@@ -1,0 +1,9 @@
+* simple_parameter_edit_010
+* source_path=corpus/db/simple/821.sp
+M1 VOUT2 VOUT1 VSS VSS NMOS W=7.68u L=1u
+M0 VOUT1 VOUT2 VSS VSS NMOS W=1.44u L=500n
+L1 VDD VOUT2 100n
+L0 VDD VOUT1 15n
+C1 VOUT2 VSS 1.5p
+C0 VOUT1 VSS 200f
+.end

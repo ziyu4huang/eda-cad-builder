@@ -1,0 +1,39 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 net1005 VSS VSS NMOS W=1.44u L=360n
+M1 net011 VSS net16 VSS NMOS W=360n L=180n
+M2 net07 net12 net16 VSS NMOS W=2.88u L=130n
+M3 net16 net1005 VSS VSS NMOS W=480n L=500n
+M4 net011 net07 VDD VDD PMOS W=1.92u L=130n
+M5 net07 net07 VDD VDD PMOS W=480n L=250n
+M6 VOUT1 net011 VDD VDD PMOS W=720n L=500n
+C0 VOUT1 net011 50f
+M7 VB1 net1005 VSS VSS NMOS W=5.76u L=360n
+M8 net1005 net1005 VSS VSS NMOS W=2.88u L=130n
+M9 VB1 VB1 VDD VDD PMOS W=3.84u L=130n
+M10 net1005 net1006 VDD VDD PMOS W=7.68u L=720n
+R0 VDD net6 82k
+R1 net1006 VSS 180
+M11 net1006 net1006 net6 VDD PMOS W=2.88u L=720n
+M12 VIN1 VCLK1 net11 VSS NMOS W=720n L=360n
+M13 net11 VCLK2 net12 VSS NMOS W=5.76u L=500n
+C1 net12 VOUT1 500f
+C2 net11 VSS 50f
+.end
+
+Instruction:
+Step 1: Rename node net11 to neth everywhere it appears in device connections. Step 2: Change the connection of M5 terminal drain to net12. Step 3: Set the length of M6 to 5e-7. Step 4: Remove M10 and insert NMOS device M100 connected to gate net1006, source VDD, bulk VDD and drain net1005, with w=2e-6 and l=0.5u. Step 5: Remove device C0. Step 6: Add PMOS transistor M101 with gate VCLK2, drain VOUT1, source VSS, bulk VDD, width 1u, and length 0.18u. Output only the final rewritten netlist.
+```

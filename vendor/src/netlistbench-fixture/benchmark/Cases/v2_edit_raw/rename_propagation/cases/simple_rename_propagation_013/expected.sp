@@ -1,0 +1,6 @@
+* simple_rename_propagation_013
+* source_path=corpus/db/simple/452.sp
+M0 VDD VDD netx VSS NMOS W=7.68u L=720n
+M1 netx VB1 VIN1 VSS NMOS W=720n L=130n
+R2 VIN1 VSS 120
+.end

@@ -1,0 +1,36 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 net1005 VSS VSS NMOS W=1.44u L=360n
+M1 net011 VIN1 net16 VSS NMOS W=480n L=360n
+M2 net07 VIN2 net16 VSS NMOS W=480n L=1u
+M3 net16 net1005 VSS VSS NMOS W=5.76u L=360n
+M4 net011 net07 VDD VDD PMOS W=1.92u L=720n
+M5 net07 net07 VDD VDD PMOS W=360n L=1u
+M6 VOUT1 net011 VDD VDD PMOS W=480n L=720n
+C0 VOUT1 net011 100f
+M7 VB1 net1005 VSS VSS NMOS W=480n L=360n
+M8 net1005 net1005 VSS VSS NMOS W=2.88u L=250n
+M9 VB1 VB1 VDD VDD PMOS W=480n L=720n
+M10 net1005 net1006 VDD VDD PMOS W=1.92u L=1u
+M11 net1006 VB2 VSS VSS NMOS W=360n L=360n
+M12 VB2 VB2 VSS VSS NMOS W=2.88u L=720n
+M13 net1006 net1006 VDD VDD PMOS W=1.92u L=250n
+M14 VB2 net1006 VDD VDD PMOS W=480n L=250n
+.end
+
+Instruction:
+Step 1: Remove M0 only. Step 2: Change all device-connection references of node VB1 to neth. Step 3: Add resistor R100 with resistance 10kOhm, between VB2 and neth. Step 4: Between net011 and net1006 add I100 as a current source with current 20uA. Negative direction: towards net011. Step 5: Change all device-connection references of node net16 to netf. Step 6: Remove M5 and insert NMOS device M100 connected to gate net07, source VDD, bulk VDD and drain net07, with w=4u and l=0.18u. Step 7: Delete M13. Step 8: Substitute M8 with MOS transistor M101 with width 0.35u and length 2.4e-7 NMOS. Connect source to VSS, gate to net1005, drain to net1005 and bulk to VSS. Step 9: Set the capacitance of capacitor C0 to 0.0000000000008F. Apply all steps in order and output only the final netlist.
+```

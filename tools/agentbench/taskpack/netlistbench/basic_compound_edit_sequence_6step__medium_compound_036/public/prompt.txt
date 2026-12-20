@@ -1,0 +1,31 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M2 net21 VB1 VDD VDD PMOS W=5.76u L=130n
+M1 VOUT2 VB1 VDD VDD PMOS W=960n L=1u
+M0 VOUT1 VB1 VDD VDD PMOS W=2.88u L=1u
+M10 net24 VCM2 VSS VSS NMOS W=5.76u L=130n
+M9 net24 VCM1 VSS VSS NMOS W=5.76u L=130n
+M8 net21 net21 net24 VSS NMOS W=360n L=360n
+M7 net14 VOUT2 VSS VSS NMOS W=480n L=250n
+M6 net14 VOUT1 VSS VSS NMOS W=720n L=500n
+M5 net15 net21 net14 VSS NMOS W=5.76u L=250n
+M4 VOUT2 VIN2 net15 VSS NMOS W=720n L=720n
+M3 VOUT1 VIN1 net15 VSS NMOS W=7.68u L=500n
+.end
+
+Instruction:
+Step 1: Substitute M4 with MOS transistor M100 with width 0.35u and length 0.24u NMOS. Connect source to net15, gate to VIN2, drain to VOUT2 and bulk to VSS. Step 2: Update transistor M3 so that W=0.000001. Step 3: Remove device M0. Step 4: Update the netlist so that node net21 is renamed to nety consistently across all device connections. Step 5: Move the gate node of M10 to ctrl_199b61. Step 6: Between net14 and VDD add 10nH inductor L100. Apply all steps in order and output only the final netlist.
+```

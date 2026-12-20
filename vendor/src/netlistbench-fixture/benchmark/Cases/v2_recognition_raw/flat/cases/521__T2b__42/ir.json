@@ -1,0 +1,121 @@
+{
+  "format": "spice_ir_v0",
+  "devices": {
+    "M3": {
+      "kind": "mos",
+      "name": "M3",
+      "nodes": [
+        "vout1",
+        "vin1",
+        "ib1",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "5.76u",
+          "numeric": "0.00000576"
+        },
+        "l": {
+          "raw": "720n",
+          "numeric": "7.2E-7"
+        }
+      }
+    },
+    "M5": {
+      "kind": "mos",
+      "name": "M5",
+      "nodes": [
+        "vout2",
+        "vin2",
+        "ib1",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "1.44u",
+          "numeric": "0.00000144"
+        },
+        "l": {
+          "raw": "720n",
+          "numeric": "7.2E-7"
+        }
+      }
+    },
+    "R2": {
+      "kind": "resistor",
+      "name": "R2",
+      "nodes": [
+        "vdd",
+        "vout1"
+      ],
+      "value": {
+        "raw": "100",
+        "numeric": "1E+2"
+      }
+    },
+    "R3": {
+      "kind": "resistor",
+      "name": "R3",
+      "nodes": [
+        "vdd",
+        "vout2"
+      ],
+      "value": {
+        "raw": "820",
+        "numeric": "8.2E+2"
+      }
+    },
+    "L2": {
+      "kind": "inductor",
+      "name": "L2",
+      "nodes": [
+        "vdd",
+        "vout1"
+      ],
+      "value": {
+        "raw": "2n",
+        "numeric": "2E-9"
+      }
+    },
+    "L3": {
+      "kind": "inductor",
+      "name": "L3",
+      "nodes": [
+        "vdd",
+        "vout2"
+      ],
+      "value": {
+        "raw": "10n",
+        "numeric": "1E-8"
+      }
+    },
+    "C1": {
+      "kind": "capacitor",
+      "name": "C1",
+      "nodes": [
+        "vdd",
+        "vout2"
+      ],
+      "value": {
+        "raw": "500f",
+        "numeric": "5E-13"
+      }
+    },
+    "C0": {
+      "kind": "capacitor",
+      "name": "C0",
+      "nodes": [
+        "vdd",
+        "vout1"
+      ],
+      "value": {
+        "raw": "100f",
+        "numeric": "1E-13"
+      }
+    }
+  },
+  "directives": [],
+  "subckts": {}
+}

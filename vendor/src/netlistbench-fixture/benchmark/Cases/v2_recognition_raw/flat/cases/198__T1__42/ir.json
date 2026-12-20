@@ -1,0 +1,64 @@
+{
+  "format": "spice_ir_v0",
+  "devices": {
+    "M0": {
+      "kind": "mos",
+      "name": "M0",
+      "nodes": [
+        "vout1",
+        "vin1",
+        "net5",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "7.68u",
+          "numeric": "0.00000768"
+        },
+        "l": {
+          "raw": "130n",
+          "numeric": "1.3E-7"
+        }
+      }
+    },
+    "R2": {
+      "kind": "resistor",
+      "name": "R2",
+      "nodes": [
+        "vout1",
+        "net5"
+      ],
+      "value": {
+        "raw": "150",
+        "numeric": "1.5E+2"
+      }
+    },
+    "R1": {
+      "kind": "resistor",
+      "name": "R1",
+      "nodes": [
+        "net5",
+        "vss"
+      ],
+      "value": {
+        "raw": "4.7k",
+        "numeric": "4.7E+3"
+      }
+    },
+    "R0": {
+      "kind": "resistor",
+      "name": "R0",
+      "nodes": [
+        "vdd",
+        "vout1"
+      ],
+      "value": {
+        "raw": "560",
+        "numeric": "5.6E+2"
+      }
+    }
+  },
+  "directives": [],
+  "subckts": {}
+}

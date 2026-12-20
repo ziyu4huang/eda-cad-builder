@@ -1,0 +1,155 @@
+{
+  "case_id": "complex_equivalence_pos_050",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_equivalence_judgment",
+  "representation": "spice_netlist_pair",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/equivalence_judgment_mixed/cases/complex_equivalence_pos_050/netlist_a.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/equivalence_judgment_mixed/cases/complex_equivalence_pos_050/netlist_b.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Compare the two netlists at the circuit level. They are equivalent if and only if every device has a matching counterpart with identical kind, parameter values, and pin-by-pin connections, regardless of device or node naming and statement ordering. Answer only yes or no.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "equivalence_judgment",
+        "expected_answer": "yes",
+        "equivalent": true
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "entire_artifact",
+    "description": "Judgment family; no editable region applies because the task is pairwise equivalence classification."
+  },
+  "protected_region": {
+    "mode": "entire_artifact",
+    "description": "Judgment family; both paired artifacts are fixed reference inputs."
+  },
+  "oracle_ref": {
+    "id": "oracle.equivalence_label",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "pairwise_equivalence_v0",
+    "required_checks": [
+      "label_match"
+    ],
+    "forbidden_transforms": [
+      "free_form_explanation",
+      "multi_token_answer"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "equivalence_judgment",
+      "generated",
+      "tier_basic",
+      "positive"
+    ],
+    "difficulty": "unlabeled",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated positive equivalence-judgment case."
+  },
+  "judgment_label": {
+    "equivalent": true,
+    "expected_answer": "yes"
+  },
+  "generator": {
+    "base_group": "001",
+    "task_template": "equivalence_judgment",
+    "strategy": "rename_devices_rename_nodes_reorder_lines",
+    "prompt_variant": 1,
+    "transform_info": {
+      "device_rename_map": {
+        "M0": "MEQ019",
+        "M1": "MEQ022",
+        "M2": "MEQ034",
+        "M3": "MEQ013",
+        "M4": "MEQ031",
+        "M5": "MEQ024",
+        "M6": "MEQ010",
+        "M7": "MEQ028",
+        "M8": "MEQ035",
+        "M9": "MEQ015",
+        "M10": "MEQ021",
+        "M11": "MEQ026",
+        "M12": "MEQ032",
+        "M13": "MEQ001",
+        "M14": "MEQ018",
+        "M15": "MEQ027",
+        "M16": "MEQ012",
+        "M17": "MEQ017",
+        "M18": "MEQ009",
+        "M19": "MEQ029",
+        "M20": "MEQ037",
+        "M21": "MEQ011",
+        "M22": "MEQ003",
+        "M23": "MEQ025",
+        "M24": "MEQ040",
+        "M25": "MEQ020",
+        "M26": "MEQ007",
+        "M27": "MEQ008",
+        "M28": "MEQ033",
+        "M29": "MEQ038",
+        "M30": "MEQ005",
+        "M31": "MEQ016",
+        "M32": "MEQ002",
+        "M33": "MEQ023",
+        "M34": "MEQ036",
+        "M35": "MEQ004",
+        "M36": "MEQ006",
+        "M37": "MEQ014",
+        "M38": "MEQ039",
+        "M39": "MEQ030",
+        "C0": "CEQ002",
+        "C1": "CEQ001",
+        "C2": "CEQ003",
+        "R0": "REQ002",
+        "R1": "REQ001"
+      },
+      "node_rename_map": {
+        "net12": "n_eq_016",
+        "VB1": "n_eq_007",
+        "net37": "n_eq_001",
+        "VIN1": "n_eq_027",
+        "net23": "n_eq_029",
+        "net36": "n_eq_020",
+        "net10": "n_eq_008",
+        "net35": "n_eq_006",
+        "net8": "n_eq_026",
+        "net34": "n_eq_009",
+        "net1003": "n_eq_023",
+        "net33": "n_eq_030",
+        "net31": "n_eq_019",
+        "net38": "n_eq_015",
+        "net17": "n_eq_013",
+        "VREF1": "n_eq_005",
+        "VB2": "n_eq_014",
+        "net9": "n_eq_022",
+        "net1006": "n_eq_002",
+        "VB4": "n_eq_011",
+        "VB3": "n_eq_004",
+        "net15": "n_eq_028",
+        "VOUT1": "n_eq_018",
+        "net26": "n_eq_025",
+        "net20": "n_eq_021",
+        "net11": "n_eq_012",
+        "VB5": "n_eq_003",
+        "net25": "n_eq_010",
+        "VB6": "n_eq_024",
+        "VB7": "n_eq_017"
+      },
+      "statement_reordered": true
+    }
+  },
+  "notes": "Netlist B is generated from netlist A using semantics-preserving renaming and statement reordering."
+}

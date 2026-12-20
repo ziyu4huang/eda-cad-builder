@@ -1,0 +1,32 @@
+SYSTEM:
+```
+Judge whether A and B describe the same circuit (connectivity and parameters), not textual similarity. Device/node renaming and statement reordering are non-semantic.
+Answer ONLY yes or no. No punctuation, markdown, or explanation.
+
+```
+
+USER:
+```
+Instruction:
+Decide whether netlist A and netlist B describe the same SPICE circuit. Equivalence is determined by the circuit graph: same set of devices, same parameter values, and the same device-to-net connectivity. Device instance names, internal node names, and statement order are NOT significant. Answer only yes or no.
+
+Netlist A:
+
+
+R0 net2 VOUT1 12k
+R1 net2 VDD 33k
+C0 VOUT1 VSS 500f
+M2 net2 VIN1 VSS VSS NMOS W=3.84u L=500n
+.end
+
+
+Netlist B:
+
+
+MEQ001 n_eq_002 n_eq_001 VSS VSS NMOS W=3.84u L=500n
+REQ001 n_eq_002 VDD 33k
+CEQ001 n_eq_003 VSS 500f
+REQ002 n_eq_002 n_eq_003 12k
+.end
+
+```

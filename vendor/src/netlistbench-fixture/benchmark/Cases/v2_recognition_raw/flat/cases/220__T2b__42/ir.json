@@ -1,0 +1,118 @@
+{
+  "format": "spice_ir_v0",
+  "devices": {
+    "R1": {
+      "kind": "resistor",
+      "name": "R1",
+      "nodes": [
+        "vout2",
+        "vdd"
+      ],
+      "value": {
+        "raw": "4.7k",
+        "numeric": "4.7E+3"
+      }
+    },
+    "R0": {
+      "kind": "resistor",
+      "name": "R0",
+      "nodes": [
+        "vout1",
+        "vdd"
+      ],
+      "value": {
+        "raw": "68k",
+        "numeric": "6.8E+4"
+      }
+    },
+    "R3": {
+      "kind": "resistor",
+      "name": "R3",
+      "nodes": [
+        "net09",
+        "net06"
+      ],
+      "value": {
+        "raw": "15k",
+        "numeric": "1.5E+4"
+      }
+    },
+    "R2": {
+      "kind": "resistor",
+      "name": "R2",
+      "nodes": [
+        "net06",
+        "net07"
+      ],
+      "value": {
+        "raw": "27k",
+        "numeric": "2.7E+4"
+      }
+    },
+    "M1": {
+      "kind": "mos",
+      "name": "M1",
+      "nodes": [
+        "net06",
+        "vb1",
+        "vss",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "1.92u",
+          "numeric": "0.00000192"
+        },
+        "l": {
+          "raw": "250n",
+          "numeric": "2.5E-7"
+        }
+      }
+    },
+    "M2": {
+      "kind": "mos",
+      "name": "M2",
+      "nodes": [
+        "vout2",
+        "vin2",
+        "net09",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "1.92u",
+          "numeric": "0.00000192"
+        },
+        "l": {
+          "raw": "1u",
+          "numeric": "0.000001"
+        }
+      }
+    },
+    "M0": {
+      "kind": "mos",
+      "name": "M0",
+      "nodes": [
+        "vout1",
+        "vin1",
+        "net07",
+        "vss"
+      ],
+      "model": "nmos",
+      "params": {
+        "w": {
+          "raw": "960n",
+          "numeric": "9.6E-7"
+        },
+        "l": {
+          "raw": "1u",
+          "numeric": "0.000001"
+        }
+      }
+    }
+  },
+  "directives": [],
+  "subckts": {}
+}

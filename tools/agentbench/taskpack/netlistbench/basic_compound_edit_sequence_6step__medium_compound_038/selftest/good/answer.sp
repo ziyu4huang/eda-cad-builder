@@ -1,0 +1,12 @@
+* medium_compound_038
+* source_path=corpus/db/medium/1118.sp
+L0 VOUT2 VDD 4.7n
+M100 IB1 IB1 net7 net7 PMOS w=2e-6 l=0.24u
+M4 netr IB1 VSS VSS NMOS W=3.84u L=500n
+M3 VOUT2 VOUT1 netr VSS NMOS W=1.92u L=130n
+M2 VOUT1 VOUT2 netr VSS NMOS W=960n L=180n
+M1 VB1 VOUT1 VB1 VSS NMOS w=2u L=180n
+M0 VB1 ctrl_12c369 VB1 VSS NMOS W=960n L=360n
+C0 netr net7 2p
+I100 VOUT2 VSS DC 5e-5
+.end

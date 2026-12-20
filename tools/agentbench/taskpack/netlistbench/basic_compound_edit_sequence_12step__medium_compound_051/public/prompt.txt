@@ -1,0 +1,35 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 net2 net3 PMOS W=1.44u L=360n
+M1 net4 net5 net2 net3 PMOS W=2.88u L=720n
+M2 net2 net6 vdd! vdd! PMOS W=480n L=360n
+M3 net0 net7 gnd! gnd! NMOS W=480n L=720n
+M4 net4 net7 gnd! gnd! NMOS W=1.44u L=180n
+M5 net7 net7 gnd! gnd! NMOS W=1.92u L=360n
+M6 net6 net8 gnd! gnd! NMOS W=7.68u L=180n
+M7 net8 net8 gnd! gnd! NMOS W=1.44u L=720n
+M8 net7 net6 vdd! vdd! PMOS W=2.88u L=500n
+M9 net6 net6 vdd! vdd! PMOS W=3.84u L=500n
+M10 net8 net9 vdd! vdd! PMOS W=960n L=130n
+M11 net9 net10 gnd! gnd! NMOS W=480n L=500n
+M12 net11 net10 gnd! gnd! NMOS W=5.76u L=500n
+M13 net9 net9 vdd! vdd! PMOS W=5.76u L=250n
+M14 net10 net9 vdd! vdd! PMOS W=480n L=360n
+.end
+
+Instruction:
+Step 1: Substitute M3 with MOS transistor M100 with width 0.35u and length 0.18u NMOS. Connect source to gnd!, gate to net7, drain to net0 and bulk to gnd!. Step 2: Move the drain node of M4 to net1. Step 3: Delete M5. Step 4: Reconnect the gate of M12 to net9. Step 5: Change the width of transistor M0 to 4u. Step 6: Update transistor M2 so that L=0.5u. Step 7: Remove device M7. Step 8: Between net3 and 0 add 17Ohm resistor R100. Step 9: Change the connection of M13 terminal source to net3. Step 10: Reconnect the source of M9 to ctrl_847f65. Step 11: Update transistor M11 so that L=3.5e-7. Step 12: Between net10 and net6 add I100 as a current source with current 35uA. Negative direction: towards net10. Output only the final rewritten netlist.
+```

@@ -1,0 +1,45 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT fully_differential_miller_compensated Vbiasn Vbiasp Vinn Vinp Voutn
+MM7 Voutp net15 vdd! vdd! PMOS W=480n L=500n
+MM1 net22 Vbiasp vdd! vdd! PMOS W=1.44u L=500n
+MM2 net15 Vbiasp vdd! vdd! PMOS W=960n L=500n
+MM5 Voutn net22 vdd! vdd! PMOS W=960n L=360n
+MM8 Voutp Vbiasn gnd! gnd! NMOS W=480n L=250n
+MM3 net22 Vinp net21 gnd! NMOS W=960n L=180n
+MM0 net15 Vinn net21 gnd! NMOS W=5.76u L=130n
+MM4 net21 Vbiasn gnd! gnd! NMOS W=1.92u L=360n
+MM6 Voutn Vbiasn gnd! gnd! NMOS W=2.88u L=250n
+CC1 Voutp net15 1p
+CC0 Voutn net22 1p
+.ENDS
+.SUBCKT LG_pmos Biasn Vbiasp
+MM10 Vbiasp Biasn gnd! gnd! NMOS W=1.92u L=500n
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=480n L=180n
+.ENDS
+.SUBCKT CR9_1 Vbiasn
+RR1 net05 gnd! 1.2k
+RRF vdd! Vbiasn 680
+MM0 Vbiasn Vbiasn net05 gnd! NMOS W=720n L=720n
+.ENDS
+xiota LG_Vbiasn LG_Vbiasp Vinn Vinp Voutn fully_differential_miller_compensated
+xiLG_pmos Biasn LG_Vbiasp LG_pmos
+xibCR9_1 Biasn CR9_1
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=CR9_1] Reconnect only the gate of MM0 to vdd!. Step 2: [subckt=fully_differential_miller_compensated] Set the width of MM3 to 2e-6. Step 3: [subckt=LG_pmos] Change the connection of MM3 terminal source to ctrl_a1b995. Step 4: [subckt=fully_differential_miller_compensated] Update transistor MM1 so that L=0.5u. Step 5: [subckt=fully_differential_miller_compensated] Remove device CC0. Step 6: [subckt=fully_differential_miller_compensated] Remove MM5 and insert NMOS device M100 connected to gate net22, source vdd!, bulk vdd! and drain Voutn, with w=0.8u and l=0.24u. Return only the resulting SPICE netlist (no explanation).
+```

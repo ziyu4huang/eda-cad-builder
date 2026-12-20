@@ -1,0 +1,31 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 net2 gnd! NMOS W=1.44u L=1u
+M1 net3 net4 net2 gnd! NMOS W=1.92u L=180n
+M2 net2 net5 gnd! gnd! NMOS W=480n L=1u
+M3 net0 net3 vdd! vdd! PMOS W=720n L=180n
+M4 net3 net3 vdd! vdd! PMOS W=720n L=720n
+M5 net5 net5 gnd! gnd! NMOS W=480n L=130n
+M6 net5 net6 vdd! vdd! PMOS W=480n L=180n
+M7 net6 net7 net8 gnd! NMOS W=960n L=130n
+M8 net7 net8 gnd! gnd! NMOS W=360n L=180n
+M9 net6 net6 vdd! vdd! PMOS W=960n L=1u
+M10 net7 net6 vdd! vdd! PMOS W=2.88u L=180n
+.end
+
+Instruction:
+Step 1: Change all device-connection references of node net0 to netb. Step 2: Change the length of transistor M1 to 0.00000024. Step 3: Delete M2. Step 4: Remove M5 and insert NMOS device M100 connected to gate net5, source gnd!, bulk gnd! and drain net5, with w=0.35u and l=0.24u. Step 5: Insert a NMOS device named M101 with source net6, drain vdd!, bulk 0, gate net3, and with w=4u and l=0.35u. Step 6: Reconnect only the bulk of M8 to net5. Return only the resulting SPICE netlist (no explanation).
+```

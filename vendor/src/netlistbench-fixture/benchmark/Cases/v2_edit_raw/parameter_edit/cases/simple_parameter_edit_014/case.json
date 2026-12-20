@@ -1,0 +1,84 @@
+{
+  "case_id": "simple_parameter_edit_014",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_parameter_edit",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/parameter_edit/cases/simple_parameter_edit_014/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/parameter_edit/cases/simple_parameter_edit_014/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Set the resistance of resistor R0 to 4700Ohm.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_param_edit",
+        "device": "R0",
+        "param": "value",
+        "old_value": "56k",
+        "new_value": "4700"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "instance_ids",
+    "selectors": [
+      "R0"
+    ],
+    "description": "Only the parameter list or scalar value of R0 may be changed."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_instance_params",
+        "instance_ids": [
+          "R0"
+        ]
+      }
+    ],
+    "description": "All non-target statements must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "parameter_edit",
+      "generated",
+      "tier_basic",
+      "l1",
+      "resistor_value"
+    ],
+    "difficulty": "L1",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated parameter-edit case."
+  },
+  "generator": {
+    "base_group": "001",
+    "task_template": "parameter_edit",
+    "strategy": "resistor_value",
+    "instruction_variant": 1
+  },
+  "notes": "Generated parameter-edit case using rule resistor_value."
+}

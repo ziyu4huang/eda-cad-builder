@@ -1,0 +1,46 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net27 net12 VSS VSS NMOS W=1.44u L=360n
+M1 net21 net12 VSS VSS NMOS W=960n L=250n
+M2 net12 net1003 net27 VSS NMOS W=360n L=250n
+M3 net8 net1003 net21 VSS NMOS W=5.76u L=250n
+M4 net32 VREF1 net10 VSS NMOS W=1.92u L=130n
+M5 net26 net20 net10 VSS NMOS W=3.84u L=250n
+M6 net10 VB2 VSS VSS NMOS W=7.68u L=1u
+M7 net12 VB3 net26 VDD PMOS W=3.84u L=360n
+M8 net8 VB3 net32 VDD PMOS W=2.88u L=130n
+M9 net32 VB1 VDD VDD PMOS W=1.44u L=1u
+M10 net26 VB1 VDD VDD PMOS W=3.84u L=720n
+M11 net9 net1003 VSS VSS NMOS W=480n L=500n
+M12 net1003 net1003 net9 VSS NMOS W=3.84u L=720n
+M13 net1003 net1006 VDD VDD PMOS W=1.92u L=1u
+R0 VDD net6 560
+R1 net1006 VSS 270
+M14 net1006 net1006 net6 VDD PMOS W=960n L=720n
+M15 net21 net8 VOUT1 VDD PMOS W=960n L=360n
+M16 VOUT1 net12 VDD VDD PMOS W=960n L=1u
+M17 net12 VB4 VDD VDD PMOS W=1.92u L=720n
+M18 net21 VB6 VSS VSS NMOS W=720n L=180n
+M19 net12 VB5 net21 VSS NMOS W=360n L=1u
+R2 net20 VSS 560
+R3 VOUT1 net20 4.7k
+C0 net8 VSS 1p
+C1 net12 VOUT1 100f
+.end
+
+Instruction:
+Step 1: Change the width of transistor M18 to 0.5u. Step 2: Set the length of M16 to 0.00000024. Step 3: Delete M3. Step 4: Set the width of M0 to 0.0000005. Step 5: Change resistor R1 to 4.7kOhm resistance. Step 6: Delete M9. Step 7: Reconnect the drain of M13 to net8. Step 8: Update transistor M7 so that W=4e-6. Step 9: Reconnect only the gate of M11 to VB6. Step 10: Add capacitor C100 with capacitance 3pF, between VB4 and VOUT1. Step 11: Delete M4. Step 12: Change the connection of M17 terminal gate to net9. Step 13: Insert a 47nH inductor named L100 between net9 and VSS. Step 14: Add 0.6V V100 as a voltage source between net32 and VB4. Voltage polarity: + at net32. Step 15: Remove M1 only. Output only the final rewritten netlist.
+```

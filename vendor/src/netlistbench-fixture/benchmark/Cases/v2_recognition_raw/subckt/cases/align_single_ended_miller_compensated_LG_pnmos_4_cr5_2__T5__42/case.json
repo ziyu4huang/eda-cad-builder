@@ -1,0 +1,17 @@
+{
+  "case_id": "align_single_ended_miller_compensated_LG_pnmos_4_cr5_2__T5__42",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_recognition",
+  "task": "T5",
+  "source_id": "align_single_ended_miller_compensated_LG_pnmos_4_cr5_2",
+  "source_path": "corpus/db/complex/align_single_ended_miller_compensated_LG_pnmos_4_cr5_2.sp",
+  "target": "XIOTA",
+  "instruction": "Device `XIOTA` is an instance of subckt `single_ended_miller_compensated`. Given the netlist below, return a JSON object mapping each formal port of `single_ended_miller_compensated` to the actual net connected at that position. Example: {\"in\": \"net3\", \"out\": \"net7\", \"vdd\": \"vdd\", \"vss\": \"vss\"}.",
+  "expected": {
+    "vbiasn": "lg_vbiasn",
+    "vinn": "vinn",
+    "vinp": "vinp",
+    "voutn": "voutn"
+  },
+  "seed": 42
+}

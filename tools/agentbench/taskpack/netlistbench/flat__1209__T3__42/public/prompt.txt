@@ -1,0 +1,65 @@
+SYSTEM:
+```
+You read circuit netlists and answer structured-recognition questions.
+Return only a single JSON object. Do not include any prose, explanations, or markdown code fences in your response.
+```
+
+USER:
+```
+Netlist:
+```spice
+* AnalogGenie circuit id=1209
+M0 net27 net12 VSS VSS NMOS W=7.68u L=1u
+M1 net21 net12 VSS VSS NMOS W=360n L=250n
+M2 net12 net1003 net27 VSS NMOS W=1.92u L=180n
+M3 net38 net1003 net21 VSS NMOS W=2.88u L=1u
+M4 net32 VREF1 net10 VSS NMOS W=3.84u L=1u
+M5 net26 net35 net10 VSS NMOS W=1.92u L=180n
+M6 net10 net1001 VSS VSS NMOS W=1.92u L=720n
+M7 net12 VB2 net26 VDD PMOS W=2.88u L=180n
+M8 net38 VB2 net32 VDD PMOS W=960n L=720n
+M9 net32 VB1 VDD VDD PMOS W=480n L=250n
+M10 net26 VB1 VDD VDD PMOS W=1.92u L=250n
+M11 net1003 net1003 net1001 VSS NMOS W=5.76u L=360n
+M12 net1001 net1001 VSS VSS NMOS W=1.44u L=130n
+M13 net1003 net1006 VDD VDD PMOS W=2.88u L=180n
+M14 net1006 VB3 VSS VSS NMOS W=3.84u L=500n
+M15 VB3 VB3 VSS VSS NMOS W=7.68u L=250n
+M16 net1006 net1006 VDD VDD PMOS W=360n L=500n
+M17 VB3 net1006 VDD VDD PMOS W=1.92u L=500n
+M18 net33 net18 net014 net014 PMOS W=720n L=250n
+M19 net18 net18 net014 net014 PMOS W=3.84u L=500n
+M20 net27 net38 net014 net014 PMOS W=7.68u L=180n
+M21 net20 VCONT5 VOUT1 VOUT1 PMOS W=3.84u L=130n
+M22 net15 VCONT3 VIN1 VIN1 PMOS W=5.76u L=500n
+M23 net33 VCONT2 VIN1 VIN1 PMOS W=960n L=500n
+M24 net014 VCONT1 VIN1 VIN1 PMOS W=1.92u L=130n
+C0 VOUT1 VSS 10p
+C1 VOUT1 net36 20f
+C2 net33 net15 200f
+L0 net33 net20 4.7n
+M25 net27 VB4 VSS VSS NMOS W=5.76u L=250n
+M26 net18 net27 VSS VSS NMOS W=2.88u L=720n
+M27 net27 net27 VSS VSS NMOS W=5.76u L=1u
+M28 net20 VCONT4 VSS VSS NMOS W=1.92u L=500n
+R0 net35 VSS 2.7k
+R1 VOUT1 net35 2.2k
+D0 net36 net15 DIODE
+.end
+```
+
+Question:
+Given the netlist below, list all devices/pins connected to net `net33`.
+
+Return JSON:
+{"node": "net33", "incidents": [...]}
+
+Format:
+- MOSFET/BJT: use `<device>:<pin>` for each pin connected to `net33`. MOS pins: S/B/D/G. BJT pins: B/C/E.(does not imply pin order)
+- R/C/L/diode/voltage-source/current-source: use `<device>` only.
+- If one MOSFET/BJT has multiple pins on `net33`, include each pin separately.
+- Order does not matter.
+
+Example:
+{"node": "out", "incidents": ["M1:D", "M2:G", "R1", "C3"]}
+```

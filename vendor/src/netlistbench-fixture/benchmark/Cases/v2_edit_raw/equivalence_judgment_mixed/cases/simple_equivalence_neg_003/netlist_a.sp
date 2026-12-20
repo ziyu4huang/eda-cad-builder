@@ -1,0 +1,9 @@
+* simple_equivalence_neg_003
+* source_path=corpus/db/simple/75.sp
+M2 VOUT1 net14 VDD VDD PMOS W=960n L=180n
+M3 VOUT2 net14 VDD VDD PMOS W=720n L=180n
+M1 VOUT2 VIN2 IB1 VSS NMOS W=2.88u L=1u
+M0 VOUT1 VIN1 IB1 VSS NMOS W=720n L=500n
+R1 VOUT1 net14 15k
+R0 net14 VOUT2 390
+.end

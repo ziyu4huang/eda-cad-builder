@@ -1,0 +1,31 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M1 net18 net5 VDD VDD PMOS W=7.68u L=360n
+M0 net5 net18 VDD VDD PMOS W=1.92u L=1u
+L0 net5 net18 6.8n
+C3 IB1 VSS 200f
+C2 net18 net7 2p
+C1 net5 net13 50f
+C0 net18 net5 50f
+M3 net18 net13 IB1 VSS NMOS W=3.84u L=360n
+M2 net5 net7 IB1 VSS NMOS W=720n L=180n
+R1 VB1 net13 270
+R0 net7 VB1 180
+.end
+
+Instruction:
+Step 1: Move the source node of M0 to ctrl_4c67cd. Step 2: Remove R1 only. Step 3: Substitute R0 with capacitor C100 with capacitance 2e-12F. Return only the resulting SPICE netlist (no explanation).
+```

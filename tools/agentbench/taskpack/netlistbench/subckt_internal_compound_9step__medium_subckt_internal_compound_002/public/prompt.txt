@@ -1,0 +1,47 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT single_ended Vbiasn Vinn Vinp Voutp
+MM3 Voutp Vinp net16 gnd! NMOS W=5.76u L=1u
+MM0 Vbiasp Vinn net16 gnd! NMOS W=1.44u L=1u
+MM4 net16 Vbiasn gnd! gnd! NMOS W=480n L=360n
+MM1 Voutp Vbiasp vdd! vdd! PMOS W=2.88u L=250n
+MM2 Vbiasp Vbiasp vdd! vdd! PMOS W=3.84u L=250n
+.ENDS
+.SUBCKT LG_pnmos Biasp Vbiasn Vbiasp
+MM1 Vbiasn Vbiasn gnd! gnd! NMOS W=360n L=180n
+MM0 Vbiasp net6 gnd! gnd! NMOS W=3.84u L=180n
+MM8 net6 net6 gnd! gnd! NMOS W=720n L=500n
+MM2 Vbiasn Vbiasp vdd! vdd! PMOS W=960n L=720n
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=1.44u L=360n
+MM10 net6 Biasp vdd! vdd! PMOS W=1.92u L=720n
+.ENDS
+.SUBCKT CR6_3 Vbiasn1 Vbiasn2 Vbiasp
+MM2 Vbiasp Vbiasn2 Vbiasn1 gnd! NMOS W=2.88u L=720n
+MM0 Vbiasn2 Vbiasn1 gnd! gnd! NMOS W=3.84u L=360n
+MM4 Vbiasn1 net15 gnd! gnd! NMOS W=960n L=130n
+MM5 net15 net15 gnd! gnd! NMOS W=960n L=1u
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=960n L=720n
+MM1 Vbiasn2 Vbiasp vdd! vdd! PMOS W=1.92u L=1u
+MM6 net15 Vbiasp vdd! vdd! PMOS W=2.88u L=250n
+.ENDS
+xiota LG_Vbiasn Vinn Vinp Voutp single_ended
+xiLG_pnmos Biasp LG_Vbiasn LG_Vbiasp LG_pnmos
+xibCR6_3 Biasn1 Biasn2 Biasp CR6_3
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=CR6_3] Change the width of transistor MM1 to 0.5u. Step 2: [subckt=LG_pnmos] Set the width of MM1 to 5e-7. Step 3: [subckt=LG_pnmos] Remove MM8 and insert NMOS device M100 connected to gate net6, source gnd!, bulk gnd! and drain net6, with w=0.8u and l=0.18u. Step 4: [subckt=LG_pnmos] Reconnect only the bulk of MM3 to Vbiasn. Step 5: [subckt=LG_pnmos] Remove device MM2. Step 6: [subckt=CR6_3] Delete MM0. Step 7: [subckt=LG_pnmos] Change MM0 gate connection to ctrl_c9b41a. Step 8: [subckt=CR6_3] Update transistor MM2 so that L=0.00000018. Step 9: [subckt=CR6_3] Add 1.2V V100 as a voltage source between Vbiasn2 and 0. Voltage polarity: + at Vbiasn2. Output only the final rewritten netlist.
+```

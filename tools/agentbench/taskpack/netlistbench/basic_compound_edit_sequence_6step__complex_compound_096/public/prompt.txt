@@ -1,0 +1,50 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net9 net9 VSS VSS NMOS W=7.68u L=250n
+M1 net20 net9 VSS VSS NMOS W=1.92u L=130n
+M2 net20 net20 net16 VSS NMOS W=7.68u L=720n
+M3 net11 net13 net16 VSS NMOS W=720n L=500n
+M4 net16 net1005 VSS VSS NMOS W=3.84u L=250n
+M5 net9 net11 VDD VDD PMOS W=960n L=360n
+M6 net20 net20 VDD VDD PMOS W=5.76u L=180n
+M7 net20 net20 VDD VDD PMOS W=2.88u L=1u
+M8 net11 net11 VDD VDD PMOS W=1.92u L=720n
+M9 net1005 net1005 VSS VSS NMOS W=1.44u L=180n
+M10 VB1 net1007 VSS VSS NMOS W=7.68u L=1u
+M11 net1005 VB1 VDD VDD PMOS W=3.84u L=360n
+M12 VB1 VB1 VDD VDD PMOS W=360n L=250n
+M13 net023 net024 net1007 VSS NMOS W=7.68u L=130n
+M14 net025 net010 net023 VSS NMOS W=3.84u L=130n
+M15 net024 net024 net023 VSS NMOS W=1.92u L=360n
+M16 net010 net010 net025 VSS NMOS W=1.92u L=250n
+M17 net1007 net1007 VSS VSS NMOS W=3.84u L=1u
+M18 VB2 net025 VSS VSS NMOS W=1.44u L=130n
+M19 net024 VB2 VDD VDD PMOS W=960n L=500n
+M20 net010 VB2 VDD VDD PMOS W=2.88u L=500n
+M21 net1007 VB2 VDD VDD PMOS W=480n L=250n
+M22 VB2 VB2 VDD VDD PMOS W=2.88u L=500n
+C0 VOUT1 VSS 100f
+C1 VIN1 VSS 50f
+M23 net13 net20 VOUT1 VOUT1 PMOS W=960n L=250n
+M24 net10 VCONT1 VIN1 VIN1 PMOS W=1.44u L=250n
+M25 net13 VCONT3 VSS VSS NMOS W=5.76u L=130n
+M26 net10 VCONT2 VSS VSS NMOS W=480n L=500n
+L0 net10 net13 68n
+.end
+
+Instruction:
+Step 1: Remove device M17. Step 2: Move the bulk node of M19 to VCONT3. Step 3: Change all device-connection references of node VB1 to netf. Step 4: Change the width of transistor M5 to 1e-6. Step 5: Between VCONT3 and VDD add I100 as a current source with current 35uA. Negative direction: towards VCONT3. Step 6: Remove M21 and insert NMOS device M100 connected to gate VB2, source VDD, bulk VDD and drain net1007, with w=2e-6 and l=0.24u. Apply all steps in order and output only the final netlist.
+```

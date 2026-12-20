@@ -1,0 +1,48 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT single_ended_miller_compensated_pmos Vbiasp Vinn Vinp Voutp
+MM13 Voutp net38 gnd! gnd! NMOS W=720n L=360n
+MM9 net38 net35 gnd! gnd! NMOS W=960n L=130n
+MM8 net35 net35 gnd! gnd! NMOS W=2.88u L=130n
+MM12 Voutp Vbiasp vdd! vdd! PMOS W=960n L=250n
+MM11 net33 Vbiasp vdd! vdd! PMOS W=960n L=180n
+MM10 net38 Vinn net33 net39 PMOS W=2.88u L=360n
+MM7 net35 Vinp net33 net39 PMOS W=960n L=250n
+CC2 Voutp net38 1p
+.ENDS
+.SUBCKT LG_nmos_l1 Biasn Vbiasn Vbiasp
+MM2 Vbiasn Vbiasn gnd! gnd! NMOS W=1.92u L=130n
+MM10 Vbiasp Biasn gnd! gnd! NMOS W=7.68u L=130n
+MM1 Vbiasn Vbiasp vdd! vdd! PMOS W=960n L=250n
+MM0 Vbiasp Vbiasp vdd! vdd! PMOS W=720n L=720n
+.ENDS
+.SUBCKT CR5_2 Vbiasn Vbiasp
+MM5 net014 net014 gnd! gnd! NMOS W=3.84u L=180n
+MM4 net15 net014 gnd! gnd! NMOS W=2.88u L=250n
+MM2 Vbiasp Vbiasn net15 gnd! NMOS W=7.68u L=130n
+MM0 Vbiasn Vbiasn gnd! gnd! NMOS W=480n L=500n
+MM6 net014 Vbiasp vdd! vdd! PMOS W=1.44u L=360n
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=3.84u L=360n
+MM1 Vbiasn Vbiasp vdd! vdd! PMOS W=1.92u L=180n
+.ENDS
+xiota LG_Vbiasp Vinn Vinp Voutp single_ended_miller_compensated_pmos
+xiLG_nmos_l1 Biasn LG_Vbiasn LG_Vbiasp LG_nmos_l1
+xibCR5_2 Biasn Vbiasp CR5_2
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=CR5_2] Between net15 and vdd! add V100 with 0.9V voltage as a voltage source. vdd! is the positive terminal. Step 2: [subckt=LG_nmos_l1] Substitute MM1 with MOS transistor M100 with width 0.35u and length 0.35u NMOS. Connect source to vdd!, gate to Vbiasp, drain to Vbiasn and bulk to vdd!. Step 3: [subckt=single_ended_miller_compensated_pmos] Remove MM7 and insert NMOS device M100 connected to gate Vinp, source net33, bulk net39 and drain net35, with w=4u and l=0.5u. Step 4: [subckt=CR5_2] Reconnect the drain of MM1 to ctrl_fe7c44. Step 5: [subckt=single_ended_miller_compensated_pmos] Remove MM13 and insert NMOS device M101 connected to gate net38, source gnd!, bulk gnd! and drain Voutp, with w=2e-6 and l=2.4e-7. Step 6: [subckt=single_ended_miller_compensated_pmos] Delete MM11. Step 7: [subckt=single_ended_miller_compensated_pmos] Change the connection of MM10 terminal gate to ctrl_ffac8d. Step 8: [subckt=CR5_2] Set the length of MM0 to 0.00000024. Step 9: [subckt=LG_nmos_l1] Change MM2 gate connection to Biasn. Return only the resulting SPICE netlist (no explanation).
+```

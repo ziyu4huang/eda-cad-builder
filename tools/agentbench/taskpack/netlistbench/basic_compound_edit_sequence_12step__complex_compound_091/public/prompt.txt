@@ -1,0 +1,56 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net28 VREF1 net12 net22 PMOS W=360n L=360n
+M1 net29 net38 net12 net22 PMOS W=720n L=1u
+M2 net12 VB1 VIN1 VIN1 PMOS W=480n L=1u
+M3 net16 VB3 net25 VIN1 PMOS W=480n L=180n
+M4 net8 VB3 net24 VIN1 PMOS W=720n L=130n
+M5 net25 net16 VIN1 VIN1 PMOS W=960n L=250n
+M6 net24 net16 VIN1 VIN1 PMOS W=960n L=1u
+M7 net29 VB2 VSS VSS NMOS W=960n L=1u
+M8 net28 VB2 VSS VSS NMOS W=1.44u L=500n
+M9 net16 net1003 net29 VSS NMOS W=3.84u L=180n
+M10 net8 net1003 net28 VSS NMOS W=720n L=250n
+M11 net9 net1003 VSS VSS NMOS W=720n L=720n
+M12 net1003 net1003 net9 VSS NMOS W=480n L=360n
+M13 net1003 net1006 VIN1 VIN1 PMOS W=1.44u L=720n
+R0 net1006 VSS 33k
+M14 net1006 net1006 VIN1 VIN1 PMOS W=2.88u L=250n
+M15 VOUT1 net36 VIN1 VIN1 PMOS W=2.88u L=500n
+M16 net36 net34 VIN1 VIN1 PMOS W=3.84u L=130n
+M17 net34 net34 VIN1 VIN1 PMOS W=7.68u L=250n
+M18 net26 net26 VIN1 VIN1 PMOS W=960n L=1u
+M19 net20 net20 VIN1 VIN1 PMOS W=360n L=180n
+M20 net17 net20 VIN1 VIN1 PMOS W=960n L=180n
+M21 net11 VB4 VIN1 VIN1 PMOS W=2.88u L=500n
+M22 net36 net11 VSS VSS NMOS W=720n L=250n
+M23 net34 net8 VSS VSS NMOS W=2.88u L=130n
+M24 net25 VB5 VSS VSS NMOS W=720n L=1u
+M25 net20 VB6 net25 VSS NMOS W=360n L=250n
+M26 net26 net17 net25 VSS NMOS W=1.44u L=250n
+M27 net17 net8 VSS VSS NMOS W=960n L=360n
+M28 net11 net11 VSS VSS NMOS W=2.88u L=180n
+M29 net11 net8 VSS VSS NMOS W=7.68u L=1u
+C0 VOUT1 net38 2p
+C1 VOUT1 net8 5p
+C2 net8 net17 500f
+R1 net38 VSS 27k
+R2 VOUT1 net38 39k
+.end
+
+Instruction:
+Step 1: Add current source I100 with current 75uA from net1006 to VOUT1. Step 2: Between VB1 and VIN1 add I101 as a current source with current 35uA. Negative direction: towards VB1. Step 3: Substitute M25 with MOS transistor M100 with width 4u and length 0.5u PMOS. Connect source to net25, gate to VB6, drain to net20 and bulk to VSS. Step 4: Change the length of transistor M0 to 0.00000035. Step 5: Change all device-connection references of node net36 to netx. Step 6: Between net24 and net8 add 3pF capacitor C100. Step 7: Change resistor R0 to 1e+3Ohm resistance. Step 8: Add NMOS transistor M101 with gate net11, drain net11, source net28, bulk 0, width 4u, and length 2.4e-7. Step 9: Substitute R2 with current source I102 using current 75uA. Positive direction: towards net38. Step 10: Replace M27 with transistor M102 on source VSS, gate net8, drain net17, bulk VSS, using NMOS, width 2e-6, and length 0.24u. Step 11: Delete M1. Step 12: Change the connection of M12 terminal gate to ctrl_ee7cbb. Output only the final rewritten netlist.
+```

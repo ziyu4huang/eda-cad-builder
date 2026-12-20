@@ -1,0 +1,18 @@
+{
+  "case_id": "1794__T3__42",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_recognition",
+  "task": "T3",
+  "source_id": "1794",
+  "source_path": "corpus/db_clean/medium/1794.sp",
+  "target": "vb3",
+  "instruction": "Given the netlist below, list all devices/pins connected to net `vb3`.\n\nReturn JSON:\n{\"node\": \"vb3\", \"incidents\": [...]}\n\nFormat:\n- MOSFET/BJT: use `<device>:<pin>` for each pin connected to `vb3`. MOS pins: S/B/D/G. BJT pins: B/C/E.(does not imply pin order)\n- R/C/L/diode/voltage-source/current-source: use `<device>` only.\n- If one MOSFET/BJT has multiple pins on `vb3`, include each pin separately.\n- Order does not matter.\n\nExample:\n{\"node\": \"out\", \"incidents\": [\"M1:D\", \"M2:G\", \"R1\", \"C3\"]}",
+  "expected": {
+    "node": "vb3",
+    "incidents": [
+      "M7:G",
+      "M8:G"
+    ]
+  },
+  "seed": 42
+}

@@ -1,0 +1,35 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 vdd! vdd! PMOS W=720n L=500n
+M1 net2 net1 vdd! vdd! PMOS W=360n L=720n
+M2 net3 net4 gnd! gnd! NMOS W=2.88u L=500n
+M3 net0 net5 net3 gnd! NMOS W=480n L=180n
+M4 net2 net6 net3 gnd! NMOS W=7.68u L=130n
+M5 net4 net4 gnd! gnd! NMOS W=5.76u L=130n
+M6 net1 net7 gnd! gnd! NMOS W=480n L=250n
+M7 net7 net7 gnd! gnd! NMOS W=1.92u L=500n
+M8 net4 net1 vdd! vdd! PMOS W=360n L=130n
+M9 net1 net1 vdd! vdd! PMOS W=3.84u L=360n
+M10 net7 net8 vdd! vdd! PMOS W=360n L=180n
+M11 net8 net9 gnd! gnd! NMOS W=1.44u L=130n
+M12 net10 net9 gnd! gnd! NMOS W=5.76u L=500n
+M13 net8 net8 vdd! vdd! PMOS W=3.84u L=720n
+M14 net9 net8 vdd! vdd! PMOS W=480n L=500n
+.end
+
+Instruction:
+Step 1: Update the netlist so that node net0 is renamed to nete consistently across all device connections. Step 2: Remove device M11. Step 3: Between nete and net10 add V100 with 0.9V voltage as a voltage source. net10 is the positive terminal. Step 4: Replace M12 with transistor M100 on source gnd!, gate net9, drain net10, bulk gnd!, using PMOS, width 4u, and length 0.18u. Step 5: Change the connection of M6 terminal drain to ctrl_418ed5. Step 6: Set the length of M5 to 0.00000018. Apply all steps in order and output only the final netlist.
+```

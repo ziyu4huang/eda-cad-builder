@@ -1,0 +1,39 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 VSS net16 VSS NMOS W=7.68u L=1u
+M1 net1004 net12 net16 VSS NMOS W=720n L=720n
+M2 net16 net1005 VSS VSS NMOS W=720n L=130n
+M3 VOUT1 net1004 VDD VDD PMOS W=7.68u L=250n
+M4 net1004 net1004 VDD VDD PMOS W=720n L=1u
+M5 net1005 net1005 VSS VSS NMOS W=360n L=250n
+M6 net1004 net6 VSS VSS NMOS W=7.68u L=130n
+M7 net6 net6 VSS VSS NMOS W=360n L=250n
+M8 net1005 net1004 VDD VDD PMOS W=720n L=130n
+M9 net1004 net1004 VDD VDD PMOS W=1.44u L=130n
+M10 net6 net1006 VDD VDD PMOS W=5.76u L=1u
+M11 net1006 VB1 VSS VSS NMOS W=1.44u L=130n
+M12 VB1 VB1 VSS VSS NMOS W=2.88u L=1u
+M13 net1006 net1006 VDD VDD PMOS W=5.76u L=130n
+M14 VB1 net1006 VDD VDD PMOS W=3.84u L=360n
+M15 VIN1 VCLK1 net11 VSS NMOS W=3.84u L=130n
+M16 net11 VCLK2 net12 VSS NMOS W=360n L=720n
+C0 net12 VOUT1 500f
+C1 net11 VSS 2p
+.end
+
+Instruction:
+Step 1: Substitute C0 with voltage source V100 using voltage 1.2V. net12 is the positive terminal. Step 2: Update the netlist so that node net11 is renamed to netj consistently across all device connections. Step 3: Change the length of transistor M6 to 2.4e-7. Step 4: Add 20uA I100 as a current source between VB1 and net12. Positive direction: towards VB1. Step 5: Change the connection of M7 terminal bulk to netj. Step 6: Remove device M5. Step 7: Update the netlist so that node net16 is renamed to nety consistently across all device connections. Step 8: Add inductor L100 with inductance 47nH, between VDD and net1005. Step 9: Between netj and VIN1 add 0.4pF capacitor C100. Step 10: Update transistor M13 so that W=1u. Step 11: Move the gate node of M4 to net12. Step 12: Change the connection of M8 terminal source to VCLK2. Return only the resulting SPICE netlist (no explanation).
+```

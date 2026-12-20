@@ -30,7 +30,7 @@ ICLayout-Bench、PDAgent PlaceReasoner 16 題。
 | **FloorSet** (IntelLabs) | 122 | Apache-2.0(archived=停更,靜態資料無妨) 面 | **floorplan 資料** | **2026-12-20 已收 11 題**(FloorSet-Lite validation;ICCAD 2026 contest 語義機判)|
 | **OpenRTLSet** (UIUC-ChenLab) | 15 | Apache-2.0 | ⚠ **評估後不收**(2026-12-20):是訓練資料集,非評測 benchmark — 無規格 / 無 TB / 無參考解,逐樣本混 GPL v3 |
 | **razavi-bench** (Arcadia-1) | 120 | ⚠ 自訂分層條款 | analog reasoning | analog 面 + 高星;**評估後不收**(2026-12-20):LICENSE §3 明文禁止再分發題目材料、禁止併入第三方 evaluation suite;且為純問答 + LLM 評審 |
-| **NetlistBench** (WoshiMayou) | 2 | ⚠ NOASSERTION | SPICE netlist 可靠性 | 低星但精準補 netlist 面;量小收錄快 |
+| **NetlistBench** (WoshiMayou) | 2 | ⚠ NOASSERTION → 細查後 = 程式 Apache-2.0 / 資料 CC-BY-4.0 | SPICE netlist 可靠性 | **2026-12-20 已收 2342 題**(edit 1542 / equivalence 100 / recognition 700;重用上游官方 oracle)|
 
 ### 2.2 觀察級(論文存在、repo 未開源或找不到)
 

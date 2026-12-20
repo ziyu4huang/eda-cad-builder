@@ -1,0 +1,41 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net28 net7 net12 net22 PMOS W=1.44u L=720n
+M1 net29 VREF1 net12 net22 PMOS W=5.76u L=180n
+M2 net12 VB1 VDD VDD PMOS W=480n L=720n
+M3 net16 VB2 net25 VDD PMOS W=2.88u L=130n
+M4 net10 VB2 net24 VDD PMOS W=720n L=130n
+M5 net25 net16 VDD VDD PMOS W=5.76u L=1u
+M6 net24 net16 VDD VDD PMOS W=720n L=1u
+M7 net29 net1001 VSS VSS NMOS W=1.44u L=250n
+M8 net28 net1001 VSS VSS NMOS W=3.84u L=250n
+M9 net16 net1003 net29 VSS NMOS W=960n L=180n
+M10 net10 net1003 net28 VSS NMOS W=2.88u L=250n
+M11 net1003 net1003 net1001 VSS NMOS W=360n L=130n
+M12 net1001 net1001 VSS VSS NMOS W=2.88u L=1u
+M13 net1003 net1006 VDD VDD PMOS W=1.92u L=500n
+R0 net1006 VSS 470
+M14 net1006 net1006 VDD VDD PMOS W=3.84u L=180n
+M15 VIN1 net10 VOUT1 VOUT1 NMOS W=5.76u L=130n
+R1 net11 VSS 680
+R2 net7 VSS 15k
+R3 VOUT1 net7 12k
+C0 VOUT1 net11 2p
+.end
+
+Instruction:
+Step 1: Update the netlist so that node net29 is renamed to nety consistently across all device connections. Step 2: Move the bulk node of M8 to ctrl_000fe7. Step 3: Add 5e-5A I100 as a current source between VB2 and net11. Positive direction: towards VB2. Step 4: Insert a 100nH inductor named L100 between net22 and net28. Step 5: Delete M4. Step 6: Update transistor M14 so that W=4u. Step 7: Remove device M15. Step 8: Move the source node of M2 to net12. Step 9: Change M6 gate connection to ctrl_565b9d. Step 10: Replace C0 with an inductor L101 with inductance 100nH. Step 11: Remove M5 and insert NMOS device M100 connected to gate net16, source VDD, bulk VDD and drain net25, with w=4u and l=0.24u. Step 12: Set the width of M0 to 1u. Apply all steps in order and output only the final netlist.
+```

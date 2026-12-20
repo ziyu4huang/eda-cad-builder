@@ -1,0 +1,24 @@
+* medium_subckt_internal_compound_011
+* source_path=corpus/db/medium/align_single_ended_pmos_LG_pmos_cr11_1.sp
+.SUBCKT single_ended_pmos Vbiasp Vinn Vinp Voutp
+MM9 Voutp net12 gnd! gnd! NMOS W=960n L=500n
+M100 net12 net12 gnd! gnd! PMOS w=1u l=0.24u
+MM7 Voutp Vinn net10 net14 PMOS W=960n L=180n
+MM6 net12 Vinp net10 net14 PMOS W=720n L=180n
+MM5 net10 Vbiasp vdd! vdd! PMOS W=360n L=360n
+.ENDS
+.SUBCKT LG_pmos Biasn Vbiasp
+MM3 Vbiasp vdd! vdd! vdd! PMOS W=7.68u L=130n
+.ENDS
+.SUBCKT CR11_1 Vbiasn
+RRF vdd! Vbiasn 10k
+MM1 net9 Vbiasn gnd! gnd! NMOS W=960n L=1u
+MM0 Vbiasn Vbiasn gnd! gnd! NMOS W=1.44u L=720n
+MM3 net9 net9 vdd! vdd! PMOS W=360n L=720n
+MM2 Vbiasn net9 vdd! net9 PMOS W=2.88u L=500n
+M100 Vbiasn net9 gnd! vdd! PMOS w=1u l=0.35u
+.ENDS
+xiota LG_Vbiasp Vinn Vinp Voutp single_ended_pmos
+xiLG_pmos Biasn LG_Vbiasp LG_pmos
+xibCR11_1 Biasn CR11_1
+.end

@@ -1,0 +1,32 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M11 net24 VREF1 VSS VSS NMOS W=480n L=180n
+M10 net2 VREF2 VSS VSS NMOS W=3.84u L=360n
+M9 net24 VIN2 VSS VSS NMOS W=1.44u L=130n
+M8 net2 VIN1 VSS VSS NMOS W=1.44u L=360n
+M7 net25 VOUT2 net24 VSS NMOS W=480n L=360n
+M6 net26 VOUT1 net2 VSS NMOS W=1.44u L=180n
+M5 VOUT1 VCLK1 net25 VSS NMOS W=960n L=360n
+M4 VOUT2 VCLK1 net26 VSS NMOS W=1.44u L=180n
+M3 VOUT1 VCLK1 VDD VDD PMOS W=480n L=360n
+M2 VOUT1 VOUT2 VDD VDD PMOS W=1.44u L=360n
+M1 VOUT2 VOUT1 VDD VDD PMOS W=480n L=720n
+M0 VOUT2 VCLK1 VDD VDD PMOS W=1.92u L=130n
+.end
+
+Instruction:
+Step 1: Remove M7 and insert PMOS device M100 connected to gate VOUT2, source net24, bulk VSS and drain net25, with w=0.35u and l=0.24u. Step 2: Update transistor M2 so that W=4e-6. Step 3: Remove M9 and insert NMOS device M101 connected to gate VIN2, source VSS, bulk VSS and drain net24, with w=0.35u and l=0.24u. Step 4: Replace M0 with transistor M102 on source VDD, gate VCLK1, drain VOUT2, bulk VDD, using NMOS, width 0.35u, and length 0.24u. Step 5: Replace M5 with transistor M103 on source net25, gate VCLK1, drain VOUT1, bulk VSS, using NMOS, width 1u, and length 0.5u. Step 6: Remove M11 and insert PMOS device M104 connected to gate VREF1, source VSS, bulk VSS and drain net24, with w=0.5u and l=0.24u. Step 7: Remove M1 only. Step 8: Remove M6 and insert NMOS device M105 connected to gate VOUT1, source net2, bulk VSS and drain net26, with w=0.8u and l=0.5u. Step 9: Insert a 17Ohm resistor named R100 between VSS and VOUT1. Step 10: Insert a 10nH inductor named L100 between VSS and VOUT2. Step 11: Remove device M3. Step 12: Set the length of M4 to 5e-7. Output only the final rewritten netlist.
+```

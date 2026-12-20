@@ -1,0 +1,35 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 net38 VSS VSS NMOS W=3.84u L=250n
+M1 net38 net35 VSS VSS NMOS W=5.76u L=720n
+M2 net35 net35 VSS VSS NMOS W=2.88u L=250n
+M3 VOUT1 net1004 VDD VDD PMOS W=720n L=1u
+M4 net33 net1004 VDD VDD PMOS W=5.76u L=250n
+M5 net38 VIN2 net33 net39 PMOS W=720n L=720n
+M6 net35 VIN1 net33 net39 PMOS W=7.68u L=130n
+C0 VOUT1 net38 10f
+M7 net1004 net1007 VSS VSS NMOS W=1.44u L=180n
+M8 net1004 net1004 VDD VDD PMOS W=1.92u L=500n
+M9 net1007 net1007 VSS VSS NMOS W=7.68u L=500n
+M10 net10 net1007 VSS VSS NMOS W=3.84u L=720n
+M11 net1007 net10 VDD VDD PMOS W=7.68u L=1u
+R0 VDD net1007 3.3k
+R1 VDD net10 68k
+.end
+
+Instruction:
+Step 1: Remove M2 and insert NMOS device M100 connected to gate net35, source VSS, bulk VSS and drain net35, with w=2e-6 and l=2.4e-7. Step 2: Update the netlist so that node net1004 is renamed to neth consistently across all device connections. Step 3: Remove M6 and insert PMOS device M101 connected to gate VIN1, source net33, bulk net39 and drain net35, with w=1u and l=0.18u. Step 4: Change resistor R0 to 1kOhm resistance. Step 5: Update the netlist so that node net38 is renamed to nete consistently across all device connections. Step 6: Remove device R1. Step 7: Insert a 2e4Ohm resistor named R100 between VIN2 and net10. Step 8: Insert a 10nH inductor named L100 between VIN2 and neth. Step 9: Insert a 10nH inductor named L101 between net1007 and 0. Apply all steps in order and output only the final netlist.
+```

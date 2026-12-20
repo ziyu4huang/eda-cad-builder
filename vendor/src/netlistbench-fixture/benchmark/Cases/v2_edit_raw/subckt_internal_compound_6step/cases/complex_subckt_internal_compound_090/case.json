@@ -1,0 +1,221 @@
+{
+  "case_id": "complex_subckt_internal_compound_090",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_6step/cases/complex_subckt_internal_compound_090/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_6step/cases/complex_subckt_internal_compound_090/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=LG_nmos_l1] Reconnect the bulk of MM1 to Vbiasn. Step 2: [subckt=CR4_2] Add PMOS transistor M100 with gate net024, drain net023, source net010, bulk vdd!, width 1u, and length 0.18u. Step 3: [subckt=CR4_2] Insert a 100pF capacitor named C100 between net010 and gnd!. Step 4: [subckt=CR4_2] Reconnect the gate of MM11 to ctrl_2ff3b5. Step 5: [subckt=LG_nmos_l1] Insert a 4.7kOhm resistor named R100 between gnd! and 0. Step 6: [subckt=fully_differential_gain_boosting] Update transistor MM8 so that L=0.00000024. Apply all steps in order and output only the final netlist.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_pin_reconnect",
+        "device": "MM1",
+        "pin_role": "bulk",
+        "old_node": "vdd!",
+        "new_node": "Vbiasn",
+        "rule_id": "mos_pin_reconnect",
+        "scope_subckt": "LG_nmos_l1"
+      },
+      {
+        "kind": "device_add",
+        "device": "M100",
+        "device_type": "mos",
+        "nodes": [
+          "net023",
+          "net024",
+          "net010",
+          "vdd!"
+        ],
+        "model": "PMOS",
+        "params": {
+          "w": "1u",
+          "l": "0.18u"
+        },
+        "rule_id": "add_mos",
+        "scope_subckt": "CR4_2"
+      },
+      {
+        "kind": "device_add",
+        "device": "C100",
+        "device_type": "capacitor",
+        "nodes": [
+          "net010",
+          "gnd!"
+        ],
+        "value": "100p",
+        "rule_id": "add_capacitor",
+        "scope_subckt": "CR4_2"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "MM11",
+        "pin_role": "gate",
+        "old_node": "net024",
+        "new_node": "ctrl_2ff3b5",
+        "rule_id": "mos_pin_reconnect",
+        "scope_subckt": "CR4_2"
+      },
+      {
+        "kind": "device_add",
+        "device": "R100",
+        "device_type": "resistor",
+        "nodes": [
+          "gnd!",
+          "0"
+        ],
+        "value": "4.7k",
+        "rule_id": "add_resistor",
+        "scope_subckt": "LG_nmos_l1"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "MM8",
+        "param": "l",
+        "old_value": "360n",
+        "new_value": "0.00000024",
+        "rule_id": "mos_length",
+        "scope_subckt": "fully_differential_gain_boosting"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "instance_pin",
+        "instance_id": "MM1",
+        "pin_role": "bulk"
+      },
+      {
+        "scope": "device",
+        "name": "M100"
+      },
+      {
+        "scope": "device",
+        "name": "C100"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "MM11",
+        "pin_role": "gate"
+      },
+      {
+        "scope": "device",
+        "name": "R100"
+      },
+      {
+        "scope": "device",
+        "name": "MM8"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "instance_pin",
+            "instance_id": "MM1",
+            "pin_role": "bulk"
+          },
+          {
+            "scope": "device",
+            "name": "M100"
+          },
+          {
+            "scope": "device",
+            "name": "C100"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "MM11",
+            "pin_role": "gate"
+          },
+          {
+            "scope": "device",
+            "name": "R100"
+          },
+          {
+            "scope": "device",
+            "name": "MM8"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l3"
+    ],
+    "difficulty": "L3",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 3350431612,
+    "sequence": [
+      "connectivity_edit",
+      "device_add",
+      "device_add",
+      "connectivity_edit",
+      "device_add",
+      "parameter_edit"
+    ],
+    "num_steps": 6,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace"
+    ],
+    "scope_mode": "subckt_internal",
+    "attempts": 1,
+    "step_scope_subckts": [
+      "LG_nmos_l1",
+      "CR4_2",
+      "CR4_2",
+      "CR4_2",
+      "LG_nmos_l1",
+      "fully_differential_gain_boosting"
+    ]
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

@@ -1,0 +1,268 @@
+{
+  "case_id": "complex_subckt_internal_compound_074",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_9step/cases/complex_subckt_internal_compound_074/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_9step/cases/complex_subckt_internal_compound_074/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=single_ended_cascode_current_mirror_pmos] Add PMOS transistor M100 with gate net11, drain net11, source Vbiasp, bulk vdd!, width 4u, and length 2.4e-7. Step 2: [subckt=CR4_2] Remove MM10 only. Step 3: [subckt=CR4_2] Change the length of transistor MM7 to 0.18u. Step 4: [subckt=LG_load_biasn_LV] Move the gate node of MM15 to net9. Step 5: [subckt=CR4_2] Remove device MM8. Step 6: [subckt=CR4_2] Change the length of transistor MM0 to 3.5e-7. Step 7: [subckt=single_ended_cascode_current_mirror_pmos] Between Vinp and net012 add I100 as a current source with current 20uA. Negative direction: towards Vinp. Step 8: [subckt=single_ended_cascode_current_mirror_pmos] Update transistor MM7 so that L=0.00000024. Step 9: [subckt=LG_load_biasn_LV] Insert a 47nH inductor named L100 between gnd! and net9. Apply all steps in order and output only the final netlist.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_add",
+        "device": "M100",
+        "device_type": "mos",
+        "nodes": [
+          "net11",
+          "net11",
+          "Vbiasp",
+          "vdd!"
+        ],
+        "model": "PMOS",
+        "params": {
+          "w": "4u",
+          "l": "2.4e-7"
+        },
+        "rule_id": "add_mos",
+        "scope_subckt": "single_ended_cascode_current_mirror_pmos"
+      },
+      {
+        "kind": "device_remove",
+        "device": "MM10",
+        "scope_subckt": "CR4_2"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "MM7",
+        "param": "l",
+        "old_value": "180n",
+        "new_value": "0.18u",
+        "rule_id": "mos_length",
+        "scope_subckt": "CR4_2"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "MM15",
+        "pin_role": "gate",
+        "old_node": "Vbiasn2",
+        "new_node": "net9",
+        "rule_id": "mos_gate_reconnect_only",
+        "scope_subckt": "LG_load_biasn_LV"
+      },
+      {
+        "kind": "device_remove",
+        "device": "MM8",
+        "scope_subckt": "CR4_2"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "MM0",
+        "param": "l",
+        "old_value": "1u",
+        "new_value": "3.5e-7",
+        "rule_id": "mos_length",
+        "scope_subckt": "CR4_2"
+      },
+      {
+        "kind": "device_add",
+        "device": "I100",
+        "device_type": "current_source",
+        "nodes": [
+          "Vinp",
+          "net012"
+        ],
+        "value": "20u",
+        "rule_id": "add_current_source",
+        "scope_subckt": "single_ended_cascode_current_mirror_pmos"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "MM7",
+        "param": "l",
+        "old_value": "250n",
+        "new_value": "0.00000024",
+        "rule_id": "mos_length",
+        "scope_subckt": "single_ended_cascode_current_mirror_pmos"
+      },
+      {
+        "kind": "device_add",
+        "device": "L100",
+        "device_type": "inductor",
+        "nodes": [
+          "gnd!",
+          "net9"
+        ],
+        "value": "47n",
+        "rule_id": "add_inductor",
+        "scope_subckt": "LG_load_biasn_LV"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "device",
+        "name": "M100"
+      },
+      {
+        "scope": "device",
+        "name": "MM10"
+      },
+      {
+        "scope": "device",
+        "name": "MM7"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "MM15",
+        "pin_role": "gate"
+      },
+      {
+        "scope": "device",
+        "name": "MM8"
+      },
+      {
+        "scope": "device",
+        "name": "MM0"
+      },
+      {
+        "scope": "device",
+        "name": "I100"
+      },
+      {
+        "scope": "device",
+        "name": "MM7"
+      },
+      {
+        "scope": "device",
+        "name": "L100"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "device",
+            "name": "M100"
+          },
+          {
+            "scope": "device",
+            "name": "MM10"
+          },
+          {
+            "scope": "device",
+            "name": "MM7"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "MM15",
+            "pin_role": "gate"
+          },
+          {
+            "scope": "device",
+            "name": "MM8"
+          },
+          {
+            "scope": "device",
+            "name": "MM0"
+          },
+          {
+            "scope": "device",
+            "name": "I100"
+          },
+          {
+            "scope": "device",
+            "name": "MM7"
+          },
+          {
+            "scope": "device",
+            "name": "L100"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l3"
+    ],
+    "difficulty": "L3",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 4245428907,
+    "sequence": [
+      "device_add",
+      "device_remove",
+      "parameter_edit",
+      "connectivity_edit",
+      "device_remove",
+      "parameter_edit",
+      "device_add",
+      "parameter_edit",
+      "device_add"
+    ],
+    "num_steps": 9,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace"
+    ],
+    "scope_mode": "subckt_internal",
+    "attempts": 1,
+    "step_scope_subckts": [
+      "single_ended_cascode_current_mirror_pmos",
+      "CR4_2",
+      "CR4_2",
+      "LG_load_biasn_LV",
+      "CR4_2",
+      "CR4_2",
+      "single_ended_cascode_current_mirror_pmos",
+      "single_ended_cascode_current_mirror_pmos",
+      "LG_load_biasn_LV"
+    ]
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

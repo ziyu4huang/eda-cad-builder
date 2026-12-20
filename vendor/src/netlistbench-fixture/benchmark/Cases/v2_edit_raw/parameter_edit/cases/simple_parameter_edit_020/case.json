@@ -1,0 +1,84 @@
+{
+  "case_id": "simple_parameter_edit_020",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_parameter_edit",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/parameter_edit/cases/simple_parameter_edit_020/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/parameter_edit/cases/simple_parameter_edit_020/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Set the width of M1 to 5e-7.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_param_edit",
+        "device": "M1",
+        "param": "w",
+        "old_value": "960n",
+        "new_value": "5e-7"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "instance_ids",
+    "selectors": [
+      "M1"
+    ],
+    "description": "Only the parameter list or scalar value of M1 may be changed."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_instance_params",
+        "instance_ids": [
+          "M1"
+        ]
+      }
+    ],
+    "description": "All non-target statements must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "parameter_edit",
+      "generated",
+      "tier_basic",
+      "l1",
+      "mos_width"
+    ],
+    "difficulty": "L1",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated parameter-edit case."
+  },
+  "generator": {
+    "base_group": "001",
+    "task_template": "parameter_edit",
+    "strategy": "mos_width",
+    "instruction_variant": 1
+  },
+  "notes": "Generated parameter-edit case using rule mos_width."
+}

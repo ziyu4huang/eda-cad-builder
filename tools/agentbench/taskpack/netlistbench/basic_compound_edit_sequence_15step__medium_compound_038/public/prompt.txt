@@ -1,0 +1,29 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+L1 VDD VOUT1 22n
+L0 VOUT2 VDD 4.7n
+M5 IB1 IB1 net7 net7 NMOS W=3.84u L=360n
+M4 net15 IB1 VSS VSS NMOS W=3.84u L=500n
+M3 VOUT2 VOUT1 net15 VSS NMOS W=1.92u L=130n
+M2 VOUT1 VOUT2 net15 VSS NMOS W=960n L=180n
+M1 VB1 VOUT1 VB1 VSS NMOS W=7.68u L=180n
+M0 VB1 VOUT2 VB1 VSS NMOS W=960n L=360n
+C0 net15 net7 2p
+.end
+
+Instruction:
+Step 1: Between VOUT2 and VSS add I100 as a current source with current 20uA. Negative direction: towards VOUT2. Step 2: Add a voltage source V100 between VOUT1 and net15 with 0.9V voltage. Voltage polarity: + at net15. Step 3: Remove M1 and insert PMOS device M100 connected to gate VOUT1, source VB1, bulk VSS and drain VB1, with w=0.35u and l=0.35u. Step 4: Add 1.2V V101 as a voltage source between net15 and IB1. Voltage polarity: + at net15. Step 5: Remove device M3. Step 6: Set the capacitance of capacitor C0 to 4e-13F. Step 7: Replace M0 with transistor M101 on source VB1, gate VOUT2, drain VB1, bulk VSS, using NMOS, width 1u, and length 0.5u. Step 8: Replace L1 with a capacitor C100 with capacitance 3pF. Step 9: Add 35uA I101 as a current source between VOUT2 and IB1. Positive direction: towards VOUT2. Step 10: Insert a NMOS device named M102 with source VOUT1, drain VSS, bulk 0, gate VB1, and with w=2e-6 and l=2.4e-7. Step 11: Reconnect L0 from VDD to IB1. Step 12: Remove device M2. Step 13: Between VOUT2 and net7 add V102 with 1.2V voltage as a voltage source. net7 is the positive terminal. Step 14: Remove device M4. Step 15: Change the connection of M5 terminal drain to VDD. Apply all steps in order and output only the final netlist.
+```

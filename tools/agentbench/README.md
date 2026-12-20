@@ -105,6 +105,11 @@ glob、expect;cocotb2 另吃 params/param_sweep/plusargs/srcs、ngspice-sky130
   FloorSet-Lite validation 面(ICCAD 2026 contest 語義);verifier `floorset-cost` = 硬約束 +
   HPWL / 面積門檻 + soft violations(純 python 幾何引擎)。交付檔名固定 `solution/floorplan.json`。
   verify 抽樣閘 ×3。
+- `taskpack/netlistbench/` = **NetlistBench 2342 題**(2026-12-20;WoshiMayou;`tools/make_netlistbench_taskpack.sh` +
+  `tools/agentbench/netlistbench_{transcribe,judge,selftest}.py`;來源 `vendor/src/netlistbench-fixture/` @ 413c56f4)。
+  網表編輯 1542 / 等價判斷 100 / 結構識別 700;verifier `netlistbench-oracle` = 重用上游官方
+  oracle(純標準庫)。交付檔 `solution/answer.sp` 或 `answer.txt`(依題型)。verify 抽樣閘 ×4。
+
 
 
 

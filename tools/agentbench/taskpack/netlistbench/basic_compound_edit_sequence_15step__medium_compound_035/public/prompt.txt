@@ -1,0 +1,32 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M11 net24 VREF1 VSS VSS NMOS W=480n L=180n
+M10 net2 VREF2 VSS VSS NMOS W=3.84u L=360n
+M9 net24 VIN2 VSS VSS NMOS W=1.44u L=130n
+M8 net2 VIN1 VSS VSS NMOS W=1.44u L=360n
+M7 net25 VOUT2 net24 VSS NMOS W=480n L=360n
+M6 net26 VOUT1 net2 VSS NMOS W=1.44u L=180n
+M5 VOUT1 VCLK1 net25 VSS NMOS W=960n L=360n
+M4 VOUT2 VCLK1 net26 VSS NMOS W=1.44u L=180n
+M3 VOUT1 VCLK1 VDD VDD PMOS W=480n L=360n
+M2 VOUT1 VOUT2 VDD VDD PMOS W=1.44u L=360n
+M1 VOUT2 VOUT1 VDD VDD PMOS W=480n L=720n
+M0 VOUT2 VCLK1 VDD VDD PMOS W=1.92u L=130n
+.end
+
+Instruction:
+Step 1: Replace M10 with transistor M100 on source VSS, gate VREF2, drain net2, bulk VSS, using PMOS, width 0.8u, and length 0.35u. Step 2: Move the gate node of M3 to VREF1. Step 3: Update transistor M9 so that L=0.00000024. Step 4: Add resistor R100 with resistance 2e4Ohm, between net24 and net25. Step 5: Update transistor M11 so that L=0.00000024. Step 6: Reconnect the drain of M7 to net2. Step 7: Update transistor M0 so that L=0.35u. Step 8: Replace M5 with transistor M101 on source net25, gate VCLK1, drain VOUT1, bulk VSS, using PMOS, width 0.35u, and length 0.5u. Step 9: Move the gate node of M4 to ctrl_aa69eb. Step 10: Insert a 100nH inductor named L100 between VIN1 and VSS. Step 11: Change M2 bulk connection to VOUT1. Step 12: Reconnect the gate of M6 to ctrl_1dd67c. Step 13: Reconnect the source of M1 to net26. Step 14: Set the length of M8 to 0.00000035. Step 15: Add a voltage source V100 between VOUT2 and ctrl_aa69eb with 1.8V voltage. Voltage polarity: + at ctrl_aa69eb. Apply all steps in order and output only the final netlist.
+```

@@ -1,0 +1,18 @@
+{
+  "case_id": "align_single_ended_telescopic_LG_load_biasp_cr9_1__T5__42",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_recognition",
+  "task": "T5",
+  "source_id": "align_single_ended_telescopic_LG_load_biasp_cr9_1",
+  "source_path": "corpus/db/medium/align_single_ended_telescopic_LG_load_biasp_cr9_1.sp",
+  "target": "XIOTA",
+  "instruction": "Device `XIOTA` is an instance of subckt `single_ended_telescopic`. Given the netlist below, return a JSON object mapping each formal port of `single_ended_telescopic` to the actual net connected at that position. Example: {\"in\": \"net3\", \"out\": \"net7\", \"vdd\": \"vdd\", \"vss\": \"vss\"}.",
+  "expected": {
+    "vbiasn": "lg_vbiasn",
+    "vbiasp2": "lg_vbiasp2",
+    "vinn": "vinn",
+    "vinp": "vinp",
+    "voutp": "voutp"
+  },
+  "seed": 42
+}

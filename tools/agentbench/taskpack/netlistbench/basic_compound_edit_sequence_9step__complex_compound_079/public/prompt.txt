@@ -1,0 +1,41 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 gnd! gnd! NMOS W=5.76u L=250n
+M1 net2 net1 gnd! gnd! NMOS W=5.76u L=720n
+M2 net1 net3 net0 gnd! NMOS W=960n L=1u
+M3 net4 net3 net2 gnd! NMOS W=7.68u L=720n
+M4 net5 net6 net7 gnd! NMOS W=5.76u L=180n
+M5 net8 net9 net7 gnd! NMOS W=2.88u L=360n
+M6 net7 net10 gnd! gnd! NMOS W=1.44u L=360n
+M7 net1 net11 net8 vdd! PMOS W=2.88u L=720n
+M8 net4 net11 net5 vdd! PMOS W=7.68u L=180n
+M9 net5 net12 vdd! vdd! PMOS W=3.84u L=500n
+M10 net8 net12 vdd! vdd! PMOS W=2.88u L=250n
+M11 net10 net10 net13 gnd! NMOS W=5.76u L=250n
+M12 net13 net13 gnd! gnd! NMOS W=960n L=500n
+M13 net10 net3 vdd! vdd! PMOS W=2.88u L=180n
+M14 net13 net14 net15 gnd! NMOS W=2.88u L=130n
+M15 net14 net15 gnd! gnd! NMOS W=1.44u L=720n
+M16 net15 net16 gnd! gnd! NMOS W=5.76u L=180n
+M17 net16 net16 gnd! gnd! NMOS W=360n L=130n
+M18 net13 net13 vdd! vdd! PMOS W=360n L=500n
+M19 net14 net13 vdd! vdd! PMOS W=720n L=720n
+M20 net16 net13 vdd! vdd! PMOS W=720n L=180n
+.end
+
+Instruction:
+Step 1: Change the length of transistor M17 to 0.24u. Step 2: Remove M19 and insert NMOS device M100 connected to gate net13, source vdd!, bulk vdd! and drain net14, with w=0.35u and l=0.35u. Step 3: Change the length of transistor M2 to 0.00000035. Step 4: Substitute M14 with MOS transistor M101 with width 0.5u and length 0.5u NMOS. Connect source to net15, gate to net14, drain to net13 and bulk to gnd!. Step 5: Substitute M13 with MOS transistor M102 with width 1u and length 0.5u NMOS. Connect source to vdd!, gate to net3, drain to net10 and bulk to vdd!. Step 6: Move the bulk node of M4 to ctrl_552789. Step 7: Add 35uA I100 as a current source between net16 and net10. Positive direction: towards net16. Step 8: Set the width of M12 to 0.5u. Step 9: Change the width of transistor M20 to 0.000004. Return only the resulting SPICE netlist (no explanation).
+```

@@ -1,0 +1,108 @@
+{
+  "case_id": "medium_subckt_inline_expand_088",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_subckt_inline_expand",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_inline_expand/cases/medium_subckt_inline_expand_088/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_inline_expand/cases/medium_subckt_inline_expand_088/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Flatten hierarchical call xiLG_load_biasn_LV (LG_load_biasn_LV) into top-level devices with equivalent connectivity.\nConstraints:\n- Expanded device names follow `<name>_<instance_tag>`.\n- Instance tag for this expansion: `sub1`.\n- Apply only positional formal-to-actual port mapping; keep internal non-port nodes unchanged.\n- Keep global nodes (`0`, `gnd!`, `vdd!`, `vss!`) unchanged.\n- Ensure there is no leftover unreferenced `LG_load_biasn_LV` definition.\n- Preserve all unrelated statements.\nOutput must be a complete netlist ending with .end and preserving all non-target statements verbatim.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "subckt_inline_expand",
+        "subckt_name": "LG_load_biasn_LV",
+        "instance_name": "xiLG_load_biasn_LV",
+        "formal_ports": [
+          "Vbiasn2",
+          "Biasp"
+        ],
+        "actual_nodes": [
+          "Biasp",
+          "LG_Vbiasn2"
+        ],
+        "flattened_device_count": 3,
+        "remove_subckt_definition": true,
+        "subckt_instance_count": 1
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "subckt_definition",
+        "name": "LG_load_biasn_LV"
+      },
+      {
+        "scope": "subckt_instance_call",
+        "name": "xiLG_load_biasn_LV"
+      }
+    ],
+    "description": "The selected subckt instance call must be replaced by flattened devices. The referenced subckt definition may be removed only if unused after the edit."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_target_subckt_block_and_instance"
+      }
+    ],
+    "description": "All unrelated top-level statements and non-target subckts must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_drop",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "subckt_inline_expand",
+      "generated",
+      "tier_extended",
+      "l3"
+    ],
+    "difficulty": "L3",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated subckt inline-expand case."
+  },
+  "generator": {
+    "base_group": "subckt_seed",
+    "task_template": "subckt_inline_expand",
+    "strategy": "flatten_single_instance_simple_subckt",
+    "instruction_variant": 2,
+    "transform_info": {
+      "port_map": {
+        "vbiasn2": "Biasp",
+        "biasp": "LG_Vbiasn2"
+      },
+      "internal_node_map": {},
+      "flattened_devices": [
+        "MM13_sub1 net9 Biasp gnd! gnd! NMOS W=2.88u L=500n",
+        "MM15_sub1 Biasp Biasp net9 gnd! NMOS W=960n L=500n",
+        "MM14_sub1 Biasp LG_Vbiasn2 vdd! vdd! PMOS W=480n L=130n"
+      ]
+    }
+  },
+  "notes": "Generated subckt inline-expand case flattening xiLG_load_biasn_LV of LG_load_biasn_LV into top-level devices."
+}

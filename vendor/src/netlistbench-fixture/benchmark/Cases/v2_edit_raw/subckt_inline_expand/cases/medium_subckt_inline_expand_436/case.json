@@ -1,0 +1,119 @@
+{
+  "case_id": "medium_subckt_inline_expand_436",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_subckt_inline_expand",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_inline_expand/cases/medium_subckt_inline_expand_436/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_inline_expand/cases/medium_subckt_inline_expand_436/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Produce a semantics-equivalent flattened netlist for call xiota of subckt single_ended_miller_compensated.\nConstraints:\n- Inlined device naming must follow `<name>_<instance_tag>`.\n- Instance tag for this expansion: `sub1`.\n- Port mapping is positional from subckt formals to instance actuals; non-port internal nodes are kept as-is.\n- Preserve global nodes (`0`, `gnd!`, `vdd!`, `vss!`).\n- Remove any now-unreferenced `single_ended_miller_compensated` subckt definition.\n- Do not modify unrelated statements.\nOutput must be a complete netlist ending with .end and preserving all non-target statements verbatim.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "subckt_inline_expand",
+        "subckt_name": "single_ended_miller_compensated",
+        "instance_name": "xiota",
+        "formal_ports": [
+          "Vbiasn",
+          "Vinn",
+          "Vinp",
+          "Voutn"
+        ],
+        "actual_nodes": [
+          "LG_Vbiasn",
+          "Vinn",
+          "Vinp",
+          "Voutn"
+        ],
+        "flattened_device_count": 8,
+        "remove_subckt_definition": true,
+        "subckt_instance_count": 1
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "subckt_definition",
+        "name": "single_ended_miller_compensated"
+      },
+      {
+        "scope": "subckt_instance_call",
+        "name": "xiota"
+      }
+    ],
+    "description": "The selected subckt instance call must be replaced by flattened devices. The referenced subckt definition may be removed only if unused after the edit."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_target_subckt_block_and_instance"
+      }
+    ],
+    "description": "All unrelated top-level statements and non-target subckts must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_drop",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "subckt_inline_expand",
+      "generated",
+      "tier_extended",
+      "l3"
+    ],
+    "difficulty": "L3",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated subckt inline-expand case."
+  },
+  "generator": {
+    "base_group": "subckt_seed",
+    "task_template": "subckt_inline_expand",
+    "strategy": "flatten_single_instance_simple_subckt",
+    "instruction_variant": 1,
+    "transform_info": {
+      "port_map": {
+        "vbiasn": "LG_Vbiasn",
+        "vinn": "Vinn",
+        "vinp": "Vinp",
+        "voutn": "Voutn"
+      },
+      "internal_node_map": {},
+      "flattened_devices": [
+        "MM6_sub1 Voutn LG_Vbiasn gnd! gnd! NMOS W=1.44u L=1u",
+        "MM3_sub1 net011 Vinp net16 gnd! NMOS W=1.92u L=720n",
+        "MM0_sub1 net07 Vinn net16 gnd! NMOS W=3.84u L=1u",
+        "MM4_sub1 net16 LG_Vbiasn gnd! gnd! NMOS W=720n L=360n",
+        "MM1_sub1 net011 net07 vdd! vdd! PMOS W=960n L=360n",
+        "MM2_sub1 net07 net07 vdd! vdd! PMOS W=1.92u L=1u",
+        "MM5_sub1 Voutn net011 vdd! vdd! PMOS W=360n L=130n",
+        "CC0_sub1 Voutn net011 1p"
+      ]
+    }
+  },
+  "notes": "Generated subckt inline-expand case flattening xiota of single_ended_miller_compensated into top-level devices."
+}

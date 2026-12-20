@@ -1,0 +1,17 @@
+{
+  "case_id": "align_single_ended_cascode_pmos_LG_load_biasn_cr13_1__T4__42",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_recognition",
+  "task": "T4",
+  "source_id": "align_single_ended_cascode_pmos_LG_load_biasn_cr13_1",
+  "source_path": "corpus/db/medium/align_single_ended_cascode_pmos_LG_load_biasn_cr13_1.sp",
+  "target": "cr13_2",
+  "instruction": "Given the netlist below, list the formal ports of subckt `cr13_2` in the order they appear in its definition. Return a JSON object with a single key \"ports\" whose value is the ordered list. Example: {\"ports\": [\"in\", \"out\", \"vdd\", \"vss\"]}.",
+  "expected": {
+    "ports": [
+      "vbiasn",
+      "vbiasp"
+    ]
+  },
+  "seed": 42
+}

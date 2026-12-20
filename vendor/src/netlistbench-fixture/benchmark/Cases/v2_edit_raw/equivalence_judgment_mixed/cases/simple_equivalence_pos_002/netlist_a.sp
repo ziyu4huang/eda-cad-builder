@@ -1,0 +1,7 @@
+* simple_equivalence_pos_002
+* source_path=corpus/db/simple/334.sp
+M1 VOUT2 VB2 VSS VSS NMOS W=2.88u L=360n
+M8 VOUT1 VB2 VSS VSS NMOS W=1.44u L=180n
+M7 VOUT2 VB1 VDD VIN2 PMOS W=5.76u L=130n
+M6 VOUT1 VB1 VDD VIN1 PMOS W=2.88u L=360n
+.end

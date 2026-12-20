@@ -1,0 +1,36 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 VSS net11 VSS NMOS W=360n L=1u
+M1 net13 net12 net11 VSS NMOS W=7.68u L=130n
+M2 net11 VB1 VSS VSS NMOS W=360n L=360n
+M3 net13 net1002 net016 VDD PMOS W=2.88u L=500n
+M4 VOUT1 net1002 net014 VDD PMOS W=480n L=360n
+M5 net014 net13 VDD VDD PMOS W=960n L=1u
+M6 net016 net13 VDD VDD PMOS W=2.88u L=500n
+M7 net1002 net1007 VSS VSS NMOS W=480n L=1u
+M8 net8 net1002 VDD VDD PMOS W=2.88u L=500n
+M9 net1002 net1002 net8 VDD PMOS W=480n L=500n
+R0 VDD net1007 33k
+M10 net1007 net1007 VSS VSS NMOS W=5.76u L=720n
+M11 VIN1 VCLK1 net11 VSS NMOS W=7.68u L=1u
+M12 net11 VCLK2 net12 VSS NMOS W=480n L=360n
+C0 net12 VOUT1 200f
+C1 net11 VSS 10p
+.end
+
+Instruction:
+Step 1: Update transistor M10 so that W=5e-7. Step 2: Change all device-connection references of node net12 to netf. Step 3: Reconnect only the gate of M11 to VSS. Step 4: Between VIN1 and net1002 add 4.7kOhm resistor R100. Step 5: Remove M2 only. Step 6: Replace R0 with a capacitor C100 with capacitance 1pF. Output only the final rewritten netlist.
+```

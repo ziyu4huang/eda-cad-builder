@@ -1,0 +1,25 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M2 VIF2 VLO2 net4 VSS NMOS W=7.68u L=500n
+M3 VIF1 VLO1 net4 VSS NMOS W=1.92u L=130n
+M0 net4 VRF1 VSS VSS NMOS W=3.84u L=250n
+R1 VDD VIF2 27k
+R0 VDD VIF1 12k
+.end
+
+Instruction:
+Set the width of M2 to 2e-6.
+```

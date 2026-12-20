@@ -1,0 +1,63 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 VOUT1 net17 VDD VDD PMOS W=1.44u L=250n
+M1 net17 net17 VDD VDD PMOS W=1.44u L=130n
+M2 net9 VOUT1 net13 net22 PMOS W=5.76u L=250n
+M3 net15 net93 net13 net22 PMOS W=1.92u L=720n
+M4 net13 net1004 VDD VDD PMOS W=960n L=500n
+M5 VOUT1 net9 VSS VSS NMOS W=7.68u L=360n
+M6 net17 net15 VSS VSS NMOS W=1.92u L=180n
+M7 net9 net9 VSS VSS NMOS W=7.68u L=1u
+M8 net15 net15 VSS VSS NMOS W=480n L=180n
+M9 VB1 VB1 VSS VSS NMOS W=5.76u L=180n
+M10 net1004 net6 VSS VSS NMOS W=5.76u L=1u
+M11 net6 net6 VSS VSS NMOS W=480n L=180n
+M12 VB1 net1004 VDD VDD PMOS W=960n L=130n
+M13 net1004 net1004 VDD VDD PMOS W=960n L=1u
+M14 net6 net1006 VDD VDD PMOS W=3.84u L=1u
+M15 net023 net024 VB2 VSS NMOS W=720n L=250n
+M16 net025 net010 net023 VSS NMOS W=360n L=1u
+M17 net024 net024 net023 VSS NMOS W=360n L=500n
+M18 net010 net010 net025 VSS NMOS W=360n L=720n
+M19 VB2 VB2 VSS VSS NMOS W=480n L=500n
+M20 net1006 net025 VSS VSS NMOS W=5.76u L=500n
+M21 net024 net1006 VDD VDD PMOS W=5.76u L=360n
+M22 net010 net1006 VDD VDD PMOS W=7.68u L=1u
+M23 VB2 net1006 VDD VDD PMOS W=1.92u L=180n
+M24 net1006 net1006 VDD VDD PMOS W=5.76u L=500n
+M25 net97 VCLK3 VSS VSS NMOS W=3.84u L=360n
+M26 net94 VCLK2 VSS VSS NMOS W=2.88u L=360n
+M27 net97 VCLK4 VOUT1 VSS NMOS W=360n L=180n
+M28 net94 VCLK1 VOUT1 VOUT1 NMOS W=360n L=720n
+M29 VIN1 VCLK2 net95 VSS NMOS W=7.68u L=1u
+M30 net95 VCLK1 VSS VSS NMOS W=1.92u L=180n
+M31 VIN2 VCLK2 net96 VSS NMOS W=360n L=180n
+M32 net92 VCLK2 VSS VSS NMOS W=1.92u L=1u
+M33 net92 VCLK1 VSS VSS NMOS W=480n L=250n
+M34 net93 VCLK4 net91 VSS NMOS W=1.92u L=250n
+M35 net96 VCLK1 VSS VSS NMOS W=1.44u L=1u
+M36 net91 VCLK3 VSS VSS NMOS W=1.92u L=720n
+C0 net97 VOUT1 100f
+C1 VOUT1 net94 500f
+C2 VOUT1 net95 1p
+C3 net92 net93 10f
+C4 net93 net96 2p
+C5 VSS net91 1p
+.end
+
+Instruction:
+Rename node VB2 to netj everywhere it appears in device connections.
+```

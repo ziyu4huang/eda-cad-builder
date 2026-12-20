@@ -1,0 +1,45 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT single_ended_pmos Vbiasp Vinn Vinp Voutp
+MM9 Voutp net12 gnd! gnd! NMOS W=960n L=1u
+MM8 net12 net12 gnd! gnd! NMOS W=1.44u L=720n
+MM7 Voutp Vinn net10 net14 PMOS W=1.92u L=1u
+MM6 net12 Vinp net10 net14 PMOS W=1.92u L=180n
+MM5 net10 Vbiasp vdd! vdd! PMOS W=960n L=500n
+.ENDS
+.SUBCKT LG_pmos_l1 Biasp Vbiasn Vbiasp
+MM0 Vbiasp Vbiasn gnd! gnd! NMOS W=960n L=720n
+MM8 Vbiasn Vbiasn gnd! gnd! NMOS W=1.92u L=360n
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=1.44u L=500n
+MM10 Vbiasn Biasp vdd! vdd! PMOS W=2.88u L=720n
+.ENDS
+.SUBCKT CR5_2 Vbiasn Vbiasp
+MM5 net014 net014 gnd! gnd! NMOS W=960n L=180n
+MM4 net15 net014 gnd! gnd! NMOS W=720n L=500n
+MM2 Vbiasp Vbiasn net15 gnd! NMOS W=2.88u L=180n
+MM0 Vbiasn Vbiasn gnd! gnd! NMOS W=720n L=360n
+MM6 net014 Vbiasp vdd! vdd! PMOS W=2.88u L=720n
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=720n L=130n
+MM1 Vbiasn Vbiasp vdd! vdd! PMOS W=720n L=720n
+.ENDS
+xiota LG_Vbiasp Vinn Vinp Voutp single_ended_pmos
+xiLG_pmos_l1 Biasp LG_Vbiasn LG_Vbiasp LG_pmos_l1
+xibCR5_2 Biasn Biasp CR5_2
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=LG_pmos_l1] Delete MM0. Step 2: [subckt=single_ended_pmos] Add a voltage source V100 between net14 and Vbiasp with 0.9V voltage. Voltage polarity: + at Vbiasp. Step 3: [subckt=single_ended_pmos] Remove MM8 and insert PMOS device M100 connected to gate net12, source gnd!, bulk gnd! and drain net12, with w=2e-6 and l=0.35u. Apply all steps in order and output only the final netlist.
+```

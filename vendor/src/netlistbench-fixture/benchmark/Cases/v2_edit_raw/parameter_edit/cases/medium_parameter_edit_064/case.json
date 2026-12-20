@@ -1,0 +1,84 @@
+{
+  "case_id": "medium_parameter_edit_064",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_parameter_edit",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/parameter_edit/cases/medium_parameter_edit_064/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/parameter_edit/cases/medium_parameter_edit_064/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Update transistor M2 so that L=2.4e-7.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_param_edit",
+        "device": "M2",
+        "param": "l",
+        "old_value": "180n",
+        "new_value": "2.4e-7"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "instance_ids",
+    "selectors": [
+      "M2"
+    ],
+    "description": "Only the parameter list or scalar value of M2 may be changed."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_instance_params",
+        "instance_ids": [
+          "M2"
+        ]
+      }
+    ],
+    "description": "All non-target statements must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "parameter_edit",
+      "generated",
+      "tier_basic",
+      "l1",
+      "mos_length"
+    ],
+    "difficulty": "L1",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated parameter-edit case."
+  },
+  "generator": {
+    "base_group": "001",
+    "task_template": "parameter_edit",
+    "strategy": "mos_length",
+    "instruction_variant": 2
+  },
+  "notes": "Generated parameter-edit case using rule mos_length."
+}

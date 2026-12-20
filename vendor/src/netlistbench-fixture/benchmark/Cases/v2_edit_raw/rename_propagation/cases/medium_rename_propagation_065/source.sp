@@ -1,0 +1,14 @@
+* medium_rename_propagation_065
+* source_path=corpus/db/medium/909.sp
+M9 net24 VIN2 net21 VDD PMOS W=720n L=250n
+M8 net19 VIN1 net21 VDD PMOS W=1.44u L=250n
+M1 IB1 IB1 VDD VDD PMOS W=480n L=360n
+M7 VOUT1 IB1 VDD VDD PMOS W=960n L=130n
+M0 net21 IB1 VDD VDD PMOS W=2.88u L=250n
+M6 VOUT1 net24 VSS VSS NMOS W=480n L=180n
+M5 net24 net19 VSS VSS NMOS W=1.92u L=1u
+M4 net19 net19 VSS VSS NMOS W=480n L=130n
+R0 net31 net24 150
+C1 VOUT1 VSS 200f
+C0 VOUT1 net31 2p
+.end

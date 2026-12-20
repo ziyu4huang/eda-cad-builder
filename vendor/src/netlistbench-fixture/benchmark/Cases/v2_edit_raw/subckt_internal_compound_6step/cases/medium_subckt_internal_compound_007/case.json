@@ -1,0 +1,231 @@
+{
+  "case_id": "medium_subckt_internal_compound_007",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_6step/cases/medium_subckt_internal_compound_007/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_6step/cases/medium_subckt_internal_compound_007/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=fully_differential_miller_compensated] Replace CC1 with a 4.7kOhm resistor R100. Step 2: [subckt=LG_nmos] Change the width of transistor MM8 to 1e-6. Step 3: [subckt=CR16_1] Substitute RR1 with inductor L100 with inductance 2nH. Step 4: [subckt=fully_differential_miller_compensated] Change the connection of MM8 terminal drain to net15. Step 5: [subckt=LG_nmos] Insert a 3pF capacitor named C100 between gnd! and Biasp. Step 6: [subckt=CR16_1] Update transistor MM2 so that L=0.0000005. Output only the final rewritten netlist.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_replace",
+        "old_device": "CC1",
+        "new_device": "R100",
+        "new_device_type": "resistor",
+        "nodes": [
+          "Voutp",
+          "net15"
+        ],
+        "value": "4.7k",
+        "rule_id": "replace_with_resistor",
+        "scope_subckt": "fully_differential_miller_compensated"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "MM8",
+        "param": "w",
+        "old_value": "720n",
+        "new_value": "1e-6",
+        "rule_id": "mos_width",
+        "scope_subckt": "LG_nmos"
+      },
+      {
+        "kind": "device_replace",
+        "old_device": "RR1",
+        "new_device": "L100",
+        "new_device_type": "inductor",
+        "nodes": [
+          "Vbiasp",
+          "gnd!"
+        ],
+        "value": "2n",
+        "rule_id": "replace_with_inductor",
+        "scope_subckt": "CR16_1"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "MM8",
+        "pin_role": "drain",
+        "old_node": "Voutp",
+        "new_node": "net15",
+        "rule_id": "mos_pin_reconnect",
+        "scope_subckt": "fully_differential_miller_compensated"
+      },
+      {
+        "kind": "device_add",
+        "device": "C100",
+        "device_type": "capacitor",
+        "nodes": [
+          "gnd!",
+          "Biasp"
+        ],
+        "value": "3p",
+        "rule_id": "add_capacitor",
+        "scope_subckt": "LG_nmos"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "MM2",
+        "param": "l",
+        "old_value": "720n",
+        "new_value": "0.0000005",
+        "rule_id": "mos_length",
+        "scope_subckt": "CR16_1"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "device",
+        "name": "CC1"
+      },
+      {
+        "scope": "device",
+        "name": "R100"
+      },
+      {
+        "scope": "device",
+        "name": "MM8"
+      },
+      {
+        "scope": "device",
+        "name": "RR1"
+      },
+      {
+        "scope": "device",
+        "name": "L100"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "MM8",
+        "pin_role": "drain"
+      },
+      {
+        "scope": "device",
+        "name": "C100"
+      },
+      {
+        "scope": "device",
+        "name": "MM2"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "device",
+            "name": "CC1"
+          },
+          {
+            "scope": "device",
+            "name": "R100"
+          },
+          {
+            "scope": "device",
+            "name": "MM8"
+          },
+          {
+            "scope": "device",
+            "name": "RR1"
+          },
+          {
+            "scope": "device",
+            "name": "L100"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "MM8",
+            "pin_role": "drain"
+          },
+          {
+            "scope": "device",
+            "name": "C100"
+          },
+          {
+            "scope": "device",
+            "name": "MM2"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l3"
+    ],
+    "difficulty": "L3",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 3350431612,
+    "sequence": [
+      "device_replace",
+      "parameter_edit",
+      "device_replace",
+      "connectivity_edit",
+      "device_add",
+      "parameter_edit"
+    ],
+    "num_steps": 6,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace"
+    ],
+    "scope_mode": "subckt_internal",
+    "attempts": 1,
+    "step_scope_subckts": [
+      "fully_differential_miller_compensated",
+      "LG_nmos",
+      "CR16_1",
+      "fully_differential_miller_compensated",
+      "LG_nmos",
+      "CR16_1"
+    ]
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

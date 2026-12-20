@@ -1,0 +1,107 @@
+{
+  "case_id": "medium_subckt_inline_expand_019",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_subckt_inline_expand",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_inline_expand/cases/medium_subckt_inline_expand_019/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_inline_expand/cases/medium_subckt_inline_expand_019/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Produce a semantics-equivalent flattened netlist for call xibCR7_1 of subckt CR7_1.\nConstraints:\n- Inlined device naming must follow `<name>_<instance_tag>`.\n- Instance tag for this expansion: `sub1`.\n- Port mapping is positional from subckt formals to instance actuals; non-port internal nodes are kept as-is.\n- Preserve global nodes (`0`, `gnd!`, `vdd!`, `vss!`).\n- Remove any now-unreferenced `CR7_1` subckt definition.\n- Do not modify unrelated statements.\nOutput must be a complete netlist ending with .end and preserving all non-target statements verbatim.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "subckt_inline_expand",
+        "subckt_name": "CR7_1",
+        "instance_name": "xibCR7_1",
+        "formal_ports": [
+          "Vbiasn"
+        ],
+        "actual_nodes": [
+          "Biasn"
+        ],
+        "flattened_device_count": 5,
+        "remove_subckt_definition": true,
+        "subckt_instance_count": 1
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "subckt_definition",
+        "name": "CR7_1"
+      },
+      {
+        "scope": "subckt_instance_call",
+        "name": "xibCR7_1"
+      }
+    ],
+    "description": "The selected subckt instance call must be replaced by flattened devices. The referenced subckt definition may be removed only if unused after the edit."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_target_subckt_block_and_instance"
+      }
+    ],
+    "description": "All unrelated top-level statements and non-target subckts must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_drop",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "subckt_inline_expand",
+      "generated",
+      "tier_extended",
+      "l3"
+    ],
+    "difficulty": "L3",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated subckt inline-expand case."
+  },
+  "generator": {
+    "base_group": "subckt_seed",
+    "task_template": "subckt_inline_expand",
+    "strategy": "flatten_single_instance_simple_subckt",
+    "instruction_variant": 1,
+    "transform_info": {
+      "port_map": {
+        "vbiasn": "Biasn"
+      },
+      "internal_node_map": {},
+      "flattened_devices": [
+        "RR1_sub1 Biasn net7 82k",
+        "RR0_sub1 vdd! net7 150",
+        "RRF_sub1 vdd! Biasn 1k",
+        "MM1_sub1 net7 Biasn gnd! gnd! NMOS W=5.76u L=130n",
+        "MM0_sub1 Biasn Biasn gnd! gnd! NMOS W=720n L=250n"
+      ]
+    }
+  },
+  "notes": "Generated subckt inline-expand case flattening xibCR7_1 of CR7_1 into top-level devices."
+}

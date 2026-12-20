@@ -1,0 +1,32 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M11 net24 VREF1 VSS VSS NMOS W=480n L=180n
+M10 net2 VREF2 VSS VSS NMOS W=3.84u L=360n
+M9 net24 VIN2 VSS VSS NMOS W=1.44u L=130n
+M8 net2 VIN1 VSS VSS NMOS W=1.44u L=360n
+M7 net25 VOUT2 net24 VSS NMOS W=480n L=360n
+M6 net26 VOUT1 net2 VSS NMOS W=1.44u L=180n
+M5 VOUT1 VCLK1 net25 VSS NMOS W=960n L=360n
+M4 VOUT2 VCLK1 net26 VSS NMOS W=1.44u L=180n
+M3 VOUT1 VCLK1 VDD VDD PMOS W=480n L=360n
+M2 VOUT1 VOUT2 VDD VDD PMOS W=1.44u L=360n
+M1 VOUT2 VOUT1 VDD VDD PMOS W=480n L=720n
+M0 VOUT2 VCLK1 VDD VDD PMOS W=1.92u L=130n
+.end
+
+Instruction:
+Step 1: Delete M2. Step 2: Change the width of transistor M11 to 4u. Step 3: Substitute M10 with MOS transistor M100 with width 0.8u and length 0.24u PMOS. Connect source to VSS, gate to VREF2, drain to net2 and bulk to VSS. Output only the final rewritten netlist.
+```

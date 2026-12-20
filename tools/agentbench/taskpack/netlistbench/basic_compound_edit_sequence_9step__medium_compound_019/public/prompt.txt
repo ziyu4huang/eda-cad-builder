@@ -1,0 +1,31 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M1 net18 net5 VDD VDD PMOS W=7.68u L=360n
+M0 net5 net18 VDD VDD PMOS W=1.92u L=1u
+L0 net5 net18 6.8n
+C3 IB1 VSS 200f
+C2 net18 net7 2p
+C1 net5 net13 50f
+C0 net18 net5 50f
+M3 net18 net13 IB1 VSS NMOS W=3.84u L=360n
+M2 net5 net7 IB1 VSS NMOS W=720n L=180n
+R1 VB1 net13 270
+R0 net7 VB1 180
+.end
+
+Instruction:
+Step 1: Replace R0 with an inductor L100 with inductance 10nH. Step 2: Move the gate node of M1 to VDD. Step 3: Add resistor R100 with resistance 1kOhm, between net13 and VB1. Step 4: Remove R1 only. Step 5: Substitute M0 with MOS transistor M100 with width 2e-6 and length 0.18u NMOS. Connect source to VDD, gate to net18, drain to net5 and bulk to VDD. Step 6: Remove C3 only. Step 7: Move the bulk node of M2 to ctrl_f33f4a. Step 8: Substitute C2 with voltage source V100 using voltage 0.6V. net18 is the positive terminal. Step 9: Reconnect L0 from net18 to net7. Return only the resulting SPICE netlist (no explanation).
+```

@@ -1,0 +1,53 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net9 net9 VSS VSS NMOS W=5.76u L=250n
+M1 net14 net9 VSS VSS NMOS W=7.68u L=250n
+M2 net20 VREF1 net16 VSS NMOS W=3.84u L=720n
+M3 net11 net38 net16 VSS NMOS W=720n L=250n
+M4 net16 net1005 VSS VSS NMOS W=2.88u L=130n
+M5 net9 net11 VDD VDD PMOS W=3.84u L=180n
+M6 net14 net20 VDD VDD PMOS W=720n L=720n
+M7 net20 net20 VDD VDD PMOS W=2.88u L=360n
+M8 net11 net11 VDD VDD PMOS W=720n L=720n
+M9 net1005 net1005 VSS VSS NMOS W=2.88u L=360n
+M10 VB1 net1007 VSS VSS NMOS W=1.92u L=250n
+M11 net1005 VB1 VDD VDD PMOS W=960n L=130n
+M12 VB1 VB1 VDD VDD PMOS W=3.84u L=500n
+R0 VDD net1007 82k
+M13 net9 net1007 VSS VSS NMOS W=1.44u L=130n
+M14 net1007 net1007 VSS VSS NMOS W=5.76u L=130n
+M15 net9 net9 VDD VDD PMOS W=7.68u L=1u
+M16 net1007 net9 VDD VDD PMOS W=1.92u L=130n
+R1 VOUT1 VSS 180
+R2 net44 VSS 82k
+R3 net38 VSS 8.2k
+R4 VOUT1 net38 100k
+C0 VOUT1 net44 500f
+M17 net30 net16 VSS VSS NMOS W=1.44u L=1u
+M18 net24 net14 IB1 IB1 NMOS W=1.92u L=720n
+M19 VDD net17 net30 VSS NMOS W=5.76u L=180n
+M20 net16 net16 VSS VSS NMOS W=480n L=250n
+M21 VIN1 net30 VOUT1 VOUT1 NMOS W=5.76u L=720n
+M22 VSS IB1 net30 VSS PMOS W=3.84u L=250n
+M23 net30 net24 VDD VDD PMOS W=480n L=1u
+M24 net24 net24 VDD VDD PMOS W=1.92u L=720n
+M25 net16 net14 net17 VDD PMOS W=1.44u L=720n
+M26 net17 VB2 VDD VDD PMOS W=720n L=500n
+.end
+
+Instruction:
+Step 1: Change all device-connection references of node VOUT1 to neta. Step 2: Move the bulk node of M22 to net20. Step 3: Add 0.6V V100 as a voltage source between VB1 and net44. Voltage polarity: + at VB1. Step 4: Remove M18 only. Step 5: Replace M25 with transistor M100 on source net17, gate net14, drain net16, bulk VDD, using NMOS, width 2e-6, and length 0.5u. Step 6: Set the width of M19 to 5e-7. Output only the final rewritten netlist.
+```

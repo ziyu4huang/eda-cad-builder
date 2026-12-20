@@ -1,0 +1,116 @@
+{
+  "case_id": "medium_equivalence_pos_014",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_equivalence_judgment",
+  "representation": "spice_netlist_pair",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/equivalence_judgment_mixed/cases/medium_equivalence_pos_014/netlist_a.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/equivalence_judgment_mixed/cases/medium_equivalence_pos_014/netlist_b.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Compare the two netlists at the circuit level. They are equivalent if and only if every device has a matching counterpart with identical kind, parameter values, and pin-by-pin connections, regardless of device or node naming and statement ordering. Answer only yes or no.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "equivalence_judgment",
+        "expected_answer": "yes",
+        "equivalent": true
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "entire_artifact",
+    "description": "Judgment family; no editable region applies because the task is pairwise equivalence classification."
+  },
+  "protected_region": {
+    "mode": "entire_artifact",
+    "description": "Judgment family; both paired artifacts are fixed reference inputs."
+  },
+  "oracle_ref": {
+    "id": "oracle.equivalence_label",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "pairwise_equivalence_v0",
+    "required_checks": [
+      "label_match"
+    ],
+    "forbidden_transforms": [
+      "free_form_explanation",
+      "multi_token_answer"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "equivalence_judgment",
+      "generated",
+      "tier_basic",
+      "positive"
+    ],
+    "difficulty": "unlabeled",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated positive equivalence-judgment case."
+  },
+  "judgment_label": {
+    "equivalent": true,
+    "expected_answer": "yes"
+  },
+  "generator": {
+    "base_group": "001",
+    "task_template": "equivalence_judgment",
+    "strategy": "rename_devices_rename_nodes_reorder_lines",
+    "prompt_variant": 1,
+    "transform_info": {
+      "device_rename_map": {
+        "M14": "MEQ007",
+        "M13": "MEQ006",
+        "M12": "MEQ003",
+        "M3": "MEQ010",
+        "M2": "MEQ012",
+        "M1": "MEQ016",
+        "M0": "MEQ014",
+        "M18": "MEQ002",
+        "M17": "MEQ008",
+        "M16": "MEQ004",
+        "M15": "MEQ011",
+        "M11": "MEQ017",
+        "M10": "MEQ009",
+        "M9": "MEQ019",
+        "M8": "MEQ013",
+        "M7": "MEQ001",
+        "M6": "MEQ005",
+        "M5": "MEQ015",
+        "M4": "MEQ018"
+      },
+      "node_rename_map": {
+        "VOUT2": "n_eq_011",
+        "VOUT1": "n_eq_001",
+        "net33": "n_eq_012",
+        "VCLK2": "n_eq_004",
+        "net21": "n_eq_013",
+        "net40": "n_eq_015",
+        "net22": "n_eq_008",
+        "net14": "n_eq_006",
+        "net11": "n_eq_009",
+        "net18": "n_eq_005",
+        "VCLK1": "n_eq_016",
+        "VIN4": "n_eq_010",
+        "VIN3": "n_eq_002",
+        "net20": "n_eq_014",
+        "VIN2": "n_eq_003",
+        "VIN1": "n_eq_007",
+        "net49": "n_eq_017"
+      },
+      "statement_reordered": true
+    }
+  },
+  "notes": "Netlist B is generated from netlist A using semantics-preserving renaming and statement reordering."
+}

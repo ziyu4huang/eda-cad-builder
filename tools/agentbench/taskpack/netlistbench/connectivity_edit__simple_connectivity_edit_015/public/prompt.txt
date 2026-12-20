@@ -1,0 +1,28 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+C1 VDD net016 2p
+C0 VDD net014 5p
+M0 net016 net014 VSS VSS NMOS W=1.44u L=180n
+M3 net014 net016 VSS VSS NMOS W=2.88u L=130n
+R0 VDD net016 12k
+R2 VDD net014 180
+L0 VDD net016 33n
+L2 VDD net014 10n
+.end
+
+Instruction:
+Change the connection of L0 from VDD to VSS.
+```

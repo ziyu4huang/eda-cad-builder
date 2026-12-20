@@ -1,0 +1,46 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT single_ended_two_stage Vbiasn Vinn Vinp Voutp
+MM1 net16 net20 vdd! vdd! PMOS W=480n L=360n
+MM2 net12 net20 vdd! vdd! PMOS W=3.84u L=1u
+MM9 net9 net12 vdd! vdd! PMOS W=3.84u L=1u
+MM5 Voutp net16 vdd! vdd! PMOS W=480n L=500n
+MM7 net9 net9 gnd! gnd! NMOS W=1.92u L=1u
+MM3 net16 Vinp net15 gnd! NMOS W=5.76u L=360n
+MM0 net12 Vinn net15 gnd! NMOS W=7.68u L=500n
+MM4 net15 Vbiasn gnd! gnd! NMOS W=960n L=180n
+MM6 Voutp net9 gnd! gnd! NMOS W=720n L=180n
+.ENDS
+.SUBCKT LG_nmos_l1 Biasn Vbiasn Vbiasp
+MM2 Vbiasn Vbiasn gnd! gnd! NMOS W=2.88u L=1u
+MM10 Vbiasp Biasn gnd! gnd! NMOS W=960n L=130n
+MM1 Vbiasn Vbiasp vdd! vdd! PMOS W=720n L=720n
+MM0 Vbiasp Vbiasp vdd! vdd! PMOS W=480n L=180n
+.ENDS
+.SUBCKT CR13_2 Vbiasn Vbiasp
+MM2 Vbiasp Vbiasn gnd! gnd! NMOS W=2.88u L=130n
+MM0 Vbiasn Vbiasn gnd! gnd! NMOS W=360n L=720n
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=360n L=180n
+MM1 Vbiasn Vbiasp vdd! vdd! PMOS W=1.44u L=130n
+.ENDS
+xiota LG_Vbiasn Vinn Vinp Voutp single_ended_two_stage
+xiLG_nmos_l1 Biasn LG_Vbiasn LG_Vbiasp LG_nmos_l1
+xibCR13_2 Biasn Vbiasp CR13_2
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=CR13_2] Reconnect the source of MM0 to Vbiasn. Step 2: [subckt=single_ended_two_stage] Add 5e-5A I100 as a current source between gnd! and Vinp. Positive direction: towards gnd!. Step 3: [subckt=single_ended_two_stage] Add capacitor C100 with capacitance 3pF, between net12 and Vinp. Step 4: [subckt=LG_nmos_l1] Substitute MM10 with MOS transistor M100 with width 4u and length 0.24u NMOS. Connect source to gnd!, gate to Biasn, drain to Vbiasp and bulk to gnd!. Step 5: [subckt=single_ended_two_stage] Add resistor R100 with resistance 2e4Ohm, between Vinp and net12. Step 6: [subckt=CR13_2] Replace MM1 with transistor M100 on source vdd!, gate Vbiasp, drain Vbiasn, bulk vdd!, using PMOS, width 1u, and length 2.4e-7. Output only the final rewritten netlist.
+```

@@ -1,0 +1,43 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT single_ended_pmos Vbiasp Vinn Vinp Voutp
+MM9 Voutp net12 gnd! gnd! NMOS W=360n L=500n
+MM8 net12 net12 gnd! gnd! NMOS W=1.92u L=500n
+MM7 Voutp Vinn net10 net14 PMOS W=3.84u L=180n
+MM6 net12 Vinp net10 net14 PMOS W=960n L=130n
+MM5 net10 Vbiasp vdd! vdd! PMOS W=7.68u L=180n
+.ENDS
+.SUBCKT LG_pmos_l1 Biasp Vbiasn Vbiasp
+MM0 Vbiasp Vbiasn gnd! gnd! NMOS W=5.76u L=360n
+MM8 Vbiasn Vbiasn gnd! gnd! NMOS W=1.92u L=130n
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=720n L=180n
+MM10 Vbiasn Biasp vdd! vdd! PMOS W=1.92u L=250n
+.ENDS
+.SUBCKT CR3_2 Vbiasn Vbiasp
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=1.92u L=1u
+MM1 Vbiasn Vbiasp vdd! vdd! PMOS W=360n L=180n
+RR0 net15 gnd! 220
+MM0 Vbiasn Vbiasn gnd! gnd! NMOS W=480n L=360n
+MM2 Vbiasp Vbiasn net15 gnd! NMOS W=360n L=130n
+.ENDS
+xiota LG_Vbiasp Vinn Vinp Voutp single_ended_pmos
+xiLG_pmos_l1 Biasp LG_Vbiasn LG_Vbiasp LG_pmos_l1
+xibCR3_2 Biasn Biasp CR3_2
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=single_ended_pmos] Change the connection of MM8 terminal bulk to Voutp. Step 2: [subckt=CR3_2] Remove device MM3. Step 3: [subckt=LG_pmos_l1] Between Biasp and gnd! add 2e4Ohm resistor R100. Step 4: [subckt=LG_pmos_l1] Change the width of transistor MM0 to 0.0000005. Step 5: [subckt=LG_pmos_l1] Set the width of MM3 to 0.000002. Step 6: [subckt=CR3_2] Change the connection of MM0 terminal source to ctrl_b289c6. Step 7: [subckt=single_ended_pmos] Remove MM5 only. Step 8: [subckt=single_ended_pmos] Change the width of transistor MM9 to 0.000001. Step 9: [subckt=CR3_2] Reconnect RR0 from gnd! to ctrl_b289c6. Output only the final rewritten netlist.
+```

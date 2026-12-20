@@ -1,0 +1,5 @@
+* simple_device_remove_015
+* source_path=corpus/db/simple/462.sp
+C0 VOUT1 VSS 2p
+M0 VOUT1 VIN1 VSS VSS NMOS W=7.68u L=250n
+.end

@@ -1,0 +1,37 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 vdd! vdd! PMOS W=960n L=1u
+M1 net2 net3 vdd! vdd! PMOS W=480n L=720n
+M2 net1 net3 vdd! vdd! PMOS W=3.84u L=180n
+M3 net4 net2 vdd! vdd! PMOS W=480n L=130n
+M4 net0 net5 gnd! gnd! NMOS W=720n L=720n
+M5 net2 net6 net7 gnd! NMOS W=1.44u L=250n
+M6 net1 net8 net7 gnd! NMOS W=3.84u L=180n
+M7 net7 net5 gnd! gnd! NMOS W=720n L=500n
+M8 net4 net5 gnd! gnd! NMOS W=360n L=360n
+M9 net3 net5 gnd! gnd! NMOS W=5.76u L=360n
+M10 net5 net5 gnd! gnd! NMOS W=720n L=500n
+M11 net3 net3 vdd! vdd! PMOS W=720n L=250n
+M12 net5 net9 vdd! vdd! PMOS W=7.68u L=1u
+M13 net9 net10 net11 gnd! NMOS W=5.76u L=1u
+M14 net10 net11 gnd! gnd! NMOS W=480n L=720n
+M15 net9 net9 vdd! vdd! PMOS W=720n L=1u
+M16 net10 net9 vdd! vdd! PMOS W=2.88u L=500n
+.end
+
+Instruction:
+Step 1: Between net5 and net1 add V100 with 1.2V voltage as a voltage source. net1 is the positive terminal. Step 2: Remove M12 and insert PMOS device M100 connected to gate net9, source vdd!, bulk vdd! and drain net5, with w=2e-6 and l=0.5u. Step 3: Move the bulk node of M6 to ctrl_e0f1e8. Step 4: Move the gate node of M13 to net3. Step 5: Remove M3 and insert NMOS device M101 connected to gate net2, source vdd!, bulk vdd! and drain net4, with w=0.5u and l=0.24u. Step 6: Between net10 and net8 add 2e-12F capacitor C100. Step 7: Substitute M9 with MOS transistor M102 with width 0.8u and length 0.18u NMOS. Connect source to gnd!, gate to net5, drain to net3 and bulk to gnd!. Step 8: Remove device M4. Step 9: Between net8 and net0 add 47nH inductor L100. Step 10: Remove device M1. Step 11: Add 0.6V V101 as a voltage source between net6 and net5. Voltage polarity: + at net6. Step 12: Change the width of transistor M5 to 1u. Apply all steps in order and output only the final netlist.
+```

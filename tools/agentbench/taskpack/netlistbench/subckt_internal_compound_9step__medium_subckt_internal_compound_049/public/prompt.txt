@@ -1,0 +1,48 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT fully_differential_miller_compensated Vbiasn Vbiasp Vinn Vinp Voutn
+MM7 Voutp net15 vdd! vdd! PMOS W=360n L=720n
+MM1 net22 Vbiasp vdd! vdd! PMOS W=2.88u L=180n
+MM2 net15 Vbiasp vdd! vdd! PMOS W=960n L=500n
+MM5 Voutn net22 vdd! vdd! PMOS W=480n L=180n
+MM8 Voutp Vbiasn gnd! gnd! NMOS W=480n L=720n
+MM3 net22 Vinp net21 gnd! NMOS W=360n L=360n
+MM0 net15 Vinn net21 gnd! NMOS W=2.88u L=500n
+MM4 net21 Vbiasn gnd! gnd! NMOS W=1.44u L=360n
+MM6 Voutn Vbiasn gnd! gnd! NMOS W=480n L=720n
+CC1 Voutp net15 1p
+CC0 Voutn net22 1p
+.ENDS
+.SUBCKT LG_pnmos Biasp Vbiasn Vbiasp
+MM1 Vbiasn Vbiasn gnd! gnd! NMOS W=2.88u L=500n
+MM0 Vbiasp net6 gnd! gnd! NMOS W=7.68u L=130n
+MM8 net6 net6 gnd! gnd! NMOS W=1.92u L=720n
+MM2 Vbiasn Vbiasp vdd! vdd! PMOS W=2.88u L=250n
+MM3 Vbiasp Vbiasp vdd! vdd! PMOS W=3.84u L=250n
+MM10 net6 Biasp vdd! vdd! PMOS W=3.84u L=130n
+.ENDS
+.SUBCKT CR15_1 Vbiasp
+RR1 Vbiasp gnd! 330
+MM2 Vbiasp Vbiasp vdd! vdd! PMOS W=5.76u L=130n
+.ENDS
+xiota LG_Vbiasn LG_Vbiasp Vinn Vinp Voutn fully_differential_miller_compensated
+xiLG_pnmos Biasp LG_Vbiasn LG_Vbiasp LG_pnmos
+xibCR15_1 Biasp CR15_1
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=CR15_1] Move the bulk node of MM2 to ctrl_642d67. Step 2: [subckt=fully_differential_miller_compensated] Replace MM2 with transistor M100 on source vdd!, gate Vbiasp, drain net15, bulk vdd!, using NMOS, width 8u, and length 2.4e-7. Step 3: [subckt=LG_pnmos] Update transistor MM1 so that W=0.000004. Step 4: [subckt=fully_differential_miller_compensated] Move the source node of MM7 to Voutn. Step 5: [subckt=LG_pnmos] Replace MM10 with transistor M100 on source vdd!, gate Biasp, drain net6, bulk vdd!, using PMOS, width 0.8u, and length 0.35u. Step 6: [subckt=LG_pnmos] Insert a 2e-12F capacitor named C100 between Vbiasn and gnd!. Step 7: [subckt=CR15_1] Remove device RR1. Step 8: [subckt=CR15_1] Add NMOS transistor M100 with gate vdd!, drain ctrl_642d67, source ctrl_642d67, bulk 0, width 4u, and length 0.35u. Step 9: [subckt=fully_differential_miller_compensated] Change the width of transistor MM8 to 1e-6. Return only the resulting SPICE netlist (no explanation).
+```

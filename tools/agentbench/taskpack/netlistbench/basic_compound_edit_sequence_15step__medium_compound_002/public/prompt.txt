@@ -1,0 +1,31 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 net2 gnd! NMOS W=1.44u L=1u
+M1 net3 net4 net2 gnd! NMOS W=1.92u L=180n
+M2 net2 net5 gnd! gnd! NMOS W=480n L=1u
+M3 net0 net3 vdd! vdd! PMOS W=720n L=180n
+M4 net3 net3 vdd! vdd! PMOS W=720n L=720n
+M5 net5 net5 gnd! gnd! NMOS W=480n L=130n
+M6 net5 net6 vdd! vdd! PMOS W=480n L=180n
+M7 net6 net7 net8 gnd! NMOS W=960n L=130n
+M8 net7 net8 gnd! gnd! NMOS W=360n L=180n
+M9 net6 net6 vdd! vdd! PMOS W=960n L=1u
+M10 net7 net6 vdd! vdd! PMOS W=2.88u L=180n
+.end
+
+Instruction:
+Step 1: Set the width of M8 to 0.000004. Step 2: Reconnect the gate of M9 to net7. Step 3: Update transistor M4 so that W=0.000001. Step 4: Replace M10 with transistor M100 on source vdd!, gate net6, drain net7, bulk vdd!, using PMOS, width 0.8u, and length 0.24u. Step 5: Replace M0 with transistor M101 on source net2, gate net1, drain net0, bulk gnd!, using NMOS, width 0.5u, and length 0.18u. Step 6: Set the length of M6 to 0.00000024. Step 7: Move the bulk node of M5 to net4. Step 8: Between net3 and net1 add V100 with 1.8V voltage as a voltage source. net1 is the positive terminal. Step 9: Insert a 47nH inductor named L100 between net0 and gnd!. Step 10: Change the width of transistor M2 to 2u. Step 11: Add NMOS transistor M102 with gate net4, drain net7, source net2, bulk gnd!, width 2e-6, and length 0.18u. Step 12: Add NMOS transistor M103 with gate net3, drain net8, source vdd!, bulk gnd!, width 1u, and length 0.35u. Step 13: Remove M7 and insert PMOS device M104 connected to gate net7, source net8, bulk gnd! and drain net6, with w=2e-6 and l=0.24u. Step 14: Remove M1 and insert PMOS device M105 connected to gate net4, source net2, bulk gnd! and drain net3, with w=4u and l=2.4e-7. Step 15: Delete M3. Apply all steps in order and output only the final netlist.
+```

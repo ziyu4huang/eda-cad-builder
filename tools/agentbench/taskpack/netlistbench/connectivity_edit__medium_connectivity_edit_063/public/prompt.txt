@@ -1,0 +1,35 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net9 net9 VSS VSS NMOS W=1.44u L=130n
+M1 VOUT1 net9 VSS VSS NMOS W=2.88u L=720n
+M2 net20 VIN1 net16 VSS NMOS W=360n L=360n
+M3 net11 VIN2 net16 VSS NMOS W=480n L=130n
+M4 net16 net1005 VSS VSS NMOS W=5.76u L=720n
+M5 net9 net11 VDD VDD PMOS W=360n L=180n
+M6 VOUT1 net20 VDD VDD PMOS W=360n L=180n
+M7 net20 net20 VDD VDD PMOS W=2.88u L=360n
+M8 net11 net11 VDD VDD PMOS W=480n L=180n
+M9 net1005 net1005 VSS VSS NMOS W=720n L=360n
+M10 net1005 net1006 VDD VDD PMOS W=1.44u L=250n
+M11 net1006 VB1 VSS VSS NMOS W=360n L=1u
+M12 VB1 VB1 VSS VSS NMOS W=480n L=500n
+M13 net1006 net1006 VDD VDD PMOS W=960n L=360n
+M14 VB1 net1006 VDD VDD PMOS W=720n L=720n
+.end
+
+Instruction:
+Reconnect the drain of M12 to net20.
+```

@@ -1,0 +1,34 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M5 net016 VIN1 IB1 VSS NMOS W=360n L=250n
+M4 net04 VB1 net016 VSS NMOS W=720n L=250n
+M1 net08 VB1 net019 VSS NMOS W=960n L=500n
+M3 net019 VIN2 IB1 VSS NMOS W=360n L=250n
+M12 VOUT1 VB4 VSS VSS NMOS W=7.68u L=1u
+M11 VOUT2 VB4 VSS VSS NMOS W=3.84u L=1u
+C1 VOUT1 VSS 10p
+C0 VOUT2 VSS 50f
+M9 net04 VB2 net017 VDD PMOS W=1.92u L=250n
+M8 net08 VB2 net018 VDD PMOS W=360n L=720n
+M6 net017 VB3 VDD VDD PMOS W=3.84u L=180n
+M7 net018 VB3 VDD VDD PMOS W=720n L=360n
+M13 VOUT1 net04 VDD VDD PMOS W=1.92u L=500n
+M10 VOUT2 net08 VDD VDD PMOS W=720n L=250n
+.end
+
+Instruction:
+Set the length of M12 to 2.4e-7.
+```

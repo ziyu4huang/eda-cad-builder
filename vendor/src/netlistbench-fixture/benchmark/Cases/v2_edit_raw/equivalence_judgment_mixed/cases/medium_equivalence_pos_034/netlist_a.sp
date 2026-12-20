@@ -1,0 +1,15 @@
+* medium_equivalence_pos_034
+* source_path=corpus/db/medium/970.sp
+M5 VOUT1 net13 net32 VDD PMOS W=1.92u L=180n
+M4 net31 net13 net33 VDD PMOS W=720n L=360n
+M3 net13 net13 net14 VDD PMOS W=960n L=500n
+M2 net32 net14 VDD VDD PMOS W=360n L=250n
+M1 net33 net14 VDD VDD PMOS W=1.44u L=720n
+M0 net14 net14 VDD VDD PMOS W=2.88u L=500n
+M11 net13 net13 VSS VSS NMOS W=7.68u L=180n
+M10 net21 net13 VSS VSS NMOS W=720n L=360n
+M9 net29 VIN1 net21 VSS NMOS W=2.88u L=130n
+M8 net30 VIN2 net21 VSS NMOS W=2.88u L=360n
+M7 VOUT1 VB1 net30 VSS NMOS W=480n L=360n
+M6 net31 VB1 net29 VSS NMOS W=7.68u L=180n
+.end

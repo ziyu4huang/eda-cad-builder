@@ -1,0 +1,43 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT fully_differential_cascode_pmos Vbiasn1 Vbiasn2 Vbiasp Vinn Vinp
+MM1 Voutp2 Vbiasn2 net17 gnd! NMOS W=360n L=1u
+MM0 Voutp1 Vbiasn2 net18 gnd! NMOS W=1.44u L=500n
+MM9 net18 Vbiasn1 gnd! gnd! NMOS W=480n L=720n
+MM8 net17 Vbiasn1 gnd! gnd! NMOS W=360n L=500n
+MM5 net13 Vbiasp vdd! vdd! PMOS W=2.88u L=250n
+MM7 Voutp1 Vinn net13 net20 PMOS W=720n L=360n
+MM6 Voutp2 Vinp net13 net20 PMOS W=360n L=500n
+.ENDS
+.SUBCKT LG_load_biasn_LV Vbiasn2 Biasp
+MM13 net9 Vbiasn2 gnd! gnd! NMOS W=720n L=500n
+MM15 Vbiasn2 Vbiasn2 net9 gnd! NMOS W=1.44u L=180n
+MM14 Vbiasn2 Biasp vdd! vdd! PMOS W=360n L=1u
+.ENDS
+.SUBCKT CR16_1 Vbiasp
+RR0 vdd! net6 3.3k
+RR1 Vbiasp gnd! 22k
+MM2 Vbiasp Vbiasp net6 vdd! PMOS W=3.84u L=180n
+.ENDS
+xiota LG_Vbiasn1 LG_Vbiasn2 LG_Vbiasp Vinn Vinp fully_differential_cascode_pmos
+xiLG_load_biasn_LV Biasp LG_Vbiasn2 LG_load_biasn_LV
+xibCR16_1 Biasp CR16_1
+.end
+
+Instruction:
+In the .subckt fully_differential_cascode_pmos definition line, swap the positions of port Vinn and port Vbiasn1 in the port list. Update all X-instance calls of fully_differential_cascode_pmos accordingly. Do not change any device statements inside the subckt body. Do not modify any other statement.
+Output must be a complete netlist ending with .end and preserving all non-target statements verbatim.
+```

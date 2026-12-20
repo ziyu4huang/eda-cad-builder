@@ -1,0 +1,398 @@
+{
+  "case_id": "medium_compound_016",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/basic_compound_edit_sequence_15step/cases/medium_compound_016/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/basic_compound_edit_sequence_15step/cases/medium_compound_016/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Step 1: Remove M2 and insert NMOS device M100 connected to gate net1005, source VSS, bulk VSS and drain net13, with w=4u and l=0.24u. Step 2: Change all device-connection references of node net1006 to netd. Step 3: Change the width of transistor M18 to 2e-6. Step 4: Update the netlist so that node net19 is renamed to netx consistently across all device connections. Step 5: Reconnect C1 from VSS to VB1. Step 6: Add resistor R100 with resistance 1kOhm, between VIN1 and net13. Step 7: Add 0.9V V100 as a voltage source between netd and VOUT1. Voltage polarity: + at netd. Step 8: Insert a 47nH inductor named L100 between net1005 and net11. Step 9: Update transistor M9 so that L=1.8e-7. Step 10: Substitute M5 with MOS transistor M101 with width 1u and length 2.4e-7 NMOS. Connect source to VDD, gate to net11, drain to net20 and bulk to VDD. Step 11: Between VOUT1 and VSS add I100 as a current source with current 75uA. Negative direction: towards VOUT1. Step 12: Reconnect only the bulk of M14 to VDD. Step 13: Update transistor M0 so that L=0.24u. Step 14: Change the width of transistor M8 to 5e-7. Step 15: Change the length of transistor M7 to 3.5e-7. Apply all steps in order and output only the final netlist.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_replace",
+        "old_device": "M2",
+        "new_device": "M100",
+        "new_device_type": "mos",
+        "nodes": [
+          "net13",
+          "net1005",
+          "VSS",
+          "VSS"
+        ],
+        "model": "NMOS",
+        "params": {
+          "w": "4u",
+          "l": "0.24u"
+        },
+        "rule_id": "replace_with_mos"
+      },
+      {
+        "kind": "node_rename_propagation",
+        "old_node": "net1006",
+        "new_node": "netd",
+        "affected_devices": [
+          "M12",
+          "M13",
+          "M15",
+          "M16"
+        ]
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "M18",
+        "param": "w",
+        "old_value": "5.76u",
+        "new_value": "2e-6",
+        "rule_id": "mos_width"
+      },
+      {
+        "kind": "node_rename_propagation",
+        "old_node": "net19",
+        "new_node": "netx",
+        "affected_devices": [
+          "M3",
+          "M6"
+        ]
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "C1",
+        "pin_role": "terminal_2",
+        "old_node": "VSS",
+        "new_node": "VB1",
+        "rule_id": "two_terminal_reconnect"
+      },
+      {
+        "kind": "device_add",
+        "device": "R100",
+        "device_type": "resistor",
+        "nodes": [
+          "VIN1",
+          "net13"
+        ],
+        "value": "1k",
+        "rule_id": "add_resistor"
+      },
+      {
+        "kind": "device_add",
+        "device": "V100",
+        "device_type": "voltage_source",
+        "nodes": [
+          "netd",
+          "VOUT1"
+        ],
+        "value": "0.9",
+        "rule_id": "add_voltage_source"
+      },
+      {
+        "kind": "device_add",
+        "device": "L100",
+        "device_type": "inductor",
+        "nodes": [
+          "net1005",
+          "net11"
+        ],
+        "value": "47n",
+        "rule_id": "add_inductor"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "M9",
+        "param": "l",
+        "old_value": "130n",
+        "new_value": "1.8e-7",
+        "rule_id": "mos_length"
+      },
+      {
+        "kind": "device_replace",
+        "old_device": "M5",
+        "new_device": "M101",
+        "new_device_type": "mos",
+        "nodes": [
+          "net20",
+          "net11",
+          "VDD",
+          "VDD"
+        ],
+        "model": "NMOS",
+        "params": {
+          "w": "1u",
+          "l": "2.4e-7"
+        },
+        "rule_id": "replace_with_mos"
+      },
+      {
+        "kind": "device_add",
+        "device": "I100",
+        "device_type": "current_source",
+        "nodes": [
+          "VOUT1",
+          "VSS"
+        ],
+        "value": "75u",
+        "rule_id": "add_current_source"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "M14",
+        "pin_role": "bulk",
+        "old_node": "VSS",
+        "new_node": "VDD",
+        "rule_id": "mos_bulk_reconnect_only"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "M0",
+        "param": "l",
+        "old_value": "130n",
+        "new_value": "0.24u",
+        "rule_id": "mos_length"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "M8",
+        "param": "w",
+        "old_value": "1.92u",
+        "new_value": "5e-7",
+        "rule_id": "mos_width"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "M7",
+        "param": "l",
+        "old_value": "250n",
+        "new_value": "3.5e-7",
+        "rule_id": "mos_length"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "device",
+        "name": "M2"
+      },
+      {
+        "scope": "device",
+        "name": "M100"
+      },
+      {
+        "scope": "node_name",
+        "node": "net1006"
+      },
+      {
+        "scope": "device",
+        "name": "M18"
+      },
+      {
+        "scope": "node_name",
+        "node": "net19"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "C1",
+        "pin_role": "terminal_2"
+      },
+      {
+        "scope": "device",
+        "name": "R100"
+      },
+      {
+        "scope": "device",
+        "name": "V100"
+      },
+      {
+        "scope": "device",
+        "name": "L100"
+      },
+      {
+        "scope": "device",
+        "name": "M9"
+      },
+      {
+        "scope": "device",
+        "name": "M5"
+      },
+      {
+        "scope": "device",
+        "name": "M101"
+      },
+      {
+        "scope": "device",
+        "name": "I100"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "M14",
+        "pin_role": "bulk"
+      },
+      {
+        "scope": "device",
+        "name": "M0"
+      },
+      {
+        "scope": "device",
+        "name": "M8"
+      },
+      {
+        "scope": "device",
+        "name": "M7"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "device",
+            "name": "M2"
+          },
+          {
+            "scope": "device",
+            "name": "M100"
+          },
+          {
+            "scope": "node_name",
+            "node": "net1006"
+          },
+          {
+            "scope": "device",
+            "name": "M18"
+          },
+          {
+            "scope": "node_name",
+            "node": "net19"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "C1",
+            "pin_role": "terminal_2"
+          },
+          {
+            "scope": "device",
+            "name": "R100"
+          },
+          {
+            "scope": "device",
+            "name": "V100"
+          },
+          {
+            "scope": "device",
+            "name": "L100"
+          },
+          {
+            "scope": "device",
+            "name": "M9"
+          },
+          {
+            "scope": "device",
+            "name": "M5"
+          },
+          {
+            "scope": "device",
+            "name": "M101"
+          },
+          {
+            "scope": "device",
+            "name": "I100"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "M14",
+            "pin_role": "bulk"
+          },
+          {
+            "scope": "device",
+            "name": "M0"
+          },
+          {
+            "scope": "device",
+            "name": "M8"
+          },
+          {
+            "scope": "device",
+            "name": "M7"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l3"
+    ],
+    "difficulty": "L3",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 2127530959,
+    "sequence": [
+      "device_replace",
+      "rename_propagation",
+      "parameter_edit",
+      "rename_propagation",
+      "connectivity_edit",
+      "device_add",
+      "device_add",
+      "device_add",
+      "parameter_edit",
+      "device_replace",
+      "device_add",
+      "connectivity_edit",
+      "parameter_edit",
+      "parameter_edit",
+      "parameter_edit"
+    ],
+    "num_steps": 15,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace",
+      "rename_propagation"
+    ],
+    "scope_mode": "flat",
+    "attempts": 7
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}

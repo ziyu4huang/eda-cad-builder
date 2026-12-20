@@ -1,0 +1,40 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M3 net12 net7 VDD VDD PMOS W=2.88u L=1u
+M0 net16 net8 VDD VDD PMOS W=2.88u L=720n
+L7 net10 net7 68n
+L6 net12 net10 22n
+L5 net6 net7 10n
+L4 net15 net6 1n
+L3 net10 net8 22n
+L2 net13 net10 100n
+L1 net6 net8 33n
+L0 net16 net6 22n
+C7 net7 VSS 10p
+C6 net12 VSS 50f
+C5 net7 VSS 20f
+C4 net15 VSS 10p
+C3 net8 VSS 20f
+C2 net13 VSS 10f
+C1 net8 VSS 50f
+C0 net16 VSS 1p
+M2 net15 net7 VSS VSS NMOS W=5.76u L=130n
+M1 net13 net8 VSS VSS NMOS W=1.44u L=500n
+.end
+
+Instruction:
+Step 1: Set the capacitance of capacitor C1 to 2e-12F. Step 2: Remove M0 and insert NMOS device M100 connected to gate net8, source VDD, bulk VDD and drain net16, with w=2e-6 and l=2.4e-7. Step 3: Remove C3 and insert inductor L100 with 1nH inductance. Step 4: Update the netlist so that node net7 is renamed to netp consistently across all device connections. Step 5: Change the connection of M1 terminal drain to net10. Step 6: Add resistor R100 with resistance 2e4Ohm, between net6 and 0. Step 7: Change the connection of C2 from net13 to ctrl_6f8362. Step 8: Remove L3 and insert inductor L101 with 47nH inductance. Step 9: Add a voltage source V100 between VDD and net13 with 0.6V voltage. Voltage polarity: + at net13. Step 10: Remove device C4. Step 11: Reconnect L2 from net13 to VDD. Step 12: Replace L1 with a voltage source V101 with 0.6V. Voltage polarity: + at net6. Output only the final rewritten netlist.
+```

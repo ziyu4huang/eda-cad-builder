@@ -1,0 +1,41 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net28 net7 net12 net22 PMOS W=1.44u L=720n
+M1 net29 VREF1 net12 net22 PMOS W=5.76u L=180n
+M2 net12 VB1 VDD VDD PMOS W=480n L=720n
+M3 net16 VB2 net25 VDD PMOS W=2.88u L=130n
+M4 net10 VB2 net24 VDD PMOS W=720n L=130n
+M5 net25 net16 VDD VDD PMOS W=5.76u L=1u
+M6 net24 net16 VDD VDD PMOS W=720n L=1u
+M7 net29 net1001 VSS VSS NMOS W=1.44u L=250n
+M8 net28 net1001 VSS VSS NMOS W=3.84u L=250n
+M9 net16 net1003 net29 VSS NMOS W=960n L=180n
+M10 net10 net1003 net28 VSS NMOS W=2.88u L=250n
+M11 net1003 net1003 net1001 VSS NMOS W=360n L=130n
+M12 net1001 net1001 VSS VSS NMOS W=2.88u L=1u
+M13 net1003 net1006 VDD VDD PMOS W=1.92u L=500n
+R0 net1006 VSS 470
+M14 net1006 net1006 VDD VDD PMOS W=3.84u L=180n
+M15 VIN1 net10 VOUT1 VOUT1 NMOS W=5.76u L=130n
+R1 net11 VSS 680
+R2 net7 VSS 15k
+R3 VOUT1 net7 12k
+C0 VOUT1 net11 2p
+.end
+
+Instruction:
+Step 1: Change the connection of M13 terminal gate to net28. Step 2: Change M14 gate connection to VSS. Step 3: Rename node net24 to nete everywhere it appears in device connections. Step 4: Between net11 and net25 add V100 with 1.8V voltage as a voltage source. net25 is the positive terminal. Step 5: Remove M10 only. Step 6: Remove R3 and insert resistor R100 with 1kOhm. Step 7: Replace M1 with transistor M100 on source net12, gate VREF1, drain net29, bulk net22, using PMOS, width 2e-6, and length 2.4e-7. Step 8: Replace M9 with transistor M101 on source net29, gate net1003, drain net16, bulk VSS, using PMOS, width 0.8u, and length 0.24u. Step 9: Set the width of M12 to 0.000001. Step 10: Insert a PMOS device named M102 with source net1003, drain net1006, bulk VDD, gate net22, and with w=1u and l=0.18u. Step 11: Reconnect R1 from net11 to ctrl_6c9648. Step 12: Reconnect the bulk of M0 to nete. Step 13: Change the connection of M7 terminal source to ctrl_79fa4f. Step 14: Set the width of M15 to 2u. Step 15: Update transistor M2 so that L=0.24u. Apply all steps in order and output only the final netlist.
+```

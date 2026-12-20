@@ -1,0 +1,44 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net27 net12 VSS VSS NMOS W=1.92u L=250n
+M1 net21 net12 VSS VSS NMOS W=360n L=250n
+M2 net12 net1003 net27 VSS NMOS W=480n L=130n
+M3 VOUT1 net1003 net21 VSS NMOS W=720n L=500n
+M4 net32 VSS net10 VSS NMOS W=7.68u L=720n
+M5 net26 net23 net10 VSS NMOS W=360n L=360n
+M6 net10 VB2 VSS VSS NMOS W=720n L=250n
+M7 net12 VB3 net26 VDD PMOS W=360n L=130n
+M8 VOUT1 VB3 net32 VDD PMOS W=3.84u L=500n
+M9 net32 VB1 VDD VDD PMOS W=960n L=250n
+M10 net26 VB1 VDD VDD PMOS W=480n L=180n
+M11 net9 net1003 VSS VSS NMOS W=720n L=500n
+M12 net1003 net1003 net9 VSS NMOS W=360n L=250n
+M13 net1003 net1006 VDD VDD PMOS W=7.68u L=360n
+M14 net1006 VB4 VSS VSS NMOS W=960n L=130n
+M15 VB4 VB4 VSS VSS NMOS W=1.92u L=500n
+M16 net1006 net1006 VDD VDD PMOS W=2.88u L=1u
+M17 VB4 net1006 VDD VDD PMOS W=1.44u L=250n
+M18 VIN1 VCLK1 net21 VSS NMOS W=7.68u L=720n
+M19 net22 VCLK2 net23 VSS NMOS W=1.92u L=360n
+M20 net22 VCLK1 VSS VSS NMOS W=5.76u L=130n
+M21 net21 VCLK2 VSS VSS NMOS W=2.88u L=360n
+C0 net23 VOUT1 5p
+C1 net22 net21 2p
+.end
+
+Instruction:
+Step 1: Update the netlist so that node net12 is renamed to neth consistently across all device connections. Step 2: Change the length of transistor M11 to 5e-7. Step 3: Remove M9 only. Step 4: Between 0 and net23 add V100 with 0.6V voltage as a voltage source. net23 is the positive terminal. Step 5: Remove device C1. Step 6: Between net22 and net9 add 3pF capacitor C100. Step 7: Add 5e-5A I100 as a current source between 0 and net23. Positive direction: towards 0. Step 8: Between VDD and VB4 add 2e4Ohm resistor R100. Step 9: Insert a 2e-12F capacitor named C101 between VB2 and VB4. Apply all steps in order and output only the final netlist.
+```

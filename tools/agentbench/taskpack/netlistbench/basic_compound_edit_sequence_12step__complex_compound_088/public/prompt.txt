@@ -1,0 +1,39 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+M0 net0 net1 vdd! vdd! PMOS W=720n L=130n
+M1 net2 net1 vdd! vdd! PMOS W=1.44u L=1u
+M2 net3 net2 vdd! vdd! PMOS W=960n L=1u
+M3 net4 net0 vdd! vdd! PMOS W=1.44u L=180n
+M4 net3 net3 gnd! gnd! NMOS W=5.76u L=180n
+M5 net0 net5 net6 gnd! NMOS W=480n L=250n
+M6 net2 net7 net6 gnd! NMOS W=2.88u L=360n
+M7 net6 net8 gnd! gnd! NMOS W=960n L=1u
+M8 net4 net3 gnd! gnd! NMOS W=720n L=250n
+M9 net8 net8 gnd! gnd! NMOS W=1.44u L=180n
+M10 net9 net10 gnd! gnd! NMOS W=360n L=1u
+M11 net10 net10 gnd! gnd! NMOS W=7.68u L=500n
+M12 net8 net9 vdd! vdd! PMOS W=5.76u L=250n
+M13 net9 net9 vdd! vdd! PMOS W=5.76u L=180n
+M14 net10 net11 vdd! vdd! PMOS W=960n L=360n
+M15 net11 net12 net13 gnd! NMOS W=720n L=360n
+M16 net12 net13 gnd! gnd! NMOS W=720n L=1u
+M17 net11 net11 vdd! vdd! PMOS W=1.44u L=360n
+M18 net12 net11 vdd! vdd! PMOS W=5.76u L=500n
+.end
+
+Instruction:
+Step 1: Substitute M13 with MOS transistor M100 with width 4u and length 0.18u NMOS. Connect source to vdd!, gate to net9, drain to net9 and bulk to vdd!. Step 2: Remove M5 and insert NMOS device M101 connected to gate net5, source net6, bulk gnd! and drain net0, with w=8u and l=0.5u. Step 3: Change all device-connection references of node net11 to netw. Step 4: Remove device M8. Step 5: Remove device M4. Step 6: Reconnect the source of M6 to netw. Step 7: Update transistor M16 so that W=0.0000005. Step 8: Move the bulk node of M10 to net3. Step 9: Update transistor M7 so that W=4u. Step 10: Change the connection of M0 terminal drain to netw. Step 11: Set the width of M11 to 1e-6. Step 12: Change M9 gate connection to ctrl_3ea494. Return only the resulting SPICE netlist (no explanation).
+```

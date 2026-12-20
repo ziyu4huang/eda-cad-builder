@@ -1,0 +1,13 @@
+* medium_device_replace_049
+* source_path=corpus/db/medium/2147.sp
+M9 VOUT1 net12 VSS VSS NMOS W=480n L=360n
+M8 net12 net12 VSS VSS NMOS W=960n L=500n
+M7 VOUT1 VIN2 net10 net14 PMOS W=1.44u L=1u
+M6 net12 VIN1 net10 net14 PMOS W=1.44u L=360n
+M5 net10 net1004 VDD VDD PMOS W=5.76u L=720n
+M10 net1004 net1007 VSS VSS NMOS W=2.88u L=180n
+M3 net1004 net1004 VDD VDD PMOS W=7.68u L=130n
+C100 net05 VSS 2e-12
+RRF VDD net1007 5.6k
+M0 net1007 net1007 net05 VSS NMOS W=480n L=180n
+.end

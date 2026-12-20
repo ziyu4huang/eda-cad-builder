@@ -1,0 +1,57 @@
+SYSTEM:
+```
+Apply the requested edit and output the COMPLETE rewritten netlist.
+Use valid and conventional SPICE netlist syntax.
+Preserve every device, comment, and directive from the source unless the instruction modifies them.
+Must end with .end. Do NOT return only changed lines or only the new device.
+No code fences, no explanations.
+
+```
+
+USER:
+```
+Source netlist:
+
+
+.SUBCKT single_ended_cascode_current_mirror Vbiasn Vbiasn2 Vbiasp2 Vinn Vinp
+MM12 net12 Vbiasp2 net37 vdd! PMOS W=5.76u L=180n
+MM11 net23 Vbiasp2 net36 vdd! PMOS W=3.84u L=130n
+MM10 net10 Vbiasp2 net35 vdd! PMOS W=5.76u L=250n
+MM9 Voutn Vbiasp2 net34 vdd! PMOS W=3.84u L=250n
+MM2 net37 net12 vdd! vdd! PMOS W=1.92u L=180n
+MM1 net36 net23 vdd! vdd! PMOS W=1.92u L=1u
+MM6 net35 net12 vdd! vdd! PMOS W=3.84u L=360n
+MM5 net34 net23 vdd! vdd! PMOS W=960n L=180n
+MM14 net10 Vbiasn2 net33 gnd! NMOS W=2.88u L=130n
+MM13 Voutn Vbiasn2 net31 gnd! NMOS W=3.84u L=180n
+MM3 net23 Vinp net17 gnd! NMOS W=7.68u L=720n
+MM0 net12 Vinn net17 gnd! NMOS W=3.84u L=130n
+MM4 net17 Vbiasn gnd! gnd! NMOS W=360n L=720n
+MM8 net33 net10 gnd! gnd! NMOS W=2.88u L=180n
+MM7 net31 net10 gnd! gnd! NMOS W=2.88u L=360n
+.ENDS
+.SUBCKT LG_load_biasn_LV Vbiasn2 Biasp
+MM13 net9 Vbiasn2 gnd! gnd! NMOS W=1.92u L=720n
+MM15 Vbiasn2 Vbiasn2 net9 gnd! NMOS W=360n L=250n
+MM14 Vbiasn2 Biasp vdd! vdd! PMOS W=7.68u L=250n
+.ENDS
+.SUBCKT CR4_2 Vbiasn Vbiasp
+MM11 net023 net024 Vbiasn gnd! NMOS W=720n L=500n
+MM8 net025 net010 net023 gnd! NMOS W=720n L=130n
+MM9 net024 net024 net023 gnd! NMOS W=7.68u L=360n
+MM7 net010 net010 net025 gnd! NMOS W=360n L=250n
+MM2 Vbiasn Vbiasn gnd! gnd! NMOS W=480n L=360n
+MM0 Vbiasp net025 gnd! gnd! NMOS W=360n L=360n
+MM10 net024 Vbiasp vdd! vdd! PMOS W=3.84u L=130n
+MM4 net010 Vbiasp vdd! vdd! PMOS W=3.84u L=500n
+MM3 Vbiasn Vbiasp vdd! vdd! PMOS W=3.84u L=250n
+MM1 Vbiasp Vbiasp vdd! vdd! PMOS W=2.88u L=1u
+.ENDS
+xiota LG_Vbiasn LG_Vbiasn2 LG_Vbiasp2 Vinn Vinp single_ended_cascode_current_mirror
+xiLG_load_biasn_LV Biasp LG_Vbiasn2 LG_load_biasn_LV
+xibCR4_2 Biasn Biasp CR4_2
+.end
+
+Instruction:
+Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=single_ended_cascode_current_mirror] Replace MM2 with transistor M100 on source vdd!, gate net12, drain net37, bulk vdd!, using NMOS, width 4u, and length 0.18u. Step 2: [subckt=CR4_2] Update transistor MM3 so that L=3.5e-7. Step 3: [subckt=single_ended_cascode_current_mirror] Set the width of MM5 to 5e-7. Step 4: [subckt=single_ended_cascode_current_mirror] Change the connection of MM13 terminal bulk to Voutn. Step 5: [subckt=LG_load_biasn_LV] Substitute MM15 with MOS transistor M100 with width 2e-6 and length 0.24u NMOS. Connect source to net9, gate to Vbiasn2, drain to Vbiasn2 and bulk to gnd!. Step 6: [subckt=CR4_2] Replace MM10 with transistor M100 on source vdd!, gate Vbiasp, drain net024, bulk vdd!, using NMOS, width 8u, and length 0.24u. Step 7: [subckt=LG_load_biasn_LV] Substitute MM13 with MOS transistor M101 with width 2e-6 and length 0.24u NMOS. Connect source to gnd!, gate to Vbiasn2, drain to net9 and bulk to gnd!. Step 8: [subckt=single_ended_cascode_current_mirror] Change the connection of MM7 terminal drain to ctrl_459364. Step 9: [subckt=LG_load_biasn_LV] Update transistor MM14 so that L=0.0000005. Apply all steps in order and output only the final netlist.
+```

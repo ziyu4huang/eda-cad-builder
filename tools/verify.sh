@@ -895,6 +895,27 @@ else
     bad "floorset-cost(FloorSet 缺交付竟通過;見 $ABD/floorset-missing.log)"
 fi
 
+# NetlistBench:netlistbench-oracle(重用上游官方 oracle:edit 題 = 網表 IR 比對、
+# equivalence / recognition 題 = 標籤與結構識別)。兩種交付形態各抽一題,正控 + 空交付
+for nbt in basic_compound_edit_sequence_12step__complex_compound_071 flat__1054__T3__42; do
+    NBT=tools/agentbench/taskpack/netlistbench/$nbt
+    if "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify "$NBT" "$NBT/selftest/good" \
+            --agent gate --results "$ABD" > "$ABD/nb-$nbt-good.log" 2>&1; then
+        ok "netlistbench-oracle:$nbt 官方參考解 → PASS"
+    else
+        bad "netlistbench-oracle($nbt good;見 $ABD/nb-$nbt-good.log)"
+    fi
+    nbf=$(ls "$NBT/selftest/good" | head -1)
+    mkdir -p "$ABD/nb-$nbt-empty"
+    : > "$ABD/nb-$nbt-empty/$nbf"
+    if ! "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify "$NBT" "$ABD/nb-$nbt-empty" \
+            --agent gate --results "$ABD" > "$ABD/nb-$nbt-bad.log" 2>&1; then
+        ok "netlistbench-oracle:$nbt 空交付反例 FAIL"
+    else
+        bad "netlistbench-oracle($nbt 空交付竟通過;見 $ABD/nb-$nbt-bad.log)"
+    fi
+done
+
 # == SL1:agentbench chaos / 收屍 / 拒收 / SIGPIPE 守護閘(4 支,<60s) ==========
 # 自含離線 fixtures 在 tests/agentbench/;驗證監管者自保(killpg 整組收屍、
 # SIGPIPE/BrokenPipeError 防護與 detail log 全量落盤)與拒收路徑(F3/F4)。

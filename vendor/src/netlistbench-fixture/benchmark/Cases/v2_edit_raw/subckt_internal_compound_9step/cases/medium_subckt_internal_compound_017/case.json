@@ -1,0 +1,327 @@
+{
+  "case_id": "medium_subckt_internal_compound_017",
+  "benchmark_version": "0.1.0",
+  "family": "netlist_basic_compound_edit_sequence",
+  "representation": "spice_netlist",
+  "source_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_9step/cases/medium_subckt_internal_compound_017/source.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "expected_artifact": {
+    "path": "benchmark/Cases/v2_edit_raw/subckt_internal_compound_9step/cases/medium_subckt_internal_compound_017/expected.sp",
+    "format": "spice",
+    "encoding": "utf-8"
+  },
+  "edit_intent": {
+    "instruction": "Scope: for each step, apply edits only inside the selected subckt body (selected per step; repeats are allowed). Do not edit anything outside subckt bodies. Step 1: [subckt=LG_load_biasn_LV] Change the connection of MM13 terminal gate to 0. Step 2: [subckt=fully_differential_cascode_pmos] Replace MM9 with transistor M100 on source gnd!, gate Vbiasn1, drain net18, bulk gnd!, using PMOS, width 2e-6, and length 2.4e-7. Step 3: [subckt=fully_differential_cascode_pmos] Replace MM8 with transistor M101 on source gnd!, gate Vbiasn1, drain net17, bulk gnd!, using NMOS, width 0.5u, and length 0.24u. Step 4: [subckt=fully_differential_cascode_pmos] Update transistor MM1 so that L=0.00000024. Step 5: [subckt=CR14_2] Substitute MM3 with MOS transistor M100 with width 4u and length 0.24u PMOS. Connect source to vdd!, gate to Vbiasp, drain to Vbiasp and bulk to vdd!. Step 6: [subckt=CR14_2] Change the connection of MM2 terminal source to Vbiasp. Step 7: [subckt=CR14_2] Replace MM0 with transistor M101 on source gnd!, gate Vbiasn, drain net010, bulk gnd!, using NMOS, width 1u, and length 0.18u. Step 8: [subckt=fully_differential_cascode_pmos] Delete MM7. Step 9: [subckt=fully_differential_cascode_pmos] Remove device MM5. Output only the final rewritten netlist.",
+    "dialect": "spice",
+    "structured_targets": [
+      {
+        "kind": "device_pin_reconnect",
+        "device": "MM13",
+        "pin_role": "gate",
+        "old_node": "Vbiasn2",
+        "new_node": "0",
+        "rule_id": "mos_pin_reconnect",
+        "scope_subckt": "LG_load_biasn_LV"
+      },
+      {
+        "kind": "device_replace",
+        "old_device": "MM9",
+        "new_device": "M100",
+        "new_device_type": "mos",
+        "nodes": [
+          "net18",
+          "Vbiasn1",
+          "gnd!",
+          "gnd!"
+        ],
+        "model": "PMOS",
+        "params": {
+          "w": "2e-6",
+          "l": "2.4e-7"
+        },
+        "rule_id": "replace_with_mos",
+        "scope_subckt": "fully_differential_cascode_pmos"
+      },
+      {
+        "kind": "device_replace",
+        "old_device": "MM8",
+        "new_device": "M101",
+        "new_device_type": "mos",
+        "nodes": [
+          "net17",
+          "Vbiasn1",
+          "gnd!",
+          "gnd!"
+        ],
+        "model": "NMOS",
+        "params": {
+          "w": "0.5u",
+          "l": "0.24u"
+        },
+        "rule_id": "replace_with_mos",
+        "scope_subckt": "fully_differential_cascode_pmos"
+      },
+      {
+        "kind": "device_param_edit",
+        "device": "MM1",
+        "param": "l",
+        "old_value": "500n",
+        "new_value": "0.00000024",
+        "rule_id": "mos_length",
+        "scope_subckt": "fully_differential_cascode_pmos"
+      },
+      {
+        "kind": "device_replace",
+        "old_device": "MM3",
+        "new_device": "M100",
+        "new_device_type": "mos",
+        "nodes": [
+          "Vbiasp",
+          "Vbiasp",
+          "vdd!",
+          "vdd!"
+        ],
+        "model": "PMOS",
+        "params": {
+          "w": "4u",
+          "l": "0.24u"
+        },
+        "rule_id": "replace_with_mos",
+        "scope_subckt": "CR14_2"
+      },
+      {
+        "kind": "device_pin_reconnect",
+        "device": "MM2",
+        "pin_role": "source",
+        "old_node": "gnd!",
+        "new_node": "Vbiasp",
+        "rule_id": "mos_pin_reconnect",
+        "scope_subckt": "CR14_2"
+      },
+      {
+        "kind": "device_replace",
+        "old_device": "MM0",
+        "new_device": "M101",
+        "new_device_type": "mos",
+        "nodes": [
+          "net010",
+          "Vbiasn",
+          "gnd!",
+          "gnd!"
+        ],
+        "model": "NMOS",
+        "params": {
+          "w": "1u",
+          "l": "0.18u"
+        },
+        "rule_id": "replace_with_mos",
+        "scope_subckt": "CR14_2"
+      },
+      {
+        "kind": "device_remove",
+        "device": "MM7",
+        "scope_subckt": "fully_differential_cascode_pmos"
+      },
+      {
+        "kind": "device_remove",
+        "device": "MM5",
+        "scope_subckt": "fully_differential_cascode_pmos"
+      }
+    ]
+  },
+  "editable_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "instance_pin",
+        "instance_id": "MM13",
+        "pin_role": "gate"
+      },
+      {
+        "scope": "device",
+        "name": "MM9"
+      },
+      {
+        "scope": "device",
+        "name": "M100"
+      },
+      {
+        "scope": "device",
+        "name": "MM8"
+      },
+      {
+        "scope": "device",
+        "name": "M101"
+      },
+      {
+        "scope": "device",
+        "name": "MM1"
+      },
+      {
+        "scope": "device",
+        "name": "MM3"
+      },
+      {
+        "scope": "device",
+        "name": "M100"
+      },
+      {
+        "scope": "instance_pin",
+        "instance_id": "MM2",
+        "pin_role": "source"
+      },
+      {
+        "scope": "device",
+        "name": "MM0"
+      },
+      {
+        "scope": "device",
+        "name": "M101"
+      },
+      {
+        "scope": "device",
+        "name": "MM7"
+      },
+      {
+        "scope": "device",
+        "name": "MM5"
+      }
+    ],
+    "description": "Only the designated compound-edit rewrite regions may change."
+  },
+  "protected_region": {
+    "mode": "custom",
+    "selectors": [
+      {
+        "scope": "all_except_compound_selectors",
+        "selectors": [
+          {
+            "scope": "instance_pin",
+            "instance_id": "MM13",
+            "pin_role": "gate"
+          },
+          {
+            "scope": "device",
+            "name": "MM9"
+          },
+          {
+            "scope": "device",
+            "name": "M100"
+          },
+          {
+            "scope": "device",
+            "name": "MM8"
+          },
+          {
+            "scope": "device",
+            "name": "M101"
+          },
+          {
+            "scope": "device",
+            "name": "MM1"
+          },
+          {
+            "scope": "device",
+            "name": "MM3"
+          },
+          {
+            "scope": "device",
+            "name": "M100"
+          },
+          {
+            "scope": "instance_pin",
+            "instance_id": "MM2",
+            "pin_role": "source"
+          },
+          {
+            "scope": "device",
+            "name": "MM0"
+          },
+          {
+            "scope": "device",
+            "name": "M101"
+          },
+          {
+            "scope": "device",
+            "name": "MM7"
+          },
+          {
+            "scope": "device",
+            "name": "MM5"
+          }
+        ]
+      }
+    ],
+    "description": "All statements outside the compound-edit rewrite regions must remain unchanged."
+  },
+  "oracle_ref": {
+    "id": "oracle.ir_match",
+    "version": "0.1.0"
+  },
+  "constraints": {
+    "normalization_policy": "spice_ir_v0",
+    "required_checks": [
+      "ir_match"
+    ],
+    "forbidden_transforms": [
+      "device_rename",
+      "statement_reorder_with_semantic_change",
+      "dialect_translation"
+    ]
+  },
+  "metadata": {
+    "status": "candidate",
+    "tags": [
+      "spice",
+      "compound_edit",
+      "generated",
+      "tier_basic",
+      "l3"
+    ],
+    "difficulty": "L3",
+    "owner": "benchmark-core",
+    "release_notes": "Auto-generated basic-tier configurable compound edit case."
+  },
+  "generator": {
+    "base_group": "mixed_seed",
+    "task_template": "basic_compound_edit_sequence",
+    "strategy": "configured_sequence",
+    "seed": 4245428907,
+    "sequence": [
+      "connectivity_edit",
+      "device_replace",
+      "device_replace",
+      "parameter_edit",
+      "device_replace",
+      "connectivity_edit",
+      "device_replace",
+      "device_remove",
+      "device_remove"
+    ],
+    "num_steps": 9,
+    "step_library": [
+      "parameter_edit",
+      "device_add",
+      "device_remove",
+      "connectivity_edit",
+      "device_replace"
+    ],
+    "scope_mode": "subckt_internal",
+    "attempts": 1,
+    "step_scope_subckts": [
+      "LG_load_biasn_LV",
+      "fully_differential_cascode_pmos",
+      "fully_differential_cascode_pmos",
+      "fully_differential_cascode_pmos",
+      "CR14_2",
+      "CR14_2",
+      "CR14_2",
+      "fully_differential_cascode_pmos",
+      "fully_differential_cascode_pmos"
+    ]
+  },
+  "notes": "Basic-tier compound edit: an ordered sequence of basic edits applied to the same netlist."
+}
