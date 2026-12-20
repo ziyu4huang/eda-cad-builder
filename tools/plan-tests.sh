@@ -234,6 +234,7 @@ cmd_selftest() {
     check "z3連動xls"    "builder/z3.sh"                     BUILD "GROUP=toolchain,cmake,zlib,bzip2,readline,libffi,sqlite,python,eigen,spdlog,abseil,protobuf,re2,ortools,z3,xls"
     check "z3 suites"    "builder/z3.sh"                     SUITES "sby/bmc-z3,python/compileall,xls/hls,xls/synth-pnr,xls/gds"
     check "xls patch"    "patches/xls/0001-grpc-cut.patch"   BUILD "GROUP=toolchain,cmake,zlib,bzip2,readline,libffi,sqlite,python,eigen,spdlog,abseil,protobuf,re2,ortools,z3,xls"
+    check "numpy patch跨組件" "patches/numpy/0001-distutils-msvc-import-stub.patch" BUILD "GROUP=toolchain,cmake,zlib,bzip2,readline,libffi,sqlite,python,pypkgs"
     check "vendor反查"   "vendor/src/z3/src/api/cpp/z3.cpp"  BUILD "GROUP=toolchain,cmake,zlib,bzip2,readline,libffi,sqlite,python,eigen,spdlog,abseil,protobuf,re2,ortools,z3,xls"
     check "tests/pnr"    "tests/pnr/gcd.sdc"                 SUITES "e2e/serv-pnr,xls/synth-pnr,xls/gds"
     check "tests/serv"   "tests/serv/top.sv"                 SUITES "e2e/serv-ecp5,e2e/serv-pnr,sby/serv_alu-yices"
