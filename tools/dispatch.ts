@@ -42,6 +42,9 @@ const ITEMS: Item[] = [
     { id: "openrtlset", title: "OpenRTLSet 收錄", allow: FIX("openrtlset") },
     { id: "razavi-bench", title: "razavi-bench 收錄(先細讀授權)", allow: FIX("razavi-bench") },
     { id: "netlistbench", title: "NetlistBench 收錄", allow: FIX("netlistbench") },
+    { id: "cvdp-agentic", title: "CVDP 分集擴收(agentic + heavy,no_commercial)",
+      allow: ["vendor/src/cvdp-fixture/", "tools/make_cvdp_agentic_taskpack.sh", "tools/agentbench/taskpack/cvdp_agentic/",
+               "tools/agentbench/cvdp_agentic_", "tools/agentbench/verifiers/cvdp-agentic"] },
     ...["yosys", "z3", "boost", "magic", "pypkgs"].map((c) => ({
         id: `patch-${c}`, title: `patch 第二階段:${c} inline 修改物化`,
         allow: [`builder/${c}.sh`, `patches/${c}/`],
