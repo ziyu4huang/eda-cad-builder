@@ -1,0 +1,1 @@
+assert property (@(posedge clk) !((!(sig_B || (sig_H ^ !sig_A))) || ((!( sig_E ) && ($past(sig_E))))));

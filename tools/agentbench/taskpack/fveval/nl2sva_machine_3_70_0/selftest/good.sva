@@ -1,0 +1,3 @@
+assert property(@(posedge clk)
+	$stable(sig_H) |-> &sig_D
+);

@@ -1,0 +1,6 @@
+{
+ "disable": "tb_reset",
+ "predicate": "(arbiter_in_sticky && (tb_gnt != 'd0) && (tb_gnt != sticky_req)) !== 1'b1",
+ "source": "nl2sva_human arbiter_13",
+ "top": "arbiter_sticky_rr_tb"
+}

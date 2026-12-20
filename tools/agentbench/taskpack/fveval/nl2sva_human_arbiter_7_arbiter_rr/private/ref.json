@@ -1,0 +1,6 @@
+{
+ "disable": "tb_reset",
+ "predicate": "(|last_gnt && |tb_gnt && !hold && (|(valid_request_mask_rr & tb_req))) !== 1'b1",
+ "source": "nl2sva_human arbiter_7",
+ "top": "arbiter_rr_tb"
+}

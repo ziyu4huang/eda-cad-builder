@@ -1,0 +1,6 @@
+{
+ "disable": "tb_reset",
+ "predicate": "(!busy && |tb_req && (tb_gnt == 'd0)) !== 1'b1",
+ "source": "nl2sva_human arbiter_3",
+ "top": "arbiter_reverse_priority_tb"
+}

@@ -806,6 +806,29 @@ for vt in spec-001-zero cc-001-zero; do
     fi
 done
 
+# FVEval:fveval-pec(yosys/sby 無界等價證明:agent 斷言 ⇔ 隱藏參考斷言,兩方向蘊含)。
+# 交付檔名固定 solution/assertion.sva → 正控 / 反例從 selftest/ 複製成該檔名再餵
+# (verifier 的 cwd 是 rundir,taskpack 目錄由 AB_TB 反推)
+FVT=tools/agentbench/taskpack/fveval/nl2sva_human_arbiter_10_arbiter_reverse_priority
+for fk in good bad trivial; do
+    mkdir -p "$ABD/fveval-$fk"
+    if [ "$fk" = trivial ]; then echo 'assert (1);' > "$ABD/fveval-$fk/assertion.sva"
+    else cp "$FVT/selftest/$fk.sva" "$ABD/fveval-$fk/assertion.sva"; fi
+    # verify.sh 開 set -e:回傳碼一律經 if 取,不可直接接 $(cmd) / $?(反例 rc=1 會中止整支)
+    if "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify "$FVT" "$ABD/fveval-$fk" \
+        --agent gate --results "$ABD" > "$ABD/fveval-$fk.log" 2>&1; then
+        frc=0
+    else
+        frc=$?
+    fi
+    case "$fk:$frc" in
+        good:0) ok "fveval-pec 形式等價:FVEval 官方參考斷言 → PASS(雙向蘊含證明)" ;;
+        bad:0|trivial:0) bad "fveval-pec 形式等價(FVEval $fk 竟通過;見 $ABD/fveval-$fk.log)" ;;
+        bad:*|trivial:*) ok "fveval-pec 形式等價:FVEval $fk 反例 FAIL(verifier 有鑑別力)" ;;
+        *) bad "fveval-pec 形式等價(FVEval good rc=$frc;見 $ABD/fveval-good.log)" ;;
+    esac
+done
+
 # == SL1:agentbench chaos / 收屍 / 拒收 / SIGPIPE 守護閘(4 支,<60s) ==========
 # 自含離線 fixtures 在 tests/agentbench/;驗證監管者自保(killpg 整組收屍、
 # SIGPIPE/BrokenPipeError 防護與 detail log 全量落盤)與拒收路徑(F3/F4)。

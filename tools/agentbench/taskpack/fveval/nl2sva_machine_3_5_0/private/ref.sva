@@ -1,0 +1,3 @@
+assert property(@(posedge clk)
+	$changed((sig_D === (sig_E && ~sig_C))) |-> sig_B
+);

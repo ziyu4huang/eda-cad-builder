@@ -1,0 +1,22 @@
+# FVEval 轉錄題(鐵則 3;tools/make_fveval_taskpack.sh 產生)— nl2sva_machine 3_73_0
+# 授權:Apache-2.0(見 NOTICE.md)。評分 = PEC(yosys/sby 無界等價證明,
+# tools/agentbench/fveval_verifier.py):agent 斷言 ⇔ 參考斷言(兩方向蘊含)。
+# verifier 接線:name: fveval-pec = tools/agentbench/verifiers/fveval-pec.sh(shim →
+# fveval_verifier.py;taskpack 目錄由 AB_TB 反推)。top = TB 頂層模組(ab.py 必填欄;
+# 本 verifier 以 ref.json 的 top 做 prep,此處同值)。
+task: nl2sva_machine_3_73_0
+bench: fveval
+profile: core
+budget:
+  seconds: 600
+verifiers:
+  - name: fveval-pec
+    tb: private/task.sv
+    top: dummy
+    dut: solution/assertion.sva
+validity:
+  - glob: solution/assertion.sva
+hidden:
+  - private/task.sv
+  - private/ref.json
+  - private/ref.sva

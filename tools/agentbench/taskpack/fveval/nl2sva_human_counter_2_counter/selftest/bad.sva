@@ -1,0 +1,1 @@
+assert property (@(posedge clk) disable iff (tb_reset) !(((count < min) || (count > max)) !== 1'b1));

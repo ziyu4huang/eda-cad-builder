@@ -1,0 +1,3 @@
+assert property(@(posedge clk)
+	(sig_D && (sig_E !== 1'b1)) |=> (sig_H || sig_G)
+);

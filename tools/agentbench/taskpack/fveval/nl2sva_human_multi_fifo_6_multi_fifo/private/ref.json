@@ -1,0 +1,6 @@
+{
+ "disable": "tb_reset",
+ "predicate": "|((tb_fifo_filled_cnt + tb_push_cnt - tb_pop_cnt) > max_fifo_entries) !== 1'b1",
+ "source": "nl2sva_human multi_fifo_6",
+ "top": "multi_fifo_tb"
+}

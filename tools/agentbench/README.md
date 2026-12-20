@@ -84,6 +84,13 @@ glob、expect;cocotb2 另吃 params/param_sweep/plusargs/srcs、ngspice-sky130
   spec-to-rtl 154/156、code-complete 156/156;sim-iverilog 判 agent 的 TopModule 對隱藏官方
   RefModule 等價(`Mismatches: 0 in N samples`)。拒收 2 = spec-099(上游 ref/TB 埠不符)、
   spec-131(prompt 未指名 TopModule)。verify 抽樣閘 ×4(spec-001-zero / cc-001-zero 各 good + stub)。
+- `taskpack/fveval/` = **FVEval 262/379 題**(2026-12-20;NVlabs,Apache-2.0;`tools/make_fveval_taskpack.sh` +
+  `tools/agentbench/fveval_{desugar,transcribe,verifier}.py`;來源 `vendor/src/fveval-fixture/` @ 141afe7d)。
+  只收 NL2SVA 面(機器 212/300、人寫 50/79);verifier `fveval-pec` = yosys/sby 無界等價證明
+  (agent 斷言 ⇔ 隱藏參考斷言;上游 Jasper PEC 語義的開源重實作)。交付檔名固定
+  `solution/assertion.sva`;支援片段外的斷言判 FAIL。拒收 / 不收見 `taskpack/fveval/REJECTS.txt`
+  (靜態 105 題;design2sva 192 題無參考解且上游 TB 用 `bind`)。verify 抽樣閘 ×3。
+
 
 
 cid007 面(CVDP 官方 docker-compose 第二 service 的轉錄;SL3-B)— verifier 契約:

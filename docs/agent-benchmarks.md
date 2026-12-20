@@ -194,6 +194,7 @@ leaderboard 對照。已轉錄(2026-12-16 現況):
   `-timescale=1ns/1ns`;2 題維持拒收(radix2_div 官方參考解真算錯、ring_counter TB 無鑑別力),
   回收 8 題的修正全記錄於產生器表頭
 - **VerilogEval 310/312**(2026-12-20;NVlabs,MIT;`tools/make_verilogeval_taskpack.sh` + `tools/agentbench/verilogeval_transcribe.py`;快取 `vendor/src/verilogeval-fixture/` @ c498220d,4.8 MB)—— 兩種形態:spec-to-rtl 154/156、code-complete 156/156;sim-iverilog 機判「agent 的 TopModule 對隱藏官方 RefModule 等價」(`Mismatches: 0 in N samples`,上游 sv-iv-analyze 的判準)。拒收 2 = spec-099(上游 ref/TB 埠不符)、spec-131(prompt 未指名 TopModule)。主樹重驗:`--check` 0 mismatch、正控 310/310 PASS、stub 310/310 FAIL;verify 抽樣閘 ×4(spec / cc 各 good + stub)
+- **FVEval 262/379**(2026-12-20;NVlabs,Apache-2.0;`tools/make_fveval_taskpack.sh` + `tools/agentbench/fveval_{desugar,transcribe,verifier}.py` + `verifiers/fveval-pec.sh`;快取 `vendor/src/fveval-fixture/` @ 141afe7d,3.0 MB)—— 只收 NL2SVA 面(機器 212/300、人寫 50/79)。上游評分 = Cadence Jasper 的 PEC(加密 app,商用);本轉錄以 yosys/sby `mode prove` 重實作其語義:agent 斷言 ⇔ 參考斷言兩方向蘊含,**無界證明**。支援片段(`|->`、`|=>`、``、邊緣函式、共同 disable iff)內精確等價;片段外判 FAIL(與官方「不等價」同向 — 侷限:片段外的正確寫法也會被扣分)。靜態拒收 105 題逐題留痕(`taskpack/fveval/REJECTS.txt`,含上游括號不平衡資料缺陷 4 題);design2sva 192 題不收(無參考解;上游 TB 以 `bind` 掛載,yosys 不支援)。主樹重驗(走 `ab.py` 正式路徑):`--check` 0 mismatch、262 題正控全 PASS、平凡斷言 `assert(1)` 全 FAIL;verify 抽樣閘 ×3(good / bad / trivial)。
 - AB3 sky130 自建題(格式標竿 CLOSER;不算轉錄)
 
 ### 4.3 自我改進迴圈

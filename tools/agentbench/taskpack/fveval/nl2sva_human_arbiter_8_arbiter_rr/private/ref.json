@@ -1,0 +1,6 @@
+{
+ "disable": "tb_reset",
+ "predicate": "((last_gnt === 'd0) && |tb_gnt && ( ((tb_gnt-'d1) & tb_req) !== 'd0)) !== 1'b1",
+ "source": "nl2sva_human arbiter_8",
+ "top": "arbiter_rr_tb"
+}

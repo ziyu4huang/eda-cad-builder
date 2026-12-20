@@ -234,6 +234,7 @@
       已隨 collateral 自帶(不必另做 platform repo)。QA rubric 面 122 題(LLM judge)與
       vendor 腳本題 178 題(商用工具)= out-of-wall 不收;sta 11 題可機判面 = 0(有 answer
       的 7 題全帶 PNG、無圖的 4 題 answer 官方抽空)。論文 arXiv 2606.17253(v8)
+- [x] **Flash 子代理並發派工收錄**(2026-12-20;`tools/dispatch.ts` 佇列 + 隔離工作樹)— RTLLM 40→48、VerilogEval 310/312、FVEval 262/379 已整合;**RTL-Repo 不收**(實為單行 next-line 補全 1174 題、上游零功能驗證、只比文字相似度 — 探針實測錯行可得 73.6 分;報告 `_builds/dispatch-reports/rtl-repo.md`)
 - [x] **offline 打包目標調研** ✅ 2026-12-20:arXiv + GitHub 高星掃描 →
       [benchmark-candidates.md](benchmark-candidates.md)(授權初判:VerilogEval = MIT、
       FVEval = Apache-2.0 已驗;razavi-bench = 自訂分層待細讀;VeriThoughts / 

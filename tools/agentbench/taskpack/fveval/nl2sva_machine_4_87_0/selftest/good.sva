@@ -1,0 +1,3 @@
+assert property(@(posedge clk)
+	(sig_F && ((sig_I ^ sig_D) === (~&sig_J && sig_A)))
+);

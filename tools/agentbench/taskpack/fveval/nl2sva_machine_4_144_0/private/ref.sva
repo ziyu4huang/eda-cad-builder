@@ -1,0 +1,3 @@
+assert property(@(posedge clk)
+	((sig_H || sig_I) || (sig_E ^ ~^sig_I)) |-> $rose(sig_D)
+);

@@ -1,0 +1,3 @@
+assert property(@(posedge clk)
+	((sig_I < sig_A) === !sig_H) |-> $fell(sig_D)
+);

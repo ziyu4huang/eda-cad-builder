@@ -1,0 +1,6 @@
+{
+ "disable": "tb_reset",
+ "predicate": "((count_d1 === max) && !jump_vld_d1 && ((count <= min) || (count > max)) && !tb_reset_1_cycle_pulse_shadow) !== 1'b1",
+ "source": "nl2sva_human counter_0",
+ "top": "counter_tb"
+}
