@@ -850,6 +850,26 @@ for ck in good stub broken; do
     esac
 done
 
+# HLS-Eval:hlscpp-run(C/C++ kernel 題 — 編譯 + 官方 self-checking TB 執行 rc==0;
+# 上游 comparison kind = exit_code,不需 Vitis)。正控直接用 selftest/good
+for ht in machsuite-bfs_bulk llm4pqc_benchmarks-kyber_ntt; do
+    HT=tools/agentbench/taskpack/hls-eval/$ht
+    if "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify "$HT" "$HT/selftest/good" \
+        --agent gate --results "$ABD" > "$ABD/hls-$ht-good.log" 2>&1; then
+        ok "hlscpp-run:HLS-Eval $ht 官方參考解 → PASS(編譯 + self-checking TB)"
+    else
+        bad "hlscpp-run(HLS-Eval $ht good;見 $ABD/hls-$ht-good.log)"
+    fi
+    mkdir -p "$ABD/hls-$ht-stub"
+    echo 'int main(void){return 0;}' > "$ABD/hls-$ht-stub/stub.c"
+    if ! "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify "$HT" "$ABD/hls-$ht-stub" \
+        --agent gate --results "$ABD" > "$ABD/hls-$ht-bad.log" 2>&1; then
+        ok "hlscpp-run:HLS-Eval $ht stub 反例 FAIL"
+    else
+        bad "hlscpp-run(HLS-Eval $ht stub 竟通過;見 $ABD/hls-$ht-bad.log)"
+    fi
+done
+
 # == SL1:agentbench chaos / 收屍 / 拒收 / SIGPIPE 守護閘(4 支,<60s) ==========
 # 自含離線 fixtures 在 tests/agentbench/;驗證監管者自保(killpg 整組收屍、
 # SIGPIPE/BrokenPipeError 防護與 detail log 全量落盤)與拒收路徑(F3/F4)。

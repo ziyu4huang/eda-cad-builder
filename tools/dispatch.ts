@@ -121,7 +121,7 @@ switch (cmd) {
     }
     case "reopen": { // 只改狀態,不動工作樹(收案誤判後重跑 finish 用)
         const s = load(); const r = get(s, id);
-        if (r.status !== "failed" || !existsSync(wt(id))) throw new Error(`${id} 狀態 ${r.status} 或工作樹已不存在`);
+        if (!["failed", "done"].includes(r.status) || !existsSync(wt(id))) throw new Error(`${id} 狀態 ${r.status} 或工作樹已不存在`);
         r.status = "running"; delete r.endedAt; r.note = undefined; save(s);
         console.log(`${id} → running(工作樹保留)`);
         break;

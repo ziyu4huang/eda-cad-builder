@@ -1,0 +1,107 @@
+#include <stdio.h>
+#include <string.h>
+#include <math.h>
+#include <stdlib.h>
+
+#include "fdtd-2d.h"
+#include <iostream>
+template<class T> void dump_raw(const T& value) {
+  ap_uint<T::width> bits = value.range(T::width-1,0);
+  std::cerr << bits.to_string(16) << ' ';
+}
+
+
+
+t_ap_fixed ex[ 60 + 0][80 + 0];
+t_ap_fixed ey[ 60 + 0][80 + 0];
+t_ap_fixed hz[ 60 + 0][80 + 0];
+t_ap_fixed _fict_[ 40 + 0];
+
+
+void init_array (int tmax,
+		 int nx,
+		 int ny,
+		 t_ap_fixed ex[ 60 + 0][80 + 0],
+		 t_ap_fixed ey[ 60 + 0][80 + 0],
+		 t_ap_fixed hz[ 60 + 0][80 + 0],
+		 t_ap_fixed _fict_[ 40 + 0])
+{
+  int i, j;
+
+  for (i = 0; i < tmax; i++)
+    _fict_[i] = (t_ap_fixed) i;
+  for (i = 0; i < nx; i++)
+    for (j = 0; j < ny; j++)
+      {
+	ex[i][j] = ((t_ap_fixed) i*(j+1)) / nx;
+	ey[i][j] = ((t_ap_fixed) i*(j+2)) / ny;
+	hz[i][j] = ((t_ap_fixed) i*(j+3)) / nx;
+      }
+}
+
+
+void print_array(int nx,
+		 int ny,
+		 t_ap_fixed ex[ 60 + 0][80 + 0],
+		 t_ap_fixed ey[ 60 + 0][80 + 0],
+		 t_ap_fixed hz[ 60 + 0][80 + 0])
+{
+  int i, j;
+
+  fprintf(stderr, "==BEGIN DUMP_ARRAYS==\n");
+  fprintf(stderr, "begin dump: %s", "ex");
+  for (i = 0; i < nx; i++)
+    for (j = 0; j < ny; j++) {
+      if ((i * nx + j) % 20 == 0) fprintf(stderr, "\n");
+      dump_raw(ex[i][j]);
+    }
+  fprintf(stderr, "\nend   dump: %s\n", "ex");
+
+  fprintf(stderr, "begin dump: %s", "ey");
+  for (i = 0; i < nx; i++)
+    for (j = 0; j < ny; j++) {
+      if ((i * nx + j) % 20 == 0) fprintf(stderr, "\n");
+      dump_raw(ey[i][j]);
+    }
+  fprintf(stderr, "\nend   dump: %s\n", "ey");
+
+  fprintf(stderr, "begin dump: %s", "hz");
+  for (i = 0; i < nx; i++)
+    for (j = 0; j < ny; j++) {
+      if ((i * nx + j) % 20 == 0) fprintf(stderr, "\n");
+      dump_raw(hz[i][j]);
+    }
+  fprintf(stderr, "\nend   dump: %s\n", "hz");
+  fprintf(stderr, "==END   DUMP_ARRAYS==\n");
+}
+
+
+int main(int argc, char** argv)
+{
+
+  int tmax = 40;
+  int nx = 60;
+  int ny = 80;
+
+
+  init_array (tmax, nx, ny,
+	      ex,
+	      ey,
+	      hz,
+	      _fict_);
+
+
+  kernel_fdtd_2d (
+		  ex,
+		  ey,
+		  hz,
+		  _fict_);
+
+
+  print_array(nx, ny, ex,
+				    ey,
+				    hz);
+
+
+  return 0;
+}

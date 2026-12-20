@@ -1,0 +1,23 @@
+# HLS-Eval 轉錄題(鐵則 3;tools/make_hls-eval_taskpack.sh 產生)— 來源 vendor/src/hls-eval-fixture
+# (llm4pqc benchmark designs(pq-crystals / Falcon 參考實作),題 `llm4pqc_benchmarks/kyber_ntt`;commit 見 PIN.txt)。
+# 判準 = 上游 hls_eval/comparison.py comparison kind = "exit_code"(compile rc 0 且
+# self-checking TB run rc 0;上游 c-sim = 純 C/C++,不需 Vitis HLS → 離線機判)。
+# verifier:hlscpp-run(ab.py shim = tools/agentbench/verifiers/hlscpp-run.sh;
+# 實作 = tools/agentbench/hls-eval_verify_hlscpp.sh)。授權見 NOTICE.md。
+task: kyber_ntt
+bench: hls-eval
+profile: core
+budget:
+  seconds: 300
+verifiers:
+  - name: hlscpp-run
+    tb: private/kyber_ntt_tb.c
+    srcs: private/kyber_ntt.h private/vectors.h
+    top: kyber_ntt
+    dut: solution/*.c
+validity:
+  - glob: solution/*.c
+hidden:
+  - private/kyber_ntt.h
+  - private/kyber_ntt_tb.c
+  - private/vectors.h

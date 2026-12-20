@@ -95,6 +95,12 @@ glob、expect;cocotb2 另吃 params/param_sweep/plusargs/srcs、ngspice-sky130
   agent 交付 testbench;verifier `correctbench` = Eval1(golden DUT 必過)+ Eval2(逐 mutant 與
   golden TB 判決一致)。拒收 3 題見 `taskpack/correctbench/REJECTS.md`(golden TB 無鑑別力)。
   verify 抽樣閘 ×3。
+- `taskpack/hls-eval/` = **HLS-Eval 15 題**(2026-12-20;sharc-lab;`tools/make_hls-eval_taskpack.sh` +
+  `tools/agentbench/hls-eval_{transcribe.py,verify_hlscpp.sh}`;來源 `vendor/src/hls-eval-fixture/` @ abb96f8b,
+  AGPL-3.0 快取照原樣保留)。verifier `hlscpp-run` = 官方 self-checking C/C++ TB 編譯 + 執行 rc==0
+  (上游 exit_code 語義;不需 Vitis)。只收 machsuite + llm4pqc;QoR 面需商用 HLS 不收。
+  verify 抽樣閘 ×4。
+
 
 
 

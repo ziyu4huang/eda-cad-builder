@@ -1,0 +1,42 @@
+hls-eval fixture cache
+======================
+
+URL:    https://github.com/sharc-lab/hls-eval
+Commit: abb96f8b94d4adfd8e583d4af5c66fa99fabddf0 (main, shallow clone depth 1)
+Date:   2026-12-20
+License: GNU AGPL-3.0 (project default; see LICENSE, LICENSING.md,
+        THIRD_PARTY_NOTICES — imported designs carry per-source upstream
+        terms listed there; see NOTICE.md in each taskpack task).
+
+本快取為上游原樣快照(未修改任何檔案內容),僅以下列 rsync exclude 收窄體積
+(上游 checkout 全量 525 MB;.git 145 MB):
+
+排除(錨定路徑):
+  /.git
+  /hls_eval_experiments/     (86 MB,實驗腳本與已存分析/圖,非題目資料)
+  /leaderboard/              (靜態榜單生成器)
+  /tests/                    (框架自測)
+  /design_gen_scripts/
+  /assets/                   (品牌標記)
+  /hls_eval_data_accel/rodinia_clean/        (113 MB,input/check.data 巨檔;
+                                              該來源全部任務無 comparison policy,未收)
+  /hls_eval_data_accel/rodinia_clean_float/  (157 MB,同上)
+  /hls_eval_data_accel/stream_hls/           (vector 出處待溯源,未收)
+  /hls_eval_data_accel/hls_polybench__fixed__small/ (PolyBench OSU 條款未一手驗證,未收)
+  /hls_eval_data_accel/athena_crypto/        (無 comparison policy,未收)
+  __pycache__/
+
+保留:hls_eval/(上游評分框架原文,AGPL-3.0 — 判準語義的出處:comparison.py
+ 的 kind = exit_code / numeric_dump / exact_tokens)、hls_eval_data/(全量,
+ 含未收來源 — 授權留痕)、hls_eval_data_accel/llm4pqc_benchmarks/、licensing/、
+ LICENSE / LICENSING.md / THIRD_PARTY_NOTICES / README.md / pyproject.toml /
+ uv.lock / Makefile / PROJECT_STATUS.md / scripts/ / validation/。
+
+快取體積:約 8.9 MB。
+
+收錄集(見 tools/make_hls-eval_taskpack.sh):僅 comparison kind = exit_code
+ 且授權清晰(machsuite BSD-3/ISC、rosetta BSD-3、llm4pqc CC0/Apache-2.0/MIT)
+ 的 22 題。其餘題不收的原因(授權未驗證 / 無 comparison policy / 商用 HLS 判準)
+ 詳見 taskpack 各 NOTICE.md 與 dispatch 報告。
+
+  上游 .gitignore(根與 hls_eval/eval_agent_pi/docker/)已移除 — 本 repo 的 vendor 慣例。

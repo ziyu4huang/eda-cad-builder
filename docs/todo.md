@@ -235,7 +235,7 @@
       vendor 腳本題 178 題(商用工具)= out-of-wall 不收;sta 11 題可機判面 = 0(有 answer
       的 7 題全帶 PNG、無圖的 4 題 answer 官方抽空)。論文 arXiv 2606.17253(v8)
 - [x] **Flash 子代理並發派工收錄**(2026-12-20;`tools/dispatch.ts` 佇列 + 隔離工作樹)— RTLLM 40→48、VerilogEval 310/312、FVEval 262/379、CorrectBench 153/156 已整合;**RTL-Repo 不收**(實為單行 next-line 補全 1174 題、上游零功能驗證、只比文字相似度 — 探針實測錯行可得 73.6 分;報告 `_builds/dispatch-reports/rtl-repo.md`)
-- [x] **子代理評估後不收(留痕)** ✅ 2026-12-20:① **RTL-Repo**(AUCOHL)— 實為單行 next-line 自動補全 1174 題(中位 29 字元),上游零功能驗證(無 TB / synth / lint),只比文字相似度;探針實測錯行可得 73.6 分 → 與「成果可機判」基準不同質。② **OpenRTLSet**(UIUC-ChenLab)— 是訓練資料集(第三方 RTL + LLM 逆向生成的描述),無題目規格、無配對 TB、無官方參考解;上游自己的評測是外掛 VerilogEval(本 repo 已收);逐樣本混 GPL v3。③ **VeriThoughts**、**assertion_data_for_LLM** — 無 LICENSE 檔(見候選清單 §2.3)
+- [x] **子代理評估後不收(留痕)** ✅ 2026-12-20:① **RTL-Repo**(AUCOHL)— 實為單行 next-line 自動補全 1174 題(中位 29 字元),上游零功能驗證(無 TB / synth / lint),只比文字相似度;探針實測錯行可得 73.6 分 → 與「成果可機判」基準不同質。② **OpenRTLSet**(UIUC-ChenLab)— 是訓練資料集(第三方 RTL + LLM 逆向生成的描述),無題目規格、無配對 TB、無官方參考解;上游自己的評測是外掛 VerilogEval(本 repo 已收);逐樣本混 GPL v3。③ **razavi-bench**(Arcadia-1)— LICENSE §3 明文禁止再分發題目材料、禁止併入第三方 evaluation suite(Razavi / IEEE 的許可不可轉授);且 50 題為多模態純問答、靠 LLM 評審,無可離線機判的交付物。④ **VeriThoughts**、**assertion_data_for_LLM** — 無 LICENSE 檔(見候選清單 §2.3)
 - [x] **offline 打包目標調研** ✅ 2026-12-20:arXiv + GitHub 高星掃描 →
       [benchmark-candidates.md](benchmark-candidates.md)(授權初判:VerilogEval = MIT、
       FVEval = Apache-2.0 已驗;razavi-bench = 自訂分層待細讀;VeriThoughts / 
@@ -261,6 +261,7 @@
       FVEval(Apache-2.0)→ RTL-Repo(Apache-2.0,repo 級多檔 = taskpack 形態要擴)→
       HLS-Eval(AGPL-3.0 標注)→ FloorSet(Apache-2.0)→ OpenRTLSet(Apache-2.0)→
       razavi-bench(先細讀分層條款)→ NetlistBench
+- [x] **HLS-Eval 15/146** ✅ 2026-12-20:只收 exit_code 面(官方 self-checking C TB 編譯 + 執行 rc==0,不需 Vitis);machsuite 10 + llm4pqc 5。**使用者裁決:照原樣收**(上游 repo AGPL-3.0,快取含上游自標授權未明的第三方內容)。主樹走 ab.py 全量:正控 15/15 PASS、stub 15/15 FAIL。QoR 面 = 商用 HLS 恆定缺口
 - [ ] patch 標準化第二階段:~5 處 builder inline 源碼修改物化成 patch 檔
       (yosys autotest.sh heredoc、z3 std_format_compat.h、boost build.jam、magic
       makedbh、pypkgs numpy stub;清單與三形態判定見 patches/README.md)。

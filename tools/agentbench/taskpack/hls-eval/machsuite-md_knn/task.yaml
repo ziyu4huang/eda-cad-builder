@@ -1,0 +1,24 @@
+# HLS-Eval 轉錄題(鐵則 3;tools/make_hls-eval_taskpack.sh 產生)— 來源 vendor/src/hls-eval-fixture
+# (machsuite(github breagen/MachSuite),題 `machsuite/md_knn`;commit 見 PIN.txt)。
+# 判準 = 上游 hls_eval/comparison.py comparison kind = "exit_code"(compile rc 0 且
+# self-checking TB run rc 0;上游 c-sim = 純 C/C++,不需 Vitis HLS → 離線機判)。
+# verifier:hlscpp-run(ab.py shim = tools/agentbench/verifiers/hlscpp-run.sh;
+# 實作 = tools/agentbench/hls-eval_verify_hlscpp.sh)。授權見 NOTICE.md。
+task: md_knn
+bench: hls-eval
+profile: core
+budget:
+  seconds: 300
+verifiers:
+  - name: hlscpp-run
+    tb: private/md_knn_tb.cpp
+    srcs: private/md_knn.h private/input.data private/check.data
+    top: md_kernel
+    dut: solution/*.cpp
+validity:
+  - glob: solution/*.cpp
+hidden:
+  - private/md_knn.h
+  - private/md_knn_tb.cpp
+  - private/input.data
+  - private/check.data

@@ -26,10 +26,10 @@ ICLayout-Bench、PDAgent PlaceReasoner 16 題。
 | **RTL-Repo** (AUCOHL) | 35 | Apache-2.0 | ⚠ **評估後不收**(2026-12-20):單行 next-line 補全,零功能驗證,只比文字相似度 |
 | **CorrectBench** (AutoBench) | 45 | MIT | testbench 生成互評 | verification 生成面 + 既有 harness 好接 |
 | **FVEval** (NVlabs) | 47 | **Apache-2.0**(2026-12-20 已驗:SPDX 標頭在檔內) | formal property 推理 | 我們有 sby — formal 面離線可跑 |
-| **HLS-Eval** (sharc-lab) | 30 | AGPL-3.0(全文 vendor 可合規,標注出處) | **HLS**(C→RTL,94 題) | 我們有完整 XLS/verilator 面,HLS 面空白 |
+| **HLS-Eval** (sharc-lab) | 30 | AGPL-3.0(全文 vendor 可合規,標注出處) 面 | **HLS**(C→RTL,94 題) | 我們有完整 XLS/verilator 面,HLS 面空白;**2026-12-20 已收 15 題**(僅 exit_code 面;QoR 面需 Vitis 不收)|
 | **FloorSet** (IntelLabs) | 122 | Apache-2.0(archived=停更,靜態資料無妨) | **floorplan 資料** | PD 面資料,接 OpenROAD 工具鏈 |
 | **OpenRTLSet** (UIUC-ChenLab) | 15 | Apache-2.0 | ⚠ **評估後不收**(2026-12-20):是訓練資料集,非評測 benchmark — 無規格 / 無 TB / 無參考解,逐樣本混 GPL v3 |
-| **razavi-bench** (Arcadia-1) | 120 | ⚠ **自訂分層條款**(code/benchmark/third-party 分層權限,2026-12-20 已驗) | analog reasoning | analog 面 + 高星;收錄前細讀資料層條款 |
+| **razavi-bench** (Arcadia-1) | 120 | ⚠ 自訂分層條款 | analog reasoning | analog 面 + 高星;**評估後不收**(2026-12-20):LICENSE §3 明文禁止再分發題目材料、禁止併入第三方 evaluation suite;且為純問答 + LLM 評審 |
 | **NetlistBench** (WoshiMayou) | 2 | ⚠ NOASSERTION | SPICE netlist 可靠性 | 低星但精準補 netlist 面;量小收錄快 |
 
 ### 2.2 觀察級(論文存在、repo 未開源或找不到)
