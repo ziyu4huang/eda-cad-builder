@@ -1,0 +1,124 @@
+# z3 的 <format> 相容層物化(gcc11 裸機 Linux 必炸:libstdc++ 13 起才有 <format>;
+# z3 5.5.0 在 6 個 src/ast/*.cpp 直接 `#include <format>` + std::format)。
+# 內容兩面:
+# 1) 新增 src/util/std_format_compat.h — 相容層;有真 <format>(macOS clang /
+#    gcc13+)時 `__has_include(<format>)` 原封轉入,行為不變;沒有時以 FMT_HEADER_ONLY
+#    轉入 fmt 11(spdlog bundled fmt,由 builder/z3.sh 建置期佈進 src/util/fmt/,
+#    佈置段維持在 builder — 內容來自另一 vendored 組件,patch 無法表達)在
+#    namespace std 補 `using fmt::format;`。z3 的 29 個呼叫端參數全為
+#    unsigned/int/std::string/const char*,fmt 原生支援,format spec 語意與 std 一致。
+#    `-DZ3_FORMAT_SHIM_FORCE` 強制走 fmt 路徑(僅限獨立 TU 測試)。
+# 2) 6 個檔的 `#include <format>` → `#include "util/std_format_compat.h"`
+#    (含 `#include<format>` 無空白變體;機械但僅 6 處,物化成 patch 讓上游升級
+#    rebase 時逐檔顯式 — 上游新增含 <format> 的檔時 patch 不會涵蓋,builder 保留
+#    grep 斷言攔截,見 builder/z3.sh)。
+# 上游檔案:src/ast/{array,seq,dl,bv,datatype}_decl_plugin.cpp、src/ast/ast.cpp、
+#          新增 src/util/std_format_compat.h。
+# 語義等價;已知差異 = 無 <format> 平台走 fmt(header-only 編譯變慢、fmt 與 std
+# 的 diag 格式微差,僅影響錯誤訊息文字)。
+# 升級 z3:rebase 時若上游 include 行號漂移,照檔內 context 重做;上游新增
+# <format> 呼叫端 → 加進本 patch 並確認 builder 的 grep 斷言通過。
+--- /dev/null
++++ b/src/util/std_format_compat.h
+@@ -0,0 +1,34 @@
++// z3 <format> 相容層:libstdc++ 13+ / 新 libc++ 才有 <format>;gcc11 沒有。
++// 有真 <format> 時原封轉入;沒有時改用 fmt 11(spdlog bundled,header-only,
++// 由 builder/z3.sh 佈進本檔同目錄的 fmt/)提供 std::format — z3 5.5.0 的
++// 29 個呼叫端參數全為 unsigned/int/std::string/const char*,fmt 原生支援。
++// -DZ3_FORMAT_SHIM_FORCE 強制走 fmt 路徑(測試用;gcc13+/libc++ 全樹建置時
++// 標準庫標頭會宣告真 std::format,與 shim 並存必 ambiguous,僅限獨立 TU 測試)。
++// 由 builder/z3.sh 建置期注入,vendor 樹維持原樣。
++#pragma once
++
++#if defined(Z3_FORMAT_SHIM_FORCE)
++#  define Z3_HAVE_STD_FORMAT 0
++#elif !defined(__has_include)
++#  define Z3_HAVE_STD_FORMAT 0
++#elif __has_include(<format>)
++#  define Z3_HAVE_STD_FORMAT 1
++#  include <format>
++#else
++#  define Z3_HAVE_STD_FORMAT 0
++#endif
++
++#if !Z3_HAVE_STD_FORMAT
++
++#ifndef FMT_HEADER_ONLY
++#  define FMT_HEADER_ONLY
++#endif
++#include "fmt/format.h"
++
++namespace std {
++// std::format → fmt::format。gcc11 無 <format> 時 std::format 未宣告,
++// 於 namespace std 補此 using 是實務通用的相容手法。
++using fmt::format;
++}
++
++#endif // !Z3_HAVE_STD_FORMAT
+
+--- a/src/ast/array_decl_plugin.cpp
++++ b/src/ast/array_decl_plugin.cpp
+@@ -17,7 +17,7 @@
+ 
+ --*/
+ #include<sstream>
+-#include<format>
++#include "util/std_format_compat.h"
+ #include "ast/array_decl_plugin.h"
+ #include "util/warning.h"
+ #include "ast/ast_pp.h"
+--- a/src/ast/seq_decl_plugin.cpp
++++ b/src/ast/seq_decl_plugin.cpp
+@@ -21,7 +21,7 @@
+ #include "ast/array_decl_plugin.h"
+ #include "ast/ast_pp.h"
+ #include <sstream>
+-#include <format>
++#include "util/std_format_compat.h"
+ #include <numeric>
+ 
+ 
+--- a/src/ast/dl_decl_plugin.cpp
++++ b/src/ast/dl_decl_plugin.cpp
+@@ -17,7 +17,7 @@
+ 
+ --*/
+ #include<sstream>
+-#include<format>
++#include "util/std_format_compat.h"
+ 
+ #include "ast/ast_pp.h"
+ #include "ast/array_decl_plugin.h"
+--- a/src/ast/bv_decl_plugin.cpp
++++ b/src/ast/bv_decl_plugin.cpp
+@@ -17,7 +17,7 @@
+ 
+ --*/
+ #include<sstream>
+-#include<format>
++#include "util/std_format_compat.h"
+ #include "ast/bv_decl_plugin.h"
+ #include "ast/arith_decl_plugin.h"
+ #include "util/warning.h"
+--- a/src/ast/datatype_decl_plugin.cpp
++++ b/src/ast/datatype_decl_plugin.cpp
+@@ -18,7 +18,7 @@
+ --*/
+ 
+ #include<sstream>
+-#include<format>
++#include "util/std_format_compat.h"
+ #include "util/warning.h"
+ #include "ast/array_decl_plugin.h"
+ #include "ast/seq_decl_plugin.h"
+--- a/src/ast/ast.cpp
++++ b/src/ast/ast.cpp
+@@ -18,7 +18,7 @@
+ 
+ --*/
+ #include <sstream>
+-#include <format>
++#include "util/std_format_compat.h"
+ #include <cstring>
+ #include "ast/ast.h"
+ #include "ast/ast_pp.h"

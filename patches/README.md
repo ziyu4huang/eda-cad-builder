@@ -8,6 +8,9 @@
 
 - **位置與命名**:`patches/<comp>/NNNN-<desc>.patch` — 目錄名 = 組件名(builder 名);
   `NNNN` 序號 = 套用順序(檔名字典序),升級重放時依此序。
+- **標頭格式**:`--- a/<路徑>` / `+++ b/<路徑>`,相對於組件樹根;新增檔用 `--- /dev/null`。
+  **不得含絕對路徑或本機帳號名**(`diff -u dir1 dir2` 會把兩端完整路徑寫進標頭 — 產生後要改寫;
+  2026-12-20 z3 首版即中招,雖靠 `---` 行仍可套用,但脆弱且外洩本機資訊)。
 - **套用方式**:builder/*.sh 以 glob 迴圈套用(範式):
   ```bash
   for p in "$PATCHES_DIR"/<comp>/*.patch; do patch -d "$src" -p1 < "$p"; done
@@ -41,8 +44,8 @@
 
 判定原則:改的是「上游源碼內容」→ 形態 1 或 2;改的是「建置/安裝產物」→ 形態 3。
 **尚未物化的已知項**(第二階段工程,現狀 = builder inline,語意上屬形態 1):
-z3 `std_format_compat.h` 新增檔、boost build.jam 剔除、magic makedbh shebang、
-prjtrellis version.cpp 預置(生成物預置,近形態 3)。
+boost build.jam 剔除、magic makedbh shebang、prjtrellis version.cpp 預置(生成物預置,
+近形態 3)。
 
 ## 現有系列(逐條理由)
 
@@ -85,6 +88,18 @@ prjtrellis version.cpp 預置(生成物預置,近形態 3)。
   heredoc 物化;與 heredoc 建出的檔逐位元組相同)。
 - 另有 builder 內**生成值預置**(不做 patch):`abc/.gitcommit` 寫入 v0.71 pin 的 abc
   gitlink sha — 內容隨 pin 變動,patch 化會把 pin 烤進 diff,升級必衝突。
+
+### z3(1)
+- `0001-std-format-compat.patch`:`<format>` 相容層 — gcc 11 裸機 Linux 必炸(libstdc++ 13
+  起才有 `<format>`;z3 5.5.0 在 6 個 `src/ast/*.cpp` 直接 `#include <format>` +
+  `std::format`)。新增 `src/util/std_format_compat.h`:有真 `<format>`(macOS clang /
+  gcc 13+)時原封轉入,行為不變;沒有時以 header-only fmt 11 在 `namespace std` 補
+  `using fmt::format`(呼叫端參數全為 unsigned / int / std::string / const char*,fmt 原生
+  支援);6 檔的 include 改成 `"util/std_format_compat.h"`。
+- builder 另保留兩段(**不做 patch**):fmt 佈置(移除上游 `src/util/fmt` 後從 vendored
+  spdlog 複製 bundled fmt — 內容來自另一組件,patch 無法表達)與一條 grep 斷言(擋上游
+  新版新增含 `<format>` 的檔;出現時把該檔併進本 patch)。
+- 升級 z3 時:patch 只涵蓋已知 6 檔;上游若換到 libstdc++ 13+ 才建置,整個系列可刪。
 
 ### xls(8;升級 XLS = 全系列重放,衝突比照檔內 note 重做)
 - `0001-grpc-cut.patch`:剪除 `xls/synthesis/yosys/yosys_synthesis_service` 的 grpc

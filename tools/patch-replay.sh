@@ -28,6 +28,12 @@ run_comp() {
     fi
     for p in "patches/$comp"/*.patch; do
         [ -f "$p" ] || continue
+        # 標頭必須是 a/ b/ 相對形式(diff -u dir1 dir2 會把絕對路徑與本機帳號寫進標頭:
+        # 外洩本機資訊,且可套用與否取決於工具對 --- / +++ 的取捨)
+        if grep -qE '^(---|\+\+\+) (/|[^[:space:]]*/Users/)' "$p"; then
+            echo "FAIL: $p — 標頭含絕對路徑(改寫成 --- a/<路徑> / +++ b/<路徑>;見 patches/README.md 標頭格式)"
+            return 1
+        fi
         if patch --dry-run -d "$d" -p1 < "$p" >/dev/null 2>&1; then
             echo "PASS: $p"
         else
