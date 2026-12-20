@@ -259,3 +259,7 @@
       FVEval(Apache-2.0)→ RTL-Repo(Apache-2.0,repo 級多檔 = taskpack 形態要擴)→
       HLS-Eval(AGPL-3.0 標注)→ FloorSet(Apache-2.0)→ OpenRTLSet(Apache-2.0)→
       razavi-bench(先細讀分層條款)→ NetlistBench
+- [ ] patch 標準化第二階段:~5 處 builder inline 源碼修改物化成 patch 檔
+      (yosys autotest.sh heredoc、z3 std_format_compat.h、boost build.jam、magic
+      makedbh、pypkgs numpy stub;清單與三形態判定見 patches/README.md)。
+      機械改寫(xls MutexLock perl)與 (b′) install 後修正維持現形態 — 已定調
