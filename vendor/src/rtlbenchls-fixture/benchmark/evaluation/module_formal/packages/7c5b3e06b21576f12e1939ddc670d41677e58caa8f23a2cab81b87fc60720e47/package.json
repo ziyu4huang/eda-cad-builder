@@ -1,0 +1,473 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "proof_mode": "complete_event_transition_sec",
+  "task_id": "3.1",
+  "case_id": "t3.1.review.e0c7bb33c66d8ea4df72cf90",
+  "browser_id": "3.1-01672",
+  "payload_manifest": "benchmark/module-level/debugging/direct/task-3.1/payloads/3.1-01672.json",
+  "payload_sha256": "69a3a5b98c23b1b96c3d1170fbb1c7ab5ab4b0a8b12249d0b91914006959677d",
+  "source_binding": {
+    "source_asset": "benchmark/assets/0cd444cd873fda6068e2b91a92574679d61303aa75c025971a6d2ecb72c7980f.txt",
+    "source_sha256": "0cd444cd873fda6068e2b91a92574679d61303aa75c025971a6d2ecb72c7980f",
+    "preprocessed_sha256": "0aa42986f9fbd4339b4c6acb4f656206983f52307d3ee026aed3a0a7b497a80f",
+    "defines": [],
+    "parameters": "retained defaults",
+    "task_protocol": {
+      "payload_sha256": "69a3a5b98c23b1b96c3d1170fbb1c7ab5ab4b0a8b12249d0b91914006959677d",
+      "task_sha256": "5bd865203095e97f81ab05ffd46f9bf5e278624787f76a89d204c0fb1cbc7f61",
+      "specification_sha256": "d914d62fb13bf9313795234a284855b51aff26986dfd7a9997575a491848636a",
+      "qualification_sha256": "ef4841e4398fd32496da017a9b009be5bc15dd8c59f2dcedb83069f4c0d26d0e"
+    },
+    "buggy_asset": "benchmark/assets/e0c7bb33c66d8ea4df72cf90a82a3607d79459cab052b18ed8ecff6347ecebce.txt",
+    "buggy_sha256": "e0c7bb33c66d8ea4df72cf90a82a3607d79459cab052b18ed8ecff6347ecebce"
+  },
+  "defines": [],
+  "preprocessor_version": "11.0.0",
+  "top": "adder",
+  "ports": {
+    "clk": {
+      "direction": "input",
+      "bits": [
+        2
+      ]
+    },
+    "rst": {
+      "direction": "input",
+      "bits": [
+        3
+      ]
+    },
+    "input_a": {
+      "direction": "input",
+      "bits": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ]
+    },
+    "input_a_stb": {
+      "direction": "input",
+      "bits": [
+        36
+      ]
+    },
+    "input_a_ack": {
+      "direction": "output",
+      "bits": [
+        37
+      ]
+    },
+    "input_b": {
+      "direction": "input",
+      "bits": [
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69
+      ]
+    },
+    "input_b_stb": {
+      "direction": "input",
+      "bits": [
+        70
+      ]
+    },
+    "input_b_ack": {
+      "direction": "output",
+      "bits": [
+        71
+      ]
+    },
+    "output_z": {
+      "direction": "output",
+      "bits": [
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103
+      ]
+    },
+    "output_z_stb": {
+      "direction": "output",
+      "bits": [
+        104
+      ]
+    },
+    "output_z_ack": {
+      "direction": "input",
+      "bits": [
+        105
+      ]
+    }
+  },
+  "port_shapes": {
+    "input_a": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[31:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "input_b": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[31:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "input_a_stb": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "input_b_stb": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "output_z_ack": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "clk": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "rst": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "output_z": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[31:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "output_z_stb": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "input_a_ack": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "input_b_ack": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "clk": "[0:0]",
+    "rst": "[0:0]",
+    "input_a": "[31:0]",
+    "input_a_stb": "[0:0]",
+    "input_a_ack": "[0:0]",
+    "input_b": "[31:0]",
+    "input_b_stb": "[0:0]",
+    "input_b_ack": "[0:0]",
+    "output_z": "[31:0]",
+    "output_z_stb": "[0:0]",
+    "output_z_ack": "[0:0]"
+  },
+  "fault_output": "input_a_ack",
+  "calibration_fault": {
+    "old": "//IEEE Floating Point Adder (Single Precision)\n//Copyright (C) Jonathan P Dawson 2013\n//2013-12-12\nmodule adder(\n        input_a,\n        input_b,\n        input_a_stb,\n        input_b_stb,\n        output_z_ack,\n        clk,\n        rst,\n        output_z,\n        output_z_stb,\n        input_a_ack,\n        input_b_ack);\n  input     clk;\n  input     rst;\n  input     [31:0] input_a;\n  input     input_a_stb;\n  output    input_a_ack;\n  input     [31:0] input_b;\n  input     input_b_stb;\n  output    input_b_ack;\n  output    [31:0] output_z;\n  output    output_z_stb;\n  input     output_z_ack;\n  reg       s_output_z_stb;\n  reg       [31:0] s_output_z;\n  reg       s_input_a_ack;\n  reg       s_input_b_ack;\n  reg       [3:0] state;\n  parameter get_a         = 4'd0,\n            get_b         = 4'd1,\n            unpack        = 4'd2,\n            special_cases = 4'd3,\n            align         = 4'd4,\n            add_0         = 4'd5,\n            add_1         = 4'd6,\n            normalise_1   = 4'd7,\n            normalise_2   = 4'd8,\n            round         = 4'd9,\n            pack          = 4'd10,\n            put_z         = 4'd11;\n  reg       [31:0] a, b, z;\n  reg       [26:0] a_m, b_m;\n  reg       [23:0] z_m;\n  reg       [9:0] a_e, b_e, z_e;\n  reg       a_s, b_s, z_s;\n  reg       guard, round_bit, sticky;\n  reg       [27:0] sum;\n  always @(posedge clk)\n  begin\n    case(state)\n      get_a:\n      begin\n        s_input_a_ack <= 1;\n        if (s_input_a_ack && input_a_stb) begin\n          a <= input_a;\n          s_input_a_ack <= 0;\n          state <= get_b;\n        end\n      end\n      get_b:\n      begin\n        s_input_b_ack <= 1;\n        if (s_input_b_ack && input_b_stb) begin\n          b <= input_b;\n          s_input_b_ack <= 0;\n          state <= unpack;\n        end\n      end\n      unpack:\n      begin\n        a_m <= {a[22 : 0], 3'd0};\n        b_m <= {b[22 : 0], 3'd0};\n        a_e <= a[30 : 23] - 127;\n        b_e <= b[30 : 23] - 127;\n        a_s <= a[31];\n        b_s <= b[31];\n        state <= special_cases;\n      end\n      special_cases:\n      begin\n        //if a is NaN or b is NaN return NaN \n        if ((a_e == 128 && a_m != 0) || (b_e == 128 && b_m != 0)) begin\n          z[31] <= 1;\n          z[30:23] <= 255;\n          z[22] <= 1;\n          z[21:0] <= 0;\n          state <= put_z;\n        //if a is inf return inf\n        end else if (a_e == 128) begin\n          z[31] <= a_s;\n          z[30:23] <= 255;\n          z[22:0] <= 0;\n          //if a is inf and signs don't match return nan\n          if ((b_e == 128) && (a_s != b_s)) begin\n              z[31] <= b_s;\n              z[30:23] <= 255;\n              z[22] <= 1;\n              z[21:0] <= 0;\n          end\n          state <= put_z;\n        //if b is inf return inf\n        end else if (b_e == 128) begin\n          z[31] <= b_s;\n          z[30:23] <= 255;\n          z[22:0] <= 0;\n          state <= put_z;\n        //if a is zero return b\n        end else if ((($signed(a_e) == -127) && (a_m == 0)) && (($signed(b_e) == -127) && (b_m == 0))) begin\n          z[31] <= a_s & b_s;\n          z[30:23] <= b_e[7:0] + 127;\n          z[22:0] <= b_m[26:3];\n          state <= put_z;\n        //if a is zero return b\n        end else if (($signed(a_e) == -127) && (a_m == 0)) begin\n          z[31] <= b_s;\n          z[30:23] <= b_e[7:0] + 127;\n          z[22:0] <= b_m[26:3];\n          state <= put_z;\n        //if b is zero return a\n        end else if (($signed(b_e) == -127) && (b_m == 0)) begin\n          z[31] <= a_s;\n          z[30:23] <= a_e[7:0] + 127;\n          z[22:0] <= a_m[26:3];\n          state <= put_z;\n        end else begin\n          //Denormalised Number\n          if ($signed(a_e) == -127) begin\n            a_e <= -126;\n          end else begin\n            a_m[26] <= 1;\n          end\n          //Denormalised Number\n          if ($signed(b_e) == -127) begin\n            b_e <= -126;\n          end else begin\n            b_m[26] <= 1;\n          end\n          state <= align;\n        end\n      end\n      align:\n      begin\n        if ($signed(a_e) > $signed(b_e)) begin\n          b_e <= b_e + 1;\n          b_m <= b_m >> 1;\n          b_m[0] <= b_m[0] | b_m[1];\n        end else if ($signed(a_e) < $signed(b_e)) begin\n          a_e <= a_e + 1;\n          a_m <= a_m >> 1;\n          a_m[0] <= a_m[0] | a_m[1];\n        end else begin\n          state <= add_0;\n        end\n      end\n      add_0:\n      begin\n        z_e <= a_e;\n        if (a_s == b_s) begin\n          sum <= a_m + b_m;\n          z_s <= a_s;\n        end else begin\n          if (a_m >= b_m) begin\n            sum <= a_m - b_m;\n            z_s <= a_s;\n          end else begin\n            sum <= b_m - a_m;\n            z_s <= b_s;\n          end\n        end\n        state <= add_1;\n      end\n      add_1:\n      begin\n        if (sum[27]) begin\n          z_m <= sum[27:4];\n          guard <= sum[3];\n          round_bit <= sum[2];\n          sticky <= sum[1] | sum[0];\n          z_e <= z_e + 1;\n        end else begin\n          z_m <= sum[26:3];\n          guard <= sum[2];\n          round_bit <= sum[1];\n          sticky <= sum[0];\n        end\n        state <= normalise_1;\n      end\n      normalise_1:\n      begin\n        if (z_m[23] == 0 && $signed(z_e) > -126) begin\n          z_e <= z_e - 1;\n          z_m <= z_m << 1;\n          z_m[0] <= guard;\n          guard <= round_bit;\n          round_bit <= 0;\n        end else begin\n          state <= normalise_2;\n        end\n      end\n      normalise_2:\n      begin\n        if ($signed(z_e) < -126) begin\n          z_e <= z_e + 1;\n          z_m <= z_m >> 1;\n          guard <= z_m[0];\n          round_bit <= guard;\n          sticky <= sticky | round_bit;\n        end else begin\n          state <= round;\n        end\n      end\n      round:\n      begin\n        if (guard && (round_bit | sticky | z_m[0])) begin\n          z_m <= z_m + 1;\n          if (z_m == 24'hffffff) begin\n            z_e <=z_e + 1;\n          end\n        end\n        state <= pack;\n      end\n      pack:\n      begin\n        z[22 : 0] <= z_m[22:0];\n        z[30 : 23] <= z_e[7:0] + 127;\n        z[31] <= z_s;\n        if ($signed(z_e) == -126 && z_m[23] == 0) begin\n          z[30 : 23] <= 0;\n        end\n        if ($signed(z_e) == -126 && z_m[23:0] == 24'h0) begin\n          z[31] <= 1'b0; // FIX SIGN BUG: -a + a = +0.\n        end\n        //if overflow occurs, return inf\n        if ($signed(z_e) > 127) begin\n          z[22 : 0] <= 0;\n          z[30 : 23] <= 255;\n          z[31] <= z_s;\n        end\n        state <= put_z;\n      end\n      put_z:\n      begin\n        s_output_z_stb <= 1;\n        s_output_z <= z;\n        if (s_output_z_stb && output_z_ack) begin\n          s_output_z_stb <= 0;\n          state <= get_a;\n        end\n      end\n    endcase\n    if (rst == 1) begin\n      state <= get_a;\n      s_input_a_ack <= 0;\n      s_input_b_ack <= 0;\n      s_output_z_stb <= 0;\n    end\n  end\n  assign input_a_ack = s_input_a_ack;\n  assign input_b_ack = s_input_b_ack;\n  assign output_z_stb = s_output_z_stb;\n  assign output_z = s_output_z;\nendmodule\n",
+    "new": "//IEEE Floating Point Adder (Single Precision)\n//Copyright (C) Jonathan P Dawson 2013\n//2013-12-12\nmodule adder(\n        input_a,\n        input_b,\n        input_a_stb,\n        input_b_stb,\n        output_z_ack,\n        clk,\n        rst,\n        output_z,\n        output_z_stb,\n        input_a_ack,\n        input_b_ack);\n  input     clk;\n  input     rst;\n  input     [31:0] input_a;\n  input     input_a_stb;\n  output    input_a_ack;\n  input     [31:0] input_b;\n  input     input_b_stb;\n  output    input_b_ack;\n  output    [31:0] output_z;\n  output    output_z_stb;\n  input     output_z_ack;\n  reg       s_output_z_stb;\n  reg       [31:0] s_output_z;\n  reg       s_input_a_ack;\n  reg       s_input_b_ack;\n  reg       [3:0] state;\n  parameter get_a         = 4'd0,\n            get_b         = 4'd1,\n            unpack        = 4'd2,\n            special_cases = 4'd3,\n            align         = 4'd4,\n            add_0         = 4'd5,\n            add_1         = 4'd6,\n            normalise_1   = 4'd7,\n            normalise_2   = 4'd8,\n            round         = 4'd9,\n            pack          = 4'd10,\n            put_z         = 4'd11;\n  reg       [31:0] a, b, z;\n  reg       [26:0] a_m, b_m;\n  reg       [23:0] z_m;\n  reg       [9:0] a_e, b_e, z_e;\n  reg       a_s, b_s, z_s;\n  reg       guard, round_bit, sticky;\n  reg       [27:0] sum;\n  always @(posedge clk)\n  begin\n    case(state)\n      get_a:\n      begin\n        s_input_a_ack <= 1;\n        if (s_input_a_ack && input_a_stb) begin\n          a <= input_a;\n          s_input_a_ack <= 0;\n          state <= get_b;\n        end\n      end\n      get_b:\n      begin\n        s_input_b_ack <= 1;\n        if (s_input_b_ack && input_b_stb) begin\n          b <= input_b;\n          s_input_b_ack <= 0;\n          state <= unpack;\n        end\n      end\n      unpack:\n      begin\n        a_m <= {a[22 : 0], 3'd0};\n        b_m <= {b[22 : 0], 3'd0};\n        a_e <= a[30 : 23] - 127;\n        b_e <= b[30 : 23] - 127;\n        a_s <= a[31];\n        b_s <= b[31];\n        state <= special_cases;\n      end\n      special_cases:\n      begin\n        //if a is NaN or b is NaN return NaN \n        if ((a_e == 128 && a_m != 0) || (b_e == 128 && b_m != 0)) begin\n          z[31] <= 1;\n          z[30:23] <= 255;\n          z[22] <= 1;\n          z[21:0] <= 0;\n          state <= put_z;\n        //if a is inf return inf\n        end else if (a_e == 128) begin\n          z[31] <= a_s;\n          z[30:23] <= 255;\n          z[22:0] <= 0;\n          //if a is inf and signs don't match return nan\n          if ((b_e == 128) && (a_s != b_s)) begin\n              z[31] <= b_s;\n              z[30:23] <= 255;\n              z[22] <= 1;\n              z[21:0] <= 0;\n          end\n          state <= put_z;\n        //if b is inf return inf\n        end else if (b_e == 128) begin\n          z[31] <= b_s;\n          z[30:23] <= 255;\n          z[22:0] <= 0;\n          state <= put_z;\n        //if a is zero return b\n        end else if ((($signed(a_e) == -127) && (a_m == 0)) && (($signed(b_e) == -127) && (b_m == 0))) begin\n          z[31] <= a_s & b_s;\n          z[30:23] <= b_e[7:0] + 127;\n          z[22:0] <= b_m[26:3];\n          state <= put_z;\n        //if a is zero return b\n        end else if (($signed(a_e) == -127) && (a_m == 0)) begin\n          z[31] <= b_s;\n          z[30:23] <= b_e[7:0] + 127;\n          z[22:0] <= b_m[26:3];\n          state <= put_z;\n        //if b is zero return a\n        end else if (($signed(b_e) == -127) && (b_m == 0)) begin\n          z[31] <= a_s;\n          z[30:23] <= a_e[7:0] + 127;\n          z[22:0] <= a_m[26:3];\n          state <= put_z;\n        end else begin\n          //Denormalised Number\n          if ($signed(a_e) == -127) begin\n            a_e <= -126;\n          end else begin\n            a_m[26] <= 1;\n          end\n          //Denormalised Number\n          if ($signed(b_e) == -127) begin\n            b_e <= -126;\n          end else begin\n            b_m[26] <= 1;\n          end\n          state <= align;\n        end\n      end\n      align:\n      begin\n        if ($signed(a_e) > $signed(b_e)) begin\n          b_e <= b_e + 1;\n          b_m <= b_m >> 1;\n          b_m[0] <= b_m[0] | b_m[1];\n        end else if ($signed(a_e) < $signed(b_e)) begin\n          a_e <= a_e + 1;\n          a_m <= a_m >> 1;\n          a_m[0] <= a_m[0] | a_m[1];\n        end else begin\n          state <= add_0;\n        end\n      end\n      add_0:\n      begin\n        z_e <= a_e;\n        if (a_s == b_s) begin\n          sum <= a_m + b_m;\n          z_s <= a_s;\n        end else begin\n          if (a_m >= b_m) begin\n            sum <= a_m - b_m;\n            z_s <= a_s;\n          end else begin\n            sum <= b_m - a_m;\n            z_s <= b_s;\n          end\n        end\n        state <= add_1;\n      end\n      add_1:\n      begin\n        if (sum[27]) begin\n          z_m <= sum[27:4];\n          guard <= sum[3];\n          round_bit <= sum[2];\n          sticky <= sum[1] | sum[0];\n          z_e <= z_e + 1;\n        end else begin\n          z_m <= sum[26:3];\n          guard <= sum[2];\n          round_bit <= sum[1];\n          sticky <= sum[0];\n        end\n        state <= normalise_1;\n      end\n      normalise_1:\n      begin\n        if (z_m[23] == 0 && $signed(z_e) > -126) begin\n          z_e <= z_e - 1;\n          z_m <= z_m << 1;\n          z_m[0] <= guard;\n          guard <= round_bit;\n          round_bit <= 0;\n        end else begin\n          state <= normalise_2;\n        end\n      end\n      normalise_2:\n      begin\n        if ($signed(z_e) < -126) begin\n          z_e <= z_e + 1;\n          z_m <= z_m >> 1;\n          guard <= z_m[0];\n          round_bit <= guard;\n          sticky <= sticky | round_bit;\n        end else begin\n          state <= round;\n        end\n      end\n      round:\n      begin\n        if (guard && (round_bit | sticky | z_m[0])) begin\n          z_m <= z_m + 1;\n          if (z_m == 24'hffffff) begin\n            z_e <=z_e + 1;\n          end\n        end\n        state <= pack;\n      end\n      pack:\n      begin\n        z[22 : 0] <= z_m[22:0];\n        z[30 : 23] <= z_e[7:0] + 127;\n        z[31] <= z_s;\n        if ($signed(z_e) == -126 && z_m[23] == 0) begin\n          z[30 : 23] <= 0;\n        end\n        if ($signed(z_e) == -126 && z_m[23:0] == 24'h0) begin\n          z[31] <= 1'b0; // FIX SIGN BUG: -a + a = +0.\n        end\n        //if overflow occurs, return inf\n        if ($signed(z_e) > 127) begin\n          z[22 : 0] <= 0;\n          z[30 : 23] <= 255;\n          z[31] <= z_s;\n        end\n        state <= put_z;\n      end\n      put_z:\n      begin\n        s_output_z_stb <= 1;\n        s_output_z <= z;\n        if (s_output_z_stb && output_z_ack) begin\n          s_output_z_stb <= 0;\n          state <= get_a;\n        end\n      end\n    endcase\n    if (rst == 1) begin\n      state <= get_a;\n      s_input_a_ack <= 0;\n      s_input_b_ack <= 0;\n      s_output_z_stb <= 0;\n    end\n  end\n  assign input_a_ack = ~(s_input_a_ack);\n  assign input_b_ack = s_input_b_ack;\n  assign output_z_stb = s_output_z_stb;\n  assign output_z = s_output_z;\nendmodule\n",
+    "method": "single_output_assignment_rhs_by_syntax_byte_range",
+    "rhs_byte_start": 6887,
+    "rhs_byte_end": 6900,
+    "original_source_sha256": "0aa42986f9fbd4339b4c6acb4f656206983f52307d3ee026aed3a0a7b497a80f",
+    "mutated_source_sha256": "db9ca282eef46141cd6ded31764fac1a0b6d6e73a07b641f69ba15f771ad60af"
+  },
+  "output_bits": 35,
+  "event_contract": {
+    "profile": "complete_event_transition_sec_v1",
+    "source_state_bits": 277,
+    "source_known_initial_bits": 0,
+    "reset_assumptions": [],
+    "clock_constraints": [],
+    "timing": "clk2fflogic negative hold-time global input-change model"
+  },
+  "scope": {
+    "hardware": "Every output, default parameter and packed/unpacked port range of the frozen top",
+    "inputs": "All defined source inputs, including arbitrary clock and reset changes; no reset prefix or frequency relationship",
+    "state": "Complete source/event state bijection; identical known initialization and shared unknown source initialization; no extra unknown history",
+    "proof": "Initialization correspondence plus definedness, all-output equality and every next-state bit for all symbolic current states; failed cut theorems hold unless intact-machine BMC finds an output counterexample",
+    "native": "JasperGold independently proves the intact compiled event machines; source/event frontend is shared, all known initialization is round-trip checked, bitwise muxes use the four-state-verified scalar bridge",
+    "submission": "Actual submitted RTL; task instructions, stage protocol and edit scoring remain separate"
+  },
+  "control_evidence": {
+    "both_tools_control_pairs_verified": true,
+    "complete_event_transition_reviewed": true,
+    "closed_scope_audit": {
+      "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task21_task31_event_reserves_paid_scoring_20261202_v1/3.1/scope/3.1-00133/result.json",
+      "sha256": "5b03aed90f69cf39e9b2c7cd605476015fd8e5396d6e96adc23dc7eee6dee9c0"
+    }
+  },
+  "files": {
+    "artifacts.py": {
+      "sha256": "5737a128d474a8d0ba0b24acfcdf3c52a870b57c4a9517e990a0c899312e2777",
+      "size": 13141
+    },
+    "control_reference.sv": {
+      "sha256": "0aa42986f9fbd4339b4c6acb4f656206983f52307d3ee026aed3a0a7b497a80f",
+      "size": 7022
+    },
+    "issue_edits.py": {
+      "sha256": "3df45de669be25a9fe0be1870080d539d162ddd6b141d0d179f64a2337623eab",
+      "size": 8325
+    },
+    "issue_preservation.py": {
+      "sha256": "ed3aa6d76bce1ec86274b851ee270d2d35be002304929e20ea72aac532bb0d37",
+      "size": 25001
+    },
+    "module_event.py": {
+      "sha256": "fcfd94e7f1da2755ee9e0ad2b5d20b385409dad9a282c30eac71060607759972",
+      "size": 7077
+    },
+    "module_formal.py": {
+      "sha256": "574dc82fd9b2cba493b1700e503edad6f5e4bf8084fb833d7733a92b80cb8033",
+      "size": 16314
+    },
+    "module_observable.py": {
+      "sha256": "72a2a8816811be404f6bca7771261f8692b2a9a88a4a22f717deef6aa14fdda9",
+      "size": 9619
+    },
+    "module_refinement.py": {
+      "sha256": "6287868b428408e28fd97411bec1d85141c261e605aeb7b9b02efb5c3a585190",
+      "size": 11082
+    },
+    "module_sequential.py": {
+      "sha256": "1d5aab183ca16e581d10535f7b2a2b6ab5b5ba8ad38f588b50d712cd8d21a926",
+      "size": 10633
+    },
+    "reference.v": {
+      "sha256": "0cd444cd873fda6068e2b91a92574679d61303aa75c025971a6d2ecb72c7980f",
+      "size": 7049
+    },
+    "calibration_fault.v": {
+      "sha256": "e0c7bb33c66d8ea4df72cf90a82a3607d79459cab052b18ed8ecff6347ecebce",
+      "size": 7052
+    },
+    "closed_event_proof.py": {
+      "sha256": "232cad628a79c66990f37c9cde5ea92fb1bcbd3c66b3d6a89c6a78db1b618ee6",
+      "size": 3655
+    },
+    "formal_support/check_sequential_startup.py": {
+      "sha256": "3d3326bd45ec8afe2c6924677f5a592c7a950e23b5234ad736bd86510d5d1307",
+      "size": 3672
+    },
+    "formal_support/commercial_log_classifier.py": {
+      "sha256": "56a44f39f6dc035b043b4fbc7ef5777492fe1d88fe83d927201b52de9cde8e2e",
+      "size": 2291
+    },
+    "formal_support/native_initial_literals.py": {
+      "sha256": "1b4ba47ce78abdb337a88ef16ebe0f1f841a5ad21cc10ad045f598c3e8591e64",
+      "size": 874
+    },
+    "formal_support/replay_event_transition_native.py": {
+      "sha256": "e0d19cfe2b573e280a5887a52de7804c67da6d6cb1cc3936c043278bf807b3f6",
+      "size": 3658
+    },
+    "formal_support/replay_unconstrained_event_native.py": {
+      "sha256": "4634f53da014c79a6fcfb64197f8733edf27023e4c06e70d516fde39ce43e115",
+      "size": 9422
+    },
+    "formal_support/run_checked_sec.py": {
+      "sha256": "875ec2745364a949378782f1a5afaffa6cec1f95ebdb998b78fd7e280bb9a2af",
+      "size": 3551
+    },
+    "formal_support/run_event_sec.py": {
+      "sha256": "41ae08edd657fab7af496cbd2749ce0945befb8d57c76beb9e3da6d107051cee",
+      "size": 7041
+    },
+    "formal_support/run_event_transition_sec.py": {
+      "sha256": "6aae29ff61918e00adc93797322aab56f444ee2cc13a2381a4a37ee55e0eecc4",
+      "size": 14259
+    },
+    "formal_support/run_reset_sec.py": {
+      "sha256": "a669bfb9410e1f5f53e24001055827028db0bd47154af6ce313185b7d3733ad6",
+      "size": 9224
+    },
+    "formal_support/run_state_correspondence_sec.py": {
+      "sha256": "1b36664e372287adb8ce7c9d19b1a6bdbc1a3e16a06218527787b29287f5d0e0",
+      "size": 13881
+    },
+    "formal_support/run_unconstrained_event_sec.py": {
+      "sha256": "2b8773b901e9c6647c17395b46d0a1a48db1387354b5e34de22d3d0233fd0bfe",
+      "size": 13558
+    },
+    "formal_support/sec_output_coverage.py": {
+      "sha256": "537e71a40e37569f71ff8de08edc64d004030ecba4cdfeb0098786d05903e9f0",
+      "size": 2545
+    },
+    "formal_support/validate_native_state_domain.py": {
+      "sha256": "1c42eb517ec617444aa4c75b4fb05d130e17e660afacdf1f67ae3ff5e25bb9ac",
+      "size": 2201
+    },
+    "licensed/637bced66fe2424bbab773b0c3d87d65578f4035a524ace0e62977a6e74c1846/receipt.json": {
+      "sha256": "30e0d0bc6ac6c36aa94879fdde8703db95217e491f48466316761c2a66c4bbbd",
+      "size": 2681
+    },
+    "licensed/637bced66fe2424bbab773b0c3d87d65578f4035a524ace0e62977a6e74c1846/proof.tcl": {
+      "sha256": "986527100dfce6ad5a30f6f73b78926b438ffed946c7c93120eef1ab60e329d3",
+      "size": 5994
+    },
+    "licensed/637bced66fe2424bbab773b0c3d87d65578f4035a524ace0e62977a6e74c1846/transcript.log": {
+      "sha256": "6865505c7998001005779eabf290a6f18b34ab124a10667eb1d2d2f45568f718",
+      "size": 25404
+    },
+    "licensed/637bced66fe2424bbab773b0c3d87d65578f4035a524ace0e62977a6e74c1846/closure.json": {
+      "sha256": "566a0b07baa715971f3a575f24084e5ab9df49d7c43f2306f43c1ca1ed4bbf21",
+      "size": 1410
+    },
+    "licensed/aa040ada49752b87483d9c993991b29ceac0c4c03adb580acba7e2ab696d2d70/receipt.json": {
+      "sha256": "a63cfad7121eee333bfcc854b04d11e02e5316c5c9d2b371266f061d34c06803",
+      "size": 2712
+    },
+    "licensed/aa040ada49752b87483d9c993991b29ceac0c4c03adb580acba7e2ab696d2d70/proof.tcl": {
+      "sha256": "82638680be18c48cb094e9f260b0d3a59fe25c74615f59a2f190fe335414e94d",
+      "size": 5993
+    },
+    "licensed/aa040ada49752b87483d9c993991b29ceac0c4c03adb580acba7e2ab696d2d70/transcript.log": {
+      "sha256": "76e4001a9403bf5a229979b71cd26aa76d38134b12ceb4d39e7b0f0b3f467bcf",
+      "size": 20099
+    },
+    "licensed/aa040ada49752b87483d9c993991b29ceac0c4c03adb580acba7e2ab696d2d70/closure.json": {
+      "sha256": "992355f9e4fe8f1e6ac8839bfe1c9ed6e44ca73d015555dd593bd07af7bc418d",
+      "size": 1010
+    }
+  },
+  "native_initializer_contract": {
+    "change": "Convert exact unsigned decimal register literals to equal-width binary literals",
+    "binary_and_unknown_masks": "Preserved verbatim; existing native readback checks retained",
+    "source_edits": [],
+    "initialization_changes": [],
+    "proof_assumptions_added": [],
+    "parent_manifest_sha256": "639433faeb2d7a05d870ae46518ce434b451026c2c7dc06fdae068ed7c569497"
+  },
+  "source_adapter": "direct_debugging_v1",
+  "explicit_calibration_source": "calibration_fault.v",
+  "closed_event_proofs": {
+    "637bced66fe2424bbab773b0c3d87d65578f4035a524ace0e62977a6e74c1846": {
+      "receipt.json": "30e0d0bc6ac6c36aa94879fdde8703db95217e491f48466316761c2a66c4bbbd",
+      "proof.tcl": "986527100dfce6ad5a30f6f73b78926b438ffed946c7c93120eef1ab60e329d3",
+      "transcript.log": "6865505c7998001005779eabf290a6f18b34ab124a10667eb1d2d2f45568f718",
+      "closure.json": "566a0b07baa715971f3a575f24084e5ab9df49d7c43f2306f43c1ca1ed4bbf21",
+      "verdict": "equivalent",
+      "closure_evidence": "original_receipt"
+    },
+    "aa040ada49752b87483d9c993991b29ceac0c4c03adb580acba7e2ab696d2d70": {
+      "receipt.json": "a63cfad7121eee333bfcc854b04d11e02e5316c5c9d2b371266f061d34c06803",
+      "proof.tcl": "82638680be18c48cb094e9f260b0d3a59fe25c74615f59a2f190fe335414e94d",
+      "transcript.log": "76e4001a9403bf5a229979b71cd26aa76d38134b12ceb4d39e7b0f0b3f467bcf",
+      "closure.json": "992355f9e4fe8f1e6ac8839bfe1c9ed6e44ca73d015555dd593bd07af7bc418d",
+      "verdict": "non_equivalent",
+      "closure_evidence": "original_receipt"
+    }
+  }
+}

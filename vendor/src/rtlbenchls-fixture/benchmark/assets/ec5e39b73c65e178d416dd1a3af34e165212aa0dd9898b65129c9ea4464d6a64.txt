@@ -1,0 +1,22 @@
+always @(posedge CLK, posedge RST) begin
+		if(RST) begin
+			AERIN_REQ_sync_int           <= 1'b0;
+			AERIN_REQ_sync	             <= 1'b0;
+            SPI_GATE_ACTIVITY_sync_int   <= 1'b0;
+            SPI_GATE_ACTIVITY_sync       <= 1'b0;
+            CTRL_READBACK_EVENT_sync_int <= 1'b0;
+            CTRL_READBACK_EVENT_sync     <= 1'b0;
+            CTRL_PROG_EVENT_sync_int     <= 1'b0;
+            CTRL_PROG_EVENT_sync         <= 1'b0;
+		end
+		else begin
+			AERIN_REQ_sync_int           <= AERIN_REQ;
+			AERIN_REQ_sync	             <= AERIN_REQ_sync_int;
+            SPI_GATE_ACTIVITY_sync_int   <= SPI_GATE_ACTIVITY;
+            SPI_GATE_ACTIVITY_sync       <= SPI_GATE_ACTIVITY_sync_int & ((nextstate == WAIT) | SPI_GATE_ACTIVITY_sync);
+            CTRL_READBACK_EVENT_sync_int <= CTRL_READBACK_EVENT;
+            CTRL_READBACK_EVENT_sync     <= CTRL_READBACK_EVENT_sync_int;
+            CTRL_PROG_EVENT_sync_int     <= CTRL_PROG_EVENT;
+            CTRL_PROG_EVENT_sync         <= CTRL_PROG_EVENT_sync_int;
+		end
+	end

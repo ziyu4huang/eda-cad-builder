@@ -1,0 +1,1545 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "proof_mode": "complete_event_transition_sec",
+  "task_id": "1.1",
+  "case_id": "s1quality.e5d557997d064d72d7a5.8b858b2c7d72",
+  "browser_id": "1.1-00484",
+  "payload_manifest": "benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00484.json",
+  "payload_sha256": "eb3dbf0e4b3325ddceb3570a287bc5ee34c3393da01d69baa4e63adb873b5012",
+  "source_binding": {
+    "source_asset": "benchmark/assets/e5d557997d064d72d7a5b21693565907c13c85a59f09a9ef42b077cb2229664c.txt",
+    "source_sha256": "e5d557997d064d72d7a5b21693565907c13c85a59f09a9ef42b077cb2229664c",
+    "preprocessed_sha256": "5b94b0a227c19cbffdb29f9953fb6e5b5c6d1ea094533d2a7b475371a3633fdf",
+    "defines": [],
+    "parameters": "retained defaults",
+    "task_protocol": {
+      "payload_sha256": "eb3dbf0e4b3325ddceb3570a287bc5ee34c3393da01d69baa4e63adb873b5012",
+      "task_asset": "benchmark/assets/78e931fcf11442fbf5f0f5a218669dce535ef1687e4639c16803561085e6583a.txt",
+      "task_sha256": "78e931fcf11442fbf5f0f5a218669dce535ef1687e4639c16803561085e6583a"
+    }
+  },
+  "defines": [],
+  "preprocessor_version": "11.0.0",
+  "top": "NV_NVDLA_CDP_REG_single",
+  "ports": {
+    "reg_offset": {
+      "direction": "input",
+      "bits": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ]
+    },
+    "reg_wr_data": {
+      "direction": "input",
+      "bits": [
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45
+      ]
+    },
+    "reg_wr_en": {
+      "direction": "input",
+      "bits": [
+        46
+      ]
+    },
+    "nvdla_core_clk": {
+      "direction": "input",
+      "bits": [
+        47
+      ]
+    },
+    "nvdla_core_rstn": {
+      "direction": "input",
+      "bits": [
+        48
+      ]
+    },
+    "lut_addr_trigger": {
+      "direction": "output",
+      "bits": [
+        49
+      ]
+    },
+    "lut_data_trigger": {
+      "direction": "output",
+      "bits": [
+        50
+      ]
+    },
+    "lut_addr": {
+      "direction": "input",
+      "bits": [
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60
+      ]
+    },
+    "lut_data": {
+      "direction": "input",
+      "bits": [
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76
+      ]
+    },
+    "consumer": {
+      "direction": "input",
+      "bits": [
+        77
+      ]
+    },
+    "status_0": {
+      "direction": "input",
+      "bits": [
+        78,
+        79
+      ]
+    },
+    "status_1": {
+      "direction": "input",
+      "bits": [
+        80,
+        81
+      ]
+    },
+    "lut_access_type": {
+      "direction": "output",
+      "bits": [
+        82
+      ]
+    },
+    "lut_hybrid_priority": {
+      "direction": "output",
+      "bits": [
+        83
+      ]
+    },
+    "lut_le_end_high": {
+      "direction": "output",
+      "bits": [
+        84,
+        85,
+        86,
+        87,
+        88,
+        89
+      ]
+    },
+    "lut_le_end_low": {
+      "direction": "output",
+      "bits": [
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121
+      ]
+    },
+    "lut_le_function": {
+      "direction": "output",
+      "bits": [
+        122
+      ]
+    },
+    "lut_le_index_offset": {
+      "direction": "output",
+      "bits": [
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        129,
+        130
+      ]
+    },
+    "lut_le_index_select": {
+      "direction": "output",
+      "bits": [
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138
+      ]
+    },
+    "lut_le_slope_oflow_scale": {
+      "direction": "output",
+      "bits": [
+        139,
+        140,
+        141,
+        142,
+        143,
+        144,
+        145,
+        146,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154
+      ]
+    },
+    "lut_le_slope_oflow_shift": {
+      "direction": "output",
+      "bits": [
+        155,
+        156,
+        157,
+        158,
+        159
+      ]
+    },
+    "lut_le_slope_uflow_scale": {
+      "direction": "output",
+      "bits": [
+        160,
+        161,
+        162,
+        163,
+        164,
+        165,
+        166,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175
+      ]
+    },
+    "lut_le_slope_uflow_shift": {
+      "direction": "output",
+      "bits": [
+        176,
+        177,
+        178,
+        179,
+        180
+      ]
+    },
+    "lut_le_start_high": {
+      "direction": "output",
+      "bits": [
+        181,
+        182,
+        183,
+        184,
+        185,
+        186
+      ]
+    },
+    "lut_le_start_low": {
+      "direction": "output",
+      "bits": [
+        187,
+        188,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218
+      ]
+    },
+    "lut_lo_end_high": {
+      "direction": "output",
+      "bits": [
+        219,
+        220,
+        221,
+        222,
+        223,
+        224
+      ]
+    },
+    "lut_lo_end_low": {
+      "direction": "output",
+      "bits": [
+        225,
+        226,
+        227,
+        228,
+        229,
+        230,
+        231,
+        232,
+        233,
+        234,
+        235,
+        236,
+        237,
+        238,
+        239,
+        240,
+        241,
+        242,
+        243,
+        244,
+        245,
+        246,
+        247,
+        248,
+        249,
+        250,
+        251,
+        252,
+        253,
+        254,
+        255,
+        256
+      ]
+    },
+    "lut_lo_index_select": {
+      "direction": "output",
+      "bits": [
+        257,
+        258,
+        259,
+        260,
+        261,
+        262,
+        263,
+        264
+      ]
+    },
+    "lut_lo_slope_oflow_scale": {
+      "direction": "output",
+      "bits": [
+        265,
+        266,
+        267,
+        268,
+        269,
+        270,
+        271,
+        272,
+        273,
+        274,
+        275,
+        276,
+        277,
+        278,
+        279,
+        280
+      ]
+    },
+    "lut_lo_slope_oflow_shift": {
+      "direction": "output",
+      "bits": [
+        281,
+        282,
+        283,
+        284,
+        285
+      ]
+    },
+    "lut_lo_slope_uflow_scale": {
+      "direction": "output",
+      "bits": [
+        286,
+        287,
+        288,
+        289,
+        290,
+        291,
+        292,
+        293,
+        294,
+        295,
+        296,
+        297,
+        298,
+        299,
+        300,
+        301
+      ]
+    },
+    "lut_lo_slope_uflow_shift": {
+      "direction": "output",
+      "bits": [
+        302,
+        303,
+        304,
+        305,
+        306
+      ]
+    },
+    "lut_lo_start_high": {
+      "direction": "output",
+      "bits": [
+        307,
+        308,
+        309,
+        310,
+        311,
+        312
+      ]
+    },
+    "lut_lo_start_low": {
+      "direction": "output",
+      "bits": [
+        313,
+        314,
+        315,
+        316,
+        317,
+        318,
+        319,
+        320,
+        321,
+        322,
+        323,
+        324,
+        325,
+        326,
+        327,
+        328,
+        329,
+        330,
+        331,
+        332,
+        333,
+        334,
+        335,
+        336,
+        337,
+        338,
+        339,
+        340,
+        341,
+        342,
+        343,
+        344
+      ]
+    },
+    "lut_oflow_priority": {
+      "direction": "output",
+      "bits": [
+        345
+      ]
+    },
+    "lut_table_id": {
+      "direction": "output",
+      "bits": [
+        346
+      ]
+    },
+    "lut_uflow_priority": {
+      "direction": "output",
+      "bits": [
+        347
+      ]
+    },
+    "producer": {
+      "direction": "output",
+      "bits": [
+        348
+      ]
+    },
+    "reg_rd_data": {
+      "direction": "output",
+      "bits": [
+        349,
+        350,
+        351,
+        352,
+        353,
+        354,
+        355,
+        356,
+        357,
+        358,
+        359,
+        360,
+        361,
+        362,
+        363,
+        364,
+        365,
+        366,
+        367,
+        368,
+        369,
+        370,
+        371,
+        372,
+        373,
+        374,
+        375,
+        376,
+        377,
+        378,
+        379,
+        380
+      ]
+    }
+  },
+  "port_shapes": {
+    "reg_rd_data": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[31:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "reg_offset": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[11:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "reg_wr_data": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[31:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "reg_wr_en": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "nvdla_core_clk": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "nvdla_core_rstn": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_access_type": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_addr_trigger": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_table_id": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_data_trigger": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_hybrid_priority": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_le_function": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_oflow_priority": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_uflow_priority": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_le_index_offset": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_le_index_select": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_lo_index_select": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_le_end_high": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[5:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_le_end_low": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[31:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_le_slope_oflow_scale": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[15:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_le_slope_uflow_scale": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[15:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_le_slope_oflow_shift": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[4:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_le_slope_uflow_shift": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[4:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_le_start_high": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[5:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_le_start_low": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[31:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_lo_end_high": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[5:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_lo_end_low": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[31:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_lo_slope_oflow_scale": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[15:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_lo_slope_uflow_scale": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[15:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_lo_slope_oflow_shift": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[4:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_lo_slope_uflow_shift": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[4:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_lo_start_high": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[5:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_lo_start_low": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[31:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "producer": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_addr": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[9:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lut_data": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[15:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "consumer": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "status_0": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[1:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "status_1": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[1:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "reg_offset": "[11:0]",
+    "reg_wr_data": "[31:0]",
+    "reg_wr_en": "[0:0]",
+    "nvdla_core_clk": "[0:0]",
+    "nvdla_core_rstn": "[0:0]",
+    "lut_addr_trigger": "[0:0]",
+    "lut_data_trigger": "[0:0]",
+    "lut_addr": "[9:0]",
+    "lut_data": "[15:0]",
+    "consumer": "[0:0]",
+    "status_0": "[1:0]",
+    "status_1": "[1:0]",
+    "lut_access_type": "[0:0]",
+    "lut_hybrid_priority": "[0:0]",
+    "lut_le_end_high": "[5:0]",
+    "lut_le_end_low": "[31:0]",
+    "lut_le_function": "[0:0]",
+    "lut_le_index_offset": "[7:0]",
+    "lut_le_index_select": "[7:0]",
+    "lut_le_slope_oflow_scale": "[15:0]",
+    "lut_le_slope_oflow_shift": "[4:0]",
+    "lut_le_slope_uflow_scale": "[15:0]",
+    "lut_le_slope_uflow_shift": "[4:0]",
+    "lut_le_start_high": "[5:0]",
+    "lut_le_start_low": "[31:0]",
+    "lut_lo_end_high": "[5:0]",
+    "lut_lo_end_low": "[31:0]",
+    "lut_lo_index_select": "[7:0]",
+    "lut_lo_slope_oflow_scale": "[15:0]",
+    "lut_lo_slope_oflow_shift": "[4:0]",
+    "lut_lo_slope_uflow_scale": "[15:0]",
+    "lut_lo_slope_uflow_shift": "[4:0]",
+    "lut_lo_start_high": "[5:0]",
+    "lut_lo_start_low": "[31:0]",
+    "lut_oflow_priority": "[0:0]",
+    "lut_table_id": "[0:0]",
+    "lut_uflow_priority": "[0:0]",
+    "producer": "[0:0]",
+    "reg_rd_data": "[31:0]"
+  },
+  "fault_output": "lut_addr_trigger",
+  "calibration_fault": {
+    "old": "// ================================================================\n// NVDLA Open Source Project\n// \n// Copyright(c) 2016 - 2017 NVIDIA Corporation.  Licensed under the\n// NVDLA Open Hardware License; Check \"LICENSE\" which comes with \n// this distribution for more information.\n// ================================================================\n// File Name: NV_NVDLA_CDP_REG_single.v\nmodule NV_NVDLA_CDP_REG_single (\n   reg_rd_data\n  ,reg_offset\n   // verilint 498 off\n   // leda UNUSED_DEC off\n  ,reg_wr_data\n   // verilint 498 on\n   // leda UNUSED_DEC on\n  ,reg_wr_en\n  ,nvdla_core_clk\n  ,nvdla_core_rstn\n  ,lut_access_type\n  ,lut_addr_trigger\n  ,lut_table_id\n  ,lut_data_trigger\n  ,lut_hybrid_priority\n  ,lut_le_function\n  ,lut_oflow_priority\n  ,lut_uflow_priority\n  ,lut_le_index_offset\n  ,lut_le_index_select\n  ,lut_lo_index_select\n  ,lut_le_end_high\n  ,lut_le_end_low\n  ,lut_le_slope_oflow_scale\n  ,lut_le_slope_uflow_scale\n  ,lut_le_slope_oflow_shift\n  ,lut_le_slope_uflow_shift\n  ,lut_le_start_high\n  ,lut_le_start_low\n  ,lut_lo_end_high\n  ,lut_lo_end_low\n  ,lut_lo_slope_oflow_scale\n  ,lut_lo_slope_uflow_scale\n  ,lut_lo_slope_oflow_shift\n  ,lut_lo_slope_uflow_shift\n  ,lut_lo_start_high\n  ,lut_lo_start_low\n  ,producer\n  ,lut_addr\n  ,lut_data\n  ,consumer\n  ,status_0\n  ,status_1\n  );\nwire   [31:0] nvdla_cdp_s_lut_access_cfg_0_out;\nwire   [31:0] nvdla_cdp_s_lut_access_data_0_out;\nwire   [31:0] nvdla_cdp_s_lut_cfg_0_out;\nwire   [31:0] nvdla_cdp_s_lut_info_0_out;\nwire   [31:0] nvdla_cdp_s_lut_le_end_high_0_out;\nwire   [31:0] nvdla_cdp_s_lut_le_end_low_0_out;\nwire   [31:0] nvdla_cdp_s_lut_le_slope_scale_0_out;\nwire   [31:0] nvdla_cdp_s_lut_le_slope_shift_0_out;\nwire   [31:0] nvdla_cdp_s_lut_le_start_high_0_out;\nwire   [31:0] nvdla_cdp_s_lut_le_start_low_0_out;\nwire   [31:0] nvdla_cdp_s_lut_lo_end_high_0_out;\nwire   [31:0] nvdla_cdp_s_lut_lo_end_low_0_out;\nwire   [31:0] nvdla_cdp_s_lut_lo_slope_scale_0_out;\nwire   [31:0] nvdla_cdp_s_lut_lo_slope_shift_0_out;\nwire   [31:0] nvdla_cdp_s_lut_lo_start_high_0_out;\nwire   [31:0] nvdla_cdp_s_lut_lo_start_low_0_out;\nwire   [31:0] nvdla_cdp_s_pointer_0_out;\nwire   [31:0] nvdla_cdp_s_status_0_out;\nwire   [11:0] reg_offset_rd_int;\nwire   [31:0] reg_offset_wr;\n// Register control interface\noutput [31:0] reg_rd_data;\ninput [11:0]  reg_offset;\ninput [31:0]  reg_wr_data;  //(UNUSED_DEC)\ninput         reg_wr_en;\ninput         nvdla_core_clk;\ninput         nvdla_core_rstn;\n// Writable register flop/trigger outputs\noutput        lut_access_type;\noutput        lut_addr_trigger;\noutput        lut_table_id;\noutput        lut_data_trigger;\noutput        lut_hybrid_priority;\noutput        lut_le_function;\noutput        lut_oflow_priority;\noutput        lut_uflow_priority;\noutput [7:0]  lut_le_index_offset;\noutput [7:0]  lut_le_index_select;\noutput [7:0]  lut_lo_index_select;\noutput [5:0]  lut_le_end_high;\noutput [31:0] lut_le_end_low;\noutput [15:0] lut_le_slope_oflow_scale;\noutput [15:0] lut_le_slope_uflow_scale;\noutput [4:0]  lut_le_slope_oflow_shift;\noutput [4:0]  lut_le_slope_uflow_shift;\noutput [5:0]  lut_le_start_high;\noutput [31:0] lut_le_start_low;\noutput [5:0]  lut_lo_end_high;\noutput [31:0] lut_lo_end_low;\noutput [15:0] lut_lo_slope_oflow_scale;\noutput [15:0] lut_lo_slope_uflow_scale;\noutput [4:0]  lut_lo_slope_oflow_shift;\noutput [4:0]  lut_lo_slope_uflow_shift;\noutput [5:0]  lut_lo_start_high;\noutput [31:0] lut_lo_start_low;\noutput        producer;\n// Read-only register inputs\ninput [9:0]   lut_addr;\ninput [15:0]  lut_data;\ninput         consumer;\ninput [1:0]   status_0;\ninput [1:0]   status_1;\n// wr_mask register inputs\n// rstn register inputs\n// leda FM_2_23 off\nreg           arreggen_abort_on_invalid_wr;\nreg           arreggen_abort_on_rowr;\nreg           arreggen_dump;\n// leda FM_2_23 on\nreg           lut_access_type;\nreg           lut_hybrid_priority;\nreg     [5:0] lut_le_end_high;\nreg    [31:0] lut_le_end_low;\nreg           lut_le_function;\nreg     [7:0] lut_le_index_offset;\nreg     [7:0] lut_le_index_select;\nreg    [15:0] lut_le_slope_oflow_scale;\nreg     [4:0] lut_le_slope_oflow_shift;\nreg    [15:0] lut_le_slope_uflow_scale;\nreg     [4:0] lut_le_slope_uflow_shift;\nreg     [5:0] lut_le_start_high;\nreg    [31:0] lut_le_start_low;\nreg     [5:0] lut_lo_end_high;\nreg    [31:0] lut_lo_end_low;\nreg     [7:0] lut_lo_index_select;\nreg    [15:0] lut_lo_slope_oflow_scale;\nreg     [4:0] lut_lo_slope_oflow_shift;\nreg    [15:0] lut_lo_slope_uflow_scale;\nreg     [4:0] lut_lo_slope_uflow_shift;\nreg     [5:0] lut_lo_start_high;\nreg    [31:0] lut_lo_start_low;\nreg           lut_oflow_priority;\nreg           lut_table_id;\nreg           lut_uflow_priority;\nreg           producer;\nreg    [31:0] reg_rd_data;\nassign reg_offset_wr = {20'b0 , reg_offset};\n// SCR signals\n// Address decode\nwire nvdla_cdp_s_lut_access_cfg_0_wren = (reg_offset_wr == (32'hf008  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_access_data_0_wren = (reg_offset_wr == (32'hf00c  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_cfg_0_wren = (reg_offset_wr == (32'hf010  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_info_0_wren = (reg_offset_wr == (32'hf014  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_le_end_high_0_wren = (reg_offset_wr == (32'hf024  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_le_end_low_0_wren = (reg_offset_wr == (32'hf020  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_le_slope_scale_0_wren = (reg_offset_wr == (32'hf038  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_le_slope_shift_0_wren = (reg_offset_wr == (32'hf03c  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_le_start_high_0_wren = (reg_offset_wr == (32'hf01c  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_le_start_low_0_wren = (reg_offset_wr == (32'hf018  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_lo_end_high_0_wren = (reg_offset_wr == (32'hf034  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_lo_end_low_0_wren = (reg_offset_wr == (32'hf030  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_lo_slope_scale_0_wren = (reg_offset_wr == (32'hf040  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_lo_slope_shift_0_wren = (reg_offset_wr == (32'hf044  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_lo_start_high_0_wren = (reg_offset_wr == (32'hf02c  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_lo_start_low_0_wren = (reg_offset_wr == (32'hf028  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_pointer_0_wren = (reg_offset_wr == (32'hf004  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_status_0_wren = (reg_offset_wr == (32'hf000  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nassign nvdla_cdp_s_lut_access_cfg_0_out[31:0] = { 14'b0, lut_access_type, lut_table_id, 6'b0, lut_addr };\nassign nvdla_cdp_s_lut_access_data_0_out[31:0] = { 16'b0, lut_data };\nassign nvdla_cdp_s_lut_cfg_0_out[31:0] = { 25'b0, lut_hybrid_priority, lut_oflow_priority, lut_uflow_priority, 3'b0, lut_le_function };\nassign nvdla_cdp_s_lut_info_0_out[31:0] = { 8'b0, lut_lo_index_select, lut_le_index_select, lut_le_index_offset };\nassign nvdla_cdp_s_lut_le_end_high_0_out[31:0] = { 26'b0, lut_le_end_high };\nassign nvdla_cdp_s_lut_le_end_low_0_out[31:0] = { lut_le_end_low };\nassign nvdla_cdp_s_lut_le_slope_scale_0_out[31:0] = { lut_le_slope_oflow_scale, lut_le_slope_uflow_scale };\nassign nvdla_cdp_s_lut_le_slope_shift_0_out[31:0] = { 22'b0, lut_le_slope_oflow_shift, lut_le_slope_uflow_shift };\nassign nvdla_cdp_s_lut_le_start_high_0_out[31:0] = { 26'b0, lut_le_start_high };\nassign nvdla_cdp_s_lut_le_start_low_0_out[31:0] = { lut_le_start_low };\nassign nvdla_cdp_s_lut_lo_end_high_0_out[31:0] = { 26'b0, lut_lo_end_high };\nassign nvdla_cdp_s_lut_lo_end_low_0_out[31:0] = { lut_lo_end_low };\nassign nvdla_cdp_s_lut_lo_slope_scale_0_out[31:0] = { lut_lo_slope_oflow_scale, lut_lo_slope_uflow_scale };\nassign nvdla_cdp_s_lut_lo_slope_shift_0_out[31:0] = { 22'b0, lut_lo_slope_oflow_shift, lut_lo_slope_uflow_shift };\nassign nvdla_cdp_s_lut_lo_start_high_0_out[31:0] = { 26'b0, lut_lo_start_high };\nassign nvdla_cdp_s_lut_lo_start_low_0_out[31:0] = { lut_lo_start_low };\nassign nvdla_cdp_s_pointer_0_out[31:0] = { 15'b0, consumer, 15'b0, producer };\nassign nvdla_cdp_s_status_0_out[31:0] = { 14'b0, status_1, 14'b0, status_0 };\nassign lut_addr_trigger = nvdla_cdp_s_lut_access_cfg_0_wren;  //(W563)\nassign lut_data_trigger = nvdla_cdp_s_lut_access_data_0_wren;  //(W563)\nassign reg_offset_rd_int = reg_offset;\n// Output mux\n//spyglass disable_block W338, W263 \nalways @(\n  reg_offset_rd_int\n  or nvdla_cdp_s_lut_access_cfg_0_out\n  or nvdla_cdp_s_lut_access_data_0_out\n  or nvdla_cdp_s_lut_cfg_0_out\n  or nvdla_cdp_s_lut_info_0_out\n  or nvdla_cdp_s_lut_le_end_high_0_out\n  or nvdla_cdp_s_lut_le_end_low_0_out\n  or nvdla_cdp_s_lut_le_slope_scale_0_out\n  or nvdla_cdp_s_lut_le_slope_shift_0_out\n  or nvdla_cdp_s_lut_le_start_high_0_out\n  or nvdla_cdp_s_lut_le_start_low_0_out\n  or nvdla_cdp_s_lut_lo_end_high_0_out\n  or nvdla_cdp_s_lut_lo_end_low_0_out\n  or nvdla_cdp_s_lut_lo_slope_scale_0_out\n  or nvdla_cdp_s_lut_lo_slope_shift_0_out\n  or nvdla_cdp_s_lut_lo_start_high_0_out\n  or nvdla_cdp_s_lut_lo_start_low_0_out\n  or nvdla_cdp_s_pointer_0_out\n  or nvdla_cdp_s_status_0_out\n  ) begin\n  case (reg_offset_rd_int)\n     (32'hf008  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_access_cfg_0_out ;\n                            end \n     (32'hf00c  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_access_data_0_out ;\n                            end \n     (32'hf010  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_cfg_0_out ;\n                            end \n     (32'hf014  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_info_0_out ;\n                            end \n     (32'hf024  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_le_end_high_0_out ;\n                            end \n     (32'hf020  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_le_end_low_0_out ;\n                            end \n     (32'hf038  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_le_slope_scale_0_out ;\n                            end \n     (32'hf03c  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_le_slope_shift_0_out ;\n                            end \n     (32'hf01c  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_le_start_high_0_out ;\n                            end \n     (32'hf018  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_le_start_low_0_out ;\n                            end \n     (32'hf034  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_lo_end_high_0_out ;\n                            end \n     (32'hf030  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_lo_end_low_0_out ;\n                            end \n     (32'hf040  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_lo_slope_scale_0_out ;\n                            end \n     (32'hf044  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_lo_slope_shift_0_out ;\n                            end \n     (32'hf02c  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_lo_start_high_0_out ;\n                            end \n     (32'hf028  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_lo_start_low_0_out ;\n                            end \n     (32'hf004  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_pointer_0_out ;\n                            end \n     (32'hf000  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_status_0_out ;\n                            end \n    default: reg_rd_data = {32{1'b0}};\n  endcase\nend\n//spyglass enable_block W338, W263\n// spyglass disable_block STARC-2.10.1.6, NoConstWithXZ, W443\n// Register flop declarations\nalways @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin\n  if (!nvdla_core_rstn) begin\n    lut_access_type <= 1'b0;\n    lut_table_id <= 1'b0;\n    lut_hybrid_priority <= 1'b0;\n    lut_le_function <= 1'b0;\n    lut_oflow_priority <= 1'b0;\n    lut_uflow_priority <= 1'b0;\n    lut_le_index_offset[7:0] <= 8'b00000000;\n    lut_le_index_select[7:0] <= 8'b00000000;\n    lut_lo_index_select[7:0] <= 8'b00000000;\n    lut_le_end_high[5:0] <= 6'b000000;\n    lut_le_end_low[31:0] <= 32'b00000000000000000000000000000000;\n    lut_le_slope_oflow_scale[15:0] <= 16'b0000000000000000;\n    lut_le_slope_uflow_scale[15:0] <= 16'b0000000000000000;\n    lut_le_slope_oflow_shift[4:0] <= 5'b00000;\n    lut_le_slope_uflow_shift[4:0] <= 5'b00000;\n    lut_le_start_high[5:0] <= 6'b000000;\n    lut_le_start_low[31:0] <= 32'b00000000000000000000000000000000;\n    lut_lo_end_high[5:0] <= 6'b000000;\n    lut_lo_end_low[31:0] <= 32'b00000000000000000000000000000000;\n    lut_lo_slope_oflow_scale[15:0] <= 16'b0000000000000000;\n    lut_lo_slope_uflow_scale[15:0] <= 16'b0000000000000000;\n    lut_lo_slope_oflow_shift[4:0] <= 5'b00000;\n    lut_lo_slope_uflow_shift[4:0] <= 5'b00000;\n    lut_lo_start_high[5:0] <= 6'b000000;\n    lut_lo_start_low[31:0] <= 32'b00000000000000000000000000000000;\n    producer <= 1'b0;\n  end else begin\n  // Register: NVDLA_CDP_S_LUT_ACCESS_CFG_0    Field: lut_access_type\n  if (nvdla_cdp_s_lut_access_cfg_0_wren) begin\n    lut_access_type <= reg_wr_data[17];\n  end\n  // Not generating flops for field NVDLA_CDP_S_LUT_ACCESS_CFG_0::lut_addr (to be implemented outside)\n  // Register: NVDLA_CDP_S_LUT_ACCESS_CFG_0    Field: lut_table_id\n  if (nvdla_cdp_s_lut_access_cfg_0_wren) begin\n    lut_table_id <= reg_wr_data[16];\n  end\n  // Not generating flops for field NVDLA_CDP_S_LUT_ACCESS_DATA_0::lut_data (to be implemented outside)\n  // Register: NVDLA_CDP_S_LUT_CFG_0    Field: lut_hybrid_priority\n  if (nvdla_cdp_s_lut_cfg_0_wren) begin\n    lut_hybrid_priority <= reg_wr_data[6];\n  end\n  // Register: NVDLA_CDP_S_LUT_CFG_0    Field: lut_le_function\n  if (nvdla_cdp_s_lut_cfg_0_wren) begin\n    lut_le_function <= reg_wr_data[0];\n  end\n  // Register: NVDLA_CDP_S_LUT_CFG_0    Field: lut_oflow_priority\n  if (nvdla_cdp_s_lut_cfg_0_wren) begin\n    lut_oflow_priority <= reg_wr_data[5];\n  end\n  // Register: NVDLA_CDP_S_LUT_CFG_0    Field: lut_uflow_priority\n  if (nvdla_cdp_s_lut_cfg_0_wren) begin\n    lut_uflow_priority <= reg_wr_data[4];\n  end\n  // Register: NVDLA_CDP_S_LUT_INFO_0    Field: lut_le_index_offset\n  if (nvdla_cdp_s_lut_info_0_wren) begin\n    lut_le_index_offset[7:0] <= reg_wr_data[7:0];\n  end\n  // Register: NVDLA_CDP_S_LUT_INFO_0    Field: lut_le_index_select\n  if (nvdla_cdp_s_lut_info_0_wren) begin\n    lut_le_index_select[7:0] <= reg_wr_data[15:8];\n  end\n  // Register: NVDLA_CDP_S_LUT_INFO_0    Field: lut_lo_index_select\n  if (nvdla_cdp_s_lut_info_0_wren) begin\n    lut_lo_index_select[7:0] <= reg_wr_data[23:16];\n  end\n  // Register: NVDLA_CDP_S_LUT_LE_END_HIGH_0    Field: lut_le_end_high\n  if (nvdla_cdp_s_lut_le_end_high_0_wren) begin\n    lut_le_end_high[5:0] <= reg_wr_data[5:0];\n  end\n  // Register: NVDLA_CDP_S_LUT_LE_END_LOW_0    Field: lut_le_end_low\n  if (nvdla_cdp_s_lut_le_end_low_0_wren) begin\n    lut_le_end_low[31:0] <= reg_wr_data[31:0];\n  end\n  // Register: NVDLA_CDP_S_LUT_LE_SLOPE_SCALE_0    Field: lut_le_slope_oflow_scale\n  if (nvdla_cdp_s_lut_le_slope_scale_0_wren) begin\n    lut_le_slope_oflow_scale[15:0] <= reg_wr_data[31:16];\n  end\n  // Register: NVDLA_CDP_S_LUT_LE_SLOPE_SCALE_0    Field: lut_le_slope_uflow_scale\n  if (nvdla_cdp_s_lut_le_slope_scale_0_wren) begin\n    lut_le_slope_uflow_scale[15:0] <= reg_wr_data[15:0];\n  end\n  // Register: NVDLA_CDP_S_LUT_LE_SLOPE_SHIFT_0    Field: lut_le_slope_oflow_shift\n  if (nvdla_cdp_s_lut_le_slope_shift_0_wren) begin\n    lut_le_slope_oflow_shift[4:0] <= reg_wr_data[9:5];\n  end\n  // Register: NVDLA_CDP_S_LUT_LE_SLOPE_SHIFT_0    Field: lut_le_slope_uflow_shift\n  if (nvdla_cdp_s_lut_le_slope_shift_0_wren) begin\n    lut_le_slope_uflow_shift[4:0] <= reg_wr_data[4:0];\n  end\n  // Register: NVDLA_CDP_S_LUT_LE_START_HIGH_0    Field: lut_le_start_high\n  if (nvdla_cdp_s_lut_le_start_high_0_wren) begin\n    lut_le_start_high[5:0] <= reg_wr_data[5:0];\n  end\n  // Register: NVDLA_CDP_S_LUT_LE_START_LOW_0    Field: lut_le_start_low\n  if (nvdla_cdp_s_lut_le_start_low_0_wren) begin\n    lut_le_start_low[31:0] <= reg_wr_data[31:0];\n  end\n  // Register: NVDLA_CDP_S_LUT_LO_END_HIGH_0    Field: lut_lo_end_high\n  if (nvdla_cdp_s_lut_lo_end_high_0_wren) begin\n    lut_lo_end_high[5:0] <= reg_wr_data[5:0];\n  end\n  // Register: NVDLA_CDP_S_LUT_LO_END_LOW_0    Field: lut_lo_end_low\n  if (nvdla_cdp_s_lut_lo_end_low_0_wren) begin\n    lut_lo_end_low[31:0] <= reg_wr_data[31:0];\n  end\n  // Register: NVDLA_CDP_S_LUT_LO_SLOPE_SCALE_0    Field: lut_lo_slope_oflow_scale\n  if (nvdla_cdp_s_lut_lo_slope_scale_0_wren) begin\n    lut_lo_slope_oflow_scale[15:0] <= reg_wr_data[31:16];\n  end\n  // Register: NVDLA_CDP_S_LUT_LO_SLOPE_SCALE_0    Field: lut_lo_slope_uflow_scale\n  if (nvdla_cdp_s_lut_lo_slope_scale_0_wren) begin\n    lut_lo_slope_uflow_scale[15:0] <= reg_wr_data[15:0];\n  end\n  // Register: NVDLA_CDP_S_LUT_LO_SLOPE_SHIFT_0    Field: lut_lo_slope_oflow_shift\n  if (nvdla_cdp_s_lut_lo_slope_shift_0_wren) begin\n    lut_lo_slope_oflow_shift[4:0] <= reg_wr_data[9:5];\n  end\n  // Register: NVDLA_CDP_S_LUT_LO_SLOPE_SHIFT_0    Field: lut_lo_slope_uflow_shift\n  if (nvdla_cdp_s_lut_lo_slope_shift_0_wren) begin\n    lut_lo_slope_uflow_shift[4:0] <= reg_wr_data[4:0];\n  end\n  // Register: NVDLA_CDP_S_LUT_LO_START_HIGH_0    Field: lut_lo_start_high\n  if (nvdla_cdp_s_lut_lo_start_high_0_wren) begin\n    lut_lo_start_high[5:0] <= reg_wr_data[5:0];\n  end\n  // Register: NVDLA_CDP_S_LUT_LO_START_LOW_0    Field: lut_lo_start_low\n  if (nvdla_cdp_s_lut_lo_start_low_0_wren) begin\n    lut_lo_start_low[31:0] <= reg_wr_data[31:0];\n  end\n  // Not generating flops for read-only field NVDLA_CDP_S_POINTER_0::consumer\n  // Register: NVDLA_CDP_S_POINTER_0    Field: producer\n  if (nvdla_cdp_s_pointer_0_wren) begin\n    producer <= reg_wr_data[0];\n  end\n  // Not generating flops for read-only field NVDLA_CDP_S_STATUS_0::status_0\n  // Not generating flops for read-only field NVDLA_CDP_S_STATUS_0::status_1\n  end\nend\n// spyglass enable_block STARC-2.10.1.6, NoConstWithXZ, W443\n// synopsys translate_off\n// VCS coverage off\ninitial begin\n  arreggen_dump                  = $test$plusargs(\"arreggen_dump_wr\");\n  arreggen_abort_on_rowr         = $test$plusargs(\"arreggen_abort_on_rowr\");\n  arreggen_abort_on_invalid_wr   = $test$plusargs(\"arreggen_abort_on_invalid_wr\");\n  $timeformat(-9, 2, \"ns\", 15);\nend\nalways @(posedge nvdla_core_clk) begin\n  if (reg_wr_en) begin\n    case(reg_offset)\n      (32'hf008  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_ACCESS_CFG_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_access_cfg_0_out, nvdla_cdp_s_lut_access_cfg_0_out);\n      (32'hf00c  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_ACCESS_DATA_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_access_data_0_out, nvdla_cdp_s_lut_access_data_0_out);\n      (32'hf010  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_CFG_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_cfg_0_out, nvdla_cdp_s_lut_cfg_0_out);\n      (32'hf014  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_INFO_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_info_0_out, nvdla_cdp_s_lut_info_0_out);\n      (32'hf024  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_LE_END_HIGH_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_le_end_high_0_out, nvdla_cdp_s_lut_le_end_high_0_out);\n      (32'hf020  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_LE_END_LOW_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_le_end_low_0_out, nvdla_cdp_s_lut_le_end_low_0_out);\n      (32'hf038  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_LE_SLOPE_SCALE_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_le_slope_scale_0_out, nvdla_cdp_s_lut_le_slope_scale_0_out);\n      (32'hf03c  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_LE_SLOPE_SHIFT_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_le_slope_shift_0_out, nvdla_cdp_s_lut_le_slope_shift_0_out);\n      (32'hf01c  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_LE_START_HIGH_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_le_start_high_0_out, nvdla_cdp_s_lut_le_start_high_0_out);\n      (32'hf018  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_LE_START_LOW_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_le_start_low_0_out, nvdla_cdp_s_lut_le_start_low_0_out);\n      (32'hf034  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_LO_END_HIGH_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_lo_end_high_0_out, nvdla_cdp_s_lut_lo_end_high_0_out);\n      (32'hf030  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_LO_END_LOW_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_lo_end_low_0_out, nvdla_cdp_s_lut_lo_end_low_0_out);\n      (32'hf040  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_LO_SLOPE_SCALE_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_lo_slope_scale_0_out, nvdla_cdp_s_lut_lo_slope_scale_0_out);\n      (32'hf044  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_LO_SLOPE_SHIFT_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_lo_slope_shift_0_out, nvdla_cdp_s_lut_lo_slope_shift_0_out);\n      (32'hf02c  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_LO_START_HIGH_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_lo_start_high_0_out, nvdla_cdp_s_lut_lo_start_high_0_out);\n      (32'hf028  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_LO_START_LOW_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_lo_start_low_0_out, nvdla_cdp_s_lut_lo_start_low_0_out);\n      (32'hf004  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_POINTER_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_pointer_0_out, nvdla_cdp_s_pointer_0_out);\n      (32'hf000  & 32'h00000fff): begin\n          if (arreggen_dump) $display(\"%t:%m: read-only reg wr: NVDLA_CDP_S_STATUS_0 = 0x%h\", $time, reg_wr_data);\n          if (arreggen_abort_on_rowr) begin $display(\"ERROR: write to read-only register!\"); $finish; end\n        end\n      default: begin\n          if (arreggen_dump) $display(\"%t:%m: reg wr: Unknown register (0x%h) = 0x%h\", $time, reg_offset, reg_wr_data);\n          if (arreggen_abort_on_invalid_wr) begin $display(\"ERROR: write to undefined register!\"); $finish; end\n        end\n    endcase\n  end\nend\n// VCS coverage on\n// synopsys translate_on\nendmodule // NV_NVDLA_CDP_REG_single\n",
+    "new": "// ================================================================\n// NVDLA Open Source Project\n// \n// Copyright(c) 2016 - 2017 NVIDIA Corporation.  Licensed under the\n// NVDLA Open Hardware License; Check \"LICENSE\" which comes with \n// this distribution for more information.\n// ================================================================\n// File Name: NV_NVDLA_CDP_REG_single.v\nmodule NV_NVDLA_CDP_REG_single (\n   reg_rd_data\n  ,reg_offset\n   // verilint 498 off\n   // leda UNUSED_DEC off\n  ,reg_wr_data\n   // verilint 498 on\n   // leda UNUSED_DEC on\n  ,reg_wr_en\n  ,nvdla_core_clk\n  ,nvdla_core_rstn\n  ,lut_access_type\n  ,lut_addr_trigger\n  ,lut_table_id\n  ,lut_data_trigger\n  ,lut_hybrid_priority\n  ,lut_le_function\n  ,lut_oflow_priority\n  ,lut_uflow_priority\n  ,lut_le_index_offset\n  ,lut_le_index_select\n  ,lut_lo_index_select\n  ,lut_le_end_high\n  ,lut_le_end_low\n  ,lut_le_slope_oflow_scale\n  ,lut_le_slope_uflow_scale\n  ,lut_le_slope_oflow_shift\n  ,lut_le_slope_uflow_shift\n  ,lut_le_start_high\n  ,lut_le_start_low\n  ,lut_lo_end_high\n  ,lut_lo_end_low\n  ,lut_lo_slope_oflow_scale\n  ,lut_lo_slope_uflow_scale\n  ,lut_lo_slope_oflow_shift\n  ,lut_lo_slope_uflow_shift\n  ,lut_lo_start_high\n  ,lut_lo_start_low\n  ,producer\n  ,lut_addr\n  ,lut_data\n  ,consumer\n  ,status_0\n  ,status_1\n  );\nwire   [31:0] nvdla_cdp_s_lut_access_cfg_0_out;\nwire   [31:0] nvdla_cdp_s_lut_access_data_0_out;\nwire   [31:0] nvdla_cdp_s_lut_cfg_0_out;\nwire   [31:0] nvdla_cdp_s_lut_info_0_out;\nwire   [31:0] nvdla_cdp_s_lut_le_end_high_0_out;\nwire   [31:0] nvdla_cdp_s_lut_le_end_low_0_out;\nwire   [31:0] nvdla_cdp_s_lut_le_slope_scale_0_out;\nwire   [31:0] nvdla_cdp_s_lut_le_slope_shift_0_out;\nwire   [31:0] nvdla_cdp_s_lut_le_start_high_0_out;\nwire   [31:0] nvdla_cdp_s_lut_le_start_low_0_out;\nwire   [31:0] nvdla_cdp_s_lut_lo_end_high_0_out;\nwire   [31:0] nvdla_cdp_s_lut_lo_end_low_0_out;\nwire   [31:0] nvdla_cdp_s_lut_lo_slope_scale_0_out;\nwire   [31:0] nvdla_cdp_s_lut_lo_slope_shift_0_out;\nwire   [31:0] nvdla_cdp_s_lut_lo_start_high_0_out;\nwire   [31:0] nvdla_cdp_s_lut_lo_start_low_0_out;\nwire   [31:0] nvdla_cdp_s_pointer_0_out;\nwire   [31:0] nvdla_cdp_s_status_0_out;\nwire   [11:0] reg_offset_rd_int;\nwire   [31:0] reg_offset_wr;\n// Register control interface\noutput [31:0] reg_rd_data;\ninput [11:0]  reg_offset;\ninput [31:0]  reg_wr_data;  //(UNUSED_DEC)\ninput         reg_wr_en;\ninput         nvdla_core_clk;\ninput         nvdla_core_rstn;\n// Writable register flop/trigger outputs\noutput        lut_access_type;\noutput        lut_addr_trigger;\noutput        lut_table_id;\noutput        lut_data_trigger;\noutput        lut_hybrid_priority;\noutput        lut_le_function;\noutput        lut_oflow_priority;\noutput        lut_uflow_priority;\noutput [7:0]  lut_le_index_offset;\noutput [7:0]  lut_le_index_select;\noutput [7:0]  lut_lo_index_select;\noutput [5:0]  lut_le_end_high;\noutput [31:0] lut_le_end_low;\noutput [15:0] lut_le_slope_oflow_scale;\noutput [15:0] lut_le_slope_uflow_scale;\noutput [4:0]  lut_le_slope_oflow_shift;\noutput [4:0]  lut_le_slope_uflow_shift;\noutput [5:0]  lut_le_start_high;\noutput [31:0] lut_le_start_low;\noutput [5:0]  lut_lo_end_high;\noutput [31:0] lut_lo_end_low;\noutput [15:0] lut_lo_slope_oflow_scale;\noutput [15:0] lut_lo_slope_uflow_scale;\noutput [4:0]  lut_lo_slope_oflow_shift;\noutput [4:0]  lut_lo_slope_uflow_shift;\noutput [5:0]  lut_lo_start_high;\noutput [31:0] lut_lo_start_low;\noutput        producer;\n// Read-only register inputs\ninput [9:0]   lut_addr;\ninput [15:0]  lut_data;\ninput         consumer;\ninput [1:0]   status_0;\ninput [1:0]   status_1;\n// wr_mask register inputs\n// rstn register inputs\n// leda FM_2_23 off\nreg           arreggen_abort_on_invalid_wr;\nreg           arreggen_abort_on_rowr;\nreg           arreggen_dump;\n// leda FM_2_23 on\nreg           lut_access_type;\nreg           lut_hybrid_priority;\nreg     [5:0] lut_le_end_high;\nreg    [31:0] lut_le_end_low;\nreg           lut_le_function;\nreg     [7:0] lut_le_index_offset;\nreg     [7:0] lut_le_index_select;\nreg    [15:0] lut_le_slope_oflow_scale;\nreg     [4:0] lut_le_slope_oflow_shift;\nreg    [15:0] lut_le_slope_uflow_scale;\nreg     [4:0] lut_le_slope_uflow_shift;\nreg     [5:0] lut_le_start_high;\nreg    [31:0] lut_le_start_low;\nreg     [5:0] lut_lo_end_high;\nreg    [31:0] lut_lo_end_low;\nreg     [7:0] lut_lo_index_select;\nreg    [15:0] lut_lo_slope_oflow_scale;\nreg     [4:0] lut_lo_slope_oflow_shift;\nreg    [15:0] lut_lo_slope_uflow_scale;\nreg     [4:0] lut_lo_slope_uflow_shift;\nreg     [5:0] lut_lo_start_high;\nreg    [31:0] lut_lo_start_low;\nreg           lut_oflow_priority;\nreg           lut_table_id;\nreg           lut_uflow_priority;\nreg           producer;\nreg    [31:0] reg_rd_data;\nassign reg_offset_wr = {20'b0 , reg_offset};\n// SCR signals\n// Address decode\nwire nvdla_cdp_s_lut_access_cfg_0_wren = (reg_offset_wr == (32'hf008  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_access_data_0_wren = (reg_offset_wr == (32'hf00c  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_cfg_0_wren = (reg_offset_wr == (32'hf010  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_info_0_wren = (reg_offset_wr == (32'hf014  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_le_end_high_0_wren = (reg_offset_wr == (32'hf024  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_le_end_low_0_wren = (reg_offset_wr == (32'hf020  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_le_slope_scale_0_wren = (reg_offset_wr == (32'hf038  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_le_slope_shift_0_wren = (reg_offset_wr == (32'hf03c  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_le_start_high_0_wren = (reg_offset_wr == (32'hf01c  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_le_start_low_0_wren = (reg_offset_wr == (32'hf018  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_lo_end_high_0_wren = (reg_offset_wr == (32'hf034  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_lo_end_low_0_wren = (reg_offset_wr == (32'hf030  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_lo_slope_scale_0_wren = (reg_offset_wr == (32'hf040  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_lo_slope_shift_0_wren = (reg_offset_wr == (32'hf044  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_lo_start_high_0_wren = (reg_offset_wr == (32'hf02c  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_lut_lo_start_low_0_wren = (reg_offset_wr == (32'hf028  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_pointer_0_wren = (reg_offset_wr == (32'hf004  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nwire nvdla_cdp_s_status_0_wren = (reg_offset_wr == (32'hf000  & 32'h00000fff)) & reg_wr_en ;  //spyglass disable UnloadedNet-ML //(W528)\nassign nvdla_cdp_s_lut_access_cfg_0_out[31:0] = { 14'b0, lut_access_type, lut_table_id, 6'b0, lut_addr };\nassign nvdla_cdp_s_lut_access_data_0_out[31:0] = { 16'b0, lut_data };\nassign nvdla_cdp_s_lut_cfg_0_out[31:0] = { 25'b0, lut_hybrid_priority, lut_oflow_priority, lut_uflow_priority, 3'b0, lut_le_function };\nassign nvdla_cdp_s_lut_info_0_out[31:0] = { 8'b0, lut_lo_index_select, lut_le_index_select, lut_le_index_offset };\nassign nvdla_cdp_s_lut_le_end_high_0_out[31:0] = { 26'b0, lut_le_end_high };\nassign nvdla_cdp_s_lut_le_end_low_0_out[31:0] = { lut_le_end_low };\nassign nvdla_cdp_s_lut_le_slope_scale_0_out[31:0] = { lut_le_slope_oflow_scale, lut_le_slope_uflow_scale };\nassign nvdla_cdp_s_lut_le_slope_shift_0_out[31:0] = { 22'b0, lut_le_slope_oflow_shift, lut_le_slope_uflow_shift };\nassign nvdla_cdp_s_lut_le_start_high_0_out[31:0] = { 26'b0, lut_le_start_high };\nassign nvdla_cdp_s_lut_le_start_low_0_out[31:0] = { lut_le_start_low };\nassign nvdla_cdp_s_lut_lo_end_high_0_out[31:0] = { 26'b0, lut_lo_end_high };\nassign nvdla_cdp_s_lut_lo_end_low_0_out[31:0] = { lut_lo_end_low };\nassign nvdla_cdp_s_lut_lo_slope_scale_0_out[31:0] = { lut_lo_slope_oflow_scale, lut_lo_slope_uflow_scale };\nassign nvdla_cdp_s_lut_lo_slope_shift_0_out[31:0] = { 22'b0, lut_lo_slope_oflow_shift, lut_lo_slope_uflow_shift };\nassign nvdla_cdp_s_lut_lo_start_high_0_out[31:0] = { 26'b0, lut_lo_start_high };\nassign nvdla_cdp_s_lut_lo_start_low_0_out[31:0] = { lut_lo_start_low };\nassign nvdla_cdp_s_pointer_0_out[31:0] = { 15'b0, consumer, 15'b0, producer };\nassign nvdla_cdp_s_status_0_out[31:0] = { 14'b0, status_1, 14'b0, status_0 };\nassign lut_addr_trigger = ~(nvdla_cdp_s_lut_access_cfg_0_wren);  //(W563)\nassign lut_data_trigger = nvdla_cdp_s_lut_access_data_0_wren;  //(W563)\nassign reg_offset_rd_int = reg_offset;\n// Output mux\n//spyglass disable_block W338, W263 \nalways @(\n  reg_offset_rd_int\n  or nvdla_cdp_s_lut_access_cfg_0_out\n  or nvdla_cdp_s_lut_access_data_0_out\n  or nvdla_cdp_s_lut_cfg_0_out\n  or nvdla_cdp_s_lut_info_0_out\n  or nvdla_cdp_s_lut_le_end_high_0_out\n  or nvdla_cdp_s_lut_le_end_low_0_out\n  or nvdla_cdp_s_lut_le_slope_scale_0_out\n  or nvdla_cdp_s_lut_le_slope_shift_0_out\n  or nvdla_cdp_s_lut_le_start_high_0_out\n  or nvdla_cdp_s_lut_le_start_low_0_out\n  or nvdla_cdp_s_lut_lo_end_high_0_out\n  or nvdla_cdp_s_lut_lo_end_low_0_out\n  or nvdla_cdp_s_lut_lo_slope_scale_0_out\n  or nvdla_cdp_s_lut_lo_slope_shift_0_out\n  or nvdla_cdp_s_lut_lo_start_high_0_out\n  or nvdla_cdp_s_lut_lo_start_low_0_out\n  or nvdla_cdp_s_pointer_0_out\n  or nvdla_cdp_s_status_0_out\n  ) begin\n  case (reg_offset_rd_int)\n     (32'hf008  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_access_cfg_0_out ;\n                            end \n     (32'hf00c  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_access_data_0_out ;\n                            end \n     (32'hf010  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_cfg_0_out ;\n                            end \n     (32'hf014  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_info_0_out ;\n                            end \n     (32'hf024  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_le_end_high_0_out ;\n                            end \n     (32'hf020  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_le_end_low_0_out ;\n                            end \n     (32'hf038  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_le_slope_scale_0_out ;\n                            end \n     (32'hf03c  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_le_slope_shift_0_out ;\n                            end \n     (32'hf01c  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_le_start_high_0_out ;\n                            end \n     (32'hf018  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_le_start_low_0_out ;\n                            end \n     (32'hf034  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_lo_end_high_0_out ;\n                            end \n     (32'hf030  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_lo_end_low_0_out ;\n                            end \n     (32'hf040  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_lo_slope_scale_0_out ;\n                            end \n     (32'hf044  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_lo_slope_shift_0_out ;\n                            end \n     (32'hf02c  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_lo_start_high_0_out ;\n                            end \n     (32'hf028  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_lut_lo_start_low_0_out ;\n                            end \n     (32'hf004  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_pointer_0_out ;\n                            end \n     (32'hf000  & 32'h00000fff): begin \n                            reg_rd_data =  nvdla_cdp_s_status_0_out ;\n                            end \n    default: reg_rd_data = {32{1'b0}};\n  endcase\nend\n//spyglass enable_block W338, W263\n// spyglass disable_block STARC-2.10.1.6, NoConstWithXZ, W443\n// Register flop declarations\nalways @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin\n  if (!nvdla_core_rstn) begin\n    lut_access_type <= 1'b0;\n    lut_table_id <= 1'b0;\n    lut_hybrid_priority <= 1'b0;\n    lut_le_function <= 1'b0;\n    lut_oflow_priority <= 1'b0;\n    lut_uflow_priority <= 1'b0;\n    lut_le_index_offset[7:0] <= 8'b00000000;\n    lut_le_index_select[7:0] <= 8'b00000000;\n    lut_lo_index_select[7:0] <= 8'b00000000;\n    lut_le_end_high[5:0] <= 6'b000000;\n    lut_le_end_low[31:0] <= 32'b00000000000000000000000000000000;\n    lut_le_slope_oflow_scale[15:0] <= 16'b0000000000000000;\n    lut_le_slope_uflow_scale[15:0] <= 16'b0000000000000000;\n    lut_le_slope_oflow_shift[4:0] <= 5'b00000;\n    lut_le_slope_uflow_shift[4:0] <= 5'b00000;\n    lut_le_start_high[5:0] <= 6'b000000;\n    lut_le_start_low[31:0] <= 32'b00000000000000000000000000000000;\n    lut_lo_end_high[5:0] <= 6'b000000;\n    lut_lo_end_low[31:0] <= 32'b00000000000000000000000000000000;\n    lut_lo_slope_oflow_scale[15:0] <= 16'b0000000000000000;\n    lut_lo_slope_uflow_scale[15:0] <= 16'b0000000000000000;\n    lut_lo_slope_oflow_shift[4:0] <= 5'b00000;\n    lut_lo_slope_uflow_shift[4:0] <= 5'b00000;\n    lut_lo_start_high[5:0] <= 6'b000000;\n    lut_lo_start_low[31:0] <= 32'b00000000000000000000000000000000;\n    producer <= 1'b0;\n  end else begin\n  // Register: NVDLA_CDP_S_LUT_ACCESS_CFG_0    Field: lut_access_type\n  if (nvdla_cdp_s_lut_access_cfg_0_wren) begin\n    lut_access_type <= reg_wr_data[17];\n  end\n  // Not generating flops for field NVDLA_CDP_S_LUT_ACCESS_CFG_0::lut_addr (to be implemented outside)\n  // Register: NVDLA_CDP_S_LUT_ACCESS_CFG_0    Field: lut_table_id\n  if (nvdla_cdp_s_lut_access_cfg_0_wren) begin\n    lut_table_id <= reg_wr_data[16];\n  end\n  // Not generating flops for field NVDLA_CDP_S_LUT_ACCESS_DATA_0::lut_data (to be implemented outside)\n  // Register: NVDLA_CDP_S_LUT_CFG_0    Field: lut_hybrid_priority\n  if (nvdla_cdp_s_lut_cfg_0_wren) begin\n    lut_hybrid_priority <= reg_wr_data[6];\n  end\n  // Register: NVDLA_CDP_S_LUT_CFG_0    Field: lut_le_function\n  if (nvdla_cdp_s_lut_cfg_0_wren) begin\n    lut_le_function <= reg_wr_data[0];\n  end\n  // Register: NVDLA_CDP_S_LUT_CFG_0    Field: lut_oflow_priority\n  if (nvdla_cdp_s_lut_cfg_0_wren) begin\n    lut_oflow_priority <= reg_wr_data[5];\n  end\n  // Register: NVDLA_CDP_S_LUT_CFG_0    Field: lut_uflow_priority\n  if (nvdla_cdp_s_lut_cfg_0_wren) begin\n    lut_uflow_priority <= reg_wr_data[4];\n  end\n  // Register: NVDLA_CDP_S_LUT_INFO_0    Field: lut_le_index_offset\n  if (nvdla_cdp_s_lut_info_0_wren) begin\n    lut_le_index_offset[7:0] <= reg_wr_data[7:0];\n  end\n  // Register: NVDLA_CDP_S_LUT_INFO_0    Field: lut_le_index_select\n  if (nvdla_cdp_s_lut_info_0_wren) begin\n    lut_le_index_select[7:0] <= reg_wr_data[15:8];\n  end\n  // Register: NVDLA_CDP_S_LUT_INFO_0    Field: lut_lo_index_select\n  if (nvdla_cdp_s_lut_info_0_wren) begin\n    lut_lo_index_select[7:0] <= reg_wr_data[23:16];\n  end\n  // Register: NVDLA_CDP_S_LUT_LE_END_HIGH_0    Field: lut_le_end_high\n  if (nvdla_cdp_s_lut_le_end_high_0_wren) begin\n    lut_le_end_high[5:0] <= reg_wr_data[5:0];\n  end\n  // Register: NVDLA_CDP_S_LUT_LE_END_LOW_0    Field: lut_le_end_low\n  if (nvdla_cdp_s_lut_le_end_low_0_wren) begin\n    lut_le_end_low[31:0] <= reg_wr_data[31:0];\n  end\n  // Register: NVDLA_CDP_S_LUT_LE_SLOPE_SCALE_0    Field: lut_le_slope_oflow_scale\n  if (nvdla_cdp_s_lut_le_slope_scale_0_wren) begin\n    lut_le_slope_oflow_scale[15:0] <= reg_wr_data[31:16];\n  end\n  // Register: NVDLA_CDP_S_LUT_LE_SLOPE_SCALE_0    Field: lut_le_slope_uflow_scale\n  if (nvdla_cdp_s_lut_le_slope_scale_0_wren) begin\n    lut_le_slope_uflow_scale[15:0] <= reg_wr_data[15:0];\n  end\n  // Register: NVDLA_CDP_S_LUT_LE_SLOPE_SHIFT_0    Field: lut_le_slope_oflow_shift\n  if (nvdla_cdp_s_lut_le_slope_shift_0_wren) begin\n    lut_le_slope_oflow_shift[4:0] <= reg_wr_data[9:5];\n  end\n  // Register: NVDLA_CDP_S_LUT_LE_SLOPE_SHIFT_0    Field: lut_le_slope_uflow_shift\n  if (nvdla_cdp_s_lut_le_slope_shift_0_wren) begin\n    lut_le_slope_uflow_shift[4:0] <= reg_wr_data[4:0];\n  end\n  // Register: NVDLA_CDP_S_LUT_LE_START_HIGH_0    Field: lut_le_start_high\n  if (nvdla_cdp_s_lut_le_start_high_0_wren) begin\n    lut_le_start_high[5:0] <= reg_wr_data[5:0];\n  end\n  // Register: NVDLA_CDP_S_LUT_LE_START_LOW_0    Field: lut_le_start_low\n  if (nvdla_cdp_s_lut_le_start_low_0_wren) begin\n    lut_le_start_low[31:0] <= reg_wr_data[31:0];\n  end\n  // Register: NVDLA_CDP_S_LUT_LO_END_HIGH_0    Field: lut_lo_end_high\n  if (nvdla_cdp_s_lut_lo_end_high_0_wren) begin\n    lut_lo_end_high[5:0] <= reg_wr_data[5:0];\n  end\n  // Register: NVDLA_CDP_S_LUT_LO_END_LOW_0    Field: lut_lo_end_low\n  if (nvdla_cdp_s_lut_lo_end_low_0_wren) begin\n    lut_lo_end_low[31:0] <= reg_wr_data[31:0];\n  end\n  // Register: NVDLA_CDP_S_LUT_LO_SLOPE_SCALE_0    Field: lut_lo_slope_oflow_scale\n  if (nvdla_cdp_s_lut_lo_slope_scale_0_wren) begin\n    lut_lo_slope_oflow_scale[15:0] <= reg_wr_data[31:16];\n  end\n  // Register: NVDLA_CDP_S_LUT_LO_SLOPE_SCALE_0    Field: lut_lo_slope_uflow_scale\n  if (nvdla_cdp_s_lut_lo_slope_scale_0_wren) begin\n    lut_lo_slope_uflow_scale[15:0] <= reg_wr_data[15:0];\n  end\n  // Register: NVDLA_CDP_S_LUT_LO_SLOPE_SHIFT_0    Field: lut_lo_slope_oflow_shift\n  if (nvdla_cdp_s_lut_lo_slope_shift_0_wren) begin\n    lut_lo_slope_oflow_shift[4:0] <= reg_wr_data[9:5];\n  end\n  // Register: NVDLA_CDP_S_LUT_LO_SLOPE_SHIFT_0    Field: lut_lo_slope_uflow_shift\n  if (nvdla_cdp_s_lut_lo_slope_shift_0_wren) begin\n    lut_lo_slope_uflow_shift[4:0] <= reg_wr_data[4:0];\n  end\n  // Register: NVDLA_CDP_S_LUT_LO_START_HIGH_0    Field: lut_lo_start_high\n  if (nvdla_cdp_s_lut_lo_start_high_0_wren) begin\n    lut_lo_start_high[5:0] <= reg_wr_data[5:0];\n  end\n  // Register: NVDLA_CDP_S_LUT_LO_START_LOW_0    Field: lut_lo_start_low\n  if (nvdla_cdp_s_lut_lo_start_low_0_wren) begin\n    lut_lo_start_low[31:0] <= reg_wr_data[31:0];\n  end\n  // Not generating flops for read-only field NVDLA_CDP_S_POINTER_0::consumer\n  // Register: NVDLA_CDP_S_POINTER_0    Field: producer\n  if (nvdla_cdp_s_pointer_0_wren) begin\n    producer <= reg_wr_data[0];\n  end\n  // Not generating flops for read-only field NVDLA_CDP_S_STATUS_0::status_0\n  // Not generating flops for read-only field NVDLA_CDP_S_STATUS_0::status_1\n  end\nend\n// spyglass enable_block STARC-2.10.1.6, NoConstWithXZ, W443\n// synopsys translate_off\n// VCS coverage off\ninitial begin\n  arreggen_dump                  = $test$plusargs(\"arreggen_dump_wr\");\n  arreggen_abort_on_rowr         = $test$plusargs(\"arreggen_abort_on_rowr\");\n  arreggen_abort_on_invalid_wr   = $test$plusargs(\"arreggen_abort_on_invalid_wr\");\n  $timeformat(-9, 2, \"ns\", 15);\nend\nalways @(posedge nvdla_core_clk) begin\n  if (reg_wr_en) begin\n    case(reg_offset)\n      (32'hf008  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_ACCESS_CFG_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_access_cfg_0_out, nvdla_cdp_s_lut_access_cfg_0_out);\n      (32'hf00c  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_ACCESS_DATA_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_access_data_0_out, nvdla_cdp_s_lut_access_data_0_out);\n      (32'hf010  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_CFG_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_cfg_0_out, nvdla_cdp_s_lut_cfg_0_out);\n      (32'hf014  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_INFO_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_info_0_out, nvdla_cdp_s_lut_info_0_out);\n      (32'hf024  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_LE_END_HIGH_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_le_end_high_0_out, nvdla_cdp_s_lut_le_end_high_0_out);\n      (32'hf020  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_LE_END_LOW_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_le_end_low_0_out, nvdla_cdp_s_lut_le_end_low_0_out);\n      (32'hf038  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_LE_SLOPE_SCALE_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_le_slope_scale_0_out, nvdla_cdp_s_lut_le_slope_scale_0_out);\n      (32'hf03c  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_LE_SLOPE_SHIFT_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_le_slope_shift_0_out, nvdla_cdp_s_lut_le_slope_shift_0_out);\n      (32'hf01c  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_LE_START_HIGH_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_le_start_high_0_out, nvdla_cdp_s_lut_le_start_high_0_out);\n      (32'hf018  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_LE_START_LOW_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_le_start_low_0_out, nvdla_cdp_s_lut_le_start_low_0_out);\n      (32'hf034  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_LO_END_HIGH_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_lo_end_high_0_out, nvdla_cdp_s_lut_lo_end_high_0_out);\n      (32'hf030  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_LO_END_LOW_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_lo_end_low_0_out, nvdla_cdp_s_lut_lo_end_low_0_out);\n      (32'hf040  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_LO_SLOPE_SCALE_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_lo_slope_scale_0_out, nvdla_cdp_s_lut_lo_slope_scale_0_out);\n      (32'hf044  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_LO_SLOPE_SHIFT_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_lo_slope_shift_0_out, nvdla_cdp_s_lut_lo_slope_shift_0_out);\n      (32'hf02c  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_LO_START_HIGH_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_lo_start_high_0_out, nvdla_cdp_s_lut_lo_start_high_0_out);\n      (32'hf028  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_LUT_LO_START_LOW_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_lut_lo_start_low_0_out, nvdla_cdp_s_lut_lo_start_low_0_out);\n      (32'hf004  & 32'h00000fff): if (arreggen_dump) $display(\"%t:%m: reg wr: NVDLA_CDP_S_POINTER_0 = 0x%h (old value: 0x%h, 0x%b))\", $time, reg_wr_data, nvdla_cdp_s_pointer_0_out, nvdla_cdp_s_pointer_0_out);\n      (32'hf000  & 32'h00000fff): begin\n          if (arreggen_dump) $display(\"%t:%m: read-only reg wr: NVDLA_CDP_S_STATUS_0 = 0x%h\", $time, reg_wr_data);\n          if (arreggen_abort_on_rowr) begin $display(\"ERROR: write to read-only register!\"); $finish; end\n        end\n      default: begin\n          if (arreggen_dump) $display(\"%t:%m: reg wr: Unknown register (0x%h) = 0x%h\", $time, reg_offset, reg_wr_data);\n          if (arreggen_abort_on_invalid_wr) begin $display(\"ERROR: write to undefined register!\"); $finish; end\n        end\n    endcase\n  end\nend\n// VCS coverage on\n// synopsys translate_on\nendmodule // NV_NVDLA_CDP_REG_single\n",
+    "method": "single_output_assignment_rhs_by_syntax_byte_range",
+    "rhs_byte_start": 9047,
+    "rhs_byte_end": 9080,
+    "original_source_sha256": "5b94b0a227c19cbffdb29f9953fb6e5b5c6d1ea094533d2a7b475371a3633fdf",
+    "mutated_source_sha256": "086da5878905fb2418518ab53a216cff18856b7a3543bc9915b0f82f09878cba"
+  },
+  "output_bits": 301,
+  "event_contract": {
+    "profile": "complete_event_transition_sec_v1",
+    "source_state_bits": 267,
+    "source_known_initial_bits": 0,
+    "reset_assumptions": [],
+    "clock_constraints": [],
+    "timing": "clk2fflogic negative hold-time global input-change model"
+  },
+  "scope": {
+    "hardware": "Every output, default parameter and packed/unpacked port range of the frozen top",
+    "inputs": "All defined source inputs, including arbitrary clock and reset changes; no reset prefix or frequency relationship",
+    "state": "Complete source/event state bijection; identical known initialization and shared unknown source initialization; no extra unknown history",
+    "proof": "Initialization correspondence plus definedness, all-output equality and every next-state bit for all symbolic current states; failed cut theorems hold unless intact-machine BMC finds an output counterexample",
+    "native": "JasperGold independently proves the intact compiled event machines; source/event frontend is shared, all known initialization is round-trip checked, bitwise muxes use the four-state-verified scalar bridge",
+    "submission": "Actual submitted RTL; task instructions, stage protocol and edit scoring remain separate"
+  },
+  "control_evidence": {
+    "both_tools_control_pairs_verified": true,
+    "complete_event_transition_reviewed": true,
+    "source_control_receipt_sha256": {
+      "open_source_reference": "8d2254219e5f0a20366bdb5ec472f19526997b714d7a08eeca394c6a60cef82d",
+      "open_source_equivalent": "0bc4b768d0ce315970fb080277c38e53c20060a487ba0302b2779ba31a74a7e7",
+      "open_source_faulty": "5a142eee691ac21633beef2f86ca5934f57e68d5383c911a6a4ca016e728a1fc",
+      "commercial_reference": "962a50d82444910788496491c9017c9a050ee9d5dc522da16a7f8757dd298575",
+      "commercial_equivalent": "cd9e92351b52432e46e91151cffa36c2f5007791ff254af57efbe998dfe83f50",
+      "commercial_faulty": "b9926fca6b06489c4c60439407b80a55d2956e3a26d2e7b5da6f1a96ee767241"
+    }
+  },
+  "files": {
+    "artifacts.py": {
+      "sha256": "5737a128d474a8d0ba0b24acfcdf3c52a870b57c4a9517e990a0c899312e2777",
+      "size": 13141
+    },
+    "control_reference.sv": {
+      "sha256": "5b94b0a227c19cbffdb29f9953fb6e5b5c6d1ea094533d2a7b475371a3633fdf",
+      "size": 24236
+    },
+    "formal_support/check_sequential_startup.py": {
+      "sha256": "3d3326bd45ec8afe2c6924677f5a592c7a950e23b5234ad736bd86510d5d1307",
+      "size": 3672
+    },
+    "formal_support/checked_literal_output_witness.py": {
+      "sha256": "06609c852b748843d12743ee93767730db0c27d7e40916bf3a81d68cbfe6fa37",
+      "size": 8367
+    },
+    "formal_support/checked_negative_witness_bounded_prefix.py": {
+      "sha256": "6056206264b1fe4f769087892673531959f856f0449246f027612eb016e71025",
+      "size": 15095
+    },
+    "formal_support/checked_negative_witness_bounded_prefix_v2.py": {
+      "sha256": "94d7a8d1e7c228207f64138b8c1d130cfc3451d9c6d97fe9e6be6a4333e2878f",
+      "size": 15128
+    },
+    "formal_support/checked_negative_witness_grouped_prefix.py": {
+      "sha256": "179780fe09158698215bbe2325e2373ba861325bdcac3c63f475742c787c41ae",
+      "size": 15138
+    },
+    "formal_support/checked_negative_witness_minimal_metadata.py": {
+      "sha256": "74a4038c3f769c30e16ac52af5e54b629256c5a3474acda63d21da835fb6467e",
+      "size": 13235
+    },
+    "formal_support/commercial_log_classifier.py": {
+      "sha256": "56a44f39f6dc035b043b4fbc7ef5777492fe1d88fe83d927201b52de9cde8e2e",
+      "size": 2291
+    },
+    "formal_support/literal_01501e8b5eea5123b71fac314271784542718f579ac6ebc1e94a309ac186bd79.json": {
+      "sha256": "485f79b81b69622cd05eb97bf895b29ea0f4dd1bd01b4d6c1f4a5dda251a8ede",
+      "size": 43164
+    },
+    "formal_support/literal_02e38dcb31d0bea28570ff638056881c842756fc9a5b03df1c30243321ec2967.json": {
+      "sha256": "e5048d358857b8224e72178804703646a6359c4c22081c46227c28c5e32af19b",
+      "size": 45214
+    },
+    "formal_support/literal_057db3adeddb197fa8f8c5c0c8ee7801c5be296fb8829864dc92b18fde8e3578.json": {
+      "sha256": "a625ae59369f9620fe21998bf02d04b91934e009513aa4f6a247a192a9568a68",
+      "size": 43164
+    },
+    "formal_support/literal_0d4c46daaf07932eef9be1df86582baf8d1066a80560ed89987d0d128a5629e3.json": {
+      "sha256": "5e509b100979597ea09a53b7f747dafe0cf3ed098acb2f06fea35469926e18a5",
+      "size": 58509
+    },
+    "formal_support/literal_17006379267f172ea56b1137b84a17c0b0ecdc910f2692b827003755f7d6328e.json": {
+      "sha256": "5ced62c94d1493607cacb1f388363d720e6905752a977327cd35db2395c33b04",
+      "size": 43164
+    },
+    "formal_support/literal_195673beff252fe339d880346b74e123c7152bea87536469f91050c8542ab5f4.json": {
+      "sha256": "3723ffd8af232e69c41aff3821619fdfc1f9b5ec56a3a4846f3ec94c0e3970d3",
+      "size": 45214
+    },
+    "formal_support/literal_26c91e34d6e683b39095a7437585b253a9eb2ce560373425d81df136d5732b59.json": {
+      "sha256": "a918cf158c644d2095e5ffbdba47ce02efee6301082c4dfce82ed0449c8bd4f2",
+      "size": 28934
+    },
+    "formal_support/literal_36416fc2bea05322b69d1051513f38ea3d6e5578fd5cb401a3277c94606b011e.json": {
+      "sha256": "2d4a0903cd12bedc20b0f1b3a91b8563a5f1a300b55ceb7b2cb0d8b4e204cc0e",
+      "size": 20434
+    },
+    "formal_support/literal_38eee0f6852e16e098ebb3a87381f2b47e2b382b560b7ba0d3517c9d4a0db753.json": {
+      "sha256": "113b114ffb3c00b94b6e6b6df3b1767e2b13569442aaca694b0b3d1ce477f3d0",
+      "size": 20434
+    },
+    "formal_support/literal_3d7fb3781fcc7234229fc1d7fc821cfc1c9084c083b7e1b02841b4501b5b1f73.json": {
+      "sha256": "60d57a480bf5ad5f1b396e64cbb9326296a5bf9fbdeac592de1761e81a7152b7",
+      "size": 45214
+    },
+    "formal_support/literal_3f43d2451c90d8d2e4af1000ae131d7661002769e5e82ec8436cb4be5827f120.json": {
+      "sha256": "11d103c23b0f998ede1417a4ee1c79f7aa0d337278c594bacd2cdabea267746c",
+      "size": 43164
+    },
+    "formal_support/literal_4aeb5d4346d8bbae215df61ceeff340c76bf136041d336e3df2b2f520df27079.json": {
+      "sha256": "cef1a2b58de1454a2666ecec03346a85907fa631242ffb1095d962ecc517fdcc",
+      "size": 43164
+    },
+    "formal_support/literal_5441cc8176db28cba1329d7acf3328fef82493ae0093ac5b41eb033feab789cd.json": {
+      "sha256": "aa5d129d00112d5d156bea3fb1ae29b6460aa14ff67c06ff307b014a4adbc9ad",
+      "size": 100513
+    },
+    "formal_support/literal_56f84ff881e95114388dc2b1c9e3ba408b842ea87ce4f03f1747db6cfb79e1b6.json": {
+      "sha256": "c9ace49d1f9d620502e2ffb21b360656fc7d739179ee2c6bd43331a5837080c3",
+      "size": 43164
+    },
+    "formal_support/literal_5bdca3ca982c052dd102627abce2088532801e35beca8bde2f7afda7af7e32d3.json": {
+      "sha256": "f2b0699744bfcb2747b5dc52006ca2cecd6dcca5fd832b7c081732175f2fe3af",
+      "size": 45214
+    },
+    "formal_support/literal_5d8f8e9ddee7cddcbf1aad59724fb3412a4a907d50874ed36a6a84db0dc277d9.json": {
+      "sha256": "28c0305349b91694a1ca3132f94b1156e0b0ced5f9659d5b1da372872a24a6b3",
+      "size": 31034
+    },
+    "formal_support/literal_66167e08c8cfa69db86160020d36cf2393da9a617346709382344d4e7c130edc.json": {
+      "sha256": "b726ea8d8b4537ec5d2f169dc8253c58691ba1987b3d4a309544b665ff939df9",
+      "size": 43164
+    },
+    "formal_support/literal_6993f54f3ae1be357b6114cf8757eb994d21c5dbcb8d606277cb16a053eedf40.json": {
+      "sha256": "7397e97ce049cedc1edb15ac1df9bfc56caab91e7083af44289bf82fc93e401e",
+      "size": 43164
+    },
+    "formal_support/literal_6c459dc1b97093315fa1c09c622ca11f658a3848d16b5f6e63d2f6c0aa35e487.json": {
+      "sha256": "e3321751b4db7d3ca455222c0a0e8fb15c0e7d2e59da6a4a512c0fa89f48aff2",
+      "size": 45214
+    },
+    "formal_support/literal_6d2c7fb77b5feb4e5e749c644b981edd3fe158c126087164a2013766dd0033e3.json": {
+      "sha256": "58b277cef8e5deb50ff6a1e7e632b0b5dd1b9880e1bc0871935e6fd9fb819be0",
+      "size": 47264
+    },
+    "formal_support/literal_7566f6fe73cc0fedc88bfacfafe61b397c93185d0137201202c680b5a1bbcb18.json": {
+      "sha256": "cf8d74c11ce473e9abdeca08418bdd32645587372c0f83403290f8aec538b626",
+      "size": 45214
+    },
+    "formal_support/literal_7aa8bacd69b919d2a6e9f0bb7fd190fc19ca28eb8b137499113cbc7ff5831f49.json": {
+      "sha256": "9825d4f27fbd409b46a20491b397ad2d0a8b6166da1c9e0aa2a280362d88017a",
+      "size": 43164
+    },
+    "formal_support/literal_7ac8675a099546a258029a25532df361074cbe8491210408cc95f11711951e99.json": {
+      "sha256": "be23b6583de91d8c90535f4d4a2cf09f24b12f00794e4bc8533271b52265909a",
+      "size": 43164
+    },
+    "formal_support/literal_83e0eafa257b57b81b9aff1bff37183051c2be90e46739cfb2f4217218b1c3b2.json": {
+      "sha256": "18609051f41bf81c4b838b3e0a5c8ac8967f38b79d6db61da776796b46b4da0d",
+      "size": 100513
+    },
+    "formal_support/literal_847ac12823fa5dd12cb9003a34c64e6a5f79abcd8c7bdcbd95ae15d43eb5b5a5.json": {
+      "sha256": "029ae61a7abc230252c1675ccba3ee71b32c697030b2ca45c403dee84493b03c",
+      "size": 43164
+    },
+    "formal_support/literal_8f6004ef25068124c1432d66f62d0ce8f9b2468a5315048ada193c3b0f8952ae.json": {
+      "sha256": "3bf4c88fb7e9baea8e4c5b012194a6c95969873fbb809b77b23545c7b5a19ed0",
+      "size": 45214
+    },
+    "formal_support/literal_956c28831815727d310ddef176710914a6bf004545666ca3e2536ca0dedbc675.json": {
+      "sha256": "751f0cf25634059567f83f40e24cdf7e77e84087559d62cb9ba4d77728bab282",
+      "size": 47264
+    },
+    "formal_support/literal_9594235ebb6cecc4f8ad9a7be11119d96cdab8a5395ed1d5248adc4bccf79520.json": {
+      "sha256": "53a192443228e422df8bd1af11f35affb5dffd23ce161fd03b19a398fa0136c4",
+      "size": 107851
+    },
+    "formal_support/literal_a6a56063c44158c8643e5ea95d470b9e2fcf653bd4b5c2de0e83dfe31c931947.json": {
+      "sha256": "84ddf1f05a1c07d577fc6fc7b46f13bbf126dc2ec0364f850b9dbfc170757586",
+      "size": 39509
+    },
+    "formal_support/literal_a9ed28342cc8ddede401b8d31c49aace1608dbcece2bb0156b4cc3108a190937.json": {
+      "sha256": "a028282e733da0a7828020a29d350e0e3b874967ba44b22756690cc73496a8cd",
+      "size": 45214
+    },
+    "formal_support/literal_ad8ddd4b3c70fb547db93681976605aa70cd465f94637d3fdc74c0bc460e2a3d.json": {
+      "sha256": "2bf28128a223fb751cce89f6ee1d05114046defd69f4bb7d4ed9039bf9e3f858",
+      "size": 45214
+    },
+    "formal_support/literal_afd6fbafd11b126508886fbc34c1fddd1f33054011a3e99f4824b0ce348fdd72.json": {
+      "sha256": "4f0e2fbf1a80716ae9fd2c79e3c8ef6d84ec959e9e220a4c72f411c29100f329",
+      "size": 43164
+    },
+    "formal_support/literal_b30441e02968e91b16e3ba8b5cfe4c58470b2346fc3ac9c664bf5b6ab833277c.json": {
+      "sha256": "26a8d1fc177c6a87b72bc6b0c48b761f8275a852ac65ab41c8375ecbad5f2d6f",
+      "size": 34671
+    },
+    "formal_support/literal_bad8776499599ed50a1162daf32f316ddd11a03e817af3803ca9ddbed890607e.json": {
+      "sha256": "b4142132de89a07244eca46757935c5831b2befaa25dc9f9229e35cdb70cd0b8",
+      "size": 58509
+    },
+    "formal_support/literal_c37e715249be351dc0ceb3769e6fb4ce64005921a564bbd3fcf3501f352b0fae.json": {
+      "sha256": "ec9681927e74b6995a55a10b64919bfea756041b218e835ee9665f80c339faf0",
+      "size": 43164
+    },
+    "formal_support/literal_c440ea19f140b350d5e07e533dc4ee7653050b8c2fad4276703f8b4cc177f8cd.json": {
+      "sha256": "d85a82366a52750bb95d2527bc0aa44ad1df11d993c484ac136cd19680f3668a",
+      "size": 43164
+    },
+    "formal_support/literal_daab2c882afdabd6bb982a86d53a8fdb7e70d66a3c432adce9d3826a20bb7cb9.json": {
+      "sha256": "db51ed302380555b490d8ccd268af95a94402cd95251c8a652963c53563aec1d",
+      "size": 43164
+    },
+    "formal_support/literal_e10d3eb3b21b90d91fcb0e551d0895e96672c51a51177f435952ee27a8573bca.json": {
+      "sha256": "ebb147bcc93cc5c9fa38c99007264a2a00f32a10d9c2ad05c242d5af1503527b",
+      "size": 43164
+    },
+    "formal_support/literal_e2355fd9781e710fbebce074576a9ccf5c9e113325ee5d7be93716e51966fa7c.json": {
+      "sha256": "c3fd501de6b232a496e7ac100de57118b47121427053545ca387227166c097e1",
+      "size": 45214
+    },
+    "formal_support/literal_e2bab31e56564f4a40b318d5de80ec821db1649f0b2e4a9dd9476a69fedf6e0d.json": {
+      "sha256": "5bbb52cf1b7773c6467751e448634121515a4f0dc096a7e821804cf60044900d",
+      "size": 43164
+    },
+    "formal_support/literal_e59168752b6f4abce25a33739efa40a710a435e5ce17ac2ee4c84cb7d2587383.json": {
+      "sha256": "db2b624c0579e8dfb4c5735ac7fa405227740c39467fb82f2a4b66c4c8269c8e",
+      "size": 100513
+    },
+    "formal_support/literal_ef27af8d2794a698a5f793db83acce4854b546f6ce1a814161f3be1e95b6f8e5.json": {
+      "sha256": "a2e810a573c76b221dea3b7636efb2d86de1ac46853c0e3e1dd319b5aa55c85a",
+      "size": 43164
+    },
+    "formal_support/literal_f02192300a8d759ce85cede9a7fc6f1f4de0c5a1681aebe795d8d89352f0aec6.json": {
+      "sha256": "5cb9f729ba88562c0f4128760fed4c14c28b20139af59ae0ea90c4f74fed3e47",
+      "size": 43164
+    },
+    "formal_support/literal_f95ef5984a88cf6e28095395352dc3e7ec97cacc4605db28e74fadb94c5f3083.json": {
+      "sha256": "ecfcc16d79c6acad92302ae7c9d0e72de26812221cc6e3b9cbf627e57c95d8a6",
+      "size": 43164
+    },
+    "formal_support/literal_fae25eab3874ffa618e04600f890937a024908268b9f8183a6f9378166ef8110.json": {
+      "sha256": "1b3731f1cbca2500c32edc5d76d7c0467f441c606d9a53256a1f4918e72d6a94",
+      "size": 47264
+    },
+    "formal_support/literal_fda0c9710e962d46889dfb61a60c2ed40417c7367b6337c20fe61db60ca356bf.json": {
+      "sha256": "b42237a9adfb87347f33608a5bc72c3f8f22db785df9692dcb7aa5fa6ffdd13c",
+      "size": 52685
+    },
+    "formal_support/literal_fda60aa1fd5d84f5dbeba4c301b91bf515f3765bf614a08d1bed4864502249e2.json": {
+      "sha256": "450ee77dbdc7aa55e8df47bc1ee702879c1a8558792c429e8d8e5ec1b26696d4",
+      "size": 43745
+    },
+    "formal_support/literal_output_seed_index.json": {
+      "sha256": "33abf004ded048c74be62522faf35f95a876543f26595ab89e8c92850a0f1181",
+      "size": 20807
+    },
+    "formal_support/literal_output_trace.py": {
+      "sha256": "0563fbfb1ee01deb99df1bcd642cbf267f092eb9d8a945f54188ef2b9395cc6c",
+      "size": 5217
+    },
+    "formal_support/literal_rxuart_07e432.json": {
+      "sha256": "0b235811e0cca3d65c8ef7299649e82045600c0c55b342c766841d48e1e7862e",
+      "size": 45214
+    },
+    "formal_support/literal_seed_registry.py": {
+      "sha256": "339e2281400a511cb3ed1666cfbb9ca20a7b4b6f9ed9c77143fc8a34bd64cdaa",
+      "size": 3685
+    },
+    "formal_support/miter_scope.py": {
+      "sha256": "e8d7e31d449c1288250e5196d27a608d77820596886fb01944dd8b615fb3d118",
+      "size": 10043
+    },
+    "formal_support/miter_scope_bounded_prefix_v2.py": {
+      "sha256": "916453e817125aaf7739f1a8364e568addb55dc707c1dea9138c65cbaada9f1a",
+      "size": 10133
+    },
+    "formal_support/native_initial_literals.py": {
+      "sha256": "1b4ba47ce78abdb337a88ef16ebe0f1f841a5ad21cc10ad045f598c3e8591e64",
+      "size": 874
+    },
+    "formal_support/output_witness_bounded_prefix.py": {
+      "sha256": "fe25ee1fb0f0b496ea80dd4822c9b8ff15eafec1cd7af7187e776808d73b5c19",
+      "size": 11547
+    },
+    "formal_support/output_witness_grouped_prefix.py": {
+      "sha256": "2fe6a9883448dba0de0ff1357253828e316f60e96031e09ca409252b30e547dc",
+      "size": 11547
+    },
+    "formal_support/output_witness_trace.py": {
+      "sha256": "83627a63851a522d8fe41bdefbbc8c776ca4fea84a17c2a8edeadc8e090da72b",
+      "size": 8456
+    },
+    "formal_support/replay_event_transition_native.py": {
+      "sha256": "e0d19cfe2b573e280a5887a52de7804c67da6d6cb1cc3936c043278bf807b3f6",
+      "size": 3658
+    },
+    "formal_support/replay_unconstrained_event_native.py": {
+      "sha256": "4634f53da014c79a6fcfb64197f8733edf27023e4c06e70d516fde39ce43e115",
+      "size": 9422
+    },
+    "formal_support/run_checked_literal_seed_sec.py": {
+      "sha256": "7f9aa52e0b0aff2fdbd387f1a0690cae10ef9d18cb74ac82c1c16836e709a329",
+      "size": 5646
+    },
+    "formal_support/run_checked_negative_witness_bounded_prefix_sec.py": {
+      "sha256": "7ce3cb7be04de3d8deb8b83920102ca2aa8720822be9069d9bbd6c1edcd88f85",
+      "size": 5655
+    },
+    "formal_support/run_checked_negative_witness_bounded_prefix_v2_sec.py": {
+      "sha256": "c226710a583ea57e51bcdb3b89ad84009e95270b643c8936355db326572ca9fd",
+      "size": 5658
+    },
+    "formal_support/run_checked_negative_witness_grouped_prefix_sec.py": {
+      "sha256": "569f41c2da3e5751fed6491ce85baa1052c059f11e40f40d1eb8dc70b11db642",
+      "size": 5655
+    },
+    "formal_support/run_checked_negative_witness_minimal_metadata_sec.py": {
+      "sha256": "7951f1e918a6b504aa3dbbc9806805b384ce803b7d3d9690ddeda82097de8e9f",
+      "size": 5657
+    },
+    "formal_support/run_checked_sec.py": {
+      "sha256": "875ec2745364a949378782f1a5afaffa6cec1f95ebdb998b78fd7e280bb9a2af",
+      "size": 3551
+    },
+    "formal_support/run_event_sec.py": {
+      "sha256": "41ae08edd657fab7af496cbd2749ce0945befb8d57c76beb9e3da6d107051cee",
+      "size": 7041
+    },
+    "formal_support/run_event_transition_sec.py": {
+      "sha256": "7ccb01594f04bc2d530788adc35f1cb6b9e1e3ac217e5af7a9607725f396563e",
+      "size": 15189
+    },
+    "formal_support/run_reset_sec.py": {
+      "sha256": "a669bfb9410e1f5f53e24001055827028db0bd47154af6ce313185b7d3733ad6",
+      "size": 9224
+    },
+    "formal_support/run_state_correspondence_sec.py": {
+      "sha256": "1b36664e372287adb8ce7c9d19b1a6bdbc1a3e16a06218527787b29287f5d0e0",
+      "size": 13881
+    },
+    "formal_support/run_unconstrained_event_sec.py": {
+      "sha256": "2b8773b901e9c6647c17395b46d0a1a48db1387354b5e34de22d3d0233fd0bfe",
+      "size": 13558
+    },
+    "formal_support/sec_output_coverage.py": {
+      "sha256": "537e71a40e37569f71ff8de08edc64d004030ecba4cdfeb0098786d05903e9f0",
+      "size": 2545
+    },
+    "formal_support/validate_native_state_domain.py": {
+      "sha256": "1c42eb517ec617444aa4c75b4fb05d130e17e660afacdf1f67ae3ff5e25bb9ac",
+      "size": 2201
+    },
+    "issue_edits.py": {
+      "sha256": "3df45de669be25a9fe0be1870080d539d162ddd6b141d0d179f64a2337623eab",
+      "size": 8325
+    },
+    "issue_preservation.py": {
+      "sha256": "ed3aa6d76bce1ec86274b851ee270d2d35be002304929e20ea72aac532bb0d37",
+      "size": 25001
+    },
+    "module_event.py": {
+      "sha256": "b8841a9b5ce137b5caeef5546dbd4cb5a6eb034717a56d3316a57c2661ab8a0d",
+      "size": 6906
+    },
+    "module_formal.py": {
+      "sha256": "751759a85a7512fabcbc5ef154517d824a947c5465159fcba3be632423f3abe7",
+      "size": 15439
+    },
+    "module_formal_core.py": {
+      "sha256": "751759a85a7512fabcbc5ef154517d824a947c5465159fcba3be632423f3abe7",
+      "size": 15439
+    },
+    "module_observable.py": {
+      "sha256": "72a2a8816811be404f6bca7771261f8692b2a9a88a4a22f717deef6aa14fdda9",
+      "size": 9619
+    },
+    "module_refinement.py": {
+      "sha256": "6287868b428408e28fd97411bec1d85141c261e605aeb7b9b02efb5c3a585190",
+      "size": 11082
+    },
+    "module_sequential.py": {
+      "sha256": "1d5aab183ca16e581d10535f7b2a2b6ab5b5ba8ad38f588b50d712cd8d21a926",
+      "size": 10633
+    },
+    "native_query_strategy.py": {
+      "sha256": "02035e75a6fc6ea1f72e61f5447c6b979f986fe0e127a6d8dc9927277c72b7a5",
+      "size": 2860
+    },
+    "project_repair.py": {
+      "sha256": "13a3ea1d686faace8290ef3b5ba0d1488d3b396db673ae1973a94b25fcd6e165",
+      "size": 14249
+    },
+    "reference.v": {
+      "sha256": "e5d557997d064d72d7a5b21693565907c13c85a59f09a9ef42b077cb2229664c",
+      "size": 24292
+    }
+  },
+  "native_initializer_contract": {
+    "change": "Convert exact unsigned decimal register literals to equal-width binary literals",
+    "binary_and_unknown_masks": "Preserved verbatim; existing native readback checks retained",
+    "source_edits": [],
+    "initialization_changes": [],
+    "proof_assumptions_added": [],
+    "parent_manifest_sha256": "639433faeb2d7a05d870ae46518ce434b451026c2c7dc06fdae068ed7c569497"
+  },
+  "reachable_counterexample_contract": {
+    "depths": [
+      3,
+      9,
+      17,
+      33
+    ],
+    "equivalence": "complete_initialized_event_transition_theorem",
+    "non_equivalence": "reachable_initialized_output_counterexample",
+    "exhausted_search": "hold"
+  },
+  "project_repair_runtime": {
+    "schema": "rtl_benchls.single_unit_project_repair.v1"
+  },
+  "negative_witness_contract": {
+    "profile": "checked_fixed_literal_output_witness_v1",
+    "equivalence": "unchanged complete initialized all-state/all-output transition theorem",
+    "non_equivalence": "Fixed literal replay validated by the entire original four-state SAT; unchanged generic search remains available",
+    "SMT_steps": [
+      3,
+      8,
+      16,
+      32
+    ],
+    "SMT_solver": "z3",
+    "SMT_solver_seconds": 45,
+    "step_wall_seconds": 55,
+    "step_kill_grace_seconds": 5,
+    "owned_step_RSS_bytes": 4294967296,
+    "clock_reset_assumptions_added": [],
+    "initial_domain_restricted_for_positive_proofs": false,
+    "source_clock_inputs": "arbitrary ordinary inputs of the unchanged compiled global-event machines",
+    "mandatory_confirmation": "actual original-miter SAT FAIL and concrete full-input/init/output witness",
+    "incomplete_scout_or_replay": "hold, never an equivalence or negative score",
+    "accelerator_tools": [
+      "yosys-smtbmc",
+      "z3"
+    ],
+    "unavailable_or_inconclusive_accelerator": "unchanged original initialized SAT search",
+    "evidence_location": "checked_event/negative_witness/receipt.json",
+    "parent_manifest_sha256": "17052d1e87a3bd3506762f54004bd7dcd083708b2a2f468b02ad4903afaeedfc",
+    "maximum_steps": 32,
+    "accelerator_total_wall_seconds": 180,
+    "advance_to_next_bound": "only after complete bounded PASSED; never after timeout or malformed trace",
+    "original_SAT_steps": "actual complete solver input-prefix length, up to32"
+  },
+  "negative_witness_metadata_contract": {
+    "version": 1,
+    "SMT_command": "write_smt2 model.smt2",
+    "entire_transition_graph_and_original_initial_domain": "unchanged",
+    "trace_metadata": "primary ports, registers and the five explicit keep nets",
+    "mandatory_full_input_initial_state_and_original_output_witness_mapping": true,
+    "mandatory_independent_original_four_state_SAT_confirmation": true,
+    "unchanged_original_generic_SAT_fallback": true,
+    "positive_and_native_implementation": "byte-exact parent implementation and proof AST",
+    "public_case_or_fixed_seed_cache": false
+  },
+  "project_negative_witness_ancestry": {
+    "original_project_manifest_sha256": "894c9f06721d55c63c8fbb8313e544660eb4cb0fd5e9e0774366b147e129549e",
+    "reviewed_negative_runtime_manifest_sha256": "e29cdafbc822b87ce06dd0d3808b28cd4582a75186b307446e43e7f1057729e1",
+    "project_submission_collector_and_formal_core": "byte-exact original project runtime",
+    "positive_native_and_original_SAT_fallback": "unchanged",
+    "source_clock_reset_input_initial_and_named_defaults": "unchanged"
+  },
+  "bounded_prefix_prototype_contract": {
+    "parent_manifest_sha256": "93e6b9ac8365cf68ae56fc94f216396d68f9f9eb4ab13701ea835285b6c0b2b1",
+    "generic_schedule": [
+      3,
+      8,
+      16,
+      32
+    ],
+    "maximum_steps": 32,
+    "positive_native_source_and_initial_domain": "byte-exact original project semantics",
+    "confirmation": "exact full original four-state SAT miter and complete mapped input/init prefix",
+    "malformed_incomplete_or_timeout": "hold; no deeper automatic unchanged retry",
+    "original_generic_SAT_fallback": "unchanged original implementation",
+    "proof_execution": "root reviewed future pilot only; no proof launched by prototype construction"
+  },
+  "zero_unknown_state_scope_contract": {
+    "expected_zero_unknown_source_bits": "exact empty unknown-state-kind dictionary",
+    "nonzero_unknown_source_bits": "unchanged exact two-sided anyinit count",
+    "source_or_event_initial_masks_changed": false,
+    "added_or_waived_unknown_history": false,
+    "parent_manifest_sha256": "6776bf74768b62807d3a4ca1c0ecc2c7a60480865bd63452bdc0635c75158f2c"
+  },
+  "grouped_prefix_search_contract": {
+    "parent_runtime_manifest_sha256": "7c49215b5f945dab8b4b8f6b4bd674406b804059a74b22b767ce2a7e432812ca",
+    "negative_search_only": true,
+    "smtbmc_time_argument": "0:N:N",
+    "skip_steps": 0,
+    "step_size": "N",
+    "num_steps": "N",
+    "property": "exists a failed original observable-output assertion in frames0 throughN-1",
+    "query": "not(and(all original assertion expressions in allN original frames))",
+    "earlier_assertions_assumed": false,
+    "final_only": false,
+    "full_actual_VCD_prefix_after_first_failure_retained": true,
+    "original_four_state_SAT_confirmation_seq": "entire actual trace length, including frames after first failure",
+    "source_initialization_transition_input_positive_and_native_math_changed": false,
+    "benchmark_case_proofs_run_during_preparation": 0
+  },
+  "literal_output_witness_contract": {
+    "profile": "checked_fixed_literal_output_witness_v1",
+    "equivalence": "unchanged complete initialized transition theorem",
+    "non_equivalence": "Defined original output mismatch plus complete initialization and all state/input frames checked in original SAT",
+    "source_clock_reset_assumptions_added": [],
+    "commercial_discovery_tool_required_at_runtime": false,
+    "fallback": "unchanged generic grouped SMT and original SAT search",
+    "fixed_literal_index": "formal_support/literal_output_seed_index.json",
+    "fixed_literal_index_sha256": "33abf004ded048c74be62522faf35f95a876543f26595ab89e8c92850a0f1181",
+    "selection": "Exact complete semantic fingerprint and original scope",
+    "per_literal_original_SAT_frames": "Entire validated literal prefix, independently replayed fresh for each case; up to128"
+  },
+  "native_query_scheduling_contract": {
+    "schema": "rtl_benchls.native_query_scheduling.v1",
+    "selector": "native_query_strategy.py",
+    "actual_local_equivalent": "unchanged original native prove-all script",
+    "actual_local_non_equivalent": "exact original observations_match property, singleHt/maxjobs1/perengine1/time45",
+    "local_verdict_is_not_native_credit": true,
+    "native_model_initialization_and_assumptions": "unchanged complete original event machines"
+  },
+  "literal_multi_seed_index_contract": {
+    "index": "formal_support/literal_output_seed_index.json",
+    "index_sha256": "33abf004ded048c74be62522faf35f95a876543f26595ab89e8c92850a0f1181",
+    "key": "Complete original miter semantic fingerprint including full original transition/input/init/domain functions",
+    "selection": "Exact key and complete scope only; otherwise unchanged generic negative fallback once",
+    "evidence": "Only validated negative stimulus construction, never equivalence or case qualification credit",
+    "each_use_requires": "Fresh exact full original four-state SAT, all original state/init/input/clock frames, defined primary-output mismatch",
+    "positive_source_native_compiler_and_classifier_functions": "Byte-exact reviewed single-seed parent",
+    "case_proofs_reused": 0,
+    "confirmed_new_discovery_seed_count": 10,
+    "constructor_seed_count": 48
+  }
+}

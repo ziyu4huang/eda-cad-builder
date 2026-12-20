@@ -1,0 +1,782 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "proof_mode": "complete_event_transition_sec",
+  "task_id": "3.1",
+  "case_id": "t3.1.review.04adb11f433f60832476797b",
+  "browser_id": "3.1-00041",
+  "payload_manifest": "benchmark/module-level/debugging/direct/task-3.1/payloads/3.1-00041.json",
+  "payload_sha256": "00f50c2ba13e2aade79abadf602806498b8e46ddaabd50326913c6e1994780db",
+  "source_binding": {
+    "source_asset": "benchmark/assets/f83a3c4be91ddb39ce2e6b073cf819aab53aafa73bc47fbca3e4bfbc671df651.txt",
+    "source_sha256": "f83a3c4be91ddb39ce2e6b073cf819aab53aafa73bc47fbca3e4bfbc671df651",
+    "preprocessed_sha256": "174f2ddae9c50cbd756d347605a313601c2471e0f2fd34791f2b187a508f7995",
+    "defines": [],
+    "parameters": "retained defaults",
+    "buggy_asset": "benchmark/assets/58a1229df86ed2b0366f15e77219ef427c1ec8fe29c9c96f5b49811e1c6e2e5c.txt",
+    "buggy_sha256": "58a1229df86ed2b0366f15e77219ef427c1ec8fe29c9c96f5b49811e1c6e2e5c",
+    "task_protocol": {
+      "payload_sha256": "00f50c2ba13e2aade79abadf602806498b8e46ddaabd50326913c6e1994780db",
+      "task_sha256": "5bd865203095e97f81ab05ffd46f9bf5e278624787f76a89d204c0fb1cbc7f61",
+      "specification_sha256": "e20c4888da48736c9d2dad73bd0ffd4e8d60561c016076d898388af4a5568437",
+      "qualification_sha256": "5642161f6f584767802d4a475ac0bef29c911fd44601c90966962a40ae4b4fbc"
+    }
+  },
+  "defines": [],
+  "preprocessor_version": "11.0.0",
+  "top": "controller",
+  "ports": {
+    "CLK": {
+      "direction": "input",
+      "bits": [
+        2
+      ]
+    },
+    "RST": {
+      "direction": "input",
+      "bits": [
+        3
+      ]
+    },
+    "AERIN_ADDR": {
+      "direction": "input",
+      "bits": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ]
+    },
+    "AERIN_REQ": {
+      "direction": "input",
+      "bits": [
+        21
+      ]
+    },
+    "AERIN_ACK": {
+      "direction": "output",
+      "bits": [
+        22
+      ]
+    },
+    "CTRL_READBACK_EVENT": {
+      "direction": "input",
+      "bits": [
+        23
+      ]
+    },
+    "CTRL_PROG_EVENT": {
+      "direction": "input",
+      "bits": [
+        24
+      ]
+    },
+    "CTRL_SPI_ADDR": {
+      "direction": "input",
+      "bits": [
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40
+      ]
+    },
+    "CTRL_OP_CODE": {
+      "direction": "input",
+      "bits": [
+        41,
+        42
+      ]
+    },
+    "SPI_GATE_ACTIVITY": {
+      "direction": "input",
+      "bits": [
+        43
+      ]
+    },
+    "SPI_GATE_ACTIVITY_sync": {
+      "direction": "output",
+      "bits": [
+        44
+      ]
+    },
+    "SPI_MONITOR_NEUR_ADDR": {
+      "direction": "input",
+      "bits": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52
+      ]
+    },
+    "SPI_SDSP_ON_SYN_STIM": {
+      "direction": "input",
+      "bits": [
+        53
+      ]
+    },
+    "SCHED_EMPTY": {
+      "direction": "input",
+      "bits": [
+        54
+      ]
+    },
+    "SCHED_FULL": {
+      "direction": "input",
+      "bits": [
+        55
+      ]
+    },
+    "SCHED_BURST_END": {
+      "direction": "input",
+      "bits": [
+        56
+      ]
+    },
+    "SCHED_DATA_OUT": {
+      "direction": "input",
+      "bits": [
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69
+      ]
+    },
+    "AEROUT_CTRL_BUSY": {
+      "direction": "input",
+      "bits": [
+        70
+      ]
+    },
+    "CTRL_PRE_EN": {
+      "direction": "output",
+      "bits": [
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78
+      ]
+    },
+    "CTRL_BIST_REF": {
+      "direction": "output",
+      "bits": [
+        79
+      ]
+    },
+    "CTRL_SYNARRAY_WE": {
+      "direction": "output",
+      "bits": [
+        80
+      ]
+    },
+    "CTRL_NEURMEM_WE": {
+      "direction": "output",
+      "bits": [
+        81
+      ]
+    },
+    "CTRL_SYNARRAY_ADDR": {
+      "direction": "output",
+      "bits": [
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94
+      ]
+    },
+    "CTRL_NEURMEM_ADDR": {
+      "direction": "output",
+      "bits": [
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102
+      ]
+    },
+    "CTRL_SYNARRAY_CS": {
+      "direction": "output",
+      "bits": [
+        103
+      ]
+    },
+    "CTRL_NEURMEM_CS": {
+      "direction": "output",
+      "bits": [
+        104
+      ]
+    },
+    "CTRL_NEUR_EVENT": {
+      "direction": "output",
+      "bits": [
+        105
+      ]
+    },
+    "CTRL_NEUR_TREF": {
+      "direction": "output",
+      "bits": [
+        106
+      ]
+    },
+    "CTRL_NEUR_VIRTS": {
+      "direction": "output",
+      "bits": [
+        107,
+        108,
+        109,
+        110,
+        111
+      ]
+    },
+    "CTRL_NEUR_BURST_END": {
+      "direction": "output",
+      "bits": [
+        112
+      ]
+    },
+    "CTRL_SCHED_POP_N": {
+      "direction": "output",
+      "bits": [
+        113
+      ]
+    },
+    "CTRL_SCHED_ADDR": {
+      "direction": "output",
+      "bits": [
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121
+      ]
+    },
+    "CTRL_SCHED_EVENT_IN": {
+      "direction": "output",
+      "bits": [
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128
+      ]
+    },
+    "CTRL_SCHED_VIRTS": {
+      "direction": "output",
+      "bits": [
+        129,
+        130,
+        131,
+        132,
+        133
+      ]
+    },
+    "CTRL_AEROUT_POP_NEUR": {
+      "direction": "output",
+      "bits": [
+        134
+      ]
+    }
+  },
+  "port_shapes": {
+    "CLK": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "RST": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "AERIN_ADDR": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[16:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "AERIN_REQ": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "AERIN_ACK": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "CTRL_READBACK_EVENT": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "CTRL_PROG_EVENT": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "CTRL_SPI_ADDR": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[15:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "CTRL_OP_CODE": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[1:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "SPI_GATE_ACTIVITY": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "SPI_GATE_ACTIVITY_sync": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "SPI_MONITOR_NEUR_ADDR": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "SPI_SDSP_ON_SYN_STIM": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "SCHED_EMPTY": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "SCHED_FULL": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "SCHED_BURST_END": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "SCHED_DATA_OUT": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[12:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "AEROUT_CTRL_BUSY": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "CTRL_PRE_EN": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "CTRL_BIST_REF": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "CTRL_SYNARRAY_WE": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "CTRL_NEURMEM_WE": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "CTRL_SYNARRAY_ADDR": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[12:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "CTRL_NEURMEM_ADDR": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "CTRL_SYNARRAY_CS": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "CTRL_NEURMEM_CS": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "CTRL_NEUR_EVENT": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "CTRL_NEUR_TREF": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "CTRL_NEUR_VIRTS": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[4:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "CTRL_NEUR_BURST_END": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "CTRL_SCHED_POP_N": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "CTRL_SCHED_ADDR": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "CTRL_SCHED_EVENT_IN": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[6:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "CTRL_SCHED_VIRTS": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[4:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "CTRL_AEROUT_POP_NEUR": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "CLK": "[0:0]",
+    "RST": "[0:0]",
+    "AERIN_ADDR": "[16:0]",
+    "AERIN_REQ": "[0:0]",
+    "AERIN_ACK": "[0:0]",
+    "CTRL_READBACK_EVENT": "[0:0]",
+    "CTRL_PROG_EVENT": "[0:0]",
+    "CTRL_SPI_ADDR": "[15:0]",
+    "CTRL_OP_CODE": "[1:0]",
+    "SPI_GATE_ACTIVITY": "[0:0]",
+    "SPI_GATE_ACTIVITY_sync": "[0:0]",
+    "SPI_MONITOR_NEUR_ADDR": "[7:0]",
+    "SPI_SDSP_ON_SYN_STIM": "[0:0]",
+    "SCHED_EMPTY": "[0:0]",
+    "SCHED_FULL": "[0:0]",
+    "SCHED_BURST_END": "[0:0]",
+    "SCHED_DATA_OUT": "[12:0]",
+    "AEROUT_CTRL_BUSY": "[0:0]",
+    "CTRL_PRE_EN": "[7:0]",
+    "CTRL_BIST_REF": "[0:0]",
+    "CTRL_SYNARRAY_WE": "[0:0]",
+    "CTRL_NEURMEM_WE": "[0:0]",
+    "CTRL_SYNARRAY_ADDR": "[12:0]",
+    "CTRL_NEURMEM_ADDR": "[7:0]",
+    "CTRL_SYNARRAY_CS": "[0:0]",
+    "CTRL_NEURMEM_CS": "[0:0]",
+    "CTRL_NEUR_EVENT": "[0:0]",
+    "CTRL_NEUR_TREF": "[0:0]",
+    "CTRL_NEUR_VIRTS": "[4:0]",
+    "CTRL_NEUR_BURST_END": "[0:0]",
+    "CTRL_SCHED_POP_N": "[0:0]",
+    "CTRL_SCHED_ADDR": "[7:0]",
+    "CTRL_SCHED_EVENT_IN": "[6:0]",
+    "CTRL_SCHED_VIRTS": "[4:0]",
+    "CTRL_AEROUT_POP_NEUR": "[0:0]"
+  },
+  "fault_output": "CTRL_SYNARRAY_ADDR",
+  "calibration_fault": {
+    "old": "// Copyright (C) 2016-2019 Universit\u00e9 catholique de Louvain (UCLouvain), Belgium.\n// Copyright and related rights are licensed under the Solderpad Hardware\n// License, Version 2.0 (the \"License\"); you may not use this file except in\n// compliance with the License.  You may obtain a copy of the License at\n// http://solderpad.org/licenses/SHL-2.0/. The software, hardware and materials\n// distributed under this License are provided in the hope that it will be useful\n// on an as is basis, without warranties or conditions of any kind, either\n// expressed or implied; without even the implied warranty of merchantability or\n// fitness for a particular purpose. See the Solderpad Hardware License for more\n// detailed permissions and limitations.\n//------------------------------------------------------------------------------\n//\n// \"controller.v\" - ODIN controller module\n// \n// Project: ODIN - An online-learning digital spiking neuromorphic processor\n//\n// Author:  C. Frenkel, Universit\u00e9 catholique de Louvain (UCLouvain), 04/2017\n//\n// Cite/paper: C. Frenkel, M. Lefebvre, J.-D. Legat and D. Bol, \"A 0.086-mm\u00b2 12.7-pJ/SOP 64k-Synapse 256-Neuron Online-Learning\n//             Digital Spiking Neuromorphic Processor in 28-nm CMOS,\" IEEE Transactions on Biomedical Circuits and Systems,\n//             vol. 13, no. 1, pp. 145-158, 2019.\n//\n//------------------------------------------------------------------------------\nmodule controller #(\n    parameter N = 256,\n    parameter M = 8\n)(    \n    // Global inputs ------------------------------------------\n    input  wire           CLK,\n    input  wire           RST,\n    \n    // Inputs from AER ----------------------------------------\n    input  wire   [2*M:0] AERIN_ADDR,\n    input  wire           AERIN_REQ,\n    output reg            AERIN_ACK,\n    \n    // Control interface for readback -------------------------\n    input  wire           CTRL_READBACK_EVENT,\n    input  wire           CTRL_PROG_EVENT,\n    input  wire [2*M-1:0] CTRL_SPI_ADDR,\n    input  wire     [1:0] CTRL_OP_CODE,\n    \n    // Inputs from SPI configuration registers ----------------\n    input  wire           SPI_GATE_ACTIVITY, \n    output reg            SPI_GATE_ACTIVITY_sync,\n    input  wire [  M-1:0] SPI_MONITOR_NEUR_ADDR,\n\tinput  wire           SPI_SDSP_ON_SYN_STIM,\n    \n    // Inputs from scheduler ----------------------------------\n    input  wire           SCHED_EMPTY,\n    input  wire           SCHED_FULL,\n    input  wire           SCHED_BURST_END,\n    input  wire    [12:0] SCHED_DATA_OUT,\n    \n    // Input from AER output ----------------------------------\n    input  wire           AEROUT_CTRL_BUSY,\n    \n    // Outputs to synaptic core -------------------------------\n    output reg    [  7:0] CTRL_PRE_EN,\n    output reg            CTRL_BIST_REF,\n    output reg            CTRL_SYNARRAY_WE,\n    output reg            CTRL_NEURMEM_WE,\n    output reg    [ 12:0] CTRL_SYNARRAY_ADDR, \n    output reg    [M-1:0] CTRL_NEURMEM_ADDR,\n    output reg            CTRL_SYNARRAY_CS,\n    output reg            CTRL_NEURMEM_CS,\n    \n    // Outputs to neurons -------------------------------------\n    output reg            CTRL_NEUR_EVENT, \n    output reg            CTRL_NEUR_TREF,\n    output reg      [4:0] CTRL_NEUR_VIRTS,\n    output reg            CTRL_NEUR_BURST_END,\n    \n    // Outputs to scheduler -----------------------------------\n    output reg            CTRL_SCHED_POP_N,\n    output reg    [M-1:0] CTRL_SCHED_ADDR,\n    output reg    [  6:0] CTRL_SCHED_EVENT_IN,\n    output reg    [  4:0] CTRL_SCHED_VIRTS,\n    \n    // Output to AER output -----------------------------------\n    output wire           CTRL_AEROUT_POP_NEUR\n);\n    \n\t//----------------------------------------------------------------------------------\n\t//\tPARAMETERS \n\t//----------------------------------------------------------------------------------\n\t// FSM states \n\tlocalparam WAIT       = 4'd0; \n    localparam W_NEUR     = 4'd1;\n    localparam R_NEUR     = 4'd2;\n    localparam W_SYN      = 4'd3;\n    localparam R_SYN      = 4'd4;\n\tlocalparam TREF       = 4'd5;\n\tlocalparam BIST       = 4'd6;\n    localparam SYNAPSE    = 4'd7;\n    localparam PUSH       = 4'd8;\n\tlocalparam POP_NEUR   = 4'd9;\n    localparam POP_VIRT   = 4'd10;\n    localparam WAIT_SPIDN = 4'd11;\n    localparam WAIT_REQDN = 4'd12;\n\t//----------------------------------------------------------------------------------\n\t//\tREGS & WIRES\n\t//----------------------------------------------------------------------------------\n    \n    reg          AERIN_REQ_sync_int, AERIN_REQ_sync;\n    reg          SPI_GATE_ACTIVITY_sync_int;\n    reg          CTRL_READBACK_EVENT_sync_int, CTRL_READBACK_EVENT_sync;\n    reg          CTRL_PROG_EVENT_sync_int, CTRL_PROG_EVENT_sync;\n    wire         synapse_event, tref_event, bist_event, virt_event, neuron_event;\n    \n    reg  [ 31:0] ctrl_cnt;\n    reg  [  7:0] neur_cnt;\n    reg          neur_cnt_inc;\n    \n    reg  [  3:0] state, nextstate;\n    \n\t//----------------------------------------------------------------------------------\n\t//\tEVENT TYPE DECODING\n\t//----------------------------------------------------------------------------------\n    assign synapse_event  =                     AERIN_ADDR[2*M];\n    assign tref_event     = !synapse_event &&  &AERIN_ADDR[M-2:0];\n    assign bist_event     = !synapse_event && ~|AERIN_ADDR[M-2:0];\n    assign virt_event     = !synapse_event &&  (AERIN_ADDR[2:0] == 3'b001);\n    assign neuron_event   = !synapse_event && !tref_event && !bist_event && !virt_event;\n\t//----------------------------------------------------------------------------------\n\t//\tSYNC BARRIERS FROM AER AND FROM SPI\n\t//----------------------------------------------------------------------------------\n    \n   always @(posedge CLK, posedge RST) begin\n\t\tif(RST) begin\n\t\t\tAERIN_REQ_sync_int           <= 1'b0;\n\t\t\tAERIN_REQ_sync\t             <= 1'b0;\n            SPI_GATE_ACTIVITY_sync_int   <= 1'b0;\n            SPI_GATE_ACTIVITY_sync       <= 1'b0;\n            CTRL_READBACK_EVENT_sync_int <= 1'b0;\n            CTRL_READBACK_EVENT_sync     <= 1'b0;\n            CTRL_PROG_EVENT_sync_int     <= 1'b0;\n            CTRL_PROG_EVENT_sync         <= 1'b0;\n\t\tend\n\t\telse begin\n\t\t\tAERIN_REQ_sync_int           <= AERIN_REQ;\n\t\t\tAERIN_REQ_sync\t             <= AERIN_REQ_sync_int;\n            SPI_GATE_ACTIVITY_sync_int   <= SPI_GATE_ACTIVITY;\n            SPI_GATE_ACTIVITY_sync       <= SPI_GATE_ACTIVITY_sync_int & ((nextstate == WAIT) | SPI_GATE_ACTIVITY_sync);\n            CTRL_READBACK_EVENT_sync_int <= CTRL_READBACK_EVENT;\n            CTRL_READBACK_EVENT_sync     <= CTRL_READBACK_EVENT_sync_int;\n            CTRL_PROG_EVENT_sync_int     <= CTRL_PROG_EVENT;\n            CTRL_PROG_EVENT_sync         <= CTRL_PROG_EVENT_sync_int;\n\t\tend\n\tend\n    \n\t//----------------------------------------------------------------------------------\n\t//\tCONTROL FSM\n\t//----------------------------------------------------------------------------------\n    \n    // State register\n\talways @(posedge CLK, posedge RST)\n\tbegin\n\t\tif   (RST) state <= WAIT;\n\t\telse       state <= nextstate;\n\tend\n    \n\t// Next state logic\n\talways @(*)\n\t\tcase(state)\n\t\t\tWAIT \t\t:\tif      (AEROUT_CTRL_BUSY)                                                          nextstate = WAIT;\n                            else if (SPI_GATE_ACTIVITY_sync)\n                                if      (CTRL_PROG_EVENT_sync     && (CTRL_OP_CODE == 2'b01))                   nextstate = W_NEUR;\n                                else if (CTRL_READBACK_EVENT_sync && (CTRL_OP_CODE == 2'b01))                   nextstate = R_NEUR;\n                                else if (CTRL_PROG_EVENT_sync     && (CTRL_OP_CODE == 2'b10))                   nextstate = W_SYN;\n                                else if (CTRL_READBACK_EVENT_sync && (CTRL_OP_CODE == 2'b10))                   nextstate = R_SYN;\n                                else                                                                            nextstate = WAIT;\n                            else\n                                if (SCHED_FULL)\n                                    if      (|SCHED_DATA_OUT[12:8])                                             nextstate = POP_VIRT;\n                                    else                                                                        nextstate = POP_NEUR;\n                                else if (AERIN_REQ_sync && !bist_event)\n                                    if      (tref_event)                                                        nextstate = TREF;\n                                    else if (synapse_event)                                                     nextstate = SYNAPSE;\n                                    else if (virt_event | neuron_event)                                         nextstate = PUSH;\n                                    else                                                                        nextstate = WAIT;\n                                else if (~SCHED_EMPTY)\n                                    if      (|SCHED_DATA_OUT[12:8])                                             nextstate = POP_VIRT;\n                                    else                                                                        nextstate = POP_NEUR;\n                                else if (AERIN_REQ_sync && bist_event)                                          nextstate = BIST;\n                                else                                                                            nextstate = WAIT;\n\t\t\tW_NEUR    \t:   if      (ctrl_cnt == 32'd1 )                                                        nextstate = WAIT_SPIDN;\n\t\t\t\t\t\t\telse\t\t\t\t\t                                                            nextstate = W_NEUR;\n\t\t\tR_NEUR    \t:                                                                                       nextstate = WAIT_SPIDN;\n\t\t\tW_SYN    \t:   if      (ctrl_cnt == 32'd1 )                                                        nextstate = WAIT_SPIDN;\n\t\t\t\t\t\t\telse\t\t\t\t\t                                                            nextstate = W_SYN;\n\t\t\tR_SYN    \t:                                                                                       nextstate = WAIT_SPIDN;\n\t\t\tTREF    \t:   if      (AERIN_ADDR[M-1] ? (ctrl_cnt == 32'd1) : (&neur_cnt && neur_cnt_inc))       nextstate = WAIT_REQDN;\n\t\t\t\t\t\t\telse\t\t\t\t\t                                                            nextstate = TREF;\n            BIST        :   if      (AERIN_ADDR[M-1] ? (ctrl_cnt == 32'h3F) : (&neur_cnt && &ctrl_cnt[5:0]))    nextstate = WAIT_REQDN;\n                            else\t\t\t\t\t                                                            nextstate = BIST;\n            SYNAPSE     :   if      (ctrl_cnt == 32'd1)                                                         nextstate = WAIT_REQDN;\n                            else\t\t\t\t\t                                                            nextstate = SYNAPSE;\n            PUSH        :                                                                                       nextstate = WAIT_REQDN;\n\t\t\tPOP_NEUR    :   if      (&ctrl_cnt[8:0])                                                            nextstate = WAIT;\n\t\t\t\t\t\t\telse\t\t\t\t\t                                                            nextstate = POP_NEUR;                \n\t\t\tPOP_VIRT    :   if      (~CTRL_SCHED_POP_N)                                                         nextstate = WAIT;\n\t\t\t\t\t\t\telse\t\t\t\t\t                                                            nextstate = POP_VIRT;\n\t\t\tWAIT_SPIDN \t:   if      (~CTRL_PROG_EVENT_sync && ~CTRL_READBACK_EVENT_sync)                        nextstate = WAIT;\n\t\t\t\t\t\t\telse\t\t\t\t\t                                                            nextstate = WAIT_SPIDN;\n\t\t\tWAIT_REQDN \t:   if      (~AERIN_REQ_sync)                                                           nextstate = WAIT;\n\t\t\t\t\t\t\telse\t\t\t\t\t                                                            nextstate = WAIT_REQDN;\n\t\t\tdefault\t\t:\t\t\t\t\t\t\t                                                            nextstate = WAIT;\n\t\tendcase \n        \n    // Control counter\n\talways @(posedge CLK, posedge RST)\n\t\tif      (RST)               ctrl_cnt <= 32'd0;\n        else if (state == WAIT)     ctrl_cnt <= 32'd0;\n\t\telse if (!AEROUT_CTRL_BUSY) ctrl_cnt <= ctrl_cnt + 32'd1;\n        else                        ctrl_cnt <= ctrl_cnt;\n        \n    // Time-multiplexed neuron counter\n\talways @(posedge CLK, posedge RST)\n\t\tif      (RST)                                neur_cnt <= 8'd0;\n        else if (state == WAIT)                      neur_cnt <= 8'd0;\n\t\telse if (neur_cnt_inc && !AEROUT_CTRL_BUSY)  neur_cnt <= neur_cnt + 8'd1;\n        else                                         neur_cnt <= neur_cnt;\n        \n    assign CTRL_AEROUT_POP_NEUR = (state == POP_NEUR) && (neur_cnt == SPI_MONITOR_NEUR_ADDR) && ctrl_cnt[0];\n \n \n \n    // Output logic      \n    always @(*) begin\n    \n        if (state == W_NEUR) begin \n            CTRL_SYNARRAY_ADDR  = 13'b0;\n            CTRL_SYNARRAY_CS    = 1'b0;\n            CTRL_SYNARRAY_WE    = 1'b0;\n            CTRL_NEUR_VIRTS     = 5'b0;\n            CTRL_NEUR_BURST_END = 1'b0;\n            CTRL_NEUR_EVENT     = 1'b0;\n            CTRL_NEUR_TREF      = 1'b0;\n            CTRL_PRE_EN         = 8'b0;\n            CTRL_BIST_REF       = 1'b0;\n            CTRL_SCHED_VIRTS    = 5'b0;\n            CTRL_SCHED_ADDR     = 8'b0;\n            CTRL_SCHED_EVENT_IN = 7'b0;\n            CTRL_SCHED_POP_N    = 1'b1;\n            AERIN_ACK           = 1'b0;\n            neur_cnt_inc        = 1'b0;  \n            \n            CTRL_NEURMEM_ADDR   = CTRL_SPI_ADDR[M-1:0];\n            CTRL_NEURMEM_CS     = 1'b1;\n            if (ctrl_cnt == 32'd0) begin\n                CTRL_NEURMEM_WE = 1'b0;\n            end else begin\n                CTRL_NEURMEM_WE = 1'b1;\n            end \n            \n        end else if (state == R_NEUR) begin\n            CTRL_SYNARRAY_ADDR  = 13'b0;\n            CTRL_SYNARRAY_CS    = 1'b0;\n            CTRL_SYNARRAY_WE    = 1'b0;\n            CTRL_NEUR_VIRTS     = 5'b0;\n            CTRL_NEUR_BURST_END = 1'b0;\n            CTRL_NEUR_EVENT     = 1'b0;\n            CTRL_NEUR_TREF      = 1'b0;\n            CTRL_PRE_EN         = 8'b0;\n            CTRL_BIST_REF       = 1'b0;\n            CTRL_SCHED_VIRTS    = 5'b0;\n            CTRL_SCHED_ADDR     = 8'b0;\n            CTRL_SCHED_EVENT_IN = 7'b0;\n            CTRL_SCHED_POP_N    = 1'b1;\n            AERIN_ACK           = 1'b0;\n            neur_cnt_inc        = 1'b0;  \n            \n            CTRL_NEURMEM_ADDR   = CTRL_SPI_ADDR[M-1:0];\n            CTRL_NEURMEM_CS     = 1'b1;\n            CTRL_NEURMEM_WE     = 1'b0; \n            \n        end else if (state == W_SYN) begin\n            CTRL_NEURMEM_ADDR   = 8'b0;\n            CTRL_NEURMEM_CS     = 1'b0;\n            CTRL_NEURMEM_WE     = 1'b0;\n            CTRL_NEUR_VIRTS     = 5'b0;\n            CTRL_NEUR_BURST_END = 1'b0;\n            CTRL_NEUR_EVENT     = 1'b0;\n            CTRL_NEUR_TREF      = 1'b0;\n            CTRL_PRE_EN         = 8'b0;\n            CTRL_BIST_REF       = 1'b0;\n            CTRL_SCHED_VIRTS    = 5'b0;\n            CTRL_SCHED_ADDR     = 8'b0;\n            CTRL_SCHED_EVENT_IN = 7'b0;\n            CTRL_SCHED_POP_N    = 1'b1;\n            AERIN_ACK           = 1'b0;\n            neur_cnt_inc        = 1'b0;  \n            \n            CTRL_SYNARRAY_ADDR  = CTRL_SPI_ADDR[12:0];\n            CTRL_SYNARRAY_CS    = 1'b1;\n            if (ctrl_cnt == 32'd0) begin\n                CTRL_SYNARRAY_WE = 1'b0;\n            end else begin\n                CTRL_SYNARRAY_WE = 1'b1;\n            end \n            \n        end else if (state == R_SYN) begin  \n            CTRL_NEURMEM_ADDR   = 8'b0;\n            CTRL_NEURMEM_CS     = 1'b0;\n            CTRL_NEURMEM_WE     = 1'b0;\n            CTRL_NEUR_VIRTS     = 5'b0;\n            CTRL_NEUR_BURST_END = 1'b0;\n            CTRL_NEUR_EVENT     = 1'b0;\n            CTRL_NEUR_TREF      = 1'b0;\n            CTRL_PRE_EN         = 8'b0;\n            CTRL_BIST_REF       = 1'b0;\n            CTRL_SCHED_VIRTS    = 5'b0;\n            CTRL_SCHED_ADDR     = 8'b0;\n            CTRL_SCHED_EVENT_IN = 7'b0;\n            CTRL_SCHED_POP_N    = 1'b1;\n            AERIN_ACK           = 1'b0;\n            neur_cnt_inc        = 1'b0;  \n            \n            CTRL_SYNARRAY_ADDR   = CTRL_SPI_ADDR[12:0];\n            CTRL_SYNARRAY_CS     = 1'b1;\n            CTRL_SYNARRAY_WE     = 1'b0;\n            \n        end else if (state == TREF) begin\n            CTRL_SYNARRAY_ADDR  = 13'b0;\n            CTRL_SYNARRAY_CS    = 1'b0;\n            CTRL_SYNARRAY_WE    = 1'b0;\n            CTRL_NEUR_VIRTS     = 5'b0;\n            CTRL_NEUR_BURST_END = 1'b0;\n            CTRL_PRE_EN         = 8'b0;\n            CTRL_BIST_REF       = 1'b0;\n            CTRL_SCHED_VIRTS    = 5'b0;\n            CTRL_SCHED_ADDR     = 8'b0;\n            CTRL_SCHED_EVENT_IN = 7'b0;\n            CTRL_SCHED_POP_N    = 1'b1;\n            AERIN_ACK           = 1'b0;\n            \n            CTRL_NEURMEM_ADDR   = AERIN_ADDR[M-1] ? AERIN_ADDR[2*M-1:M] : neur_cnt;\n            CTRL_NEUR_EVENT     = 1'b1;\n            CTRL_NEUR_TREF      = 1'b1;\n            CTRL_NEURMEM_CS     = 1'b1;\n            if (ctrl_cnt[0] == 1'd0) begin\n                CTRL_NEURMEM_WE = 1'b0;\n                neur_cnt_inc    = 1'b0;\n            end else begin\n                CTRL_NEURMEM_WE = 1'b1;\n                neur_cnt_inc    = ~AERIN_ADDR[M-1];\n            end\n            \n        end else if (state == BIST) begin\n            CTRL_NEURMEM_ADDR   = 8'b0;\n            CTRL_NEURMEM_CS     = 1'b0;\n            CTRL_NEURMEM_WE     = 1'b0;\n            CTRL_NEUR_VIRTS     = 5'b0;\n            CTRL_NEUR_BURST_END = 1'b0;\n            CTRL_NEUR_EVENT     = 1'b0;\n            CTRL_NEUR_TREF      = 1'b0;\n            CTRL_SCHED_VIRTS    = 5'b0;\n            CTRL_SCHED_ADDR     = 8'b0;\n            CTRL_SCHED_EVENT_IN = 7'b0;\n            CTRL_SCHED_POP_N    = 1'b1;\n            AERIN_ACK           = 1'b0;\n            \n            CTRL_SYNARRAY_ADDR  = AERIN_ADDR[M-1] ? {AERIN_ADDR[2*M-1:M],ctrl_cnt[5:1]} : {neur_cnt,ctrl_cnt[5:1]};\n            CTRL_PRE_EN         = 8'hFF;\n            CTRL_BIST_REF       = 1'b1;\n            CTRL_SYNARRAY_CS    = 1'b1;\n            if (ctrl_cnt[0] == 1'd0) begin\n                CTRL_SYNARRAY_WE = 1'b0;\n                neur_cnt_inc     = 1'b0;\n            end else begin\n                CTRL_SYNARRAY_WE = 1'b1;\n                neur_cnt_inc     = AERIN_ADDR[M-1] ? 1'b0 : &ctrl_cnt[5:1];\n            end \n            \n        end else if (state == SYNAPSE) begin \n            CTRL_NEUR_VIRTS     = 5'b0;\n            CTRL_NEUR_BURST_END = 1'b0;\n            CTRL_NEUR_TREF      = 1'b0;\n            CTRL_BIST_REF       = 1'b0;\n            CTRL_SCHED_VIRTS    = 5'b0;\n            CTRL_SCHED_ADDR     = 8'b0;\n            CTRL_SCHED_EVENT_IN = 7'b0;\n            CTRL_SCHED_POP_N    = 1'b1;\n            AERIN_ACK           = 1'b0;\n            neur_cnt_inc        = 1'b0;\n            \n            CTRL_SYNARRAY_ADDR  = AERIN_ADDR[2*M-1:3];\n            CTRL_NEURMEM_ADDR   = AERIN_ADDR[M-1:0];\n            CTRL_PRE_EN         = {7'b0, SPI_SDSP_ON_SYN_STIM} << AERIN_ADDR[2:0];\n            CTRL_NEUR_EVENT     = 1'b1;\n            CTRL_SYNARRAY_CS    = 1'b1;\n            CTRL_NEURMEM_CS     = 1'b1;\n            if (ctrl_cnt == 32'd0) begin\n                CTRL_SYNARRAY_WE = 1'b0;\n                CTRL_NEURMEM_WE  = 1'b0;\n            end else begin\n                CTRL_SYNARRAY_WE = 1'b1;\n                CTRL_NEURMEM_WE  = 1'b1;\n            end\n        \n        end else if (state == PUSH) begin\n            CTRL_SYNARRAY_ADDR  = 13'b0;\n            CTRL_SYNARRAY_CS    = 1'b0;\n            CTRL_SYNARRAY_WE    = 1'b0;\n            CTRL_NEURMEM_ADDR   = 8'b0;\n            CTRL_NEURMEM_CS     = 1'b0;\n            CTRL_NEURMEM_WE     = 1'b0;\n            CTRL_NEUR_VIRTS     = 5'b0;\n            CTRL_NEUR_BURST_END = 1'b0;\n            CTRL_NEUR_EVENT     = 1'b0;\n            CTRL_NEUR_TREF      = 1'b0;\n            CTRL_PRE_EN         = 8'b0;\n            CTRL_BIST_REF       = 1'b0;\n            CTRL_SCHED_POP_N    = 1'b1;\n            AERIN_ACK           = 1'b0;\n            neur_cnt_inc        = 1'b0;\n            \n            CTRL_SCHED_VIRTS    = AERIN_ADDR[M-1:M-5];\n            CTRL_SCHED_ADDR     = AERIN_ADDR[2*M-1:M];\n            CTRL_SCHED_EVENT_IN = 7'h40;\n        end else if (state == POP_NEUR) begin  \n            CTRL_NEUR_VIRTS     = 5'b0;\n            CTRL_NEUR_TREF      = 1'b0;\n            CTRL_BIST_REF       = 1'b0;\n            CTRL_SCHED_VIRTS    = 5'b0;\n            CTRL_SCHED_ADDR     = 8'b0;\n            CTRL_SCHED_EVENT_IN = 7'b0;\n            AERIN_ACK           = 1'b0;\n            \n            CTRL_SYNARRAY_ADDR  = {SCHED_DATA_OUT[M-1:0],neur_cnt[7:3]};\n            CTRL_PRE_EN         = (ctrl_cnt[3:0] == 4'b0001) ? 8'hFF : 8'b0;\n            CTRL_SYNARRAY_CS    = ~|neur_cnt[2:0];\n            CTRL_SYNARRAY_WE    = (ctrl_cnt[3:0] == 4'b0001);\n            CTRL_NEURMEM_ADDR   = neur_cnt;  \n            CTRL_NEUR_BURST_END = (SCHED_DATA_OUT[M-1:0] == neur_cnt) && SCHED_BURST_END;\n            CTRL_SCHED_POP_N    = ~&ctrl_cnt[8:0];\n            CTRL_NEUR_EVENT     = 1'b1;\n            CTRL_NEURMEM_CS     = 1'b1;\n            if (ctrl_cnt[0] == 1'b0) begin\n                CTRL_NEURMEM_WE = 1'b0;\n                neur_cnt_inc    = 1'b0;\n            end else begin\n                CTRL_NEURMEM_WE = 1'b1;\n                neur_cnt_inc    = 1'b1;    \n            end \n        \n        end else if (state == POP_VIRT) begin  \n            CTRL_SYNARRAY_ADDR  = 13'b0;\n            CTRL_SYNARRAY_CS    = 1'b0;\n            CTRL_SYNARRAY_WE    = 1'b0;\n            CTRL_NEUR_BURST_END = 1'b0;\n            CTRL_NEUR_TREF      = 1'b0;\n            CTRL_PRE_EN         = 8'b0;\n            CTRL_BIST_REF       = 1'b0;\n            CTRL_SCHED_VIRTS    = 5'b0;\n            CTRL_SCHED_ADDR     = 8'b0;\n            CTRL_SCHED_EVENT_IN = 7'b0;\n            AERIN_ACK           = 1'b0;\n            neur_cnt_inc        = 1'b0;\n            \n            CTRL_NEURMEM_ADDR   = SCHED_DATA_OUT[M-1:0];\n            CTRL_NEUR_VIRTS     = SCHED_DATA_OUT[ 12:M];\n            CTRL_NEUR_EVENT     = 1'b1;\n            CTRL_NEURMEM_CS     = 1'b1;\n            if (ctrl_cnt == 32'd0) begin\n                CTRL_NEURMEM_WE  = 1'b0;\n                CTRL_SCHED_POP_N = 1'b1;\n            end else begin\n                CTRL_NEURMEM_WE  = 1'b1;\n                CTRL_SCHED_POP_N = 1'b0;\n            end\n        \n        end else if (state == WAIT_REQDN) begin\n            CTRL_SYNARRAY_ADDR  = 13'b0;\n            CTRL_SYNARRAY_CS    = 1'b0;\n            CTRL_SYNARRAY_WE    = 1'b0;\n            CTRL_NEURMEM_ADDR   = 8'b0;\n            CTRL_NEURMEM_CS     = 1'b0;\n            CTRL_NEURMEM_WE     = 1'b0;\n            CTRL_NEUR_VIRTS     = 5'b0;\n            CTRL_NEUR_BURST_END = 1'b0;\n            CTRL_NEUR_EVENT     = 1'b0;\n            CTRL_NEUR_TREF      = 1'b0;\n            CTRL_PRE_EN         = 8'b0;\n            CTRL_BIST_REF       = 1'b0;\n            CTRL_SCHED_VIRTS    = 5'b0;\n            CTRL_SCHED_ADDR     = 8'b0;\n            CTRL_SCHED_EVENT_IN = 7'b0;\n            CTRL_SCHED_POP_N    = 1'b1;\n            neur_cnt_inc        = 1'b0;\n            \n            AERIN_ACK           = 1'b1;\n        end else begin\n            CTRL_SYNARRAY_ADDR  = 13'b0;\n            CTRL_SYNARRAY_CS    = 1'b0;\n            CTRL_SYNARRAY_WE    = 1'b0;\n            CTRL_NEURMEM_ADDR   = 8'b0;\n            CTRL_NEURMEM_CS     = 1'b0;\n            CTRL_NEURMEM_WE     = 1'b0;\n            CTRL_NEUR_VIRTS     = 5'b0;\n            CTRL_NEUR_BURST_END = 1'b0;\n            CTRL_NEUR_EVENT     = 1'b0;\n            CTRL_NEUR_TREF      = 1'b0;\n            CTRL_PRE_EN         = 8'b0;\n            CTRL_BIST_REF       = 1'b0;\n            CTRL_SCHED_VIRTS    = 5'b0;\n            CTRL_SCHED_ADDR     = 8'b0;\n            CTRL_SCHED_EVENT_IN = 7'b0;\n            CTRL_SCHED_POP_N    = 1'b1;\n            AERIN_ACK           = 1'b0;\n            neur_cnt_inc        = 1'b0;\n        end\n    end\n    \nendmodule\n",
+    "new": "// Copyright (C) 2016-2019 Universit\u00e9 catholique de Louvain (UCLouvain), Belgium.\n// Copyright and related rights are licensed under the Solderpad Hardware\n// License, Version 2.0 (the \"License\"); you may not use this file except in\n// compliance with the License.  You may obtain a copy of the License at\n// http://solderpad.org/licenses/SHL-2.0/. The software, hardware and materials\n// distributed under this License are provided in the hope that it will be useful\n// on an as is basis, without warranties or conditions of any kind, either\n// expressed or implied; without even the implied warranty of merchantability or\n// fitness for a particular purpose. See the Solderpad Hardware License for more\n// detailed permissions and limitations.\n//------------------------------------------------------------------------------\n//\n// \"controller.v\" - ODIN controller module\n// \n// Project: ODIN - An online-learning digital spiking neuromorphic processor\n//\n// Author:  C. Frenkel, Universit\u00e9 catholique de Louvain (UCLouvain), 04/2017\n//\n// Cite/paper: C. Frenkel, M. Lefebvre, J.-D. Legat and D. Bol, \"A 0.086-mm\u00b2 12.7-pJ/SOP 64k-Synapse 256-Neuron Online-Learning\n//             Digital Spiking Neuromorphic Processor in 28-nm CMOS,\" IEEE Transactions on Biomedical Circuits and Systems,\n//             vol. 13, no. 1, pp. 145-158, 2019.\n//\n//------------------------------------------------------------------------------\nmodule controller #(\n    parameter N = 256,\n    parameter M = 8\n)(    \n    // Global inputs ------------------------------------------\n    input  wire           CLK,\n    input  wire           RST,\n    \n    // Inputs from AER ----------------------------------------\n    input  wire   [2*M:0] AERIN_ADDR,\n    input  wire           AERIN_REQ,\n    output reg            AERIN_ACK,\n    \n    // Control interface for readback -------------------------\n    input  wire           CTRL_READBACK_EVENT,\n    input  wire           CTRL_PROG_EVENT,\n    input  wire [2*M-1:0] CTRL_SPI_ADDR,\n    input  wire     [1:0] CTRL_OP_CODE,\n    \n    // Inputs from SPI configuration registers ----------------\n    input  wire           SPI_GATE_ACTIVITY, \n    output reg            SPI_GATE_ACTIVITY_sync,\n    input  wire [  M-1:0] SPI_MONITOR_NEUR_ADDR,\n\tinput  wire           SPI_SDSP_ON_SYN_STIM,\n    \n    // Inputs from scheduler ----------------------------------\n    input  wire           SCHED_EMPTY,\n    input  wire           SCHED_FULL,\n    input  wire           SCHED_BURST_END,\n    input  wire    [12:0] SCHED_DATA_OUT,\n    \n    // Input from AER output ----------------------------------\n    input  wire           AEROUT_CTRL_BUSY,\n    \n    // Outputs to synaptic core -------------------------------\n    output reg    [  7:0] CTRL_PRE_EN,\n    output reg            CTRL_BIST_REF,\n    output reg            CTRL_SYNARRAY_WE,\n    output reg            CTRL_NEURMEM_WE,\n    output reg    [ 12:0] CTRL_SYNARRAY_ADDR, \n    output reg    [M-1:0] CTRL_NEURMEM_ADDR,\n    output reg            CTRL_SYNARRAY_CS,\n    output reg            CTRL_NEURMEM_CS,\n    \n    // Outputs to neurons -------------------------------------\n    output reg            CTRL_NEUR_EVENT, \n    output reg            CTRL_NEUR_TREF,\n    output reg      [4:0] CTRL_NEUR_VIRTS,\n    output reg            CTRL_NEUR_BURST_END,\n    \n    // Outputs to scheduler -----------------------------------\n    output reg            CTRL_SCHED_POP_N,\n    output reg    [M-1:0] CTRL_SCHED_ADDR,\n    output reg    [  6:0] CTRL_SCHED_EVENT_IN,\n    output reg    [  4:0] CTRL_SCHED_VIRTS,\n    \n    // Output to AER output -----------------------------------\n    output wire           CTRL_AEROUT_POP_NEUR\n);\n    \n\t//----------------------------------------------------------------------------------\n\t//\tPARAMETERS \n\t//----------------------------------------------------------------------------------\n\t// FSM states \n\tlocalparam WAIT       = 4'd0; \n    localparam W_NEUR     = 4'd1;\n    localparam R_NEUR     = 4'd2;\n    localparam W_SYN      = 4'd3;\n    localparam R_SYN      = 4'd4;\n\tlocalparam TREF       = 4'd5;\n\tlocalparam BIST       = 4'd6;\n    localparam SYNAPSE    = 4'd7;\n    localparam PUSH       = 4'd8;\n\tlocalparam POP_NEUR   = 4'd9;\n    localparam POP_VIRT   = 4'd10;\n    localparam WAIT_SPIDN = 4'd11;\n    localparam WAIT_REQDN = 4'd12;\n\t//----------------------------------------------------------------------------------\n\t//\tREGS & WIRES\n\t//----------------------------------------------------------------------------------\n    \n    reg          AERIN_REQ_sync_int, AERIN_REQ_sync;\n    reg          SPI_GATE_ACTIVITY_sync_int;\n    reg          CTRL_READBACK_EVENT_sync_int, CTRL_READBACK_EVENT_sync;\n    reg          CTRL_PROG_EVENT_sync_int, CTRL_PROG_EVENT_sync;\n    wire         synapse_event, tref_event, bist_event, virt_event, neuron_event;\n    \n    reg  [ 31:0] ctrl_cnt;\n    reg  [  7:0] neur_cnt;\n    reg          neur_cnt_inc;\n    \n    reg  [  3:0] state, nextstate;\n    \n\t//----------------------------------------------------------------------------------\n\t//\tEVENT TYPE DECODING\n\t//----------------------------------------------------------------------------------\n    assign synapse_event  =                     AERIN_ADDR[2*M];\n    assign tref_event     = !synapse_event &&  &AERIN_ADDR[M-2:0];\n    assign bist_event     = !synapse_event && ~|AERIN_ADDR[M-2:0];\n    assign virt_event     = !synapse_event &&  (AERIN_ADDR[2:0] == 3'b001);\n    assign neuron_event   = !synapse_event && !tref_event && !bist_event && !virt_event;\n\t//----------------------------------------------------------------------------------\n\t//\tSYNC BARRIERS FROM AER AND FROM SPI\n\t//----------------------------------------------------------------------------------\n    \n   always @(posedge CLK, posedge RST) begin\n\t\tif(RST) begin\n\t\t\tAERIN_REQ_sync_int           <= 1'b0;\n\t\t\tAERIN_REQ_sync\t             <= 1'b0;\n            SPI_GATE_ACTIVITY_sync_int   <= 1'b0;\n            SPI_GATE_ACTIVITY_sync       <= 1'b0;\n            CTRL_READBACK_EVENT_sync_int <= 1'b0;\n            CTRL_READBACK_EVENT_sync     <= 1'b0;\n            CTRL_PROG_EVENT_sync_int     <= 1'b0;\n            CTRL_PROG_EVENT_sync         <= 1'b0;\n\t\tend\n\t\telse begin\n\t\t\tAERIN_REQ_sync_int           <= AERIN_REQ;\n\t\t\tAERIN_REQ_sync\t             <= AERIN_REQ_sync_int;\n            SPI_GATE_ACTIVITY_sync_int   <= SPI_GATE_ACTIVITY;\n            SPI_GATE_ACTIVITY_sync       <= SPI_GATE_ACTIVITY_sync_int & ((nextstate == WAIT) | SPI_GATE_ACTIVITY_sync);\n            CTRL_READBACK_EVENT_sync_int <= CTRL_READBACK_EVENT;\n            CTRL_READBACK_EVENT_sync     <= CTRL_READBACK_EVENT_sync_int;\n            CTRL_PROG_EVENT_sync_int     <= CTRL_PROG_EVENT;\n            CTRL_PROG_EVENT_sync         <= CTRL_PROG_EVENT_sync_int;\n\t\tend\n\tend\n    \n\t//----------------------------------------------------------------------------------\n\t//\tCONTROL FSM\n\t//----------------------------------------------------------------------------------\n    \n    // State register\n\talways @(posedge CLK, posedge RST)\n\tbegin\n\t\tif   (RST) state <= WAIT;\n\t\telse       state <= nextstate;\n\tend\n    \n\t// Next state logic\n\talways @(*)\n\t\tcase(state)\n\t\t\tWAIT \t\t:\tif      (AEROUT_CTRL_BUSY)                                                          nextstate = WAIT;\n                            else if (SPI_GATE_ACTIVITY_sync)\n                                if      (CTRL_PROG_EVENT_sync     && (CTRL_OP_CODE == 2'b01))                   nextstate = W_NEUR;\n                                else if (CTRL_READBACK_EVENT_sync && (CTRL_OP_CODE == 2'b01))                   nextstate = R_NEUR;\n                                else if (CTRL_PROG_EVENT_sync     && (CTRL_OP_CODE == 2'b10))                   nextstate = W_SYN;\n                                else if (CTRL_READBACK_EVENT_sync && (CTRL_OP_CODE == 2'b10))                   nextstate = R_SYN;\n                                else                                                                            nextstate = WAIT;\n                            else\n                                if (SCHED_FULL)\n                                    if      (|SCHED_DATA_OUT[12:8])                                             nextstate = POP_VIRT;\n                                    else                                                                        nextstate = POP_NEUR;\n                                else if (AERIN_REQ_sync && !bist_event)\n                                    if      (tref_event)                                                        nextstate = TREF;\n                                    else if (synapse_event)                                                     nextstate = SYNAPSE;\n                                    else if (virt_event | neuron_event)                                         nextstate = PUSH;\n                                    else                                                                        nextstate = WAIT;\n                                else if (~SCHED_EMPTY)\n                                    if      (|SCHED_DATA_OUT[12:8])                                             nextstate = POP_VIRT;\n                                    else                                                                        nextstate = POP_NEUR;\n                                else if (AERIN_REQ_sync && bist_event)                                          nextstate = BIST;\n                                else                                                                            nextstate = WAIT;\n\t\t\tW_NEUR    \t:   if      (ctrl_cnt == 32'd1 )                                                        nextstate = WAIT_SPIDN;\n\t\t\t\t\t\t\telse\t\t\t\t\t                                                            nextstate = W_NEUR;\n\t\t\tR_NEUR    \t:                                                                                       nextstate = WAIT_SPIDN;\n\t\t\tW_SYN    \t:   if      (ctrl_cnt == 32'd1 )                                                        nextstate = WAIT_SPIDN;\n\t\t\t\t\t\t\telse\t\t\t\t\t                                                            nextstate = W_SYN;\n\t\t\tR_SYN    \t:                                                                                       nextstate = WAIT_SPIDN;\n\t\t\tTREF    \t:   if      (AERIN_ADDR[M-1] ? (ctrl_cnt == 32'd1) : (&neur_cnt && neur_cnt_inc))       nextstate = WAIT_REQDN;\n\t\t\t\t\t\t\telse\t\t\t\t\t                                                            nextstate = TREF;\n            BIST        :   if      (AERIN_ADDR[M-1] ? (ctrl_cnt == 32'h3F) : (&neur_cnt && &ctrl_cnt[5:0]))    nextstate = WAIT_REQDN;\n                            else\t\t\t\t\t                                                            nextstate = BIST;\n            SYNAPSE     :   if      (ctrl_cnt == 32'd1)                                                         nextstate = WAIT_REQDN;\n                            else\t\t\t\t\t                                                            nextstate = SYNAPSE;\n            PUSH        :                                                                                       nextstate = WAIT_REQDN;\n\t\t\tPOP_NEUR    :   if      (&ctrl_cnt[8:0])                                                            nextstate = WAIT;\n\t\t\t\t\t\t\telse\t\t\t\t\t                                                            nextstate = POP_NEUR;                \n\t\t\tPOP_VIRT    :   if      (~CTRL_SCHED_POP_N)                                                         nextstate = WAIT;\n\t\t\t\t\t\t\telse\t\t\t\t\t                                                            nextstate = POP_VIRT;\n\t\t\tWAIT_SPIDN \t:   if      (~CTRL_PROG_EVENT_sync && ~CTRL_READBACK_EVENT_sync)                        nextstate = WAIT;\n\t\t\t\t\t\t\telse\t\t\t\t\t                                                            nextstate = WAIT_SPIDN;\n\t\t\tWAIT_REQDN \t:   if      (~AERIN_REQ_sync)                                                           nextstate = WAIT;\n\t\t\t\t\t\t\telse\t\t\t\t\t                                                            nextstate = WAIT_REQDN;\n\t\t\tdefault\t\t:\t\t\t\t\t\t\t                                                            nextstate = WAIT;\n\t\tendcase \n        \n    // Control counter\n\talways @(posedge CLK, posedge RST)\n\t\tif      (RST)               ctrl_cnt <= 32'd0;\n        else if (state == WAIT)     ctrl_cnt <= 32'd0;\n\t\telse if (!AEROUT_CTRL_BUSY) ctrl_cnt <= ctrl_cnt + 32'd1;\n        else                        ctrl_cnt <= ctrl_cnt;\n        \n    // Time-multiplexed neuron counter\n\talways @(posedge CLK, posedge RST)\n\t\tif      (RST)                                neur_cnt <= 8'd0;\n        else if (state == WAIT)                      neur_cnt <= 8'd0;\n\t\telse if (neur_cnt_inc && !AEROUT_CTRL_BUSY)  neur_cnt <= neur_cnt + 8'd1;\n        else                                         neur_cnt <= neur_cnt;\n        \n    assign CTRL_AEROUT_POP_NEUR = (state == POP_NEUR) && (neur_cnt == SPI_MONITOR_NEUR_ADDR) && ctrl_cnt[0];\n \n \n \n    // Output logic      \n    always @(*) begin\n    \n        if (!(state == W_NEUR)) begin \n            CTRL_SYNARRAY_ADDR  = 13'b0;\n            CTRL_SYNARRAY_CS    = 1'b0;\n            CTRL_SYNARRAY_WE    = 1'b0;\n            CTRL_NEUR_VIRTS     = 5'b0;\n            CTRL_NEUR_BURST_END = 1'b0;\n            CTRL_NEUR_EVENT     = 1'b0;\n            CTRL_NEUR_TREF      = 1'b0;\n            CTRL_PRE_EN         = 8'b0;\n            CTRL_BIST_REF       = 1'b0;\n            CTRL_SCHED_VIRTS    = 5'b0;\n            CTRL_SCHED_ADDR     = 8'b0;\n            CTRL_SCHED_EVENT_IN = 7'b0;\n            CTRL_SCHED_POP_N    = 1'b1;\n            AERIN_ACK           = 1'b0;\n            neur_cnt_inc        = 1'b0;  \n            \n            CTRL_NEURMEM_ADDR   = CTRL_SPI_ADDR[M-1:0];\n            CTRL_NEURMEM_CS     = 1'b1;\n            if (ctrl_cnt == 32'd0) begin\n                CTRL_NEURMEM_WE = 1'b0;\n            end else begin\n                CTRL_NEURMEM_WE = 1'b1;\n            end \n            \n        end else if (state == R_NEUR) begin\n            CTRL_SYNARRAY_ADDR  = 13'b0;\n            CTRL_SYNARRAY_CS    = 1'b0;\n            CTRL_SYNARRAY_WE    = 1'b0;\n            CTRL_NEUR_VIRTS     = 5'b0;\n            CTRL_NEUR_BURST_END = 1'b0;\n            CTRL_NEUR_EVENT     = 1'b0;\n            CTRL_NEUR_TREF      = 1'b0;\n            CTRL_PRE_EN         = 8'b0;\n            CTRL_BIST_REF       = 1'b0;\n            CTRL_SCHED_VIRTS    = 5'b0;\n            CTRL_SCHED_ADDR     = 8'b0;\n            CTRL_SCHED_EVENT_IN = 7'b0;\n            CTRL_SCHED_POP_N    = 1'b1;\n            AERIN_ACK           = 1'b0;\n            neur_cnt_inc        = 1'b0;  \n            \n            CTRL_NEURMEM_ADDR   = CTRL_SPI_ADDR[M-1:0];\n            CTRL_NEURMEM_CS     = 1'b1;\n            CTRL_NEURMEM_WE     = 1'b0; \n            \n        end else if (state == W_SYN) begin\n            CTRL_NEURMEM_ADDR   = 8'b0;\n            CTRL_NEURMEM_CS     = 1'b0;\n            CTRL_NEURMEM_WE     = 1'b0;\n            CTRL_NEUR_VIRTS     = 5'b0;\n            CTRL_NEUR_BURST_END = 1'b0;\n            CTRL_NEUR_EVENT     = 1'b0;\n            CTRL_NEUR_TREF      = 1'b0;\n            CTRL_PRE_EN         = 8'b0;\n            CTRL_BIST_REF       = 1'b0;\n            CTRL_SCHED_VIRTS    = 5'b0;\n            CTRL_SCHED_ADDR     = 8'b0;\n            CTRL_SCHED_EVENT_IN = 7'b0;\n            CTRL_SCHED_POP_N    = 1'b1;\n            AERIN_ACK           = 1'b0;\n            neur_cnt_inc        = 1'b0;  \n            \n            CTRL_SYNARRAY_ADDR  = CTRL_SPI_ADDR[12:0];\n            CTRL_SYNARRAY_CS    = 1'b1;\n            if (ctrl_cnt == 32'd0) begin\n                CTRL_SYNARRAY_WE = 1'b0;\n            end else begin\n                CTRL_SYNARRAY_WE = 1'b1;\n            end \n            \n        end else if (state == R_SYN) begin  \n            CTRL_NEURMEM_ADDR   = 8'b0;\n            CTRL_NEURMEM_CS     = 1'b0;\n            CTRL_NEURMEM_WE     = 1'b0;\n            CTRL_NEUR_VIRTS     = 5'b0;\n            CTRL_NEUR_BURST_END = 1'b0;\n            CTRL_NEUR_EVENT     = 1'b0;\n            CTRL_NEUR_TREF      = 1'b0;\n            CTRL_PRE_EN         = 8'b0;\n            CTRL_BIST_REF       = 1'b0;\n            CTRL_SCHED_VIRTS    = 5'b0;\n            CTRL_SCHED_ADDR     = 8'b0;\n            CTRL_SCHED_EVENT_IN = 7'b0;\n            CTRL_SCHED_POP_N    = 1'b1;\n            AERIN_ACK           = 1'b0;\n            neur_cnt_inc        = 1'b0;  \n            \n            CTRL_SYNARRAY_ADDR   = CTRL_SPI_ADDR[12:0];\n            CTRL_SYNARRAY_CS     = 1'b1;\n            CTRL_SYNARRAY_WE     = 1'b0;\n            \n        end else if (state == TREF) begin\n            CTRL_SYNARRAY_ADDR  = 13'b0;\n            CTRL_SYNARRAY_CS    = 1'b0;\n            CTRL_SYNARRAY_WE    = 1'b0;\n            CTRL_NEUR_VIRTS     = 5'b0;\n            CTRL_NEUR_BURST_END = 1'b0;\n            CTRL_PRE_EN         = 8'b0;\n            CTRL_BIST_REF       = 1'b0;\n            CTRL_SCHED_VIRTS    = 5'b0;\n            CTRL_SCHED_ADDR     = 8'b0;\n            CTRL_SCHED_EVENT_IN = 7'b0;\n            CTRL_SCHED_POP_N    = 1'b1;\n            AERIN_ACK           = 1'b0;\n            \n            CTRL_NEURMEM_ADDR   = AERIN_ADDR[M-1] ? AERIN_ADDR[2*M-1:M] : neur_cnt;\n            CTRL_NEUR_EVENT     = 1'b1;\n            CTRL_NEUR_TREF      = 1'b1;\n            CTRL_NEURMEM_CS     = 1'b1;\n            if (ctrl_cnt[0] == 1'd0) begin\n                CTRL_NEURMEM_WE = 1'b0;\n                neur_cnt_inc    = 1'b0;\n            end else begin\n                CTRL_NEURMEM_WE = 1'b1;\n                neur_cnt_inc    = ~AERIN_ADDR[M-1];\n            end\n            \n        end else if (state == BIST) begin\n            CTRL_NEURMEM_ADDR   = 8'b0;\n            CTRL_NEURMEM_CS     = 1'b0;\n            CTRL_NEURMEM_WE     = 1'b0;\n            CTRL_NEUR_VIRTS     = 5'b0;\n            CTRL_NEUR_BURST_END = 1'b0;\n            CTRL_NEUR_EVENT     = 1'b0;\n            CTRL_NEUR_TREF      = 1'b0;\n            CTRL_SCHED_VIRTS    = 5'b0;\n            CTRL_SCHED_ADDR     = 8'b0;\n            CTRL_SCHED_EVENT_IN = 7'b0;\n            CTRL_SCHED_POP_N    = 1'b1;\n            AERIN_ACK           = 1'b0;\n            \n            CTRL_SYNARRAY_ADDR  = AERIN_ADDR[M-1] ? {AERIN_ADDR[2*M-1:M],ctrl_cnt[5:1]} : {neur_cnt,ctrl_cnt[5:1]};\n            CTRL_PRE_EN         = 8'hFF;\n            CTRL_BIST_REF       = 1'b1;\n            CTRL_SYNARRAY_CS    = 1'b1;\n            if (ctrl_cnt[0] == 1'd0) begin\n                CTRL_SYNARRAY_WE = 1'b0;\n                neur_cnt_inc     = 1'b0;\n            end else begin\n                CTRL_SYNARRAY_WE = 1'b1;\n                neur_cnt_inc     = AERIN_ADDR[M-1] ? 1'b0 : &ctrl_cnt[5:1];\n            end \n            \n        end else if (state == SYNAPSE) begin \n            CTRL_NEUR_VIRTS     = 5'b0;\n            CTRL_NEUR_BURST_END = 1'b0;\n            CTRL_NEUR_TREF      = 1'b0;\n            CTRL_BIST_REF       = 1'b0;\n            CTRL_SCHED_VIRTS    = 5'b0;\n            CTRL_SCHED_ADDR     = 8'b0;\n            CTRL_SCHED_EVENT_IN = 7'b0;\n            CTRL_SCHED_POP_N    = 1'b1;\n            AERIN_ACK           = 1'b0;\n            neur_cnt_inc        = 1'b0;\n            \n            CTRL_SYNARRAY_ADDR  = AERIN_ADDR[2*M-1:3];\n            CTRL_NEURMEM_ADDR   = AERIN_ADDR[M-1:0];\n            CTRL_PRE_EN         = {7'b0, SPI_SDSP_ON_SYN_STIM} << AERIN_ADDR[2:0];\n            CTRL_NEUR_EVENT     = 1'b1;\n            CTRL_SYNARRAY_CS    = 1'b1;\n            CTRL_NEURMEM_CS     = 1'b1;\n            if (ctrl_cnt == 32'd0) begin\n                CTRL_SYNARRAY_WE = 1'b0;\n                CTRL_NEURMEM_WE  = 1'b0;\n            end else begin\n                CTRL_SYNARRAY_WE = 1'b1;\n                CTRL_NEURMEM_WE  = 1'b1;\n            end\n        \n        end else if (state == PUSH) begin\n            CTRL_SYNARRAY_ADDR  = 13'b0;\n            CTRL_SYNARRAY_CS    = 1'b0;\n            CTRL_SYNARRAY_WE    = 1'b0;\n            CTRL_NEURMEM_ADDR   = 8'b0;\n            CTRL_NEURMEM_CS     = 1'b0;\n            CTRL_NEURMEM_WE     = 1'b0;\n            CTRL_NEUR_VIRTS     = 5'b0;\n            CTRL_NEUR_BURST_END = 1'b0;\n            CTRL_NEUR_EVENT     = 1'b0;\n            CTRL_NEUR_TREF      = 1'b0;\n            CTRL_PRE_EN         = 8'b0;\n            CTRL_BIST_REF       = 1'b0;\n            CTRL_SCHED_POP_N    = 1'b1;\n            AERIN_ACK           = 1'b0;\n            neur_cnt_inc        = 1'b0;\n            \n            CTRL_SCHED_VIRTS    = AERIN_ADDR[M-1:M-5];\n            CTRL_SCHED_ADDR     = AERIN_ADDR[2*M-1:M];\n            CTRL_SCHED_EVENT_IN = 7'h40;\n        end else if (state == POP_NEUR) begin  \n            CTRL_NEUR_VIRTS     = 5'b0;\n            CTRL_NEUR_TREF      = 1'b0;\n            CTRL_BIST_REF       = 1'b0;\n            CTRL_SCHED_VIRTS    = 5'b0;\n            CTRL_SCHED_ADDR     = 8'b0;\n            CTRL_SCHED_EVENT_IN = 7'b0;\n            AERIN_ACK           = 1'b0;\n            \n            CTRL_SYNARRAY_ADDR  = {SCHED_DATA_OUT[M-1:0],neur_cnt[7:3]};\n            CTRL_PRE_EN         = (ctrl_cnt[3:0] == 4'b0001) ? 8'hFF : 8'b0;\n            CTRL_SYNARRAY_CS    = ~|neur_cnt[2:0];\n            CTRL_SYNARRAY_WE    = (ctrl_cnt[3:0] == 4'b0001);\n            CTRL_NEURMEM_ADDR   = neur_cnt;  \n            CTRL_NEUR_BURST_END = (SCHED_DATA_OUT[M-1:0] == neur_cnt) && SCHED_BURST_END;\n            CTRL_SCHED_POP_N    = ~&ctrl_cnt[8:0];\n            CTRL_NEUR_EVENT     = 1'b1;\n            CTRL_NEURMEM_CS     = 1'b1;\n            if (ctrl_cnt[0] == 1'b0) begin\n                CTRL_NEURMEM_WE = 1'b0;\n                neur_cnt_inc    = 1'b0;\n            end else begin\n                CTRL_NEURMEM_WE = 1'b1;\n                neur_cnt_inc    = 1'b1;    \n            end \n        \n        end else if (state == POP_VIRT) begin  \n            CTRL_SYNARRAY_ADDR  = 13'b0;\n            CTRL_SYNARRAY_CS    = 1'b0;\n            CTRL_SYNARRAY_WE    = 1'b0;\n            CTRL_NEUR_BURST_END = 1'b0;\n            CTRL_NEUR_TREF      = 1'b0;\n            CTRL_PRE_EN         = 8'b0;\n            CTRL_BIST_REF       = 1'b0;\n            CTRL_SCHED_VIRTS    = 5'b0;\n            CTRL_SCHED_ADDR     = 8'b0;\n            CTRL_SCHED_EVENT_IN = 7'b0;\n            AERIN_ACK           = 1'b0;\n            neur_cnt_inc        = 1'b0;\n            \n            CTRL_NEURMEM_ADDR   = SCHED_DATA_OUT[M-1:0];\n            CTRL_NEUR_VIRTS     = SCHED_DATA_OUT[ 12:M];\n            CTRL_NEUR_EVENT     = 1'b1;\n            CTRL_NEURMEM_CS     = 1'b1;\n            if (ctrl_cnt == 32'd0) begin\n                CTRL_NEURMEM_WE  = 1'b0;\n                CTRL_SCHED_POP_N = 1'b1;\n            end else begin\n                CTRL_NEURMEM_WE  = 1'b1;\n                CTRL_SCHED_POP_N = 1'b0;\n            end\n        \n        end else if (state == WAIT_REQDN) begin\n            CTRL_SYNARRAY_ADDR  = 13'b0;\n            CTRL_SYNARRAY_CS    = 1'b0;\n            CTRL_SYNARRAY_WE    = 1'b0;\n            CTRL_NEURMEM_ADDR   = 8'b0;\n            CTRL_NEURMEM_CS     = 1'b0;\n            CTRL_NEURMEM_WE     = 1'b0;\n            CTRL_NEUR_VIRTS     = 5'b0;\n            CTRL_NEUR_BURST_END = 1'b0;\n            CTRL_NEUR_EVENT     = 1'b0;\n            CTRL_NEUR_TREF      = 1'b0;\n            CTRL_PRE_EN         = 8'b0;\n            CTRL_BIST_REF       = 1'b0;\n            CTRL_SCHED_VIRTS    = 5'b0;\n            CTRL_SCHED_ADDR     = 8'b0;\n            CTRL_SCHED_EVENT_IN = 7'b0;\n            CTRL_SCHED_POP_N    = 1'b1;\n            neur_cnt_inc        = 1'b0;\n            \n            AERIN_ACK           = 1'b1;\n        end else begin\n            CTRL_SYNARRAY_ADDR  = 13'b0;\n            CTRL_SYNARRAY_CS    = 1'b0;\n            CTRL_SYNARRAY_WE    = 1'b0;\n            CTRL_NEURMEM_ADDR   = 8'b0;\n            CTRL_NEURMEM_CS     = 1'b0;\n            CTRL_NEURMEM_WE     = 1'b0;\n            CTRL_NEUR_VIRTS     = 5'b0;\n            CTRL_NEUR_BURST_END = 1'b0;\n            CTRL_NEUR_EVENT     = 1'b0;\n            CTRL_NEUR_TREF      = 1'b0;\n            CTRL_PRE_EN         = 8'b0;\n            CTRL_BIST_REF       = 1'b0;\n            CTRL_SCHED_VIRTS    = 5'b0;\n            CTRL_SCHED_ADDR     = 8'b0;\n            CTRL_SCHED_EVENT_IN = 7'b0;\n            CTRL_SCHED_POP_N    = 1'b1;\n            AERIN_ACK           = 1'b0;\n            neur_cnt_inc        = 1'b0;\n        end\n    end\n    \nendmodule\n",
+    "method": "single_output_condition_by_syntax_byte_range",
+    "condition_byte_start": 12913,
+    "condition_byte_end": 12928,
+    "original_source_sha256": "174f2ddae9c50cbd756d347605a313601c2471e0f2fd34791f2b187a508f7995",
+    "mutated_source_sha256": "a8af9736ca4e0dd26f317b157c0215b23114ed557f5189d4c1ccd3de6781a539"
+  },
+  "output_bits": 66,
+  "event_contract": {
+    "profile": "complete_event_transition_sec_v1",
+    "source_state_bits": 52,
+    "source_known_initial_bits": 0,
+    "reset_assumptions": [],
+    "clock_constraints": [],
+    "timing": "clk2fflogic negative hold-time global input-change model"
+  },
+  "scope": {
+    "hardware": "Every output, default parameter and packed/unpacked port range of the frozen top",
+    "inputs": "All defined source inputs, including arbitrary clock and reset changes; no reset prefix or frequency relationship",
+    "state": "Complete source/event state bijection; identical known initialization and shared unknown source initialization; no extra unknown history",
+    "proof": "Initialization correspondence plus definedness, all-output equality and every next-state bit for all symbolic current states; failed cut theorems hold unless intact-machine BMC finds an output counterexample",
+    "native": "JasperGold independently proves the intact compiled event machines; source/event frontend is shared, all known initialization is round-trip checked, bitwise muxes use the four-state-verified scalar bridge",
+    "submission": "Actual submitted RTL; task instructions, stage protocol and edit scoring remain separate"
+  },
+  "control_evidence": {
+    "both_tools_control_pairs_verified": true,
+    "complete_event_transition_reviewed": true,
+    "source_control_receipt_sha256": {
+      "open_source_reference": "c5dd6f0a3b39fa26354df8e2cd3d09f001c6c7e6efa5d1b199b5ad93947cba0e",
+      "open_source_equivalent": "b41a196dcae5a503a96386adafbbd15d17536810c9c7d48cb0eaf029e5ee1d6e",
+      "open_source_faulty": "7789b371c7b222d1f46c4c7414c1cc1c439a07b1d9cb1045f8f96835969e685c",
+      "commercial_reference": "92a63195bfb9b4260c9648f609a7fed2d872a00862552cee6c7ac9916e2e55df",
+      "commercial_equivalent": "497d8262697a951f600ae4e498aa8974b5eac97883e410173691ba329adba3d7",
+      "commercial_faulty": "502bb0c9c93602d7d4296d5df63cb1080a64b837c83f7ea425f3b07d1e7cb1a2"
+    },
+    "retained_mutant_verified": {
+      "mutant_sha256": "58a1229df86ed2b0366f15e77219ef427c1ec8fe29c9c96f5b49811e1c6e2e5c",
+      "receipts": {
+        "open_source": "3577b620827493519a7c99e9887e8112ebb2274bebba988d4177db3967a5a98e",
+        "commercial": "3e39c7070ca9dab1865efad7c5932bd262049f75d0f5b9d600309a1501f7116e"
+      }
+    }
+  },
+  "files": {
+    "artifacts.py": {
+      "sha256": "5737a128d474a8d0ba0b24acfcdf3c52a870b57c4a9517e990a0c899312e2777",
+      "size": 13141
+    },
+    "control_reference.sv": {
+      "sha256": "174f2ddae9c50cbd756d347605a313601c2471e0f2fd34791f2b187a508f7995",
+      "size": 23982
+    },
+    "formal_support/check_sequential_startup.py": {
+      "sha256": "3d3326bd45ec8afe2c6924677f5a592c7a950e23b5234ad736bd86510d5d1307",
+      "size": 3672
+    },
+    "formal_support/commercial_log_classifier.py": {
+      "sha256": "56a44f39f6dc035b043b4fbc7ef5777492fe1d88fe83d927201b52de9cde8e2e",
+      "size": 2291
+    },
+    "formal_support/native_initial_literals.py": {
+      "sha256": "1b4ba47ce78abdb337a88ef16ebe0f1f841a5ad21cc10ad045f598c3e8591e64",
+      "size": 874
+    },
+    "formal_support/replay_event_transition_native.py": {
+      "sha256": "e0d19cfe2b573e280a5887a52de7804c67da6d6cb1cc3936c043278bf807b3f6",
+      "size": 3658
+    },
+    "formal_support/replay_unconstrained_event_native.py": {
+      "sha256": "4634f53da014c79a6fcfb64197f8733edf27023e4c06e70d516fde39ce43e115",
+      "size": 9422
+    },
+    "formal_support/run_checked_sec.py": {
+      "sha256": "875ec2745364a949378782f1a5afaffa6cec1f95ebdb998b78fd7e280bb9a2af",
+      "size": 3551
+    },
+    "formal_support/run_event_sec.py": {
+      "sha256": "41ae08edd657fab7af496cbd2749ce0945befb8d57c76beb9e3da6d107051cee",
+      "size": 7041
+    },
+    "formal_support/run_event_transition_sec.py": {
+      "sha256": "7ccb01594f04bc2d530788adc35f1cb6b9e1e3ac217e5af7a9607725f396563e",
+      "size": 15189
+    },
+    "formal_support/run_reset_sec.py": {
+      "sha256": "a669bfb9410e1f5f53e24001055827028db0bd47154af6ce313185b7d3733ad6",
+      "size": 9224
+    },
+    "formal_support/run_state_correspondence_sec.py": {
+      "sha256": "1b36664e372287adb8ce7c9d19b1a6bdbc1a3e16a06218527787b29287f5d0e0",
+      "size": 13881
+    },
+    "formal_support/run_unconstrained_event_sec.py": {
+      "sha256": "2b8773b901e9c6647c17395b46d0a1a48db1387354b5e34de22d3d0233fd0bfe",
+      "size": 13558
+    },
+    "formal_support/sec_output_coverage.py": {
+      "sha256": "537e71a40e37569f71ff8de08edc64d004030ecba4cdfeb0098786d05903e9f0",
+      "size": 2545
+    },
+    "formal_support/validate_native_state_domain.py": {
+      "sha256": "1c42eb517ec617444aa4c75b4fb05d130e17e660afacdf1f67ae3ff5e25bb9ac",
+      "size": 2201
+    },
+    "issue_edits.py": {
+      "sha256": "3df45de669be25a9fe0be1870080d539d162ddd6b141d0d179f64a2337623eab",
+      "size": 8325
+    },
+    "issue_preservation.py": {
+      "sha256": "ed3aa6d76bce1ec86274b851ee270d2d35be002304929e20ea72aac532bb0d37",
+      "size": 25001
+    },
+    "module_event.py": {
+      "sha256": "f4d3cf183cadf22459b7b3dcde6fdcd458a3a3f75efaa294a42b1f40097ef1d6",
+      "size": 6691
+    },
+    "module_formal.py": {
+      "sha256": "751759a85a7512fabcbc5ef154517d824a947c5465159fcba3be632423f3abe7",
+      "size": 15439
+    },
+    "module_observable.py": {
+      "sha256": "72a2a8816811be404f6bca7771261f8692b2a9a88a4a22f717deef6aa14fdda9",
+      "size": 9619
+    },
+    "module_refinement.py": {
+      "sha256": "6287868b428408e28fd97411bec1d85141c261e605aeb7b9b02efb5c3a585190",
+      "size": 11082
+    },
+    "module_sequential.py": {
+      "sha256": "1d5aab183ca16e581d10535f7b2a2b6ab5b5ba8ad38f588b50d712cd8d21a926",
+      "size": 10633
+    },
+    "reference.v": {
+      "sha256": "f83a3c4be91ddb39ce2e6b073cf819aab53aafa73bc47fbca3e4bfbc671df651",
+      "size": 23994
+    }
+  },
+  "native_initializer_contract": {
+    "change": "Convert exact unsigned decimal register literals to equal-width binary literals",
+    "binary_and_unknown_masks": "Preserved verbatim; existing native readback checks retained",
+    "source_edits": [],
+    "initialization_changes": [],
+    "proof_assumptions_added": [],
+    "parent_manifest_sha256": "639433faeb2d7a05d870ae46518ce434b451026c2c7dc06fdae068ed7c569497"
+  },
+  "reachable_counterexample_contract": {
+    "depths": [
+      3,
+      9,
+      17,
+      33
+    ],
+    "equivalence": "complete_initialized_event_transition_theorem",
+    "non_equivalence": "reachable_initialized_output_counterexample",
+    "exhausted_search": "hold"
+  }
+}

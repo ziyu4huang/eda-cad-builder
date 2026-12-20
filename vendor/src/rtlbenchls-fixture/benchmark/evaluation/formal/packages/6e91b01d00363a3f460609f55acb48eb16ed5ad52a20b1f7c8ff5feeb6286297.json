@@ -1,0 +1,110 @@
+{
+  "backends": {
+    "commercial": {
+      "commands": [
+        [
+          "lec",
+          "-nogui",
+          "-dofile",
+          "equivalence.do"
+        ]
+      ],
+      "files": {
+        "equivalence.do": {
+          "asset": "benchmark/evaluation/assets/369c4fa73e817d27271fe45b375816b8bc41fb99a6e9e41a5c87ddf7a9e178b4.txt",
+          "sha256": "369c4fa73e817d27271fe45b375816b8bc41fb99a6e9e41a5c87ddf7a9e178b4",
+          "size": 295
+        }
+      },
+      "rtl_paths": {
+        "golden": [
+          "rtl/golden.v"
+        ],
+        "revised": [
+          "rtl/revised.v"
+        ]
+      },
+      "tool": "Conformal"
+    },
+    "open_source": {
+      "commands": [
+        [
+          "yosys",
+          "-s",
+          "equivalence.ys"
+        ]
+      ],
+      "files": {
+        "equivalence.ys": {
+          "asset": "benchmark/evaluation/assets/5e2d31b24579cbd290bb0c06cdf1c16337421b4eebc8de2a42d9371fedab7777.txt",
+          "sha256": "5e2d31b24579cbd290bb0c06cdf1c16337421b4eebc8de2a42d9371fedab7777",
+          "size": 635
+        }
+      },
+      "rtl_paths": {
+        "golden": [
+          "golden.v"
+        ],
+        "revised": [
+          "revised.v"
+        ]
+      },
+      "tool": "Yosys"
+    }
+  },
+  "contract": {
+    "input_domain": "defined inputs",
+    "parameters": "default",
+    "state": "retained Yosys script rejects state cells"
+  },
+  "controls": {
+    "negative": {
+      "golden": {
+        "asset": "benchmark/evaluation/assets/83b1e563003adf3e4e0a8ef135bccdb886b0d1bcbc00a456a8129cc8f96c82ad.txt",
+        "sha256": "83b1e563003adf3e4e0a8ef135bccdb886b0d1bcbc00a456a8129cc8f96c82ad",
+        "size": 198
+      },
+      "revised": {
+        "asset": "benchmark/evaluation/assets/e593168f86b996e94bbb9df82262314725d9d01cf3c526d0274a7df7a793985f.txt",
+        "sha256": "e593168f86b996e94bbb9df82262314725d9d01cf3c526d0274a7df7a793985f",
+        "size": 201
+      },
+      "verification": {
+        "both_tools_verified": true,
+        "commercial_verdict": "non_equivalent",
+        "kind": "negative",
+        "open_source_verdict": "non_equivalent",
+        "source_evidence_sha256": {
+          "commercial": "5390e8596e15360aa480d9e73f0b0a83469b79299002c2a52736730aa06249c5",
+          "open_source": "22fee89ddd61000ed6ff221a1906aa103252693abafa8bab3d04a55104907689"
+        }
+      }
+    },
+    "positive": {
+      "golden": {
+        "asset": "benchmark/evaluation/assets/83b1e563003adf3e4e0a8ef135bccdb886b0d1bcbc00a456a8129cc8f96c82ad.txt",
+        "sha256": "83b1e563003adf3e4e0a8ef135bccdb886b0d1bcbc00a456a8129cc8f96c82ad",
+        "size": 198
+      },
+      "revised": {
+        "asset": "benchmark/evaluation/assets/83b1e563003adf3e4e0a8ef135bccdb886b0d1bcbc00a456a8129cc8f96c82ad.txt",
+        "sha256": "83b1e563003adf3e4e0a8ef135bccdb886b0d1bcbc00a456a8129cc8f96c82ad",
+        "size": 198
+      },
+      "verification": {
+        "both_tools_verified": true,
+        "commercial_verdict": "equivalent",
+        "kind": "positive",
+        "open_source_verdict": "equivalent",
+        "source_evidence_sha256": {
+          "commercial": "e29a2ee9b64fda3c369812758209e2f542822cb025aee8b70c4ab688d2c7ff99",
+          "open_source": "ee8f8bcc5d2cfe2eaa89927580dc8bcc90bec9fe5ff7a63bc98c48146b9601a2"
+        }
+      }
+    }
+  },
+  "mode": "combinational",
+  "qualification": "native controls verified; declared roots match native logs and are explicitly selected in the portable dofile",
+  "schema": "rtl_benchls.dual_formal_package.v1",
+  "top": "CSC_mgc_in_wire_v1"
+}

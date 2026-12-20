@@ -1,0 +1,35 @@
+{
+  "schema": "rtl_benchls.formal_artifacts.v1",
+  "task_id": "1.1",
+  "case_id": "s1quality.144566b85bf75ce55983.a7b02e29be70",
+  "payload_manifest": "benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00058.json",
+  "family": "formal",
+  "oracle_status": "known",
+  "dual_tool_required": true,
+  "both_controls_verified": true,
+  "open_source": {
+    "state": "controls_verified",
+    "retained_scripts": [],
+    "tool": "Yosys/Slang combinational SAT"
+  },
+  "commercial": {
+    "state": "controls_verified",
+    "retained_scripts": [
+      {
+        "name": "private/historical_harness/00_conformal_rtl.do",
+        "asset": "benchmark/assets/bb07688996d61dbbc9529c8487f92b149f3e5b0c72a64e135d4bbb2563c55c2a.txt",
+        "sha256": "bb07688996d61dbbc9529c8487f92b149f3e5b0c72a64e135d4bbb2563c55c2a",
+        "size": 493
+      },
+      {
+        "name": "private/historical_harness/01_conformal_rtl_SDP_Y_INP_mgc_shift_r_v4.do",
+        "asset": "benchmark/assets/bb07688996d61dbbc9529c8487f92b149f3e5b0c72a64e135d4bbb2563c55c2a.txt",
+        "sha256": "bb07688996d61dbbc9529c8487f92b149f3e5b0c72a64e135d4bbb2563c55c2a",
+        "size": 493
+      }
+    ],
+    "tool": "Conformal LEC"
+  },
+  "package": "benchmark/evaluation/module_formal/packages/036702f8870e8846e17ab197918589d7ae986dd77bc1baa51108c6061f326830/package.json",
+  "missing": []
+}

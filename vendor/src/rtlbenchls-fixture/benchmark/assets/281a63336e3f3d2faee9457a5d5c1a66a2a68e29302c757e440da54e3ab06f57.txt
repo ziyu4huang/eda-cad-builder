@@ -1,0 +1,4 @@
+assign ibus_req_o = bus_req & !(stepping_i & ibus_ack_i)  |
+		       (execute_waiting_deasserted &
+			!(insn_buffered & next_insn_will_branch)) |
+		       fetch_take_exception_branch_r;

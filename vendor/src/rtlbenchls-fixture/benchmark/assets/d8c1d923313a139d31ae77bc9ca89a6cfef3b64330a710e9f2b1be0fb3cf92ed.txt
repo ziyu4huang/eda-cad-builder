@@ -1,0 +1,7 @@
+always @(posedge clk_i or negedge rstn_i)
+        if (rstn_i == 1'b0)
+            err_o <= 1'b0;
+        else if (err_clr_i)
+       	    err_o <= 1'b0;
+        else if (set_error)
+       	    err_o <= 1'b1;

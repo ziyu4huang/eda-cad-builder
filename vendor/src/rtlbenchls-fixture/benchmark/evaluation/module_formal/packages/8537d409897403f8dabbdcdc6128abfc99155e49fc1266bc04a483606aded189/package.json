@@ -1,0 +1,566 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "proof_mode": "complete_event_transition_sec",
+  "task_id": "3.1",
+  "case_id": "t3.1.review.7d79bba4454b219689bd73dc",
+  "browser_id": "3.1-00290",
+  "payload_manifest": "benchmark/module-level/debugging/direct/task-3.1/payloads/3.1-00290.json",
+  "payload_sha256": "694586d40d20c410274d738133724d80b4f536f4e46559eeb9603b3c3d02e7b7",
+  "source_binding": {
+    "source_asset": "benchmark/assets/8e04fc17a0aab354fb5c3fbbeded6b9fac32ef0c916218f5f2bbede3cdd16973.txt",
+    "source_sha256": "8e04fc17a0aab354fb5c3fbbeded6b9fac32ef0c916218f5f2bbede3cdd16973",
+    "preprocessed_sha256": "c8bc0029a0963d253b84ac16242e231a83d8b75975abf67584671d493129a142",
+    "defines": [],
+    "parameters": "retained defaults",
+    "buggy_asset": "benchmark/assets/7e8e6403958ebc77325a3ab72294c3bcb71cae043421dc91a4383d931baf58f3.txt",
+    "buggy_sha256": "7e8e6403958ebc77325a3ab72294c3bcb71cae043421dc91a4383d931baf58f3",
+    "task_protocol": {
+      "payload_sha256": "694586d40d20c410274d738133724d80b4f536f4e46559eeb9603b3c3d02e7b7",
+      "task_sha256": "5bd865203095e97f81ab05ffd46f9bf5e278624787f76a89d204c0fb1cbc7f61",
+      "specification_sha256": "e1a54926dd5f561468d91047edc01b0e40606132d1be81bfb94935379ca6d1db",
+      "qualification_sha256": "a319b07206c5a6b67eb7badcbe95fdc01d37409b01a83d23eafbc18340cb0f00"
+    }
+  },
+  "defines": [],
+  "preprocessor_version": "11.0.0",
+  "top": "ppu_bg",
+  "ports": {
+    "clk_in": {
+      "direction": "input",
+      "bits": [
+        2
+      ]
+    },
+    "rst_in": {
+      "direction": "input",
+      "bits": [
+        3
+      ]
+    },
+    "en_in": {
+      "direction": "input",
+      "bits": [
+        4
+      ]
+    },
+    "ls_clip_in": {
+      "direction": "input",
+      "bits": [
+        5
+      ]
+    },
+    "fv_in": {
+      "direction": "input",
+      "bits": [
+        6,
+        7,
+        8
+      ]
+    },
+    "vt_in": {
+      "direction": "input",
+      "bits": [
+        9,
+        10,
+        11,
+        12,
+        13
+      ]
+    },
+    "v_in": {
+      "direction": "input",
+      "bits": [
+        14
+      ]
+    },
+    "fh_in": {
+      "direction": "input",
+      "bits": [
+        15,
+        16,
+        17
+      ]
+    },
+    "ht_in": {
+      "direction": "input",
+      "bits": [
+        18,
+        19,
+        20,
+        21,
+        22
+      ]
+    },
+    "h_in": {
+      "direction": "input",
+      "bits": [
+        23
+      ]
+    },
+    "s_in": {
+      "direction": "input",
+      "bits": [
+        24
+      ]
+    },
+    "nes_x_in": {
+      "direction": "input",
+      "bits": [
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34
+      ]
+    },
+    "nes_y_in": {
+      "direction": "input",
+      "bits": [
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44
+      ]
+    },
+    "nes_y_next_in": {
+      "direction": "input",
+      "bits": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54
+      ]
+    },
+    "pix_pulse_in": {
+      "direction": "input",
+      "bits": [
+        55
+      ]
+    },
+    "vram_d_in": {
+      "direction": "input",
+      "bits": [
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ]
+    },
+    "ri_upd_cntrs_in": {
+      "direction": "input",
+      "bits": [
+        64
+      ]
+    },
+    "ri_inc_addr_in": {
+      "direction": "input",
+      "bits": [
+        65
+      ]
+    },
+    "ri_inc_addr_amt_in": {
+      "direction": "input",
+      "bits": [
+        66
+      ]
+    },
+    "vram_a_out": {
+      "direction": "output",
+      "bits": [
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80
+      ]
+    },
+    "palette_idx_out": {
+      "direction": "output",
+      "bits": [
+        81,
+        82,
+        83,
+        84
+      ]
+    }
+  },
+  "port_shapes": {
+    "clk_in": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "rst_in": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "en_in": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "ls_clip_in": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "fv_in": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[2:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "vt_in": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[4:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "v_in": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "fh_in": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[2:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "ht_in": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[4:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "h_in": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "s_in": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "nes_x_in": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[9:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "nes_y_in": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[9:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "nes_y_next_in": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[9:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "pix_pulse_in": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "vram_d_in": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "ri_upd_cntrs_in": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "ri_inc_addr_in": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "ri_inc_addr_amt_in": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "vram_a_out": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[13:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "palette_idx_out": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[3:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "clk_in": "[0:0]",
+    "rst_in": "[0:0]",
+    "en_in": "[0:0]",
+    "ls_clip_in": "[0:0]",
+    "fv_in": "[2:0]",
+    "vt_in": "[4:0]",
+    "v_in": "[0:0]",
+    "fh_in": "[2:0]",
+    "ht_in": "[4:0]",
+    "h_in": "[0:0]",
+    "s_in": "[0:0]",
+    "nes_x_in": "[9:0]",
+    "nes_y_in": "[9:0]",
+    "nes_y_next_in": "[9:0]",
+    "pix_pulse_in": "[0:0]",
+    "vram_d_in": "[7:0]",
+    "ri_upd_cntrs_in": "[0:0]",
+    "ri_inc_addr_in": "[0:0]",
+    "ri_inc_addr_amt_in": "[0:0]",
+    "vram_a_out": "[13:0]",
+    "palette_idx_out": "[3:0]"
+  },
+  "fault_output": "vram_a_out",
+  "calibration_fault": {
+    "old": "/***************************************************************************************************\n** fpga_nes/hw/src/ppu/ppu_bg.v\n*\n*  Copyright (c) 2012, Brian Bennett\n*  All rights reserved.\n*\n*  Redistribution and use in source and binary forms, with or without modification, are permitted\n*  provided that the following conditions are met:\n*\n*  1. Redistributions of source code must retain the above copyright notice, this list of conditions\n*     and the following disclaimer.\n*  2. Redistributions in binary form must reproduce the above copyright notice, this list of\n*     conditions and the following disclaimer in the documentation and/or other materials provided\n*     with the distribution.\n*\n*  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\" AND ANY EXPRESS OR\n*  IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND\n*  FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR\n*  CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL\n*  DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,\n*  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,\n*  WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY\n*  WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n*\n*  Background/playfield PPU sub-block.\n***************************************************************************************************/\nmodule ppu_bg\n(\n  input  wire        clk_in,             // 100MHz system clock signal\n  input  wire        rst_in,             // reset signal\n  input  wire        en_in,              // enable background\n  input  wire        ls_clip_in,         // clip background in left 8 pixels\n  input  wire [ 2:0] fv_in,              // fine vertical scroll reg value\n  input  wire [ 4:0] vt_in,              // vertical tile scroll reg value\n  input  wire        v_in,               // vertical name table selection reg value\n  input  wire [ 2:0] fh_in,              // fine horizontal scroll reg value\n  input  wire [ 4:0] ht_in,              // horizontal tile scroll reg value\n  input  wire        h_in,               // horizontal name table selection reg value\n  input  wire        s_in,               // playfield pattern table selection reg value\n  input  wire [ 9:0] nes_x_in,           // nes x coordinate\n  input  wire [ 9:0] nes_y_in,           // nes y coordinate\n  input  wire [ 9:0] nes_y_next_in,      // next line's nes y coordinate\n  input  wire        pix_pulse_in,       // pulse signal one clock immediately before nes x changes\n  input  wire [ 7:0] vram_d_in,          // vram data input bus\n  input  wire        ri_upd_cntrs_in,    // update counters from scroll regs (after 0x2006 write)\n  input  wire        ri_inc_addr_in,     // increment scroll regs for 0x2007 ri access\n  input  wire        ri_inc_addr_amt_in, // amount to inc addr on ri_inc_addr_in (1 or 32 bytes)\n  output reg  [13:0] vram_a_out,         // vram address bus for bg or ri 0x2007 access\n  output wire [ 3:0] palette_idx_out     // background palette idx for the current pixel\n);\n//\n// Background registers.\n//\nreg [ 2:0] q_fvc,           d_fvc;            // fine vertical scroll counter\nreg [ 4:0] q_vtc,           d_vtc;            // vertical tile index counter\nreg        q_vc,            d_vc;             // vertical name table selection counter\nreg [ 4:0] q_htc,           d_htc;            // horizontal tile index counter\nreg        q_hc,            d_hc;             // horizontal name table selection counter\nreg [ 7:0] q_par,           d_par;            // picture address register (holds tile index)\nreg [ 1:0] q_ar,            d_ar;             // tile attribute value latch (bits 3 and 2)\nreg [ 7:0] q_pd0,           d_pd0;            // palette data 0 (bit 0 for tile)\nreg [ 7:0] q_pd1,           d_pd1;            // palette data 1 (bit 1 for tile)\nreg [ 8:0] q_bg_bit3_shift, d_bg_bit3_shift;  // shift register with per-pixel bg palette idx bit 3\nreg [ 8:0] q_bg_bit2_shift, d_bg_bit2_shift;  // shift register with per-pixel bg palette idx bit 2\nreg [15:0] q_bg_bit1_shift, d_bg_bit1_shift;  // shift register with per-pixel bg palette idx bit 1\nreg [15:0] q_bg_bit0_shift, d_bg_bit0_shift;  // shift register with per-pixel bg palette idx bit 0\nalways @(posedge clk_in)\n  begin\n    if (rst_in)\n      begin\n        q_fvc           <=  2'h0;\n        q_vtc           <=  5'h00;\n        q_vc            <=  1'h0;\n        q_htc           <=  5'h00;\n        q_hc            <=  1'h0;\n        q_par           <=  8'h00;\n        q_ar            <=  2'h0;\n        q_pd0           <=  8'h00;\n        q_pd1           <=  8'h00;\n        q_bg_bit3_shift <=  9'h000;\n        q_bg_bit2_shift <=  9'h000;\n        q_bg_bit1_shift <= 16'h0000;\n        q_bg_bit0_shift <= 16'h0000;\n      end\n    else\n      begin\n        q_fvc           <= d_fvc;\n        q_vtc           <= d_vtc;\n        q_vc            <= d_vc;\n        q_htc           <= d_htc;\n        q_hc            <= d_hc;\n        q_par           <= d_par;\n        q_ar            <= d_ar;\n        q_pd0           <= d_pd0;\n        q_pd1           <= d_pd1;\n        q_bg_bit3_shift <= d_bg_bit3_shift;\n        q_bg_bit2_shift <= d_bg_bit2_shift;\n        q_bg_bit1_shift <= d_bg_bit1_shift;\n        q_bg_bit0_shift <= d_bg_bit0_shift;\n      end\n  end\n//\n// Scroll counter management.\n//\nreg upd_v_cntrs;\nreg upd_h_cntrs;\nreg inc_v_cntrs;\nreg inc_h_cntrs;\nalways @*\n  begin\n    // Default to original values.\n    d_fvc = q_fvc;\n    d_vc  = q_vc;\n    d_hc  = q_hc;\n    d_vtc = q_vtc;\n    d_htc = q_htc;\n    if (ri_inc_addr_in)\n      begin\n        // If the VRAM address increment bit (2000.2) is clear (inc. amt. = 1), all the scroll\n        // counters are daisy-chained (in the order of HT, VT, H, V, FV) so that the carry out of\n        // each counter controls the next counter's clock rate. The result is that all 5 counters\n        // function as a single 15-bit one. Any access to 2007 clocks the HT counter here.\n        //\n        // If the VRAM address increment bit is set (inc. amt. = 32), the only difference is that\n        // the HT counter is no longer being clocked, and the VT counter is now being clocked by\n        // access to 2007.\n        if (ri_inc_addr_amt_in)\n          { d_fvc, d_vc, d_hc, d_vtc } = { q_fvc, q_vc, q_hc, q_vtc } + 10'h001;\n        else\n          { d_fvc, d_vc, d_hc, d_vtc, d_htc } = { q_fvc, q_vc, q_hc, q_vtc, q_htc } + 15'h0001;\n      end\n    else\n      begin\n        if (inc_v_cntrs)\n          begin\n            // The vertical scroll counter is 9 bits, and is made up by daisy-chaining FV to VT, and\n            // VT to V. FV is clocked by the PPU's horizontal blanking impulse, and therefore will\n            // increment every scanline. VT operates here as a divide-by-30 counter, and will only\n            // generate a carry condition when the count increments from 29 to 30 (the counter will\n            // also reset). Dividing by 30 is neccessary to prevent attribute data in the name\n            // tables from being used as tile index data.\n            if ({ q_vtc, q_fvc } == { 5'b1_1101, 3'b111 })\n              { d_vc, d_vtc, d_fvc } = { ~q_vc, 8'h00 };\n            else\n              { d_vc, d_vtc, d_fvc } = { q_vc, q_vtc, q_fvc } + 9'h001;\n          end\n        if (inc_h_cntrs)\n          begin\n            // The horizontal scroll counter consists of 6 bits, and is made up by daisy-chaining the\n            // HT counter to the H counter. The HT counter is then clocked every 8 pixel dot clocks\n            // (or every 8/3 CPU clock cycles).\n            { d_hc, d_htc } = { q_hc, q_htc } + 6'h01;\n          end\n        // Counter loading. There are 2 conditions that update all 5 PPU scroll counters with the\n        // contents of the latches adjacent to them. The first is after a write to 2006/2. The\n        // second, is at the beginning of scanline 20, when the PPU starts rendering data for the\n        // first time in a frame (this update won't happen if all rendering is disabled via 2001.3\n        // and 2001.4).\n        //\n        // There is one condition that updates the H & HT counters, and that is at the end of the\n        // horizontal blanking period of a scanline. Again, image rendering must be occuring for\n        // this update to be effective.\n        if (upd_v_cntrs || ri_upd_cntrs_in)\n          begin\n            d_vc  = v_in;\n            d_vtc = vt_in;\n            d_fvc = fv_in;\n          end\n        if (upd_h_cntrs || ri_upd_cntrs_in)\n          begin\n            d_hc  = h_in;\n            d_htc = ht_in;\n          end\n      end\n  end\n//\n// VRAM address derivation logic.\n//\nlocalparam [2:0] VRAM_A_SEL_RI       = 3'h0,\n                 VRAM_A_SEL_NT_READ  = 3'h1,\n                 VRAM_A_SEL_AT_READ  = 3'h2,\n                 VRAM_A_SEL_PT0_READ = 3'h3,\n                 VRAM_A_SEL_PT1_READ = 3'h4;\nreg [2:0] vram_a_sel;\nalways @*\n  begin\n    case (vram_a_sel)\n      VRAM_A_SEL_NT_READ:\n        vram_a_out = { 2'b10, q_vc, q_hc, q_vtc, q_htc };\n      VRAM_A_SEL_AT_READ:\n        vram_a_out = { 2'b10, q_vc, q_hc, 4'b1111, q_vtc[4:2], q_htc[4:2] };\n      VRAM_A_SEL_PT0_READ:\n        vram_a_out = { 1'b0, s_in, q_par, 1'b0, q_fvc };\n      VRAM_A_SEL_PT1_READ:\n        vram_a_out = { 1'b0, s_in, q_par, 1'b1, q_fvc };\n      default:\n        vram_a_out = { q_fvc[1:0], q_vc, q_hc, q_vtc, q_htc };\n    endcase\n  end\n//\n// Background palette index derivation logic.\n//\nwire clip;\nalways @*\n  begin\n    // Default to original value.\n    d_par           = q_par;\n    d_ar            = q_ar;\n    d_pd0           = q_pd0;\n    d_pd1           = q_pd1;\n    d_bg_bit3_shift = q_bg_bit3_shift;\n    d_bg_bit2_shift = q_bg_bit2_shift;\n    d_bg_bit1_shift = q_bg_bit1_shift;\n    d_bg_bit0_shift = q_bg_bit0_shift;\n    upd_v_cntrs = 1'b0;\n    inc_v_cntrs = 1'b0;\n    upd_h_cntrs = 1'b0;\n    inc_h_cntrs = 1'b0;\n    vram_a_sel = VRAM_A_SEL_RI;\n    if (en_in && ((nes_y_in < 239) || (nes_y_next_in == 0)))\n      begin\n        if (pix_pulse_in && (nes_x_in == 319))\n          begin\n            upd_h_cntrs = 1'b1;\n            if (nes_y_next_in != nes_y_in)\n              begin\n                if (nes_y_next_in == 0)\n                  upd_v_cntrs = 1'b1;\n                else\n                  inc_v_cntrs = 1'b1;\n              end\n          end\n        if ((nes_x_in < 256) || ((nes_x_in >= 320 && nes_x_in < 336)))\n          begin\n            if (pix_pulse_in)\n              begin\n                d_bg_bit3_shift = { q_bg_bit3_shift[8], q_bg_bit3_shift[8:1] };\n                d_bg_bit2_shift = { q_bg_bit2_shift[8], q_bg_bit2_shift[8:1] };\n                d_bg_bit1_shift = { 1'b0, q_bg_bit1_shift[15:1] };\n                d_bg_bit0_shift = { 1'b0, q_bg_bit0_shift[15:1] };\n              end\n            if (pix_pulse_in && (nes_x_in[2:0] == 3'h7))\n              begin\n                inc_h_cntrs         = 1'b1;\n                d_bg_bit3_shift[8]  = q_ar[1];\n                d_bg_bit2_shift[8]  = q_ar[0];\n                d_bg_bit1_shift[15] = q_pd1[0];\n                d_bg_bit1_shift[14] = q_pd1[1];\n                d_bg_bit1_shift[13] = q_pd1[2];\n                d_bg_bit1_shift[12] = q_pd1[3];\n                d_bg_bit1_shift[11] = q_pd1[4];\n                d_bg_bit1_shift[10] = q_pd1[5];\n                d_bg_bit1_shift[ 9] = q_pd1[6];\n                d_bg_bit1_shift[ 8] = q_pd1[7];\n                d_bg_bit0_shift[15] = q_pd0[0];\n                d_bg_bit0_shift[14] = q_pd0[1];\n                d_bg_bit0_shift[13] = q_pd0[2];\n                d_bg_bit0_shift[12] = q_pd0[3];\n                d_bg_bit0_shift[11] = q_pd0[4];\n                d_bg_bit0_shift[10] = q_pd0[5];\n                d_bg_bit0_shift[ 9] = q_pd0[6];\n                d_bg_bit0_shift[ 8] = q_pd0[7];\n              end\n            case (nes_x_in[2:0])\n              3'b000:\n                begin\n                  vram_a_sel = VRAM_A_SEL_NT_READ;\n                  d_par      = vram_d_in;\n                end\n              3'b001:\n                begin\n                  vram_a_sel = VRAM_A_SEL_AT_READ;\n                  d_ar       = vram_d_in >> { q_vtc[1], q_htc[1], 1'b0 };\n                end\n              3'b010:\n                begin\n                  vram_a_sel = VRAM_A_SEL_PT0_READ;\n                  d_pd0      = vram_d_in;\n                end\n              3'b011:\n                begin\n                  vram_a_sel = VRAM_A_SEL_PT1_READ;\n                  d_pd1      = vram_d_in;\n                end\n            endcase\n          end\n      end\n  end\nassign clip            = ls_clip_in && (nes_x_in >= 10'h000) && (nes_x_in < 10'h008);\nassign palette_idx_out = (!clip && en_in) ? { q_bg_bit3_shift[fh_in],\n                                              q_bg_bit2_shift[fh_in],\n                                              q_bg_bit1_shift[fh_in],\n                                              q_bg_bit0_shift[fh_in] } : 4'h0;\nendmodule\n",
+    "new": "/***************************************************************************************************\n** fpga_nes/hw/src/ppu/ppu_bg.v\n*\n*  Copyright (c) 2012, Brian Bennett\n*  All rights reserved.\n*\n*  Redistribution and use in source and binary forms, with or without modification, are permitted\n*  provided that the following conditions are met:\n*\n*  1. Redistributions of source code must retain the above copyright notice, this list of conditions\n*     and the following disclaimer.\n*  2. Redistributions in binary form must reproduce the above copyright notice, this list of\n*     conditions and the following disclaimer in the documentation and/or other materials provided\n*     with the distribution.\n*\n*  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\" AND ANY EXPRESS OR\n*  IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND\n*  FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR\n*  CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL\n*  DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,\n*  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,\n*  WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY\n*  WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n*\n*  Background/playfield PPU sub-block.\n***************************************************************************************************/\nmodule ppu_bg\n(\n  input  wire        clk_in,             // 100MHz system clock signal\n  input  wire        rst_in,             // reset signal\n  input  wire        en_in,              // enable background\n  input  wire        ls_clip_in,         // clip background in left 8 pixels\n  input  wire [ 2:0] fv_in,              // fine vertical scroll reg value\n  input  wire [ 4:0] vt_in,              // vertical tile scroll reg value\n  input  wire        v_in,               // vertical name table selection reg value\n  input  wire [ 2:0] fh_in,              // fine horizontal scroll reg value\n  input  wire [ 4:0] ht_in,              // horizontal tile scroll reg value\n  input  wire        h_in,               // horizontal name table selection reg value\n  input  wire        s_in,               // playfield pattern table selection reg value\n  input  wire [ 9:0] nes_x_in,           // nes x coordinate\n  input  wire [ 9:0] nes_y_in,           // nes y coordinate\n  input  wire [ 9:0] nes_y_next_in,      // next line's nes y coordinate\n  input  wire        pix_pulse_in,       // pulse signal one clock immediately before nes x changes\n  input  wire [ 7:0] vram_d_in,          // vram data input bus\n  input  wire        ri_upd_cntrs_in,    // update counters from scroll regs (after 0x2006 write)\n  input  wire        ri_inc_addr_in,     // increment scroll regs for 0x2007 ri access\n  input  wire        ri_inc_addr_amt_in, // amount to inc addr on ri_inc_addr_in (1 or 32 bytes)\n  output reg  [13:0] vram_a_out,         // vram address bus for bg or ri 0x2007 access\n  output wire [ 3:0] palette_idx_out     // background palette idx for the current pixel\n);\n//\n// Background registers.\n//\nreg [ 2:0] q_fvc,           d_fvc;            // fine vertical scroll counter\nreg [ 4:0] q_vtc,           d_vtc;            // vertical tile index counter\nreg        q_vc,            d_vc;             // vertical name table selection counter\nreg [ 4:0] q_htc,           d_htc;            // horizontal tile index counter\nreg        q_hc,            d_hc;             // horizontal name table selection counter\nreg [ 7:0] q_par,           d_par;            // picture address register (holds tile index)\nreg [ 1:0] q_ar,            d_ar;             // tile attribute value latch (bits 3 and 2)\nreg [ 7:0] q_pd0,           d_pd0;            // palette data 0 (bit 0 for tile)\nreg [ 7:0] q_pd1,           d_pd1;            // palette data 1 (bit 1 for tile)\nreg [ 8:0] q_bg_bit3_shift, d_bg_bit3_shift;  // shift register with per-pixel bg palette idx bit 3\nreg [ 8:0] q_bg_bit2_shift, d_bg_bit2_shift;  // shift register with per-pixel bg palette idx bit 2\nreg [15:0] q_bg_bit1_shift, d_bg_bit1_shift;  // shift register with per-pixel bg palette idx bit 1\nreg [15:0] q_bg_bit0_shift, d_bg_bit0_shift;  // shift register with per-pixel bg palette idx bit 0\nalways @(posedge clk_in)\n  begin\n    if (rst_in)\n      begin\n        q_fvc           <=  2'h0;\n        q_vtc           <=  5'h00;\n        q_vc            <=  1'h0;\n        q_htc           <=  5'h00;\n        q_hc            <=  1'h0;\n        q_par           <=  8'h00;\n        q_ar            <=  2'h0;\n        q_pd0           <=  8'h00;\n        q_pd1           <=  8'h00;\n        q_bg_bit3_shift <=  9'h000;\n        q_bg_bit2_shift <=  9'h000;\n        q_bg_bit1_shift <= 16'h0000;\n        q_bg_bit0_shift <= 16'h0000;\n      end\n    else\n      begin\n        q_fvc           <= d_fvc;\n        q_vtc           <= d_vtc;\n        q_vc            <= d_vc;\n        q_htc           <= d_htc;\n        q_hc            <= d_hc;\n        q_par           <= d_par;\n        q_ar            <= d_ar;\n        q_pd0           <= d_pd0;\n        q_pd1           <= d_pd1;\n        q_bg_bit3_shift <= d_bg_bit3_shift;\n        q_bg_bit2_shift <= d_bg_bit2_shift;\n        q_bg_bit1_shift <= d_bg_bit1_shift;\n        q_bg_bit0_shift <= d_bg_bit0_shift;\n      end\n  end\n//\n// Scroll counter management.\n//\nreg upd_v_cntrs;\nreg upd_h_cntrs;\nreg inc_v_cntrs;\nreg inc_h_cntrs;\nalways @*\n  begin\n    // Default to original values.\n    d_fvc = q_fvc;\n    d_vc  = q_vc;\n    d_hc  = q_hc;\n    d_vtc = q_vtc;\n    d_htc = q_htc;\n    if (ri_inc_addr_in)\n      begin\n        // If the VRAM address increment bit (2000.2) is clear (inc. amt. = 1), all the scroll\n        // counters are daisy-chained (in the order of HT, VT, H, V, FV) so that the carry out of\n        // each counter controls the next counter's clock rate. The result is that all 5 counters\n        // function as a single 15-bit one. Any access to 2007 clocks the HT counter here.\n        //\n        // If the VRAM address increment bit is set (inc. amt. = 32), the only difference is that\n        // the HT counter is no longer being clocked, and the VT counter is now being clocked by\n        // access to 2007.\n        if (ri_inc_addr_amt_in)\n          { d_fvc, d_vc, d_hc, d_vtc } = { q_fvc, q_vc, q_hc, q_vtc } + 10'h001;\n        else\n          { d_fvc, d_vc, d_hc, d_vtc, d_htc } = { q_fvc, q_vc, q_hc, q_vtc, q_htc } + 15'h0001;\n      end\n    else\n      begin\n        if (inc_v_cntrs)\n          begin\n            // The vertical scroll counter is 9 bits, and is made up by daisy-chaining FV to VT, and\n            // VT to V. FV is clocked by the PPU's horizontal blanking impulse, and therefore will\n            // increment every scanline. VT operates here as a divide-by-30 counter, and will only\n            // generate a carry condition when the count increments from 29 to 30 (the counter will\n            // also reset). Dividing by 30 is neccessary to prevent attribute data in the name\n            // tables from being used as tile index data.\n            if ({ q_vtc, q_fvc } == { 5'b1_1101, 3'b111 })\n              { d_vc, d_vtc, d_fvc } = { ~q_vc, 8'h00 };\n            else\n              { d_vc, d_vtc, d_fvc } = { q_vc, q_vtc, q_fvc } + 9'h001;\n          end\n        if (inc_h_cntrs)\n          begin\n            // The horizontal scroll counter consists of 6 bits, and is made up by daisy-chaining the\n            // HT counter to the H counter. The HT counter is then clocked every 8 pixel dot clocks\n            // (or every 8/3 CPU clock cycles).\n            { d_hc, d_htc } = { q_hc, q_htc } + 6'h01;\n          end\n        // Counter loading. There are 2 conditions that update all 5 PPU scroll counters with the\n        // contents of the latches adjacent to them. The first is after a write to 2006/2. The\n        // second, is at the beginning of scanline 20, when the PPU starts rendering data for the\n        // first time in a frame (this update won't happen if all rendering is disabled via 2001.3\n        // and 2001.4).\n        //\n        // There is one condition that updates the H & HT counters, and that is at the end of the\n        // horizontal blanking period of a scanline. Again, image rendering must be occuring for\n        // this update to be effective.\n        if (upd_v_cntrs || ri_upd_cntrs_in)\n          begin\n            d_vc  = v_in;\n            d_vtc = vt_in;\n            d_fvc = fv_in;\n          end\n        if (upd_h_cntrs || ri_upd_cntrs_in)\n          begin\n            d_hc  = h_in;\n            d_htc = ht_in;\n          end\n      end\n  end\n//\n// VRAM address derivation logic.\n//\nlocalparam [2:0] VRAM_A_SEL_RI       = 3'h0,\n                 VRAM_A_SEL_NT_READ  = 3'h1,\n                 VRAM_A_SEL_AT_READ  = 3'h2,\n                 VRAM_A_SEL_PT0_READ = 3'h3,\n                 VRAM_A_SEL_PT1_READ = 3'h4;\nreg [2:0] vram_a_sel;\nalways @*\n  begin\n    case (vram_a_sel)\n      VRAM_A_SEL_NT_READ:\n        vram_a_out = ~({ 2'b10, q_vc, q_hc, q_vtc, q_htc });\n      VRAM_A_SEL_AT_READ:\n        vram_a_out = { 2'b10, q_vc, q_hc, 4'b1111, q_vtc[4:2], q_htc[4:2] };\n      VRAM_A_SEL_PT0_READ:\n        vram_a_out = { 1'b0, s_in, q_par, 1'b0, q_fvc };\n      VRAM_A_SEL_PT1_READ:\n        vram_a_out = { 1'b0, s_in, q_par, 1'b1, q_fvc };\n      default:\n        vram_a_out = { q_fvc[1:0], q_vc, q_hc, q_vtc, q_htc };\n    endcase\n  end\n//\n// Background palette index derivation logic.\n//\nwire clip;\nalways @*\n  begin\n    // Default to original value.\n    d_par           = q_par;\n    d_ar            = q_ar;\n    d_pd0           = q_pd0;\n    d_pd1           = q_pd1;\n    d_bg_bit3_shift = q_bg_bit3_shift;\n    d_bg_bit2_shift = q_bg_bit2_shift;\n    d_bg_bit1_shift = q_bg_bit1_shift;\n    d_bg_bit0_shift = q_bg_bit0_shift;\n    upd_v_cntrs = 1'b0;\n    inc_v_cntrs = 1'b0;\n    upd_h_cntrs = 1'b0;\n    inc_h_cntrs = 1'b0;\n    vram_a_sel = VRAM_A_SEL_RI;\n    if (en_in && ((nes_y_in < 239) || (nes_y_next_in == 0)))\n      begin\n        if (pix_pulse_in && (nes_x_in == 319))\n          begin\n            upd_h_cntrs = 1'b1;\n            if (nes_y_next_in != nes_y_in)\n              begin\n                if (nes_y_next_in == 0)\n                  upd_v_cntrs = 1'b1;\n                else\n                  inc_v_cntrs = 1'b1;\n              end\n          end\n        if ((nes_x_in < 256) || ((nes_x_in >= 320 && nes_x_in < 336)))\n          begin\n            if (pix_pulse_in)\n              begin\n                d_bg_bit3_shift = { q_bg_bit3_shift[8], q_bg_bit3_shift[8:1] };\n                d_bg_bit2_shift = { q_bg_bit2_shift[8], q_bg_bit2_shift[8:1] };\n                d_bg_bit1_shift = { 1'b0, q_bg_bit1_shift[15:1] };\n                d_bg_bit0_shift = { 1'b0, q_bg_bit0_shift[15:1] };\n              end\n            if (pix_pulse_in && (nes_x_in[2:0] == 3'h7))\n              begin\n                inc_h_cntrs         = 1'b1;\n                d_bg_bit3_shift[8]  = q_ar[1];\n                d_bg_bit2_shift[8]  = q_ar[0];\n                d_bg_bit1_shift[15] = q_pd1[0];\n                d_bg_bit1_shift[14] = q_pd1[1];\n                d_bg_bit1_shift[13] = q_pd1[2];\n                d_bg_bit1_shift[12] = q_pd1[3];\n                d_bg_bit1_shift[11] = q_pd1[4];\n                d_bg_bit1_shift[10] = q_pd1[5];\n                d_bg_bit1_shift[ 9] = q_pd1[6];\n                d_bg_bit1_shift[ 8] = q_pd1[7];\n                d_bg_bit0_shift[15] = q_pd0[0];\n                d_bg_bit0_shift[14] = q_pd0[1];\n                d_bg_bit0_shift[13] = q_pd0[2];\n                d_bg_bit0_shift[12] = q_pd0[3];\n                d_bg_bit0_shift[11] = q_pd0[4];\n                d_bg_bit0_shift[10] = q_pd0[5];\n                d_bg_bit0_shift[ 9] = q_pd0[6];\n                d_bg_bit0_shift[ 8] = q_pd0[7];\n              end\n            case (nes_x_in[2:0])\n              3'b000:\n                begin\n                  vram_a_sel = VRAM_A_SEL_NT_READ;\n                  d_par      = vram_d_in;\n                end\n              3'b001:\n                begin\n                  vram_a_sel = VRAM_A_SEL_AT_READ;\n                  d_ar       = vram_d_in >> { q_vtc[1], q_htc[1], 1'b0 };\n                end\n              3'b010:\n                begin\n                  vram_a_sel = VRAM_A_SEL_PT0_READ;\n                  d_pd0      = vram_d_in;\n                end\n              3'b011:\n                begin\n                  vram_a_sel = VRAM_A_SEL_PT1_READ;\n                  d_pd1      = vram_d_in;\n                end\n            endcase\n          end\n      end\n  end\nassign clip            = ls_clip_in && (nes_x_in >= 10'h000) && (nes_x_in < 10'h008);\nassign palette_idx_out = (!clip && en_in) ? { q_bg_bit3_shift[fh_in],\n                                              q_bg_bit2_shift[fh_in],\n                                              q_bg_bit1_shift[fh_in],\n                                              q_bg_bit0_shift[fh_in] } : 4'h0;\nendmodule\n",
+    "method": "single_output_assignment_rhs_by_syntax_byte_range",
+    "rhs_byte_start": 9184,
+    "rhs_byte_end": 9219,
+    "original_source_sha256": "c8bc0029a0963d253b84ac16242e231a83d8b75975abf67584671d493129a142",
+    "mutated_source_sha256": "3df9ba44b17472007255092f985daa599046e4a24fd1b563af51fb664d0ba6ef"
+  },
+  "output_bits": 18,
+  "event_contract": {
+    "profile": "complete_event_transition_sec_v1",
+    "source_state_bits": 91,
+    "source_known_initial_bits": 0,
+    "reset_assumptions": [],
+    "clock_constraints": [],
+    "timing": "clk2fflogic negative hold-time global input-change model"
+  },
+  "scope": {
+    "hardware": "Every output, default parameter and packed/unpacked port range of the frozen top",
+    "inputs": "All defined source inputs, including arbitrary clock and reset changes; no reset prefix or frequency relationship",
+    "state": "Complete source/event state bijection; identical known initialization and shared unknown source initialization; no extra unknown history",
+    "proof": "Initialization correspondence plus definedness, all-output equality and every next-state bit for all symbolic current states; failed cut theorems hold unless intact-machine BMC finds an output counterexample",
+    "native": "JasperGold independently proves the intact compiled event machines; source/event frontend is shared, all known initialization is round-trip checked, bitwise muxes use the four-state-verified scalar bridge",
+    "submission": "Actual submitted RTL; task instructions, stage protocol and edit scoring remain separate"
+  },
+  "control_evidence": {
+    "both_tools_control_pairs_verified": true,
+    "complete_event_transition_reviewed": true,
+    "source_control_receipt_sha256": {
+      "open_source_reference": "da9e6f609ea663ce35a917af32750986d58bdf25d0a83cf41771be8fb2cb93d1",
+      "open_source_equivalent": "92b1caeaaaf32f668245e061023ae23d643f8dbe9ad2d910dd9d6e7fbe832532",
+      "open_source_faulty": "c647038afec50c6e9a243d5971f9b3e4a892bcd52ea0b6360ff8bcb44b3ba7cc",
+      "commercial_reference": "8989db5b48c31050ac6249a259b88e814ad186223d052b0de14e696a1e7a0455",
+      "commercial_equivalent": "03bcac8f5ab8d8e45946acbfff41e4b0488600c4575473b83847448a130b7875",
+      "commercial_faulty": "1a561778e4c05cf86bb7c4b2113237715cd691f7761cdea4ae0a6d35582a6e1d"
+    },
+    "retained_mutant_verified": {
+      "mutant_sha256": "7e8e6403958ebc77325a3ab72294c3bcb71cae043421dc91a4383d931baf58f3",
+      "receipts": {
+        "open_source": "0356a4c999c7ae3a3c4f2611812bf409b8a1431e16a61edcf78885c8437efbb6",
+        "commercial": "7025a5122451332c7a06d57ffabd6418c4052a9db4e03f63f1ce1bdf02455b57"
+      }
+    }
+  },
+  "files": {
+    "artifacts.py": {
+      "sha256": "5737a128d474a8d0ba0b24acfcdf3c52a870b57c4a9517e990a0c899312e2777",
+      "size": 13141
+    },
+    "control_reference.sv": {
+      "sha256": "c8bc0029a0963d253b84ac16242e231a83d8b75975abf67584671d493129a142",
+      "size": 13082
+    },
+    "formal_support/check_sequential_startup.py": {
+      "sha256": "3d3326bd45ec8afe2c6924677f5a592c7a950e23b5234ad736bd86510d5d1307",
+      "size": 3672
+    },
+    "formal_support/commercial_log_classifier.py": {
+      "sha256": "56a44f39f6dc035b043b4fbc7ef5777492fe1d88fe83d927201b52de9cde8e2e",
+      "size": 2291
+    },
+    "formal_support/native_initial_literals.py": {
+      "sha256": "1b4ba47ce78abdb337a88ef16ebe0f1f841a5ad21cc10ad045f598c3e8591e64",
+      "size": 874
+    },
+    "formal_support/replay_event_transition_native.py": {
+      "sha256": "e0d19cfe2b573e280a5887a52de7804c67da6d6cb1cc3936c043278bf807b3f6",
+      "size": 3658
+    },
+    "formal_support/replay_unconstrained_event_native.py": {
+      "sha256": "4634f53da014c79a6fcfb64197f8733edf27023e4c06e70d516fde39ce43e115",
+      "size": 9422
+    },
+    "formal_support/run_checked_sec.py": {
+      "sha256": "875ec2745364a949378782f1a5afaffa6cec1f95ebdb998b78fd7e280bb9a2af",
+      "size": 3551
+    },
+    "formal_support/run_event_sec.py": {
+      "sha256": "41ae08edd657fab7af496cbd2749ce0945befb8d57c76beb9e3da6d107051cee",
+      "size": 7041
+    },
+    "formal_support/run_event_transition_sec.py": {
+      "sha256": "7ccb01594f04bc2d530788adc35f1cb6b9e1e3ac217e5af7a9607725f396563e",
+      "size": 15189
+    },
+    "formal_support/run_reset_sec.py": {
+      "sha256": "a669bfb9410e1f5f53e24001055827028db0bd47154af6ce313185b7d3733ad6",
+      "size": 9224
+    },
+    "formal_support/run_state_correspondence_sec.py": {
+      "sha256": "1b36664e372287adb8ce7c9d19b1a6bdbc1a3e16a06218527787b29287f5d0e0",
+      "size": 13881
+    },
+    "formal_support/run_unconstrained_event_sec.py": {
+      "sha256": "2b8773b901e9c6647c17395b46d0a1a48db1387354b5e34de22d3d0233fd0bfe",
+      "size": 13558
+    },
+    "formal_support/sec_output_coverage.py": {
+      "sha256": "537e71a40e37569f71ff8de08edc64d004030ecba4cdfeb0098786d05903e9f0",
+      "size": 2545
+    },
+    "formal_support/validate_native_state_domain.py": {
+      "sha256": "1c42eb517ec617444aa4c75b4fb05d130e17e660afacdf1f67ae3ff5e25bb9ac",
+      "size": 2201
+    },
+    "issue_edits.py": {
+      "sha256": "3df45de669be25a9fe0be1870080d539d162ddd6b141d0d179f64a2337623eab",
+      "size": 8325
+    },
+    "issue_preservation.py": {
+      "sha256": "ed3aa6d76bce1ec86274b851ee270d2d35be002304929e20ea72aac532bb0d37",
+      "size": 25001
+    },
+    "module_event.py": {
+      "sha256": "f4d3cf183cadf22459b7b3dcde6fdcd458a3a3f75efaa294a42b1f40097ef1d6",
+      "size": 6691
+    },
+    "module_formal.py": {
+      "sha256": "751759a85a7512fabcbc5ef154517d824a947c5465159fcba3be632423f3abe7",
+      "size": 15439
+    },
+    "module_observable.py": {
+      "sha256": "72a2a8816811be404f6bca7771261f8692b2a9a88a4a22f717deef6aa14fdda9",
+      "size": 9619
+    },
+    "module_refinement.py": {
+      "sha256": "6287868b428408e28fd97411bec1d85141c261e605aeb7b9b02efb5c3a585190",
+      "size": 11082
+    },
+    "module_sequential.py": {
+      "sha256": "1d5aab183ca16e581d10535f7b2a2b6ab5b5ba8ad38f588b50d712cd8d21a926",
+      "size": 10633
+    },
+    "reference.v": {
+      "sha256": "8e04fc17a0aab354fb5c3fbbeded6b9fac32ef0c916218f5f2bbede3cdd16973",
+      "size": 13110
+    }
+  },
+  "native_initializer_contract": {
+    "change": "Convert exact unsigned decimal register literals to equal-width binary literals",
+    "binary_and_unknown_masks": "Preserved verbatim; existing native readback checks retained",
+    "source_edits": [],
+    "initialization_changes": [],
+    "proof_assumptions_added": [],
+    "parent_manifest_sha256": "639433faeb2d7a05d870ae46518ce434b451026c2c7dc06fdae068ed7c569497"
+  },
+  "reachable_counterexample_contract": {
+    "depths": [
+      3,
+      9,
+      17,
+      33
+    ],
+    "equivalence": "complete_initialized_event_transition_theorem",
+    "non_equivalence": "reachable_initialized_output_counterexample",
+    "exhausted_search": "hold"
+  }
+}

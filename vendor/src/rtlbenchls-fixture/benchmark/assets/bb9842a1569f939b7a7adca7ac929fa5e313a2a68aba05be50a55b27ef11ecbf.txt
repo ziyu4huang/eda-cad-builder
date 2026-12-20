@@ -1,0 +1,8 @@
+always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
+    if ( ~ nvdla_core_rstn ) begin
+      core_wten <= 1'b0;
+    end
+    else begin
+      core_wten <= ~ core_wen;
+    end
+  end

@@ -1,0 +1,268 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "browser_id": "1.1-00748",
+  "case_id": "t1.1.module.5705adcd4c18b48b77ff",
+  "task_id": "1.1",
+  "top": "usb_fs_tx_mux",
+  "proof_mode": "complete_event_transition_sec",
+  "output_bits": 5,
+  "ports": {
+    "in_tx_pkt_start_i": {
+      "direction": "input",
+      "bits": [
+        0
+      ]
+    },
+    "in_tx_pid_i": {
+      "direction": "input",
+      "bits": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "out_tx_pkt_start_i": {
+      "direction": "input",
+      "bits": [
+        0
+      ]
+    },
+    "out_tx_pid_i": {
+      "direction": "input",
+      "bits": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "tx_pkt_start_o": {
+      "direction": "output",
+      "bits": [
+        0
+      ]
+    },
+    "tx_pid_o": {
+      "direction": "output",
+      "bits": [
+        0,
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  "port_shapes": {
+    "in_tx_pkt_start_i": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "in_tx_pid_i": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[3:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "out_tx_pkt_start_i": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "out_tx_pid_i": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[3:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "tx_pkt_start_o": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "tx_pid_o": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[3:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "in_tx_pkt_start_i": "",
+    "in_tx_pid_i": "[3:0]",
+    "out_tx_pkt_start_i": "",
+    "out_tx_pid_i": "[3:0]",
+    "tx_pkt_start_o": "",
+    "tx_pid_o": "[3:0]"
+  },
+  "preprocessor_version": "11.0.0",
+  "source_binding": {
+    "source_asset": "benchmark/assets/d8e0bd593d7e27e0c0aa620587cf0866660480fe7454832f576f93ea0b377b96.txt",
+    "source_sha256": "d8e0bd593d7e27e0c0aa620587cf0866660480fe7454832f576f93ea0b377b96"
+  },
+  "scope": {
+    "hardware": "The original module and complete public interface.",
+    "verification": "Complete four-state pin behavior after input propagation at the original defaults."
+  },
+  "event_contract": {
+    "profile": "complete_event_transition_sec_v1",
+    "source_state_bits": 0,
+    "reset_assumptions": [],
+    "clock_constraints": []
+  },
+  "source_event": {
+    "controls": {
+      "positive": "reference.v",
+      "negative": "controls/faulty.v"
+    },
+    "closed_stateless": {
+      "reference_file": "reference.v",
+      "four_state": true,
+      "unused_declarations": {},
+      "combinational_processes": true
+    },
+    "commercial_controls": {
+      "85e918a4f20d23ab80ef633df04f2f4aa380a609d8fca5221e828f660c59c21f": {
+        "role": "equivalent",
+        "verdict": "equivalent",
+        "identity": "observable_652c1c11e30b194c",
+        "strict_closure": true,
+        "raw_receipt_sha256": "50762c96aafc0f82fbe6c8ef7b7653758700438c4fbebbe02e6369c591257fa0",
+        "transcript_sha256": "afe966ad8fa483c6e9291bf9254c8ad1ad0487f9b378a1eedb75d29f73adfaf0",
+        "fixture_sha256": "652c1c11e30b194c38021daafda44991175e731bf58f8c8fac8fda26653aa21d",
+        "closure_sha256": "0b3dcde5a94b274fdf9d28e27f6185c8ed99bd2276e76d7eea727379c8eeddaf"
+      },
+      "d9c26d987ca22b228961f907cf4f2080fe72cac9ac5e4a138385dd638d4d5091": {
+        "role": "fault_first",
+        "verdict": "non_equivalent",
+        "identity": "observable_1a166adacbd1ea83",
+        "strict_closure": true,
+        "raw_receipt_sha256": "db3d4e836e17961bc4f06c0ea09fb0dd11fe0f7ee6457121ac16e6f635d244d0",
+        "transcript_sha256": "c04cca608d5cc3d5fc1f38cb1b5d6e880f0bac6731449615aa33c6e5c88a54e9",
+        "fixture_sha256": "1a166adacbd1ea83b23cda8acb7be21add546123b3b13ce7fb354b3753daf5ce",
+        "closure_sha256": "e4359506d47ba7312178bf4504214c95936e209c71d935a37f4d50f11221e31c"
+      },
+      "46f4cb6b967be3226600e9ae7833b41380dd60ec5b24babe4100202e1a81f677": {
+        "role": "fault_second",
+        "verdict": "non_equivalent",
+        "identity": "observable_766c1b8aed04fce1",
+        "strict_closure": true,
+        "raw_receipt_sha256": "4594ce34a60136bbbc96d03cab42e4db92e755b6a02c6782b43db3fa77f0052a",
+        "transcript_sha256": "4e069fc070a4668bfad99a16decb9d51eb8c3e7b833f42d30fd7919ffc17e05c",
+        "fixture_sha256": "766c1b8aed04fce129fd9a18d7ea0175553a6706db841c671f1d8715feb76b58",
+        "closure_sha256": "eab6cd0bc3fcfdc20c0baa35dc0dc563887fa675b15d8e247f2de09f08327b4d"
+      }
+    },
+    "compilation_units": [],
+    "equivalent_control_source_sha256": "85e918a4f20d23ab80ef633df04f2f4aa380a609d8fca5221e828f660c59c21f",
+    "typed_interface": [
+      [
+        "in_tx_pkt_start_i",
+        "ArgumentDirection.In",
+        "logic"
+      ],
+      [
+        "in_tx_pid_i",
+        "ArgumentDirection.In",
+        "logic[3:0]"
+      ],
+      [
+        "out_tx_pkt_start_i",
+        "ArgumentDirection.In",
+        "logic"
+      ],
+      [
+        "out_tx_pid_i",
+        "ArgumentDirection.In",
+        "logic[3:0]"
+      ],
+      [
+        "tx_pkt_start_o",
+        "ArgumentDirection.Out",
+        "logic"
+      ],
+      [
+        "tx_pid_o",
+        "ArgumentDirection.Out",
+        "logic[3:0]"
+      ]
+    ]
+  },
+  "control_evidence": {
+    "local_preflight": {
+      "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/direct_repository_s1_controls_20261203_v1/usb_fs_tx_mux/result.json",
+      "sha256": "43fc4533884aaaf9f234987eb5f713f21dd91b1a74f18595cc62c17f075d302a"
+    },
+    "closed_named_jaspergold_controls": 3,
+    "both_tools_control_pairs_verified": true,
+    "complete_event_transition_reviewed": true,
+    "licensed_control_audit": {
+      "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/direct_generation_fresh_s1_licensed_20261203_v1/result.json",
+      "sha256": "cf4a07b6d515ca9b25b385f9b1dbf1e3bedc098e3439c439ab2796c516d7ab02"
+    }
+  },
+  "files": {
+    "module_formal.py": {
+      "size": 121990,
+      "sha256": "f1fdab89fdc7d91de538ffe35d3bab9a8470112897f2f804fbbba935d4317a12"
+    },
+    "closed_stateless_source_contract.py": {
+      "size": 12470,
+      "sha256": "f56ba0184ef706b20a04c5ce50c4397d429059c7a6df6bd3bf4a57fd12200193"
+    },
+    "event_program_addresses.py": {
+      "size": 4012,
+      "sha256": "c3c6ffdc86194f413ffa628c538e18c990e80ad4530e0b558a4bf5024dfade10"
+    },
+    "resolved_comb_projection.py": {
+      "size": 23234,
+      "sha256": "fc70702940de0fa339c282e2b98d9b76c764eceec7cc145bad1c38414fc80e69"
+    },
+    "direct_tristate_contract.py": {
+      "size": 6571,
+      "sha256": "0723d3e293302831b5b8c466a8b5821c59d7d4827d41c907e4e7741e663eb479"
+    },
+    "reference.v": {
+      "size": 749,
+      "sha256": "d8e0bd593d7e27e0c0aa620587cf0866660480fe7454832f576f93ea0b377b96"
+    },
+    "controls/equivalent.v": {
+      "size": 751,
+      "sha256": "85e918a4f20d23ab80ef633df04f2f4aa380a609d8fca5221e828f660c59c21f"
+    },
+    "controls/faulty.v": {
+      "size": 758,
+      "sha256": "d9c26d987ca22b228961f907cf4f2080fe72cac9ac5e4a138385dd638d4d5091"
+    },
+    "controls/unknown.v": {
+      "size": 758,
+      "sha256": "46f4cb6b967be3226600e9ae7833b41380dd60ec5b24babe4100202e1a81f677"
+    },
+    "controls/independent.v": {
+      "size": 758,
+      "sha256": "71cba65feaf309877abe515a6288ae480851541d1441e51dc721fbffd0e94738"
+    },
+    "controls/bad-interface.v": {
+      "size": 755,
+      "sha256": "b83e1bbaf7487ebd3a6eca76a281cbee642a5b20bab7baead9c757c5426e4b08"
+    }
+  },
+  "payload_manifest": "benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00748.json",
+  "payload_sha256": "fc6da19f9ba7cf615ba4d0bd364ef1e4cc203e92945e6109c4c97931b186c298"
+}

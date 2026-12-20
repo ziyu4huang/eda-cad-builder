@@ -1,0 +1,255 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "proof_mode": "complete_event_transition_sec",
+  "task_id": "1.1",
+  "case_id": "s1quality.7fafa3c2b8f8a23f2f0e.d98c035580ff",
+  "browser_id": "1.1-00305",
+  "payload_manifest": "benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00305.json",
+  "payload_sha256": "1eafea52a3ff077014cfc292207b2e2e6d71668d39b7b458681110ee570f6d6a",
+  "source_binding": {
+    "source_asset": "benchmark/assets/7fafa3c2b8f8a23f2f0e2c693ba0c4b325cb9acfe0d6a8d5a6b0962a5fae1e62.txt",
+    "source_sha256": "7fafa3c2b8f8a23f2f0e2c693ba0c4b325cb9acfe0d6a8d5a6b0962a5fae1e62",
+    "preprocessed_sha256": "a9dbc8257da14ed924ccaf8c25d1e13cdd61c5a8af4f4394082026bc182af948",
+    "defines": [],
+    "parameters": "retained defaults",
+    "task_protocol": {
+      "payload_sha256": "1eafea52a3ff077014cfc292207b2e2e6d71668d39b7b458681110ee570f6d6a",
+      "task_asset": "benchmark/assets/7ee9635d4f41f8729c1275a2d4fce2866a0d3b34d26f26c5a809a1e37a828bd2.txt",
+      "task_sha256": "7ee9635d4f41f8729c1275a2d4fce2866a0d3b34d26f26c5a809a1e37a828bd2"
+    }
+  },
+  "defines": [],
+  "preprocessor_version": "11.0.0",
+  "top": "HLS_fp32_sub_core_staller",
+  "ports": {
+    "nvdla_core_clk": {
+      "direction": "input",
+      "bits": [
+        2
+      ]
+    },
+    "nvdla_core_rstn": {
+      "direction": "input",
+      "bits": [
+        3
+      ]
+    },
+    "core_wen": {
+      "direction": "output",
+      "bits": [
+        4
+      ]
+    },
+    "chn_a_rsci_wen_comp": {
+      "direction": "input",
+      "bits": [
+        5
+      ]
+    },
+    "core_wten": {
+      "direction": "output",
+      "bits": [
+        6
+      ]
+    },
+    "chn_b_rsci_wen_comp": {
+      "direction": "input",
+      "bits": [
+        7
+      ]
+    },
+    "chn_o_rsci_wen_comp": {
+      "direction": "input",
+      "bits": [
+        8
+      ]
+    }
+  },
+  "port_shapes": {
+    "nvdla_core_clk": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "nvdla_core_rstn": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "core_wen": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "chn_a_rsci_wen_comp": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "core_wten": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "chn_b_rsci_wen_comp": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "chn_o_rsci_wen_comp": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "nvdla_core_clk": "[0:0]",
+    "nvdla_core_rstn": "[0:0]",
+    "core_wen": "[0:0]",
+    "chn_a_rsci_wen_comp": "[0:0]",
+    "core_wten": "[0:0]",
+    "chn_b_rsci_wen_comp": "[0:0]",
+    "chn_o_rsci_wen_comp": "[0:0]"
+  },
+  "fault_output": "core_wen",
+  "calibration_fault": {
+    "old": "module HLS_fp32_sub_core_staller (\n  nvdla_core_clk, nvdla_core_rstn, core_wen, chn_a_rsci_wen_comp, core_wten, chn_b_rsci_wen_comp,\n      chn_o_rsci_wen_comp\n);\n  input nvdla_core_clk;\n  input nvdla_core_rstn;\n  output core_wen;\n  input chn_a_rsci_wen_comp;\n  output core_wten;\n  reg core_wten;\n  input chn_b_rsci_wen_comp;\n  input chn_o_rsci_wen_comp;\n  // Interconnect Declarations for Component Instantiations \n  assign core_wen = chn_a_rsci_wen_comp & chn_b_rsci_wen_comp & chn_o_rsci_wen_comp;\n  always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin\n    if ( ~ nvdla_core_rstn ) begin\n      core_wten <= 1'b0;\n    end\n    else begin\n      core_wten <= ~ core_wen;\n    end\n  end\nendmodule",
+    "new": "module HLS_fp32_sub_core_staller (\n  nvdla_core_clk, nvdla_core_rstn, core_wen, chn_a_rsci_wen_comp, core_wten, chn_b_rsci_wen_comp,\n      chn_o_rsci_wen_comp\n);\n  input nvdla_core_clk;\n  input nvdla_core_rstn;\n  output core_wen;\n  input chn_a_rsci_wen_comp;\n  output core_wten;\n  reg core_wten;\n  input chn_b_rsci_wen_comp;\n  input chn_o_rsci_wen_comp;\n  // Interconnect Declarations for Component Instantiations \n  assign core_wen = ~(chn_a_rsci_wen_comp & chn_b_rsci_wen_comp & chn_o_rsci_wen_comp);\n  always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin\n    if ( ~ nvdla_core_rstn ) begin\n      core_wten <= 1'b0;\n    end\n    else begin\n      core_wten <= ~ core_wen;\n    end\n  end\nendmodule",
+    "method": "single_output_assignment_rhs_by_syntax_byte_range",
+    "rhs_byte_start": 435,
+    "rhs_byte_end": 498,
+    "original_source_sha256": "a9dbc8257da14ed924ccaf8c25d1e13cdd61c5a8af4f4394082026bc182af948",
+    "mutated_source_sha256": "5f3dcb45e0685a4d9ecb70a97e462145a66f3e1b15fee9eac0d1ce1191cde567"
+  },
+  "output_bits": 2,
+  "event_contract": {
+    "profile": "complete_event_transition_sec_v1",
+    "source_state_bits": 1,
+    "source_known_initial_bits": 0,
+    "reset_assumptions": [],
+    "clock_constraints": [],
+    "timing": "clk2fflogic negative hold-time global input-change model"
+  },
+  "scope": {
+    "hardware": "Every output, default parameter and packed/unpacked port range of the frozen top",
+    "inputs": "All defined source inputs, including arbitrary clock and reset changes; no reset prefix or frequency relationship",
+    "state": "Complete source/event state bijection; identical known initialization and shared unknown source initialization; no extra unknown history",
+    "proof": "Initialization correspondence plus definedness, all-output equality and every next-state bit for all symbolic current states; failed cut theorems hold unless intact-machine BMC finds an output counterexample",
+    "native": "JasperGold independently proves the intact compiled event machines; source/event frontend is shared, all known initialization is round-trip checked, bitwise muxes use the four-state-verified scalar bridge",
+    "submission": "Actual submitted RTL; task instructions, stage protocol and edit scoring remain separate"
+  },
+  "control_evidence": {
+    "both_tools_control_pairs_verified": true,
+    "complete_event_transition_reviewed": true,
+    "source_control_receipt_sha256": {
+      "open_source_reference": "9c427aa1e15271b8317c34b8022caa88d2db7a06bdb5c5efe975ce2b8e132158",
+      "open_source_equivalent": "4c1a9082a398781c9a7624d5e67b6e14571c2c4d00366c21c6ad295c3a618b82",
+      "open_source_faulty": "d82912604d6cd66e83ae45a4560511b94379e6e7a1b7775d5be5773f1956a7b1",
+      "commercial_reference": "ce6d094d5b24d38b4efe8fe7e03795f68c17b43ea496338812a524550ed7312d",
+      "commercial_equivalent": "d731b772ea1f75989b1eef14de00de39ae59ede844f5cf19ffa53d0f32d0dcab",
+      "commercial_faulty": "1a041c95abe851ef7fbe6b864422651f68266d1aa7cf9fe7fc7a436cb24f6d98"
+    }
+  },
+  "files": {
+    "artifacts.py": {
+      "sha256": "5737a128d474a8d0ba0b24acfcdf3c52a870b57c4a9517e990a0c899312e2777",
+      "size": 13141
+    },
+    "control_reference.sv": {
+      "sha256": "a9dbc8257da14ed924ccaf8c25d1e13cdd61c5a8af4f4394082026bc182af948",
+      "size": 705
+    },
+    "formal_support/check_sequential_startup.py": {
+      "sha256": "3d3326bd45ec8afe2c6924677f5a592c7a950e23b5234ad736bd86510d5d1307",
+      "size": 3672
+    },
+    "formal_support/commercial_log_classifier.py": {
+      "sha256": "56a44f39f6dc035b043b4fbc7ef5777492fe1d88fe83d927201b52de9cde8e2e",
+      "size": 2291
+    },
+    "formal_support/native_initial_literals.py": {
+      "sha256": "1b4ba47ce78abdb337a88ef16ebe0f1f841a5ad21cc10ad045f598c3e8591e64",
+      "size": 874
+    },
+    "formal_support/replay_event_transition_native.py": {
+      "sha256": "e0d19cfe2b573e280a5887a52de7804c67da6d6cb1cc3936c043278bf807b3f6",
+      "size": 3658
+    },
+    "formal_support/replay_unconstrained_event_native.py": {
+      "sha256": "4634f53da014c79a6fcfb64197f8733edf27023e4c06e70d516fde39ce43e115",
+      "size": 9422
+    },
+    "formal_support/run_checked_sec.py": {
+      "sha256": "875ec2745364a949378782f1a5afaffa6cec1f95ebdb998b78fd7e280bb9a2af",
+      "size": 3551
+    },
+    "formal_support/run_event_sec.py": {
+      "sha256": "41ae08edd657fab7af496cbd2749ce0945befb8d57c76beb9e3da6d107051cee",
+      "size": 7041
+    },
+    "formal_support/run_event_transition_sec.py": {
+      "sha256": "6aae29ff61918e00adc93797322aab56f444ee2cc13a2381a4a37ee55e0eecc4",
+      "size": 14259
+    },
+    "formal_support/run_reset_sec.py": {
+      "sha256": "a669bfb9410e1f5f53e24001055827028db0bd47154af6ce313185b7d3733ad6",
+      "size": 9224
+    },
+    "formal_support/run_state_correspondence_sec.py": {
+      "sha256": "1b36664e372287adb8ce7c9d19b1a6bdbc1a3e16a06218527787b29287f5d0e0",
+      "size": 13881
+    },
+    "formal_support/run_unconstrained_event_sec.py": {
+      "sha256": "2b8773b901e9c6647c17395b46d0a1a48db1387354b5e34de22d3d0233fd0bfe",
+      "size": 13558
+    },
+    "formal_support/sec_output_coverage.py": {
+      "sha256": "537e71a40e37569f71ff8de08edc64d004030ecba4cdfeb0098786d05903e9f0",
+      "size": 2545
+    },
+    "formal_support/validate_native_state_domain.py": {
+      "sha256": "1c42eb517ec617444aa4c75b4fb05d130e17e660afacdf1f67ae3ff5e25bb9ac",
+      "size": 2201
+    },
+    "issue_edits.py": {
+      "sha256": "3df45de669be25a9fe0be1870080d539d162ddd6b141d0d179f64a2337623eab",
+      "size": 8325
+    },
+    "issue_preservation.py": {
+      "sha256": "ed3aa6d76bce1ec86274b851ee270d2d35be002304929e20ea72aac532bb0d37",
+      "size": 25001
+    },
+    "module_event.py": {
+      "sha256": "f4d3cf183cadf22459b7b3dcde6fdcd458a3a3f75efaa294a42b1f40097ef1d6",
+      "size": 6691
+    },
+    "module_formal.py": {
+      "sha256": "751759a85a7512fabcbc5ef154517d824a947c5465159fcba3be632423f3abe7",
+      "size": 15439
+    },
+    "module_observable.py": {
+      "sha256": "72a2a8816811be404f6bca7771261f8692b2a9a88a4a22f717deef6aa14fdda9",
+      "size": 9619
+    },
+    "module_refinement.py": {
+      "sha256": "6287868b428408e28fd97411bec1d85141c261e605aeb7b9b02efb5c3a585190",
+      "size": 11082
+    },
+    "module_sequential.py": {
+      "sha256": "1d5aab183ca16e581d10535f7b2a2b6ab5b5ba8ad38f588b50d712cd8d21a926",
+      "size": 10633
+    },
+    "reference.v": {
+      "sha256": "7fafa3c2b8f8a23f2f0e2c693ba0c4b325cb9acfe0d6a8d5a6b0962a5fae1e62",
+      "size": 708
+    }
+  },
+  "native_initializer_contract": {
+    "change": "Convert exact unsigned decimal register literals to equal-width binary literals",
+    "binary_and_unknown_masks": "Preserved verbatim; existing native readback checks retained",
+    "source_edits": [],
+    "initialization_changes": [],
+    "proof_assumptions_added": [],
+    "parent_manifest_sha256": "639433faeb2d7a05d870ae46518ce434b451026c2c7dc06fdae068ed7c569497"
+  }
+}

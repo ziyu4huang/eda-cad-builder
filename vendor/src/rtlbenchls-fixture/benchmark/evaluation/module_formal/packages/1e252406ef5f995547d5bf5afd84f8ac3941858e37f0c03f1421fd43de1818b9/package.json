@@ -1,0 +1,289 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "proof_mode": "complete_event_transition_sec",
+  "task_id": "1.1",
+  "case_id": "s1quality.65aca4e94bb5828e3729.05fcae634388",
+  "browser_id": "1.1-00245",
+  "payload_manifest": "benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00245.json",
+  "payload_sha256": "581e4b19d14cc865e656a8ee0251cb6c87c6fcc46ed10533e9ac91a87fa73023",
+  "source_binding": {
+    "source_asset": "benchmark/assets/65aca4e94bb5828e3729a0387b8df52b08cfeef29ed7ad99709de3a66917c7f6.txt",
+    "source_sha256": "65aca4e94bb5828e3729a0387b8df52b08cfeef29ed7ad99709de3a66917c7f6",
+    "preprocessed_sha256": "1d8620595df7eaf92392224f9455c8eaaa0ba3ee0d7afa2aec4535ba7dfffbc5",
+    "defines": [],
+    "parameters": "retained defaults",
+    "task_protocol": {
+      "payload_sha256": "581e4b19d14cc865e656a8ee0251cb6c87c6fcc46ed10533e9ac91a87fa73023",
+      "task_asset": "benchmark/assets/7e4784f6dbaddc8dbec881a0758d31d99a1ca738a256efd0c498b1570dc416bb.txt",
+      "task_sha256": "7e4784f6dbaddc8dbec881a0758d31d99a1ca738a256efd0c498b1570dc416bb"
+    }
+  },
+  "defines": [],
+  "preprocessor_version": "11.0.0",
+  "top": "sirv_uartrx",
+  "ports": {
+    "reset": {
+      "direction": "input",
+      "bits": [
+        2
+      ]
+    },
+    "clock": {
+      "direction": "input",
+      "bits": [
+        3
+      ]
+    },
+    "io_en": {
+      "direction": "input",
+      "bits": [
+        4
+      ]
+    },
+    "io_in": {
+      "direction": "input",
+      "bits": [
+        5
+      ]
+    },
+    "io_out_valid": {
+      "direction": "output",
+      "bits": [
+        6
+      ]
+    },
+    "io_out_bits": {
+      "direction": "output",
+      "bits": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ]
+    },
+    "io_div": {
+      "direction": "input",
+      "bits": [
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ]
+    }
+  },
+  "port_shapes": {
+    "clock": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "reset": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "io_en": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "io_in": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "io_out_valid": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "io_out_bits": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "io_div": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[15:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "reset": "[0:0]",
+    "clock": "[0:0]",
+    "io_en": "[0:0]",
+    "io_in": "[0:0]",
+    "io_out_valid": "[0:0]",
+    "io_out_bits": "[7:0]",
+    "io_div": "[15:0]"
+  },
+  "fault_output": "io_out_valid",
+  "calibration_fault": {
+    "old": " /*                                                                      \n Copyright 2018 Nuclei System Technology, Inc.                \n                                                                         \n Licensed under the Apache License, Version 2.0 (the \"License\");         \n you may not use this file except in compliance with the License.        \n You may obtain a copy of the License at                                 \n                                                                         \n     http://www.apache.org/licenses/LICENSE-2.0                          \n                                                                         \n  Unless required by applicable law or agreed to in writing, software    \n distributed under the License is distributed on an \"AS IS\" BASIS,       \n WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n See the License for the specific language governing permissions and     \n limitations under the License.                                          \n */                                                                      \n                                                                         \n                                                                         \n                                                                         \nmodule sirv_uartrx(\n  input   clock,\n  input   reset,\n  input   io_en,\n  input   io_in,\n  output  io_out_valid,\n  output [7:0] io_out_bits,\n  input  [15:0] io_div\n);\n  reg [1:0] debounce;\n  reg [31:0] GEN_7;\n  wire  debounce_max;\n  wire  debounce_min;\n  reg [11:0] prescaler;\n  reg [31:0] GEN_20;\n  wire  start;\n  wire  busy;\n  wire  T_21;\n  wire  pulse;\n  wire [12:0] T_23;\n  wire [11:0] T_24;\n  wire [11:0] GEN_0;\n  wire  T_25;\n  wire [11:0] T_26;\n  wire [11:0] GEN_1;\n  reg [2:0] sample;\n  reg [31:0] GEN_23;\n  wire  T_28;\n  wire  T_29;\n  wire  T_30;\n  wire  T_31;\n  wire  T_32;\n  wire  T_33;\n  wire  T_34;\n  wire  T_35;\n  wire [3:0] T_36;\n  wire [3:0] GEN_2;\n  reg [4:0] timer;\n  reg [31:0] GEN_28;\n  reg [3:0] counter;\n  reg [31:0] GEN_43;\n  reg [7:0] shifter;\n  reg [31:0] GEN_44;\n  wire  T_41;\n  wire  expire;\n  wire  sched;\n  wire [5:0] T_44;\n  wire [4:0] T_45;\n  wire [4:0] GEN_3;\n  wire [4:0] GEN_4;\n  reg  valid;\n  reg [31:0] GEN_45;\n  reg [1:0] state;\n  reg [31:0] GEN_46;\n  wire  T_50;\n  wire  T_52;\n  wire  T_54;\n  wire  T_56;\n  wire  T_57;\n  wire [2:0] T_59;\n  wire [1:0] T_60;\n  wire [1:0] GEN_5;\n  wire [2:0] T_64;\n  wire [1:0] T_65;\n  wire [1:0] GEN_6;\n  wire [4:0] GEN_8;\n  wire [1:0] GEN_9;\n  wire [1:0] GEN_10;\n  wire  GEN_11;\n  wire [4:0] GEN_12;\n  wire [1:0] GEN_13;\n  wire [1:0] GEN_14;\n  wire  GEN_15;\n  wire [4:0] GEN_16;\n  wire  T_68;\n  wire [1:0] GEN_17;\n  wire  T_72;\n  wire [1:0] GEN_18;\n  wire [3:0] GEN_19;\n  wire [1:0] GEN_21;\n  wire [3:0] GEN_22;\n  wire  GEN_24;\n  wire [1:0] GEN_25;\n  wire [3:0] GEN_26;\n  wire  T_74;\n  wire [4:0] T_77;\n  wire [3:0] T_78;\n  wire  T_80;\n  wire [1:0] GEN_27;\n  wire  T_83;\n  wire [6:0] T_84;\n  wire [7:0] T_85;\n  wire [7:0] GEN_29;\n  wire  GEN_30;\n  wire [3:0] GEN_31;\n  wire [1:0] GEN_32;\n  wire  GEN_33;\n  wire [7:0] GEN_34;\n  wire  GEN_35;\n  wire  GEN_36;\n  wire [3:0] GEN_37;\n  wire [1:0] GEN_38;\n  wire  GEN_39;\n  wire [7:0] GEN_40;\n  wire  GEN_41;\n  wire  T_88;\n  wire [1:0] GEN_42;\n  assign io_out_valid = valid;\n  assign io_out_bits = shifter;\n  assign debounce_max = debounce == 2'h3;\n  assign debounce_min = debounce == 2'h0;\n  assign start = GEN_15;\n  assign busy = GEN_36;\n  assign T_21 = prescaler == 12'h0;\n  assign pulse = T_21 & busy;\n  assign T_23 = prescaler - 12'h1;\n  assign T_24 = T_23[11:0];\n  assign GEN_0 = busy ? T_24 : prescaler;\n  assign T_25 = start | pulse;\n  assign T_26 = io_div[15:4];\n  assign GEN_1 = T_25 ? T_26 : GEN_0;\n  assign T_28 = sample[0];\n  assign T_29 = sample[1];\n  assign T_30 = sample[2];\n  assign T_31 = T_28 & T_29;\n  assign T_32 = T_28 & T_30;\n  assign T_33 = T_31 | T_32;\n  assign T_34 = T_29 & T_30;\n  assign T_35 = T_33 | T_34;\n  assign T_36 = {sample,io_in};\n  assign GEN_2 = pulse ? T_36 : {{1'd0}, sample};\n  assign T_41 = timer == 5'h0;\n  assign expire = T_41 & pulse;\n  assign sched = GEN_41;\n  assign T_44 = timer - 5'h1;\n  assign T_45 = T_44[4:0];\n  assign GEN_3 = pulse ? T_45 : timer;\n  assign GEN_4 = sched ? 5'hf : GEN_3;\n  assign T_50 = 2'h0 == state;\n  assign T_52 = io_in == 1'h0;\n  assign T_54 = T_52 == 1'h0;\n  assign T_56 = debounce_min == 1'h0;\n  assign T_57 = T_54 & T_56;\n  assign T_59 = debounce - 2'h1;\n  assign T_60 = T_59[1:0];\n  assign GEN_5 = T_57 ? T_60 : debounce;\n  assign T_64 = debounce + 2'h1;\n  assign T_65 = T_64[1:0];\n  assign GEN_6 = debounce_max ? 2'h1 : state;\n  assign GEN_8 = debounce_max ? 5'h8 : GEN_4;\n  assign GEN_9 = T_52 ? T_65 : GEN_5;\n  assign GEN_10 = T_52 ? GEN_6 : state;\n  assign GEN_11 = T_52 ? debounce_max : 1'h0;\n  assign GEN_12 = T_52 ? GEN_8 : GEN_4;\n  assign GEN_13 = T_50 ? GEN_9 : debounce;\n  assign GEN_14 = T_50 ? GEN_10 : state;\n  assign GEN_15 = T_50 ? GEN_11 : 1'h0;\n  assign GEN_16 = T_50 ? GEN_12 : GEN_4;\n  assign T_68 = 2'h1 == state;\n  assign GEN_17 = T_35 ? 2'h0 : GEN_14;\n  assign T_72 = T_35 == 1'h0;\n  assign GEN_18 = T_72 ? 2'h2 : GEN_17;\n  assign GEN_19 = T_72 ? 4'h8 : counter;\n  assign GEN_21 = expire ? GEN_18 : GEN_14;\n  assign GEN_22 = expire ? GEN_19 : counter;\n  assign GEN_24 = T_68 ? expire : 1'h0;\n  assign GEN_25 = T_68 ? GEN_21 : GEN_14;\n  assign GEN_26 = T_68 ? GEN_22 : counter;\n  assign T_74 = 2'h2 == state;\n  assign T_77 = counter - 4'h1;\n  assign T_78 = T_77[3:0];\n  assign T_80 = counter == 4'h0;\n  assign GEN_27 = T_80 ? 2'h0 : GEN_25;\n  assign T_83 = T_80 == 1'h0;\n  assign T_84 = shifter[7:1];\n  assign T_85 = {T_35,T_84};\n  assign GEN_29 = T_83 ? T_85 : shifter;\n  assign GEN_30 = T_83 ? 1'h1 : GEN_24;\n  assign GEN_31 = expire ? T_78 : GEN_26;\n  assign GEN_32 = expire ? GEN_27 : GEN_25;\n  assign GEN_33 = expire ? T_80 : 1'h0;\n  assign GEN_34 = expire ? GEN_29 : shifter;\n  assign GEN_35 = expire ? GEN_30 : GEN_24;\n  assign GEN_36 = T_74 ? 1'h1 : T_68;\n  assign GEN_37 = T_74 ? GEN_31 : GEN_26;\n  assign GEN_38 = T_74 ? GEN_32 : GEN_25;\n  assign GEN_39 = T_74 ? GEN_33 : 1'h0;\n  assign GEN_40 = T_74 ? GEN_34 : shifter;\n  assign GEN_41 = T_74 ? GEN_35 : GEN_24;\n  assign T_88 = io_en == 1'h0;\n  assign GEN_42 = T_88 ? 2'h0 : GEN_13;\n  always @(posedge clock or posedge reset)\n    if (reset) begin\n      debounce <= 2'h0;\n    end else begin\n      if (T_88) begin\n        debounce <= 2'h0;\n      end else begin\n        if (T_50) begin\n          if (T_52) begin\n            debounce <= T_65;\n          end else begin\n            if (T_57) begin\n              debounce <= T_60;\n            end\n          end\n        end\n      end\n    end\n  always @(posedge clock or posedge reset)\n    if (reset) begin\n      prescaler <= 12'h0;\n    end else begin\n      if (T_25) begin\n        prescaler <= T_26;\n      end else begin\n        if (busy) begin\n          prescaler <= T_24;\n        end\n      end\n    end\n  always @(posedge clock or posedge reset)\n  if (reset) begin\n    sample <= 3'b0;\n    timer <= 5'h0;\n    counter <= 4'b0;\n    shifter <= 8'b0;\n  end\n  else begin\n    sample <= GEN_2[2:0];\n    if (T_50) begin\n      if (T_52) begin\n        if (debounce_max) begin\n          timer <= 5'h8;\n        end else begin\n          if (sched) begin\n            timer <= 5'hf;\n          end else begin\n            if (pulse) begin\n              timer <= T_45;\n            end\n          end\n        end\n      end else begin\n        if (sched) begin\n          timer <= 5'hf;\n        end else begin\n          if (pulse) begin\n            timer <= T_45;\n          end\n        end\n      end\n    end else begin\n      if (sched) begin\n        timer <= 5'hf;\n      end else begin\n        if (pulse) begin\n          timer <= T_45;\n        end\n      end\n    end\n    if (T_74) begin\n      if (expire) begin\n        counter <= T_78;\n      end else begin\n        if (T_68) begin\n          if (expire) begin\n            if (T_72) begin\n              counter <= 4'h8;\n            end\n          end\n        end\n      end\n    end else begin\n      if (T_68) begin\n        if (expire) begin\n          if (T_72) begin\n            counter <= 4'h8;\n          end\n        end\n      end\n    end\n    if (T_74) begin\n      if (expire) begin\n        if (T_83) begin\n          shifter <= T_85;\n        end\n      end\n    end\n  end\n  always @(posedge clock or posedge reset)\n    if (reset) begin\n      valid <= 1'h0;\n    end else begin\n      if (T_74) begin\n        if (expire) begin\n          valid <= T_80;\n        end else begin\n          valid <= 1'h0;\n        end\n      end else begin\n        valid <= 1'h0;\n      end\n    end\n  always @(posedge clock or posedge reset)\n    if (reset) begin\n      state <= 2'h0;\n    end else begin\n      if (T_74) begin\n        if (expire) begin\n          if (T_80) begin\n            state <= 2'h0;\n          end else begin\n            if (T_68) begin\n              if (expire) begin\n                if (T_72) begin\n                  state <= 2'h2;\n                end else begin\n                  if (T_35) begin\n                    state <= 2'h0;\n                  end else begin\n                    if (T_50) begin\n                      if (T_52) begin\n                        if (debounce_max) begin\n                          state <= 2'h1;\n                        end\n                      end\n                    end\n                  end\n                end\n              end else begin\n                if (T_50) begin\n                  if (T_52) begin\n                    if (debounce_max) begin\n                      state <= 2'h1;\n                    end\n                  end\n                end\n              end\n            end else begin\n              if (T_50) begin\n                if (T_52) begin\n                  if (debounce_max) begin\n                    state <= 2'h1;\n                  end\n                end\n              end\n            end\n          end\n        end else begin\n          if (T_68) begin\n            if (expire) begin\n              if (T_72) begin\n                state <= 2'h2;\n              end else begin\n                if (T_35) begin\n                  state <= 2'h0;\n                end else begin\n                  if (T_50) begin\n                    if (T_52) begin\n                      if (debounce_max) begin\n                        state <= 2'h1;\n                      end\n                    end\n                  end\n                end\n              end\n            end else begin\n              state <= GEN_14;\n            end\n          end else begin\n            state <= GEN_14;\n          end\n        end\n      end else begin\n        if (T_68) begin\n          if (expire) begin\n            if (T_72) begin\n              state <= 2'h2;\n            end else begin\n              if (T_35) begin\n                state <= 2'h0;\n              end else begin\n                state <= GEN_14;\n              end\n            end\n          end else begin\n            state <= GEN_14;\n          end\n        end else begin\n          state <= GEN_14;\n        end\n      end\n    end\nendmodule\n",
+    "new": " /*                                                                      \n Copyright 2018 Nuclei System Technology, Inc.                \n                                                                         \n Licensed under the Apache License, Version 2.0 (the \"License\");         \n you may not use this file except in compliance with the License.        \n You may obtain a copy of the License at                                 \n                                                                         \n     http://www.apache.org/licenses/LICENSE-2.0                          \n                                                                         \n  Unless required by applicable law or agreed to in writing, software    \n distributed under the License is distributed on an \"AS IS\" BASIS,       \n WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n See the License for the specific language governing permissions and     \n limitations under the License.                                          \n */                                                                      \n                                                                         \n                                                                         \n                                                                         \nmodule sirv_uartrx(\n  input   clock,\n  input   reset,\n  input   io_en,\n  input   io_in,\n  output  io_out_valid,\n  output [7:0] io_out_bits,\n  input  [15:0] io_div\n);\n  reg [1:0] debounce;\n  reg [31:0] GEN_7;\n  wire  debounce_max;\n  wire  debounce_min;\n  reg [11:0] prescaler;\n  reg [31:0] GEN_20;\n  wire  start;\n  wire  busy;\n  wire  T_21;\n  wire  pulse;\n  wire [12:0] T_23;\n  wire [11:0] T_24;\n  wire [11:0] GEN_0;\n  wire  T_25;\n  wire [11:0] T_26;\n  wire [11:0] GEN_1;\n  reg [2:0] sample;\n  reg [31:0] GEN_23;\n  wire  T_28;\n  wire  T_29;\n  wire  T_30;\n  wire  T_31;\n  wire  T_32;\n  wire  T_33;\n  wire  T_34;\n  wire  T_35;\n  wire [3:0] T_36;\n  wire [3:0] GEN_2;\n  reg [4:0] timer;\n  reg [31:0] GEN_28;\n  reg [3:0] counter;\n  reg [31:0] GEN_43;\n  reg [7:0] shifter;\n  reg [31:0] GEN_44;\n  wire  T_41;\n  wire  expire;\n  wire  sched;\n  wire [5:0] T_44;\n  wire [4:0] T_45;\n  wire [4:0] GEN_3;\n  wire [4:0] GEN_4;\n  reg  valid;\n  reg [31:0] GEN_45;\n  reg [1:0] state;\n  reg [31:0] GEN_46;\n  wire  T_50;\n  wire  T_52;\n  wire  T_54;\n  wire  T_56;\n  wire  T_57;\n  wire [2:0] T_59;\n  wire [1:0] T_60;\n  wire [1:0] GEN_5;\n  wire [2:0] T_64;\n  wire [1:0] T_65;\n  wire [1:0] GEN_6;\n  wire [4:0] GEN_8;\n  wire [1:0] GEN_9;\n  wire [1:0] GEN_10;\n  wire  GEN_11;\n  wire [4:0] GEN_12;\n  wire [1:0] GEN_13;\n  wire [1:0] GEN_14;\n  wire  GEN_15;\n  wire [4:0] GEN_16;\n  wire  T_68;\n  wire [1:0] GEN_17;\n  wire  T_72;\n  wire [1:0] GEN_18;\n  wire [3:0] GEN_19;\n  wire [1:0] GEN_21;\n  wire [3:0] GEN_22;\n  wire  GEN_24;\n  wire [1:0] GEN_25;\n  wire [3:0] GEN_26;\n  wire  T_74;\n  wire [4:0] T_77;\n  wire [3:0] T_78;\n  wire  T_80;\n  wire [1:0] GEN_27;\n  wire  T_83;\n  wire [6:0] T_84;\n  wire [7:0] T_85;\n  wire [7:0] GEN_29;\n  wire  GEN_30;\n  wire [3:0] GEN_31;\n  wire [1:0] GEN_32;\n  wire  GEN_33;\n  wire [7:0] GEN_34;\n  wire  GEN_35;\n  wire  GEN_36;\n  wire [3:0] GEN_37;\n  wire [1:0] GEN_38;\n  wire  GEN_39;\n  wire [7:0] GEN_40;\n  wire  GEN_41;\n  wire  T_88;\n  wire [1:0] GEN_42;\n  assign io_out_valid = ~(valid);\n  assign io_out_bits = shifter;\n  assign debounce_max = debounce == 2'h3;\n  assign debounce_min = debounce == 2'h0;\n  assign start = GEN_15;\n  assign busy = GEN_36;\n  assign T_21 = prescaler == 12'h0;\n  assign pulse = T_21 & busy;\n  assign T_23 = prescaler - 12'h1;\n  assign T_24 = T_23[11:0];\n  assign GEN_0 = busy ? T_24 : prescaler;\n  assign T_25 = start | pulse;\n  assign T_26 = io_div[15:4];\n  assign GEN_1 = T_25 ? T_26 : GEN_0;\n  assign T_28 = sample[0];\n  assign T_29 = sample[1];\n  assign T_30 = sample[2];\n  assign T_31 = T_28 & T_29;\n  assign T_32 = T_28 & T_30;\n  assign T_33 = T_31 | T_32;\n  assign T_34 = T_29 & T_30;\n  assign T_35 = T_33 | T_34;\n  assign T_36 = {sample,io_in};\n  assign GEN_2 = pulse ? T_36 : {{1'd0}, sample};\n  assign T_41 = timer == 5'h0;\n  assign expire = T_41 & pulse;\n  assign sched = GEN_41;\n  assign T_44 = timer - 5'h1;\n  assign T_45 = T_44[4:0];\n  assign GEN_3 = pulse ? T_45 : timer;\n  assign GEN_4 = sched ? 5'hf : GEN_3;\n  assign T_50 = 2'h0 == state;\n  assign T_52 = io_in == 1'h0;\n  assign T_54 = T_52 == 1'h0;\n  assign T_56 = debounce_min == 1'h0;\n  assign T_57 = T_54 & T_56;\n  assign T_59 = debounce - 2'h1;\n  assign T_60 = T_59[1:0];\n  assign GEN_5 = T_57 ? T_60 : debounce;\n  assign T_64 = debounce + 2'h1;\n  assign T_65 = T_64[1:0];\n  assign GEN_6 = debounce_max ? 2'h1 : state;\n  assign GEN_8 = debounce_max ? 5'h8 : GEN_4;\n  assign GEN_9 = T_52 ? T_65 : GEN_5;\n  assign GEN_10 = T_52 ? GEN_6 : state;\n  assign GEN_11 = T_52 ? debounce_max : 1'h0;\n  assign GEN_12 = T_52 ? GEN_8 : GEN_4;\n  assign GEN_13 = T_50 ? GEN_9 : debounce;\n  assign GEN_14 = T_50 ? GEN_10 : state;\n  assign GEN_15 = T_50 ? GEN_11 : 1'h0;\n  assign GEN_16 = T_50 ? GEN_12 : GEN_4;\n  assign T_68 = 2'h1 == state;\n  assign GEN_17 = T_35 ? 2'h0 : GEN_14;\n  assign T_72 = T_35 == 1'h0;\n  assign GEN_18 = T_72 ? 2'h2 : GEN_17;\n  assign GEN_19 = T_72 ? 4'h8 : counter;\n  assign GEN_21 = expire ? GEN_18 : GEN_14;\n  assign GEN_22 = expire ? GEN_19 : counter;\n  assign GEN_24 = T_68 ? expire : 1'h0;\n  assign GEN_25 = T_68 ? GEN_21 : GEN_14;\n  assign GEN_26 = T_68 ? GEN_22 : counter;\n  assign T_74 = 2'h2 == state;\n  assign T_77 = counter - 4'h1;\n  assign T_78 = T_77[3:0];\n  assign T_80 = counter == 4'h0;\n  assign GEN_27 = T_80 ? 2'h0 : GEN_25;\n  assign T_83 = T_80 == 1'h0;\n  assign T_84 = shifter[7:1];\n  assign T_85 = {T_35,T_84};\n  assign GEN_29 = T_83 ? T_85 : shifter;\n  assign GEN_30 = T_83 ? 1'h1 : GEN_24;\n  assign GEN_31 = expire ? T_78 : GEN_26;\n  assign GEN_32 = expire ? GEN_27 : GEN_25;\n  assign GEN_33 = expire ? T_80 : 1'h0;\n  assign GEN_34 = expire ? GEN_29 : shifter;\n  assign GEN_35 = expire ? GEN_30 : GEN_24;\n  assign GEN_36 = T_74 ? 1'h1 : T_68;\n  assign GEN_37 = T_74 ? GEN_31 : GEN_26;\n  assign GEN_38 = T_74 ? GEN_32 : GEN_25;\n  assign GEN_39 = T_74 ? GEN_33 : 1'h0;\n  assign GEN_40 = T_74 ? GEN_34 : shifter;\n  assign GEN_41 = T_74 ? GEN_35 : GEN_24;\n  assign T_88 = io_en == 1'h0;\n  assign GEN_42 = T_88 ? 2'h0 : GEN_13;\n  always @(posedge clock or posedge reset)\n    if (reset) begin\n      debounce <= 2'h0;\n    end else begin\n      if (T_88) begin\n        debounce <= 2'h0;\n      end else begin\n        if (T_50) begin\n          if (T_52) begin\n            debounce <= T_65;\n          end else begin\n            if (T_57) begin\n              debounce <= T_60;\n            end\n          end\n        end\n      end\n    end\n  always @(posedge clock or posedge reset)\n    if (reset) begin\n      prescaler <= 12'h0;\n    end else begin\n      if (T_25) begin\n        prescaler <= T_26;\n      end else begin\n        if (busy) begin\n          prescaler <= T_24;\n        end\n      end\n    end\n  always @(posedge clock or posedge reset)\n  if (reset) begin\n    sample <= 3'b0;\n    timer <= 5'h0;\n    counter <= 4'b0;\n    shifter <= 8'b0;\n  end\n  else begin\n    sample <= GEN_2[2:0];\n    if (T_50) begin\n      if (T_52) begin\n        if (debounce_max) begin\n          timer <= 5'h8;\n        end else begin\n          if (sched) begin\n            timer <= 5'hf;\n          end else begin\n            if (pulse) begin\n              timer <= T_45;\n            end\n          end\n        end\n      end else begin\n        if (sched) begin\n          timer <= 5'hf;\n        end else begin\n          if (pulse) begin\n            timer <= T_45;\n          end\n        end\n      end\n    end else begin\n      if (sched) begin\n        timer <= 5'hf;\n      end else begin\n        if (pulse) begin\n          timer <= T_45;\n        end\n      end\n    end\n    if (T_74) begin\n      if (expire) begin\n        counter <= T_78;\n      end else begin\n        if (T_68) begin\n          if (expire) begin\n            if (T_72) begin\n              counter <= 4'h8;\n            end\n          end\n        end\n      end\n    end else begin\n      if (T_68) begin\n        if (expire) begin\n          if (T_72) begin\n            counter <= 4'h8;\n          end\n        end\n      end\n    end\n    if (T_74) begin\n      if (expire) begin\n        if (T_83) begin\n          shifter <= T_85;\n        end\n      end\n    end\n  end\n  always @(posedge clock or posedge reset)\n    if (reset) begin\n      valid <= 1'h0;\n    end else begin\n      if (T_74) begin\n        if (expire) begin\n          valid <= T_80;\n        end else begin\n          valid <= 1'h0;\n        end\n      end else begin\n        valid <= 1'h0;\n      end\n    end\n  always @(posedge clock or posedge reset)\n    if (reset) begin\n      state <= 2'h0;\n    end else begin\n      if (T_74) begin\n        if (expire) begin\n          if (T_80) begin\n            state <= 2'h0;\n          end else begin\n            if (T_68) begin\n              if (expire) begin\n                if (T_72) begin\n                  state <= 2'h2;\n                end else begin\n                  if (T_35) begin\n                    state <= 2'h0;\n                  end else begin\n                    if (T_50) begin\n                      if (T_52) begin\n                        if (debounce_max) begin\n                          state <= 2'h1;\n                        end\n                      end\n                    end\n                  end\n                end\n              end else begin\n                if (T_50) begin\n                  if (T_52) begin\n                    if (debounce_max) begin\n                      state <= 2'h1;\n                    end\n                  end\n                end\n              end\n            end else begin\n              if (T_50) begin\n                if (T_52) begin\n                  if (debounce_max) begin\n                    state <= 2'h1;\n                  end\n                end\n              end\n            end\n          end\n        end else begin\n          if (T_68) begin\n            if (expire) begin\n              if (T_72) begin\n                state <= 2'h2;\n              end else begin\n                if (T_35) begin\n                  state <= 2'h0;\n                end else begin\n                  if (T_50) begin\n                    if (T_52) begin\n                      if (debounce_max) begin\n                        state <= 2'h1;\n                      end\n                    end\n                  end\n                end\n              end\n            end else begin\n              state <= GEN_14;\n            end\n          end else begin\n            state <= GEN_14;\n          end\n        end\n      end else begin\n        if (T_68) begin\n          if (expire) begin\n            if (T_72) begin\n              state <= 2'h2;\n            end else begin\n              if (T_35) begin\n                state <= 2'h0;\n              end else begin\n                state <= GEN_14;\n              end\n            end\n          end else begin\n            state <= GEN_14;\n          end\n        end else begin\n          state <= GEN_14;\n        end\n      end\n    end\nendmodule\n",
+    "method": "single_output_assignment_rhs_by_syntax_byte_range",
+    "rhs_byte_start": 3301,
+    "rhs_byte_end": 3306,
+    "original_source_sha256": "1d8620595df7eaf92392224f9455c8eaaa0ba3ee0d7afa2aec4535ba7dfffbc5",
+    "mutated_source_sha256": "e753e09e0f1427fe3d8a5e0dadba1396d7138852e73eea1d67a2510f705c7419"
+  },
+  "output_bits": 9,
+  "event_contract": {
+    "profile": "complete_event_transition_sec_v1",
+    "source_state_bits": 37,
+    "source_known_initial_bits": 0,
+    "reset_assumptions": [],
+    "clock_constraints": [],
+    "timing": "clk2fflogic negative hold-time global input-change model"
+  },
+  "scope": {
+    "hardware": "Every output, default parameter and packed/unpacked port range of the frozen top",
+    "inputs": "All defined source inputs, including arbitrary clock and reset changes; no reset prefix or frequency relationship",
+    "state": "Complete source/event state bijection; identical known initialization and shared unknown source initialization; no extra unknown history",
+    "proof": "Initialization correspondence plus definedness, all-output equality and every next-state bit for all symbolic current states; failed cut theorems hold unless intact-machine BMC finds an output counterexample",
+    "native": "JasperGold independently proves the intact compiled event machines; source/event frontend is shared, all known initialization is round-trip checked, bitwise muxes use the four-state-verified scalar bridge",
+    "submission": "Actual submitted RTL; task instructions, stage protocol and edit scoring remain separate"
+  },
+  "control_evidence": {
+    "both_tools_control_pairs_verified": true,
+    "complete_event_transition_reviewed": true,
+    "source_control_receipt_sha256": {
+      "open_source_reference": "d937d51fb1ba67ad6d5c677ef6b8b316baf28bb9d920a84aecaa51d2961a59ae",
+      "open_source_equivalent": "c780aabda3073834228367eb768680638f8e8aea9061eb585afd389c2a1c0f63",
+      "open_source_faulty": "fca7aaafcd5b510af6a131c22ca042bb5730471783d677c03affc420c3712d57",
+      "commercial_reference": "9b5e697f092b79ea4148e9806a6eb9c869f24ceaf9c760ae2f1419df81f5cc58",
+      "commercial_equivalent": "0a7a742aa18b905b8fd81398a2f9e95a4416703ca12e10b3399fa1b63dbe14c5",
+      "commercial_faulty": "095be1e05b7d519af82d6b51adbbeb2b2065b22ab635da2962a7efc0ca6a2f70"
+    }
+  },
+  "files": {
+    "artifacts.py": {
+      "sha256": "5737a128d474a8d0ba0b24acfcdf3c52a870b57c4a9517e990a0c899312e2777",
+      "size": 13141
+    },
+    "control_reference.sv": {
+      "sha256": "1d8620595df7eaf92392224f9455c8eaaa0ba3ee0d7afa2aec4535ba7dfffbc5",
+      "size": 11071
+    },
+    "formal_support/check_sequential_startup.py": {
+      "sha256": "3d3326bd45ec8afe2c6924677f5a592c7a950e23b5234ad736bd86510d5d1307",
+      "size": 3672
+    },
+    "formal_support/commercial_log_classifier.py": {
+      "sha256": "56a44f39f6dc035b043b4fbc7ef5777492fe1d88fe83d927201b52de9cde8e2e",
+      "size": 2291
+    },
+    "formal_support/native_initial_literals.py": {
+      "sha256": "1b4ba47ce78abdb337a88ef16ebe0f1f841a5ad21cc10ad045f598c3e8591e64",
+      "size": 874
+    },
+    "formal_support/replay_event_transition_native.py": {
+      "sha256": "e0d19cfe2b573e280a5887a52de7804c67da6d6cb1cc3936c043278bf807b3f6",
+      "size": 3658
+    },
+    "formal_support/replay_unconstrained_event_native.py": {
+      "sha256": "4634f53da014c79a6fcfb64197f8733edf27023e4c06e70d516fde39ce43e115",
+      "size": 9422
+    },
+    "formal_support/run_checked_sec.py": {
+      "sha256": "875ec2745364a949378782f1a5afaffa6cec1f95ebdb998b78fd7e280bb9a2af",
+      "size": 3551
+    },
+    "formal_support/run_event_sec.py": {
+      "sha256": "41ae08edd657fab7af496cbd2749ce0945befb8d57c76beb9e3da6d107051cee",
+      "size": 7041
+    },
+    "formal_support/run_event_transition_sec.py": {
+      "sha256": "6aae29ff61918e00adc93797322aab56f444ee2cc13a2381a4a37ee55e0eecc4",
+      "size": 14259
+    },
+    "formal_support/run_reset_sec.py": {
+      "sha256": "a669bfb9410e1f5f53e24001055827028db0bd47154af6ce313185b7d3733ad6",
+      "size": 9224
+    },
+    "formal_support/run_state_correspondence_sec.py": {
+      "sha256": "1b36664e372287adb8ce7c9d19b1a6bdbc1a3e16a06218527787b29287f5d0e0",
+      "size": 13881
+    },
+    "formal_support/run_unconstrained_event_sec.py": {
+      "sha256": "2b8773b901e9c6647c17395b46d0a1a48db1387354b5e34de22d3d0233fd0bfe",
+      "size": 13558
+    },
+    "formal_support/sec_output_coverage.py": {
+      "sha256": "537e71a40e37569f71ff8de08edc64d004030ecba4cdfeb0098786d05903e9f0",
+      "size": 2545
+    },
+    "formal_support/validate_native_state_domain.py": {
+      "sha256": "1c42eb517ec617444aa4c75b4fb05d130e17e660afacdf1f67ae3ff5e25bb9ac",
+      "size": 2201
+    },
+    "issue_edits.py": {
+      "sha256": "3df45de669be25a9fe0be1870080d539d162ddd6b141d0d179f64a2337623eab",
+      "size": 8325
+    },
+    "issue_preservation.py": {
+      "sha256": "ed3aa6d76bce1ec86274b851ee270d2d35be002304929e20ea72aac532bb0d37",
+      "size": 25001
+    },
+    "module_event.py": {
+      "sha256": "f4d3cf183cadf22459b7b3dcde6fdcd458a3a3f75efaa294a42b1f40097ef1d6",
+      "size": 6691
+    },
+    "module_formal.py": {
+      "sha256": "751759a85a7512fabcbc5ef154517d824a947c5465159fcba3be632423f3abe7",
+      "size": 15439
+    },
+    "module_observable.py": {
+      "sha256": "72a2a8816811be404f6bca7771261f8692b2a9a88a4a22f717deef6aa14fdda9",
+      "size": 9619
+    },
+    "module_refinement.py": {
+      "sha256": "6287868b428408e28fd97411bec1d85141c261e605aeb7b9b02efb5c3a585190",
+      "size": 11082
+    },
+    "module_sequential.py": {
+      "sha256": "1d5aab183ca16e581d10535f7b2a2b6ab5b5ba8ad38f588b50d712cd8d21a926",
+      "size": 10633
+    },
+    "reference.v": {
+      "sha256": "65aca4e94bb5828e3729a0387b8df52b08cfeef29ed7ad99709de3a66917c7f6",
+      "size": 11082
+    }
+  },
+  "native_initializer_contract": {
+    "change": "Convert exact unsigned decimal register literals to equal-width binary literals",
+    "binary_and_unknown_masks": "Preserved verbatim; existing native readback checks retained",
+    "source_edits": [],
+    "initialization_changes": [],
+    "proof_assumptions_added": [],
+    "parent_manifest_sha256": "639433faeb2d7a05d870ae46518ce434b451026c2c7dc06fdae068ed7c569497"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "artifacts": {
+    "private/golden.v": "762756a437a0f9af53b730e83009288edd09f5358d2ff1c020bf65be149a8be2",
+    "private/hidden.v": "d4f6c4761255a8f9c2a053e28426ff807606bb61a7ff6cfafd26aeb0133262d8",
+    "private/wrong_restoration.v": "707e4fd621db5e62c839c749e97a2411c7872618059c3c4cb32f1cdc6c85da25",
+    "public/TASK.md": "26370e80760c14857e69d4140c65f71e85bfe7a38b6a7f241a7eec99e98c12e5",
+    "public/design.v": "fdab13a3816d5294b07921c1fe472ca3982f0065be3347eac3c031ba67b3c370",
+    "public/specification.md": "3633c01d9852bb50c58dd51c58891edd303050b656addfacd8e274b827b09c3c"
+  },
+  "balanced_slice": "slice_05",
+  "case_id": "t2.1.review.fdab13a3816d5294b07921c1",
+  "displaced_case_id": "t2.1.review.0436f8ddba7ae94baefa7a18",
+  "displaced_payload": {
+    "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/benchmark/module-level/completion/direct/task-2.1/payloads/2.1-00008.json",
+    "sha256": "6fbb4831c60044a271a09dc929cc3a1f3a52ea18fe91d75d8b6f14f673055cad"
+  },
+  "formal_info": {
+    "golden_sha256": "762756a437a0f9af53b730e83009288edd09f5358d2ff1c020bf65be149a8be2",
+    "specification_sha256": "3633c01d9852bb50c58dd51c58891edd303050b656addfacd8e274b827b09c3c",
+    "top_module": "mor1kx_fetch_tcm_prontoespresso"
+  },
+  "official_task": "2.1",
+  "parent_case_id": "s1quality.762756a437a0f9af53b7.3633c01d9852",
+  "parent_evaluator": {
+    "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/benchmark/evaluation/module_formal/packages/086971b5024b7a5cc3e3c79f6b057b3559c66d4df01eac9d8b104542a96b9305/package.json",
+    "sha256": "086971b5024b7a5cc3e3c79f6b057b3559c66d4df01eac9d8b104542a96b9305"
+  },
+  "parent_payload": {
+    "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00287.json",
+    "sha256": "a0ca12846eaeb2c4a84386c99b736337021318357d08e2e8df7ec69b560b1767"
+  },
+  "parent_sha256": "762756a437a0f9af53b730e83009288edd09f5358d2ff1c020bf65be149a8be2",
+  "parent_task": "1.1",
+  "qualification": {
+    "method": "exact_jaspergold_model_and_script_replay",
+    "native_verification_complete": true,
+    "status": "licensed_source_controls_verified"
+  },
+  "round_trip": false,
+  "schema_version": "direct_completion_process_candidate.v1",
+  "source_group": "S1",
+  "status": "frozen",
+  "top_module": "mor1kx_fetch_tcm_prontoespresso",
+  "transformation": {
+    "end": 15133,
+    "hidden_sha256": "d4f6c4761255a8f9c2a053e28426ff807606bb61a7ff6cfafd26aeb0133262d8",
+    "kind": "functional_process_mask",
+    "marker": "/* RTL_BENCHLS_MASK: restore missing process */",
+    "start": 14858
+  }
+}

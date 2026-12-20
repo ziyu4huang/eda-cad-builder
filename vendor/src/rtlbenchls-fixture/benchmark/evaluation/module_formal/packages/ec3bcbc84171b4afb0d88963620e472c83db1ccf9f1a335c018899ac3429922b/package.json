@@ -1,0 +1,854 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "proof_mode": "complete_event_transition_sec",
+  "task_id": "3.1",
+  "case_id": "t3.1.review.59419fca9340512d10fe7c4f",
+  "browser_id": "3.1-01637",
+  "payload_manifest": "benchmark/module-level/debugging/direct/task-3.1/payloads/3.1-01637.json",
+  "payload_sha256": "38822a085186591556575f7ee07d365bdfe1729cc5ca43669a6b23ccf55cc873",
+  "source_binding": {
+    "source_asset": "benchmark/assets/ddf5d428643aaa178516127ab51ee31d766819ced8d040bbed0d480bdee65d0a.txt",
+    "source_sha256": "ddf5d428643aaa178516127ab51ee31d766819ced8d040bbed0d480bdee65d0a",
+    "preprocessed_sha256": "aaf540e9afc4ef961feae7b6340cb35ae95eff264deb3c6282e7ccb62ba5aeca",
+    "defines": [],
+    "parameters": "retained defaults",
+    "task_protocol": {
+      "payload_sha256": "38822a085186591556575f7ee07d365bdfe1729cc5ca43669a6b23ccf55cc873",
+      "task_sha256": "5bd865203095e97f81ab05ffd46f9bf5e278624787f76a89d204c0fb1cbc7f61",
+      "specification_sha256": "6a11ac8afff5d720e4d8ed869f0c040231e07a24236b4651254a3a0e91583cb7",
+      "qualification_sha256": "c9ea3e00a2386a03c8d4df14268ccccbe6229f21c9cc5d6a0fcd7852f82c5f54"
+    },
+    "buggy_asset": "benchmark/assets/59419fca9340512d10fe7c4fb6c65bfb2f2f31156ba87bd0b66dc80df7d059f0.txt",
+    "buggy_sha256": "59419fca9340512d10fe7c4fb6c65bfb2f2f31156ba87bd0b66dc80df7d059f0"
+  },
+  "defines": [],
+  "preprocessor_version": "11.0.0",
+  "top": "ppu_ri",
+  "ports": {
+    "clk_in": {
+      "direction": "input",
+      "bits": [
+        2
+      ]
+    },
+    "rst_in": {
+      "direction": "input",
+      "bits": [
+        3
+      ]
+    },
+    "sel_in": {
+      "direction": "input",
+      "bits": [
+        4,
+        5,
+        6
+      ]
+    },
+    "ncs_in": {
+      "direction": "input",
+      "bits": [
+        7
+      ]
+    },
+    "r_nw_in": {
+      "direction": "input",
+      "bits": [
+        8
+      ]
+    },
+    "cpu_d_in": {
+      "direction": "input",
+      "bits": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ]
+    },
+    "vram_a_in": {
+      "direction": "input",
+      "bits": [
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30
+      ]
+    },
+    "vram_d_in": {
+      "direction": "input",
+      "bits": [
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38
+      ]
+    },
+    "pram_d_in": {
+      "direction": "input",
+      "bits": [
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46
+      ]
+    },
+    "vblank_in": {
+      "direction": "input",
+      "bits": [
+        47
+      ]
+    },
+    "spr_ram_d_in": {
+      "direction": "input",
+      "bits": [
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55
+      ]
+    },
+    "spr_overflow_in": {
+      "direction": "input",
+      "bits": [
+        56
+      ]
+    },
+    "spr_pri_col_in": {
+      "direction": "input",
+      "bits": [
+        57
+      ]
+    },
+    "cpu_d_out": {
+      "direction": "output",
+      "bits": [
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ]
+    },
+    "vram_d_out": {
+      "direction": "output",
+      "bits": [
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73
+      ]
+    },
+    "vram_wr_out": {
+      "direction": "output",
+      "bits": [
+        74
+      ]
+    },
+    "pram_wr_out": {
+      "direction": "output",
+      "bits": [
+        75
+      ]
+    },
+    "fv_out": {
+      "direction": "output",
+      "bits": [
+        76,
+        77,
+        78
+      ]
+    },
+    "vt_out": {
+      "direction": "output",
+      "bits": [
+        79,
+        80,
+        81,
+        82,
+        83
+      ]
+    },
+    "v_out": {
+      "direction": "output",
+      "bits": [
+        84
+      ]
+    },
+    "fh_out": {
+      "direction": "output",
+      "bits": [
+        85,
+        86,
+        87
+      ]
+    },
+    "ht_out": {
+      "direction": "output",
+      "bits": [
+        88,
+        89,
+        90,
+        91,
+        92
+      ]
+    },
+    "h_out": {
+      "direction": "output",
+      "bits": [
+        93
+      ]
+    },
+    "s_out": {
+      "direction": "output",
+      "bits": [
+        94
+      ]
+    },
+    "inc_addr_out": {
+      "direction": "output",
+      "bits": [
+        95
+      ]
+    },
+    "inc_addr_amt_out": {
+      "direction": "output",
+      "bits": [
+        96
+      ]
+    },
+    "nvbl_en_out": {
+      "direction": "output",
+      "bits": [
+        97
+      ]
+    },
+    "vblank_out": {
+      "direction": "output",
+      "bits": [
+        98
+      ]
+    },
+    "bg_en_out": {
+      "direction": "output",
+      "bits": [
+        99
+      ]
+    },
+    "spr_en_out": {
+      "direction": "output",
+      "bits": [
+        100
+      ]
+    },
+    "bg_ls_clip_out": {
+      "direction": "output",
+      "bits": [
+        101
+      ]
+    },
+    "spr_ls_clip_out": {
+      "direction": "output",
+      "bits": [
+        102
+      ]
+    },
+    "spr_h_out": {
+      "direction": "output",
+      "bits": [
+        103
+      ]
+    },
+    "spr_pt_sel_out": {
+      "direction": "output",
+      "bits": [
+        104
+      ]
+    },
+    "upd_cntrs_out": {
+      "direction": "output",
+      "bits": [
+        105
+      ]
+    },
+    "spr_ram_a_out": {
+      "direction": "output",
+      "bits": [
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113
+      ]
+    },
+    "spr_ram_d_out": {
+      "direction": "output",
+      "bits": [
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121
+      ]
+    },
+    "spr_ram_wr_out": {
+      "direction": "output",
+      "bits": [
+        122
+      ]
+    }
+  },
+  "port_shapes": {
+    "clk_in": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "rst_in": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "sel_in": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[2:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "ncs_in": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "r_nw_in": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "cpu_d_in": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "vram_a_in": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[13:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "vram_d_in": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "pram_d_in": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "vblank_in": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "spr_ram_d_in": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "spr_overflow_in": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "spr_pri_col_in": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "cpu_d_out": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "vram_d_out": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "vram_wr_out": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "pram_wr_out": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "fv_out": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[2:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "vt_out": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[4:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "v_out": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "fh_out": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[2:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "ht_out": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[4:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "h_out": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "s_out": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "inc_addr_out": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "inc_addr_amt_out": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "nvbl_en_out": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "vblank_out": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "bg_en_out": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "spr_en_out": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "bg_ls_clip_out": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "spr_ls_clip_out": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "spr_h_out": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "spr_pt_sel_out": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "upd_cntrs_out": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "spr_ram_a_out": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "spr_ram_d_out": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "spr_ram_wr_out": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "clk_in": "[0:0]",
+    "rst_in": "[0:0]",
+    "sel_in": "[2:0]",
+    "ncs_in": "[0:0]",
+    "r_nw_in": "[0:0]",
+    "cpu_d_in": "[7:0]",
+    "vram_a_in": "[13:0]",
+    "vram_d_in": "[7:0]",
+    "pram_d_in": "[7:0]",
+    "vblank_in": "[0:0]",
+    "spr_ram_d_in": "[7:0]",
+    "spr_overflow_in": "[0:0]",
+    "spr_pri_col_in": "[0:0]",
+    "cpu_d_out": "[7:0]",
+    "vram_d_out": "[7:0]",
+    "vram_wr_out": "[0:0]",
+    "pram_wr_out": "[0:0]",
+    "fv_out": "[2:0]",
+    "vt_out": "[4:0]",
+    "v_out": "[0:0]",
+    "fh_out": "[2:0]",
+    "ht_out": "[4:0]",
+    "h_out": "[0:0]",
+    "s_out": "[0:0]",
+    "inc_addr_out": "[0:0]",
+    "inc_addr_amt_out": "[0:0]",
+    "nvbl_en_out": "[0:0]",
+    "vblank_out": "[0:0]",
+    "bg_en_out": "[0:0]",
+    "spr_en_out": "[0:0]",
+    "bg_ls_clip_out": "[0:0]",
+    "spr_ls_clip_out": "[0:0]",
+    "spr_h_out": "[0:0]",
+    "spr_pt_sel_out": "[0:0]",
+    "upd_cntrs_out": "[0:0]",
+    "spr_ram_a_out": "[7:0]",
+    "spr_ram_d_out": "[7:0]",
+    "spr_ram_wr_out": "[0:0]"
+  },
+  "fault_output": "vram_wr_out",
+  "calibration_fault": {
+    "old": "/***************************************************************************************************\n** fpga_nes/hw/src/ppu/ppu_ri.v\n*\n*  Copyright (c) 2012, Brian Bennett\n*  All rights reserved.\n*\n*  Redistribution and use in source and binary forms, with or without modification, are permitted\n*  provided that the following conditions are met:\n*\n*  1. Redistributions of source code must retain the above copyright notice, this list of conditions\n*     and the following disclaimer.\n*  2. Redistributions in binary form must reproduce the above copyright notice, this list of\n*     conditions and the following disclaimer in the documentation and/or other materials provided\n*     with the distribution.\n*\n*  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\" AND ANY EXPRESS OR\n*  IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND\n*  FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR\n*  CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL\n*  DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,\n*  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,\n*  WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY\n*  WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n*\n*  External register interface PPU sub-block.\n***************************************************************************************************/\nmodule ppu_ri\n(\n  input  wire        clk_in,            // 100MHz system clock signal\n  input  wire        rst_in,            // reset signal\n  input  wire [ 2:0] sel_in,            // register interface reg select\n  input  wire        ncs_in,            // register interface enable (active low)\n  input  wire        r_nw_in,           // register interface read/write select\n  input  wire [ 7:0] cpu_d_in,          // register interface data in from cpu\n  input  wire [13:0] vram_a_in,         // current vram address\n  input  wire [ 7:0] vram_d_in,         // data in from vram\n  input  wire [ 7:0] pram_d_in,         // data in from palette ram\n  input  wire        vblank_in,         // high during vertical blank\n  input  wire [ 7:0] spr_ram_d_in,      // sprite ram data (for 0x2004 reads)\n  input  wire        spr_overflow_in,   // more than 8 sprites hit on a scanline during last frame\n  input  wire        spr_pri_col_in,    // primary object collision in last frame\n  output wire [ 7:0] cpu_d_out,         // register interface data out to cpu\n  output reg  [ 7:0] vram_d_out,        // data out to vram\n  output reg         vram_wr_out,       // rd/wr select for vram ops\n  output reg         pram_wr_out,       // rd/wr select for palette ram ops\n  output wire [ 2:0] fv_out,            // fine vertical scroll register\n  output wire [ 4:0] vt_out,            // vertical tile scroll register\n  output wire        v_out,             // vertical name table selection register\n  output wire [ 2:0] fh_out,            // fine horizontal scroll register\n  output wire [ 4:0] ht_out,            // horizontal tile scroll register\n  output wire        h_out,             // horizontal name table selection register\n  output wire        s_out,             // playfield pattern table selection register\n  output reg         inc_addr_out,      // increment vmem addr (due to ri mem access)\n  output wire        inc_addr_amt_out,  // amount to increment vmem addr by (0x2002.7)\n  output wire        nvbl_en_out,       // enable nmi on vertical blank\n  output wire        vblank_out,        // current 2002.7 value for nmi\n  output wire        bg_en_out,         // enable background rendering\n  output wire        spr_en_out,        // enable sprite rendering\n  output wire        bg_ls_clip_out,    // clip playfield from left screen column (8 pixels)\n  output wire        spr_ls_clip_out,   // clip sprites from left screen column (8 pixels)\n  output wire        spr_h_out,         // 8/16 scanline sprites\n  output wire        spr_pt_sel_out,    // pattern table select for sprites (0x2000.3)\n  output wire        upd_cntrs_out,     // copy PPU registers to PPU counters\n  output wire [ 7:0] spr_ram_a_out,     // sprite ram address (for 0x2004 reads/writes)\n  output reg  [ 7:0] spr_ram_d_out,     // sprite ram data (for 0x2004 writes)\n  output reg         spr_ram_wr_out     // sprite ram write enable (for 0x2004 writes)\n);\n//\n// Scroll Registers\n//\nreg [2:0] q_fv,  d_fv;   // fine vertical scroll latch\nreg [4:0] q_vt,  d_vt;   // vertical tile index latch\nreg       q_v,   d_v;    // vertical name table selection latch\nreg [2:0] q_fh,  d_fh;   // fine horizontal scroll latch\nreg [4:0] q_ht,  d_ht;   // horizontal tile index latch\nreg       q_h,   d_h;    // horizontal name table selection latch\nreg       q_s,   d_s;    // playfield pattern table selection latch\n//\n// Output Latches\n//\nreg [7:0] q_cpu_d_out,     d_cpu_d_out;      // output data bus latch for 0x2007 reads\nreg       q_upd_cntrs_out, d_upd_cntrs_out;  // output latch for upd_cntrs_out\n//\n// External State Registers\n//\nreg q_nvbl_en,     d_nvbl_en;     // 0x2000[7]: enables an NMI interrupt on vblank\nreg q_spr_h,       d_spr_h;       // 0x2000[5]: select 8/16 scanline high sprites\nreg q_spr_pt_sel,  d_spr_pt_sel;  // 0x2000[3]: sprite pattern table select\nreg q_addr_incr,   d_addr_incr;   // 0x2000[2]: amount to increment addr on 0x2007 access.\n                                  //            0: 1 byte, 1: 32 bytes.\nreg q_spr_en,      d_spr_en;      // 0x2001[4]: enables sprite rendering\nreg q_bg_en,       d_bg_en;       // 0x2001[3]: enables background rendering\nreg q_spr_ls_clip, d_spr_ls_clip; // 0x2001[2]: left side screen column (8 pixel) object clipping\nreg q_bg_ls_clip,  d_bg_ls_clip;  // 0x2001[1]: left side screen column (8 pixel) bg clipping\nreg q_vblank,      d_vblank;      // 0x2002[7]: indicates a vblank is occurring\n//\n// Internal State Registers\n//\nreg       q_byte_sel,  d_byte_sel;   // tracks if next 0x2005/0x2006 write is high or low byte\nreg [7:0] q_rd_buf,    d_rd_buf;     // internal latch for buffered 0x2007 reads\nreg       q_rd_rdy,    d_rd_rdy;     // controls q_rd_buf updates\nreg [7:0] q_spr_ram_a, d_spr_ram_a;  // sprite ram pointer (set on 0x2003 write)\nreg       q_ncs_in;                  // last ncs signal (to detect falling edges)\nreg       q_vblank_in;               // last vblank_in signal (to detect falling edges)\nalways @(posedge clk_in)\n  begin\n    if (rst_in)\n      begin\n        q_fv            <= 2'h0;\n        q_vt            <= 5'h00;\n        q_v             <= 1'h0;\n        q_fh            <= 3'h0;\n        q_ht            <= 5'h00;\n        q_h             <= 1'h0;\n        q_s             <= 1'h0;\n        q_cpu_d_out     <= 8'h00;\n        q_upd_cntrs_out <= 1'h0;\n        q_nvbl_en       <= 1'h0;\n        q_spr_h         <= 1'h0;\n        q_spr_pt_sel    <= 1'h0;\n        q_addr_incr     <= 1'h0;\n        q_spr_en        <= 1'h0;\n        q_bg_en         <= 1'h0;\n        q_spr_ls_clip   <= 1'h0;\n        q_bg_ls_clip    <= 1'h0;\n        q_vblank        <= 1'h0;\n        q_byte_sel      <= 1'h0;\n        q_rd_buf        <= 8'h00;\n        q_rd_rdy        <= 1'h0;\n        q_spr_ram_a     <= 8'h00;\n        q_ncs_in        <= 1'h1;\n        q_vblank_in     <= 1'h0;\n      end\n    else\n      begin\n        q_fv            <= d_fv;\n        q_vt            <= d_vt;\n        q_v             <= d_v;\n        q_fh            <= d_fh;\n        q_ht            <= d_ht;\n        q_h             <= d_h;\n        q_s             <= d_s;\n        q_cpu_d_out     <= d_cpu_d_out;\n        q_upd_cntrs_out <= d_upd_cntrs_out;\n        q_nvbl_en       <= d_nvbl_en;\n        q_spr_h         <= d_spr_h;\n        q_spr_pt_sel    <= d_spr_pt_sel;\n        q_addr_incr     <= d_addr_incr;\n        q_spr_en        <= d_spr_en;\n        q_bg_en         <= d_bg_en;\n        q_spr_ls_clip   <= d_spr_ls_clip;\n        q_bg_ls_clip    <= d_bg_ls_clip;\n        q_vblank        <= d_vblank;\n        q_byte_sel      <= d_byte_sel;\n        q_rd_buf        <= d_rd_buf;\n        q_rd_rdy        <= d_rd_rdy;\n        q_spr_ram_a     <= d_spr_ram_a;\n        q_ncs_in        <= ncs_in;\n        q_vblank_in     <= vblank_in;\n      end\n  end\nalways @*\n  begin\n    // Default most state to its original value.\n    d_fv          = q_fv;\n    d_vt          = q_vt;\n    d_v           = q_v;\n    d_fh          = q_fh;\n    d_ht          = q_ht;\n    d_h           = q_h;\n    d_s           = q_s;\n    d_cpu_d_out   = q_cpu_d_out;\n    d_nvbl_en     = q_nvbl_en;\n    d_spr_h       = q_spr_h;\n    d_spr_pt_sel  = q_spr_pt_sel;\n    d_addr_incr   = q_addr_incr;\n    d_spr_en      = q_spr_en;\n    d_bg_en       = q_bg_en;\n    d_spr_ls_clip = q_spr_ls_clip;\n    d_bg_ls_clip  = q_bg_ls_clip;\n    d_byte_sel    = q_byte_sel;\n    d_spr_ram_a   = q_spr_ram_a;\n    // Update the read buffer if a new read request is ready.  This happens one cycle after a read\n    // of 0x2007.\n    d_rd_buf = (q_rd_rdy) ? vram_d_in : q_rd_buf;\n    d_rd_rdy = 1'b0;\n    // Request a PPU counter update only after second write to 0x2006.\n    d_upd_cntrs_out = 1'b0;\n    // Set the vblank status bit on a rising vblank edge.  Clear it if vblank is false.  Can also\n    // be cleared by reading 0x2002.\n    d_vblank = (~q_vblank_in & vblank_in) ? 1'b1 :\n               (~vblank_in)               ? 1'b0 : q_vblank;\n    // Only request memory writes on write of 0x2007.\n    vram_wr_out = 1'b0;\n    vram_d_out  = 8'h00;\n    pram_wr_out = 1'b0;\n    // Only request VRAM addr increment on access of 0x2007.\n    inc_addr_out = 1'b0;\n    spr_ram_d_out  = 8'h00;\n    spr_ram_wr_out = 1'b0;\n    // Only evaluate RI reads/writes on /CS falling edges.  This prevents executing the same\n    // command multiple times because the CPU runs at a slower clock rate than the PPU.\n    if (q_ncs_in & ~ncs_in)\n      begin\n        if (r_nw_in)\n          begin\n            // External register read.\n            case (sel_in)\n              3'h2:  // 0x2002\n                begin\n                  d_cpu_d_out = { q_vblank, spr_pri_col_in, spr_overflow_in, 5'b00000 };\n                  d_byte_sel  = 1'b0;\n                  d_vblank    = 1'b0;\n                end\n              3'h4:  // 0x2004\n                begin\n                  d_cpu_d_out = spr_ram_d_in;\n                end\n              3'h7:  // 0x2007\n                begin\n                  d_cpu_d_out  = (vram_a_in[13:8] == 6'h3F) ? pram_d_in : q_rd_buf;\n                  d_rd_rdy     = 1'b1;\n                  inc_addr_out = 1'b1;\n                end\n            endcase\n          end\n        else\n          begin\n            // External register write.\n            case (sel_in)\n              3'h0:  // 0x2000\n                begin\n                  d_nvbl_en    = cpu_d_in[7];\n                  d_spr_h      = cpu_d_in[5];\n                  d_s          = cpu_d_in[4];\n                  d_spr_pt_sel = cpu_d_in[3];\n                  d_addr_incr  = cpu_d_in[2];\n                  d_v          = cpu_d_in[1];\n                  d_h          = cpu_d_in[0];\n                end\n              3'h1:  // 0x2001\n                begin\n                  d_spr_en      = cpu_d_in[4];\n                  d_bg_en       = cpu_d_in[3];\n                  d_spr_ls_clip = ~cpu_d_in[2];\n                  d_bg_ls_clip  = ~cpu_d_in[1];\n                end\n              3'h3:  // 0x2003\n                begin\n                  d_spr_ram_a = cpu_d_in;\n                end\n              3'h4:  // 0x2004\n                begin\n                  spr_ram_d_out  = cpu_d_in;\n                  spr_ram_wr_out = 1'b1;\n                  d_spr_ram_a    = q_spr_ram_a + 8'h01;\n                end\n              3'h5:  // 0x2005\n                begin\n                  d_byte_sel = ~q_byte_sel;\n                  if (~q_byte_sel)\n                    begin\n                      // First write.\n                      d_fh = cpu_d_in[2:0];\n                      d_ht = cpu_d_in[7:3];\n                    end\n                  else\n                    begin\n                      // Second write.\n                      d_fv = cpu_d_in[2:0];\n                      d_vt = cpu_d_in[7:3];\n                    end\n                end\n              3'h6:  // 0x2006\n                begin\n                  d_byte_sel = ~q_byte_sel;\n                  if (~q_byte_sel)\n                    begin\n                      // First write.\n                      d_fv      = { 1'b0, cpu_d_in[5:4] };\n                      d_v       = cpu_d_in[3];\n                      d_h       = cpu_d_in[2];\n                      d_vt[4:3] = cpu_d_in[1:0];\n                    end\n                  else\n                    begin\n                      // Second write.\n                      d_vt[2:0]       = cpu_d_in[7:5];\n                      d_ht            = cpu_d_in[4:0];\n                      d_upd_cntrs_out = 1'b1;\n                    end\n                end\n              3'h7:  // 0x2007\n                begin\n                  if (vram_a_in[13:8] == 6'h3F)\n                    pram_wr_out = 1'b1;\n                  else\n                    vram_wr_out = 1'b1;\n                  vram_d_out   = cpu_d_in;\n                  inc_addr_out = 1'b1;\n                end\n            endcase\n          end\n      end\n  end\nassign cpu_d_out        = (~ncs_in & r_nw_in) ? q_cpu_d_out : 8'h00;\nassign fv_out           = q_fv;\nassign vt_out           = q_vt;\nassign v_out            = q_v;\nassign fh_out           = q_fh;\nassign ht_out           = q_ht;\nassign h_out            = q_h;\nassign s_out            = q_s;\nassign inc_addr_amt_out = q_addr_incr;\nassign nvbl_en_out      = q_nvbl_en;\nassign vblank_out       = q_vblank;\nassign bg_en_out        = q_bg_en;\nassign spr_en_out       = q_spr_en;\nassign bg_ls_clip_out   = q_bg_ls_clip;\nassign spr_ls_clip_out  = q_spr_ls_clip;\nassign spr_h_out        = q_spr_h;\nassign spr_pt_sel_out   = q_spr_pt_sel;\nassign upd_cntrs_out    = q_upd_cntrs_out;\nassign spr_ram_a_out    = q_spr_ram_a;\nendmodule\n",
+    "new": "/***************************************************************************************************\n** fpga_nes/hw/src/ppu/ppu_ri.v\n*\n*  Copyright (c) 2012, Brian Bennett\n*  All rights reserved.\n*\n*  Redistribution and use in source and binary forms, with or without modification, are permitted\n*  provided that the following conditions are met:\n*\n*  1. Redistributions of source code must retain the above copyright notice, this list of conditions\n*     and the following disclaimer.\n*  2. Redistributions in binary form must reproduce the above copyright notice, this list of\n*     conditions and the following disclaimer in the documentation and/or other materials provided\n*     with the distribution.\n*\n*  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\" AND ANY EXPRESS OR\n*  IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND\n*  FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR\n*  CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL\n*  DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,\n*  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,\n*  WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY\n*  WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n*\n*  External register interface PPU sub-block.\n***************************************************************************************************/\nmodule ppu_ri\n(\n  input  wire        clk_in,            // 100MHz system clock signal\n  input  wire        rst_in,            // reset signal\n  input  wire [ 2:0] sel_in,            // register interface reg select\n  input  wire        ncs_in,            // register interface enable (active low)\n  input  wire        r_nw_in,           // register interface read/write select\n  input  wire [ 7:0] cpu_d_in,          // register interface data in from cpu\n  input  wire [13:0] vram_a_in,         // current vram address\n  input  wire [ 7:0] vram_d_in,         // data in from vram\n  input  wire [ 7:0] pram_d_in,         // data in from palette ram\n  input  wire        vblank_in,         // high during vertical blank\n  input  wire [ 7:0] spr_ram_d_in,      // sprite ram data (for 0x2004 reads)\n  input  wire        spr_overflow_in,   // more than 8 sprites hit on a scanline during last frame\n  input  wire        spr_pri_col_in,    // primary object collision in last frame\n  output wire [ 7:0] cpu_d_out,         // register interface data out to cpu\n  output reg  [ 7:0] vram_d_out,        // data out to vram\n  output reg         vram_wr_out,       // rd/wr select for vram ops\n  output reg         pram_wr_out,       // rd/wr select for palette ram ops\n  output wire [ 2:0] fv_out,            // fine vertical scroll register\n  output wire [ 4:0] vt_out,            // vertical tile scroll register\n  output wire        v_out,             // vertical name table selection register\n  output wire [ 2:0] fh_out,            // fine horizontal scroll register\n  output wire [ 4:0] ht_out,            // horizontal tile scroll register\n  output wire        h_out,             // horizontal name table selection register\n  output wire        s_out,             // playfield pattern table selection register\n  output reg         inc_addr_out,      // increment vmem addr (due to ri mem access)\n  output wire        inc_addr_amt_out,  // amount to increment vmem addr by (0x2002.7)\n  output wire        nvbl_en_out,       // enable nmi on vertical blank\n  output wire        vblank_out,        // current 2002.7 value for nmi\n  output wire        bg_en_out,         // enable background rendering\n  output wire        spr_en_out,        // enable sprite rendering\n  output wire        bg_ls_clip_out,    // clip playfield from left screen column (8 pixels)\n  output wire        spr_ls_clip_out,   // clip sprites from left screen column (8 pixels)\n  output wire        spr_h_out,         // 8/16 scanline sprites\n  output wire        spr_pt_sel_out,    // pattern table select for sprites (0x2000.3)\n  output wire        upd_cntrs_out,     // copy PPU registers to PPU counters\n  output wire [ 7:0] spr_ram_a_out,     // sprite ram address (for 0x2004 reads/writes)\n  output reg  [ 7:0] spr_ram_d_out,     // sprite ram data (for 0x2004 writes)\n  output reg         spr_ram_wr_out     // sprite ram write enable (for 0x2004 writes)\n);\n//\n// Scroll Registers\n//\nreg [2:0] q_fv,  d_fv;   // fine vertical scroll latch\nreg [4:0] q_vt,  d_vt;   // vertical tile index latch\nreg       q_v,   d_v;    // vertical name table selection latch\nreg [2:0] q_fh,  d_fh;   // fine horizontal scroll latch\nreg [4:0] q_ht,  d_ht;   // horizontal tile index latch\nreg       q_h,   d_h;    // horizontal name table selection latch\nreg       q_s,   d_s;    // playfield pattern table selection latch\n//\n// Output Latches\n//\nreg [7:0] q_cpu_d_out,     d_cpu_d_out;      // output data bus latch for 0x2007 reads\nreg       q_upd_cntrs_out, d_upd_cntrs_out;  // output latch for upd_cntrs_out\n//\n// External State Registers\n//\nreg q_nvbl_en,     d_nvbl_en;     // 0x2000[7]: enables an NMI interrupt on vblank\nreg q_spr_h,       d_spr_h;       // 0x2000[5]: select 8/16 scanline high sprites\nreg q_spr_pt_sel,  d_spr_pt_sel;  // 0x2000[3]: sprite pattern table select\nreg q_addr_incr,   d_addr_incr;   // 0x2000[2]: amount to increment addr on 0x2007 access.\n                                  //            0: 1 byte, 1: 32 bytes.\nreg q_spr_en,      d_spr_en;      // 0x2001[4]: enables sprite rendering\nreg q_bg_en,       d_bg_en;       // 0x2001[3]: enables background rendering\nreg q_spr_ls_clip, d_spr_ls_clip; // 0x2001[2]: left side screen column (8 pixel) object clipping\nreg q_bg_ls_clip,  d_bg_ls_clip;  // 0x2001[1]: left side screen column (8 pixel) bg clipping\nreg q_vblank,      d_vblank;      // 0x2002[7]: indicates a vblank is occurring\n//\n// Internal State Registers\n//\nreg       q_byte_sel,  d_byte_sel;   // tracks if next 0x2005/0x2006 write is high or low byte\nreg [7:0] q_rd_buf,    d_rd_buf;     // internal latch for buffered 0x2007 reads\nreg       q_rd_rdy,    d_rd_rdy;     // controls q_rd_buf updates\nreg [7:0] q_spr_ram_a, d_spr_ram_a;  // sprite ram pointer (set on 0x2003 write)\nreg       q_ncs_in;                  // last ncs signal (to detect falling edges)\nreg       q_vblank_in;               // last vblank_in signal (to detect falling edges)\nalways @(posedge clk_in)\n  begin\n    if (rst_in)\n      begin\n        q_fv            <= 2'h0;\n        q_vt            <= 5'h00;\n        q_v             <= 1'h0;\n        q_fh            <= 3'h0;\n        q_ht            <= 5'h00;\n        q_h             <= 1'h0;\n        q_s             <= 1'h0;\n        q_cpu_d_out     <= 8'h00;\n        q_upd_cntrs_out <= 1'h0;\n        q_nvbl_en       <= 1'h0;\n        q_spr_h         <= 1'h0;\n        q_spr_pt_sel    <= 1'h0;\n        q_addr_incr     <= 1'h0;\n        q_spr_en        <= 1'h0;\n        q_bg_en         <= 1'h0;\n        q_spr_ls_clip   <= 1'h0;\n        q_bg_ls_clip    <= 1'h0;\n        q_vblank        <= 1'h0;\n        q_byte_sel      <= 1'h0;\n        q_rd_buf        <= 8'h00;\n        q_rd_rdy        <= 1'h0;\n        q_spr_ram_a     <= 8'h00;\n        q_ncs_in        <= 1'h1;\n        q_vblank_in     <= 1'h0;\n      end\n    else\n      begin\n        q_fv            <= d_fv;\n        q_vt            <= d_vt;\n        q_v             <= d_v;\n        q_fh            <= d_fh;\n        q_ht            <= d_ht;\n        q_h             <= d_h;\n        q_s             <= d_s;\n        q_cpu_d_out     <= d_cpu_d_out;\n        q_upd_cntrs_out <= d_upd_cntrs_out;\n        q_nvbl_en       <= d_nvbl_en;\n        q_spr_h         <= d_spr_h;\n        q_spr_pt_sel    <= d_spr_pt_sel;\n        q_addr_incr     <= d_addr_incr;\n        q_spr_en        <= d_spr_en;\n        q_bg_en         <= d_bg_en;\n        q_spr_ls_clip   <= d_spr_ls_clip;\n        q_bg_ls_clip    <= d_bg_ls_clip;\n        q_vblank        <= d_vblank;\n        q_byte_sel      <= d_byte_sel;\n        q_rd_buf        <= d_rd_buf;\n        q_rd_rdy        <= d_rd_rdy;\n        q_spr_ram_a     <= d_spr_ram_a;\n        q_ncs_in        <= ncs_in;\n        q_vblank_in     <= vblank_in;\n      end\n  end\nalways @*\n  begin\n    // Default most state to its original value.\n    d_fv          = q_fv;\n    d_vt          = q_vt;\n    d_v           = q_v;\n    d_fh          = q_fh;\n    d_ht          = q_ht;\n    d_h           = q_h;\n    d_s           = q_s;\n    d_cpu_d_out   = q_cpu_d_out;\n    d_nvbl_en     = q_nvbl_en;\n    d_spr_h       = q_spr_h;\n    d_spr_pt_sel  = q_spr_pt_sel;\n    d_addr_incr   = q_addr_incr;\n    d_spr_en      = q_spr_en;\n    d_bg_en       = q_bg_en;\n    d_spr_ls_clip = q_spr_ls_clip;\n    d_bg_ls_clip  = q_bg_ls_clip;\n    d_byte_sel    = q_byte_sel;\n    d_spr_ram_a   = q_spr_ram_a;\n    // Update the read buffer if a new read request is ready.  This happens one cycle after a read\n    // of 0x2007.\n    d_rd_buf = (q_rd_rdy) ? vram_d_in : q_rd_buf;\n    d_rd_rdy = 1'b0;\n    // Request a PPU counter update only after second write to 0x2006.\n    d_upd_cntrs_out = 1'b0;\n    // Set the vblank status bit on a rising vblank edge.  Clear it if vblank is false.  Can also\n    // be cleared by reading 0x2002.\n    d_vblank = (~q_vblank_in & vblank_in) ? 1'b1 :\n               (~vblank_in)               ? 1'b0 : q_vblank;\n    // Only request memory writes on write of 0x2007.\n    vram_wr_out = ~(1'b0);\n    vram_d_out  = 8'h00;\n    pram_wr_out = 1'b0;\n    // Only request VRAM addr increment on access of 0x2007.\n    inc_addr_out = 1'b0;\n    spr_ram_d_out  = 8'h00;\n    spr_ram_wr_out = 1'b0;\n    // Only evaluate RI reads/writes on /CS falling edges.  This prevents executing the same\n    // command multiple times because the CPU runs at a slower clock rate than the PPU.\n    if (q_ncs_in & ~ncs_in)\n      begin\n        if (r_nw_in)\n          begin\n            // External register read.\n            case (sel_in)\n              3'h2:  // 0x2002\n                begin\n                  d_cpu_d_out = { q_vblank, spr_pri_col_in, spr_overflow_in, 5'b00000 };\n                  d_byte_sel  = 1'b0;\n                  d_vblank    = 1'b0;\n                end\n              3'h4:  // 0x2004\n                begin\n                  d_cpu_d_out = spr_ram_d_in;\n                end\n              3'h7:  // 0x2007\n                begin\n                  d_cpu_d_out  = (vram_a_in[13:8] == 6'h3F) ? pram_d_in : q_rd_buf;\n                  d_rd_rdy     = 1'b1;\n                  inc_addr_out = 1'b1;\n                end\n            endcase\n          end\n        else\n          begin\n            // External register write.\n            case (sel_in)\n              3'h0:  // 0x2000\n                begin\n                  d_nvbl_en    = cpu_d_in[7];\n                  d_spr_h      = cpu_d_in[5];\n                  d_s          = cpu_d_in[4];\n                  d_spr_pt_sel = cpu_d_in[3];\n                  d_addr_incr  = cpu_d_in[2];\n                  d_v          = cpu_d_in[1];\n                  d_h          = cpu_d_in[0];\n                end\n              3'h1:  // 0x2001\n                begin\n                  d_spr_en      = cpu_d_in[4];\n                  d_bg_en       = cpu_d_in[3];\n                  d_spr_ls_clip = ~cpu_d_in[2];\n                  d_bg_ls_clip  = ~cpu_d_in[1];\n                end\n              3'h3:  // 0x2003\n                begin\n                  d_spr_ram_a = cpu_d_in;\n                end\n              3'h4:  // 0x2004\n                begin\n                  spr_ram_d_out  = cpu_d_in;\n                  spr_ram_wr_out = 1'b1;\n                  d_spr_ram_a    = q_spr_ram_a + 8'h01;\n                end\n              3'h5:  // 0x2005\n                begin\n                  d_byte_sel = ~q_byte_sel;\n                  if (~q_byte_sel)\n                    begin\n                      // First write.\n                      d_fh = cpu_d_in[2:0];\n                      d_ht = cpu_d_in[7:3];\n                    end\n                  else\n                    begin\n                      // Second write.\n                      d_fv = cpu_d_in[2:0];\n                      d_vt = cpu_d_in[7:3];\n                    end\n                end\n              3'h6:  // 0x2006\n                begin\n                  d_byte_sel = ~q_byte_sel;\n                  if (~q_byte_sel)\n                    begin\n                      // First write.\n                      d_fv      = { 1'b0, cpu_d_in[5:4] };\n                      d_v       = cpu_d_in[3];\n                      d_h       = cpu_d_in[2];\n                      d_vt[4:3] = cpu_d_in[1:0];\n                    end\n                  else\n                    begin\n                      // Second write.\n                      d_vt[2:0]       = cpu_d_in[7:5];\n                      d_ht            = cpu_d_in[4:0];\n                      d_upd_cntrs_out = 1'b1;\n                    end\n                end\n              3'h7:  // 0x2007\n                begin\n                  if (vram_a_in[13:8] == 6'h3F)\n                    pram_wr_out = 1'b1;\n                  else\n                    vram_wr_out = 1'b1;\n                  vram_d_out   = cpu_d_in;\n                  inc_addr_out = 1'b1;\n                end\n            endcase\n          end\n      end\n  end\nassign cpu_d_out        = (~ncs_in & r_nw_in) ? q_cpu_d_out : 8'h00;\nassign fv_out           = q_fv;\nassign vt_out           = q_vt;\nassign v_out            = q_v;\nassign fh_out           = q_fh;\nassign ht_out           = q_ht;\nassign h_out            = q_h;\nassign s_out            = q_s;\nassign inc_addr_amt_out = q_addr_incr;\nassign nvbl_en_out      = q_nvbl_en;\nassign vblank_out       = q_vblank;\nassign bg_en_out        = q_bg_en;\nassign spr_en_out       = q_spr_en;\nassign bg_ls_clip_out   = q_bg_ls_clip;\nassign spr_ls_clip_out  = q_spr_ls_clip;\nassign spr_h_out        = q_spr_h;\nassign spr_pt_sel_out   = q_spr_pt_sel;\nassign upd_cntrs_out    = q_upd_cntrs_out;\nassign spr_ram_a_out    = q_spr_ram_a;\nendmodule\n",
+    "method": "single_output_assignment_rhs_by_syntax_byte_range",
+    "rhs_byte_start": 9591,
+    "rhs_byte_end": 9595,
+    "original_source_sha256": "aaf540e9afc4ef961feae7b6340cb35ae95eff264deb3c6282e7ccb62ba5aeca",
+    "mutated_source_sha256": "fc55930229c52997cbcb9dd54c8e2f82e15dcc257aac2b31db5e0b2096bb377e"
+  },
+  "output_bits": 65,
+  "event_contract": {
+    "profile": "complete_event_transition_sec_v1",
+    "source_state_bits": 57,
+    "source_known_initial_bits": 0,
+    "reset_assumptions": [],
+    "clock_constraints": [],
+    "timing": "clk2fflogic negative hold-time global input-change model"
+  },
+  "scope": {
+    "hardware": "Every output, default parameter and packed/unpacked port range of the frozen top",
+    "inputs": "All defined source inputs, including arbitrary clock and reset changes; no reset prefix or frequency relationship",
+    "state": "Complete source/event state bijection; identical known initialization and shared unknown source initialization; no extra unknown history",
+    "proof": "Initialization correspondence plus definedness, all-output equality and every next-state bit for all symbolic current states; failed cut theorems hold unless intact-machine BMC finds an output counterexample",
+    "native": "JasperGold independently proves the intact compiled event machines; source/event frontend is shared, all known initialization is round-trip checked, bitwise muxes use the four-state-verified scalar bridge",
+    "submission": "Actual submitted RTL; task instructions, stage protocol and edit scoring remain separate"
+  },
+  "control_evidence": {
+    "both_tools_control_pairs_verified": true,
+    "complete_event_transition_reviewed": true,
+    "closed_scope_audit": {
+      "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task31_additional_fault_archive_reconcile_20261202_v1/3.1-00238/result.json",
+      "sha256": "64603a3c089a57de2956e11d3852ccee9ad7c4a3a04f77da185c1fb710d0fe9c"
+    },
+    "archive_reuse_approval": {
+      "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task31_additional_fault_archive_scoring_20261202_v1/standing_reuse_authorization.json",
+      "sha256": "a2236fd9a5cb3f37180ec7d376117748604beff73c09305919f8898388aa759e"
+    }
+  },
+  "files": {
+    "artifacts.py": {
+      "sha256": "5737a128d474a8d0ba0b24acfcdf3c52a870b57c4a9517e990a0c899312e2777",
+      "size": 13141
+    },
+    "control_reference.sv": {
+      "sha256": "aaf540e9afc4ef961feae7b6340cb35ae95eff264deb3c6282e7ccb62ba5aeca",
+      "size": 14134
+    },
+    "issue_edits.py": {
+      "sha256": "3df45de669be25a9fe0be1870080d539d162ddd6b141d0d179f64a2337623eab",
+      "size": 8325
+    },
+    "issue_preservation.py": {
+      "sha256": "ed3aa6d76bce1ec86274b851ee270d2d35be002304929e20ea72aac532bb0d37",
+      "size": 25001
+    },
+    "module_event.py": {
+      "sha256": "fcfd94e7f1da2755ee9e0ad2b5d20b385409dad9a282c30eac71060607759972",
+      "size": 7077
+    },
+    "module_formal.py": {
+      "sha256": "77838d437b2add1b0582bd9a4a3c2e837795e335e8b2a664f7730d71121ee67f",
+      "size": 16132
+    },
+    "module_observable.py": {
+      "sha256": "72a2a8816811be404f6bca7771261f8692b2a9a88a4a22f717deef6aa14fdda9",
+      "size": 9619
+    },
+    "module_refinement.py": {
+      "sha256": "6287868b428408e28fd97411bec1d85141c261e605aeb7b9b02efb5c3a585190",
+      "size": 11082
+    },
+    "module_sequential.py": {
+      "sha256": "1d5aab183ca16e581d10535f7b2a2b6ab5b5ba8ad38f588b50d712cd8d21a926",
+      "size": 10633
+    },
+    "reference.v": {
+      "sha256": "ddf5d428643aaa178516127ab51ee31d766819ced8d040bbed0d480bdee65d0a",
+      "size": 14152
+    },
+    "closed_event_proof.py": {
+      "sha256": "232cad628a79c66990f37c9cde5ea92fb1bcbd3c66b3d6a89c6a78db1b618ee6",
+      "size": 3655
+    },
+    "formal_support/check_sequential_startup.py": {
+      "sha256": "3d3326bd45ec8afe2c6924677f5a592c7a950e23b5234ad736bd86510d5d1307",
+      "size": 3672
+    },
+    "formal_support/commercial_log_classifier.py": {
+      "sha256": "56a44f39f6dc035b043b4fbc7ef5777492fe1d88fe83d927201b52de9cde8e2e",
+      "size": 2291
+    },
+    "formal_support/native_initial_literals.py": {
+      "sha256": "1b4ba47ce78abdb337a88ef16ebe0f1f841a5ad21cc10ad045f598c3e8591e64",
+      "size": 874
+    },
+    "formal_support/replay_event_transition_native.py": {
+      "sha256": "e0d19cfe2b573e280a5887a52de7804c67da6d6cb1cc3936c043278bf807b3f6",
+      "size": 3658
+    },
+    "formal_support/replay_unconstrained_event_native.py": {
+      "sha256": "4634f53da014c79a6fcfb64197f8733edf27023e4c06e70d516fde39ce43e115",
+      "size": 9422
+    },
+    "formal_support/run_checked_sec.py": {
+      "sha256": "875ec2745364a949378782f1a5afaffa6cec1f95ebdb998b78fd7e280bb9a2af",
+      "size": 3551
+    },
+    "formal_support/run_event_sec.py": {
+      "sha256": "41ae08edd657fab7af496cbd2749ce0945befb8d57c76beb9e3da6d107051cee",
+      "size": 7041
+    },
+    "formal_support/run_event_transition_sec.py": {
+      "sha256": "6aae29ff61918e00adc93797322aab56f444ee2cc13a2381a4a37ee55e0eecc4",
+      "size": 14259
+    },
+    "formal_support/run_reset_sec.py": {
+      "sha256": "a669bfb9410e1f5f53e24001055827028db0bd47154af6ce313185b7d3733ad6",
+      "size": 9224
+    },
+    "formal_support/run_state_correspondence_sec.py": {
+      "sha256": "1b36664e372287adb8ce7c9d19b1a6bdbc1a3e16a06218527787b29287f5d0e0",
+      "size": 13881
+    },
+    "formal_support/run_unconstrained_event_sec.py": {
+      "sha256": "2b8773b901e9c6647c17395b46d0a1a48db1387354b5e34de22d3d0233fd0bfe",
+      "size": 13558
+    },
+    "formal_support/sec_output_coverage.py": {
+      "sha256": "537e71a40e37569f71ff8de08edc64d004030ecba4cdfeb0098786d05903e9f0",
+      "size": 2545
+    },
+    "formal_support/validate_native_state_domain.py": {
+      "sha256": "1c42eb517ec617444aa4c75b4fb05d130e17e660afacdf1f67ae3ff5e25bb9ac",
+      "size": 2201
+    },
+    "licensed/30905778f996ec00f81d6cd5137ab0032a48690300791075cafc52dcb42fcff8/receipt.json": {
+      "sha256": "737e64877249405b44f8de90c0a0b2375ddae3cd3e9fea8d11eb35823184c44e",
+      "size": 2735
+    },
+    "licensed/30905778f996ec00f81d6cd5137ab0032a48690300791075cafc52dcb42fcff8/proof.tcl": {
+      "sha256": "1e98a9d5d0f8d7ca5a831080895ef497c79279d019d1045eef00d589686413d1",
+      "size": 6662
+    },
+    "licensed/30905778f996ec00f81d6cd5137ab0032a48690300791075cafc52dcb42fcff8/transcript.log": {
+      "sha256": "e8a412ec93d8f4afa57b9e7c66f18ba5608d6f9dd4a033e5670b9f74426e42e6",
+      "size": 24302
+    },
+    "licensed/30905778f996ec00f81d6cd5137ab0032a48690300791075cafc52dcb42fcff8/inactivity.json": {
+      "sha256": "1e85419b3311b5cf1a8e7ada169b928b70382115800a79a7d1ade146af8f2ec3",
+      "size": 1315
+    },
+    "licensed/1a6c29a9ea1706ccadcfd396968f76d2cfc00b9eee081560da4ddf923a3085fc/receipt.json": {
+      "sha256": "83d9c0ba79f6c731840959292bfccd5c50457a5176a3a22e6d39ad369f4b45b6",
+      "size": 2727
+    },
+    "licensed/1a6c29a9ea1706ccadcfd396968f76d2cfc00b9eee081560da4ddf923a3085fc/proof.tcl": {
+      "sha256": "af18bbd7fa3b7ab6c2be9b455e23a1fb6841950718a2dccd38b206685cde58ef",
+      "size": 6662
+    },
+    "licensed/1a6c29a9ea1706ccadcfd396968f76d2cfc00b9eee081560da4ddf923a3085fc/transcript.log": {
+      "sha256": "69ab707144d7e1ca092c3f0b545fa0b9dea1d00a48049a0012aff5a813641edd",
+      "size": 19454
+    },
+    "licensed/1a6c29a9ea1706ccadcfd396968f76d2cfc00b9eee081560da4ddf923a3085fc/inactivity.json": {
+      "sha256": "1e85419b3311b5cf1a8e7ada169b928b70382115800a79a7d1ade146af8f2ec3",
+      "size": 1315
+    }
+  },
+  "native_initializer_contract": {
+    "change": "Convert exact unsigned decimal register literals to equal-width binary literals",
+    "binary_and_unknown_masks": "Preserved verbatim; existing native readback checks retained",
+    "source_edits": [],
+    "initialization_changes": [],
+    "proof_assumptions_added": [],
+    "parent_manifest_sha256": "639433faeb2d7a05d870ae46518ce434b451026c2c7dc06fdae068ed7c569497"
+  },
+  "source_adapter": "direct_debugging_v1",
+  "closed_event_proofs": {
+    "30905778f996ec00f81d6cd5137ab0032a48690300791075cafc52dcb42fcff8": {
+      "receipt.json": "737e64877249405b44f8de90c0a0b2375ddae3cd3e9fea8d11eb35823184c44e",
+      "proof.tcl": "1e98a9d5d0f8d7ca5a831080895ef497c79279d019d1045eef00d589686413d1",
+      "transcript.log": "e8a412ec93d8f4afa57b9e7c66f18ba5608d6f9dd4a033e5670b9f74426e42e6",
+      "inactivity.json": "1e85419b3311b5cf1a8e7ada169b928b70382115800a79a7d1ade146af8f2ec3",
+      "verdict": "equivalent",
+      "closure_evidence": "approved_read_only_check",
+      "observed_identities": 20
+    },
+    "1a6c29a9ea1706ccadcfd396968f76d2cfc00b9eee081560da4ddf923a3085fc": {
+      "receipt.json": "83d9c0ba79f6c731840959292bfccd5c50457a5176a3a22e6d39ad369f4b45b6",
+      "proof.tcl": "af18bbd7fa3b7ab6c2be9b455e23a1fb6841950718a2dccd38b206685cde58ef",
+      "transcript.log": "69ab707144d7e1ca092c3f0b545fa0b9dea1d00a48049a0012aff5a813641edd",
+      "inactivity.json": "1e85419b3311b5cf1a8e7ada169b928b70382115800a79a7d1ade146af8f2ec3",
+      "verdict": "non_equivalent",
+      "closure_evidence": "approved_read_only_check",
+      "observed_identities": 20
+    }
+  }
+}

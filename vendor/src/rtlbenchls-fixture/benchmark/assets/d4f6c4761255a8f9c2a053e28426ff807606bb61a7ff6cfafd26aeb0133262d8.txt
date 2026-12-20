@@ -1,0 +1,8 @@
+always @(posedge clk )
+     if (rst)
+       decode_except_ibus_err_o <= 0;
+     else if ((padv_i | fetch_take_exception_branch_i) &
+	      branch_occur_i | du_stall_i)
+       decode_except_ibus_err_o <= 0;
+     else if (bus_req)
+       decode_except_ibus_err_o <= ibus_err_i;

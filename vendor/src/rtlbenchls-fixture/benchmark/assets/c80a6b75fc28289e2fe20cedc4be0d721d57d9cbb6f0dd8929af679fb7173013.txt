@@ -1,0 +1,5 @@
+assign fetch_ready_o = (ibus_ack_i | insn_buffered ) &
+			  !(just_took_branch_addr) &
+			  !(just_waited_single_cycle) &
+			  !du_stall_i |
+			  push_buffered_jump_through_pipeline ;

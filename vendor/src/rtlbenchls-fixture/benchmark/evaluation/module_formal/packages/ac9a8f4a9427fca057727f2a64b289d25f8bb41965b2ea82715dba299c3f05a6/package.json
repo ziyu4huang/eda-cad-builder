@@ -1,0 +1,297 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "proof_mode": "complete_event_transition_sec",
+  "task_id": "1.1",
+  "case_id": "s1quality.167e5a8b8bfb06c5e558.0bcfc96a3e7c",
+  "browser_id": "1.1-00062",
+  "payload_manifest": "benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00062.json",
+  "payload_sha256": "f13495639b1cb82b60e28de07e7c9d79ddb78167c0af1304d0337e524940b757",
+  "source_binding": {
+    "source_asset": "benchmark/assets/167e5a8b8bfb06c5e55813feecb011eda4973231d012f4ddeb39fe333c9d5dcc.txt",
+    "source_sha256": "167e5a8b8bfb06c5e55813feecb011eda4973231d012f4ddeb39fe333c9d5dcc",
+    "preprocessed_sha256": "ed548d5a0e30cd4d5d10d6efe9e537b34c817132fb65a093e81adf42dcbc70f5",
+    "defines": [],
+    "parameters": "retained defaults",
+    "task_protocol": {
+      "payload_sha256": "f13495639b1cb82b60e28de07e7c9d79ddb78167c0af1304d0337e524940b757",
+      "task_asset": "benchmark/assets/2018c0d6e528741a15451d05add21805ae4ca289d54f9e035e4ea0f45d9e9e7d.txt",
+      "task_sha256": "2018c0d6e528741a15451d05add21805ae4ca289d54f9e035e4ea0f45d9e9e7d"
+    }
+  },
+  "defines": [],
+  "preprocessor_version": "11.0.0",
+  "top": "soc2nvdla_time_gen",
+  "ports": {
+    "clk": {
+      "direction": "input",
+      "bits": [
+        2
+      ]
+    },
+    "reset_": {
+      "direction": "input",
+      "bits": [
+        3
+      ]
+    },
+    "soc2nvdla_time_tick": {
+      "direction": "output",
+      "bits": [
+        4
+      ]
+    },
+    "soc2nvdla_time1_gray": {
+      "direction": "output",
+      "bits": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33
+      ]
+    },
+    "soc2nvdla_time0_gray": {
+      "direction": "output",
+      "bits": [
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60
+      ]
+    }
+  },
+  "port_shapes": {
+    "clk": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "reset_": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "soc2nvdla_time1_gray": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[28:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "soc2nvdla_time0_gray": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[26:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "soc2nvdla_time_tick": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "clk": "[0:0]",
+    "reset_": "[0:0]",
+    "soc2nvdla_time_tick": "[0:0]",
+    "soc2nvdla_time1_gray": "[28:0]",
+    "soc2nvdla_time0_gray": "[26:0]"
+  },
+  "fault_output": "soc2nvdla_time_tick",
+  "calibration_fault": {
+    "old": "module soc2nvdla_time_gen (\n    clk\n   ,reset_\n   ,soc2nvdla_time1_gray\n   ,soc2nvdla_time0_gray\n   ,soc2nvdla_time_tick\n  );\n input         clk;\n input         reset_;\n output [28:0] soc2nvdla_time1_gray;\n output [26:0] soc2nvdla_time0_gray;\n output        soc2nvdla_time_tick;\n   \n reg    [28:0] soc2nvdla_time1_gray;\n reg    [26:0] soc2nvdla_time0_gray;\n reg    [28:0] soc2nvdla_time1_bin;\n reg    [26:0] soc2nvdla_time0_bin;\n wire   [55:0] soc2nvdla_time_bin_right_shift;\n always @(posedge clk or negedge reset_) begin\n   if (!reset_) begin\n     {soc2nvdla_time1_bin,soc2nvdla_time0_bin} <= {56{1'b0}};\n   end else begin\n     {soc2nvdla_time1_bin,soc2nvdla_time0_bin} <= {soc2nvdla_time1_bin,soc2nvdla_time0_bin} + 1;\n   end\n end\n assign  soc2nvdla_time_bin_right_shift = ( {soc2nvdla_time1_bin,soc2nvdla_time0_bin} >> 1) ;\n assign  soc2nvdla_time_tick = soc2nvdla_time_bin_right_shift[4];\n always @( soc2nvdla_time1_bin or soc2nvdla_time0_bin or soc2nvdla_time_bin_right_shift) begin\n     {soc2nvdla_time1_gray[28:0],soc2nvdla_time0_gray[26:0]} = Bin2Gray({soc2nvdla_time1_bin[28:0], soc2nvdla_time0_bin[26:0]}, soc2nvdla_time_bin_right_shift) ;\n end\n function [55:0] Bin2Gray ;\n   input [55:0] Bin;\n   input [55:0] Bin_right_shift;\n   begin\n     Bin2Gray = Bin ^ Bin_right_shift;\n   end\n endfunction\nendmodule",
+    "new": "module soc2nvdla_time_gen (\n    clk\n   ,reset_\n   ,soc2nvdla_time1_gray\n   ,soc2nvdla_time0_gray\n   ,soc2nvdla_time_tick\n  );\n input         clk;\n input         reset_;\n output [28:0] soc2nvdla_time1_gray;\n output [26:0] soc2nvdla_time0_gray;\n output        soc2nvdla_time_tick;\n   \n reg    [28:0] soc2nvdla_time1_gray;\n reg    [26:0] soc2nvdla_time0_gray;\n reg    [28:0] soc2nvdla_time1_bin;\n reg    [26:0] soc2nvdla_time0_bin;\n wire   [55:0] soc2nvdla_time_bin_right_shift;\n always @(posedge clk or negedge reset_) begin\n   if (!reset_) begin\n     {soc2nvdla_time1_bin,soc2nvdla_time0_bin} <= {56{1'b0}};\n   end else begin\n     {soc2nvdla_time1_bin,soc2nvdla_time0_bin} <= {soc2nvdla_time1_bin,soc2nvdla_time0_bin} + 1;\n   end\n end\n assign  soc2nvdla_time_bin_right_shift = ( {soc2nvdla_time1_bin,soc2nvdla_time0_bin} >> 1) ;\n assign  soc2nvdla_time_tick = ~(soc2nvdla_time_bin_right_shift[4]);\n always @( soc2nvdla_time1_bin or soc2nvdla_time0_bin or soc2nvdla_time_bin_right_shift) begin\n     {soc2nvdla_time1_gray[28:0],soc2nvdla_time0_gray[26:0]} = Bin2Gray({soc2nvdla_time1_bin[28:0], soc2nvdla_time0_bin[26:0]}, soc2nvdla_time_bin_right_shift) ;\n end\n function [55:0] Bin2Gray ;\n   input [55:0] Bin;\n   input [55:0] Bin_right_shift;\n   begin\n     Bin2Gray = Bin ^ Bin_right_shift;\n   end\n endfunction\nendmodule",
+    "method": "single_output_assignment_rhs_by_syntax_byte_range",
+    "rhs_byte_start": 859,
+    "rhs_byte_end": 892,
+    "original_source_sha256": "ed548d5a0e30cd4d5d10d6efe9e537b34c817132fb65a093e81adf42dcbc70f5",
+    "mutated_source_sha256": "7f5f48ea3e4493ed1f882b5ab302bf85aed147898c2031dbfd7ab664c290146c"
+  },
+  "output_bits": 57,
+  "event_contract": {
+    "profile": "complete_event_transition_sec_v1",
+    "source_state_bits": 56,
+    "source_known_initial_bits": 0,
+    "reset_assumptions": [],
+    "clock_constraints": [],
+    "timing": "clk2fflogic negative hold-time global input-change model"
+  },
+  "scope": {
+    "hardware": "Every output, default parameter and packed/unpacked port range of the frozen top",
+    "inputs": "All defined source inputs, including arbitrary clock and reset changes; no reset prefix or frequency relationship",
+    "state": "Complete source/event state bijection; identical known initialization and shared unknown source initialization; no extra unknown history",
+    "proof": "Initialization correspondence plus definedness, all-output equality and every next-state bit for all symbolic current states; failed cut theorems hold unless intact-machine BMC finds an output counterexample",
+    "native": "JasperGold independently proves the intact compiled event machines; source/event frontend is shared, all known initialization is round-trip checked, bitwise muxes use the four-state-verified scalar bridge",
+    "submission": "Actual submitted RTL; task instructions, stage protocol and edit scoring remain separate"
+  },
+  "control_evidence": {
+    "both_tools_control_pairs_verified": true,
+    "complete_event_transition_reviewed": true,
+    "source_control_receipt_sha256": {
+      "open_source_reference": "8ee9edf99aad4eb9def8397f773cb9d33d79d011cd6a7e08677d8f0fd92e7ca8",
+      "open_source_equivalent": "f4a5d6e3911adf9dd594dde01990404fb20e8046c24527aa55f23001e876f0f1",
+      "open_source_faulty": "a16c55ff134460e1f45c4f19bddd982e4beecdd40f82810cd2152ec28897902a",
+      "commercial_reference": "7c5ba18c1f09b352029c4ae33ec67048d5821ca648a8114c9d765e98c2dc03ac",
+      "commercial_equivalent": "a011989dcdbf467453fe49d2acc9f598594816449fe781888f80d7b9a35807ed",
+      "commercial_faulty": "f3cd1f5ca914a449baa0ac0f62764af846d3f20e1e15f8034ec2175d242047f6"
+    }
+  },
+  "files": {
+    "artifacts.py": {
+      "sha256": "5737a128d474a8d0ba0b24acfcdf3c52a870b57c4a9517e990a0c899312e2777",
+      "size": 13141
+    },
+    "control_reference.sv": {
+      "sha256": "ed548d5a0e30cd4d5d10d6efe9e537b34c817132fb65a093e81adf42dcbc70f5",
+      "size": 1315
+    },
+    "formal_support/check_sequential_startup.py": {
+      "sha256": "3d3326bd45ec8afe2c6924677f5a592c7a950e23b5234ad736bd86510d5d1307",
+      "size": 3672
+    },
+    "formal_support/commercial_log_classifier.py": {
+      "sha256": "56a44f39f6dc035b043b4fbc7ef5777492fe1d88fe83d927201b52de9cde8e2e",
+      "size": 2291
+    },
+    "formal_support/native_initial_literals.py": {
+      "sha256": "1b4ba47ce78abdb337a88ef16ebe0f1f841a5ad21cc10ad045f598c3e8591e64",
+      "size": 874
+    },
+    "formal_support/replay_event_transition_native.py": {
+      "sha256": "e0d19cfe2b573e280a5887a52de7804c67da6d6cb1cc3936c043278bf807b3f6",
+      "size": 3658
+    },
+    "formal_support/replay_unconstrained_event_native.py": {
+      "sha256": "4634f53da014c79a6fcfb64197f8733edf27023e4c06e70d516fde39ce43e115",
+      "size": 9422
+    },
+    "formal_support/run_checked_sec.py": {
+      "sha256": "875ec2745364a949378782f1a5afaffa6cec1f95ebdb998b78fd7e280bb9a2af",
+      "size": 3551
+    },
+    "formal_support/run_event_sec.py": {
+      "sha256": "41ae08edd657fab7af496cbd2749ce0945befb8d57c76beb9e3da6d107051cee",
+      "size": 7041
+    },
+    "formal_support/run_event_transition_sec.py": {
+      "sha256": "6aae29ff61918e00adc93797322aab56f444ee2cc13a2381a4a37ee55e0eecc4",
+      "size": 14259
+    },
+    "formal_support/run_reset_sec.py": {
+      "sha256": "a669bfb9410e1f5f53e24001055827028db0bd47154af6ce313185b7d3733ad6",
+      "size": 9224
+    },
+    "formal_support/run_state_correspondence_sec.py": {
+      "sha256": "1b36664e372287adb8ce7c9d19b1a6bdbc1a3e16a06218527787b29287f5d0e0",
+      "size": 13881
+    },
+    "formal_support/run_unconstrained_event_sec.py": {
+      "sha256": "2b8773b901e9c6647c17395b46d0a1a48db1387354b5e34de22d3d0233fd0bfe",
+      "size": 13558
+    },
+    "formal_support/sec_output_coverage.py": {
+      "sha256": "537e71a40e37569f71ff8de08edc64d004030ecba4cdfeb0098786d05903e9f0",
+      "size": 2545
+    },
+    "formal_support/validate_native_state_domain.py": {
+      "sha256": "1c42eb517ec617444aa4c75b4fb05d130e17e660afacdf1f67ae3ff5e25bb9ac",
+      "size": 2201
+    },
+    "issue_edits.py": {
+      "sha256": "3df45de669be25a9fe0be1870080d539d162ddd6b141d0d179f64a2337623eab",
+      "size": 8325
+    },
+    "issue_preservation.py": {
+      "sha256": "ed3aa6d76bce1ec86274b851ee270d2d35be002304929e20ea72aac532bb0d37",
+      "size": 25001
+    },
+    "module_event.py": {
+      "sha256": "f4d3cf183cadf22459b7b3dcde6fdcd458a3a3f75efaa294a42b1f40097ef1d6",
+      "size": 6691
+    },
+    "module_formal.py": {
+      "sha256": "751759a85a7512fabcbc5ef154517d824a947c5465159fcba3be632423f3abe7",
+      "size": 15439
+    },
+    "module_observable.py": {
+      "sha256": "72a2a8816811be404f6bca7771261f8692b2a9a88a4a22f717deef6aa14fdda9",
+      "size": 9619
+    },
+    "module_refinement.py": {
+      "sha256": "6287868b428408e28fd97411bec1d85141c261e605aeb7b9b02efb5c3a585190",
+      "size": 11082
+    },
+    "module_sequential.py": {
+      "sha256": "1d5aab183ca16e581d10535f7b2a2b6ab5b5ba8ad38f588b50d712cd8d21a926",
+      "size": 10633
+    },
+    "reference.v": {
+      "sha256": "167e5a8b8bfb06c5e55813feecb011eda4973231d012f4ddeb39fe333c9d5dcc",
+      "size": 1323
+    }
+  },
+  "native_initializer_contract": {
+    "change": "Convert exact unsigned decimal register literals to equal-width binary literals",
+    "binary_and_unknown_masks": "Preserved verbatim; existing native readback checks retained",
+    "source_edits": [],
+    "initialization_changes": [],
+    "proof_assumptions_added": [],
+    "parent_manifest_sha256": "639433faeb2d7a05d870ae46518ce434b451026c2c7dc06fdae068ed7c569497"
+  }
+}

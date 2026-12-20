@@ -1,0 +1,275 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "proof_mode": "defined_output_combinational",
+  "task_id": "2.1",
+  "case_id": "t2.1.review.c00c0568ebcdb1fb93f8e20f",
+  "browser_id": "2.1-01342",
+  "payload_manifest": "benchmark/module-level/completion/direct/task-2.1/payloads/2.1-01342.json",
+  "payload_sha256": "b5eaefb8bfb71abde1d5ce48187cfd56487b0e5a9a8efd84e1ea911d86e07b16",
+  "source_binding": {
+    "source_asset": "benchmark/assets/e8fba8e62fbf9023c03f607c8cc726874e427c7b9a1837dc16192eb9a8c96f2d.txt",
+    "source_sha256": "e8fba8e62fbf9023c03f607c8cc726874e427c7b9a1837dc16192eb9a8c96f2d",
+    "preprocessed_sha256": "af8b187940df8ff8158b1c86aa093b37fe1d2aa22c0bbe997caecfb67c8d452b",
+    "defines": [],
+    "parameters": "retained defaults",
+    "task_protocol": {
+      "payload_sha256": "b5eaefb8bfb71abde1d5ce48187cfd56487b0e5a9a8efd84e1ea911d86e07b16",
+      "case_sha256": "385bb7053ea553cf8de059c10194362e3d3707d07c851efa01059fceb1a65aab",
+      "task_sha256": "96d079b93c7f51388ce72ca417b3229d278c3fc988b5b9680950546e61e221e1",
+      "specification_sha256": "c544198018d09e83b3006e6b4e9bf32bccd3757313164d162fa634f2e9cd51b8",
+      "masked_source_sha256": "c00c0568ebcdb1fb93f8e20f5f631d1565c63eede9f5552cab59ee5ff23505d4",
+      "mask_kind": "functional_block_mask",
+      "spans": [
+        {
+          "start": 327,
+          "end": 359,
+          "marker": "/* RTL_BENCHLS_MASK: restore missing functional block */",
+          "offset_unit": "unicode_codepoints",
+          "golden_sha256": "c7ecc0d6e6d60484fba21ccb16421b54a7e5fe5fb3dc0712daebdc47b29a5581"
+        }
+      ],
+      "required_output": "complete RTL file",
+      "evaluation": "whole_module_behavior_under_retained_defaults"
+    }
+  },
+  "defines": [],
+  "preprocessor_version": "11.0.0",
+  "top": "oh_clockor",
+  "ports": {
+    "clkin": {
+      "direction": "input",
+      "bits": [
+        2,
+        3
+      ]
+    },
+    "clkout": {
+      "direction": "output",
+      "bits": [
+        4
+      ]
+    }
+  },
+  "port_shapes": {
+    "clkin": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[1:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "clkout": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "clkin": "[1:0]",
+    "clkout": "[0:0]"
+  },
+  "fault_output": "clkout",
+  "calibration_fault": {
+    "old": "module oh_clockor\n  #(parameter N    = 2,        // number of clock inputs)\n    parameter SYN  = \"TRUE\",   // synthesizable (or not)\n    parameter TYPE = \"DEFAULT\" // implementation type\n    )\n   (\n    input [N-1:0] clkin, // clock input\n    output \t  clkout // clock output\n    );\n   generate\n      if(SYN == \"TRUE\") begin\n\t assign clkout = |(clkin[N-1:0]);\n      end\n      else begin\n\t asic_clockor #(.TYPE(TYPE),\n\t\t\t.N(N))\n\t asic_clockor(// Outputs\n\t\t      .clkout\t\t(clkout),\n\t\t      // Inputs\n\t\t      .clkin\t\t(clkin[N-1:0]));\n      end\n   endgenerate\nendmodule",
+    "new": "module oh_clockor\n  #(parameter N    = 2,        // number of clock inputs)\n    parameter SYN  = \"TRUE\",   // synthesizable (or not)\n    parameter TYPE = \"DEFAULT\" // implementation type\n    )\n   (\n    input [N-1:0] clkin, // clock input\n    output \t  clkout // clock output\n    );\n   generate\n      if(SYN == \"TRUE\") begin\n\t assign clkout = ~(|(clkin[N-1:0]));\n      end\n      else begin\n\t asic_clockor #(.TYPE(TYPE),\n\t\t\t.N(N))\n\t asic_clockor(// Outputs\n\t\t      .clkout\t\t(clkout),\n\t\t      // Inputs\n\t\t      .clkin\t\t(clkin[N-1:0]));\n      end\n   endgenerate\nendmodule",
+    "method": "single_output_assignment_rhs_by_syntax_byte_range",
+    "rhs_byte_start": 342,
+    "rhs_byte_end": 357,
+    "original_source_sha256": "af8b187940df8ff8158b1c86aa093b37fe1d2aa22c0bbe997caecfb67c8d452b",
+    "mutated_source_sha256": "949a6cca329b98e90cb2c98cb1f02f6ed6810e395ca36dbd9f18e05976c6383c"
+  },
+  "output_bits": 1,
+  "scope": {
+    "hardware": "Every primary output of the frozen top under retained default parameters",
+    "inputs": "All defined inputs; no added input, reset or traffic assumptions",
+    "state": "Stateless; retained state is rejected rather than abstracted",
+    "definedness": "Both exact RTL models must have defined outputs for every source input",
+    "proof": "Unbounded complete-output equivalence using Yosys and Conformal",
+    "submission": "Actual complete submitted RTL under the frozen task macro configuration"
+  },
+  "control_evidence": {
+    "both_tools_control_pairs_verified": true,
+    "output_domain_reviewed": true,
+    "archive_reuse_approval": {
+      "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task21_distinct_combinational_archive_inactivity_20261202_v1/standing_reuse_authorization.json",
+      "sha256": "276742b004891359efcd139d357c1692d60c47455819080e870e258d04e3fe83"
+    },
+    "exact_scope_audit": {
+      "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task21_distinct_combinational_masks_archive_reconcile_20261202_v1/2.1-00068/result.json",
+      "sha256": "b5e4442d095e4a739fca6a23d94e3b1050cdbe00014a15c64c878a8c34032a4f"
+    }
+  },
+  "files": {
+    "artifacts.py": {
+      "size": 13141,
+      "sha256": "5737a128d474a8d0ba0b24acfcdf3c52a870b57c4a9517e990a0c899312e2777"
+    },
+    "control_reference.sv": {
+      "size": 564,
+      "sha256": "af8b187940df8ff8158b1c86aa093b37fe1d2aa22c0bbe997caecfb67c8d452b"
+    },
+    "issue_edits.py": {
+      "size": 8325,
+      "sha256": "3df45de669be25a9fe0be1870080d539d162ddd6b141d0d179f64a2337623eab"
+    },
+    "issue_preservation.py": {
+      "size": 25001,
+      "sha256": "ed3aa6d76bce1ec86274b851ee270d2d35be002304929e20ea72aac532bb0d37"
+    },
+    "module_event.py": {
+      "size": 6691,
+      "sha256": "f4d3cf183cadf22459b7b3dcde6fdcd458a3a3f75efaa294a42b1f40097ef1d6"
+    },
+    "module_formal.py": {
+      "size": 16314,
+      "sha256": "574dc82fd9b2cba493b1700e503edad6f5e4bf8084fb833d7733a92b80cb8033"
+    },
+    "module_observable.py": {
+      "size": 9945,
+      "sha256": "bf54ece0670a39b22f4d4fade4188e56ae81a55bf5295c666e60d9add17a4a25"
+    },
+    "module_refinement.py": {
+      "size": 11082,
+      "sha256": "6287868b428408e28fd97411bec1d85141c261e605aeb7b9b02efb5c3a585190"
+    },
+    "module_sequential.py": {
+      "size": 10633,
+      "sha256": "1d5aab183ca16e581d10535f7b2a2b6ab5b5ba8ad38f588b50d712cd8d21a926"
+    },
+    "reference.v": {
+      "size": 565,
+      "sha256": "e8fba8e62fbf9023c03f607c8cc726874e427c7b9a1837dc16192eb9a8c96f2d"
+    },
+    "calibration_fault.v": {
+      "size": 568,
+      "sha256": "0bc0af255ad354b3410111f7f353f2327f2da97c88f59e44027d9030d412ab62"
+    },
+    "closed_conformal_proof.py": {
+      "size": 3015,
+      "sha256": "446c9d445a58c1ea4d49a8b0247236a0e581bb1081629615a2a797538f75b00d"
+    },
+    "formal_support/check_sequential_startup.py": {
+      "size": 3672,
+      "sha256": "3d3326bd45ec8afe2c6924677f5a592c7a950e23b5234ad736bd86510d5d1307"
+    },
+    "formal_support/commercial_log_classifier.py": {
+      "size": 2291,
+      "sha256": "56a44f39f6dc035b043b4fbc7ef5777492fe1d88fe83d927201b52de9cde8e2e"
+    },
+    "formal_support/native_initial_literals.py": {
+      "size": 874,
+      "sha256": "1b4ba47ce78abdb337a88ef16ebe0f1f841a5ad21cc10ad045f598c3e8591e64"
+    },
+    "formal_support/replay_event_transition_native.py": {
+      "size": 3658,
+      "sha256": "e0d19cfe2b573e280a5887a52de7804c67da6d6cb1cc3936c043278bf807b3f6"
+    },
+    "formal_support/replay_unconstrained_event_native.py": {
+      "size": 9422,
+      "sha256": "4634f53da014c79a6fcfb64197f8733edf27023e4c06e70d516fde39ce43e115"
+    },
+    "formal_support/run_checked_sec.py": {
+      "size": 3551,
+      "sha256": "875ec2745364a949378782f1a5afaffa6cec1f95ebdb998b78fd7e280bb9a2af"
+    },
+    "formal_support/run_event_sec.py": {
+      "size": 7041,
+      "sha256": "41ae08edd657fab7af496cbd2749ce0945befb8d57c76beb9e3da6d107051cee"
+    },
+    "formal_support/run_event_transition_sec.py": {
+      "size": 14259,
+      "sha256": "6aae29ff61918e00adc93797322aab56f444ee2cc13a2381a4a37ee55e0eecc4"
+    },
+    "formal_support/run_reset_sec.py": {
+      "size": 9224,
+      "sha256": "a669bfb9410e1f5f53e24001055827028db0bd47154af6ce313185b7d3733ad6"
+    },
+    "formal_support/run_state_correspondence_sec.py": {
+      "size": 13881,
+      "sha256": "1b36664e372287adb8ce7c9d19b1a6bdbc1a3e16a06218527787b29287f5d0e0"
+    },
+    "formal_support/run_unconstrained_event_sec.py": {
+      "size": 13558,
+      "sha256": "2b8773b901e9c6647c17395b46d0a1a48db1387354b5e34de22d3d0233fd0bfe"
+    },
+    "formal_support/sec_output_coverage.py": {
+      "size": 2545,
+      "sha256": "537e71a40e37569f71ff8de08edc64d004030ecba4cdfeb0098786d05903e9f0"
+    },
+    "formal_support/validate_native_state_domain.py": {
+      "size": 2201,
+      "sha256": "1c42eb517ec617444aa4c75b4fb05d130e17e660afacdf1f67ae3ff5e25bb9ac"
+    },
+    "licensed/c7c7d34d0e2ca10a6ad0756f2f5868244ba157d4df77569b3179e0addd6e1b67/receipt.json": {
+      "size": 2604,
+      "sha256": "d18924e62b74814534cce2b717a951f806dc6e39d286bbcdb54ab03e26fce391"
+    },
+    "licensed/c7c7d34d0e2ca10a6ad0756f2f5868244ba157d4df77569b3179e0addd6e1b67/transcript.log": {
+      "size": 6233,
+      "sha256": "1874ef69dee118207ef2a7c0ee474a80ebc9c60ab0bb51f8364e7bca815cf4e4"
+    },
+    "licensed/c7c7d34d0e2ca10a6ad0756f2f5868244ba157d4df77569b3179e0addd6e1b67/inactivity.json": {
+      "size": 1791,
+      "sha256": "206f0897eb479a89a2ba22e6332ea327b51bef9273fa5912e9247063a29e7bcb"
+    },
+    "licensed/1773434bbde87e9fa68e6cdc62edcce285868b4b6d486bbd006cbf0f81ad1b1e/receipt.json": {
+      "size": 2600,
+      "sha256": "2549cb197dece55da215cda0430fd9f6af5d20828f7c6449bc8276ea4939de61"
+    },
+    "licensed/1773434bbde87e9fa68e6cdc62edcce285868b4b6d486bbd006cbf0f81ad1b1e/transcript.log": {
+      "size": 6233,
+      "sha256": "87ac57076e464127d0c28b6b2ddcb32ffd8b6ca504c4d51900debe0deff27a29"
+    },
+    "licensed/1773434bbde87e9fa68e6cdc62edcce285868b4b6d486bbd006cbf0f81ad1b1e/inactivity.json": {
+      "size": 1791,
+      "sha256": "206f0897eb479a89a2ba22e6332ea327b51bef9273fa5912e9247063a29e7bcb"
+    },
+    "licensed/4d14fddfa78671a99b29f0668ea1f5cfb77c83db4989a2fc3714869a7d6352de/receipt.json": {
+      "size": 2607,
+      "sha256": "179fe169dd7b5aa6dd8340e945f14a1f6db86ac66d791b216ae10dfde8e186b7"
+    },
+    "licensed/4d14fddfa78671a99b29f0668ea1f5cfb77c83db4989a2fc3714869a7d6352de/transcript.log": {
+      "size": 6233,
+      "sha256": "1874ef69dee118207ef2a7c0ee474a80ebc9c60ab0bb51f8364e7bca815cf4e4"
+    },
+    "licensed/4d14fddfa78671a99b29f0668ea1f5cfb77c83db4989a2fc3714869a7d6352de/inactivity.json": {
+      "size": 1791,
+      "sha256": "206f0897eb479a89a2ba22e6332ea327b51bef9273fa5912e9247063a29e7bcb"
+    }
+  },
+  "source_adapter": "functional_module_completion_v1",
+  "explicit_calibration_source": "calibration_fault.v",
+  "closed_conformal_proofs": {
+    "957152b0e489aba8dc8701e53a857754d3b3ba61b4c44dda28bf62818553b709:957152b0e489aba8dc8701e53a857754d3b3ba61b4c44dda28bf62818553b709": {
+      "receipt.json": "d18924e62b74814534cce2b717a951f806dc6e39d286bbcdb54ab03e26fce391",
+      "transcript.log": "1874ef69dee118207ef2a7c0ee474a80ebc9c60ab0bb51f8364e7bca815cf4e4",
+      "inactivity.json": "206f0897eb479a89a2ba22e6332ea327b51bef9273fa5912e9247063a29e7bcb",
+      "script_sha256": "92bb89949638e8d02097096a7978fbbc062e8757c4e96d82f1518fa82f59ae95",
+      "verdict": "equivalent",
+      "identity": "observable_c1d23c42a57ac096",
+      "observed_identities": 36
+    },
+    "957152b0e489aba8dc8701e53a857754d3b3ba61b4c44dda28bf62818553b709:3eafc9d7c43878551601638b8b9f8b25a596cf1886f97b56e61507e799285fca": {
+      "receipt.json": "2549cb197dece55da215cda0430fd9f6af5d20828f7c6449bc8276ea4939de61",
+      "transcript.log": "87ac57076e464127d0c28b6b2ddcb32ffd8b6ca504c4d51900debe0deff27a29",
+      "inactivity.json": "206f0897eb479a89a2ba22e6332ea327b51bef9273fa5912e9247063a29e7bcb",
+      "script_sha256": "92bb89949638e8d02097096a7978fbbc062e8757c4e96d82f1518fa82f59ae95",
+      "verdict": "non_equivalent",
+      "identity": "observable_29ca5e0ba7395629",
+      "observed_identities": 36
+    },
+    "957152b0e489aba8dc8701e53a857754d3b3ba61b4c44dda28bf62818553b709:c3513edb65614a415be84e40798025ea5442dee0509685a91aaafd04110bd072": {
+      "receipt.json": "179fe169dd7b5aa6dd8340e945f14a1f6db86ac66d791b216ae10dfde8e186b7",
+      "transcript.log": "1874ef69dee118207ef2a7c0ee474a80ebc9c60ab0bb51f8364e7bca815cf4e4",
+      "inactivity.json": "206f0897eb479a89a2ba22e6332ea327b51bef9273fa5912e9247063a29e7bcb",
+      "script_sha256": "92bb89949638e8d02097096a7978fbbc062e8757c4e96d82f1518fa82f59ae95",
+      "verdict": "equivalent",
+      "identity": "observable_8fde57578d031ce8",
+      "observed_identities": 36
+    }
+  }
+}

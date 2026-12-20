@@ -1,0 +1,9 @@
+set undefined cell black_box
+read design ./rtl/golden.v -SystemVerilog -sv09 -Golden
+set root module SDP_X_X_trt_core_cfg_mul_shift_value_rsc_triosy_obj_cfg_mul_shift_value_rsc_triosy_wait_ctrl -Golden
+read design ./rtl/revised.v -SystemVerilog -sv09 -Revised
+set root module SDP_X_X_trt_core_cfg_mul_shift_value_rsc_triosy_obj_cfg_mul_shift_value_rsc_triosy_wait_ctrl -Revised
+set system mode lec
+add compared points -all
+compare
+exit -force

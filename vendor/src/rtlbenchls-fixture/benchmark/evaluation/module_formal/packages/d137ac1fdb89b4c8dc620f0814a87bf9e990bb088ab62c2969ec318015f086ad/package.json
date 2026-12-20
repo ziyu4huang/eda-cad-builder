@@ -1,0 +1,312 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "task_id": "1.1",
+  "browser_id": "1.1-00531",
+  "case_id": "s1quality.f9c205ff409136741299.fc08ad7baf2d",
+  "top": "jpeg_dht_std_y_ac",
+  "proof_mode": "complete_event_transition_sec",
+  "ports": {
+    "lookup_input_i": {
+      "direction": "input",
+      "bits": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    "lookup_width_o": {
+      "direction": "output",
+      "bits": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "lookup_value_o": {
+      "direction": "output",
+      "bits": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  },
+  "port_shapes": {
+    "lookup_input_i": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[15:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lookup_width_o": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[4:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lookup_value_o": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "preprocessor_version": "11.0.0",
+  "output_bits": 13,
+  "scope": "Complete four-state prefix decoding at the published default configuration",
+  "payload_manifest": "benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00531.json",
+  "payload_sha256": "0d437fa18d101e597f7fa5f976d2f364c980e7c417d677e0c53868a873cbe74f",
+  "source_binding": {
+    "source_asset": "benchmark/assets/f9c205ff409136741299ba86239a63135aca32f87f82c3c8d826cb886e3d8b48.txt",
+    "source_sha256": "f9c205ff409136741299ba86239a63135aca32f87f82c3c8d826cb886e3d8b48"
+  },
+  "control_evidence": {
+    "closed_named_jaspergold_controls": 3,
+    "both_tools_control_pairs_verified": true,
+    "complete_event_transition_reviewed": true,
+    "original_source_licensed_review": {
+      "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task11_direct_original_cases_remaining_review_20261203_v1.json",
+      "sha256": "ec620b283984f6922436b09c0e387b405315868529b08cfc2016f6f674a8c172"
+    },
+    "source_control_receipt_sha256": {
+      "open_source_reference": "7b44f0d1153cc05f162f01b3e309de6dfdedb2687426fb730bde1c7dcab54b30",
+      "open_source_equivalent": "a762052af58dbc36c1b7648ad9107d18d90bf95c545289ee63e436db2851f8be",
+      "open_source_faulty": "c3ad203407559dbe57ee80bfc63aefc8b56f48b2ec36f82c90dab929d0fc2334",
+      "commercial_reference": "392889255b6f4eb312e8bc8907e4628d762f29729fc2c31eacf789dc38bc7bbc",
+      "commercial_equivalent": "c14b9c0520c90d42aa05fbde3c2701d457fb0f0554ce954906d5e0fc01c1f659",
+      "commercial_faulty": "e2697128627b8c3c39b02699694ecb37f2725782482a4d278578e73499cfd77e"
+    },
+    "unknown_control_receipt_sha256": {},
+    "draft_descriptor_sha256": "648e200fdebd749f62afe5aadacf3f10da1f83be439a6ba48813000ac65a4a01"
+  },
+  "event_contract": {
+    "profile": "complete_event_transition_sec_v1",
+    "source_state_bits": 0,
+    "reset_assumptions": [],
+    "clock_constraints": []
+  },
+  "source_event": {
+    "controls": {
+      "positive": "reference.v",
+      "negative": "controls/archived_negative.v"
+    },
+    "closed_stateless": {
+      "reference_file": "reference.v",
+      "four_state": true,
+      "combinational_processes": true,
+      "unused_declarations": {}
+    },
+    "allow_procedural_output_ports": true,
+    "compilation_units": [],
+    "commercial_controls": {
+      "8ab1c92b947bbf1f6c48e79d66380daa65cd1d1cf0c1130efd2d91f9dc0b2ad2": {
+        "verdict": "equivalent",
+        "strict_closure": true,
+        "closed_fixtures": {
+          "observable_1161af48b0e014cc": {
+            "summary": {
+              "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task11_direct_original_cases_remaining_20261202_v1/native_results/observable_1161af48b0e014cc/result.json",
+              "sha256": "52917bd9cb0ce0f0705a04827911c510166fc81829e9f56de06f0d997c77998f"
+            },
+            "raw_receipt": {
+              "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task11_direct_original_cases_remaining_20261202_v1/native_results/observable_1161af48b0e014cc/commercial_result.json",
+              "sha256": "a6551d21f5033e5af87947e27ae2fb3ca79cb0b5a26b39143c4d343afe4f1caf"
+            },
+            "transcript": {
+              "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task11_direct_original_cases_remaining_20261202_v1/native_results/observable_1161af48b0e014cc/sec_observable_1161af48b0e014cc.negative.log",
+              "sha256": "007825b70425136bef760736b43c49cec1058c7a6f88cba80f4f647ea2edc44d"
+            },
+            "closure": {
+              "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task11_direct_original_cases_remaining_20261202_v1/native_results/observable_1161af48b0e014cc/exact_remote_closure.json",
+              "sha256": "fab83750940485d4676864d73b47358d26ad206b10e1062db7d46daf27fbe622"
+            },
+            "intent": {
+              "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task11_direct_original_cases_remaining_20261202_v1/native_results/observable_1161af48b0e014cc/native_intent_closed.json",
+              "sha256": "c61e239f8d5ee8126b9e61c1e30c26477fec6306226579f5b5d0a02b4d494571"
+            },
+            "observed_properties": {
+              "task11_jpeg_prefix_full_transition.boundary_equivalence": true
+            },
+            "strict_closure": true,
+            "source_control_properties": {
+              "task11_jpeg_prefix_full_transition.boundary_equivalence": true
+            }
+          }
+        }
+      },
+      "e4a643a9be173d678ae8e3a74c7deaa7581530c90002d497e09908f67bfbca11": {
+        "verdict": "non_equivalent",
+        "strict_closure": true,
+        "closed_fixtures": {
+          "observable_08bd16626b86459e": {
+            "summary": {
+              "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task11_direct_original_cases_remaining_20261202_v1/native_results/observable_08bd16626b86459e/result.json",
+              "sha256": "cf82aa807b072918006ffd3baa96c6625887a0cc9bb6bc9e2fe67e099a21c215"
+            },
+            "raw_receipt": {
+              "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task11_direct_original_cases_remaining_20261202_v1/native_results/observable_08bd16626b86459e/commercial_result.json",
+              "sha256": "3983e0bb826dd13e1ecfabf4063910f123c019668de7dadea40a0f4ef5941bf9"
+            },
+            "transcript": {
+              "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task11_direct_original_cases_remaining_20261202_v1/native_results/observable_08bd16626b86459e/sec_observable_08bd16626b86459e.negative.log",
+              "sha256": "318101fdbae4f2f4015da907963a9a96d98dc384c0e0f3fa8bc7d882d28ab415"
+            },
+            "closure": {
+              "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task11_direct_original_cases_remaining_20261202_v1/native_results/observable_08bd16626b86459e/exact_remote_closure.json",
+              "sha256": "720d8a5cba569cc07f959ffb4ab63835bf1c22c54ef89ad803e11da619df124d"
+            },
+            "intent": {
+              "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task11_direct_original_cases_remaining_20261202_v1/native_results/observable_08bd16626b86459e/native_intent_closed.json",
+              "sha256": "56cda0773c504b409ed8736ca956aeaa27c95f33f85fcf6112bb83ea0c69e21b"
+            },
+            "observed_properties": {
+              "task11_jpeg_prefix_faulty_witness.boundary_equivalence": false
+            },
+            "strict_closure": true,
+            "source_control_properties": {
+              "task11_jpeg_prefix_faulty_witness.boundary_equivalence": false
+            }
+          }
+        }
+      },
+      "8730d6280d40c3e5cac576b4eb5d86e8c3607e939a80f2158edd9fd80bde65c3": {
+        "verdict": "non_equivalent",
+        "strict_closure": true,
+        "closed_fixtures": {
+          "observable_85c0af9c1be9daa9": {
+            "summary": {
+              "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task11_direct_original_cases_remaining_20261202_v1/native_results/observable_85c0af9c1be9daa9/result.json",
+              "sha256": "2e6fb4c3172fda789ff6fa4b462ad6e7e02a02776d267269e8011614be384373"
+            },
+            "raw_receipt": {
+              "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task11_direct_original_cases_remaining_20261202_v1/native_results/observable_85c0af9c1be9daa9/commercial_result.json",
+              "sha256": "78aec148d1a6fc70b3bb9b4e3c7a666565d6b754267492ed8dd05b5f56fe13dd"
+            },
+            "transcript": {
+              "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task11_direct_original_cases_remaining_20261202_v1/native_results/observable_85c0af9c1be9daa9/sec_observable_85c0af9c1be9daa9.negative.log",
+              "sha256": "42e353cfc5dd519193d28522cbdb7ca344c01f74a6d63e43047afd4c09b05477"
+            },
+            "closure": {
+              "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task11_direct_original_cases_remaining_20261202_v1/native_results/observable_85c0af9c1be9daa9/exact_remote_closure.json",
+              "sha256": "f5c2152b9d81eb6950d236d4e4f96a86cabee9008f8e7c76135828f949474d45"
+            },
+            "intent": {
+              "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task11_direct_original_cases_remaining_20261202_v1/native_results/observable_85c0af9c1be9daa9/native_intent_closed.json",
+              "sha256": "fe66836db3f14347eaebed68372e531ab64ac676abfc4e948bb1b74aaaecb072"
+            },
+            "observed_properties": {
+              "task11_jpeg_prefix_unknown_witness.boundary_equivalence": false
+            },
+            "strict_closure": true,
+            "source_control_properties": {
+              "task11_jpeg_prefix_unknown_witness.boundary_equivalence": false
+            }
+          }
+        }
+      }
+    },
+    "equivalent_control_source_sha256": "8ab1c92b947bbf1f6c48e79d66380daa65cd1d1cf0c1130efd2d91f9dc0b2ad2",
+    "typed_interface": [
+      [
+        "lookup_input_i",
+        "ArgumentDirection.In",
+        "logic[15:0]"
+      ],
+      [
+        "lookup_width_o",
+        "ArgumentDirection.Out",
+        "logic[4:0]"
+      ],
+      [
+        "lookup_value_o",
+        "ArgumentDirection.Out",
+        "logic[7:0]"
+      ]
+    ]
+  },
+  "files": {
+    "module_formal.py": {
+      "size": 120560,
+      "sha256": "2762be1b80fe6699918deaa260c92825cc3873efaecb5d3460e17d9318c4c08a"
+    },
+    "closed_stateless_source_contract.py": {
+      "size": 12470,
+      "sha256": "f56ba0184ef706b20a04c5ce50c4397d429059c7a6df6bd3bf4a57fd12200193"
+    },
+    "event_program_addresses.py": {
+      "size": 4012,
+      "sha256": "c3c6ffdc86194f413ffa628c538e18c990e80ad4530e0b558a4bf5024dfade10"
+    },
+    "resolved_comb_projection.py": {
+      "size": 23234,
+      "sha256": "fc70702940de0fa339c282e2b98d9b76c764eceec7cc145bad1c38414fc80e69"
+    },
+    "direct_tristate_contract.py": {
+      "size": 6571,
+      "sha256": "0723d3e293302831b5b8c466a8b5821c59d7d4827d41c907e4e7741e663eb479"
+    },
+    "reference.v": {
+      "size": 22468,
+      "sha256": "f9c205ff409136741299ba86239a63135aca32f87f82c3c8d826cb886e3d8b48"
+    },
+    "controls/equivalent.v": {
+      "size": 13645,
+      "sha256": "8ab1c92b947bbf1f6c48e79d66380daa65cd1d1cf0c1130efd2d91f9dc0b2ad2"
+    },
+    "controls/archived_negative.v": {
+      "size": 22477,
+      "sha256": "e4a643a9be173d678ae8e3a74c7deaa7581530c90002d497e09908f67bfbca11"
+    },
+    "controls/end_of_block_fault.v": {
+      "size": 13645,
+      "sha256": "8730d6280d40c3e5cac576b4eb5d86e8c3607e939a80f2158edd9fd80bde65c3"
+    },
+    "controls/bad_interface.v": {
+      "size": 22482,
+      "sha256": "f85a9eb44f89ef50ddc779927a4b8ea105c7aa064b5236539a5a31b530dcac23"
+    },
+    "controls/faulty.v": {
+      "sha256": "e4a643a9be173d678ae8e3a74c7deaa7581530c90002d497e09908f67bfbca11",
+      "size": 22477
+    },
+    "controls/bad-interface.v": {
+      "sha256": "f85a9eb44f89ef50ddc779927a4b8ea105c7aa064b5236539a5a31b530dcac23",
+      "size": 22482
+    }
+  }
+}

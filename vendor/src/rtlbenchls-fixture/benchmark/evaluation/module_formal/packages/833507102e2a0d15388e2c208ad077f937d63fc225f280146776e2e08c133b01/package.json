@@ -1,0 +1,263 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "browser_id": "1.1-00745",
+  "case_id": "t1.1.module.a4de65bdfe4124a4094f",
+  "task_id": "1.1",
+  "top": "ecc_adder",
+  "proof_mode": "complete_event_transition_sec",
+  "output_bits": 9,
+  "ports": {
+    "a_i": {
+      "direction": "input",
+      "bits": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "b_i": {
+      "direction": "input",
+      "bits": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "cin_i": {
+      "direction": "input",
+      "bits": [
+        0
+      ]
+    },
+    "s_o": {
+      "direction": "output",
+      "bits": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "cout_o": {
+      "direction": "output",
+      "bits": [
+        0
+      ]
+    }
+  },
+  "port_shapes": {
+    "a_i": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "b_i": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "cin_i": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "s_o": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "cout_o": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "a_i": "[7:0]",
+    "b_i": "[7:0]",
+    "cin_i": "",
+    "s_o": "[7:0]",
+    "cout_o": ""
+  },
+  "preprocessor_version": "11.0.0",
+  "source_binding": {
+    "source_asset": "benchmark/assets/6993fa19662fbf06f951d3799c11c7c846b1901d12dc10bb136253996678a87b.txt",
+    "source_sha256": "6993fa19662fbf06f951d3799c11c7c846b1901d12dc10bb136253996678a87b"
+  },
+  "scope": {
+    "hardware": "The original module and complete public interface.",
+    "verification": "Complete four-state pin behavior after input propagation at the original defaults."
+  },
+  "event_contract": {
+    "profile": "complete_event_transition_sec_v1",
+    "source_state_bits": 0,
+    "reset_assumptions": [],
+    "clock_constraints": []
+  },
+  "source_event": {
+    "controls": {
+      "positive": "reference.v",
+      "negative": "controls/faulty.v"
+    },
+    "closed_stateless": {
+      "reference_file": "reference.v",
+      "four_state": true,
+      "unused_declarations": {},
+      "combinational_processes": true
+    },
+    "commercial_controls": {
+      "857868572daa0abf2b633ab6681800528c8644df6cbd503144274f1a5b1908a7": {
+        "role": "equivalent",
+        "verdict": "equivalent",
+        "identity": "observable_9d7ad64828023c6a",
+        "strict_closure": true,
+        "raw_receipt_sha256": "c31a1b624a8e9249273432ed58683999a8fbc4b37083a77e57dabcf9bf80cf89",
+        "transcript_sha256": "821e94308ad204e34af64275a6b3f9e7afbc64f2ff22da4e120380de5a8fd6a6",
+        "fixture_sha256": "9d7ad64828023c6a339db37d219964c355666efa7582f99d468e091805224515",
+        "closure_sha256": "05e086d5e6c4f6e149b44452d917d3612599348c291bf2b194f964a6cfc6e0e5"
+      },
+      "6b81decb40792aec1f573f623ea89903215289220d1d3ac815b8899d3223c96b": {
+        "role": "fault_first",
+        "verdict": "non_equivalent",
+        "identity": "observable_ad0d423c22d6ddaa",
+        "strict_closure": true,
+        "raw_receipt_sha256": "2853f31a945f8ae609a262d1a96f986ec208925ff35569d081259893d21af11e",
+        "transcript_sha256": "46cd2266641e4845894f1b1d5d9b51f8c9d6cccbca2c2fccdc593a5092b65723",
+        "fixture_sha256": "ad0d423c22d6ddaab541b6cc3f6d8abee30c73396f64de417d207cfbd3f24f20",
+        "closure_sha256": "234b2bc3cf8e9f3b8d299a95c089b62f109fe9f7f5801ac61c34c4b3f1b76326"
+      },
+      "e1b84dd4d4eb7c3fd1cfe2b809ca5e0cf733f1713159a43b6ee6ecb5ce102bff": {
+        "role": "fault_second",
+        "verdict": "non_equivalent",
+        "identity": "observable_2c96ce35ad35aa9b",
+        "strict_closure": true,
+        "raw_receipt_sha256": "c84bafe023fcf4b71f7b02737847483499deb662a9c4f231ec4b7030e3dc6bb0",
+        "transcript_sha256": "96d5d9978a04298103cf1f184ba625d11188fff771c54c86ca8f3ae532a715cf",
+        "fixture_sha256": "2c96ce35ad35aa9b61d5e9253de00864231083cc892818ec4ae0664495f8077b",
+        "closure_sha256": "98ad89f8616d603b01ccadf862b0fe79e92f21a64bf999f1a15631ca73dabbce"
+      }
+    },
+    "compilation_units": [],
+    "equivalent_control_source_sha256": "857868572daa0abf2b633ab6681800528c8644df6cbd503144274f1a5b1908a7",
+    "typed_interface": [
+      [
+        "a_i",
+        "ArgumentDirection.In",
+        "logic[7:0]"
+      ],
+      [
+        "b_i",
+        "ArgumentDirection.In",
+        "logic[7:0]"
+      ],
+      [
+        "cin_i",
+        "ArgumentDirection.In",
+        "logic"
+      ],
+      [
+        "s_o",
+        "ArgumentDirection.Out",
+        "logic[7:0]"
+      ],
+      [
+        "cout_o",
+        "ArgumentDirection.Out",
+        "logic"
+      ]
+    ]
+  },
+  "control_evidence": {
+    "local_preflight": {
+      "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/direct_repository_s1_controls_20261203_v1/ecc_adder/result.json",
+      "sha256": "728f8ce67c3f6bee06fe85f1d764abc69ced7c8ae7c0cf8bef2882800901035f"
+    },
+    "closed_named_jaspergold_controls": 3,
+    "both_tools_control_pairs_verified": true,
+    "complete_event_transition_reviewed": true,
+    "licensed_control_audit": {
+      "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/direct_generation_fresh_s1_licensed_20261203_v1/result.json",
+      "sha256": "cf4a07b6d515ca9b25b385f9b1dbf1e3bedc098e3439c439ab2796c516d7ab02"
+    }
+  },
+  "files": {
+    "module_formal.py": {
+      "size": 121990,
+      "sha256": "f1fdab89fdc7d91de538ffe35d3bab9a8470112897f2f804fbbba935d4317a12"
+    },
+    "closed_stateless_source_contract.py": {
+      "size": 12470,
+      "sha256": "f56ba0184ef706b20a04c5ce50c4397d429059c7a6df6bd3bf4a57fd12200193"
+    },
+    "event_program_addresses.py": {
+      "size": 4012,
+      "sha256": "c3c6ffdc86194f413ffa628c538e18c990e80ad4530e0b558a4bf5024dfade10"
+    },
+    "resolved_comb_projection.py": {
+      "size": 23234,
+      "sha256": "fc70702940de0fa339c282e2b98d9b76c764eceec7cc145bad1c38414fc80e69"
+    },
+    "direct_tristate_contract.py": {
+      "size": 6571,
+      "sha256": "0723d3e293302831b5b8c466a8b5821c59d7d4827d41c907e4e7741e663eb479"
+    },
+    "reference.v": {
+      "size": 1316,
+      "sha256": "6993fa19662fbf06f951d3799c11c7c846b1901d12dc10bb136253996678a87b"
+    },
+    "controls/equivalent.v": {
+      "size": 1318,
+      "sha256": "857868572daa0abf2b633ab6681800528c8644df6cbd503144274f1a5b1908a7"
+    },
+    "controls/faulty.v": {
+      "size": 1325,
+      "sha256": "6b81decb40792aec1f573f623ea89903215289220d1d3ac815b8899d3223c96b"
+    },
+    "controls/unknown.v": {
+      "size": 1325,
+      "sha256": "e1b84dd4d4eb7c3fd1cfe2b809ca5e0cf733f1713159a43b6ee6ecb5ce102bff"
+    },
+    "controls/independent.v": {
+      "size": 1325,
+      "sha256": "08ec6ec19fbb182b9d6c21d53e29ea075bb8638c6d3745a8365969833096cf45"
+    },
+    "controls/bad-interface.v": {
+      "size": 1326,
+      "sha256": "e4c3f2131588a56ecadbce5e42c35596c2a966a630a79f76ef3483b9e112e2e1"
+    }
+  },
+  "payload_manifest": "benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00745.json",
+  "payload_sha256": "4fff3f1d7605febdf7f1e8188fe241c19fd3fe429ae6da3c62b699242e959580"
+}

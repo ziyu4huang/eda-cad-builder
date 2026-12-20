@@ -1,0 +1,35 @@
+{
+  "schema": "rtl_benchls.formal_artifacts.v1",
+  "task_id": "1.1",
+  "case_id": "s1quality.019961026d8f58a26f65.6b858ef93f69",
+  "payload_manifest": "benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00009.json",
+  "family": "formal",
+  "oracle_status": "known",
+  "dual_tool_required": true,
+  "both_controls_verified": true,
+  "open_source": {
+    "state": "controls_verified",
+    "retained_scripts": [],
+    "tool": "Yosys complete-event transition SEC"
+  },
+  "commercial": {
+    "state": "controls_verified",
+    "retained_scripts": [
+      {
+        "name": "private/historical_harness/00_sec_clkdivider.tcl",
+        "asset": "benchmark/assets/304cb20f9c30fa0fd07250645cdf6aff42dfb73b4cf4c4575651b305177d756f.txt",
+        "sha256": "304cb20f9c30fa0fd07250645cdf6aff42dfb73b4cf4c4575651b305177d756f",
+        "size": 569
+      },
+      {
+        "name": "private/historical_harness/01_sec_clkdivider.tcl",
+        "asset": "benchmark/assets/304cb20f9c30fa0fd07250645cdf6aff42dfb73b4cf4c4575651b305177d756f.txt",
+        "sha256": "304cb20f9c30fa0fd07250645cdf6aff42dfb73b4cf4c4575651b305177d756f",
+        "size": 569
+      }
+    ],
+    "tool": "JasperGold event FPV"
+  },
+  "package": "benchmark/evaluation/module_formal/packages/51732b61e73e551e8e58e2a8197610f161170b3f83f1d396feba16d669136545/package.json",
+  "missing": []
+}

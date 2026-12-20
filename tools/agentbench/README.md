@@ -114,6 +114,12 @@ glob、expect;cocotb2 另吃 params/param_sweep/plusargs/srcs、ngspice-sky130
   `tools/agentbench/netlistbench_{transcribe,judge,selftest}.py`;來源 `vendor/src/netlistbench-fixture/` @ 413c56f4)。
   網表編輯 1542 / 等價判斷 100 / 結構識別 700;verifier `netlistbench-oracle` = 重用上游官方
   oracle(純標準庫)。交付檔 `solution/answer.sp` 或 `answer.txt`(依題型)。verify 抽樣閘 ×4。
+- `taskpack/rtlbenchls/` = **RTL-BenchLS Direct 603 題**(2026-12-20;hkust-zhiyao;`tools/make_rtlbenchls_taskpack.sh` +
+  `tools/agentbench/rtlbenchls_{fixture,transcribe,verifier}.py`;官方評分器原文在 `vendor/src/rtlbenchls-fixture/`,
+  30.6 MiB 追蹤式修剪)。生成 9 / 補全 191 / 除錯 403;verifier `rtlbenchls` = 官方 `artifacts.py stage` +
+  Yosys 內建 `read_slang`(經 `rtlbenchls-shim/yosys` 濾掉 `-m` 外掛);交付檔 `solution/design.v`。
+  選題 692(授權查證)→ 雙向自檢後收 603,拒收 89 題留痕於 pack 的 `REJECTS.md`(評分器自己 hold =
+  證明未完成,連官方負控都判不出)。全數題 ab.py 正控 PASS / 起始檔 FAIL(603/603);verify 抽樣閘 ×2。
 
 
 

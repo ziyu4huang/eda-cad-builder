@@ -1,0 +1,253 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "proof_mode": "defined_output_combinational",
+  "task_id": "1.1",
+  "case_id": "s1quality.eece35b9aae9793bfd4b.d108bb386046",
+  "browser_id": "1.1-00510",
+  "payload_manifest": "benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00510.json",
+  "payload_sha256": "c89faa1bb058eef73ba23d2105e5e831c9e90ed6a34659a0820d8e50969ad110",
+  "source_binding": {
+    "source_asset": "benchmark/assets/eece35b9aae9793bfd4b5e195d20cad215eb1f92f5a83c876d3aa7cd0ad173e5.txt",
+    "source_sha256": "eece35b9aae9793bfd4b5e195d20cad215eb1f92f5a83c876d3aa7cd0ad173e5",
+    "preprocessed_sha256": "4c846458484de694a0c4291861115ba8e0b85debdf9b0039a519c049a8813763",
+    "defines": [],
+    "parameters": "retained defaults",
+    "task_protocol": {
+      "payload_sha256": "c89faa1bb058eef73ba23d2105e5e831c9e90ed6a34659a0820d8e50969ad110",
+      "task_asset": "benchmark/assets/b6642de3160d4691506f49a352453e307278d0f01953636da4afb02214afa460.txt",
+      "task_sha256": "b6642de3160d4691506f49a352453e307278d0f01953636da4afb02214afa460"
+    }
+  },
+  "defines": [],
+  "preprocessor_version": "11.0.0",
+  "top": "FP32_ADD_mgc_in_wire_wait_v1",
+  "ports": {
+    "z": {
+      "direction": "input",
+      "bits": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "ld": {
+      "direction": "input",
+      "bits": [
+        10
+      ]
+    },
+    "vz": {
+      "direction": "input",
+      "bits": [
+        11
+      ]
+    },
+    "vd": {
+      "direction": "output",
+      "bits": [
+        11
+      ]
+    },
+    "d": {
+      "direction": "output",
+      "bits": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "lz": {
+      "direction": "output",
+      "bits": [
+        10
+      ]
+    }
+  },
+  "port_shapes": {
+    "ld": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "vd": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "d": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "lz": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "vz": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "z": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "z": "[7:0]",
+    "ld": "[0:0]",
+    "vz": "[0:0]",
+    "vd": "[0:0]",
+    "d": "[7:0]",
+    "lz": "[0:0]"
+  },
+  "fault_output": "d",
+  "calibration_fault": {
+    "old": "module FP32_ADD_mgc_in_wire_wait_v1 (ld, vd, d, lz, vz, z);\n  parameter integer rscid = 1;\n  parameter integer width = 8;\n  input              ld;\n  output             vd;\n  output [width-1:0] d;\n  output             lz;\n  input              vz;\n  input  [width-1:0] z;\n  wire               vd;\n  wire   [width-1:0] d;\n  wire               lz;\n  assign d = z;\n  assign lz = ld;\n  assign vd = vz;\nendmodule",
+    "new": "module FP32_ADD_mgc_in_wire_wait_v1 (ld, vd, d, lz, vz, z);\n  parameter integer rscid = 1;\n  parameter integer width = 8;\n  input              ld;\n  output             vd;\n  output [width-1:0] d;\n  output             lz;\n  input              vz;\n  input  [width-1:0] z;\n  wire               vd;\n  wire   [width-1:0] d;\n  wire               lz;\n  assign d = ~(z);\n  assign lz = ld;\n  assign vd = vz;\nendmodule",
+    "method": "single_output_assignment_rhs_by_syntax_byte_range",
+    "rhs_byte_start": 357,
+    "rhs_byte_end": 358,
+    "original_source_sha256": "4c846458484de694a0c4291861115ba8e0b85debdf9b0039a519c049a8813763",
+    "mutated_source_sha256": "7709c076681171ef498f9aaf591578102d0897b3a275537f4b775ef07d00155f"
+  },
+  "output_bits": 10,
+  "scope": {
+    "hardware": "Every primary output of the frozen top under retained default parameters",
+    "inputs": "All defined inputs; no added input, reset or traffic assumptions",
+    "state": "Stateless; retained state is rejected rather than abstracted",
+    "definedness": "Both exact RTL models must have defined outputs for every source input",
+    "proof": "Unbounded complete-output equivalence using Yosys and Conformal",
+    "submission": "Actual complete submitted RTL under the frozen task macro configuration"
+  },
+  "control_evidence": {
+    "both_tools_control_pairs_verified": true,
+    "output_domain_reviewed": true,
+    "source_control_receipt_sha256": {
+      "open_source_reference": "7911226bb76643b068705b4635f942cbe7a5d23ba819f86c09c95d595e4019a5",
+      "open_source_equivalent": "5bf473afe3f02e16abae200690c6d0bd1c056b9d7155aef7ae9dc273a58d6545",
+      "open_source_faulty": "61e0a28003e0f1f6e7cf93dd8aed3a0056d7875a312b045b7a82095a389d1400",
+      "commercial_reference": "5458083f097a77d7cd476681d8e566b70bbd2239c21ee6de087c611f7d655ec3",
+      "commercial_equivalent": "3988f644c4370d7a448d3ac205a2bb7d6574bc52b55e5192b524910d08e654d2",
+      "commercial_faulty": "78d61f9e2af09a223a368cb00531b21a1a6e8f78f65c0f4cb9bd27d407ce8256"
+    }
+  },
+  "files": {
+    "artifacts.py": {
+      "sha256": "5737a128d474a8d0ba0b24acfcdf3c52a870b57c4a9517e990a0c899312e2777",
+      "size": 13141
+    },
+    "control_reference.sv": {
+      "sha256": "4c846458484de694a0c4291861115ba8e0b85debdf9b0039a519c049a8813763",
+      "size": 405
+    },
+    "formal_support/check_sequential_startup.py": {
+      "sha256": "3d3326bd45ec8afe2c6924677f5a592c7a950e23b5234ad736bd86510d5d1307",
+      "size": 3672
+    },
+    "formal_support/commercial_log_classifier.py": {
+      "sha256": "56a44f39f6dc035b043b4fbc7ef5777492fe1d88fe83d927201b52de9cde8e2e",
+      "size": 2291
+    },
+    "formal_support/native_initial_literals.py": {
+      "sha256": "1b4ba47ce78abdb337a88ef16ebe0f1f841a5ad21cc10ad045f598c3e8591e64",
+      "size": 874
+    },
+    "formal_support/replay_event_transition_native.py": {
+      "sha256": "e0d19cfe2b573e280a5887a52de7804c67da6d6cb1cc3936c043278bf807b3f6",
+      "size": 3658
+    },
+    "formal_support/replay_unconstrained_event_native.py": {
+      "sha256": "4634f53da014c79a6fcfb64197f8733edf27023e4c06e70d516fde39ce43e115",
+      "size": 9422
+    },
+    "formal_support/run_checked_sec.py": {
+      "sha256": "875ec2745364a949378782f1a5afaffa6cec1f95ebdb998b78fd7e280bb9a2af",
+      "size": 3551
+    },
+    "formal_support/run_event_sec.py": {
+      "sha256": "41ae08edd657fab7af496cbd2749ce0945befb8d57c76beb9e3da6d107051cee",
+      "size": 7041
+    },
+    "formal_support/run_event_transition_sec.py": {
+      "sha256": "6aae29ff61918e00adc93797322aab56f444ee2cc13a2381a4a37ee55e0eecc4",
+      "size": 14259
+    },
+    "formal_support/run_reset_sec.py": {
+      "sha256": "a669bfb9410e1f5f53e24001055827028db0bd47154af6ce313185b7d3733ad6",
+      "size": 9224
+    },
+    "formal_support/run_state_correspondence_sec.py": {
+      "sha256": "1b36664e372287adb8ce7c9d19b1a6bdbc1a3e16a06218527787b29287f5d0e0",
+      "size": 13881
+    },
+    "formal_support/run_unconstrained_event_sec.py": {
+      "sha256": "2b8773b901e9c6647c17395b46d0a1a48db1387354b5e34de22d3d0233fd0bfe",
+      "size": 13558
+    },
+    "formal_support/sec_output_coverage.py": {
+      "sha256": "537e71a40e37569f71ff8de08edc64d004030ecba4cdfeb0098786d05903e9f0",
+      "size": 2545
+    },
+    "formal_support/validate_native_state_domain.py": {
+      "sha256": "1c42eb517ec617444aa4c75b4fb05d130e17e660afacdf1f67ae3ff5e25bb9ac",
+      "size": 2201
+    },
+    "issue_edits.py": {
+      "sha256": "3df45de669be25a9fe0be1870080d539d162ddd6b141d0d179f64a2337623eab",
+      "size": 8325
+    },
+    "issue_preservation.py": {
+      "sha256": "ed3aa6d76bce1ec86274b851ee270d2d35be002304929e20ea72aac532bb0d37",
+      "size": 25001
+    },
+    "module_event.py": {
+      "sha256": "f4d3cf183cadf22459b7b3dcde6fdcd458a3a3f75efaa294a42b1f40097ef1d6",
+      "size": 6691
+    },
+    "module_formal.py": {
+      "sha256": "751759a85a7512fabcbc5ef154517d824a947c5465159fcba3be632423f3abe7",
+      "size": 15439
+    },
+    "module_observable.py": {
+      "sha256": "72a2a8816811be404f6bca7771261f8692b2a9a88a4a22f717deef6aa14fdda9",
+      "size": 9619
+    },
+    "module_refinement.py": {
+      "sha256": "6287868b428408e28fd97411bec1d85141c261e605aeb7b9b02efb5c3a585190",
+      "size": 11082
+    },
+    "module_sequential.py": {
+      "sha256": "1d5aab183ca16e581d10535f7b2a2b6ab5b5ba8ad38f588b50d712cd8d21a926",
+      "size": 10633
+    },
+    "reference.v": {
+      "sha256": "eece35b9aae9793bfd4b5e195d20cad215eb1f92f5a83c876d3aa7cd0ad173e5",
+      "size": 410
+    }
+  }
+}

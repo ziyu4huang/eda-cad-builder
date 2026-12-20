@@ -1,0 +1,59 @@
+{
+  "artifacts": {
+    "private/golden.v": "5f91585cff4efcf26887ce9131e28319be7c0cd3cd7dd2bb6c5f0fb170cd4be6",
+    "private/hidden.v": "0f9871d1010bf293b5ebc81ec84a7c77914c7e418ef9cd37d5d3e7f56256685e",
+    "private/wrong_restoration.v": "9a1da6daa0900ec58ba732cdcd2ad006aed8d61381b426e2f7b34935de135dec",
+    "public/TASK.md": "96d079b93c7f51388ce72ca417b3229d278c3fc988b5b9680950546e61e221e1",
+    "public/design.v": "63362452af6e04096abf303012f97f1df1c2921a2a38aada191d96fe3d6a5e93",
+    "public/specification.md": "31373332482a87cc7c8d0ef83b125b35e38fc70d6dddbeb5b56133c9b2b1f601"
+  },
+  "balanced_slice": "slice_13",
+  "case_id": "t2.1.review.63362452af6e04096abf3030",
+  "displaced_case_id": "t2.1.review.74e7c2650aed5296ca194534",
+  "displaced_payload": {
+    "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/benchmark/module-level/completion/direct/task-2.1/payloads/2.1-00070.json",
+    "sha256": "3bdd2aea3d72001f4accf074e45cdb66a5cd19c89faf2a7650330e996483cc64"
+  },
+  "formal_info": {
+    "golden_sha256": "5f91585cff4efcf26887ce9131e28319be7c0cd3cd7dd2bb6c5f0fb170cd4be6",
+    "specification_sha256": "31373332482a87cc7c8d0ef83b125b35e38fc70d6dddbeb5b56133c9b2b1f601",
+    "top_module": "NV_NVDLA_SDP_CORE_Y_cvt_core_chn_out_rsci_chn_out_wait_dp"
+  },
+  "formal_route": "sec",
+  "important_reasoning": "Restore the expression driving the designated public output chn_out_rsci_wen_comp.",
+  "official_task": "2.1",
+  "parent_case_id": "s1quality.5f91585cff4efcf26887.31373332482a",
+  "parent_evaluator": {
+    "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/benchmark/evaluation/module_formal/packages/288157120bd04d284f0f6018ee460a19cf4f04b2ec315f43817e8ac52364fa69/package.json",
+    "sha256": "288157120bd04d284f0f6018ee460a19cf4f04b2ec315f43817e8ac52364fa69"
+  },
+  "parent_payload": {
+    "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00227.json",
+    "sha256": "d3a5f89ea52b161e3bd7ce9123fac9b3dbaf47de8262f985ef0f65d374af0e4d"
+  },
+  "parent_sha256": "5f91585cff4efcf26887ce9131e28319be7c0cd3cd7dd2bb6c5f0fb170cd4be6",
+  "parent_task": "1.1",
+  "qualification": {
+    "method": "exact_jaspergold_model_and_script_replay",
+    "native_verification_complete": true,
+    "status": "licensed_source_controls_verified"
+  },
+  "restoration_bytes_match": true,
+  "round_trip": false,
+  "schema_version": "direct_completion_block_candidate.v1",
+  "source_group": "S1",
+  "status": "frozen",
+  "top_module": "NV_NVDLA_SDP_CORE_Y_cvt_core_chn_out_rsci_chn_out_wait_dp",
+  "transformation": {
+    "kind": "functional_block_mask",
+    "spans": [
+      {
+        "end": 663,
+        "golden_sha256": "0f9871d1010bf293b5ebc81ec84a7c77914c7e418ef9cd37d5d3e7f56256685e",
+        "marker": "/* RTL_BENCHLS_MASK: restore missing functional block */",
+        "offset_unit": "unicode_codepoints",
+        "start": 590
+      }
+    ]
+  }
+}

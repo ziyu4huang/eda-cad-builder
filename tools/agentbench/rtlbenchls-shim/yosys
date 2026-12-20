@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# rtlbenchls-shim/yosys — RTL-BenchLS 官方評分器以 `yosys -m <slang 外掛>` 載入外掛版的
+# read_slang;本 repo 的 yosys v0.71 已內建 read_slang(同名的內建命令),不需要外掛。
+# 這個 shim 只濾掉 `-m <路徑>` 一組參數,其餘原樣轉呼真正的 yosys($REAL_YOSYS)。
+# 不改上游評分器;verifier 把本目錄放在 PATH 最前面(tools/agentbench/rtlbenchls_verifier.py)。
+args=(); skip=0
+for a in "$@"; do
+    if [ "$skip" = 1 ]; then skip=0; continue; fi
+    if [ "$a" = "-m" ]; then skip=1; continue; fi
+    args+=("$a")
+done
+: "${REAL_YOSYS:?rtlbenchls-shim/yosys 需要 REAL_YOSYS(由 rtlbenchls_verifier.py 設定)}"
+exec "$REAL_YOSYS" "${args[@]}"

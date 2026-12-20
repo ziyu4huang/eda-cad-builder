@@ -1,0 +1,408 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "proof_mode": "defined_output_combinational",
+  "task_id": "2.1",
+  "case_id": "t2.1.review.a2c986df529a665f3b09b7ea",
+  "browser_id": "2.1-00095",
+  "payload_manifest": "benchmark/module-level/completion/direct/task-2.1/payloads/2.1-00095.json",
+  "payload_sha256": "51337a67ecc36ec0975b902d482d95d510db48e05c077effcbc4059c755ce73f",
+  "source_binding": {
+    "source_asset": "benchmark/assets/64666111f2a62ad25177f1b78e48009b130c3c07b47e924e68eccdfc31b01431.txt",
+    "source_sha256": "64666111f2a62ad25177f1b78e48009b130c3c07b47e924e68eccdfc31b01431",
+    "preprocessed_sha256": "c34a4b002c5fa28e2b263c4c39d944a5605534f138438cb98d6ad170d6e03e42",
+    "defines": [],
+    "parameters": "retained defaults",
+    "task_protocol": {
+      "payload_sha256": "51337a67ecc36ec0975b902d482d95d510db48e05c077effcbc4059c755ce73f",
+      "case_sha256": "8abc0427e744a3b182867968ecaa841f1e1ccc114f0f154dd3fd24a9c83866d4",
+      "task_sha256": "26370e80760c14857e69d4140c65f71e85bfe7a38b6a7f241a7eec99e98c12e5",
+      "specification_sha256": "6122d962b0625c935151a1894b2ce8f703da72baf740fe4493f29ea62170f823",
+      "masked_source_sha256": "248ca4035eca1ca328dff752a95163049051404653550cd98dc0a571c41822f9",
+      "mask_kind": "functional_process_mask",
+      "spans": [
+        {
+          "start": 19192,
+          "end": 30530,
+          "marker": "/* RTL_BENCHLS_MASK: restore missing process */",
+          "offset_unit": "unicode_codepoints",
+          "golden_sha256": "2f827dda568b99f8407a968997afcdc8d96320ab94ca7190a1177dad7d452df4"
+        }
+      ],
+      "required_output": "complete RTL file",
+      "evaluation": "whole_module_behavior_under_retained_defaults"
+    }
+  },
+  "defines": [],
+  "preprocessor_version": "11.0.0",
+  "top": "hazard3_instr_decompress",
+  "ports": {
+    "clk": {
+      "direction": "input",
+      "bits": [
+        2
+      ]
+    },
+    "rst_n": {
+      "direction": "input",
+      "bits": [
+        3
+      ]
+    },
+    "instr_in": {
+      "direction": "input",
+      "bits": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ]
+    },
+    "instr_is_32bit": {
+      "direction": "output",
+      "bits": [
+        36
+      ]
+    },
+    "instr_out": {
+      "direction": "output",
+      "bits": [
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68
+      ]
+    },
+    "instr_out_is_uop": {
+      "direction": "output",
+      "bits": [
+        "0"
+      ]
+    },
+    "instr_out_is_final_uop": {
+      "direction": "output",
+      "bits": [
+        "0"
+      ]
+    },
+    "instr_out_uop_no_pc_update": {
+      "direction": "output",
+      "bits": [
+        "0"
+      ]
+    },
+    "instr_out_uop_atomic": {
+      "direction": "output",
+      "bits": [
+        "0"
+      ]
+    },
+    "instr_out_uop_stall": {
+      "direction": "input",
+      "bits": [
+        69
+      ]
+    },
+    "instr_out_uop_clear": {
+      "direction": "input",
+      "bits": [
+        70
+      ]
+    },
+    "df_uop_step": {
+      "direction": "output",
+      "bits": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    "invalid": {
+      "direction": "output",
+      "bits": [
+        71
+      ]
+    }
+  },
+  "port_shapes": {
+    "clk": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "rst_n": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "instr_in": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[31:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "instr_is_32bit": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "instr_out": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[31:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "instr_out_is_uop": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "instr_out_is_final_uop": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "instr_out_uop_no_pc_update": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "instr_out_uop_atomic": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "instr_out_uop_stall": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "instr_out_uop_clear": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "df_uop_step": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[3:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "invalid": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "clk": "[0:0]",
+    "rst_n": "[0:0]",
+    "instr_in": "[31:0]",
+    "instr_is_32bit": "[0:0]",
+    "instr_out": "[31:0]",
+    "instr_out_is_uop": "[0:0]",
+    "instr_out_is_final_uop": "[0:0]",
+    "instr_out_uop_no_pc_update": "[0:0]",
+    "instr_out_uop_atomic": "[0:0]",
+    "instr_out_uop_stall": "[0:0]",
+    "instr_out_uop_clear": "[0:0]",
+    "df_uop_step": "[3:0]",
+    "invalid": "[0:0]"
+  },
+  "fault_output": "instr_out_is_uop",
+  "calibration_fault": {
+    "old": "/*****************************************************************************\\\n|                      Copyright (C) 2021-2023 Luke Wren                      |\n|                     SPDX-License-Identifier: Apache-2.0                     |\n\\*****************************************************************************/\n// Little instructions go in, big instructions come out\nmodule hazard3_instr_decompress #(\n/*****************************************************************************\\\n|                      Copyright (C) 2021-2022 Luke Wren                      |\n|                     SPDX-License-Identifier: Apache-2.0                     |\n\\*****************************************************************************/\n// Hazard3 CPU configuration parameters\n// To configure Hazard3 you can either edit this file, or set parameters on\n// your top-level instantiation, it's up to you. These parameters are all\n// plumbed through Hazard3's internal hierarchy to the appropriate places.\n// If you add a parameter here, you should add a matching line to\n// hazard3_config_inst.vh to propagate the parameter through module\n// instantiations.\n// ----------------------------------------------------------------------------\n// Reset state configuration\n// RESET_VECTOR: Address of first instruction executed.\nparameter RESET_VECTOR        = 32'h00000000,\n// MTVEC_INIT: Initial value of trap vector base. Bits clear in MTVEC_WMASK\n// will never change from this initial value. Bits set in MTVEC_WMASK can be\n// written/set/cleared as normal.\n//\n// Note that mtvec bits 1:0 do not affect the trap base (as per RISC-V spec).\n// Bit 1 is don't care, bit 0 selects the vectoring mode: unvectored if == 0\n// (all traps go to mtvec), vectored if == 1 (exceptions go to mtvec, IRQs to\n// mtvec + mcause * 4). This means MTVEC_INIT also sets the initial vectoring\n// mode.\nparameter MTVEC_INIT          = 32'h00000000,\n// ----------------------------------------------------------------------------\n// Standard RISC-V ISA support\n// EXTENSION_A: Support for atomic read/modify/write instructions\nparameter EXTENSION_A         = 1,\n// EXTENSION_C: Support for compressed (variable-width) instructions\nparameter EXTENSION_C         = 1,\n// EXTENSION_E: Implement the RV32E base extension rather than RV32I. This\n// reduces the number of integer registers from 31 to 15.\nparameter EXTENSION_E         = 0,\n// EXTENSION_M: Support for hardware multiply/divide/modulo instructions\nparameter EXTENSION_M         = 1,\n// EXTENSION_ZBA: Support for Zba address generation instructions\nparameter EXTENSION_ZBA       = 0,\n// EXTENSION_ZBB: Support for Zbb basic bit manipulation instructions\nparameter EXTENSION_ZBB       = 0,\n// EXTENSION_ZBC: Support for Zbc carry-less multiplication instructions\nparameter EXTENSION_ZBC       = 0,\n// EXTENSION_ZBKB: Support for Zbkb basic bit manipulation for cryptography\n// Requires: Zbb. (This flag enables instructions in Zbkb which aren't in Zbb.)\nparameter EXTENSION_ZBKB      = 0,\n// EXTENSION_ZBKX: support for Zbkx crossbar permutation instructions\nparameter EXTENSION_ZBKX      = 0,\n// EXTENSION_ZBS: Support for Zbs single-bit manipulation instructions\nparameter EXTENSION_ZBS       = 0,\n// EXTENSION_ZCB: Support for Zcb basic additional compressed instructions\n// Requires: EXTENSION_C. (Some Zcb instructions also require Zbb or M.)\n// Note Zca is equivalent to C, as we do not support the F extension.\nparameter EXTENSION_ZCB       = 0,\n// EXTENSION_ZCLSD: Support for Zclsd compressed load/store pair instructions\n// Requires: EXTENSION_ZILSD, EXTENSION_C.\nparameter EXTENSION_ZCLSD     = 0,\n// EXTENSION_ZCMP: Support for Zcmp push/pop instructions.\n// Requires: EXTENSION_C.\nparameter EXTENSION_ZCMP      = 0,\n// EXTENSION_ZIFENCEI: Support for the fence.i instruction\n// Optional, since a plain branch/jump will also flush the prefetch queue.\nparameter EXTENSION_ZIFENCEI  = 0,\n// EXTENSION_ZILSD: Support for Zilsd load/store pair instructions\nparameter EXTENSION_ZILSD     = 0,\n// ----------------------------------------------------------------------------\n// Custom RISC-V extensions\n// EXTENSION_XH3B: Custom bit-extract-multiple instructions for Hazard3\nparameter EXTENSION_XH3BEXTM  = 0,\n// EXTENSION_XH3IRQ: Custom preemptive, prioritised interrupt support. Can be\n// disabled if an external interrupt controller (e.g. PLIC) is used. If\n// disabled, and NUM_IRQS > 1, the external interrupts are simply OR'd into\n// mip.meip.\nparameter EXTENSION_XH3IRQ    = 0,\n// EXTENSION_XH3PMPM: PMPCFGMx CSRs to enforce PMP regions in M-mode without\n// locking. Unlike ePMP mseccfg.rlb, locked and unlocked regions can coexist\nparameter EXTENSION_XH3PMPM   = 0,\n// EXTENSION_XH3POWER: Custom power management controls for Hazard3\nparameter EXTENSION_XH3POWER  = 0,\n// ----------------------------------------------------------------------------\n// Standard CSR support\n// Note the Zicsr extension is implied by any of CSR_M_MANDATORY, CSR_M_TRAP,\n// CSR_COUNTER.\n// CSR_M_MANDATORY: Bare minimum CSR support e.g. misa. Spec says must = 1 if\n// CSRs are present, but I won't tell anyone.\nparameter CSR_M_MANDATORY     = 1,\n// CSR_M_TRAP: Include M-mode trap-handling CSRs, and enable trap support.\nparameter CSR_M_TRAP          = 1,\n// CSR_COUNTER: Include performance counters and Zicntr CSRs\nparameter CSR_COUNTER         = 0,\n// U_MODE: Support the U (user) execution mode. In U mode, the core performs\n// unprivileged bus accesses, and software's access to CSRs is restricted.\n// Additionally, if the PMP is included, the core may restrict U-mode\n// software's access to memory.\n// Requires: CSR_M_TRAP.\nparameter U_MODE              = 0,\n// PMP_REGIONS: Number of physical memory protection regions, or 0 for no PMP.\n// PMP is more useful if U mode is supported, but this is not a requirement.\nparameter PMP_REGIONS         = 0,\n// PMP_GRAIN: This is the \"G\" parameter in the privileged spec. Minimum PMP\n// region size is 1 << (G + 2) bytes.  If G > 0, PMCFG.A can not be set to\n// NA4 (will get set to OFF instead). If G > 1, the G - 1 LSBs of pmpaddr are\n// read-only-0 when PMPCFG.A is OFF, and read-only-1 when PMPCFG.A is NAPOT.\nparameter PMP_GRAIN           = 0,\n// PMP_MATCH_NAPOT: Enable PMP support for the NAPOT (naturally-aligned\n// power-of-two) and NA4 (naturally-aligned four-byte) matching modes. When\n// disabled, attempting to select these modes will set the PMP region to OFF.\nparameter PMP_MATCH_NAPOT     = 1,\n// PMP_MATCH_TOR: Enable PMP support for the TOR (top-of-range) matching mode.\n// When disabled, attempting to select this mode will set the region to OFF.\nparameter PMP_MATCH_TOR       = 0,\n// PMPADDR_HARDWIRED: If a bit is 1, the corresponding region's pmpaddr and\n// pmpcfg registers are read-only. PMP_GRAIN is ignored on hardwired regions.\n// It's recommended to make hardwired regions the highest-numbered, so they\n// can be overridden by lower-numbered regions.\nparameter PMP_HARDWIRED       = {(PMP_REGIONS > 0 ? PMP_REGIONS : 1){1'b0}},\n// PMPADDR_HARDWIRED_ADDR: Values of pmpaddr registers whose PMP_HARDWIRED\n// bits are set to 1. Non-hardwired regions reset to all-zeroes.\nparameter PMP_HARDWIRED_ADDR  = {(PMP_REGIONS > 0 ? PMP_REGIONS : 1){32'h0}},\n// PMPCFG_RESET_VAL: Values of pmpcfg registers whose PMP_HARDWIRED bits are\n// set to 1. Non-hardwired regions reset to all zeroes.\nparameter PMP_HARDWIRED_CFG   = {(PMP_REGIONS > 0 ? PMP_REGIONS : 1){8'h00}},\n// DEBUG_SUPPORT: Support for run/halt and instruction injection from an\n// external Debug Module, support for Debug Mode, and Debug Mode CSRs.\n// Requires: CSR_M_MANDATORY, CSR_M_TRAP.\nparameter DEBUG_SUPPORT       = 0,\n// BREAKPOINT_TRIGGERS: Number of triggers which support type=2 execute=1\n// (but not store/load=1, i.e. not a watchpoint). Requires: DEBUG_SUPPORT\nparameter BREAKPOINT_TRIGGERS = 0,\n// ----------------------------------------------------------------------------\n// External interrupt support\n// NUM_IRQS: Number of external IRQs. Minimum 1, maximum 512. Note that if\n// EXTENSION_XH3IRQ (Hazard3 interrupt controller) is disabled then multiple\n// external interrupts are simply OR'd into mip.meip.\nparameter NUM_IRQS            = 1,\n// IRQ_PRIORITY_BITS: Number of priority bits implemented for each interrupt\n// in meipra, if EXTENSION_XH3IRQ is enabled. The number of distinct levels\n// is (1 << IRQ_PRIORITY_BITS). Minimum 0, max 4. Note that multiple priority\n// levels with a large number of IRQs will have a severe effect on timing.\nparameter IRQ_PRIORITY_BITS   = 0,\n// IRQ_INPUT_BYPASS: disable the input registers on the external interrupts,\n// to reduce latency by one cycle. Can be applied on an IRQ-by-IRQ basis.\n// Ignored if EXTENSION_XH3IRQ is disabled.\nparameter IRQ_INPUT_BYPASS    = {(NUM_IRQS > 0 ? NUM_IRQS : 1){1'b0}},\n// ----------------------------------------------------------------------------\n// ID registers\n// JEDEC JEP106-compliant vendor ID, can be left at 0 if \"not implemented or\n// [...] this is a non-commercial implementation\" (RISC-V spec).\n// 31:7 is continuation code count, 6:0 is ID. Parity bit is not stored.\nparameter MVENDORID_VAL       = 32'h0,\n// Pointer to configuration structure blob, or all-zeroes. Must be at least\n// 4-byte-aligned.\nparameter MCONFIGPTR_VAL      = 32'h0,\n// ----------------------------------------------------------------------------\n// Performance/size options\n// REDUCED_BYPASS: Remove all forwarding paths except X->X (so back-to-back\n// ALU ops can still run at 1 CPI), to save area.\nparameter REDUCED_BYPASS      = 0,\n// MULDIV_UNROLL: Bits per clock for multiply/divide circuit, if present. Must\n// be a power of 2.\nparameter MULDIV_UNROLL       = 1,\n// MUL_FAST: Use single-cycle multiply circuit for MUL instructions, retiring\n// to stage 3. The sequential multiply/divide circuit is still used for MULH*\nparameter MUL_FAST            = 0,\n// MUL_FASTER: Retire fast multiply results to stage 2 instead of stage 3.\n// Throughput is the same, but latency is reduced from 2 cycles to 1 cycle.\n// Requires: MUL_FAST.\nparameter MUL_FASTER          = 0,\n// MULH_FAST: extend the fast multiply circuit to also cover MULH*, and remove\n// the multiply functionality from the sequential multiply/divide circuit.\n// Requires: MUL_FAST\nparameter MULH_FAST           = 0,\n// FAST_BRANCHCMP: Instantiate a separate comparator (eq/lt/ltu) for branch\n// comparisons, rather than using the ALU. Improves fetch address delay,\n// especially if Zba extension is enabled. Disabling may save area.\nparameter FAST_BRANCHCMP      = 1,\n// RESET_REGFILE: whether to support reset of the general purpose registers.\n// There are around 1k bits in the register file, so the reset can be\n// disabled e.g. to permit block-RAM inference on FPGA.\nparameter RESET_REGFILE       = 0,\n// BRANCH_PREDICTOR: enable branch prediction. The branch predictor consists\n// of a single BTB entry which is allocated on a taken backward branch, and\n// cleared on a mispredicted nontaken branch, a fence.i or a trap. Successful\n// prediction eliminates the 1-cyle fetch bubble on a taken branch, usually\n// making tight loops faster.\nparameter BRANCH_PREDICTOR    = 0,\n// MTVEC_WMASK: Mask of which bits in mtvec are writable. Full writability is\n// recommended, because a common idiom in setup code is to set mtvec just\n// past code that may trap, as a hardware \"try {...} catch\" block.\n//\n// - The vectoring mode can be made fixed by clearing the LSB of MTVEC_WMASK\n//\n// - In vectored mode, the vector table must be aligned to its size, rounded\n//   up to a power of two.\nparameter MTVEC_WMASK         = 32'hfffffffd,\n// ----------------------------------------------------------------------------\n// Port size parameters (do not modify)\nparameter W_ADDR              = 32,   // Do not modify\nparameter W_DATA              = 32    // Do not modify\n) (\n\tinput  wire        clk,\n\tinput  wire        rst_n,\n\tinput  wire [31:0] instr_in,\n\toutput reg         instr_is_32bit,\n\toutput reg  [31:0] instr_out,\n\t// If instruction is a non-final uop, need to suppress PC update, and null\n\t// the PC offset in the mepc address in stage 3.\n\toutput wire        instr_out_is_uop,\n\toutput wire        instr_out_is_final_uop,\n\toutput wire        instr_out_uop_no_pc_update,\n\t// Indicate instr_out is a uop from the noninterruptible part of a uop\n\t// sequence. If one uop is noninterruptible, all following uops until the\n\t// end of the sequence are also noninterruptible.\n\toutput wire        instr_out_uop_atomic,\n\t// Current ucode sequence is stalled on downstream execution\n\tinput  wire        instr_out_uop_stall,\n\tinput  wire        instr_out_uop_clear,\n\t// To regnum decoder in frontend\n\toutput wire [3:0]  df_uop_step,\n\toutput reg         invalid\n);\n/*****************************************************************************\\\n|                      Copyright (C) 2021-2022 Luke Wren                      |\n|                     SPDX-License-Identifier: Apache-2.0                     |\n\\*****************************************************************************/\nlocalparam RV_RS1_LSB = 15;\nlocalparam RV_RS1_BITS = 5;\nlocalparam RV_RS2_LSB = 20;\nlocalparam RV_RS2_BITS = 5;\nlocalparam RV_RD_LSB = 7;\nlocalparam RV_RD_BITS = 5;\n// Note: these are preprocessor macros, rather than the usual localparams,\n// because it's quite difficult to get a definitive citation from 1364-2005\n// for whether Z values are propagated through a localparam to a casez.\n// Multiple tools complain about it, so just this once I'll use macros.\n// Base ISA (some of these are Z now)\n// M extension\n// A extension\n// Zba (address generation)\n// Zbb (basic bit manipulation)\n// Zbc (carry-less multiply)\n// Zbs (single-bit manipulation)\n// Zbkb (basic bit manipulation for crypto) (minus those in Zbb)\n// Zbkc is a subset of Zbc.\n// Zbkx (crossbar permutation)\n// Zilsd (load/store pair)\n// Hazard3 custom instructions\n// Xh3bextm (Hazard3 multi-bit extract): multi-bit versions of bext/bexti from Zbs\n// C Extension\n// addi16sp when rd=2:\n// jr if !rs2:\n// jalr if !rs2:\n// Zcb simple additional compressed instructions\n// Zclsd load/store pair instructions\n// Zcmp push/pop instructions\n// Copies provided here with 0 instead of ? so that these can be used to build 32-bit instructions in the decompressor\n// Non-RV32I instructions for Zcb:\n// Non-RV32I instructions for Zclsd:\nlocalparam W_REGADDR = 5;\nlocalparam PASSTHROUGH = ~|EXTENSION_C;\n// Long-register formats: cr, ci, css\n// Short-register formats: ciw, cl, cs, cb, cj\nwire [W_REGADDR-1:0] rd_l  = instr_in[11:7];\nwire [W_REGADDR-1:0] rs1_l = instr_in[11:7];\nwire [W_REGADDR-1:0] rs2_l = instr_in[6:2];\nwire [W_REGADDR-1:0] rd_s  = {2'b01, instr_in[4:2]};\nwire [W_REGADDR-1:0] rs1_s = {2'b01, instr_in[9:7]};\nwire [W_REGADDR-1:0] rs2_s = {2'b01, instr_in[4:2]};\n// Mapping of cx -> x immediate formats (we are *expanding* instructions, not\n// decoding them):\nwire [31:0] imm_ci = {\n\t{7{instr_in[12]}},\n\tinstr_in[6:2],\n\t20'h00000\n};\nwire [31:0] imm_cj = {\n\tinstr_in[12],\n\tinstr_in[8],\n\tinstr_in[10:9],\n\tinstr_in[6],\n\tinstr_in[7],\n\tinstr_in[2],\n\tinstr_in[11],\n\tinstr_in[5:3],\n\t{9{instr_in[12]}},\n\t12'h000\n};\nwire [31:0] imm_cb ={\n\t{4{instr_in[12]}},\n\tinstr_in[6:5],\n\tinstr_in[2],\n\t13'h0000,\n\tinstr_in[11:10],\n\tinstr_in[4:3],\n\tinstr_in[12],\n\t7'h00\n};\nwire [31:0] imm_c_lb = {\n\t10'h0,\n\tinstr_in[5],\n\tinstr_in[6],\n\t20'h00000\n};\nwire [31:0] imm_c_lh = {\n\t10'h000,\n\tinstr_in[5],\n\t1'b0,\n\t20'h00000\n};\nfunction [31:0] rfmt_rd;  input [4:0] rd;  begin rfmt_rd  = {20'h00000, rd, 7'h00};   end endfunction\nfunction [31:0] rfmt_rs1; input [4:0] rs1; begin rfmt_rs1 = {12'h000, rs1, 15'h0000}; end endfunction\nfunction [31:0] rfmt_rs2; input [4:0] rs2; begin rfmt_rs2 = {7'h00, rs2, 20'h00000};  end endfunction\n// ----------------------------------------------------------------------------\n// Push/pop and friends\n// The longest uop sequence is a maximal cm.popretz:\n//\n// - 13x lw                     (counter = 0..12)\n// - 1x addi to set a0 to zero  (counter = 13   ) < atomic section\n// - 1x jalr to jump through ra (counter = 14   ) < atomic section\n// - 1x addi to adjust sp       (counter = 15   ) < atomic section\nwire [3:0] uop_ctr;\nreg  [3:0] uop_ctr_nxt_in_seq;\nreg        in_uop_seq;\nreg        uop_no_pc_update;\nwire zcmp_is_pushpop = instr_in[12];\nwire uop_seq_end      = |EXTENSION_ZCMP && (zcmp_is_pushpop ? uop_ctr == 4'hf : uop_ctr[0]);\nwire uop_atomic       = |EXTENSION_ZCMP && (zcmp_is_pushpop ? uop_ctr >= 4'he : uop_ctr[0]);\nwire [3:0] uop_ctr_nxt =\n\tinstr_out_uop_clear ? 4'h0    :\n\tinstr_out_uop_stall ? uop_ctr : uop_ctr_nxt_in_seq;\nassign instr_out_is_uop = in_uop_seq;\nassign instr_out_is_final_uop = uop_seq_end;\nassign instr_out_uop_atomic = uop_atomic;\nassign instr_out_uop_no_pc_update = uop_no_pc_update;\nassign df_uop_step = uop_ctr;\n// The offset from current sp value to the lowest-addressed saved register, +64.\nwire [3:0] zcmp_rlist = instr_in[7:4];\nwire [3:0] zcmp_n_regs = zcmp_rlist == 4'hf ? 4'hd : zcmp_rlist - 4'h3;\nwire       zcmp_rlist_invalid = zcmp_rlist < 4'h4 || (|EXTENSION_E && zcmp_rlist > 4'h6);\nwire [11:0] zcmp_stack_adj_base =\n\tzcmp_rlist == 4'hf ? 12'h040 :\n\tzcmp_rlist >= 4'hc ? 12'h030 :\n\tzcmp_rlist >= 4'h8 ? 12'h020 : 12'h010;\nwire [11:0] zcmp_stack_adj = zcmp_stack_adj_base + {6'h00, instr_in[3:2], 4'h0};\n// Note we perform all load/stores before moving the stack pointer.\nwire [11:0] zcmp_stack_lw_offset = -{6'h00, {zcmp_n_regs - uop_ctr}, 2'h0} + zcmp_stack_adj;\nwire [11:0] zcmp_stack_sw_offset = -{6'h00, {zcmp_n_regs - uop_ctr}, 2'h0};\nwire [4:0] zcmp_ls_reg =\n\tuop_ctr == 4'h0 ? 5'd01 : // ra\n\tuop_ctr == 4'h1 ? 5'd08 : // s0\n\tuop_ctr == 4'h2 ? 5'd09 : // s1\n\t5'd15 + {1'b0, uop_ctr};  // s2-s11 (s2 == x18)\nwire [31:0] zcmp_push_sw_instr = 32'b00000000000000000010000000100011 | rfmt_rs1(5'd2) | rfmt_rs2(zcmp_ls_reg) | {\n\tzcmp_stack_sw_offset[11:5], 13'h0000, zcmp_stack_sw_offset[4:0], 7'h00\n};\nwire [31:0] zcmp_pop_lw_instr = 32'b00000000000000000010000000000011 | rfmt_rd(zcmp_ls_reg) | rfmt_rs1(5'd2)| {\n\tzcmp_stack_lw_offset[11:0], 20'h00000\n};\nwire [31:0] zcmp_push_stack_adj_instr = 32'b00000000000000000000000000010011 | rfmt_rd(5'd2) | rfmt_rs1(5'd2) | {\n\t-zcmp_stack_adj,\n\t20'h00000\n};\nwire [31:0] zcmp_pop_stack_adj_instr = 32'b00000000000000000000000000010011 | rfmt_rd(5'd2) | rfmt_rs1(5'd2) | {\n\tzcmp_stack_adj,\n\t20'h00000\n};\nwire [4:0] zcmp_sa01_r1s = {|instr_in[9:8], ~|instr_in[9:8], instr_in[9:7]};\nwire [4:0] zcmp_sa01_r2s = {|instr_in[4:3], ~|instr_in[4:3], instr_in[4:2]};\nwire       zcmp_sa01_invalid = |EXTENSION_E && |{instr_in[9:8], instr_in[4:3]};\n// ----------------------------------------------------------------------------\ngenerate\nif (PASSTHROUGH) begin: instr_passthrough\n\talways @ (*) begin\n\t\tinstr_is_32bit = 1'b1;\n\t\tinstr_out = instr_in;\n\t\tinvalid = 1'b0;\n\tend\nend else begin: instr_decompress\n\talways @ (*) begin\n\t\tif (instr_in[1:0] == 2'b11) begin\n\t\t\tinstr_is_32bit = 1'b1;\n\t\t\tinstr_out = instr_in;\n\t\t\tinvalid = 1'b0;\n\t\t\tin_uop_seq = 1'b0;\n\t\t\tuop_no_pc_update = 1'b0;\n\t\t\tuop_ctr_nxt_in_seq = uop_ctr;\n\t\tend else begin\n\t\t\tinstr_is_32bit = 1'b0;\n\t\t\tinstr_out = 32'd0;\n\t\t\tinvalid = 1'b0;\n\t\t\tin_uop_seq = 1'b0;\n\t\t\tuop_no_pc_update = 1'b0;\n\t\t\tuop_ctr_nxt_in_seq = uop_ctr;\n\t\t\tcasez (instr_in[15:0])\n\t\t\t16'b000???????????00: begin\n\t\t\t\tinstr_out = 32'b00000000000000000000000000010011 | rfmt_rd(rd_s) | rfmt_rs1(5'd2)\n\t\t\t\t\t| {2'h0, instr_in[10:7], instr_in[12:11], instr_in[5], instr_in[6], 2'b00, 20'h00000};\n\t\t\t\tinvalid   = ~|instr_in[12:2]; // Always-invalid all-zeroes instruction\n\t\t\tend\n\t\t\t16'b010???????????00:   instr_out = 32'b00000000000000000010000000000011 | rfmt_rd(rd_s) | rfmt_rs1(rs1_s)\n\t\t\t\t| {5'h00, instr_in[5], instr_in[12:10], instr_in[6], 2'b00, 20'h00000};\n\t\t\t16'b110???????????00:   instr_out = 32'b00000000000000000010000000100011 | rfmt_rs2(rs2_s) | rfmt_rs1(rs1_s)\n\t\t\t\t| {5'h00, instr_in[5], instr_in[12], 13'h0000, instr_in[11:10], instr_in[6], 2'b00, 7'h00};\n\t\t\t16'b000???????????01: instr_out = 32'b00000000000000000000000000010011 | rfmt_rd(rd_l) | rfmt_rs1(rs1_l) | imm_ci;\n\t\t\t16'b001???????????01:  instr_out = 32'b00000000000000000000000001101111  | rfmt_rd(5'd1) | imm_cj;\n\t\t\t16'b101???????????01:    instr_out = 32'b00000000000000000000000001101111  | rfmt_rd(5'd0) | imm_cj;\n\t\t\t16'b010???????????01:   instr_out = 32'b00000000000000000000000000010011 | rfmt_rd(rd_l) | imm_ci;\n\t\t\t16'b011???????????01: begin\n\t\t\t\tif (rd_l == 5'd2) begin\n\t\t\t\t\t// addi16sp\n\t\t\t\t\tinstr_out = 32'b00000000000000000000000000010011 | rfmt_rd(5'd2) | rfmt_rs1(5'd2) |\n\t\t\t\t\t\t{{3{instr_in[12]}}, instr_in[4:3], instr_in[5], instr_in[2], instr_in[6], 24'h000000};\n\t\t\t\tend else begin\n\t\t\t\t\tinstr_out = 32'b00000000000000000000000000110111 | rfmt_rd(rd_l) | {{15{instr_in[12]}}, instr_in[6:2], 12'h000};\n\t\t\t\tend\n\t\t\t\tinvalid = ~|{instr_in[12], instr_in[6:2]}; // RESERVED if imm == 0\n\t\t\tend\n\t\t\t16'b0000??????????10: instr_out = 32'b00000000000000000001000000010011 | rfmt_rd(rs1_l) | rfmt_rs1(rs1_l) | imm_ci;\n\t\t\t16'b100001????????01: instr_out = 32'b01000000000000000101000000010011 | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s) | imm_ci;\n\t\t\t16'b100000????????01: instr_out = 32'b00000000000000000101000000010011 | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s) | imm_ci;\n\t\t\t16'b100?10????????01: instr_out = 32'b00000000000000000111000000010011 | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s) | imm_ci;\n\t\t\t16'b100011???11???01:  instr_out = 32'b00000000000000000111000000110011  | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s) | rfmt_rs2(rs2_s);\n\t\t\t16'b100011???10???01:   instr_out = 32'b00000000000000000110000000110011   | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s) | rfmt_rs2(rs2_s);\n\t\t\t16'b100011???01???01:  instr_out = 32'b00000000000000000100000000110011  | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s) | rfmt_rs2(rs2_s);\n\t\t\t16'b100011???00???01:  instr_out = 32'b01000000000000000000000000110011  | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s) | rfmt_rs2(rs2_s);\n\t\t\t16'b1001??????????10: begin\n\t\t\t\tif (|rs2_l) begin\n\t\t\t\t\tinstr_out = 32'b00000000000000000000000000110011 | rfmt_rd(rd_l) | rfmt_rs1(rs1_l) | rfmt_rs2(rs2_l);\n\t\t\t\tend else if (|rs1_l) begin // jalr\n\t\t\t\t\tinstr_out = 32'b00000000000000000000000001100111 | rfmt_rd(5'd1) | rfmt_rs1(rs1_l);\n\t\t\t\tend else begin // ebreak\n\t\t\t\t\tinstr_out = 32'b00000000000100000000000001110011;\n\t\t\t\tend\n\t\t\tend\n\t\t\t16'b1000??????????10: begin\n\t\t\t\tif (|rs2_l) begin // mv\n\t\t\t\t\tinstr_out = 32'b00000000000000000000000000110011 | rfmt_rd(rd_l) | rfmt_rs2(rs2_l);\n\t\t\t\tend else begin // jr\n\t\t\t\t\tinstr_out = 32'b00000000000000000000000001100111 | rfmt_rs1(rs1_l);\n\t\t\t\t\tinvalid = ~|rs1_l; // RESERVED\n\t\t\t\tend\n\t\t\tend\n\t\t\t16'b010???????????10: begin\n\t\t\t\tinstr_out = 32'b00000000000000000010000000000011 | rfmt_rd(rd_l) | rfmt_rs1(5'd2) |\n\t\t\t\t\t{4'h0, instr_in[3:2], instr_in[12], instr_in[6:4], 2'b00, 20'h00000};\n\t\t\t\tinvalid = ~|rd_l; // RESERVED\n\t\t\tend\n\t\t\t16'b110???????????10:    instr_out = 32'b00000000000000000010000000100011 | rfmt_rs2(rs2_l) | rfmt_rs1(5'd2)\n\t\t\t\t| {4'h0, instr_in[8:7], instr_in[12], 13'h0000, instr_in[11:9], 2'b00, 7'h00};\n\t\t\t16'b110???????????01:     instr_out = 32'b00000000000000000000000001100011 | rfmt_rs1(rs1_s) | imm_cb;\n\t\t\t16'b111???????????01:     instr_out = 32'b00000000000000000001000001100011 | rfmt_rs1(rs1_s) | imm_cb;\n\t\t\t// Optional Zcb instructions:\n\t\t\t16'b100000????????00: begin\n\t\t\t\tinstr_out = 32'b00000000000000000100000000000011    | rfmt_rd(rd_s)  | rfmt_rs1(rs1_s) | imm_c_lb;\n\t\t\t\tinvalid = ~|EXTENSION_ZCB;\n\t\t\tend\n\t\t\t16'b100001???0????00: begin\n\t\t\t\tinstr_out = 32'b00000000000000000101000000000011    | rfmt_rd(rd_s)  | rfmt_rs1(rs1_s) | imm_c_lh;\n\t\t\t\tinvalid = ~|EXTENSION_ZCB;\n\t\t\tend\n\t\t\t16'b100001???1????00: begin\n\t\t\t\tinstr_out = 32'b00000000000000000001000000000011     | rfmt_rd(rd_s)  | rfmt_rs1(rs1_s) | imm_c_lh;\n\t\t\t\tinvalid = ~|EXTENSION_ZCB;\n\t\t\tend\n\t\t\t16'b100010????????00: begin\n\t\t\t\tinstr_out = 32'b00000000000000000000000000100011     | rfmt_rs2(rd_s) | rfmt_rs1(rs1_s) | imm_c_lb >> 13;\n\t\t\t\tinvalid = ~|EXTENSION_ZCB;\n\t\t\tend\n\t\t\t16'b100011???0????00: begin\n\t\t\t\tinstr_out = 32'b00000000000000000001000000100011     | rfmt_rs2(rd_s) | rfmt_rs1(rs1_s) | imm_c_lh >> 13;\n\t\t\t\tinvalid = ~|EXTENSION_ZCB;\n\t\t\tend\n\t\t\t16'b100111???1100001: begin\n\t\t\t\tinstr_out = 32'b00000000000000000111000000010011   | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s) | 32'h0ff00000;\n\t\t\t\tinvalid = ~|EXTENSION_ZCB;\n\t\t\tend\n\t\t\t16'b100111???1100101: begin\n\t\t\t\tinstr_out = 32'b01100000010000000001000000010011 | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s);\n\t\t\t\tinvalid = ~|EXTENSION_ZCB || ~|EXTENSION_ZBB;\n\t\t\tend\n\t\t\t16'b100111???1101001: begin\n\t\t\t\tinstr_out = 32'b00001000000000000100000000110011 | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s);\n\t\t\t\tinvalid = ~|EXTENSION_ZCB || ~|EXTENSION_ZBB;\n\t\t\tend\n\t\t\t16'b100111???1101101: begin\n\t\t\t\tinstr_out = 32'b01100000010100000001000000010011 | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s);\n\t\t\t\tinvalid = ~|EXTENSION_ZCB || ~|EXTENSION_ZBB;\n\t\t\tend\n\t\t\t16'b100111???1110101: begin\n\t\t\t\tinstr_out = 32'b00000000000000000100000000010011   | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s) | 32'hfff00000;\n\t\t\t\tinvalid = ~|EXTENSION_ZCB;\n\t\t\tend\n\t\t\t16'b100111???10???01: begin\n\t\t\t\tinstr_out = 32'b00000010000000000000000000110011    | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s) | rfmt_rs2(rs2_s);\n\t\t\t\tinvalid = ~|EXTENSION_ZCB || ~|EXTENSION_M;\n\t\t\tend\n\t\t\t// Optional Zclsd instructions:\n\t\t\t16'b011??????????000: begin\n\t\t\t\tinstr_out = 32'b00000000000000000011000000000011 | rfmt_rd(rd_s) | rfmt_rs1(rs1_s)\n\t\t\t\t\t| {4'h0, instr_in[6:5], instr_in[12:10], 3'b000, 20'h00000};\n\t\t\t\tinvalid = ~|EXTENSION_ZILSD || ~|EXTENSION_ZCLSD;\n\t\t\tend\n\t\t\t16'b111??????????000: begin\n\t\t\t\tinstr_out = 32'b00000000000000000011000000100011 | rfmt_rs2(rs2_s) | rfmt_rs1(rs1_s)\n\t\t\t\t\t| {4'h0, instr_in[6:5], instr_in[12], 13'h0000, instr_in[11:10], 3'b000, 7'h00};\n\t\t\t\tinvalid = ~|EXTENSION_ZILSD || ~|EXTENSION_ZCLSD;\n\t\t\tend\n\t\t\t16'b011?????0?????10: begin\n\t\t\t\tinstr_out = 32'b00000000000000000011000000000011 | rfmt_rd(rd_l) | rfmt_rs1(5'd2) |\n\t\t\t\t\t{3'h0, instr_in[4:2], instr_in[12], instr_in[6:5], 3'b000, 20'h00000};\n\t\t\t\tinvalid = ~|EXTENSION_ZILSD || ~|EXTENSION_ZCLSD || ~|rd_l; // RESERVED\n\t\t\tend\n\t\t\t16'b111??????????010: begin\n\t\t\t\tinstr_out = 32'b00000000000000000011000000100011 | rfmt_rs2(rs2_l) | rfmt_rs1(5'd2)\n\t\t\t\t\t| {3'h0, instr_in[9:7], instr_in[12], 13'h0000, instr_in[11:10], 3'b000, 7'h00};\n\t\t\t\tinvalid = ~|EXTENSION_ZILSD || ~|EXTENSION_ZCLSD;\n\t\t\tend\n\t\t\t// Optional Zcmp instructions:\n\t\t\t16'b10111000??????10: if (~|EXTENSION_ZCMP || zcmp_rlist_invalid) begin\n\t\t\t\tinvalid = 1'b1;\n\t\t\tend else if (uop_ctr == 4'hf) begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = 4'h0;\n\t\t\t\tinstr_out = zcmp_push_stack_adj_instr;\n\t\t\tend else begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = uop_ctr + 4'h1;\n\t\t\t\tinstr_out = zcmp_push_sw_instr;\n\t\t\t\tuop_no_pc_update = 1'b1;\n\t\t\t\tif (uop_ctr_nxt_in_seq == zcmp_n_regs) begin\n\t\t\t\t\tuop_ctr_nxt_in_seq = 4'hf;\n\t\t\t\tend\n\t\t\tend\n\t\t\t16'b10111010??????10: if (~|EXTENSION_ZCMP || zcmp_rlist_invalid) begin\n\t\t\t\tinvalid = 1'b1;\n\t\t\tend else if (uop_ctr == 4'hf) begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = 4'h0;\n\t\t\t\tinstr_out = zcmp_pop_stack_adj_instr;\n\t\t\tend else begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = uop_ctr + 4'h1;\n\t\t\t\tuop_no_pc_update = 1'b1;\n\t\t\t\tinstr_out = zcmp_pop_lw_instr;\n\t\t\t\tif (uop_ctr_nxt_in_seq == zcmp_n_regs) begin\n\t\t\t\t\tuop_ctr_nxt_in_seq = 4'hf;\n\t\t\t\tend\n\t\t\tend\n\t\t\t16'b10111110??????10: if (~|EXTENSION_ZCMP || zcmp_rlist_invalid) begin\n\t\t\t\tinvalid = 1'b1;\n\t\t\tend else if (uop_ctr == 4'he) begin\n\t\t\t\t// Note although this is only the first instruction in the uninterruptible sequence,\n\t\t\t\t// we mark this instruction as uninterruptible: there is some special case logic to\n\t\t\t\t// allow this jump to execute without flushing the final stack adjust uop, which can\n\t\t\t\t// cause the wrong exception PC to be sampled if this uop is interrupted.\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = uop_ctr + 4'h1;\n\t\t\t\tinstr_out = 32'b00000000000000000000000001100111 | rfmt_rs1(5'd1);\n\t\t\tend else if (uop_ctr == 4'hf) begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = 4'h0;\n\t\t\t\tuop_no_pc_update = 1'b1;\n\t\t\t\tinstr_out = zcmp_pop_stack_adj_instr;\n\t\t\tend else begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = uop_ctr + 4'h1;\n\t\t\t\tinstr_out = zcmp_pop_lw_instr;\n\t\t\t\tuop_no_pc_update = 1'b1;\n\t\t\t\tif (uop_ctr_nxt_in_seq == zcmp_n_regs) begin\n\t\t\t\t\tuop_ctr_nxt_in_seq = 4'he;\n\t\t\t\tend\n\t\t\tend\n\t\t\t16'b10111100??????10: if (~|EXTENSION_ZCMP || zcmp_rlist_invalid) begin\n\t\t\t\tinvalid = 1'b1;\n\t\t\tend else if (uop_ctr == 4'hd) begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = uop_ctr + 4'h1;\n\t\t\t\tuop_no_pc_update = 1'b1;\n\t\t\t\tinstr_out = 32'b00000000000000000000000000010011 | rfmt_rd(5'd10); // li a0, 0\n\t\t\tend else if (uop_ctr == 4'he) begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = uop_ctr + 4'h1;\n\t\t\t\tinstr_out = 32'b00000000000000000000000001100111 | rfmt_rs1(5'd1);\n\t\t\tend else if (uop_ctr == 4'hf) begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = 4'h0;\n\t\t\t\tuop_no_pc_update = 1'b1;\n\t\t\t\tinstr_out = zcmp_pop_stack_adj_instr;\n\t\t\tend else begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = uop_ctr + 4'h1;\n\t\t\t\tuop_no_pc_update = 1'b1;\n\t\t\t\tinstr_out = zcmp_pop_lw_instr;\n\t\t\t\tif (uop_ctr_nxt_in_seq == zcmp_n_regs) begin\n\t\t\t\t\tuop_ctr_nxt_in_seq = 4'hd;\n\t\t\t\tend\n\t\t\tend\n\t\t\t16'b101011???01???10: if (~|EXTENSION_ZCMP || zcmp_sa01_invalid) begin\n\t\t\t\tinvalid = 1'b1;\n\t\t\tend else if (uop_ctr == 4'h0) begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = uop_ctr + 4'h1;\n\t\t\t\tuop_no_pc_update = 1'b1;\n\t\t\t\tinstr_out = 32'b00000000000000000000000000010011 | rfmt_rd(zcmp_sa01_r1s) | rfmt_rs1(5'd10);\n\t\t\tend else begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = 4'h0;\n\t\t\t\tinstr_out = 32'b00000000000000000000000000010011 | rfmt_rd(zcmp_sa01_r2s) | rfmt_rs1(5'd11);\n\t\t\tend\n\t\t\t16'b101011???11???10: if (~|EXTENSION_ZCMP || zcmp_sa01_invalid) begin\n\t\t\t\tinvalid = 1'b1;\n\t\t\tend else if (uop_ctr == 4'h0) begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = uop_ctr + 4'h1;\n\t\t\t\tuop_no_pc_update = 1'b1;\n\t\t\t\tinstr_out = 32'b00000000000000000000000000010011 | rfmt_rd(5'd10) | rfmt_rs1(zcmp_sa01_r1s);\n\t\t\tend else begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = 4'h0;\n\t\t\t\tinstr_out = 32'b00000000000000000000000000010011 | rfmt_rd(5'd11) | rfmt_rs1(zcmp_sa01_r2s);\n\t\t\tend\n\t\t\tdefault: invalid = 1'b1;\n\t\t\tendcase\n\t\tend\n\tend\nend\nendgenerate\ngenerate\nif (EXTENSION_ZCMP) begin: have_uop_ctr\n\treg [3:0] uop_ctr_r;\n\tassign uop_ctr = uop_ctr_r;\n\talways @ (posedge clk or negedge rst_n) begin\n\t\tif (!rst_n) begin\n\t\t\tuop_ctr_r <= 4'h0;\n\t\tend else begin\n\t\t\tuop_ctr_r <= uop_ctr_nxt;\n\t\tend\n\tend\nend else begin: no_uop_ctr\n\tassign uop_ctr = 4'h0;\nend\nendgenerate\nendmodule\n",
+    "new": "/*****************************************************************************\\\n|                      Copyright (C) 2021-2023 Luke Wren                      |\n|                     SPDX-License-Identifier: Apache-2.0                     |\n\\*****************************************************************************/\n// Little instructions go in, big instructions come out\nmodule hazard3_instr_decompress #(\n/*****************************************************************************\\\n|                      Copyright (C) 2021-2022 Luke Wren                      |\n|                     SPDX-License-Identifier: Apache-2.0                     |\n\\*****************************************************************************/\n// Hazard3 CPU configuration parameters\n// To configure Hazard3 you can either edit this file, or set parameters on\n// your top-level instantiation, it's up to you. These parameters are all\n// plumbed through Hazard3's internal hierarchy to the appropriate places.\n// If you add a parameter here, you should add a matching line to\n// hazard3_config_inst.vh to propagate the parameter through module\n// instantiations.\n// ----------------------------------------------------------------------------\n// Reset state configuration\n// RESET_VECTOR: Address of first instruction executed.\nparameter RESET_VECTOR        = 32'h00000000,\n// MTVEC_INIT: Initial value of trap vector base. Bits clear in MTVEC_WMASK\n// will never change from this initial value. Bits set in MTVEC_WMASK can be\n// written/set/cleared as normal.\n//\n// Note that mtvec bits 1:0 do not affect the trap base (as per RISC-V spec).\n// Bit 1 is don't care, bit 0 selects the vectoring mode: unvectored if == 0\n// (all traps go to mtvec), vectored if == 1 (exceptions go to mtvec, IRQs to\n// mtvec + mcause * 4). This means MTVEC_INIT also sets the initial vectoring\n// mode.\nparameter MTVEC_INIT          = 32'h00000000,\n// ----------------------------------------------------------------------------\n// Standard RISC-V ISA support\n// EXTENSION_A: Support for atomic read/modify/write instructions\nparameter EXTENSION_A         = 1,\n// EXTENSION_C: Support for compressed (variable-width) instructions\nparameter EXTENSION_C         = 1,\n// EXTENSION_E: Implement the RV32E base extension rather than RV32I. This\n// reduces the number of integer registers from 31 to 15.\nparameter EXTENSION_E         = 0,\n// EXTENSION_M: Support for hardware multiply/divide/modulo instructions\nparameter EXTENSION_M         = 1,\n// EXTENSION_ZBA: Support for Zba address generation instructions\nparameter EXTENSION_ZBA       = 0,\n// EXTENSION_ZBB: Support for Zbb basic bit manipulation instructions\nparameter EXTENSION_ZBB       = 0,\n// EXTENSION_ZBC: Support for Zbc carry-less multiplication instructions\nparameter EXTENSION_ZBC       = 0,\n// EXTENSION_ZBKB: Support for Zbkb basic bit manipulation for cryptography\n// Requires: Zbb. (This flag enables instructions in Zbkb which aren't in Zbb.)\nparameter EXTENSION_ZBKB      = 0,\n// EXTENSION_ZBKX: support for Zbkx crossbar permutation instructions\nparameter EXTENSION_ZBKX      = 0,\n// EXTENSION_ZBS: Support for Zbs single-bit manipulation instructions\nparameter EXTENSION_ZBS       = 0,\n// EXTENSION_ZCB: Support for Zcb basic additional compressed instructions\n// Requires: EXTENSION_C. (Some Zcb instructions also require Zbb or M.)\n// Note Zca is equivalent to C, as we do not support the F extension.\nparameter EXTENSION_ZCB       = 0,\n// EXTENSION_ZCLSD: Support for Zclsd compressed load/store pair instructions\n// Requires: EXTENSION_ZILSD, EXTENSION_C.\nparameter EXTENSION_ZCLSD     = 0,\n// EXTENSION_ZCMP: Support for Zcmp push/pop instructions.\n// Requires: EXTENSION_C.\nparameter EXTENSION_ZCMP      = 0,\n// EXTENSION_ZIFENCEI: Support for the fence.i instruction\n// Optional, since a plain branch/jump will also flush the prefetch queue.\nparameter EXTENSION_ZIFENCEI  = 0,\n// EXTENSION_ZILSD: Support for Zilsd load/store pair instructions\nparameter EXTENSION_ZILSD     = 0,\n// ----------------------------------------------------------------------------\n// Custom RISC-V extensions\n// EXTENSION_XH3B: Custom bit-extract-multiple instructions for Hazard3\nparameter EXTENSION_XH3BEXTM  = 0,\n// EXTENSION_XH3IRQ: Custom preemptive, prioritised interrupt support. Can be\n// disabled if an external interrupt controller (e.g. PLIC) is used. If\n// disabled, and NUM_IRQS > 1, the external interrupts are simply OR'd into\n// mip.meip.\nparameter EXTENSION_XH3IRQ    = 0,\n// EXTENSION_XH3PMPM: PMPCFGMx CSRs to enforce PMP regions in M-mode without\n// locking. Unlike ePMP mseccfg.rlb, locked and unlocked regions can coexist\nparameter EXTENSION_XH3PMPM   = 0,\n// EXTENSION_XH3POWER: Custom power management controls for Hazard3\nparameter EXTENSION_XH3POWER  = 0,\n// ----------------------------------------------------------------------------\n// Standard CSR support\n// Note the Zicsr extension is implied by any of CSR_M_MANDATORY, CSR_M_TRAP,\n// CSR_COUNTER.\n// CSR_M_MANDATORY: Bare minimum CSR support e.g. misa. Spec says must = 1 if\n// CSRs are present, but I won't tell anyone.\nparameter CSR_M_MANDATORY     = 1,\n// CSR_M_TRAP: Include M-mode trap-handling CSRs, and enable trap support.\nparameter CSR_M_TRAP          = 1,\n// CSR_COUNTER: Include performance counters and Zicntr CSRs\nparameter CSR_COUNTER         = 0,\n// U_MODE: Support the U (user) execution mode. In U mode, the core performs\n// unprivileged bus accesses, and software's access to CSRs is restricted.\n// Additionally, if the PMP is included, the core may restrict U-mode\n// software's access to memory.\n// Requires: CSR_M_TRAP.\nparameter U_MODE              = 0,\n// PMP_REGIONS: Number of physical memory protection regions, or 0 for no PMP.\n// PMP is more useful if U mode is supported, but this is not a requirement.\nparameter PMP_REGIONS         = 0,\n// PMP_GRAIN: This is the \"G\" parameter in the privileged spec. Minimum PMP\n// region size is 1 << (G + 2) bytes.  If G > 0, PMCFG.A can not be set to\n// NA4 (will get set to OFF instead). If G > 1, the G - 1 LSBs of pmpaddr are\n// read-only-0 when PMPCFG.A is OFF, and read-only-1 when PMPCFG.A is NAPOT.\nparameter PMP_GRAIN           = 0,\n// PMP_MATCH_NAPOT: Enable PMP support for the NAPOT (naturally-aligned\n// power-of-two) and NA4 (naturally-aligned four-byte) matching modes. When\n// disabled, attempting to select these modes will set the PMP region to OFF.\nparameter PMP_MATCH_NAPOT     = 1,\n// PMP_MATCH_TOR: Enable PMP support for the TOR (top-of-range) matching mode.\n// When disabled, attempting to select this mode will set the region to OFF.\nparameter PMP_MATCH_TOR       = 0,\n// PMPADDR_HARDWIRED: If a bit is 1, the corresponding region's pmpaddr and\n// pmpcfg registers are read-only. PMP_GRAIN is ignored on hardwired regions.\n// It's recommended to make hardwired regions the highest-numbered, so they\n// can be overridden by lower-numbered regions.\nparameter PMP_HARDWIRED       = {(PMP_REGIONS > 0 ? PMP_REGIONS : 1){1'b0}},\n// PMPADDR_HARDWIRED_ADDR: Values of pmpaddr registers whose PMP_HARDWIRED\n// bits are set to 1. Non-hardwired regions reset to all-zeroes.\nparameter PMP_HARDWIRED_ADDR  = {(PMP_REGIONS > 0 ? PMP_REGIONS : 1){32'h0}},\n// PMPCFG_RESET_VAL: Values of pmpcfg registers whose PMP_HARDWIRED bits are\n// set to 1. Non-hardwired regions reset to all zeroes.\nparameter PMP_HARDWIRED_CFG   = {(PMP_REGIONS > 0 ? PMP_REGIONS : 1){8'h00}},\n// DEBUG_SUPPORT: Support for run/halt and instruction injection from an\n// external Debug Module, support for Debug Mode, and Debug Mode CSRs.\n// Requires: CSR_M_MANDATORY, CSR_M_TRAP.\nparameter DEBUG_SUPPORT       = 0,\n// BREAKPOINT_TRIGGERS: Number of triggers which support type=2 execute=1\n// (but not store/load=1, i.e. not a watchpoint). Requires: DEBUG_SUPPORT\nparameter BREAKPOINT_TRIGGERS = 0,\n// ----------------------------------------------------------------------------\n// External interrupt support\n// NUM_IRQS: Number of external IRQs. Minimum 1, maximum 512. Note that if\n// EXTENSION_XH3IRQ (Hazard3 interrupt controller) is disabled then multiple\n// external interrupts are simply OR'd into mip.meip.\nparameter NUM_IRQS            = 1,\n// IRQ_PRIORITY_BITS: Number of priority bits implemented for each interrupt\n// in meipra, if EXTENSION_XH3IRQ is enabled. The number of distinct levels\n// is (1 << IRQ_PRIORITY_BITS). Minimum 0, max 4. Note that multiple priority\n// levels with a large number of IRQs will have a severe effect on timing.\nparameter IRQ_PRIORITY_BITS   = 0,\n// IRQ_INPUT_BYPASS: disable the input registers on the external interrupts,\n// to reduce latency by one cycle. Can be applied on an IRQ-by-IRQ basis.\n// Ignored if EXTENSION_XH3IRQ is disabled.\nparameter IRQ_INPUT_BYPASS    = {(NUM_IRQS > 0 ? NUM_IRQS : 1){1'b0}},\n// ----------------------------------------------------------------------------\n// ID registers\n// JEDEC JEP106-compliant vendor ID, can be left at 0 if \"not implemented or\n// [...] this is a non-commercial implementation\" (RISC-V spec).\n// 31:7 is continuation code count, 6:0 is ID. Parity bit is not stored.\nparameter MVENDORID_VAL       = 32'h0,\n// Pointer to configuration structure blob, or all-zeroes. Must be at least\n// 4-byte-aligned.\nparameter MCONFIGPTR_VAL      = 32'h0,\n// ----------------------------------------------------------------------------\n// Performance/size options\n// REDUCED_BYPASS: Remove all forwarding paths except X->X (so back-to-back\n// ALU ops can still run at 1 CPI), to save area.\nparameter REDUCED_BYPASS      = 0,\n// MULDIV_UNROLL: Bits per clock for multiply/divide circuit, if present. Must\n// be a power of 2.\nparameter MULDIV_UNROLL       = 1,\n// MUL_FAST: Use single-cycle multiply circuit for MUL instructions, retiring\n// to stage 3. The sequential multiply/divide circuit is still used for MULH*\nparameter MUL_FAST            = 0,\n// MUL_FASTER: Retire fast multiply results to stage 2 instead of stage 3.\n// Throughput is the same, but latency is reduced from 2 cycles to 1 cycle.\n// Requires: MUL_FAST.\nparameter MUL_FASTER          = 0,\n// MULH_FAST: extend the fast multiply circuit to also cover MULH*, and remove\n// the multiply functionality from the sequential multiply/divide circuit.\n// Requires: MUL_FAST\nparameter MULH_FAST           = 0,\n// FAST_BRANCHCMP: Instantiate a separate comparator (eq/lt/ltu) for branch\n// comparisons, rather than using the ALU. Improves fetch address delay,\n// especially if Zba extension is enabled. Disabling may save area.\nparameter FAST_BRANCHCMP      = 1,\n// RESET_REGFILE: whether to support reset of the general purpose registers.\n// There are around 1k bits in the register file, so the reset can be\n// disabled e.g. to permit block-RAM inference on FPGA.\nparameter RESET_REGFILE       = 0,\n// BRANCH_PREDICTOR: enable branch prediction. The branch predictor consists\n// of a single BTB entry which is allocated on a taken backward branch, and\n// cleared on a mispredicted nontaken branch, a fence.i or a trap. Successful\n// prediction eliminates the 1-cyle fetch bubble on a taken branch, usually\n// making tight loops faster.\nparameter BRANCH_PREDICTOR    = 0,\n// MTVEC_WMASK: Mask of which bits in mtvec are writable. Full writability is\n// recommended, because a common idiom in setup code is to set mtvec just\n// past code that may trap, as a hardware \"try {...} catch\" block.\n//\n// - The vectoring mode can be made fixed by clearing the LSB of MTVEC_WMASK\n//\n// - In vectored mode, the vector table must be aligned to its size, rounded\n//   up to a power of two.\nparameter MTVEC_WMASK         = 32'hfffffffd,\n// ----------------------------------------------------------------------------\n// Port size parameters (do not modify)\nparameter W_ADDR              = 32,   // Do not modify\nparameter W_DATA              = 32    // Do not modify\n) (\n\tinput  wire        clk,\n\tinput  wire        rst_n,\n\tinput  wire [31:0] instr_in,\n\toutput reg         instr_is_32bit,\n\toutput reg  [31:0] instr_out,\n\t// If instruction is a non-final uop, need to suppress PC update, and null\n\t// the PC offset in the mepc address in stage 3.\n\toutput wire        instr_out_is_uop,\n\toutput wire        instr_out_is_final_uop,\n\toutput wire        instr_out_uop_no_pc_update,\n\t// Indicate instr_out is a uop from the noninterruptible part of a uop\n\t// sequence. If one uop is noninterruptible, all following uops until the\n\t// end of the sequence are also noninterruptible.\n\toutput wire        instr_out_uop_atomic,\n\t// Current ucode sequence is stalled on downstream execution\n\tinput  wire        instr_out_uop_stall,\n\tinput  wire        instr_out_uop_clear,\n\t// To regnum decoder in frontend\n\toutput wire [3:0]  df_uop_step,\n\toutput reg         invalid\n);\n/*****************************************************************************\\\n|                      Copyright (C) 2021-2022 Luke Wren                      |\n|                     SPDX-License-Identifier: Apache-2.0                     |\n\\*****************************************************************************/\nlocalparam RV_RS1_LSB = 15;\nlocalparam RV_RS1_BITS = 5;\nlocalparam RV_RS2_LSB = 20;\nlocalparam RV_RS2_BITS = 5;\nlocalparam RV_RD_LSB = 7;\nlocalparam RV_RD_BITS = 5;\n// Note: these are preprocessor macros, rather than the usual localparams,\n// because it's quite difficult to get a definitive citation from 1364-2005\n// for whether Z values are propagated through a localparam to a casez.\n// Multiple tools complain about it, so just this once I'll use macros.\n// Base ISA (some of these are Z now)\n// M extension\n// A extension\n// Zba (address generation)\n// Zbb (basic bit manipulation)\n// Zbc (carry-less multiply)\n// Zbs (single-bit manipulation)\n// Zbkb (basic bit manipulation for crypto) (minus those in Zbb)\n// Zbkc is a subset of Zbc.\n// Zbkx (crossbar permutation)\n// Zilsd (load/store pair)\n// Hazard3 custom instructions\n// Xh3bextm (Hazard3 multi-bit extract): multi-bit versions of bext/bexti from Zbs\n// C Extension\n// addi16sp when rd=2:\n// jr if !rs2:\n// jalr if !rs2:\n// Zcb simple additional compressed instructions\n// Zclsd load/store pair instructions\n// Zcmp push/pop instructions\n// Copies provided here with 0 instead of ? so that these can be used to build 32-bit instructions in the decompressor\n// Non-RV32I instructions for Zcb:\n// Non-RV32I instructions for Zclsd:\nlocalparam W_REGADDR = 5;\nlocalparam PASSTHROUGH = ~|EXTENSION_C;\n// Long-register formats: cr, ci, css\n// Short-register formats: ciw, cl, cs, cb, cj\nwire [W_REGADDR-1:0] rd_l  = instr_in[11:7];\nwire [W_REGADDR-1:0] rs1_l = instr_in[11:7];\nwire [W_REGADDR-1:0] rs2_l = instr_in[6:2];\nwire [W_REGADDR-1:0] rd_s  = {2'b01, instr_in[4:2]};\nwire [W_REGADDR-1:0] rs1_s = {2'b01, instr_in[9:7]};\nwire [W_REGADDR-1:0] rs2_s = {2'b01, instr_in[4:2]};\n// Mapping of cx -> x immediate formats (we are *expanding* instructions, not\n// decoding them):\nwire [31:0] imm_ci = {\n\t{7{instr_in[12]}},\n\tinstr_in[6:2],\n\t20'h00000\n};\nwire [31:0] imm_cj = {\n\tinstr_in[12],\n\tinstr_in[8],\n\tinstr_in[10:9],\n\tinstr_in[6],\n\tinstr_in[7],\n\tinstr_in[2],\n\tinstr_in[11],\n\tinstr_in[5:3],\n\t{9{instr_in[12]}},\n\t12'h000\n};\nwire [31:0] imm_cb ={\n\t{4{instr_in[12]}},\n\tinstr_in[6:5],\n\tinstr_in[2],\n\t13'h0000,\n\tinstr_in[11:10],\n\tinstr_in[4:3],\n\tinstr_in[12],\n\t7'h00\n};\nwire [31:0] imm_c_lb = {\n\t10'h0,\n\tinstr_in[5],\n\tinstr_in[6],\n\t20'h00000\n};\nwire [31:0] imm_c_lh = {\n\t10'h000,\n\tinstr_in[5],\n\t1'b0,\n\t20'h00000\n};\nfunction [31:0] rfmt_rd;  input [4:0] rd;  begin rfmt_rd  = {20'h00000, rd, 7'h00};   end endfunction\nfunction [31:0] rfmt_rs1; input [4:0] rs1; begin rfmt_rs1 = {12'h000, rs1, 15'h0000}; end endfunction\nfunction [31:0] rfmt_rs2; input [4:0] rs2; begin rfmt_rs2 = {7'h00, rs2, 20'h00000};  end endfunction\n// ----------------------------------------------------------------------------\n// Push/pop and friends\n// The longest uop sequence is a maximal cm.popretz:\n//\n// - 13x lw                     (counter = 0..12)\n// - 1x addi to set a0 to zero  (counter = 13   ) < atomic section\n// - 1x jalr to jump through ra (counter = 14   ) < atomic section\n// - 1x addi to adjust sp       (counter = 15   ) < atomic section\nwire [3:0] uop_ctr;\nreg  [3:0] uop_ctr_nxt_in_seq;\nreg        in_uop_seq;\nreg        uop_no_pc_update;\nwire zcmp_is_pushpop = instr_in[12];\nwire uop_seq_end      = |EXTENSION_ZCMP && (zcmp_is_pushpop ? uop_ctr == 4'hf : uop_ctr[0]);\nwire uop_atomic       = |EXTENSION_ZCMP && (zcmp_is_pushpop ? uop_ctr >= 4'he : uop_ctr[0]);\nwire [3:0] uop_ctr_nxt =\n\tinstr_out_uop_clear ? 4'h0    :\n\tinstr_out_uop_stall ? uop_ctr : uop_ctr_nxt_in_seq;\nassign instr_out_is_uop = ~(in_uop_seq);\nassign instr_out_is_final_uop = uop_seq_end;\nassign instr_out_uop_atomic = uop_atomic;\nassign instr_out_uop_no_pc_update = uop_no_pc_update;\nassign df_uop_step = uop_ctr;\n// The offset from current sp value to the lowest-addressed saved register, +64.\nwire [3:0] zcmp_rlist = instr_in[7:4];\nwire [3:0] zcmp_n_regs = zcmp_rlist == 4'hf ? 4'hd : zcmp_rlist - 4'h3;\nwire       zcmp_rlist_invalid = zcmp_rlist < 4'h4 || (|EXTENSION_E && zcmp_rlist > 4'h6);\nwire [11:0] zcmp_stack_adj_base =\n\tzcmp_rlist == 4'hf ? 12'h040 :\n\tzcmp_rlist >= 4'hc ? 12'h030 :\n\tzcmp_rlist >= 4'h8 ? 12'h020 : 12'h010;\nwire [11:0] zcmp_stack_adj = zcmp_stack_adj_base + {6'h00, instr_in[3:2], 4'h0};\n// Note we perform all load/stores before moving the stack pointer.\nwire [11:0] zcmp_stack_lw_offset = -{6'h00, {zcmp_n_regs - uop_ctr}, 2'h0} + zcmp_stack_adj;\nwire [11:0] zcmp_stack_sw_offset = -{6'h00, {zcmp_n_regs - uop_ctr}, 2'h0};\nwire [4:0] zcmp_ls_reg =\n\tuop_ctr == 4'h0 ? 5'd01 : // ra\n\tuop_ctr == 4'h1 ? 5'd08 : // s0\n\tuop_ctr == 4'h2 ? 5'd09 : // s1\n\t5'd15 + {1'b0, uop_ctr};  // s2-s11 (s2 == x18)\nwire [31:0] zcmp_push_sw_instr = 32'b00000000000000000010000000100011 | rfmt_rs1(5'd2) | rfmt_rs2(zcmp_ls_reg) | {\n\tzcmp_stack_sw_offset[11:5], 13'h0000, zcmp_stack_sw_offset[4:0], 7'h00\n};\nwire [31:0] zcmp_pop_lw_instr = 32'b00000000000000000010000000000011 | rfmt_rd(zcmp_ls_reg) | rfmt_rs1(5'd2)| {\n\tzcmp_stack_lw_offset[11:0], 20'h00000\n};\nwire [31:0] zcmp_push_stack_adj_instr = 32'b00000000000000000000000000010011 | rfmt_rd(5'd2) | rfmt_rs1(5'd2) | {\n\t-zcmp_stack_adj,\n\t20'h00000\n};\nwire [31:0] zcmp_pop_stack_adj_instr = 32'b00000000000000000000000000010011 | rfmt_rd(5'd2) | rfmt_rs1(5'd2) | {\n\tzcmp_stack_adj,\n\t20'h00000\n};\nwire [4:0] zcmp_sa01_r1s = {|instr_in[9:8], ~|instr_in[9:8], instr_in[9:7]};\nwire [4:0] zcmp_sa01_r2s = {|instr_in[4:3], ~|instr_in[4:3], instr_in[4:2]};\nwire       zcmp_sa01_invalid = |EXTENSION_E && |{instr_in[9:8], instr_in[4:3]};\n// ----------------------------------------------------------------------------\ngenerate\nif (PASSTHROUGH) begin: instr_passthrough\n\talways @ (*) begin\n\t\tinstr_is_32bit = 1'b1;\n\t\tinstr_out = instr_in;\n\t\tinvalid = 1'b0;\n\tend\nend else begin: instr_decompress\n\talways @ (*) begin\n\t\tif (instr_in[1:0] == 2'b11) begin\n\t\t\tinstr_is_32bit = 1'b1;\n\t\t\tinstr_out = instr_in;\n\t\t\tinvalid = 1'b0;\n\t\t\tin_uop_seq = 1'b0;\n\t\t\tuop_no_pc_update = 1'b0;\n\t\t\tuop_ctr_nxt_in_seq = uop_ctr;\n\t\tend else begin\n\t\t\tinstr_is_32bit = 1'b0;\n\t\t\tinstr_out = 32'd0;\n\t\t\tinvalid = 1'b0;\n\t\t\tin_uop_seq = 1'b0;\n\t\t\tuop_no_pc_update = 1'b0;\n\t\t\tuop_ctr_nxt_in_seq = uop_ctr;\n\t\t\tcasez (instr_in[15:0])\n\t\t\t16'b000???????????00: begin\n\t\t\t\tinstr_out = 32'b00000000000000000000000000010011 | rfmt_rd(rd_s) | rfmt_rs1(5'd2)\n\t\t\t\t\t| {2'h0, instr_in[10:7], instr_in[12:11], instr_in[5], instr_in[6], 2'b00, 20'h00000};\n\t\t\t\tinvalid   = ~|instr_in[12:2]; // Always-invalid all-zeroes instruction\n\t\t\tend\n\t\t\t16'b010???????????00:   instr_out = 32'b00000000000000000010000000000011 | rfmt_rd(rd_s) | rfmt_rs1(rs1_s)\n\t\t\t\t| {5'h00, instr_in[5], instr_in[12:10], instr_in[6], 2'b00, 20'h00000};\n\t\t\t16'b110???????????00:   instr_out = 32'b00000000000000000010000000100011 | rfmt_rs2(rs2_s) | rfmt_rs1(rs1_s)\n\t\t\t\t| {5'h00, instr_in[5], instr_in[12], 13'h0000, instr_in[11:10], instr_in[6], 2'b00, 7'h00};\n\t\t\t16'b000???????????01: instr_out = 32'b00000000000000000000000000010011 | rfmt_rd(rd_l) | rfmt_rs1(rs1_l) | imm_ci;\n\t\t\t16'b001???????????01:  instr_out = 32'b00000000000000000000000001101111  | rfmt_rd(5'd1) | imm_cj;\n\t\t\t16'b101???????????01:    instr_out = 32'b00000000000000000000000001101111  | rfmt_rd(5'd0) | imm_cj;\n\t\t\t16'b010???????????01:   instr_out = 32'b00000000000000000000000000010011 | rfmt_rd(rd_l) | imm_ci;\n\t\t\t16'b011???????????01: begin\n\t\t\t\tif (rd_l == 5'd2) begin\n\t\t\t\t\t// addi16sp\n\t\t\t\t\tinstr_out = 32'b00000000000000000000000000010011 | rfmt_rd(5'd2) | rfmt_rs1(5'd2) |\n\t\t\t\t\t\t{{3{instr_in[12]}}, instr_in[4:3], instr_in[5], instr_in[2], instr_in[6], 24'h000000};\n\t\t\t\tend else begin\n\t\t\t\t\tinstr_out = 32'b00000000000000000000000000110111 | rfmt_rd(rd_l) | {{15{instr_in[12]}}, instr_in[6:2], 12'h000};\n\t\t\t\tend\n\t\t\t\tinvalid = ~|{instr_in[12], instr_in[6:2]}; // RESERVED if imm == 0\n\t\t\tend\n\t\t\t16'b0000??????????10: instr_out = 32'b00000000000000000001000000010011 | rfmt_rd(rs1_l) | rfmt_rs1(rs1_l) | imm_ci;\n\t\t\t16'b100001????????01: instr_out = 32'b01000000000000000101000000010011 | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s) | imm_ci;\n\t\t\t16'b100000????????01: instr_out = 32'b00000000000000000101000000010011 | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s) | imm_ci;\n\t\t\t16'b100?10????????01: instr_out = 32'b00000000000000000111000000010011 | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s) | imm_ci;\n\t\t\t16'b100011???11???01:  instr_out = 32'b00000000000000000111000000110011  | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s) | rfmt_rs2(rs2_s);\n\t\t\t16'b100011???10???01:   instr_out = 32'b00000000000000000110000000110011   | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s) | rfmt_rs2(rs2_s);\n\t\t\t16'b100011???01???01:  instr_out = 32'b00000000000000000100000000110011  | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s) | rfmt_rs2(rs2_s);\n\t\t\t16'b100011???00???01:  instr_out = 32'b01000000000000000000000000110011  | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s) | rfmt_rs2(rs2_s);\n\t\t\t16'b1001??????????10: begin\n\t\t\t\tif (|rs2_l) begin\n\t\t\t\t\tinstr_out = 32'b00000000000000000000000000110011 | rfmt_rd(rd_l) | rfmt_rs1(rs1_l) | rfmt_rs2(rs2_l);\n\t\t\t\tend else if (|rs1_l) begin // jalr\n\t\t\t\t\tinstr_out = 32'b00000000000000000000000001100111 | rfmt_rd(5'd1) | rfmt_rs1(rs1_l);\n\t\t\t\tend else begin // ebreak\n\t\t\t\t\tinstr_out = 32'b00000000000100000000000001110011;\n\t\t\t\tend\n\t\t\tend\n\t\t\t16'b1000??????????10: begin\n\t\t\t\tif (|rs2_l) begin // mv\n\t\t\t\t\tinstr_out = 32'b00000000000000000000000000110011 | rfmt_rd(rd_l) | rfmt_rs2(rs2_l);\n\t\t\t\tend else begin // jr\n\t\t\t\t\tinstr_out = 32'b00000000000000000000000001100111 | rfmt_rs1(rs1_l);\n\t\t\t\t\tinvalid = ~|rs1_l; // RESERVED\n\t\t\t\tend\n\t\t\tend\n\t\t\t16'b010???????????10: begin\n\t\t\t\tinstr_out = 32'b00000000000000000010000000000011 | rfmt_rd(rd_l) | rfmt_rs1(5'd2) |\n\t\t\t\t\t{4'h0, instr_in[3:2], instr_in[12], instr_in[6:4], 2'b00, 20'h00000};\n\t\t\t\tinvalid = ~|rd_l; // RESERVED\n\t\t\tend\n\t\t\t16'b110???????????10:    instr_out = 32'b00000000000000000010000000100011 | rfmt_rs2(rs2_l) | rfmt_rs1(5'd2)\n\t\t\t\t| {4'h0, instr_in[8:7], instr_in[12], 13'h0000, instr_in[11:9], 2'b00, 7'h00};\n\t\t\t16'b110???????????01:     instr_out = 32'b00000000000000000000000001100011 | rfmt_rs1(rs1_s) | imm_cb;\n\t\t\t16'b111???????????01:     instr_out = 32'b00000000000000000001000001100011 | rfmt_rs1(rs1_s) | imm_cb;\n\t\t\t// Optional Zcb instructions:\n\t\t\t16'b100000????????00: begin\n\t\t\t\tinstr_out = 32'b00000000000000000100000000000011    | rfmt_rd(rd_s)  | rfmt_rs1(rs1_s) | imm_c_lb;\n\t\t\t\tinvalid = ~|EXTENSION_ZCB;\n\t\t\tend\n\t\t\t16'b100001???0????00: begin\n\t\t\t\tinstr_out = 32'b00000000000000000101000000000011    | rfmt_rd(rd_s)  | rfmt_rs1(rs1_s) | imm_c_lh;\n\t\t\t\tinvalid = ~|EXTENSION_ZCB;\n\t\t\tend\n\t\t\t16'b100001???1????00: begin\n\t\t\t\tinstr_out = 32'b00000000000000000001000000000011     | rfmt_rd(rd_s)  | rfmt_rs1(rs1_s) | imm_c_lh;\n\t\t\t\tinvalid = ~|EXTENSION_ZCB;\n\t\t\tend\n\t\t\t16'b100010????????00: begin\n\t\t\t\tinstr_out = 32'b00000000000000000000000000100011     | rfmt_rs2(rd_s) | rfmt_rs1(rs1_s) | imm_c_lb >> 13;\n\t\t\t\tinvalid = ~|EXTENSION_ZCB;\n\t\t\tend\n\t\t\t16'b100011???0????00: begin\n\t\t\t\tinstr_out = 32'b00000000000000000001000000100011     | rfmt_rs2(rd_s) | rfmt_rs1(rs1_s) | imm_c_lh >> 13;\n\t\t\t\tinvalid = ~|EXTENSION_ZCB;\n\t\t\tend\n\t\t\t16'b100111???1100001: begin\n\t\t\t\tinstr_out = 32'b00000000000000000111000000010011   | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s) | 32'h0ff00000;\n\t\t\t\tinvalid = ~|EXTENSION_ZCB;\n\t\t\tend\n\t\t\t16'b100111???1100101: begin\n\t\t\t\tinstr_out = 32'b01100000010000000001000000010011 | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s);\n\t\t\t\tinvalid = ~|EXTENSION_ZCB || ~|EXTENSION_ZBB;\n\t\t\tend\n\t\t\t16'b100111???1101001: begin\n\t\t\t\tinstr_out = 32'b00001000000000000100000000110011 | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s);\n\t\t\t\tinvalid = ~|EXTENSION_ZCB || ~|EXTENSION_ZBB;\n\t\t\tend\n\t\t\t16'b100111???1101101: begin\n\t\t\t\tinstr_out = 32'b01100000010100000001000000010011 | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s);\n\t\t\t\tinvalid = ~|EXTENSION_ZCB || ~|EXTENSION_ZBB;\n\t\t\tend\n\t\t\t16'b100111???1110101: begin\n\t\t\t\tinstr_out = 32'b00000000000000000100000000010011   | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s) | 32'hfff00000;\n\t\t\t\tinvalid = ~|EXTENSION_ZCB;\n\t\t\tend\n\t\t\t16'b100111???10???01: begin\n\t\t\t\tinstr_out = 32'b00000010000000000000000000110011    | rfmt_rd(rs1_s) | rfmt_rs1(rs1_s) | rfmt_rs2(rs2_s);\n\t\t\t\tinvalid = ~|EXTENSION_ZCB || ~|EXTENSION_M;\n\t\t\tend\n\t\t\t// Optional Zclsd instructions:\n\t\t\t16'b011??????????000: begin\n\t\t\t\tinstr_out = 32'b00000000000000000011000000000011 | rfmt_rd(rd_s) | rfmt_rs1(rs1_s)\n\t\t\t\t\t| {4'h0, instr_in[6:5], instr_in[12:10], 3'b000, 20'h00000};\n\t\t\t\tinvalid = ~|EXTENSION_ZILSD || ~|EXTENSION_ZCLSD;\n\t\t\tend\n\t\t\t16'b111??????????000: begin\n\t\t\t\tinstr_out = 32'b00000000000000000011000000100011 | rfmt_rs2(rs2_s) | rfmt_rs1(rs1_s)\n\t\t\t\t\t| {4'h0, instr_in[6:5], instr_in[12], 13'h0000, instr_in[11:10], 3'b000, 7'h00};\n\t\t\t\tinvalid = ~|EXTENSION_ZILSD || ~|EXTENSION_ZCLSD;\n\t\t\tend\n\t\t\t16'b011?????0?????10: begin\n\t\t\t\tinstr_out = 32'b00000000000000000011000000000011 | rfmt_rd(rd_l) | rfmt_rs1(5'd2) |\n\t\t\t\t\t{3'h0, instr_in[4:2], instr_in[12], instr_in[6:5], 3'b000, 20'h00000};\n\t\t\t\tinvalid = ~|EXTENSION_ZILSD || ~|EXTENSION_ZCLSD || ~|rd_l; // RESERVED\n\t\t\tend\n\t\t\t16'b111??????????010: begin\n\t\t\t\tinstr_out = 32'b00000000000000000011000000100011 | rfmt_rs2(rs2_l) | rfmt_rs1(5'd2)\n\t\t\t\t\t| {3'h0, instr_in[9:7], instr_in[12], 13'h0000, instr_in[11:10], 3'b000, 7'h00};\n\t\t\t\tinvalid = ~|EXTENSION_ZILSD || ~|EXTENSION_ZCLSD;\n\t\t\tend\n\t\t\t// Optional Zcmp instructions:\n\t\t\t16'b10111000??????10: if (~|EXTENSION_ZCMP || zcmp_rlist_invalid) begin\n\t\t\t\tinvalid = 1'b1;\n\t\t\tend else if (uop_ctr == 4'hf) begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = 4'h0;\n\t\t\t\tinstr_out = zcmp_push_stack_adj_instr;\n\t\t\tend else begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = uop_ctr + 4'h1;\n\t\t\t\tinstr_out = zcmp_push_sw_instr;\n\t\t\t\tuop_no_pc_update = 1'b1;\n\t\t\t\tif (uop_ctr_nxt_in_seq == zcmp_n_regs) begin\n\t\t\t\t\tuop_ctr_nxt_in_seq = 4'hf;\n\t\t\t\tend\n\t\t\tend\n\t\t\t16'b10111010??????10: if (~|EXTENSION_ZCMP || zcmp_rlist_invalid) begin\n\t\t\t\tinvalid = 1'b1;\n\t\t\tend else if (uop_ctr == 4'hf) begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = 4'h0;\n\t\t\t\tinstr_out = zcmp_pop_stack_adj_instr;\n\t\t\tend else begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = uop_ctr + 4'h1;\n\t\t\t\tuop_no_pc_update = 1'b1;\n\t\t\t\tinstr_out = zcmp_pop_lw_instr;\n\t\t\t\tif (uop_ctr_nxt_in_seq == zcmp_n_regs) begin\n\t\t\t\t\tuop_ctr_nxt_in_seq = 4'hf;\n\t\t\t\tend\n\t\t\tend\n\t\t\t16'b10111110??????10: if (~|EXTENSION_ZCMP || zcmp_rlist_invalid) begin\n\t\t\t\tinvalid = 1'b1;\n\t\t\tend else if (uop_ctr == 4'he) begin\n\t\t\t\t// Note although this is only the first instruction in the uninterruptible sequence,\n\t\t\t\t// we mark this instruction as uninterruptible: there is some special case logic to\n\t\t\t\t// allow this jump to execute without flushing the final stack adjust uop, which can\n\t\t\t\t// cause the wrong exception PC to be sampled if this uop is interrupted.\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = uop_ctr + 4'h1;\n\t\t\t\tinstr_out = 32'b00000000000000000000000001100111 | rfmt_rs1(5'd1);\n\t\t\tend else if (uop_ctr == 4'hf) begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = 4'h0;\n\t\t\t\tuop_no_pc_update = 1'b1;\n\t\t\t\tinstr_out = zcmp_pop_stack_adj_instr;\n\t\t\tend else begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = uop_ctr + 4'h1;\n\t\t\t\tinstr_out = zcmp_pop_lw_instr;\n\t\t\t\tuop_no_pc_update = 1'b1;\n\t\t\t\tif (uop_ctr_nxt_in_seq == zcmp_n_regs) begin\n\t\t\t\t\tuop_ctr_nxt_in_seq = 4'he;\n\t\t\t\tend\n\t\t\tend\n\t\t\t16'b10111100??????10: if (~|EXTENSION_ZCMP || zcmp_rlist_invalid) begin\n\t\t\t\tinvalid = 1'b1;\n\t\t\tend else if (uop_ctr == 4'hd) begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = uop_ctr + 4'h1;\n\t\t\t\tuop_no_pc_update = 1'b1;\n\t\t\t\tinstr_out = 32'b00000000000000000000000000010011 | rfmt_rd(5'd10); // li a0, 0\n\t\t\tend else if (uop_ctr == 4'he) begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = uop_ctr + 4'h1;\n\t\t\t\tinstr_out = 32'b00000000000000000000000001100111 | rfmt_rs1(5'd1);\n\t\t\tend else if (uop_ctr == 4'hf) begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = 4'h0;\n\t\t\t\tuop_no_pc_update = 1'b1;\n\t\t\t\tinstr_out = zcmp_pop_stack_adj_instr;\n\t\t\tend else begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = uop_ctr + 4'h1;\n\t\t\t\tuop_no_pc_update = 1'b1;\n\t\t\t\tinstr_out = zcmp_pop_lw_instr;\n\t\t\t\tif (uop_ctr_nxt_in_seq == zcmp_n_regs) begin\n\t\t\t\t\tuop_ctr_nxt_in_seq = 4'hd;\n\t\t\t\tend\n\t\t\tend\n\t\t\t16'b101011???01???10: if (~|EXTENSION_ZCMP || zcmp_sa01_invalid) begin\n\t\t\t\tinvalid = 1'b1;\n\t\t\tend else if (uop_ctr == 4'h0) begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = uop_ctr + 4'h1;\n\t\t\t\tuop_no_pc_update = 1'b1;\n\t\t\t\tinstr_out = 32'b00000000000000000000000000010011 | rfmt_rd(zcmp_sa01_r1s) | rfmt_rs1(5'd10);\n\t\t\tend else begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = 4'h0;\n\t\t\t\tinstr_out = 32'b00000000000000000000000000010011 | rfmt_rd(zcmp_sa01_r2s) | rfmt_rs1(5'd11);\n\t\t\tend\n\t\t\t16'b101011???11???10: if (~|EXTENSION_ZCMP || zcmp_sa01_invalid) begin\n\t\t\t\tinvalid = 1'b1;\n\t\t\tend else if (uop_ctr == 4'h0) begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = uop_ctr + 4'h1;\n\t\t\t\tuop_no_pc_update = 1'b1;\n\t\t\t\tinstr_out = 32'b00000000000000000000000000010011 | rfmt_rd(5'd10) | rfmt_rs1(zcmp_sa01_r1s);\n\t\t\tend else begin\n\t\t\t\tin_uop_seq = 1'b1;\n\t\t\t\tuop_ctr_nxt_in_seq = 4'h0;\n\t\t\t\tinstr_out = 32'b00000000000000000000000000010011 | rfmt_rd(5'd11) | rfmt_rs1(zcmp_sa01_r2s);\n\t\t\tend\n\t\t\tdefault: invalid = 1'b1;\n\t\t\tendcase\n\t\tend\n\tend\nend\nendgenerate\ngenerate\nif (EXTENSION_ZCMP) begin: have_uop_ctr\n\treg [3:0] uop_ctr_r;\n\tassign uop_ctr = uop_ctr_r;\n\talways @ (posedge clk or negedge rst_n) begin\n\t\tif (!rst_n) begin\n\t\t\tuop_ctr_r <= 4'h0;\n\t\tend else begin\n\t\t\tuop_ctr_r <= uop_ctr_nxt;\n\t\tend\n\tend\nend else begin: no_uop_ctr\n\tassign uop_ctr = 4'h0;\nend\nendgenerate\nendmodule\n",
+    "method": "single_output_assignment_rhs_by_syntax_byte_range",
+    "rhs_byte_start": 16613,
+    "rhs_byte_end": 16623,
+    "original_source_sha256": "c34a4b002c5fa28e2b263c4c39d944a5605534f138438cb98d6ad170d6e03e42",
+    "mutated_source_sha256": "d3fbc6ecd3a538b800483c826995efa01e2315a09f816f7b55ad8e8820c348d7"
+  },
+  "output_bits": 42,
+  "scope": {
+    "hardware": "Every primary output of the frozen top under retained default parameters",
+    "inputs": "All defined inputs; no added input, reset or traffic assumptions",
+    "state": "Stateless; retained state is rejected rather than abstracted",
+    "definedness": "Both exact RTL models must have defined outputs for every source input",
+    "proof": "Unbounded complete-output equivalence using Yosys and Conformal",
+    "submission": "Actual complete submitted RTL under the frozen task macro configuration"
+  },
+  "control_evidence": {
+    "both_tools_control_pairs_verified": true,
+    "output_domain_reviewed": true,
+    "source_control_receipt_sha256": {
+      "open_source_reference": "89169b2b6d6f425d64f8d6577ef025c782375341743e2c00929734f702f9ea1d",
+      "open_source_equivalent": "b9f1766c4c4246cfc4bab9c66f829b32e8134446127189a01d853d55dccff302",
+      "open_source_faulty": "3df4445bd873fb1597c9579221dc696405bda477c6593db6c81d75e9e0867036",
+      "commercial_reference": "785cb13127c40a09e666b2b358ab090f7cbdf591207b039b08e0f0f6c7072344",
+      "commercial_equivalent": "2f38fbbbc98afb4178bfdcabb81a9cbd735c4c1ebdd5a776b524532db4a86059",
+      "commercial_faulty": "93d3b9917c97e129cb97c823b3451c42c2eb356d87229f3a98703ef61d70c423"
+    }
+  },
+  "files": {
+    "artifacts.py": {
+      "sha256": "5737a128d474a8d0ba0b24acfcdf3c52a870b57c4a9517e990a0c899312e2777",
+      "size": 13141
+    },
+    "control_reference.sv": {
+      "sha256": "c34a4b002c5fa28e2b263c4c39d944a5605534f138438cb98d6ad170d6e03e42",
+      "size": 30502
+    },
+    "formal_support/check_sequential_startup.py": {
+      "sha256": "3d3326bd45ec8afe2c6924677f5a592c7a950e23b5234ad736bd86510d5d1307",
+      "size": 3672
+    },
+    "formal_support/commercial_log_classifier.py": {
+      "sha256": "56a44f39f6dc035b043b4fbc7ef5777492fe1d88fe83d927201b52de9cde8e2e",
+      "size": 2291
+    },
+    "formal_support/native_initial_literals.py": {
+      "sha256": "1b4ba47ce78abdb337a88ef16ebe0f1f841a5ad21cc10ad045f598c3e8591e64",
+      "size": 874
+    },
+    "formal_support/replay_event_transition_native.py": {
+      "sha256": "e0d19cfe2b573e280a5887a52de7804c67da6d6cb1cc3936c043278bf807b3f6",
+      "size": 3658
+    },
+    "formal_support/replay_unconstrained_event_native.py": {
+      "sha256": "4634f53da014c79a6fcfb64197f8733edf27023e4c06e70d516fde39ce43e115",
+      "size": 9422
+    },
+    "formal_support/run_checked_sec.py": {
+      "sha256": "875ec2745364a949378782f1a5afaffa6cec1f95ebdb998b78fd7e280bb9a2af",
+      "size": 3551
+    },
+    "formal_support/run_event_sec.py": {
+      "sha256": "41ae08edd657fab7af496cbd2749ce0945befb8d57c76beb9e3da6d107051cee",
+      "size": 7041
+    },
+    "formal_support/run_event_transition_sec.py": {
+      "sha256": "6aae29ff61918e00adc93797322aab56f444ee2cc13a2381a4a37ee55e0eecc4",
+      "size": 14259
+    },
+    "formal_support/run_reset_sec.py": {
+      "sha256": "a669bfb9410e1f5f53e24001055827028db0bd47154af6ce313185b7d3733ad6",
+      "size": 9224
+    },
+    "formal_support/run_state_correspondence_sec.py": {
+      "sha256": "1b36664e372287adb8ce7c9d19b1a6bdbc1a3e16a06218527787b29287f5d0e0",
+      "size": 13881
+    },
+    "formal_support/run_unconstrained_event_sec.py": {
+      "sha256": "2b8773b901e9c6647c17395b46d0a1a48db1387354b5e34de22d3d0233fd0bfe",
+      "size": 13558
+    },
+    "formal_support/sec_output_coverage.py": {
+      "sha256": "537e71a40e37569f71ff8de08edc64d004030ecba4cdfeb0098786d05903e9f0",
+      "size": 2545
+    },
+    "formal_support/validate_native_state_domain.py": {
+      "sha256": "1c42eb517ec617444aa4c75b4fb05d130e17e660afacdf1f67ae3ff5e25bb9ac",
+      "size": 2201
+    },
+    "issue_edits.py": {
+      "sha256": "3df45de669be25a9fe0be1870080d539d162ddd6b141d0d179f64a2337623eab",
+      "size": 8325
+    },
+    "issue_preservation.py": {
+      "sha256": "ed3aa6d76bce1ec86274b851ee270d2d35be002304929e20ea72aac532bb0d37",
+      "size": 25001
+    },
+    "module_event.py": {
+      "sha256": "f4d3cf183cadf22459b7b3dcde6fdcd458a3a3f75efaa294a42b1f40097ef1d6",
+      "size": 6691
+    },
+    "module_formal.py": {
+      "sha256": "751759a85a7512fabcbc5ef154517d824a947c5465159fcba3be632423f3abe7",
+      "size": 15439
+    },
+    "module_observable.py": {
+      "sha256": "72a2a8816811be404f6bca7771261f8692b2a9a88a4a22f717deef6aa14fdda9",
+      "size": 9619
+    },
+    "module_refinement.py": {
+      "sha256": "6287868b428408e28fd97411bec1d85141c261e605aeb7b9b02efb5c3a585190",
+      "size": 11082
+    },
+    "module_sequential.py": {
+      "sha256": "1d5aab183ca16e581d10535f7b2a2b6ab5b5ba8ad38f588b50d712cd8d21a926",
+      "size": 10633
+    },
+    "reference.v": {
+      "sha256": "64666111f2a62ad25177f1b78e48009b130c3c07b47e924e68eccdfc31b01431",
+      "size": 30907
+    }
+  }
+}

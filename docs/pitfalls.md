@@ -314,6 +314,12 @@ Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也�
 | RTL-BenchLS 評估器回 `status: hold` / `FileNotFoundError: '/nonexistent'` | 評分器只檢查 `--slang-plugin` 路徑**存在**,實際由 `yosys -m <外掛>` 載入;我們的 yosys v0.71 內建 `read_slang` | 給一個存在的空檔當 placeholder,並以 shim 濾掉 `-m <path>`(其餘參數原樣轉呼 yosys)|
 | 官方 `evaluation.json` 的指令用 `eval` / `subprocess` 跑成 `p: command not found` | `commands` 有**兩種形態**:部分套件是 argv 清單、部分是整行字串;把字串當清單迭代就會逐字元拆開 | 一律 `shlex.split` 處理字串形態;`$RTL_BENCHLS_SLANG_PLUGIN` 以環境變數代入,不經 shell |
 | 上游評估器回 `inconclusive: The reviewed event program uses Icarus 12.0` | 版本硬釘(`:ivl_version "12.0 (stable)"`),不是我們的 13.0 | 該路線的題不收並留痕;不為了單一 benchmark 並存第二套 iverilog |
+| 既有題 `sky130/gcd-floorplan` 的三閘恆過、`wns=max` | `orfs-sky130.sh` 從 `6_finish.rpt` 取 WNS 用 `$2`,但報告格式是 `wns max -1.39`($2 = 字串 "max");判式 `w+0>=0` 把 "max" 當 0 → 第三閘從未真正檢查(假綠,自 AB3 落地以來)| 取 `$3` 並先驗「是數值」再判;修正後真實 WNS = −1.55 → 參考解 FAIL → 題目自帶 SDC 由 1.1 ns 放寬到 3.0 ns(本工具鏈上 IO 路徑在 1.1 ns 無解,旋鈕掃描 20+ 配置皆 ≤ −1.3),重驗正控 PASS / 負控 FAIL。**任何「數值字串 + awk 算術」的判定都要先驗型別** |
+| 續建 / `ONLY=orfs` 後 stage 出現 `share/orfs/flow/flow/`(巢狀副本) | `cp -Rp src/flow dest/flow` 在目的已存在時複製成 dest/flow/flow(與 ibex 段同一個 cp 行為,檔內本有註記但主複製沒套用)| `cp -Rp src/flow/. dest/flow/`(合併式;不清空目的 — platforms/sky130hd 佈在同一棵樹下)|
+| ORFS 旋鈕掃描到一半無聲中止,只留前 N 列 | sweep 腳本 `source builder/common.sh` 後 `make` 失敗回非零 → `set -e` 殺掉整個迴圈(同一輪第三次踩)| 期望會失敗的指令後 `set +e` 或 `\|\| true`;掃描類腳本結尾必印 DONE 標記,沒看到就不算跑完 |
+| 自訂 SDC 覆蓋沒生效(換了時脈週期,slack 一模一樣) | 組裝 config 時先寫自己的 `SDC_FILE`,之後才 `cat` 上游 config.mk → 被上游蓋掉 | 覆蓋行一律放在上游 config 之後(末行勝);改了輸入要確認「輸出有變」才算生效 |
+| 追蹤式修剪漏檔:`The reviewed declaration evaluator or its file membership changed` | 只攔 `verify_asset` / `safe_path`,評分器還直接開 `*_approved_packages.json`、`evaluation/assets/*`、`release.json` | 以 **audit hook**(`sys.addaudithook` 的 `open` 事件)記子程序實際開啟的檔,連評分指令本身也追 |
+| 追蹤啟動器靜默失敗,修剪「成功」但其實沒追到東西 | 內嵌的 python 程式碼字串裡 `\n` 被寫成真的換行 → 子程序 SyntaxError;輸出被導到 DEVNULL | 內嵌程式碼放進模組後 `compile()` 一次;追蹤後斷言「記到的檔數 > 0」,子程序 rc 非零要報錯不要吞 |
 | 子代理做到一半消失 | provider 5 小時用量上限;4 個併發也會撞限流 | 主 session 接手(不要原地重派);併發 ≤ 2;報告先落盤 |
 
 
@@ -321,3 +327,7 @@ Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也�
 1. 新增組件前先 `grep -rn "python3\|pkg-config\|ZLIB\|Boost" <src>/CMakeLists.txt <src>/configure.ac` — 上游對系統標頭的隱性依賴幾乎都在這幾個關鍵字附近。
 2. 凡是「macOS 過、Linux 掛」的標頭/連結錯誤,優先懷疑 **SDK 蒙混**(macOS SDK 自帶 zlib/tcl 等標頭),直接補 vendored 路徑,不要賭平台。
 3. 兩平台的 regression baseline 分開記錄(`docs/regression-baseline-<os>-<arch>.md`),SKIP 要帶理由,FAIL 0 秒幾乎都是 harness bug 不是工具 bug。
+| RTL-BenchLS 官方結果檔形態不一:有的只有 `benchmark_score`(且是字串 `'1'`)沒有 `status` → 判成 HARNESS;`status: invalid_submission`(空殼交付)也被歸 HARNESS | verifier 原本硬要 `status == 'scored'` 才讀分;`invalid_submission` 是交付不合法(agent 的問題) | 以分數 / `behavior_preservation` / proof status 為準;`invalid_submission` → FAIL;`status: hold`(評分器自己「證明未完成 / 沒有 checked witness」)才是 HARNESS,且這種題連官方負控都判不出 → fail-closed 進動態拒收表(`rtlbenchls_transcribe.py selftest`)|
+| ab.py 跑 verifier 報 `private/case.json 無法讀取:rundir/private/…`;同時 agent 沙箱多出一個私有檔 | task.yaml 的 `srcs` 是「給 agent 自檢用的依賴」(ab.py 會複製進 rundir `deps/`),不是餵 verifier 的通道;verifier 殼又從 `AB_DUTS`(rundir 內)反推 taskpack 目錄 | 私有評分檔一律走 `tb:` 欄(ab.py 以唯讀絕對路徑 `AB_TB` 傳入,不進 agent 視野),殼由 `AB_TB` 的目錄反推 taskpack;`srcs` 留空 |
+| `make_rtlbenchls_taskpack.sh check` 報「只在現有 fixture:…/selftest/starter.v」 | 重驗腳本把起始檔寫進 pack 樹(轉錄器不產這個檔) | 任何自檢 / 重驗腳本只寫暫存目錄,絕不寫 `taskpack/`;check 就是這類污染的閘 |
+| verify 新閘「負控必 FAIL」永遠紅 | verifier 判 FAIL 時離開碼 = 1,閘寫成 `cmd > log && grep -q "^FAIL" log` 被 `&&` 短路 | 預期非零離開碼的指令先落檔,再對檔案判定(同鐵則 5 的 pipefail 模式);閘本身也要有「壞掉時會紅」的自證 — 這裡是先全量 verify 抓到 |

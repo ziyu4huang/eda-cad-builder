@@ -1,0 +1,360 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "browser_id": "1.1-00747",
+  "case_id": "t1.1.module.c261b2a4ec9b2a1509a4",
+  "task_id": "1.1",
+  "top": "emesh_rdalign",
+  "proof_mode": "complete_event_transition_sec",
+  "output_bits": 64,
+  "ports": {
+    "data_out": {
+      "direction": "output",
+      "bits": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ]
+    },
+    "addr": {
+      "direction": "input",
+      "bits": [
+        0,
+        1,
+        2
+      ]
+    },
+    "datamode": {
+      "direction": "input",
+      "bits": [
+        0,
+        1
+      ]
+    },
+    "data_in": {
+      "direction": "input",
+      "bits": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63
+      ]
+    }
+  },
+  "port_shapes": {
+    "data_out": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[63:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "addr": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[2:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "datamode": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[1:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "data_in": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[63:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "data_out": "[63:0]",
+    "addr": "[2:0]",
+    "datamode": "[1:0]",
+    "data_in": "[63:0]"
+  },
+  "preprocessor_version": "11.0.0",
+  "source_binding": {
+    "source_asset": "benchmark/assets/3ee52f7cf91188d009ca7441ea2bd0594cb1fbaa3cb76b30a9cc2997028544aa.txt",
+    "source_sha256": "3ee52f7cf91188d009ca7441ea2bd0594cb1fbaa3cb76b30a9cc2997028544aa"
+  },
+  "scope": {
+    "hardware": "The original module and complete public interface.",
+    "verification": "Complete four-state pin behavior after input propagation at the original defaults."
+  },
+  "event_contract": {
+    "profile": "complete_event_transition_sec_v1",
+    "source_state_bits": 0,
+    "reset_assumptions": [],
+    "clock_constraints": []
+  },
+  "source_event": {
+    "controls": {
+      "positive": "reference.v",
+      "negative": "controls/faulty.v"
+    },
+    "closed_stateless": {
+      "reference_file": "reference.v",
+      "four_state": true,
+      "unused_declarations": {},
+      "combinational_processes": true
+    },
+    "commercial_controls": {
+      "987ebefed6e3ccc75a55bae736d9e4e4670a0110cb5bdd5aa6963d1bfba8f4c4": {
+        "role": "equivalent",
+        "verdict": "equivalent",
+        "identity": "observable_0ea448a0ae9be5ae",
+        "strict_closure": true,
+        "raw_receipt_sha256": "f7bcb45d9abe908972b8b592b984a4347d6e5a725135421baf8d87b10919a668",
+        "transcript_sha256": "1b3ca571feff7fbe3d923c36fa917a398204a9f5a3240a0c6a2a7bf0389d6a1b",
+        "fixture_sha256": "0ea448a0ae9be5ae9f2c4469cedc1bed34545bcef056b00e24d33047c0c275b5",
+        "closure_sha256": "3bea0d9019d2502c9d9a6db9dc2f3653bd1dfdb84a5d3e5f74c16a41d98fb8ff"
+      },
+      "236233cac29575adff0f7fe12d49ef7a14286e180f44e9d53b5fc9f60c3de32c": {
+        "role": "fault_first",
+        "verdict": "non_equivalent",
+        "identity": "observable_f96d0e972fd7d7ff",
+        "strict_closure": true,
+        "raw_receipt_sha256": "98c3d9994735fb0796d01a7a081a604087b9e0a660411bda9990737c43dc9806",
+        "transcript_sha256": "81b9ac271cefaa3d45230e42dfa39fd60006b2e50918e7d7520a640b7f176f3e",
+        "fixture_sha256": "f96d0e972fd7d7ffc83257e2b6e2161d0cbdbe40ce823f5a5a37acf791c557db",
+        "closure_sha256": "4cfc287eb2115ad3aaed49b8ceecbd608608b6abc6fcbc9ecc2017ddc7adaa76"
+      },
+      "894f99b5e035241979c8bc705d7a1415ecaee1bde78a17bb22aa0b36633d4b3f": {
+        "role": "fault_second",
+        "verdict": "non_equivalent",
+        "identity": "observable_9c1425bff6e89d3f",
+        "strict_closure": true,
+        "raw_receipt_sha256": "9207463e77e7c875c1dc85d681aaee89db10c95cd85f51d4c5a2af5e141ef0db",
+        "transcript_sha256": "989ccae4b089dac6c0717629782b297fb3541a22bc4bfb1a4b9cbbba0b000575",
+        "fixture_sha256": "9c1425bff6e89d3f1d980e07c0bc81b75b2fd7e1bfa8182d923b23b5a429b778",
+        "closure_sha256": "e6a05d8f6532a9fb26b87a5d0e962e028b693eaae23b2890ff7b7af154802ee4"
+      }
+    },
+    "compilation_units": [],
+    "equivalent_control_source_sha256": "987ebefed6e3ccc75a55bae736d9e4e4670a0110cb5bdd5aa6963d1bfba8f4c4",
+    "typed_interface": [
+      [
+        "data_out",
+        "ArgumentDirection.Out",
+        "logic[63:0]"
+      ],
+      [
+        "addr",
+        "ArgumentDirection.In",
+        "logic[2:0]"
+      ],
+      [
+        "datamode",
+        "ArgumentDirection.In",
+        "logic[1:0]"
+      ],
+      [
+        "data_in",
+        "ArgumentDirection.In",
+        "logic[63:0]"
+      ]
+    ]
+  },
+  "control_evidence": {
+    "local_preflight": {
+      "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/direct_repository_s1_controls_20261203_v1/emesh_rdalign/result.json",
+      "sha256": "581626d54ca78c0f4bf9346f46a93fbd11039c535f8923628a22599ba151e60b"
+    },
+    "closed_named_jaspergold_controls": 3,
+    "both_tools_control_pairs_verified": true,
+    "complete_event_transition_reviewed": true,
+    "licensed_control_audit": {
+      "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/direct_generation_fresh_s1_licensed_20261203_v1/result.json",
+      "sha256": "cf4a07b6d515ca9b25b385f9b1dbf1e3bedc098e3439c439ab2796c516d7ab02"
+    }
+  },
+  "files": {
+    "module_formal.py": {
+      "size": 121990,
+      "sha256": "f1fdab89fdc7d91de538ffe35d3bab9a8470112897f2f804fbbba935d4317a12"
+    },
+    "closed_stateless_source_contract.py": {
+      "size": 12470,
+      "sha256": "f56ba0184ef706b20a04c5ce50c4397d429059c7a6df6bd3bf4a57fd12200193"
+    },
+    "event_program_addresses.py": {
+      "size": 4012,
+      "sha256": "c3c6ffdc86194f413ffa628c538e18c990e80ad4530e0b558a4bf5024dfade10"
+    },
+    "resolved_comb_projection.py": {
+      "size": 23234,
+      "sha256": "fc70702940de0fa339c282e2b98d9b76c764eceec7cc145bad1c38414fc80e69"
+    },
+    "direct_tristate_contract.py": {
+      "size": 6571,
+      "sha256": "0723d3e293302831b5b8c466a8b5821c59d7d4827d41c907e4e7741e663eb479"
+    },
+    "reference.v": {
+      "size": 2706,
+      "sha256": "3ee52f7cf91188d009ca7441ea2bd0594cb1fbaa3cb76b30a9cc2997028544aa"
+    },
+    "controls/equivalent.v": {
+      "size": 2708,
+      "sha256": "987ebefed6e3ccc75a55bae736d9e4e4670a0110cb5bdd5aa6963d1bfba8f4c4"
+    },
+    "controls/faulty.v": {
+      "size": 2716,
+      "sha256": "236233cac29575adff0f7fe12d49ef7a14286e180f44e9d53b5fc9f60c3de32c"
+    },
+    "controls/unknown.v": {
+      "size": 2716,
+      "sha256": "894f99b5e035241979c8bc705d7a1415ecaee1bde78a17bb22aa0b36633d4b3f"
+    },
+    "controls/independent.v": {
+      "size": 2716,
+      "sha256": "cb70bf4b5db3af985a35a5dd1910ef2853222b19a776609f3837d5bc9ec8bf7b"
+    },
+    "controls/bad-interface.v": {
+      "size": 2712,
+      "sha256": "64cd5ffe4744d779d3abf8ef1be4599137139abbb454355fcf1cc02addf829d9"
+    }
+  },
+  "payload_manifest": "benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00747.json",
+  "payload_sha256": "3c16c58df5db6c8b30844b09fc2eb8e5fee264449696856582effbb5baedc5c3"
+}

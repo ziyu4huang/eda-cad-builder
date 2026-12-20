@@ -701,6 +701,7 @@ _FB_POLICY = {
     'cocotb2': 'cocotb',
     'cid007-lint': 'verifier', 'cid007-synth': 'verifier',
     'ngspice-sky130': 'adb', 'orfs-sky130': 'verifier',
+    'rtlbenchls': 'verifier',          # 判定行 + 對交付檔的結構違規(同 orfs-sky130 政策)
 }
 _FB_ADB_FINAL = re.compile(r'^(?:PASS checks=|FAIL checks=|FAIL struct-gate|HARNESS\b|INVALID_NETLIST:)')
 _FB_ADB_STRUCT = re.compile(r'^solution/[^\s:]+:(?:\d+:)?\s')       # 官方 checker 對交付檔的輸出

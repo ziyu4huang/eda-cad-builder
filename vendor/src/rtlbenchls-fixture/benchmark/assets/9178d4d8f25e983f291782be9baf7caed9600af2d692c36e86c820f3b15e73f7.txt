@@ -1,0 +1,9 @@
+always @(posedge hpcp_clk or negedge cpurst_b)
+begin
+  if(!cpurst_b)
+      cntinten_x <= 1'b0;
+  else if(cntinten_wen_x) 
+      cntinten_x <= hpcp_wdata_x;
+  else
+      cntinten_x <= cntinten_x;
+end

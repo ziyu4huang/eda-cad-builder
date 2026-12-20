@@ -1,0 +1,41 @@
+{
+  "schema": "rtl_benchls.formal_artifacts.v1",
+  "task_id": "1.1",
+  "case_id": "s1quality.561ef9a1faf7de2e7d9b.d572481c0b1a",
+  "payload_manifest": "benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00209.json",
+  "family": "formal",
+  "oracle_status": "known",
+  "dual_tool_required": true,
+  "both_controls_verified": true,
+  "open_source": {
+    "state": "controls_verified",
+    "retained_scripts": [],
+    "tool": "Yosys complete-event transition SEC"
+  },
+  "commercial": {
+    "state": "controls_verified",
+    "retained_scripts": [
+      {
+        "name": "private/formal_qualification/negative.tcl",
+        "asset": "benchmark/assets/59b92bac0db26c6ba7307f90b30cc48e951ef139e67514f85b353b3f24f80271.txt",
+        "sha256": "59b92bac0db26c6ba7307f90b30cc48e951ef139e67514f85b353b3f24f80271",
+        "size": 445
+      },
+      {
+        "name": "private/formal_qualification/positive.tcl",
+        "asset": "benchmark/assets/f72db2481611f142ed5bb0b7c700cecfbe1186f9876c9731692c648d9691429c.txt",
+        "sha256": "f72db2481611f142ed5bb0b7c700cecfbe1186f9876c9731692c648d9691429c",
+        "size": 445
+      },
+      {
+        "name": "private/generated_formal/equivalence.tcl",
+        "asset": "benchmark/assets/f72db2481611f142ed5bb0b7c700cecfbe1186f9876c9731692c648d9691429c.txt",
+        "sha256": "f72db2481611f142ed5bb0b7c700cecfbe1186f9876c9731692c648d9691429c",
+        "size": 445
+      }
+    ],
+    "tool": "JasperGold event FPV"
+  },
+  "package": "benchmark/evaluation/module_formal/packages/1cd96775923cb7c24e7a6863b3d4d6b0f7fa0b9a0668c0a9e43604c21793d1dd/package.json",
+  "missing": []
+}

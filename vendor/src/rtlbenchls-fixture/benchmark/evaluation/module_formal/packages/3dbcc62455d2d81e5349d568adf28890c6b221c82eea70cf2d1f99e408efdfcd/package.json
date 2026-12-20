@@ -1,0 +1,367 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "proof_mode": "complete_event_transition_sec",
+  "task_id": "3.1",
+  "case_id": "t3.1.review.8aa41efc131e137a3da5ebc1",
+  "browser_id": "3.1-01656",
+  "payload_manifest": "benchmark/module-level/debugging/direct/task-3.1/payloads/3.1-01656.json",
+  "payload_sha256": "def000d5decd02527fc250cbaa30317f2e2197a49e6e71570ae67f827257bfbd",
+  "source_binding": {
+    "source_asset": "benchmark/assets/388892dcbd91fdd784cbfeb49d398dffd21f34dd03a0a9c390a1b6a039d56d7c.txt",
+    "source_sha256": "388892dcbd91fdd784cbfeb49d398dffd21f34dd03a0a9c390a1b6a039d56d7c",
+    "preprocessed_sha256": "36244b4d57ab251c9d67e7839d8a8ab29c3dd153b351a1d07250c95b8826a507",
+    "defines": [],
+    "parameters": "retained defaults",
+    "task_protocol": {
+      "payload_sha256": "def000d5decd02527fc250cbaa30317f2e2197a49e6e71570ae67f827257bfbd",
+      "task_sha256": "5bd865203095e97f81ab05ffd46f9bf5e278624787f76a89d204c0fb1cbc7f61",
+      "specification_sha256": "73631e373b31e66fb57d18529a3acb3499b93aaaa9842f1f23e41a5dd30c5cc5",
+      "qualification_sha256": "699e7362f87377663f079482981f8dd3b40f0a84b819774322655521a416a028"
+    },
+    "buggy_asset": "benchmark/assets/8aa41efc131e137a3da5ebc1df82d846088a5b20aedab26d970c71c3d51820b2.txt",
+    "buggy_sha256": "8aa41efc131e137a3da5ebc1df82d846088a5b20aedab26d970c71c3d51820b2"
+  },
+  "defines": [],
+  "preprocessor_version": "11.0.0",
+  "top": "SDP_X_X_mul_core_chn_mul_out_rsci_chn_mul_out_wait_ctrl",
+  "ports": {
+    "nvdla_core_clk": {
+      "direction": "input",
+      "bits": [
+        2
+      ]
+    },
+    "nvdla_core_rstn": {
+      "direction": "input",
+      "bits": [
+        3
+      ]
+    },
+    "chn_mul_out_rsci_oswt": {
+      "direction": "input",
+      "bits": [
+        4
+      ]
+    },
+    "core_wen": {
+      "direction": "input",
+      "bits": [
+        5
+      ]
+    },
+    "core_wten": {
+      "direction": "input",
+      "bits": [
+        6
+      ]
+    },
+    "chn_mul_out_rsci_iswt0": {
+      "direction": "input",
+      "bits": [
+        7
+      ]
+    },
+    "chn_mul_out_rsci_ld_core_psct": {
+      "direction": "input",
+      "bits": [
+        8
+      ]
+    },
+    "chn_mul_out_rsci_biwt": {
+      "direction": "output",
+      "bits": [
+        9
+      ]
+    },
+    "chn_mul_out_rsci_bdwt": {
+      "direction": "output",
+      "bits": [
+        10
+      ]
+    },
+    "chn_mul_out_rsci_ld_core_sct": {
+      "direction": "output",
+      "bits": [
+        11
+      ]
+    },
+    "chn_mul_out_rsci_vd": {
+      "direction": "input",
+      "bits": [
+        12
+      ]
+    }
+  },
+  "port_shapes": {
+    "nvdla_core_clk": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "nvdla_core_rstn": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "chn_mul_out_rsci_oswt": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "core_wen": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "core_wten": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "chn_mul_out_rsci_iswt0": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "chn_mul_out_rsci_ld_core_psct": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "chn_mul_out_rsci_biwt": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "chn_mul_out_rsci_bdwt": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "chn_mul_out_rsci_ld_core_sct": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "chn_mul_out_rsci_vd": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "nvdla_core_clk": "[0:0]",
+    "nvdla_core_rstn": "[0:0]",
+    "chn_mul_out_rsci_oswt": "[0:0]",
+    "core_wen": "[0:0]",
+    "core_wten": "[0:0]",
+    "chn_mul_out_rsci_iswt0": "[0:0]",
+    "chn_mul_out_rsci_ld_core_psct": "[0:0]",
+    "chn_mul_out_rsci_biwt": "[0:0]",
+    "chn_mul_out_rsci_bdwt": "[0:0]",
+    "chn_mul_out_rsci_ld_core_sct": "[0:0]",
+    "chn_mul_out_rsci_vd": "[0:0]"
+  },
+  "fault_output": "chn_mul_out_rsci_biwt",
+  "calibration_fault": {
+    "old": "module SDP_X_X_mul_core_chn_mul_out_rsci_chn_mul_out_wait_ctrl (\n  nvdla_core_clk, nvdla_core_rstn, chn_mul_out_rsci_oswt, core_wen, core_wten, chn_mul_out_rsci_iswt0,\n      chn_mul_out_rsci_ld_core_psct, chn_mul_out_rsci_biwt, chn_mul_out_rsci_bdwt,\n      chn_mul_out_rsci_ld_core_sct, chn_mul_out_rsci_vd\n);\n  input nvdla_core_clk;\n  input nvdla_core_rstn;\n  input chn_mul_out_rsci_oswt;\n  input core_wen;\n  input core_wten;\n  input chn_mul_out_rsci_iswt0;\n  input chn_mul_out_rsci_ld_core_psct;\n  output chn_mul_out_rsci_biwt;\n  output chn_mul_out_rsci_bdwt;\n  output chn_mul_out_rsci_ld_core_sct;\n  input chn_mul_out_rsci_vd;\n  // Interconnect Declarations\n  wire chn_mul_out_rsci_ogwt;\n  wire chn_mul_out_rsci_pdswt0;\n  reg chn_mul_out_rsci_icwt;\n  // Interconnect Declarations for Component Instantiations \n  assign chn_mul_out_rsci_pdswt0 = (~ core_wten) & chn_mul_out_rsci_iswt0;\n  assign chn_mul_out_rsci_biwt = chn_mul_out_rsci_ogwt & chn_mul_out_rsci_vd;\n  assign chn_mul_out_rsci_ogwt = chn_mul_out_rsci_pdswt0 | chn_mul_out_rsci_icwt;\n  assign chn_mul_out_rsci_bdwt = chn_mul_out_rsci_oswt & core_wen;\n  assign chn_mul_out_rsci_ld_core_sct = chn_mul_out_rsci_ld_core_psct & chn_mul_out_rsci_ogwt;\n  always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin\n    if ( ~ nvdla_core_rstn ) begin\n      chn_mul_out_rsci_icwt <= 1'b0;\n    end\n    else begin\n      chn_mul_out_rsci_icwt <= ~((~(chn_mul_out_rsci_icwt | chn_mul_out_rsci_pdswt0))\n          | chn_mul_out_rsci_biwt);\n    end\n  end\nendmodule",
+    "new": "module SDP_X_X_mul_core_chn_mul_out_rsci_chn_mul_out_wait_ctrl (\n  nvdla_core_clk, nvdla_core_rstn, chn_mul_out_rsci_oswt, core_wen, core_wten, chn_mul_out_rsci_iswt0,\n      chn_mul_out_rsci_ld_core_psct, chn_mul_out_rsci_biwt, chn_mul_out_rsci_bdwt,\n      chn_mul_out_rsci_ld_core_sct, chn_mul_out_rsci_vd\n);\n  input nvdla_core_clk;\n  input nvdla_core_rstn;\n  input chn_mul_out_rsci_oswt;\n  input core_wen;\n  input core_wten;\n  input chn_mul_out_rsci_iswt0;\n  input chn_mul_out_rsci_ld_core_psct;\n  output chn_mul_out_rsci_biwt;\n  output chn_mul_out_rsci_bdwt;\n  output chn_mul_out_rsci_ld_core_sct;\n  input chn_mul_out_rsci_vd;\n  // Interconnect Declarations\n  wire chn_mul_out_rsci_ogwt;\n  wire chn_mul_out_rsci_pdswt0;\n  reg chn_mul_out_rsci_icwt;\n  // Interconnect Declarations for Component Instantiations \n  assign chn_mul_out_rsci_pdswt0 = (~ core_wten) & chn_mul_out_rsci_iswt0;\n  assign chn_mul_out_rsci_biwt = ~(chn_mul_out_rsci_ogwt & chn_mul_out_rsci_vd);\n  assign chn_mul_out_rsci_ogwt = chn_mul_out_rsci_pdswt0 | chn_mul_out_rsci_icwt;\n  assign chn_mul_out_rsci_bdwt = chn_mul_out_rsci_oswt & core_wen;\n  assign chn_mul_out_rsci_ld_core_sct = chn_mul_out_rsci_ld_core_psct & chn_mul_out_rsci_ogwt;\n  always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin\n    if ( ~ nvdla_core_rstn ) begin\n      chn_mul_out_rsci_icwt <= 1'b0;\n    end\n    else begin\n      chn_mul_out_rsci_icwt <= ~((~(chn_mul_out_rsci_icwt | chn_mul_out_rsci_pdswt0))\n          | chn_mul_out_rsci_biwt);\n    end\n  end\nendmodule",
+    "method": "single_output_assignment_rhs_by_syntax_byte_range",
+    "rhs_byte_start": 921,
+    "rhs_byte_end": 964,
+    "original_source_sha256": "36244b4d57ab251c9d67e7839d8a8ab29c3dd153b351a1d07250c95b8826a507",
+    "mutated_source_sha256": "bbdea543e1dd63df9e0e297615906761c7210c8824746ef32a0e2c349841f299"
+  },
+  "output_bits": 3,
+  "event_contract": {
+    "profile": "complete_event_transition_sec_v1",
+    "source_state_bits": 1,
+    "source_known_initial_bits": 0,
+    "reset_assumptions": [],
+    "clock_constraints": [],
+    "timing": "clk2fflogic negative hold-time global input-change model"
+  },
+  "scope": {
+    "hardware": "Every output, default parameter and packed/unpacked port range of the frozen top",
+    "inputs": "All defined source inputs, including arbitrary clock and reset changes; no reset prefix or frequency relationship",
+    "state": "Complete source/event state bijection; identical known initialization and shared unknown source initialization; no extra unknown history",
+    "proof": "Initialization correspondence plus definedness, all-output equality and every next-state bit for all symbolic current states; failed cut theorems hold unless intact-machine BMC finds an output counterexample",
+    "native": "JasperGold independently proves the intact compiled event machines; source/event frontend is shared, all known initialization is round-trip checked, bitwise muxes use the four-state-verified scalar bridge",
+    "submission": "Actual submitted RTL; task instructions, stage protocol and edit scoring remain separate"
+  },
+  "control_evidence": {
+    "both_tools_control_pairs_verified": true,
+    "complete_event_transition_reviewed": true,
+    "closed_scope_audit": {
+      "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task21_task31_event_reserves_paid_scoring_20261202_v1/3.1/scope/3.1-00015/result.json",
+      "sha256": "2801a62e6015e716d8b9602312229f5af5af9d848b114c77a3778aed23b40d1d"
+    },
+    "archive_reuse_approval": {
+      "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task21_task31_event_reserve_jaspergold_plan_20261202_v1/archive_reuse_approval.json",
+      "sha256": "23ab85d36bfbb6f78249ee573b665fa2e13119fd9c04def983a4bd295452e17f"
+    }
+  },
+  "files": {
+    "artifacts.py": {
+      "sha256": "5737a128d474a8d0ba0b24acfcdf3c52a870b57c4a9517e990a0c899312e2777",
+      "size": 13141
+    },
+    "control_reference.sv": {
+      "sha256": "36244b4d57ab251c9d67e7839d8a8ab29c3dd153b351a1d07250c95b8826a507",
+      "size": 1518
+    },
+    "issue_edits.py": {
+      "sha256": "3df45de669be25a9fe0be1870080d539d162ddd6b141d0d179f64a2337623eab",
+      "size": 8325
+    },
+    "issue_preservation.py": {
+      "sha256": "ed3aa6d76bce1ec86274b851ee270d2d35be002304929e20ea72aac532bb0d37",
+      "size": 25001
+    },
+    "module_event.py": {
+      "sha256": "fcfd94e7f1da2755ee9e0ad2b5d20b385409dad9a282c30eac71060607759972",
+      "size": 7077
+    },
+    "module_formal.py": {
+      "sha256": "574dc82fd9b2cba493b1700e503edad6f5e4bf8084fb833d7733a92b80cb8033",
+      "size": 16314
+    },
+    "module_observable.py": {
+      "sha256": "72a2a8816811be404f6bca7771261f8692b2a9a88a4a22f717deef6aa14fdda9",
+      "size": 9619
+    },
+    "module_refinement.py": {
+      "sha256": "6287868b428408e28fd97411bec1d85141c261e605aeb7b9b02efb5c3a585190",
+      "size": 11082
+    },
+    "module_sequential.py": {
+      "sha256": "1d5aab183ca16e581d10535f7b2a2b6ab5b5ba8ad38f588b50d712cd8d21a926",
+      "size": 10633
+    },
+    "reference.v": {
+      "sha256": "388892dcbd91fdd784cbfeb49d398dffd21f34dd03a0a9c390a1b6a039d56d7c",
+      "size": 1522
+    },
+    "calibration_fault.v": {
+      "sha256": "8aa41efc131e137a3da5ebc1df82d846088a5b20aedab26d970c71c3d51820b2",
+      "size": 1525
+    },
+    "closed_event_proof.py": {
+      "sha256": "232cad628a79c66990f37c9cde5ea92fb1bcbd3c66b3d6a89c6a78db1b618ee6",
+      "size": 3655
+    },
+    "formal_support/check_sequential_startup.py": {
+      "sha256": "3d3326bd45ec8afe2c6924677f5a592c7a950e23b5234ad736bd86510d5d1307",
+      "size": 3672
+    },
+    "formal_support/commercial_log_classifier.py": {
+      "sha256": "56a44f39f6dc035b043b4fbc7ef5777492fe1d88fe83d927201b52de9cde8e2e",
+      "size": 2291
+    },
+    "formal_support/native_initial_literals.py": {
+      "sha256": "1b4ba47ce78abdb337a88ef16ebe0f1f841a5ad21cc10ad045f598c3e8591e64",
+      "size": 874
+    },
+    "formal_support/replay_event_transition_native.py": {
+      "sha256": "e0d19cfe2b573e280a5887a52de7804c67da6d6cb1cc3936c043278bf807b3f6",
+      "size": 3658
+    },
+    "formal_support/replay_unconstrained_event_native.py": {
+      "sha256": "4634f53da014c79a6fcfb64197f8733edf27023e4c06e70d516fde39ce43e115",
+      "size": 9422
+    },
+    "formal_support/run_checked_sec.py": {
+      "sha256": "875ec2745364a949378782f1a5afaffa6cec1f95ebdb998b78fd7e280bb9a2af",
+      "size": 3551
+    },
+    "formal_support/run_event_sec.py": {
+      "sha256": "41ae08edd657fab7af496cbd2749ce0945befb8d57c76beb9e3da6d107051cee",
+      "size": 7041
+    },
+    "formal_support/run_event_transition_sec.py": {
+      "sha256": "6aae29ff61918e00adc93797322aab56f444ee2cc13a2381a4a37ee55e0eecc4",
+      "size": 14259
+    },
+    "formal_support/run_reset_sec.py": {
+      "sha256": "a669bfb9410e1f5f53e24001055827028db0bd47154af6ce313185b7d3733ad6",
+      "size": 9224
+    },
+    "formal_support/run_state_correspondence_sec.py": {
+      "sha256": "1b36664e372287adb8ce7c9d19b1a6bdbc1a3e16a06218527787b29287f5d0e0",
+      "size": 13881
+    },
+    "formal_support/run_unconstrained_event_sec.py": {
+      "sha256": "2b8773b901e9c6647c17395b46d0a1a48db1387354b5e34de22d3d0233fd0bfe",
+      "size": 13558
+    },
+    "formal_support/sec_output_coverage.py": {
+      "sha256": "537e71a40e37569f71ff8de08edc64d004030ecba4cdfeb0098786d05903e9f0",
+      "size": 2545
+    },
+    "formal_support/validate_native_state_domain.py": {
+      "sha256": "1c42eb517ec617444aa4c75b4fb05d130e17e660afacdf1f67ae3ff5e25bb9ac",
+      "size": 2201
+    },
+    "licensed/4ad507154b0e2813df4137ea9c01bd5d599c9a1ebb2acecd6330dc77ba206960/receipt.json": {
+      "sha256": "e5209485f7ced2639e273049296cc399baa72429eb181fc9109fb9fa64d2561d",
+      "size": 2712
+    },
+    "licensed/4ad507154b0e2813df4137ea9c01bd5d599c9a1ebb2acecd6330dc77ba206960/proof.tcl": {
+      "sha256": "0fc7f51bc91263689b077d91bff882e5e51fa6b76d84c39dcde11bfaafe38e89",
+      "size": 883
+    },
+    "licensed/4ad507154b0e2813df4137ea9c01bd5d599c9a1ebb2acecd6330dc77ba206960/transcript.log": {
+      "sha256": "8fcfed494cb0362a9eb21927fb61714074e27b4913b2b218b0bdbe1d510c9ed1",
+      "size": 13908
+    },
+    "licensed/4ad507154b0e2813df4137ea9c01bd5d599c9a1ebb2acecd6330dc77ba206960/closure.json": {
+      "sha256": "083d5bf46a8c426057bced86efe9cb03e44341d0ccdf9e5762d7a2b72a0256aa",
+      "size": 1007
+    },
+    "licensed/88d1dcd5f0742ba5429808345fdbf9205a543e1a3b30ce05ef3910dc245ca1a1/receipt.json": {
+      "sha256": "52846e4d27e010adf5587a153ebd54da533f71f924873511197b8fee86baad21",
+      "size": 2618
+    },
+    "licensed/88d1dcd5f0742ba5429808345fdbf9205a543e1a3b30ce05ef3910dc245ca1a1/proof.tcl": {
+      "sha256": "29cdb65a56f71149085725f7629c6d4d5ffe8ad42394bd8b741fd161aae08cc6",
+      "size": 884
+    },
+    "licensed/88d1dcd5f0742ba5429808345fdbf9205a543e1a3b30ce05ef3910dc245ca1a1/transcript.log": {
+      "sha256": "ad031a9962877bd41431dbb46c9a91062c55a62b3811c3f82186dfb041df898c",
+      "size": 14242
+    },
+    "licensed/88d1dcd5f0742ba5429808345fdbf9205a543e1a3b30ce05ef3910dc245ca1a1/inactivity.json": {
+      "sha256": "4b1c173d010354ee171be948bc76b9ab3e0988c973477e4062bf8ce68563d9da",
+      "size": 1827
+    }
+  },
+  "native_initializer_contract": {
+    "change": "Convert exact unsigned decimal register literals to equal-width binary literals",
+    "binary_and_unknown_masks": "Preserved verbatim; existing native readback checks retained",
+    "source_edits": [],
+    "initialization_changes": [],
+    "proof_assumptions_added": [],
+    "parent_manifest_sha256": "639433faeb2d7a05d870ae46518ce434b451026c2c7dc06fdae068ed7c569497"
+  },
+  "source_adapter": "direct_debugging_v1",
+  "explicit_calibration_source": "calibration_fault.v",
+  "closed_event_proofs": {
+    "4ad507154b0e2813df4137ea9c01bd5d599c9a1ebb2acecd6330dc77ba206960": {
+      "receipt.json": "e5209485f7ced2639e273049296cc399baa72429eb181fc9109fb9fa64d2561d",
+      "proof.tcl": "0fc7f51bc91263689b077d91bff882e5e51fa6b76d84c39dcde11bfaafe38e89",
+      "transcript.log": "8fcfed494cb0362a9eb21927fb61714074e27b4913b2b218b0bdbe1d510c9ed1",
+      "closure.json": "083d5bf46a8c426057bced86efe9cb03e44341d0ccdf9e5762d7a2b72a0256aa",
+      "verdict": "non_equivalent",
+      "closure_evidence": "original_receipt"
+    },
+    "88d1dcd5f0742ba5429808345fdbf9205a543e1a3b30ce05ef3910dc245ca1a1": {
+      "receipt.json": "52846e4d27e010adf5587a153ebd54da533f71f924873511197b8fee86baad21",
+      "proof.tcl": "29cdb65a56f71149085725f7629c6d4d5ffe8ad42394bd8b741fd161aae08cc6",
+      "transcript.log": "ad031a9962877bd41431dbb46c9a91062c55a62b3811c3f82186dfb041df898c",
+      "inactivity.json": "4b1c173d010354ee171be948bc76b9ab3e0988c973477e4062bf8ce68563d9da",
+      "verdict": "equivalent",
+      "closure_evidence": "approved_read_only_check",
+      "observed_identities": 36
+    }
+  }
+}

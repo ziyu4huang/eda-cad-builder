@@ -1,0 +1,53 @@
+{
+  "schema": "rtl_benchls.formal_artifacts.v1",
+  "task_id": "1.1",
+  "case_id": "s1quality.f9c205ff409136741299.fc08ad7baf2d",
+  "payload_manifest": "benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00531.json",
+  "family": "formal",
+  "oracle_status": "known",
+  "dual_tool_required": true,
+  "both_controls_verified": true,
+  "open_source": {
+    "state": "controls_verified",
+    "retained_scripts": [],
+    "tool": "Complete four-state source comparison and public-pin replay"
+  },
+  "commercial": {
+    "state": "controls_verified",
+    "retained_scripts": [
+      {
+        "name": "private/formal_qualification/negative.do",
+        "asset": "benchmark/assets/c5f5e184e238fd7a16e9036e899890644d3d858ef53fa4e5d5f34446964a0832.txt",
+        "sha256": "c5f5e184e238fd7a16e9036e899890644d3d858ef53fa4e5d5f34446964a0832",
+        "size": 252
+      },
+      {
+        "name": "private/formal_qualification/positive.do",
+        "asset": "benchmark/assets/c5f5e184e238fd7a16e9036e899890644d3d858ef53fa4e5d5f34446964a0832.txt",
+        "sha256": "c5f5e184e238fd7a16e9036e899890644d3d858ef53fa4e5d5f34446964a0832",
+        "size": 252
+      },
+      {
+        "name": "private/formal_qualification/runs/commercial_v1/negative/conformal_rtl_harder4_3f0fb3c4b078b0741393_negative.do",
+        "asset": "benchmark/assets/c5f5e184e238fd7a16e9036e899890644d3d858ef53fa4e5d5f34446964a0832.txt",
+        "sha256": "c5f5e184e238fd7a16e9036e899890644d3d858ef53fa4e5d5f34446964a0832",
+        "size": 252
+      },
+      {
+        "name": "private/formal_qualification/runs/commercial_v1/positive/conformal_rtl_harder4_3f0fb3c4b078b0741393_positive.do",
+        "asset": "benchmark/assets/c5f5e184e238fd7a16e9036e899890644d3d858ef53fa4e5d5f34446964a0832.txt",
+        "sha256": "c5f5e184e238fd7a16e9036e899890644d3d858ef53fa4e5d5f34446964a0832",
+        "size": 252
+      },
+      {
+        "name": "private/generated_formal/equivalence.do",
+        "asset": "benchmark/assets/c5f5e184e238fd7a16e9036e899890644d3d858ef53fa4e5d5f34446964a0832.txt",
+        "sha256": "c5f5e184e238fd7a16e9036e899890644d3d858ef53fa4e5d5f34446964a0832",
+        "size": 252
+      }
+    ],
+    "tool": "JasperGold exact named event-property replay"
+  },
+  "package": "benchmark/evaluation/module_formal/packages/d137ac1fdb89b4c8dc620f0814a87bf9e990bb088ab62c2969ec318015f086ad/package.json",
+  "missing": []
+}

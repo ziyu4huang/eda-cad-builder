@@ -1,0 +1,7 @@
+always @(*) begin
+        sum = 0;
+        for(j = 0; j < LENGTH; j = j + 1) begin
+            sum = sum + dataArray[j];
+        end
+        result = sum / LENGTH;
+    end

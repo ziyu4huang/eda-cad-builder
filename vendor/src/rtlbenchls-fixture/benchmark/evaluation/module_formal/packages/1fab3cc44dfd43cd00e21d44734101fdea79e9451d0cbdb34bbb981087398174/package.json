@@ -1,0 +1,227 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "proof_mode": "defined_output_combinational",
+  "task_id": "1.1",
+  "case_id": "s1quality.1dbf0c575c336ef61647.716f3f6b9aa7",
+  "browser_id": "1.1-00076",
+  "payload_manifest": "benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00076.json",
+  "payload_sha256": "695caa79e9329ff494c5730c9b0fa2615973e83e8f9e7f203563992eed6e9dfc",
+  "source_binding": {
+    "source_asset": "benchmark/assets/1dbf0c575c336ef616473b0edf4102a2c14b9d40ab89b768123243cee76a606e.txt",
+    "source_sha256": "1dbf0c575c336ef616473b0edf4102a2c14b9d40ab89b768123243cee76a606e",
+    "preprocessed_sha256": "8a39fab1734e99202f2c47d2b07e28e88700a043ecb959e71ed4c5ed95039f9d",
+    "defines": [],
+    "parameters": "retained defaults",
+    "task_protocol": {
+      "payload_sha256": "695caa79e9329ff494c5730c9b0fa2615973e83e8f9e7f203563992eed6e9dfc",
+      "task_asset": "benchmark/assets/81f1f1191eea25eaddbd1ac696448064b204d7647b6004153407353ecad53f62.txt",
+      "task_sha256": "81f1f1191eea25eaddbd1ac696448064b204d7647b6004153407353ecad53f62"
+    }
+  },
+  "defines": [],
+  "preprocessor_version": "11.0.0",
+  "top": "SDP_X_X_relu_core_cfg_relu_bypass_rsc_triosy_obj_cfg_relu_bypass_rsc_triosy_wait_ctrl",
+  "ports": {
+    "cfg_relu_bypass_rsc_triosy_obj_oswt": {
+      "direction": "input",
+      "bits": [
+        2
+      ]
+    },
+    "core_wen": {
+      "direction": "input",
+      "bits": [
+        3
+      ]
+    },
+    "core_wten": {
+      "direction": "input",
+      "bits": [
+        4
+      ]
+    },
+    "cfg_relu_bypass_rsc_triosy_obj_iswt0": {
+      "direction": "input",
+      "bits": [
+        5
+      ]
+    },
+    "cfg_relu_bypass_rsc_triosy_obj_biwt": {
+      "direction": "output",
+      "bits": [
+        6
+      ]
+    },
+    "cfg_relu_bypass_rsc_triosy_obj_bdwt": {
+      "direction": "output",
+      "bits": [
+        7
+      ]
+    }
+  },
+  "port_shapes": {
+    "cfg_relu_bypass_rsc_triosy_obj_oswt": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "core_wen": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "core_wten": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "cfg_relu_bypass_rsc_triosy_obj_iswt0": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "cfg_relu_bypass_rsc_triosy_obj_biwt": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "cfg_relu_bypass_rsc_triosy_obj_bdwt": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "cfg_relu_bypass_rsc_triosy_obj_oswt": "[0:0]",
+    "core_wen": "[0:0]",
+    "core_wten": "[0:0]",
+    "cfg_relu_bypass_rsc_triosy_obj_iswt0": "[0:0]",
+    "cfg_relu_bypass_rsc_triosy_obj_biwt": "[0:0]",
+    "cfg_relu_bypass_rsc_triosy_obj_bdwt": "[0:0]"
+  },
+  "fault_output": "cfg_relu_bypass_rsc_triosy_obj_biwt",
+  "calibration_fault": {
+    "old": "module SDP_X_X_relu_core_cfg_relu_bypass_rsc_triosy_obj_cfg_relu_bypass_rsc_triosy_wait_ctrl\n    (\n  cfg_relu_bypass_rsc_triosy_obj_oswt, core_wen, core_wten, cfg_relu_bypass_rsc_triosy_obj_iswt0,\n      cfg_relu_bypass_rsc_triosy_obj_biwt, cfg_relu_bypass_rsc_triosy_obj_bdwt\n);\n  input cfg_relu_bypass_rsc_triosy_obj_oswt;\n  input core_wen;\n  input core_wten;\n  input cfg_relu_bypass_rsc_triosy_obj_iswt0;\n  output cfg_relu_bypass_rsc_triosy_obj_biwt;\n  output cfg_relu_bypass_rsc_triosy_obj_bdwt;\n  // Interconnect Declarations for Component Instantiations \n  assign cfg_relu_bypass_rsc_triosy_obj_biwt = (~ core_wten) & cfg_relu_bypass_rsc_triosy_obj_iswt0;\n  assign cfg_relu_bypass_rsc_triosy_obj_bdwt = cfg_relu_bypass_rsc_triosy_obj_oswt\n      & core_wen;\nendmodule",
+    "new": "module SDP_X_X_relu_core_cfg_relu_bypass_rsc_triosy_obj_cfg_relu_bypass_rsc_triosy_wait_ctrl\n    (\n  cfg_relu_bypass_rsc_triosy_obj_oswt, core_wen, core_wten, cfg_relu_bypass_rsc_triosy_obj_iswt0,\n      cfg_relu_bypass_rsc_triosy_obj_biwt, cfg_relu_bypass_rsc_triosy_obj_bdwt\n);\n  input cfg_relu_bypass_rsc_triosy_obj_oswt;\n  input core_wen;\n  input core_wten;\n  input cfg_relu_bypass_rsc_triosy_obj_iswt0;\n  output cfg_relu_bypass_rsc_triosy_obj_biwt;\n  output cfg_relu_bypass_rsc_triosy_obj_bdwt;\n  // Interconnect Declarations for Component Instantiations \n  assign cfg_relu_bypass_rsc_triosy_obj_biwt = ~((~ core_wten) & cfg_relu_bypass_rsc_triosy_obj_iswt0);\n  assign cfg_relu_bypass_rsc_triosy_obj_bdwt = cfg_relu_bypass_rsc_triosy_obj_oswt\n      & core_wen;\nendmodule",
+    "method": "single_output_assignment_rhs_by_syntax_byte_range",
+    "rhs_byte_start": 607,
+    "rhs_byte_end": 659,
+    "original_source_sha256": "8a39fab1734e99202f2c47d2b07e28e88700a043ecb959e71ed4c5ed95039f9d",
+    "mutated_source_sha256": "4948c54468e42aaa740360493ce1d4f3762a90b8b7cf4f337a59025feac85d55"
+  },
+  "output_bits": 2,
+  "scope": {
+    "hardware": "Every primary output of the frozen top under retained default parameters",
+    "inputs": "All defined inputs; no added input, reset or traffic assumptions",
+    "state": "Stateless; retained state is rejected rather than abstracted",
+    "definedness": "Both exact RTL models must have defined outputs for every source input",
+    "proof": "Unbounded complete-output equivalence using Yosys and Conformal",
+    "submission": "Actual complete submitted RTL under the frozen task macro configuration"
+  },
+  "control_evidence": {
+    "both_tools_control_pairs_verified": true,
+    "output_domain_reviewed": true,
+    "source_control_receipt_sha256": {
+      "open_source_reference": "ebbb2544beb07c84d2f30ddac6de39c077f0396138c157ec4d6078fbb512e1ad",
+      "open_source_equivalent": "fdf40b7476700c1dc8f8ba40b70d79115507e38960b4c2e2c577664c4761d365",
+      "open_source_faulty": "43b6f86ae9653bc60b1411da5dbdd99669b5413bd04d27d117393e115ad50cbc",
+      "commercial_reference": "e87a90777fb4c4791318a415e5169012c124ce4f18425484a93e9685e6bcde3c",
+      "commercial_equivalent": "18e1508554459526121da68fdb3fb386753898e52eb39b197f8a3e8433b44175",
+      "commercial_faulty": "44f29f5ac543635589d6d4f7f27c8647c92f04ee4d6b0b8d569110563feaae80"
+    }
+  },
+  "files": {
+    "artifacts.py": {
+      "sha256": "5737a128d474a8d0ba0b24acfcdf3c52a870b57c4a9517e990a0c899312e2777",
+      "size": 13141
+    },
+    "control_reference.sv": {
+      "sha256": "8a39fab1734e99202f2c47d2b07e28e88700a043ecb959e71ed4c5ed95039f9d",
+      "size": 771
+    },
+    "formal_support/check_sequential_startup.py": {
+      "sha256": "3d3326bd45ec8afe2c6924677f5a592c7a950e23b5234ad736bd86510d5d1307",
+      "size": 3672
+    },
+    "formal_support/commercial_log_classifier.py": {
+      "sha256": "56a44f39f6dc035b043b4fbc7ef5777492fe1d88fe83d927201b52de9cde8e2e",
+      "size": 2291
+    },
+    "formal_support/native_initial_literals.py": {
+      "sha256": "1b4ba47ce78abdb337a88ef16ebe0f1f841a5ad21cc10ad045f598c3e8591e64",
+      "size": 874
+    },
+    "formal_support/replay_event_transition_native.py": {
+      "sha256": "e0d19cfe2b573e280a5887a52de7804c67da6d6cb1cc3936c043278bf807b3f6",
+      "size": 3658
+    },
+    "formal_support/replay_unconstrained_event_native.py": {
+      "sha256": "4634f53da014c79a6fcfb64197f8733edf27023e4c06e70d516fde39ce43e115",
+      "size": 9422
+    },
+    "formal_support/run_checked_sec.py": {
+      "sha256": "875ec2745364a949378782f1a5afaffa6cec1f95ebdb998b78fd7e280bb9a2af",
+      "size": 3551
+    },
+    "formal_support/run_event_sec.py": {
+      "sha256": "41ae08edd657fab7af496cbd2749ce0945befb8d57c76beb9e3da6d107051cee",
+      "size": 7041
+    },
+    "formal_support/run_event_transition_sec.py": {
+      "sha256": "6aae29ff61918e00adc93797322aab56f444ee2cc13a2381a4a37ee55e0eecc4",
+      "size": 14259
+    },
+    "formal_support/run_reset_sec.py": {
+      "sha256": "a669bfb9410e1f5f53e24001055827028db0bd47154af6ce313185b7d3733ad6",
+      "size": 9224
+    },
+    "formal_support/run_state_correspondence_sec.py": {
+      "sha256": "1b36664e372287adb8ce7c9d19b1a6bdbc1a3e16a06218527787b29287f5d0e0",
+      "size": 13881
+    },
+    "formal_support/run_unconstrained_event_sec.py": {
+      "sha256": "2b8773b901e9c6647c17395b46d0a1a48db1387354b5e34de22d3d0233fd0bfe",
+      "size": 13558
+    },
+    "formal_support/sec_output_coverage.py": {
+      "sha256": "537e71a40e37569f71ff8de08edc64d004030ecba4cdfeb0098786d05903e9f0",
+      "size": 2545
+    },
+    "formal_support/validate_native_state_domain.py": {
+      "sha256": "1c42eb517ec617444aa4c75b4fb05d130e17e660afacdf1f67ae3ff5e25bb9ac",
+      "size": 2201
+    },
+    "issue_edits.py": {
+      "sha256": "3df45de669be25a9fe0be1870080d539d162ddd6b141d0d179f64a2337623eab",
+      "size": 8325
+    },
+    "issue_preservation.py": {
+      "sha256": "ed3aa6d76bce1ec86274b851ee270d2d35be002304929e20ea72aac532bb0d37",
+      "size": 25001
+    },
+    "module_event.py": {
+      "sha256": "f4d3cf183cadf22459b7b3dcde6fdcd458a3a3f75efaa294a42b1f40097ef1d6",
+      "size": 6691
+    },
+    "module_formal.py": {
+      "sha256": "751759a85a7512fabcbc5ef154517d824a947c5465159fcba3be632423f3abe7",
+      "size": 15439
+    },
+    "module_observable.py": {
+      "sha256": "72a2a8816811be404f6bca7771261f8692b2a9a88a4a22f717deef6aa14fdda9",
+      "size": 9619
+    },
+    "module_refinement.py": {
+      "sha256": "6287868b428408e28fd97411bec1d85141c261e605aeb7b9b02efb5c3a585190",
+      "size": 11082
+    },
+    "module_sequential.py": {
+      "sha256": "1d5aab183ca16e581d10535f7b2a2b6ab5b5ba8ad38f588b50d712cd8d21a926",
+      "size": 10633
+    },
+    "reference.v": {
+      "sha256": "1dbf0c575c336ef616473b0edf4102a2c14b9d40ab89b768123243cee76a606e",
+      "size": 774
+    }
+  }
+}

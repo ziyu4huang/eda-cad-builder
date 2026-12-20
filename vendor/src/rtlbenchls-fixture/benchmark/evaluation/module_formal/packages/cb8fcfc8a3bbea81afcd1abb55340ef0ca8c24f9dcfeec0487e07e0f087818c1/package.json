@@ -1,0 +1,267 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "proof_mode": "complete_event_transition_sec",
+  "task_id": "3.1",
+  "case_id": "t3.1.review.e822184188f61616697506aa",
+  "browser_id": "3.1-01599",
+  "payload_manifest": "benchmark/module-level/debugging/direct/task-3.1/payloads/3.1-01599.json",
+  "payload_sha256": "67d1a00641d59c3a6fe7dc4ee7807f24ced195107a94b3c1de8deeadc0c513b5",
+  "source_binding": {
+    "source_asset": "benchmark/assets/019961026d8f58a26f65ba4249a3ce1a4084dd7b696029a24854c5a61d9c55cd.txt",
+    "source_sha256": "019961026d8f58a26f65ba4249a3ce1a4084dd7b696029a24854c5a61d9c55cd",
+    "preprocessed_sha256": "065eb30ca8c941f6bd2fde0df4dd776956d029d0fd9f9d07a988ac0631a49065",
+    "defines": [],
+    "parameters": "retained defaults",
+    "task_protocol": {
+      "payload_sha256": "67d1a00641d59c3a6fe7dc4ee7807f24ced195107a94b3c1de8deeadc0c513b5",
+      "task_sha256": "5bd865203095e97f81ab05ffd46f9bf5e278624787f76a89d204c0fb1cbc7f61",
+      "specification_sha256": "6b858ef93f697d2cfe210be0b41fc7831b8d2d8e53a2f2b6b04de4e03481a877",
+      "qualification_sha256": "9830d8325bf94cc3b2a88d9120929fb3b12842cc257e53e613472bf7e14d2688"
+    },
+    "buggy_asset": "benchmark/assets/e822184188f61616697506aa20b26ec407171d55173b245e26e40d751d03ed3a.txt",
+    "buggy_sha256": "e822184188f61616697506aa20b26ec407171d55173b245e26e40d751d03ed3a"
+  },
+  "defines": [],
+  "preprocessor_version": "11.0.0",
+  "top": "clkdivider",
+  "ports": {
+    "clk": {
+      "direction": "input",
+      "bits": [
+        2
+      ]
+    },
+    "reset": {
+      "direction": "input",
+      "bits": [
+        3
+      ]
+    },
+    "clk_out": {
+      "direction": "output",
+      "bits": [
+        4
+      ]
+    }
+  },
+  "port_shapes": {
+    "clk": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "reset": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "clk_out": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "clk": "[0:0]",
+    "reset": "[0:0]",
+    "clk_out": "[0:0]"
+  },
+  "fault_output": "clk_out",
+  "calibration_fault": {
+    "old": "module clkdivider\n(\n  input wire clk,\n  input wire reset,\n  output reg clk_out\n);\n  reg [7:0] counter;\n  always @(posedge clk)\n  begin\n    if (reset)\n    begin\n      counter <= 8'd0;\n      clk_out <= 1'b0;\n    end\n//  Bob: this original source code is wrong, because it is actually divided clock by 512, so correct it\n    //else if (counter == 8'hff)\n    else if (counter == 8'h7f)\n    begin\n      counter <= 8'd0;\n      clk_out <= ~clk_out;\n    end\n    else\n    begin\n      counter <= counter+1;\n    end\n  end\nendmodule",
+    "new": "module clkdivider\n(\n  input wire clk,\n  input wire reset,\n  output reg clk_out\n);\n  reg [7:0] counter;\n  always @(posedge clk)\n  begin\n    if (reset)\n    begin\n      counter <= 8'd0;\n      clk_out <= ~(1'b0);\n    end\n//  Bob: this original source code is wrong, because it is actually divided clock by 512, so correct it\n    //else if (counter == 8'hff)\n    else if (counter == 8'h7f)\n    begin\n      counter <= 8'd0;\n      clk_out <= ~clk_out;\n    end\n    else\n    begin\n      counter <= counter+1;\n    end\n  end\nendmodule",
+    "method": "single_output_assignment_rhs_by_syntax_byte_range",
+    "rhs_byte_start": 200,
+    "rhs_byte_end": 204,
+    "original_source_sha256": "065eb30ca8c941f6bd2fde0df4dd776956d029d0fd9f9d07a988ac0631a49065",
+    "mutated_source_sha256": "55c88d229cc6b39d084ccd84cd79a693cc1ef64f63360006ac4f313845c2dacf"
+  },
+  "output_bits": 1,
+  "event_contract": {
+    "profile": "complete_event_transition_sec_v1",
+    "source_state_bits": 9,
+    "source_known_initial_bits": 0,
+    "reset_assumptions": [],
+    "clock_constraints": [],
+    "timing": "clk2fflogic negative hold-time global input-change model"
+  },
+  "scope": {
+    "hardware": "Every output, default parameter and packed/unpacked port range of the frozen top",
+    "inputs": "All defined source inputs, including arbitrary clock and reset changes; no reset prefix or frequency relationship",
+    "state": "Complete source/event state bijection; identical known initialization and shared unknown source initialization; no extra unknown history",
+    "proof": "Initialization correspondence plus definedness, all-output equality and every next-state bit for all symbolic current states; failed cut theorems hold unless intact-machine BMC finds an output counterexample",
+    "native": "JasperGold independently proves the intact compiled event machines; source/event frontend is shared, all known initialization is round-trip checked, bitwise muxes use the four-state-verified scalar bridge",
+    "submission": "Actual submitted RTL; task instructions, stage protocol and edit scoring remain separate"
+  },
+  "control_evidence": {
+    "both_tools_control_pairs_verified": true,
+    "complete_event_transition_reviewed": true,
+    "closed_scope_audit": {
+      "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task31_calibrated_reserve_native_reconcile_20261202_v1/3.1-00242/result.json",
+      "sha256": "93696dd69f377c94ab5c8a00097fa326f89aad7e4169800a390fdf14539ec2cf"
+    },
+    "archive_reuse_approval": {
+      "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task31_calibrated_archive_scorers_20261202_v1/archive_reuse_approval.json",
+      "sha256": "9660f799d3fac16cd2fec62b61597b99e502836af492b1f3cbd54ae7b5298114"
+    }
+  },
+  "files": {
+    "artifacts.py": {
+      "sha256": "5737a128d474a8d0ba0b24acfcdf3c52a870b57c4a9517e990a0c899312e2777",
+      "size": 13141
+    },
+    "control_reference.sv": {
+      "sha256": "065eb30ca8c941f6bd2fde0df4dd776956d029d0fd9f9d07a988ac0631a49065",
+      "size": 520
+    },
+    "issue_edits.py": {
+      "sha256": "3df45de669be25a9fe0be1870080d539d162ddd6b141d0d179f64a2337623eab",
+      "size": 8325
+    },
+    "issue_preservation.py": {
+      "sha256": "ed3aa6d76bce1ec86274b851ee270d2d35be002304929e20ea72aac532bb0d37",
+      "size": 25001
+    },
+    "module_event.py": {
+      "sha256": "fcfd94e7f1da2755ee9e0ad2b5d20b385409dad9a282c30eac71060607759972",
+      "size": 7077
+    },
+    "module_formal.py": {
+      "sha256": "77838d437b2add1b0582bd9a4a3c2e837795e335e8b2a664f7730d71121ee67f",
+      "size": 16132
+    },
+    "module_observable.py": {
+      "sha256": "72a2a8816811be404f6bca7771261f8692b2a9a88a4a22f717deef6aa14fdda9",
+      "size": 9619
+    },
+    "module_refinement.py": {
+      "sha256": "6287868b428408e28fd97411bec1d85141c261e605aeb7b9b02efb5c3a585190",
+      "size": 11082
+    },
+    "module_sequential.py": {
+      "sha256": "1d5aab183ca16e581d10535f7b2a2b6ab5b5ba8ad38f588b50d712cd8d21a926",
+      "size": 10633
+    },
+    "reference.v": {
+      "sha256": "019961026d8f58a26f65ba4249a3ce1a4084dd7b696029a24854c5a61d9c55cd",
+      "size": 522
+    },
+    "closed_event_proof.py": {
+      "sha256": "232cad628a79c66990f37c9cde5ea92fb1bcbd3c66b3d6a89c6a78db1b618ee6",
+      "size": 3655
+    },
+    "formal_support/check_sequential_startup.py": {
+      "sha256": "3d3326bd45ec8afe2c6924677f5a592c7a950e23b5234ad736bd86510d5d1307",
+      "size": 3672
+    },
+    "formal_support/commercial_log_classifier.py": {
+      "sha256": "56a44f39f6dc035b043b4fbc7ef5777492fe1d88fe83d927201b52de9cde8e2e",
+      "size": 2291
+    },
+    "formal_support/native_initial_literals.py": {
+      "sha256": "1b4ba47ce78abdb337a88ef16ebe0f1f841a5ad21cc10ad045f598c3e8591e64",
+      "size": 874
+    },
+    "formal_support/replay_event_transition_native.py": {
+      "sha256": "e0d19cfe2b573e280a5887a52de7804c67da6d6cb1cc3936c043278bf807b3f6",
+      "size": 3658
+    },
+    "formal_support/replay_unconstrained_event_native.py": {
+      "sha256": "4634f53da014c79a6fcfb64197f8733edf27023e4c06e70d516fde39ce43e115",
+      "size": 9422
+    },
+    "formal_support/run_checked_sec.py": {
+      "sha256": "875ec2745364a949378782f1a5afaffa6cec1f95ebdb998b78fd7e280bb9a2af",
+      "size": 3551
+    },
+    "formal_support/run_event_sec.py": {
+      "sha256": "41ae08edd657fab7af496cbd2749ce0945befb8d57c76beb9e3da6d107051cee",
+      "size": 7041
+    },
+    "formal_support/run_event_transition_sec.py": {
+      "sha256": "6aae29ff61918e00adc93797322aab56f444ee2cc13a2381a4a37ee55e0eecc4",
+      "size": 14259
+    },
+    "formal_support/run_reset_sec.py": {
+      "sha256": "a669bfb9410e1f5f53e24001055827028db0bd47154af6ce313185b7d3733ad6",
+      "size": 9224
+    },
+    "formal_support/run_state_correspondence_sec.py": {
+      "sha256": "1b36664e372287adb8ce7c9d19b1a6bdbc1a3e16a06218527787b29287f5d0e0",
+      "size": 13881
+    },
+    "formal_support/run_unconstrained_event_sec.py": {
+      "sha256": "2b8773b901e9c6647c17395b46d0a1a48db1387354b5e34de22d3d0233fd0bfe",
+      "size": 13558
+    },
+    "formal_support/sec_output_coverage.py": {
+      "sha256": "537e71a40e37569f71ff8de08edc64d004030ecba4cdfeb0098786d05903e9f0",
+      "size": 2545
+    },
+    "formal_support/validate_native_state_domain.py": {
+      "sha256": "1c42eb517ec617444aa4c75b4fb05d130e17e660afacdf1f67ae3ff5e25bb9ac",
+      "size": 2201
+    },
+    "licensed/266f834fdc4b9bb86e3297f1344596ae5dcf1c01c5451f93457462a85904a087/receipt.json": {
+      "sha256": "1c7c0eab3a724bef0afbe4512944a5c630852458e6862ffceb99d83394027048",
+      "size": 2633
+    },
+    "licensed/266f834fdc4b9bb86e3297f1344596ae5dcf1c01c5451f93457462a85904a087/proof.tcl": {
+      "sha256": "15d16926e92dd70f32c8bdec570f4cab71b51f1886a129a8711acaf1c2e5e503",
+      "size": 832
+    },
+    "licensed/266f834fdc4b9bb86e3297f1344596ae5dcf1c01c5451f93457462a85904a087/transcript.log": {
+      "sha256": "dc62879d276eaef83840813d391c56978b86714b985748020c648d510fea1a23",
+      "size": 13905
+    },
+    "licensed/266f834fdc4b9bb86e3297f1344596ae5dcf1c01c5451f93457462a85904a087/inactivity.json": {
+      "sha256": "0835ca49f4bfe0cfdeb37da560386629ab637002efe0f3841d96b20aa52d5d82",
+      "size": 4452
+    },
+    "licensed/961e2b9b11459279b872e33b04ebde2466b5879f3ac5c169365bd55b7534aa23/receipt.json": {
+      "sha256": "71a261992503364c6c72780f5c79ba13b5e6c7b2c02036978bd2c9b6a1592be3",
+      "size": 2625
+    },
+    "licensed/961e2b9b11459279b872e33b04ebde2466b5879f3ac5c169365bd55b7534aa23/proof.tcl": {
+      "sha256": "deb64fdff837e2a9b8adb202bdc67393101ac98480dc92ecbac542dda00580ee",
+      "size": 832
+    },
+    "licensed/961e2b9b11459279b872e33b04ebde2466b5879f3ac5c169365bd55b7534aa23/transcript.log": {
+      "sha256": "00dabff432ca88ac0b7018305b5bd7c8ee7cb7b862cc298344648f86c1d82da0",
+      "size": 13939
+    },
+    "licensed/961e2b9b11459279b872e33b04ebde2466b5879f3ac5c169365bd55b7534aa23/inactivity.json": {
+      "sha256": "0835ca49f4bfe0cfdeb37da560386629ab637002efe0f3841d96b20aa52d5d82",
+      "size": 4452
+    }
+  },
+  "native_initializer_contract": {
+    "change": "Convert exact unsigned decimal register literals to equal-width binary literals",
+    "binary_and_unknown_masks": "Preserved verbatim; existing native readback checks retained",
+    "source_edits": [],
+    "initialization_changes": [],
+    "proof_assumptions_added": [],
+    "parent_manifest_sha256": "639433faeb2d7a05d870ae46518ce434b451026c2c7dc06fdae068ed7c569497"
+  },
+  "source_adapter": "direct_debugging_v1",
+  "closed_event_proofs": {
+    "266f834fdc4b9bb86e3297f1344596ae5dcf1c01c5451f93457462a85904a087": {
+      "receipt.json": "1c7c0eab3a724bef0afbe4512944a5c630852458e6862ffceb99d83394027048",
+      "proof.tcl": "15d16926e92dd70f32c8bdec570f4cab71b51f1886a129a8711acaf1c2e5e503",
+      "transcript.log": "dc62879d276eaef83840813d391c56978b86714b985748020c648d510fea1a23",
+      "inactivity.json": "0835ca49f4bfe0cfdeb37da560386629ab637002efe0f3841d96b20aa52d5d82",
+      "verdict": "equivalent",
+      "closure_evidence": "approved_read_only_check",
+      "observed_identities": 118
+    },
+    "961e2b9b11459279b872e33b04ebde2466b5879f3ac5c169365bd55b7534aa23": {
+      "receipt.json": "71a261992503364c6c72780f5c79ba13b5e6c7b2c02036978bd2c9b6a1592be3",
+      "proof.tcl": "deb64fdff837e2a9b8adb202bdc67393101ac98480dc92ecbac542dda00580ee",
+      "transcript.log": "00dabff432ca88ac0b7018305b5bd7c8ee7cb7b862cc298344648f86c1d82da0",
+      "inactivity.json": "0835ca49f4bfe0cfdeb37da560386629ab637002efe0f3841d96b20aa52d5d82",
+      "verdict": "non_equivalent",
+      "closure_evidence": "approved_read_only_check",
+      "observed_identities": 118
+    }
+  }
+}

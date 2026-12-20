@@ -1,0 +1,179 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "proof_mode": "defined_output_combinational",
+  "task_id": "1.1",
+  "case_id": "s1quality.cee89529a8caae9141a6.9cd03b3dac77",
+  "browser_id": "1.1-00444",
+  "payload_manifest": "benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00444.json",
+  "payload_sha256": "773de27813ccdcdca24b5f58b74534475a71401006c585bb52211d6d887738a3",
+  "source_binding": {
+    "source_asset": "benchmark/assets/cee89529a8caae9141a61b83fecccb5032016d52ba14ba1624c52f4b2725b1e2.txt",
+    "source_sha256": "cee89529a8caae9141a61b83fecccb5032016d52ba14ba1624c52f4b2725b1e2",
+    "preprocessed_sha256": "db5325d68602a59ca7b1f59cfb9eab64ba104d86f1ecf0decba97b7ae940a9a0",
+    "defines": [],
+    "parameters": "retained defaults",
+    "task_protocol": {
+      "payload_sha256": "773de27813ccdcdca24b5f58b74534475a71401006c585bb52211d6d887738a3",
+      "task_asset": "benchmark/assets/f11ec751c56d4e7884450c03ab05f13440c0faf19bd4d266092451b21bb0f3b7.txt",
+      "task_sha256": "f11ec751c56d4e7884450c03ab05f13440c0faf19bd4d266092451b21bb0f3b7"
+    }
+  },
+  "defines": [],
+  "preprocessor_version": "11.0.0",
+  "top": "FP32_ADD_chn_b_rsci_unreg",
+  "ports": {
+    "in_0": {
+      "direction": "input",
+      "bits": [
+        2
+      ]
+    },
+    "outsig": {
+      "direction": "output",
+      "bits": [
+        2
+      ]
+    }
+  },
+  "port_shapes": {
+    "in_0": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "outsig": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "in_0": "[0:0]",
+    "outsig": "[0:0]"
+  },
+  "fault_output": "outsig",
+  "calibration_fault": {
+    "old": "module FP32_ADD_chn_b_rsci_unreg (\n  in_0, outsig\n);\n  input in_0;\n  output outsig;\n  // Interconnect Declarations for Component Instantiations \n  assign outsig = in_0;\nendmodule",
+    "new": "module FP32_ADD_chn_b_rsci_unreg (\n  in_0, outsig\n);\n  input in_0;\n  output outsig;\n  // Interconnect Declarations for Component Instantiations \n  assign outsig = ~(in_0);\nendmodule",
+    "method": "single_output_assignment_rhs_by_syntax_byte_range",
+    "rhs_byte_start": 163,
+    "rhs_byte_end": 167,
+    "original_source_sha256": "db5325d68602a59ca7b1f59cfb9eab64ba104d86f1ecf0decba97b7ae940a9a0",
+    "mutated_source_sha256": "c095e30b1ae3eb49bd109836096a7540007a25d6802a939c2676591e072f281f"
+  },
+  "output_bits": 1,
+  "scope": {
+    "hardware": "Every primary output of the frozen top under retained default parameters",
+    "inputs": "All defined inputs; no added input, reset or traffic assumptions",
+    "state": "Stateless; retained state is rejected rather than abstracted",
+    "definedness": "Both exact RTL models must have defined outputs for every source input",
+    "proof": "Unbounded complete-output equivalence using Yosys and Conformal",
+    "submission": "Actual complete submitted RTL under the frozen task macro configuration"
+  },
+  "control_evidence": {
+    "both_tools_control_pairs_verified": true,
+    "output_domain_reviewed": true,
+    "source_control_receipt_sha256": {
+      "open_source_reference": "8d571956674f956a336bded0df28c2ce34d8350e61bc3fd5ef5adae812042e23",
+      "open_source_equivalent": "f823155bd2a2bf2e3d7aaa16f94291e7290b8a091bab5b463ab556f8cb542bc0",
+      "open_source_faulty": "6af1cc346833baaf81f11ae3c35310ab65f647d8937dacda192250d32110066a",
+      "commercial_reference": "ffc965c6acc104e0e751cbeb94d796a7f177a117ca11faf1dd61724c9b8ab497",
+      "commercial_equivalent": "36b203391681d914caa40eb91d7ed39deca3cc77185b23cbc443265cb518cdfe",
+      "commercial_faulty": "62727cc26e08a704df910bc164c90224c0f43f83496c82ed6420e6e485a94694"
+    }
+  },
+  "files": {
+    "artifacts.py": {
+      "sha256": "5737a128d474a8d0ba0b24acfcdf3c52a870b57c4a9517e990a0c899312e2777",
+      "size": 13141
+    },
+    "control_reference.sv": {
+      "sha256": "db5325d68602a59ca7b1f59cfb9eab64ba104d86f1ecf0decba97b7ae940a9a0",
+      "size": 178
+    },
+    "formal_support/check_sequential_startup.py": {
+      "sha256": "3d3326bd45ec8afe2c6924677f5a592c7a950e23b5234ad736bd86510d5d1307",
+      "size": 3672
+    },
+    "formal_support/commercial_log_classifier.py": {
+      "sha256": "56a44f39f6dc035b043b4fbc7ef5777492fe1d88fe83d927201b52de9cde8e2e",
+      "size": 2291
+    },
+    "formal_support/native_initial_literals.py": {
+      "sha256": "1b4ba47ce78abdb337a88ef16ebe0f1f841a5ad21cc10ad045f598c3e8591e64",
+      "size": 874
+    },
+    "formal_support/replay_event_transition_native.py": {
+      "sha256": "e0d19cfe2b573e280a5887a52de7804c67da6d6cb1cc3936c043278bf807b3f6",
+      "size": 3658
+    },
+    "formal_support/replay_unconstrained_event_native.py": {
+      "sha256": "4634f53da014c79a6fcfb64197f8733edf27023e4c06e70d516fde39ce43e115",
+      "size": 9422
+    },
+    "formal_support/run_checked_sec.py": {
+      "sha256": "875ec2745364a949378782f1a5afaffa6cec1f95ebdb998b78fd7e280bb9a2af",
+      "size": 3551
+    },
+    "formal_support/run_event_sec.py": {
+      "sha256": "41ae08edd657fab7af496cbd2749ce0945befb8d57c76beb9e3da6d107051cee",
+      "size": 7041
+    },
+    "formal_support/run_event_transition_sec.py": {
+      "sha256": "6aae29ff61918e00adc93797322aab56f444ee2cc13a2381a4a37ee55e0eecc4",
+      "size": 14259
+    },
+    "formal_support/run_reset_sec.py": {
+      "sha256": "a669bfb9410e1f5f53e24001055827028db0bd47154af6ce313185b7d3733ad6",
+      "size": 9224
+    },
+    "formal_support/run_state_correspondence_sec.py": {
+      "sha256": "1b36664e372287adb8ce7c9d19b1a6bdbc1a3e16a06218527787b29287f5d0e0",
+      "size": 13881
+    },
+    "formal_support/run_unconstrained_event_sec.py": {
+      "sha256": "2b8773b901e9c6647c17395b46d0a1a48db1387354b5e34de22d3d0233fd0bfe",
+      "size": 13558
+    },
+    "formal_support/sec_output_coverage.py": {
+      "sha256": "537e71a40e37569f71ff8de08edc64d004030ecba4cdfeb0098786d05903e9f0",
+      "size": 2545
+    },
+    "formal_support/validate_native_state_domain.py": {
+      "sha256": "1c42eb517ec617444aa4c75b4fb05d130e17e660afacdf1f67ae3ff5e25bb9ac",
+      "size": 2201
+    },
+    "issue_edits.py": {
+      "sha256": "3df45de669be25a9fe0be1870080d539d162ddd6b141d0d179f64a2337623eab",
+      "size": 8325
+    },
+    "issue_preservation.py": {
+      "sha256": "ed3aa6d76bce1ec86274b851ee270d2d35be002304929e20ea72aac532bb0d37",
+      "size": 25001
+    },
+    "module_event.py": {
+      "sha256": "f4d3cf183cadf22459b7b3dcde6fdcd458a3a3f75efaa294a42b1f40097ef1d6",
+      "size": 6691
+    },
+    "module_formal.py": {
+      "sha256": "751759a85a7512fabcbc5ef154517d824a947c5465159fcba3be632423f3abe7",
+      "size": 15439
+    },
+    "module_observable.py": {
+      "sha256": "72a2a8816811be404f6bca7771261f8692b2a9a88a4a22f717deef6aa14fdda9",
+      "size": 9619
+    },
+    "module_refinement.py": {
+      "sha256": "6287868b428408e28fd97411bec1d85141c261e605aeb7b9b02efb5c3a585190",
+      "size": 11082
+    },
+    "module_sequential.py": {
+      "sha256": "1d5aab183ca16e581d10535f7b2a2b6ab5b5ba8ad38f588b50d712cd8d21a926",
+      "size": 10633
+    },
+    "reference.v": {
+      "sha256": "cee89529a8caae9141a61b83fecccb5032016d52ba14ba1624c52f4b2725b1e2",
+      "size": 181
+    }
+  }
+}

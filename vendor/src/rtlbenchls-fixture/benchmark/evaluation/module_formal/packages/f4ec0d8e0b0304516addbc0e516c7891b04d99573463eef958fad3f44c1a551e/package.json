@@ -1,0 +1,1682 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "proof_mode": "complete_event_transition_sec",
+  "task_id": "3.1",
+  "case_id": "t3.1.review.0d36b08ba9e88b46e1470a4b",
+  "browser_id": "3.1-00083",
+  "payload_manifest": "benchmark/module-level/debugging/direct/task-3.1/payloads/3.1-00083.json",
+  "payload_sha256": "5ac0aedec86ba48e385f9eaa8eafdbefce70185f16f1c189e9c1aaf39bd48a87",
+  "source_binding": {
+    "source_asset": "benchmark/assets/8c38c63c02c2fae91b80b00e7a0d5c7d5133fdb06d25c8b60ed98c708d749ab4.txt",
+    "source_sha256": "8c38c63c02c2fae91b80b00e7a0d5c7d5133fdb06d25c8b60ed98c708d749ab4",
+    "preprocessed_sha256": "f5a7831ab82578453497e19305fdffa2c97aff0f9476653ad5c72bd4306c8189",
+    "defines": [],
+    "parameters": "retained defaults",
+    "buggy_asset": "benchmark/assets/bcdae4d5cc3ffd3d3ced1e344dd854c27775e66c98adbc8af4935ae73f259d86.txt",
+    "buggy_sha256": "bcdae4d5cc3ffd3d3ced1e344dd854c27775e66c98adbc8af4935ae73f259d86",
+    "task_protocol": {
+      "payload_sha256": "5ac0aedec86ba48e385f9eaa8eafdbefce70185f16f1c189e9c1aaf39bd48a87",
+      "task_sha256": "5bd865203095e97f81ab05ffd46f9bf5e278624787f76a89d204c0fb1cbc7f61",
+      "specification_sha256": "ab73db096ec9ef9f585c7754a2ccd5198ce57c72d637812652e92243200d696a",
+      "qualification_sha256": "1cb245f0d1b5fb1fb067b1eeb1f6c0d5086afb4b9dba936bbbea52d717221086"
+    },
+    "configuration_review": {
+      "schema": "standalone_parameter_header_directives_v1",
+      "golden": {
+        "schema": "standalone_parameter_header_directives_v1",
+        "top": "pcie_us_axil_master",
+        "defines": [],
+        "parameters": "retained defaults",
+        "source_sha256": "8c38c63c02c2fae91b80b00e7a0d5c7d5133fdb06d25c8b60ed98c708d749ab4",
+        "prepared_sha256": "f5a7831ab82578453497e19305fdffa2c97aff0f9476653ad5c72bd4306c8189",
+        "directives": [
+          "`resetall",
+          "`timescale 1ns / 1ps",
+          "`default_nettype none",
+          "`resetall"
+        ],
+        "parameter_header": {
+          "syntax_kind": "ParameterPortList",
+          "hash_byte_offset": 1216,
+          "sha256": "65fb44e183443103a330668e614aefe52e84f6b648299143ba6678abef173364"
+        },
+        "original_source_elaborated": true,
+        "functional_macros_external_includes_and_nonheader_hashes_rejected": true
+      },
+      "buggy": {
+        "schema": "standalone_parameter_header_directives_v1",
+        "top": "pcie_us_axil_master",
+        "defines": [],
+        "parameters": "retained defaults",
+        "source_sha256": "bcdae4d5cc3ffd3d3ced1e344dd854c27775e66c98adbc8af4935ae73f259d86",
+        "prepared_sha256": "b35116d0cf5f706921ff4d49661f568a3bc1ad1d2ba917c0fd05712a77f0ef20",
+        "directives": [
+          "`resetall",
+          "`timescale 1ns / 1ps",
+          "`default_nettype none",
+          "`resetall"
+        ],
+        "parameter_header": {
+          "syntax_kind": "ParameterPortList",
+          "hash_byte_offset": 1216,
+          "sha256": "65fb44e183443103a330668e614aefe52e84f6b648299143ba6678abef173364"
+        },
+        "original_source_elaborated": true,
+        "functional_macros_external_includes_and_nonheader_hashes_rejected": true
+      }
+    }
+  },
+  "defines": [],
+  "preprocessor_version": "11.0.0",
+  "top": "pcie_us_axil_master",
+  "ports": {
+    "clk": {
+      "direction": "input",
+      "bits": [
+        2
+      ]
+    },
+    "rst": {
+      "direction": "input",
+      "bits": [
+        3
+      ]
+    },
+    "s_axis_cq_tdata": {
+      "direction": "input",
+      "bits": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        139,
+        140,
+        141,
+        142,
+        143,
+        144,
+        145,
+        146,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162,
+        163,
+        164,
+        165,
+        166,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177,
+        178,
+        179,
+        180,
+        181,
+        182,
+        183,
+        184,
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219,
+        220,
+        221,
+        222,
+        223,
+        224,
+        225,
+        226,
+        227,
+        228,
+        229,
+        230,
+        231,
+        232,
+        233,
+        234,
+        235,
+        236,
+        237,
+        238,
+        239,
+        240,
+        241,
+        242,
+        243,
+        244,
+        245,
+        246,
+        247,
+        248,
+        249,
+        250,
+        251,
+        252,
+        253,
+        254,
+        255,
+        256,
+        257,
+        258,
+        259
+      ]
+    },
+    "s_axis_cq_tkeep": {
+      "direction": "input",
+      "bits": [
+        260,
+        261,
+        262,
+        263,
+        264,
+        265,
+        266,
+        267
+      ]
+    },
+    "s_axis_cq_tvalid": {
+      "direction": "input",
+      "bits": [
+        268
+      ]
+    },
+    "s_axis_cq_tready": {
+      "direction": "output",
+      "bits": [
+        269
+      ]
+    },
+    "s_axis_cq_tlast": {
+      "direction": "input",
+      "bits": [
+        270
+      ]
+    },
+    "s_axis_cq_tuser": {
+      "direction": "input",
+      "bits": [
+        271,
+        272,
+        273,
+        274,
+        275,
+        276,
+        277,
+        278,
+        279,
+        280,
+        281,
+        282,
+        283,
+        284,
+        285,
+        286,
+        287,
+        288,
+        289,
+        290,
+        291,
+        292,
+        293,
+        294,
+        295,
+        296,
+        297,
+        298,
+        299,
+        300,
+        301,
+        302,
+        303,
+        304,
+        305,
+        306,
+        307,
+        308,
+        309,
+        310,
+        311,
+        312,
+        313,
+        314,
+        315,
+        316,
+        317,
+        318,
+        319,
+        320,
+        321,
+        322,
+        323,
+        324,
+        325,
+        326,
+        327,
+        328,
+        329,
+        330,
+        331,
+        332,
+        333,
+        334,
+        335,
+        336,
+        337,
+        338,
+        339,
+        340,
+        341,
+        342,
+        343,
+        344,
+        345,
+        346,
+        347,
+        348,
+        349,
+        350,
+        351,
+        352,
+        353,
+        354,
+        355
+      ]
+    },
+    "m_axis_cc_tdata": {
+      "direction": "output",
+      "bits": [
+        356,
+        357,
+        358,
+        359,
+        360,
+        361,
+        362,
+        363,
+        364,
+        365,
+        366,
+        367,
+        368,
+        369,
+        370,
+        371,
+        372,
+        373,
+        374,
+        375,
+        376,
+        377,
+        378,
+        379,
+        380,
+        381,
+        382,
+        383,
+        384,
+        385,
+        386,
+        387,
+        388,
+        389,
+        390,
+        391,
+        392,
+        393,
+        394,
+        395,
+        396,
+        397,
+        398,
+        399,
+        400,
+        401,
+        402,
+        403,
+        404,
+        405,
+        406,
+        407,
+        408,
+        409,
+        410,
+        411,
+        412,
+        413,
+        414,
+        415,
+        416,
+        417,
+        418,
+        419,
+        420,
+        421,
+        422,
+        423,
+        424,
+        425,
+        426,
+        427,
+        428,
+        429,
+        430,
+        431,
+        432,
+        433,
+        434,
+        435,
+        436,
+        437,
+        438,
+        439,
+        440,
+        441,
+        442,
+        443,
+        444,
+        445,
+        446,
+        447,
+        448,
+        449,
+        450,
+        451,
+        452,
+        453,
+        454,
+        455,
+        456,
+        457,
+        458,
+        459,
+        460,
+        461,
+        462,
+        463,
+        464,
+        465,
+        466,
+        467,
+        468,
+        469,
+        470,
+        471,
+        472,
+        473,
+        474,
+        475,
+        476,
+        477,
+        478,
+        479,
+        480,
+        481,
+        482,
+        483,
+        484,
+        485,
+        486,
+        487,
+        488,
+        489,
+        490,
+        491,
+        492,
+        493,
+        494,
+        495,
+        496,
+        497,
+        498,
+        499,
+        500,
+        501,
+        502,
+        503,
+        504,
+        505,
+        506,
+        507,
+        508,
+        509,
+        510,
+        511,
+        512,
+        513,
+        514,
+        515,
+        516,
+        517,
+        518,
+        519,
+        520,
+        521,
+        522,
+        523,
+        524,
+        525,
+        526,
+        527,
+        528,
+        529,
+        530,
+        531,
+        532,
+        533,
+        534,
+        535,
+        536,
+        537,
+        538,
+        539,
+        540,
+        541,
+        542,
+        543,
+        544,
+        545,
+        546,
+        547,
+        548,
+        549,
+        550,
+        551,
+        552,
+        553,
+        554,
+        555,
+        556,
+        557,
+        558,
+        559,
+        560,
+        561,
+        562,
+        563,
+        564,
+        565,
+        566,
+        567,
+        568,
+        569,
+        570,
+        571,
+        572,
+        573,
+        574,
+        575,
+        576,
+        577,
+        578,
+        579,
+        580,
+        581,
+        582,
+        583,
+        584,
+        585,
+        586,
+        587,
+        588,
+        589,
+        590,
+        591,
+        592,
+        593,
+        594,
+        595,
+        596,
+        597,
+        598,
+        599,
+        600,
+        601,
+        602,
+        603,
+        604,
+        605,
+        606,
+        607,
+        608,
+        609,
+        610,
+        611
+      ]
+    },
+    "m_axis_cc_tkeep": {
+      "direction": "output",
+      "bits": [
+        612,
+        613,
+        614,
+        615,
+        616,
+        617,
+        618,
+        619
+      ]
+    },
+    "m_axis_cc_tvalid": {
+      "direction": "output",
+      "bits": [
+        620
+      ]
+    },
+    "m_axis_cc_tready": {
+      "direction": "input",
+      "bits": [
+        621
+      ]
+    },
+    "m_axis_cc_tlast": {
+      "direction": "output",
+      "bits": [
+        622
+      ]
+    },
+    "m_axis_cc_tuser": {
+      "direction": "output",
+      "bits": [
+        623,
+        624,
+        625,
+        626,
+        627,
+        628,
+        629,
+        630,
+        631,
+        632,
+        633,
+        634,
+        635,
+        636,
+        637,
+        638,
+        639,
+        640,
+        641,
+        642,
+        643,
+        644,
+        645,
+        646,
+        647,
+        648,
+        649,
+        650,
+        651,
+        652,
+        653,
+        654,
+        655
+      ]
+    },
+    "m_axil_awaddr": {
+      "direction": "output",
+      "bits": [
+        656,
+        657,
+        658,
+        659,
+        660,
+        661,
+        662,
+        663,
+        664,
+        665,
+        666,
+        667,
+        668,
+        669,
+        670,
+        671,
+        672,
+        673,
+        674,
+        675,
+        676,
+        677,
+        678,
+        679,
+        680,
+        681,
+        682,
+        683,
+        684,
+        685,
+        686,
+        687,
+        688,
+        689,
+        690,
+        691,
+        692,
+        693,
+        694,
+        695,
+        696,
+        697,
+        698,
+        699,
+        700,
+        701,
+        702,
+        703,
+        704,
+        705,
+        706,
+        707,
+        708,
+        709,
+        710,
+        711,
+        712,
+        713,
+        714,
+        715,
+        716,
+        717,
+        718,
+        719
+      ]
+    },
+    "m_axil_awprot": {
+      "direction": "output",
+      "bits": [
+        "0",
+        "1",
+        "0"
+      ]
+    },
+    "m_axil_awvalid": {
+      "direction": "output",
+      "bits": [
+        720
+      ]
+    },
+    "m_axil_awready": {
+      "direction": "input",
+      "bits": [
+        721
+      ]
+    },
+    "m_axil_wdata": {
+      "direction": "output",
+      "bits": [
+        722,
+        723,
+        724,
+        725,
+        726,
+        727,
+        728,
+        729,
+        730,
+        731,
+        732,
+        733,
+        734,
+        735,
+        736,
+        737,
+        738,
+        739,
+        740,
+        741,
+        742,
+        743,
+        744,
+        745,
+        746,
+        747,
+        748,
+        749,
+        750,
+        751,
+        752,
+        753
+      ]
+    },
+    "m_axil_wstrb": {
+      "direction": "output",
+      "bits": [
+        754,
+        755,
+        756,
+        757
+      ]
+    },
+    "m_axil_wvalid": {
+      "direction": "output",
+      "bits": [
+        758
+      ]
+    },
+    "m_axil_wready": {
+      "direction": "input",
+      "bits": [
+        759
+      ]
+    },
+    "m_axil_bresp": {
+      "direction": "input",
+      "bits": [
+        760,
+        761
+      ]
+    },
+    "m_axil_bvalid": {
+      "direction": "input",
+      "bits": [
+        762
+      ]
+    },
+    "m_axil_bready": {
+      "direction": "output",
+      "bits": [
+        763
+      ]
+    },
+    "m_axil_araddr": {
+      "direction": "output",
+      "bits": [
+        656,
+        657,
+        658,
+        659,
+        660,
+        661,
+        662,
+        663,
+        664,
+        665,
+        666,
+        667,
+        668,
+        669,
+        670,
+        671,
+        672,
+        673,
+        674,
+        675,
+        676,
+        677,
+        678,
+        679,
+        680,
+        681,
+        682,
+        683,
+        684,
+        685,
+        686,
+        687,
+        688,
+        689,
+        690,
+        691,
+        692,
+        693,
+        694,
+        695,
+        696,
+        697,
+        698,
+        699,
+        700,
+        701,
+        702,
+        703,
+        704,
+        705,
+        706,
+        707,
+        708,
+        709,
+        710,
+        711,
+        712,
+        713,
+        714,
+        715,
+        716,
+        717,
+        718,
+        719
+      ]
+    },
+    "m_axil_arprot": {
+      "direction": "output",
+      "bits": [
+        "0",
+        "1",
+        "0"
+      ]
+    },
+    "m_axil_arvalid": {
+      "direction": "output",
+      "bits": [
+        764
+      ]
+    },
+    "m_axil_arready": {
+      "direction": "input",
+      "bits": [
+        765
+      ]
+    },
+    "m_axil_rdata": {
+      "direction": "input",
+      "bits": [
+        766,
+        767,
+        768,
+        769,
+        770,
+        771,
+        772,
+        773,
+        774,
+        775,
+        776,
+        777,
+        778,
+        779,
+        780,
+        781,
+        782,
+        783,
+        784,
+        785,
+        786,
+        787,
+        788,
+        789,
+        790,
+        791,
+        792,
+        793,
+        794,
+        795,
+        796,
+        797
+      ]
+    },
+    "m_axil_rresp": {
+      "direction": "input",
+      "bits": [
+        798,
+        799
+      ]
+    },
+    "m_axil_rvalid": {
+      "direction": "input",
+      "bits": [
+        800
+      ]
+    },
+    "m_axil_rready": {
+      "direction": "output",
+      "bits": [
+        801
+      ]
+    },
+    "completer_id": {
+      "direction": "input",
+      "bits": [
+        802,
+        803,
+        804,
+        805,
+        806,
+        807,
+        808,
+        809,
+        810,
+        811,
+        812,
+        813,
+        814,
+        815,
+        816,
+        817
+      ]
+    },
+    "completer_id_enable": {
+      "direction": "input",
+      "bits": [
+        818
+      ]
+    },
+    "status_error_cor": {
+      "direction": "output",
+      "bits": [
+        819
+      ]
+    },
+    "status_error_uncor": {
+      "direction": "output",
+      "bits": [
+        820
+      ]
+    }
+  },
+  "port_shapes": {
+    "clk": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "rst": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "s_axis_cq_tdata": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[255:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "s_axis_cq_tkeep": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "s_axis_cq_tvalid": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "s_axis_cq_tready": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "s_axis_cq_tlast": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "s_axis_cq_tuser": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[84:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axis_cc_tdata": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[255:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axis_cc_tkeep": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axis_cc_tvalid": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axis_cc_tready": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axis_cc_tlast": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axis_cc_tuser": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[32:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axil_awaddr": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[63:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axil_awprot": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[2:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axil_awvalid": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axil_awready": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axil_wdata": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[31:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axil_wstrb": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[3:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axil_wvalid": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axil_wready": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axil_bresp": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[1:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axil_bvalid": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axil_bready": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axil_araddr": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[63:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axil_arprot": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[2:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axil_arvalid": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axil_arready": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axil_rdata": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[31:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axil_rresp": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[1:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axil_rvalid": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "m_axil_rready": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "completer_id": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[15:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "completer_id_enable": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "status_error_cor": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "status_error_uncor": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "clk": "[0:0]",
+    "rst": "[0:0]",
+    "s_axis_cq_tdata": "[255:0]",
+    "s_axis_cq_tkeep": "[7:0]",
+    "s_axis_cq_tvalid": "[0:0]",
+    "s_axis_cq_tready": "[0:0]",
+    "s_axis_cq_tlast": "[0:0]",
+    "s_axis_cq_tuser": "[84:0]",
+    "m_axis_cc_tdata": "[255:0]",
+    "m_axis_cc_tkeep": "[7:0]",
+    "m_axis_cc_tvalid": "[0:0]",
+    "m_axis_cc_tready": "[0:0]",
+    "m_axis_cc_tlast": "[0:0]",
+    "m_axis_cc_tuser": "[32:0]",
+    "m_axil_awaddr": "[63:0]",
+    "m_axil_awprot": "[2:0]",
+    "m_axil_awvalid": "[0:0]",
+    "m_axil_awready": "[0:0]",
+    "m_axil_wdata": "[31:0]",
+    "m_axil_wstrb": "[3:0]",
+    "m_axil_wvalid": "[0:0]",
+    "m_axil_wready": "[0:0]",
+    "m_axil_bresp": "[1:0]",
+    "m_axil_bvalid": "[0:0]",
+    "m_axil_bready": "[0:0]",
+    "m_axil_araddr": "[63:0]",
+    "m_axil_arprot": "[2:0]",
+    "m_axil_arvalid": "[0:0]",
+    "m_axil_arready": "[0:0]",
+    "m_axil_rdata": "[31:0]",
+    "m_axil_rresp": "[1:0]",
+    "m_axil_rvalid": "[0:0]",
+    "m_axil_rready": "[0:0]",
+    "completer_id": "[15:0]",
+    "completer_id_enable": "[0:0]",
+    "status_error_cor": "[0:0]",
+    "status_error_uncor": "[0:0]"
+  },
+  "fault_output": "s_axis_cq_tready",
+  "calibration_fault": {
+    "old": "/*\n\nCopyright (c) 2018 Alex Forencich\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n\n*/\n// Language: Verilog 2001\n/*\n * Ultrascale PCIe AXI Lite Master\n */\nmodule pcie_us_axil_master #\n(\n    // Width of PCIe AXI stream interfaces in bits\n    parameter AXIS_PCIE_DATA_WIDTH = 256,\n    // PCIe AXI stream tkeep signal width (words per cycle)\n    parameter AXIS_PCIE_KEEP_WIDTH = (AXIS_PCIE_DATA_WIDTH/32),\n    // PCIe AXI stream CQ tuser signal width\n    parameter AXIS_PCIE_CQ_USER_WIDTH = AXIS_PCIE_DATA_WIDTH < 512 ? 85 : 183,\n    // PCIe AXI stream CC tuser signal width\n    parameter AXIS_PCIE_CC_USER_WIDTH = AXIS_PCIE_DATA_WIDTH < 512 ? 33 : 81,\n    // Width of AXI lite data bus in bits\n    parameter AXI_DATA_WIDTH = 32,\n    // Width of AXI lite address bus in bits\n    parameter AXI_ADDR_WIDTH = 64,\n    // Width of AXI lite wstrb (width of data bus in words)\n    parameter AXI_STRB_WIDTH = (AXI_DATA_WIDTH/8),\n    // Enable parity\n    parameter ENABLE_PARITY = 0\n)\n(\n    input  wire                               clk,\n    input  wire                               rst,\n    /*\n     * AXI input (CQ)\n     */\n    input  wire [AXIS_PCIE_DATA_WIDTH-1:0]    s_axis_cq_tdata,\n    input  wire [AXIS_PCIE_KEEP_WIDTH-1:0]    s_axis_cq_tkeep,\n    input  wire                               s_axis_cq_tvalid,\n    output wire                               s_axis_cq_tready,\n    input  wire                               s_axis_cq_tlast,\n    input  wire [AXIS_PCIE_CQ_USER_WIDTH-1:0] s_axis_cq_tuser,\n    /*\n     * AXI output (CC)\n     */\n    output wire [AXIS_PCIE_DATA_WIDTH-1:0]    m_axis_cc_tdata,\n    output wire [AXIS_PCIE_KEEP_WIDTH-1:0]    m_axis_cc_tkeep,\n    output wire                               m_axis_cc_tvalid,\n    input  wire                               m_axis_cc_tready,\n    output wire                               m_axis_cc_tlast,\n    output wire [AXIS_PCIE_CC_USER_WIDTH-1:0] m_axis_cc_tuser,\n    /*\n     * AXI Lite Master output\n     */\n    output wire [AXI_ADDR_WIDTH-1:0]          m_axil_awaddr,\n    output wire [2:0]                         m_axil_awprot,\n    output wire                               m_axil_awvalid,\n    input  wire                               m_axil_awready,\n    output wire [AXI_DATA_WIDTH-1:0]          m_axil_wdata,\n    output wire [AXI_STRB_WIDTH-1:0]          m_axil_wstrb,\n    output wire                               m_axil_wvalid,\n    input  wire                               m_axil_wready,\n    input  wire [1:0]                         m_axil_bresp,\n    input  wire                               m_axil_bvalid,\n    output wire                               m_axil_bready,\n    output wire [AXI_ADDR_WIDTH-1:0]          m_axil_araddr,\n    output wire [2:0]                         m_axil_arprot,\n    output wire                               m_axil_arvalid,\n    input  wire                               m_axil_arready,\n    input  wire [AXI_DATA_WIDTH-1:0]          m_axil_rdata,\n    input  wire [1:0]                         m_axil_rresp,\n    input  wire                               m_axil_rvalid,\n    output wire                               m_axil_rready,\n    /*\n     * Configuration\n     */\n    input  wire [15:0]                        completer_id,\n    input  wire                               completer_id_enable,\n    /*\n     * Status\n     */\n    output wire                               status_error_cor,\n    output wire                               status_error_uncor\n);\n// bus width assertions\ninitial begin\n    if (AXIS_PCIE_DATA_WIDTH != 64 && AXIS_PCIE_DATA_WIDTH != 128 && AXIS_PCIE_DATA_WIDTH != 256 && AXIS_PCIE_DATA_WIDTH != 512) begin\n        $error(\"Error: PCIe interface width must be 64, 128, 256, or 512 (instance %m)\");\n        $finish;\n    end\n    if (AXIS_PCIE_KEEP_WIDTH * 32 != AXIS_PCIE_DATA_WIDTH) begin\n        $error(\"Error: PCIe interface requires dword (32-bit) granularity (instance %m)\");\n        $finish;\n    end\n    if (AXIS_PCIE_DATA_WIDTH == 512) begin\n        if (AXIS_PCIE_CQ_USER_WIDTH != 183) begin\n            $error(\"Error: PCIe CQ tuser width must be 183 (instance %m)\");\n            $finish;\n        end\n        if (AXIS_PCIE_CC_USER_WIDTH != 81) begin\n            $error(\"Error: PCIe CC tuser width must be 81 (instance %m)\");\n            $finish;\n        end\n    end else begin\n        if (AXIS_PCIE_CQ_USER_WIDTH != 85 && AXIS_PCIE_CQ_USER_WIDTH != 88) begin\n            $error(\"Error: PCIe CQ tuser width must be 85 or 88 (instance %m)\");\n            $finish;\n        end\n        if (AXIS_PCIE_CC_USER_WIDTH != 33) begin\n            $error(\"Error: PCIe CC tuser width must be 33 (instance %m)\");\n            $finish;\n        end\n    end\n    if (AXI_DATA_WIDTH != 32) begin\n        $error(\"Error: AXI interface width must be 32 (instance %m)\");\n        $finish;\n    end\n    if (AXI_STRB_WIDTH * 8 != AXI_DATA_WIDTH) begin\n        $error(\"Error: AXI interface requires byte (8-bit) granularity (instance %m)\");\n        $finish;\n    end\nend\nlocalparam [3:0]\n    REQ_MEM_READ = 4'b0000,\n    REQ_MEM_WRITE = 4'b0001,\n    REQ_IO_READ = 4'b0010,\n    REQ_IO_WRITE = 4'b0011,\n    REQ_MEM_FETCH_ADD = 4'b0100,\n    REQ_MEM_SWAP = 4'b0101,\n    REQ_MEM_CAS = 4'b0110,\n    REQ_MEM_READ_LOCKED = 4'b0111,\n    REQ_CFG_READ_0 = 4'b1000,\n    REQ_CFG_READ_1 = 4'b1001,\n    REQ_CFG_WRITE_0 = 4'b1010,\n    REQ_CFG_WRITE_1 = 4'b1011,\n    REQ_MSG = 4'b1100,\n    REQ_MSG_VENDOR = 4'b1101,\n    REQ_MSG_ATS = 4'b1110;\nlocalparam [2:0]\n    CPL_STATUS_SC  = 3'b000, // successful completion\n    CPL_STATUS_UR  = 3'b001, // unsupported request\n    CPL_STATUS_CRS = 3'b010, // configuration request retry status\n    CPL_STATUS_CA  = 3'b100; // completer abort\nlocalparam [2:0]\n    STATE_IDLE = 3'd0,\n    STATE_HEADER = 3'd1,\n    STATE_READ = 3'd2,\n    STATE_WRITE_1 = 3'd3,\n    STATE_WRITE_2 = 3'd4,\n    STATE_WAIT_END = 3'd5,\n    STATE_CPL_1 = 3'd6,\n    STATE_CPL_2 = 3'd7;\nreg [2:0] state_reg = STATE_IDLE, state_next;\nreg [10:0] dword_count_reg = 11'd0, dword_count_next;\nreg [3:0] type_reg = 4'd0, type_next;\nreg [2:0] status_reg = 3'b000, status_next;\nreg [15:0] requester_id_reg = 16'd0, requester_id_next;\nreg [7:0] tag_reg = 7'd0, tag_next;\nreg [2:0] tc_reg = 3'd0, tc_next;\nreg [2:0] attr_reg = 3'd0, attr_next;\nreg [3:0] first_be_reg = 4'd0, first_be_next;\nreg [3:0] last_be_reg = 4'd0, last_be_next;\nreg cpl_data_reg = 1'b0, cpl_data_next;\nreg s_axis_cq_tready_reg = 1'b0, s_axis_cq_tready_next;\nreg [AXI_ADDR_WIDTH-1:0] m_axil_addr_reg = {AXI_ADDR_WIDTH{1'b0}}, m_axil_addr_next;\nreg m_axil_awvalid_reg = 1'b0, m_axil_awvalid_next;\nreg [AXI_DATA_WIDTH-1:0] m_axil_wdata_reg = {AXI_DATA_WIDTH{1'b0}}, m_axil_wdata_next;\nreg [AXI_STRB_WIDTH-1:0] m_axil_wstrb_reg = {AXI_STRB_WIDTH{1'b0}}, m_axil_wstrb_next;\nreg m_axil_wvalid_reg = 1'b0, m_axil_wvalid_next;\nreg m_axil_bready_reg = 1'b0, m_axil_bready_next;\nreg m_axil_arvalid_reg = 1'b0, m_axil_arvalid_next;\nreg m_axil_rready_reg = 1'b0, m_axil_rready_next;\nreg status_error_cor_reg = 1'b0, status_error_cor_next;\nreg status_error_uncor_reg = 1'b0, status_error_uncor_next;\n// internal datapath\nreg  [AXIS_PCIE_DATA_WIDTH-1:0]    m_axis_cc_tdata_int;\nreg  [AXIS_PCIE_KEEP_WIDTH-1:0]    m_axis_cc_tkeep_int;\nreg                                m_axis_cc_tvalid_int;\nreg                                m_axis_cc_tready_int_reg = 1'b0;\nreg                                m_axis_cc_tlast_int;\nreg  [AXIS_PCIE_CC_USER_WIDTH-1:0] m_axis_cc_tuser_int;\nwire                               m_axis_cc_tready_int_early;\nassign s_axis_cq_tready = s_axis_cq_tready_reg;\nassign m_axil_awaddr = m_axil_addr_reg;\nassign m_axil_awprot = 3'b010;\nassign m_axil_awvalid = m_axil_awvalid_reg;\nassign m_axil_wdata = m_axil_wdata_reg;\nassign m_axil_wstrb = m_axil_wstrb_reg;\nassign m_axil_wvalid = m_axil_wvalid_reg;\nassign m_axil_bready = m_axil_bready_reg;\nassign m_axil_araddr = m_axil_addr_reg;\nassign m_axil_arprot = 3'b010;\nassign m_axil_arvalid = m_axil_arvalid_reg;\nassign m_axil_rready = m_axil_rready_reg;\nassign status_error_cor = status_error_cor_reg;\nassign status_error_uncor = status_error_uncor_reg;\nalways @* begin\n    state_next = STATE_IDLE;\n    s_axis_cq_tready_next = 1'b0;\n    dword_count_next = dword_count_reg;\n    type_next = type_reg;\n    status_next = status_reg;\n    requester_id_next = requester_id_reg;\n    tag_next = tag_reg;\n    tc_next = tc_reg;\n    attr_next = attr_reg;\n    first_be_next = first_be_reg;\n    last_be_next = last_be_reg;\n    cpl_data_next = cpl_data_reg;\n    m_axis_cc_tdata_int = {AXIS_PCIE_DATA_WIDTH{1'b0}};\n    m_axis_cc_tkeep_int = {AXIS_PCIE_KEEP_WIDTH{1'b0}};\n    m_axis_cc_tvalid_int = 1'b0;\n    m_axis_cc_tlast_int = 1'b0;\n    m_axis_cc_tuser_int = {AXIS_PCIE_CC_USER_WIDTH{1'b0}};\n    casez (first_be_reg)\n        4'b0000: m_axis_cc_tdata_int[6:0] = {m_axil_addr_reg[6:2], 2'b00}; // lower address\n        4'bzzz1: m_axis_cc_tdata_int[6:0] = {m_axil_addr_reg[6:2], 2'b00}; // lower address\n        4'bzz10: m_axis_cc_tdata_int[6:0] = {m_axil_addr_reg[6:2], 2'b01}; // lower address\n        4'bz100: m_axis_cc_tdata_int[6:0] = {m_axil_addr_reg[6:2], 2'b10}; // lower address\n        4'b1000: m_axis_cc_tdata_int[6:0] = {m_axil_addr_reg[6:2], 2'b11}; // lower address\n    endcase\n    m_axis_cc_tdata_int[9:8] = 2'b00; // AT\n    casez (first_be_reg)\n        4'b0000: m_axis_cc_tdata_int[28:16] = 13'd1; // Byte count\n        4'b0001: m_axis_cc_tdata_int[28:16] = 13'd1; // Byte count\n        4'b0010: m_axis_cc_tdata_int[28:16] = 13'd1; // Byte count\n        4'b0100: m_axis_cc_tdata_int[28:16] = 13'd1; // Byte count\n        4'b1000: m_axis_cc_tdata_int[28:16] = 13'd1; // Byte count\n        4'b0011: m_axis_cc_tdata_int[28:16] = 13'd2; // Byte count\n        4'b0110: m_axis_cc_tdata_int[28:16] = 13'd2; // Byte count\n        4'b1100: m_axis_cc_tdata_int[28:16] = 13'd2; // Byte count\n        4'b01z1: m_axis_cc_tdata_int[28:16] = 13'd3; // Byte count\n        4'b1z10: m_axis_cc_tdata_int[28:16] = 13'd3; // Byte count\n        4'b1zz1: m_axis_cc_tdata_int[28:16] = 13'd4; // Byte count\n    endcase\n    m_axis_cc_tdata_int[42:32] = 11'd1; // DWORD count\n    m_axis_cc_tdata_int[45:43] = status_reg;\n    m_axis_cc_tdata_int[63:48] = requester_id_reg;\n    if (AXIS_PCIE_DATA_WIDTH > 64) begin\n        m_axis_cc_tdata_int[71:64] = tag_reg;\n        m_axis_cc_tdata_int[87:72] = completer_id;\n        m_axis_cc_tdata_int[88] = completer_id_enable;\n        m_axis_cc_tdata_int[91:89] = tc_reg;\n        m_axis_cc_tdata_int[94:92] = attr_reg;\n        m_axis_cc_tdata_int[95] = 1'b0; // force ECRC\n        m_axis_cc_tdata_int[127:96] = m_axil_rdata;\n    end\n    if (AXIS_PCIE_DATA_WIDTH == 512) begin\n        m_axis_cc_tuser_int[1:0] = 2'b01; // is_sop\n        m_axis_cc_tuser_int[3:2] = 2'd0; // is_sop0_ptr\n        m_axis_cc_tuser_int[5:4] = 2'd0; // is_sop1_ptr\n        m_axis_cc_tuser_int[7:6] = 2'b01; // is_eop\n        m_axis_cc_tuser_int[11:8]  = 4'd3; // is_eop0_ptr\n        m_axis_cc_tuser_int[15:12] = 4'd0; // is_eop1_ptr\n        m_axis_cc_tuser_int[16] = 1'b0; // discontinue\n        m_axis_cc_tuser_int[80:17] = 64'd0; // parity\n    end else begin\n        m_axis_cc_tuser_int[0] = 1'b0; // discontinue\n        m_axis_cc_tuser_int[32:1] = 32'd0; // parity\n    end\n    if (AXIS_PCIE_DATA_WIDTH == 512) begin\n        m_axis_cc_tkeep_int = 16'b0000000000001111;\n    end else if (AXIS_PCIE_DATA_WIDTH == 256) begin\n        m_axis_cc_tkeep_int = 8'b00001111;\n    end else if (AXIS_PCIE_DATA_WIDTH == 128) begin\n        m_axis_cc_tkeep_int = 4'b1111;\n    end else if (AXIS_PCIE_DATA_WIDTH == 64) begin\n        m_axis_cc_tkeep_int = 2'b11;\n    end\n    m_axil_addr_next = m_axil_addr_reg;\n    m_axil_awvalid_next = m_axil_awvalid_reg && !m_axil_awready;\n    m_axil_wdata_next = m_axil_wdata_reg;\n    m_axil_wstrb_next = m_axil_wstrb_reg;\n    m_axil_wvalid_next = m_axil_wvalid_reg && !m_axil_wready;\n    m_axil_bready_next = 1'b0;\n    m_axil_arvalid_next = m_axil_arvalid_reg && !m_axil_arready;\n    m_axil_rready_next = 1'b0;\n    status_error_cor_next = 1'b0;\n    status_error_uncor_next = 1'b0;\n    case (state_reg)\n        STATE_IDLE: begin\n            // idle state, wait for completion request\n            s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n            if (s_axis_cq_tready && s_axis_cq_tvalid) begin\n                // header fields\n                m_axil_addr_next = {s_axis_cq_tdata[63:2], 2'b00};\n                if (AXIS_PCIE_DATA_WIDTH > 64) begin\n                    dword_count_next = s_axis_cq_tdata[74:64];\n                    type_next = s_axis_cq_tdata[78:75];\n                    requester_id_next = s_axis_cq_tdata[95:80];\n                    tag_next = s_axis_cq_tdata[103:96];\n                    tc_next = s_axis_cq_tdata[123:121];\n                    attr_next = s_axis_cq_tdata[126:124];\n                    // data\n                    if (AXIS_PCIE_DATA_WIDTH >= 256) begin\n                        m_axil_wdata_next = s_axis_cq_tdata[159:128];\n                    end\n                end\n                // tuser fields\n                if (AXIS_PCIE_DATA_WIDTH == 512) begin\n                    first_be_next = s_axis_cq_tuser[3:0];\n                    last_be_next = s_axis_cq_tuser[11:8];\n                end else begin\n                    first_be_next = s_axis_cq_tuser[3:0];\n                    last_be_next = s_axis_cq_tuser[7:4];\n                end\n                m_axil_wstrb_next = first_be_next;\n                status_next = CPL_STATUS_SC; // successful completion\n                if (AXIS_PCIE_DATA_WIDTH == 64) begin\n                    if (s_axis_cq_tlast) begin\n                        // truncated packet\n                        // report uncorrectable error\n                        status_error_uncor_next = 1'b1;\n                        state_next = STATE_IDLE;\n                    end else begin\n                        state_next = STATE_HEADER;\n                    end\n                end else begin\n                    if (type_next == REQ_MEM_READ || type_next == REQ_IO_READ) begin\n                        // read request\n                        if (s_axis_cq_tlast && dword_count_next == 11'd1) begin\n                            m_axil_arvalid_next = 1'b1;\n                            m_axil_rready_next = m_axis_cc_tready_int_early;\n                            s_axis_cq_tready_next = 1'b0;\n                            state_next = STATE_READ;\n                        end else begin\n                            // bad length\n                            status_next = CPL_STATUS_CA; // completer abort\n                            // report correctable error\n                            status_error_cor_next = 1'b1;\n                            if (s_axis_cq_tlast) begin\n                                s_axis_cq_tready_next = 1'b0;\n                                state_next = STATE_CPL_1;\n                            end else begin\n                                s_axis_cq_tready_next = 1'b1;\n                                state_next = STATE_WAIT_END;\n                            end\n                        end\n                    end else if (type_next == REQ_MEM_WRITE || type_next == REQ_IO_WRITE) begin\n                        // write request\n                        if (AXIS_PCIE_DATA_WIDTH >= 256 && s_axis_cq_tlast && dword_count_next == 11'd1) begin\n                            m_axil_awvalid_next = 1'b1;\n                            m_axil_wvalid_next = 1'b1;\n                            m_axil_bready_next = 1'b1;\n                            s_axis_cq_tready_next = 1'b0;\n                            state_next = STATE_WRITE_2;\n                        end else if (AXIS_PCIE_DATA_WIDTH < 256 && dword_count_next == 11'd1) begin\n                            s_axis_cq_tready_next = 1'b1;\n                            state_next = STATE_WRITE_1;\n                        end else begin\n                            // bad length\n                            status_next = CPL_STATUS_CA; // completer abort\n                            if (type_next == REQ_MEM_WRITE) begin\n                                // memory write - posted, no completion\n                                // report uncorrectable error\n                                status_error_uncor_next = 1'b1;\n                                if (s_axis_cq_tlast) begin\n                                    s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n                                    state_next = STATE_IDLE;\n                                end else begin\n                                    s_axis_cq_tready_next = 1'b1;\n                                    state_next = STATE_WAIT_END;\n                                end\n                            end else begin\n                                // IO write - non-posted, send completion\n                                // report correctable error\n                                status_error_cor_next = 1'b1;\n                                if (s_axis_cq_tlast) begin\n                                    s_axis_cq_tready_next = 1'b0;\n                                    state_next = STATE_CPL_1;\n                                end else begin\n                                    s_axis_cq_tready_next = 1'b1;\n                                    state_next = STATE_WAIT_END;\n                                end\n                            end\n                        end\n                    end else begin\n                        // other request\n                        status_next = CPL_STATUS_UR; // unsupported request\n                        if (type_next == REQ_MEM_WRITE || (type_next & 4'b1100) == 4'b1100) begin\n                            // memory write or message - posted, no completion\n                            // report uncorrectable error\n                            status_error_uncor_next = 1'b1;\n                            if (s_axis_cq_tlast) begin\n                                s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n                                state_next = STATE_IDLE;\n                            end else begin\n                                s_axis_cq_tready_next = 1'b1;\n                                state_next = STATE_WAIT_END;\n                            end\n                        end else begin\n                            // other non-posted request, send UR completion\n                            // report correctable error\n                            status_error_cor_next = 1'b1;\n                            if (s_axis_cq_tlast) begin\n                                s_axis_cq_tready_next = 1'b0;\n                                state_next = STATE_CPL_1;\n                            end else begin\n                                s_axis_cq_tready_next = 1'b1;\n                                state_next = STATE_WAIT_END;\n                            end\n                        end\n                    end\n                end\n            end else begin\n                state_next = STATE_IDLE;\n            end\n        end\n        STATE_HEADER: begin\n            // header state, handle header (64 bit interface only)\n            s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n            // header fields\n            dword_count_next = s_axis_cq_tdata[10:0];\n            type_next = s_axis_cq_tdata[14:11];\n            requester_id_next = s_axis_cq_tdata[31:16];\n            tag_next = s_axis_cq_tdata[39:32];\n            tc_next = s_axis_cq_tdata[59:57];\n            attr_next = s_axis_cq_tdata[62:60];\n            // data\n            m_axil_wstrb_next = first_be_reg;\n            if (s_axis_cq_tready && s_axis_cq_tvalid) begin\n                if (type_next == REQ_MEM_READ || type_next == REQ_IO_READ) begin\n                    // read request\n                    if (s_axis_cq_tlast && dword_count_next == 11'd1) begin\n                        m_axil_arvalid_next = 1'b1;\n                        m_axil_rready_next = m_axis_cc_tready_int_early;\n                        s_axis_cq_tready_next = 1'b0;\n                        state_next = STATE_READ;\n                    end else begin\n                        // bad length\n                        status_next = CPL_STATUS_CA; // completer abort\n                        // report correctable error\n                        status_error_cor_next = 1'b1;\n                        if (s_axis_cq_tlast) begin\n                            s_axis_cq_tready_next = 1'b0;\n                            state_next = STATE_CPL_1;\n                        end else begin\n                            s_axis_cq_tready_next = 1'b1;\n                            state_next = STATE_WAIT_END;\n                        end\n                    end\n                end else if (type_next == REQ_MEM_WRITE || type_next == REQ_IO_WRITE) begin\n                    // write request\n                    if (dword_count_next == 11'd1) begin\n                        s_axis_cq_tready_next = 1'b1;\n                        state_next = STATE_WRITE_1;\n                    end else begin\n                        // bad length\n                        status_next = CPL_STATUS_CA; // completer abort\n                        if (type_next == REQ_MEM_WRITE) begin\n                            // memory write - posted, no completion\n                            // report uncorrectable error\n                            status_error_uncor_next = 1'b1;\n                            if (s_axis_cq_tlast) begin\n                                s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n                                state_next = STATE_IDLE;\n                            end else begin\n                                s_axis_cq_tready_next = 1'b1;\n                                state_next = STATE_WAIT_END;\n                            end\n                        end else begin\n                            // other non-posted request, send UR completion\n                            // report correctable error\n                            status_error_cor_next = 1'b1;\n                            if (s_axis_cq_tlast) begin\n                                s_axis_cq_tready_next = 1'b0;\n                                state_next = STATE_CPL_1;\n                            end else begin\n                                s_axis_cq_tready_next = 1'b1;\n                                state_next = STATE_WAIT_END;\n                            end\n                        end\n                    end\n                end else begin\n                    // other request\n                    status_next = CPL_STATUS_UR; // unsupported request\n                    if (type_next == REQ_MEM_WRITE || (type_next & 4'b1100) == 4'b1100) begin\n                        // memory write or message - posted, no completion\n                        // report uncorrectable error\n                        status_error_uncor_next = 1'b1;\n                        if (s_axis_cq_tlast) begin\n                            s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n                            state_next = STATE_IDLE;\n                        end else begin\n                            s_axis_cq_tready_next = 1'b1;\n                            state_next = STATE_WAIT_END;\n                        end\n                    end else begin\n                        // other non-posted request, send UR completion\n                        // report correctable error\n                        status_error_cor_next = 1'b1;\n                        if (s_axis_cq_tlast) begin\n                            s_axis_cq_tready_next = 1'b0;\n                            state_next = STATE_CPL_1;\n                        end else begin\n                            s_axis_cq_tready_next = 1'b1;\n                            state_next = STATE_WAIT_END;\n                        end\n                    end\n                end\n            end else begin\n                state_next = STATE_HEADER;\n            end\n        end\n        STATE_READ: begin\n            // read state, wait for read response\n            m_axil_rready_next = m_axis_cc_tready_int_early;\n            m_axis_cc_tdata_int[42:32] = 11'd1; // DWORD count\n            m_axis_cc_tdata_int[45:43] = CPL_STATUS_SC; // status: successful completion\n            m_axis_cc_tdata_int[127:96] = m_axil_rdata;\n            if (AXIS_PCIE_DATA_WIDTH == 512) begin\n                m_axis_cc_tuser_int[7:6] = 2'b01; // is_eop\n                m_axis_cc_tuser_int[11:8]  = 4'd3; // is_eop0_ptr\n                m_axis_cc_tuser_int[15:12] = 4'd0; // is_eop1_ptr\n            end\n            if (AXIS_PCIE_DATA_WIDTH == 512) begin\n                m_axis_cc_tkeep_int = 16'b0000000000001111;\n                m_axis_cc_tlast_int = 1'b1;\n            end else if (AXIS_PCIE_DATA_WIDTH == 256) begin\n                m_axis_cc_tkeep_int = 8'b00001111;\n                m_axis_cc_tlast_int = 1'b1;\n            end else if (AXIS_PCIE_DATA_WIDTH == 128) begin\n                m_axis_cc_tkeep_int = 4'b1111;\n                m_axis_cc_tlast_int = 1'b1;\n            end else if (AXIS_PCIE_DATA_WIDTH == 64) begin\n                m_axis_cc_tkeep_int = 2'b11;\n                m_axis_cc_tlast_int = 1'b0;\n            end\n            if (m_axil_rready && m_axil_rvalid) begin\n                // send completion\n                m_axis_cc_tvalid_int = 1'b1;\n                m_axil_rready_next = 1'b0;\n                if (AXIS_PCIE_DATA_WIDTH == 64) begin\n                    cpl_data_next = 1'b1;\n                    state_next = STATE_CPL_2;\n                end else begin\n                    s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n                    state_next = STATE_IDLE;\n                end\n            end else begin\n                state_next = STATE_READ;\n            end\n        end\n        STATE_WRITE_1: begin\n            // write 1 state, store write data and initiate write\n            s_axis_cq_tready_next = 1'b1;\n            // data\n            m_axil_wdata_next = s_axis_cq_tdata[31:0];\n            if (s_axis_cq_tready && s_axis_cq_tvalid) begin\n                if (s_axis_cq_tlast) begin\n                    m_axil_awvalid_next = 1'b1;\n                    m_axil_wvalid_next = 1'b1;\n                    m_axil_bready_next = m_axis_cc_tready_int_early;\n                    s_axis_cq_tready_next = 1'b0;\n                    state_next = STATE_WRITE_2;\n                end else begin\n                    s_axis_cq_tready_next = 1'b1;\n                    state_next = STATE_WAIT_END;\n                end\n            end else begin\n                state_next = STATE_WRITE_1;\n            end\n        end\n        STATE_WRITE_2: begin\n            // write 2 state, handle write response\n            m_axil_bready_next = m_axis_cc_tready_int_early;\n            if (m_axil_bready && m_axil_bvalid) begin\n                m_axil_bready_next = 1'b0;\n                if (type_reg == REQ_MEM_WRITE) begin\n                    // memory write - posted, no completion\n                    s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n                    state_next = STATE_IDLE;\n                end else begin\n                    // IO write - non-posted, send completion\n                    m_axis_cc_tvalid_int = 1'b1;\n                    m_axis_cc_tdata_int[42:32] = 11'd0; // DWORD count\n                    m_axis_cc_tdata_int[45:43] = CPL_STATUS_SC; // status: successful completion\n                    if (AXIS_PCIE_DATA_WIDTH == 512) begin\n                        m_axis_cc_tuser_int[7:6] = 2'b01; // is_eop\n                        m_axis_cc_tuser_int[11:8]  = 4'd2; // is_eop0_ptr\n                        m_axis_cc_tuser_int[15:12] = 4'd0; // is_eop1_ptr\n                    end\n                    if (AXIS_PCIE_DATA_WIDTH == 512) begin\n                        m_axis_cc_tkeep_int = 16'b0000000000000111;\n                        m_axis_cc_tlast_int = 1'b1;\n                    end else if (AXIS_PCIE_DATA_WIDTH == 256) begin\n                        m_axis_cc_tkeep_int = 8'b00000111;\n                        m_axis_cc_tlast_int = 1'b1;\n                    end else if (AXIS_PCIE_DATA_WIDTH == 128) begin\n                        m_axis_cc_tkeep_int = 4'b0111;\n                        m_axis_cc_tlast_int = 1'b1;\n                    end else if (AXIS_PCIE_DATA_WIDTH == 64) begin\n                        m_axis_cc_tkeep_int = 2'b11;\n                        m_axis_cc_tlast_int = 1'b0;\n                    end\n                    if (AXIS_PCIE_DATA_WIDTH == 64) begin\n                        cpl_data_next = 1'b0;\n                        state_next = STATE_CPL_2;\n                    end else begin\n                        s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n                        state_next = STATE_IDLE;\n                    end\n                end\n            end else begin\n                state_next = STATE_WRITE_2;\n            end\n        end\n        STATE_WAIT_END: begin\n            // wait end state, wait for end of completion request\n            s_axis_cq_tready_next = 1'b1;\n            if (s_axis_cq_tready && s_axis_cq_tvalid) begin\n                if (s_axis_cq_tlast) begin\n                    // completion\n                    if (type_reg == REQ_MEM_WRITE || (type_reg & 4'b1100) == 4'b1100) begin\n                        // memory write or message - posted, no completion\n                        s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n                        state_next = STATE_IDLE;\n                    end else begin\n                        // IO write - non-posted, send completion\n                        m_axis_cc_tvalid_int = 1'b1;\n                        m_axis_cc_tdata_int[42:32] = 11'd0; // DWORD count\n                        if (AXIS_PCIE_DATA_WIDTH == 512) begin\n                            m_axis_cc_tuser_int[7:6] = 2'b01; // is_eop\n                            m_axis_cc_tuser_int[11:8]  = 4'd2; // is_eop0_ptr\n                            m_axis_cc_tuser_int[15:12] = 4'd0; // is_eop1_ptr\n                        end\n                        if (AXIS_PCIE_DATA_WIDTH == 512) begin\n                            m_axis_cc_tkeep_int = 16'b0000000000000111;\n                            m_axis_cc_tlast_int = 1'b1;\n                        end else if (AXIS_PCIE_DATA_WIDTH == 256) begin\n                            m_axis_cc_tkeep_int = 8'b00000111;\n                            m_axis_cc_tlast_int = 1'b1;\n                        end else if (AXIS_PCIE_DATA_WIDTH == 128) begin\n                            m_axis_cc_tkeep_int = 4'b0111;\n                            m_axis_cc_tlast_int = 1'b1;\n                        end else if (AXIS_PCIE_DATA_WIDTH == 64) begin\n                            m_axis_cc_tkeep_int = 2'b11;\n                            m_axis_cc_tlast_int = 1'b0;\n                        end\n                        if (m_axis_cc_tready_int_reg) begin\n                            if (AXIS_PCIE_DATA_WIDTH == 64) begin\n                                cpl_data_next = 1'b0;\n                                state_next = STATE_CPL_2;\n                            end else begin\n                                s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n                                state_next = STATE_IDLE;\n                            end\n                        end else begin\n                            state_next = STATE_CPL_1;\n                        end\n                    end\n                end else begin\n                    state_next = STATE_WAIT_END;\n                end\n            end else begin\n                state_next = STATE_WAIT_END;\n            end\n        end\n        STATE_CPL_1: begin\n            // send completion\n            m_axis_cc_tvalid_int = 1'b1;\n            m_axis_cc_tdata_int[28:16] = 13'd0; // byte count\n            m_axis_cc_tdata_int[42:32] = 11'd0; // DWORD count\n            m_axis_cc_tdata_int[45:43] = status_reg;\n            if (AXIS_PCIE_DATA_WIDTH == 512) begin\n                m_axis_cc_tuser_int[7:6] = 2'b01; // is_eop\n                m_axis_cc_tuser_int[11:8]  = 4'd2; // is_eop0_ptr\n                m_axis_cc_tuser_int[15:12] = 4'd0; // is_eop1_ptr\n            end\n            if (AXIS_PCIE_DATA_WIDTH == 512) begin\n                m_axis_cc_tkeep_int = 16'b0000000000000111;\n                m_axis_cc_tlast_int = 1'b1;\n            end else if (AXIS_PCIE_DATA_WIDTH == 256) begin\n                m_axis_cc_tkeep_int = 8'b00000111;\n                m_axis_cc_tlast_int = 1'b1;\n            end else if (AXIS_PCIE_DATA_WIDTH == 128) begin\n                m_axis_cc_tkeep_int = 4'b0111;\n                m_axis_cc_tlast_int = 1'b1;\n            end else if (AXIS_PCIE_DATA_WIDTH == 64) begin\n                m_axis_cc_tkeep_int = 2'b11;\n                m_axis_cc_tlast_int = 1'b0;\n            end\n            if (m_axis_cc_tready_int_reg) begin\n                if (AXIS_PCIE_DATA_WIDTH == 64) begin\n                    cpl_data_next = 1'b0;\n                    state_next = STATE_CPL_2;\n                end else begin\n                    s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n                    state_next = STATE_IDLE;\n                end\n            end else begin\n                state_next = STATE_CPL_1;\n            end\n        end\n        STATE_CPL_2: begin\n            // send rest of completion\n            m_axis_cc_tvalid_int = 1'b1;\n            m_axis_cc_tdata_int[7:0] = tag_reg;\n            m_axis_cc_tdata_int[23:8] = completer_id;\n            m_axis_cc_tdata_int[24] = completer_id_enable;\n            m_axis_cc_tdata_int[27:25] = tc_reg;\n            m_axis_cc_tdata_int[30:28] = attr_reg;\n            m_axis_cc_tdata_int[31] = 1'b0; // force ECRC\n            m_axis_cc_tdata_int[63:32] = m_axil_rdata;\n            m_axis_cc_tkeep_int = {cpl_data_reg, 1'b1};\n            m_axis_cc_tlast_int = 1'b1;\n            if (m_axis_cc_tready_int_reg) begin\n                s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n                state_next = STATE_IDLE;\n            end else begin\n                state_next = STATE_CPL_2;\n            end\n        end\n    endcase\nend\nalways @(posedge clk) begin\n    if (rst) begin\n        state_reg <= STATE_IDLE;\n        s_axis_cq_tready_reg <= 1'b0;\n        m_axil_awvalid_reg <= 1'b0;\n        m_axil_wvalid_reg <= 1'b0;\n        m_axil_bready_reg <= 1'b0;\n        m_axil_arvalid_reg <= 1'b0;\n        m_axil_rready_reg <= 1'b0;\n        status_error_cor_reg <= 1'b0;\n        status_error_uncor_reg <= 1'b0;\n    end else begin\n        state_reg <= state_next;\n        s_axis_cq_tready_reg <= s_axis_cq_tready_next;\n        m_axil_awvalid_reg <= m_axil_awvalid_next;\n        m_axil_wvalid_reg <= m_axil_wvalid_next;\n        m_axil_bready_reg <= m_axil_bready_next;\n        m_axil_arvalid_reg <= m_axil_arvalid_next;\n        m_axil_rready_reg <= m_axil_rready_next;\n        status_error_cor_reg <= status_error_cor_next;\n        status_error_uncor_reg <= status_error_uncor_next;\n    end\n    dword_count_reg <= dword_count_next;\n    type_reg <= type_next;\n    tag_reg <= tag_next;\n    status_reg <= status_next;\n    requester_id_reg <= requester_id_next;\n    tc_reg <= tc_next;\n    attr_reg <= attr_next;\n    first_be_reg <= first_be_next;\n    last_be_reg <= last_be_next;\n    cpl_data_reg <= cpl_data_next;\n    m_axil_addr_reg <= m_axil_addr_next;\n    m_axil_wdata_reg <= m_axil_wdata_next;\n    m_axil_wstrb_reg <= m_axil_wstrb_next;\nend\n// output datapath logic\nreg [AXIS_PCIE_DATA_WIDTH-1:0]    m_axis_cc_tdata_reg = {AXIS_PCIE_DATA_WIDTH{1'b0}};\nreg [AXIS_PCIE_KEEP_WIDTH-1:0]    m_axis_cc_tkeep_reg = {AXIS_PCIE_KEEP_WIDTH{1'b0}};\nreg                               m_axis_cc_tvalid_reg = 1'b0, m_axis_cc_tvalid_next;\nreg                               m_axis_cc_tlast_reg = 1'b0;\nreg [AXIS_PCIE_CC_USER_WIDTH-1:0] m_axis_cc_tuser_reg = {AXIS_PCIE_CC_USER_WIDTH{1'b0}};\nreg [AXIS_PCIE_DATA_WIDTH-1:0]    temp_m_axis_cc_tdata_reg = {AXIS_PCIE_DATA_WIDTH{1'b0}};\nreg [AXIS_PCIE_KEEP_WIDTH-1:0]    temp_m_axis_cc_tkeep_reg = {AXIS_PCIE_KEEP_WIDTH{1'b0}};\nreg                               temp_m_axis_cc_tvalid_reg = 1'b0, temp_m_axis_cc_tvalid_next;\nreg                               temp_m_axis_cc_tlast_reg = 1'b0;\nreg [AXIS_PCIE_CC_USER_WIDTH-1:0] temp_m_axis_cc_tuser_reg = {AXIS_PCIE_CC_USER_WIDTH{1'b0}};\n// datapath control\nreg store_axis_int_to_output;\nreg store_axis_int_to_temp;\nreg store_axis_temp_to_output;\nassign m_axis_cc_tdata = m_axis_cc_tdata_reg;\nassign m_axis_cc_tkeep = m_axis_cc_tkeep_reg;\nassign m_axis_cc_tvalid = m_axis_cc_tvalid_reg;\nassign m_axis_cc_tlast = m_axis_cc_tlast_reg;\nassign m_axis_cc_tuser = m_axis_cc_tuser_reg;\n// enable ready input next cycle if output is ready or if both output registers are empty\nassign m_axis_cc_tready_int_early = m_axis_cc_tready || (!temp_m_axis_cc_tvalid_reg && !m_axis_cc_tvalid_reg);\nalways @* begin\n    // transfer sink ready state to source\n    m_axis_cc_tvalid_next = m_axis_cc_tvalid_reg;\n    temp_m_axis_cc_tvalid_next = temp_m_axis_cc_tvalid_reg;\n    store_axis_int_to_output = 1'b0;\n    store_axis_int_to_temp = 1'b0;\n    store_axis_temp_to_output = 1'b0;\n    \n    if (m_axis_cc_tready_int_reg) begin\n        // input is ready\n        if (m_axis_cc_tready || !m_axis_cc_tvalid_reg) begin\n            // output is ready or currently not valid, transfer data to output\n            m_axis_cc_tvalid_next = m_axis_cc_tvalid_int;\n            store_axis_int_to_output = 1'b1;\n        end else begin\n            // output is not ready, store input in temp\n            temp_m_axis_cc_tvalid_next = m_axis_cc_tvalid_int;\n            store_axis_int_to_temp = 1'b1;\n        end\n    end else if (m_axis_cc_tready) begin\n        // input is not ready, but output is ready\n        m_axis_cc_tvalid_next = temp_m_axis_cc_tvalid_reg;\n        temp_m_axis_cc_tvalid_next = 1'b0;\n        store_axis_temp_to_output = 1'b1;\n    end\nend\nalways @(posedge clk) begin\n    m_axis_cc_tvalid_reg <= m_axis_cc_tvalid_next;\n    m_axis_cc_tready_int_reg <= m_axis_cc_tready_int_early;\n    temp_m_axis_cc_tvalid_reg <= temp_m_axis_cc_tvalid_next;\n    // datapath\n    if (store_axis_int_to_output) begin\n        m_axis_cc_tdata_reg <= m_axis_cc_tdata_int;\n        m_axis_cc_tkeep_reg <= m_axis_cc_tkeep_int;\n        m_axis_cc_tlast_reg <= m_axis_cc_tlast_int;\n        m_axis_cc_tuser_reg <= m_axis_cc_tuser_int;\n    end else if (store_axis_temp_to_output) begin\n        m_axis_cc_tdata_reg <= temp_m_axis_cc_tdata_reg;\n        m_axis_cc_tkeep_reg <= temp_m_axis_cc_tkeep_reg;\n        m_axis_cc_tlast_reg <= temp_m_axis_cc_tlast_reg;\n        m_axis_cc_tuser_reg <= temp_m_axis_cc_tuser_reg;\n    end\n    if (store_axis_int_to_temp) begin\n        temp_m_axis_cc_tdata_reg <= m_axis_cc_tdata_int;\n        temp_m_axis_cc_tkeep_reg <= m_axis_cc_tkeep_int;\n        temp_m_axis_cc_tlast_reg <= m_axis_cc_tlast_int;\n        temp_m_axis_cc_tuser_reg <= m_axis_cc_tuser_int;\n    end\n    if (rst) begin\n        m_axis_cc_tvalid_reg <= 1'b0;\n        m_axis_cc_tready_int_reg <= 1'b0;\n        temp_m_axis_cc_tvalid_reg <= 1'b0;\n    end\nend\nendmodule\n",
+    "new": "/*\n\nCopyright (c) 2018 Alex Forencich\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n\n*/\n// Language: Verilog 2001\n/*\n * Ultrascale PCIe AXI Lite Master\n */\nmodule pcie_us_axil_master #\n(\n    // Width of PCIe AXI stream interfaces in bits\n    parameter AXIS_PCIE_DATA_WIDTH = 256,\n    // PCIe AXI stream tkeep signal width (words per cycle)\n    parameter AXIS_PCIE_KEEP_WIDTH = (AXIS_PCIE_DATA_WIDTH/32),\n    // PCIe AXI stream CQ tuser signal width\n    parameter AXIS_PCIE_CQ_USER_WIDTH = AXIS_PCIE_DATA_WIDTH < 512 ? 85 : 183,\n    // PCIe AXI stream CC tuser signal width\n    parameter AXIS_PCIE_CC_USER_WIDTH = AXIS_PCIE_DATA_WIDTH < 512 ? 33 : 81,\n    // Width of AXI lite data bus in bits\n    parameter AXI_DATA_WIDTH = 32,\n    // Width of AXI lite address bus in bits\n    parameter AXI_ADDR_WIDTH = 64,\n    // Width of AXI lite wstrb (width of data bus in words)\n    parameter AXI_STRB_WIDTH = (AXI_DATA_WIDTH/8),\n    // Enable parity\n    parameter ENABLE_PARITY = 0\n)\n(\n    input  wire                               clk,\n    input  wire                               rst,\n    /*\n     * AXI input (CQ)\n     */\n    input  wire [AXIS_PCIE_DATA_WIDTH-1:0]    s_axis_cq_tdata,\n    input  wire [AXIS_PCIE_KEEP_WIDTH-1:0]    s_axis_cq_tkeep,\n    input  wire                               s_axis_cq_tvalid,\n    output wire                               s_axis_cq_tready,\n    input  wire                               s_axis_cq_tlast,\n    input  wire [AXIS_PCIE_CQ_USER_WIDTH-1:0] s_axis_cq_tuser,\n    /*\n     * AXI output (CC)\n     */\n    output wire [AXIS_PCIE_DATA_WIDTH-1:0]    m_axis_cc_tdata,\n    output wire [AXIS_PCIE_KEEP_WIDTH-1:0]    m_axis_cc_tkeep,\n    output wire                               m_axis_cc_tvalid,\n    input  wire                               m_axis_cc_tready,\n    output wire                               m_axis_cc_tlast,\n    output wire [AXIS_PCIE_CC_USER_WIDTH-1:0] m_axis_cc_tuser,\n    /*\n     * AXI Lite Master output\n     */\n    output wire [AXI_ADDR_WIDTH-1:0]          m_axil_awaddr,\n    output wire [2:0]                         m_axil_awprot,\n    output wire                               m_axil_awvalid,\n    input  wire                               m_axil_awready,\n    output wire [AXI_DATA_WIDTH-1:0]          m_axil_wdata,\n    output wire [AXI_STRB_WIDTH-1:0]          m_axil_wstrb,\n    output wire                               m_axil_wvalid,\n    input  wire                               m_axil_wready,\n    input  wire [1:0]                         m_axil_bresp,\n    input  wire                               m_axil_bvalid,\n    output wire                               m_axil_bready,\n    output wire [AXI_ADDR_WIDTH-1:0]          m_axil_araddr,\n    output wire [2:0]                         m_axil_arprot,\n    output wire                               m_axil_arvalid,\n    input  wire                               m_axil_arready,\n    input  wire [AXI_DATA_WIDTH-1:0]          m_axil_rdata,\n    input  wire [1:0]                         m_axil_rresp,\n    input  wire                               m_axil_rvalid,\n    output wire                               m_axil_rready,\n    /*\n     * Configuration\n     */\n    input  wire [15:0]                        completer_id,\n    input  wire                               completer_id_enable,\n    /*\n     * Status\n     */\n    output wire                               status_error_cor,\n    output wire                               status_error_uncor\n);\n// bus width assertions\ninitial begin\n    if (AXIS_PCIE_DATA_WIDTH != 64 && AXIS_PCIE_DATA_WIDTH != 128 && AXIS_PCIE_DATA_WIDTH != 256 && AXIS_PCIE_DATA_WIDTH != 512) begin\n        $error(\"Error: PCIe interface width must be 64, 128, 256, or 512 (instance %m)\");\n        $finish;\n    end\n    if (AXIS_PCIE_KEEP_WIDTH * 32 != AXIS_PCIE_DATA_WIDTH) begin\n        $error(\"Error: PCIe interface requires dword (32-bit) granularity (instance %m)\");\n        $finish;\n    end\n    if (AXIS_PCIE_DATA_WIDTH == 512) begin\n        if (AXIS_PCIE_CQ_USER_WIDTH != 183) begin\n            $error(\"Error: PCIe CQ tuser width must be 183 (instance %m)\");\n            $finish;\n        end\n        if (AXIS_PCIE_CC_USER_WIDTH != 81) begin\n            $error(\"Error: PCIe CC tuser width must be 81 (instance %m)\");\n            $finish;\n        end\n    end else begin\n        if (AXIS_PCIE_CQ_USER_WIDTH != 85 && AXIS_PCIE_CQ_USER_WIDTH != 88) begin\n            $error(\"Error: PCIe CQ tuser width must be 85 or 88 (instance %m)\");\n            $finish;\n        end\n        if (AXIS_PCIE_CC_USER_WIDTH != 33) begin\n            $error(\"Error: PCIe CC tuser width must be 33 (instance %m)\");\n            $finish;\n        end\n    end\n    if (AXI_DATA_WIDTH != 32) begin\n        $error(\"Error: AXI interface width must be 32 (instance %m)\");\n        $finish;\n    end\n    if (AXI_STRB_WIDTH * 8 != AXI_DATA_WIDTH) begin\n        $error(\"Error: AXI interface requires byte (8-bit) granularity (instance %m)\");\n        $finish;\n    end\nend\nlocalparam [3:0]\n    REQ_MEM_READ = 4'b0000,\n    REQ_MEM_WRITE = 4'b0001,\n    REQ_IO_READ = 4'b0010,\n    REQ_IO_WRITE = 4'b0011,\n    REQ_MEM_FETCH_ADD = 4'b0100,\n    REQ_MEM_SWAP = 4'b0101,\n    REQ_MEM_CAS = 4'b0110,\n    REQ_MEM_READ_LOCKED = 4'b0111,\n    REQ_CFG_READ_0 = 4'b1000,\n    REQ_CFG_READ_1 = 4'b1001,\n    REQ_CFG_WRITE_0 = 4'b1010,\n    REQ_CFG_WRITE_1 = 4'b1011,\n    REQ_MSG = 4'b1100,\n    REQ_MSG_VENDOR = 4'b1101,\n    REQ_MSG_ATS = 4'b1110;\nlocalparam [2:0]\n    CPL_STATUS_SC  = 3'b000, // successful completion\n    CPL_STATUS_UR  = 3'b001, // unsupported request\n    CPL_STATUS_CRS = 3'b010, // configuration request retry status\n    CPL_STATUS_CA  = 3'b100; // completer abort\nlocalparam [2:0]\n    STATE_IDLE = 3'd0,\n    STATE_HEADER = 3'd1,\n    STATE_READ = 3'd2,\n    STATE_WRITE_1 = 3'd3,\n    STATE_WRITE_2 = 3'd4,\n    STATE_WAIT_END = 3'd5,\n    STATE_CPL_1 = 3'd6,\n    STATE_CPL_2 = 3'd7;\nreg [2:0] state_reg = STATE_IDLE, state_next;\nreg [10:0] dword_count_reg = 11'd0, dword_count_next;\nreg [3:0] type_reg = 4'd0, type_next;\nreg [2:0] status_reg = 3'b000, status_next;\nreg [15:0] requester_id_reg = 16'd0, requester_id_next;\nreg [7:0] tag_reg = 7'd0, tag_next;\nreg [2:0] tc_reg = 3'd0, tc_next;\nreg [2:0] attr_reg = 3'd0, attr_next;\nreg [3:0] first_be_reg = 4'd0, first_be_next;\nreg [3:0] last_be_reg = 4'd0, last_be_next;\nreg cpl_data_reg = 1'b0, cpl_data_next;\nreg s_axis_cq_tready_reg = 1'b0, s_axis_cq_tready_next;\nreg [AXI_ADDR_WIDTH-1:0] m_axil_addr_reg = {AXI_ADDR_WIDTH{1'b0}}, m_axil_addr_next;\nreg m_axil_awvalid_reg = 1'b0, m_axil_awvalid_next;\nreg [AXI_DATA_WIDTH-1:0] m_axil_wdata_reg = {AXI_DATA_WIDTH{1'b0}}, m_axil_wdata_next;\nreg [AXI_STRB_WIDTH-1:0] m_axil_wstrb_reg = {AXI_STRB_WIDTH{1'b0}}, m_axil_wstrb_next;\nreg m_axil_wvalid_reg = 1'b0, m_axil_wvalid_next;\nreg m_axil_bready_reg = 1'b0, m_axil_bready_next;\nreg m_axil_arvalid_reg = 1'b0, m_axil_arvalid_next;\nreg m_axil_rready_reg = 1'b0, m_axil_rready_next;\nreg status_error_cor_reg = 1'b0, status_error_cor_next;\nreg status_error_uncor_reg = 1'b0, status_error_uncor_next;\n// internal datapath\nreg  [AXIS_PCIE_DATA_WIDTH-1:0]    m_axis_cc_tdata_int;\nreg  [AXIS_PCIE_KEEP_WIDTH-1:0]    m_axis_cc_tkeep_int;\nreg                                m_axis_cc_tvalid_int;\nreg                                m_axis_cc_tready_int_reg = 1'b0;\nreg                                m_axis_cc_tlast_int;\nreg  [AXIS_PCIE_CC_USER_WIDTH-1:0] m_axis_cc_tuser_int;\nwire                               m_axis_cc_tready_int_early;\nassign s_axis_cq_tready = ~(s_axis_cq_tready_reg);\nassign m_axil_awaddr = m_axil_addr_reg;\nassign m_axil_awprot = 3'b010;\nassign m_axil_awvalid = m_axil_awvalid_reg;\nassign m_axil_wdata = m_axil_wdata_reg;\nassign m_axil_wstrb = m_axil_wstrb_reg;\nassign m_axil_wvalid = m_axil_wvalid_reg;\nassign m_axil_bready = m_axil_bready_reg;\nassign m_axil_araddr = m_axil_addr_reg;\nassign m_axil_arprot = 3'b010;\nassign m_axil_arvalid = m_axil_arvalid_reg;\nassign m_axil_rready = m_axil_rready_reg;\nassign status_error_cor = status_error_cor_reg;\nassign status_error_uncor = status_error_uncor_reg;\nalways @* begin\n    state_next = STATE_IDLE;\n    s_axis_cq_tready_next = 1'b0;\n    dword_count_next = dword_count_reg;\n    type_next = type_reg;\n    status_next = status_reg;\n    requester_id_next = requester_id_reg;\n    tag_next = tag_reg;\n    tc_next = tc_reg;\n    attr_next = attr_reg;\n    first_be_next = first_be_reg;\n    last_be_next = last_be_reg;\n    cpl_data_next = cpl_data_reg;\n    m_axis_cc_tdata_int = {AXIS_PCIE_DATA_WIDTH{1'b0}};\n    m_axis_cc_tkeep_int = {AXIS_PCIE_KEEP_WIDTH{1'b0}};\n    m_axis_cc_tvalid_int = 1'b0;\n    m_axis_cc_tlast_int = 1'b0;\n    m_axis_cc_tuser_int = {AXIS_PCIE_CC_USER_WIDTH{1'b0}};\n    casez (first_be_reg)\n        4'b0000: m_axis_cc_tdata_int[6:0] = {m_axil_addr_reg[6:2], 2'b00}; // lower address\n        4'bzzz1: m_axis_cc_tdata_int[6:0] = {m_axil_addr_reg[6:2], 2'b00}; // lower address\n        4'bzz10: m_axis_cc_tdata_int[6:0] = {m_axil_addr_reg[6:2], 2'b01}; // lower address\n        4'bz100: m_axis_cc_tdata_int[6:0] = {m_axil_addr_reg[6:2], 2'b10}; // lower address\n        4'b1000: m_axis_cc_tdata_int[6:0] = {m_axil_addr_reg[6:2], 2'b11}; // lower address\n    endcase\n    m_axis_cc_tdata_int[9:8] = 2'b00; // AT\n    casez (first_be_reg)\n        4'b0000: m_axis_cc_tdata_int[28:16] = 13'd1; // Byte count\n        4'b0001: m_axis_cc_tdata_int[28:16] = 13'd1; // Byte count\n        4'b0010: m_axis_cc_tdata_int[28:16] = 13'd1; // Byte count\n        4'b0100: m_axis_cc_tdata_int[28:16] = 13'd1; // Byte count\n        4'b1000: m_axis_cc_tdata_int[28:16] = 13'd1; // Byte count\n        4'b0011: m_axis_cc_tdata_int[28:16] = 13'd2; // Byte count\n        4'b0110: m_axis_cc_tdata_int[28:16] = 13'd2; // Byte count\n        4'b1100: m_axis_cc_tdata_int[28:16] = 13'd2; // Byte count\n        4'b01z1: m_axis_cc_tdata_int[28:16] = 13'd3; // Byte count\n        4'b1z10: m_axis_cc_tdata_int[28:16] = 13'd3; // Byte count\n        4'b1zz1: m_axis_cc_tdata_int[28:16] = 13'd4; // Byte count\n    endcase\n    m_axis_cc_tdata_int[42:32] = 11'd1; // DWORD count\n    m_axis_cc_tdata_int[45:43] = status_reg;\n    m_axis_cc_tdata_int[63:48] = requester_id_reg;\n    if (AXIS_PCIE_DATA_WIDTH > 64) begin\n        m_axis_cc_tdata_int[71:64] = tag_reg;\n        m_axis_cc_tdata_int[87:72] = completer_id;\n        m_axis_cc_tdata_int[88] = completer_id_enable;\n        m_axis_cc_tdata_int[91:89] = tc_reg;\n        m_axis_cc_tdata_int[94:92] = attr_reg;\n        m_axis_cc_tdata_int[95] = 1'b0; // force ECRC\n        m_axis_cc_tdata_int[127:96] = m_axil_rdata;\n    end\n    if (AXIS_PCIE_DATA_WIDTH == 512) begin\n        m_axis_cc_tuser_int[1:0] = 2'b01; // is_sop\n        m_axis_cc_tuser_int[3:2] = 2'd0; // is_sop0_ptr\n        m_axis_cc_tuser_int[5:4] = 2'd0; // is_sop1_ptr\n        m_axis_cc_tuser_int[7:6] = 2'b01; // is_eop\n        m_axis_cc_tuser_int[11:8]  = 4'd3; // is_eop0_ptr\n        m_axis_cc_tuser_int[15:12] = 4'd0; // is_eop1_ptr\n        m_axis_cc_tuser_int[16] = 1'b0; // discontinue\n        m_axis_cc_tuser_int[80:17] = 64'd0; // parity\n    end else begin\n        m_axis_cc_tuser_int[0] = 1'b0; // discontinue\n        m_axis_cc_tuser_int[32:1] = 32'd0; // parity\n    end\n    if (AXIS_PCIE_DATA_WIDTH == 512) begin\n        m_axis_cc_tkeep_int = 16'b0000000000001111;\n    end else if (AXIS_PCIE_DATA_WIDTH == 256) begin\n        m_axis_cc_tkeep_int = 8'b00001111;\n    end else if (AXIS_PCIE_DATA_WIDTH == 128) begin\n        m_axis_cc_tkeep_int = 4'b1111;\n    end else if (AXIS_PCIE_DATA_WIDTH == 64) begin\n        m_axis_cc_tkeep_int = 2'b11;\n    end\n    m_axil_addr_next = m_axil_addr_reg;\n    m_axil_awvalid_next = m_axil_awvalid_reg && !m_axil_awready;\n    m_axil_wdata_next = m_axil_wdata_reg;\n    m_axil_wstrb_next = m_axil_wstrb_reg;\n    m_axil_wvalid_next = m_axil_wvalid_reg && !m_axil_wready;\n    m_axil_bready_next = 1'b0;\n    m_axil_arvalid_next = m_axil_arvalid_reg && !m_axil_arready;\n    m_axil_rready_next = 1'b0;\n    status_error_cor_next = 1'b0;\n    status_error_uncor_next = 1'b0;\n    case (state_reg)\n        STATE_IDLE: begin\n            // idle state, wait for completion request\n            s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n            if (s_axis_cq_tready && s_axis_cq_tvalid) begin\n                // header fields\n                m_axil_addr_next = {s_axis_cq_tdata[63:2], 2'b00};\n                if (AXIS_PCIE_DATA_WIDTH > 64) begin\n                    dword_count_next = s_axis_cq_tdata[74:64];\n                    type_next = s_axis_cq_tdata[78:75];\n                    requester_id_next = s_axis_cq_tdata[95:80];\n                    tag_next = s_axis_cq_tdata[103:96];\n                    tc_next = s_axis_cq_tdata[123:121];\n                    attr_next = s_axis_cq_tdata[126:124];\n                    // data\n                    if (AXIS_PCIE_DATA_WIDTH >= 256) begin\n                        m_axil_wdata_next = s_axis_cq_tdata[159:128];\n                    end\n                end\n                // tuser fields\n                if (AXIS_PCIE_DATA_WIDTH == 512) begin\n                    first_be_next = s_axis_cq_tuser[3:0];\n                    last_be_next = s_axis_cq_tuser[11:8];\n                end else begin\n                    first_be_next = s_axis_cq_tuser[3:0];\n                    last_be_next = s_axis_cq_tuser[7:4];\n                end\n                m_axil_wstrb_next = first_be_next;\n                status_next = CPL_STATUS_SC; // successful completion\n                if (AXIS_PCIE_DATA_WIDTH == 64) begin\n                    if (s_axis_cq_tlast) begin\n                        // truncated packet\n                        // report uncorrectable error\n                        status_error_uncor_next = 1'b1;\n                        state_next = STATE_IDLE;\n                    end else begin\n                        state_next = STATE_HEADER;\n                    end\n                end else begin\n                    if (type_next == REQ_MEM_READ || type_next == REQ_IO_READ) begin\n                        // read request\n                        if (s_axis_cq_tlast && dword_count_next == 11'd1) begin\n                            m_axil_arvalid_next = 1'b1;\n                            m_axil_rready_next = m_axis_cc_tready_int_early;\n                            s_axis_cq_tready_next = 1'b0;\n                            state_next = STATE_READ;\n                        end else begin\n                            // bad length\n                            status_next = CPL_STATUS_CA; // completer abort\n                            // report correctable error\n                            status_error_cor_next = 1'b1;\n                            if (s_axis_cq_tlast) begin\n                                s_axis_cq_tready_next = 1'b0;\n                                state_next = STATE_CPL_1;\n                            end else begin\n                                s_axis_cq_tready_next = 1'b1;\n                                state_next = STATE_WAIT_END;\n                            end\n                        end\n                    end else if (type_next == REQ_MEM_WRITE || type_next == REQ_IO_WRITE) begin\n                        // write request\n                        if (AXIS_PCIE_DATA_WIDTH >= 256 && s_axis_cq_tlast && dword_count_next == 11'd1) begin\n                            m_axil_awvalid_next = 1'b1;\n                            m_axil_wvalid_next = 1'b1;\n                            m_axil_bready_next = 1'b1;\n                            s_axis_cq_tready_next = 1'b0;\n                            state_next = STATE_WRITE_2;\n                        end else if (AXIS_PCIE_DATA_WIDTH < 256 && dword_count_next == 11'd1) begin\n                            s_axis_cq_tready_next = 1'b1;\n                            state_next = STATE_WRITE_1;\n                        end else begin\n                            // bad length\n                            status_next = CPL_STATUS_CA; // completer abort\n                            if (type_next == REQ_MEM_WRITE) begin\n                                // memory write - posted, no completion\n                                // report uncorrectable error\n                                status_error_uncor_next = 1'b1;\n                                if (s_axis_cq_tlast) begin\n                                    s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n                                    state_next = STATE_IDLE;\n                                end else begin\n                                    s_axis_cq_tready_next = 1'b1;\n                                    state_next = STATE_WAIT_END;\n                                end\n                            end else begin\n                                // IO write - non-posted, send completion\n                                // report correctable error\n                                status_error_cor_next = 1'b1;\n                                if (s_axis_cq_tlast) begin\n                                    s_axis_cq_tready_next = 1'b0;\n                                    state_next = STATE_CPL_1;\n                                end else begin\n                                    s_axis_cq_tready_next = 1'b1;\n                                    state_next = STATE_WAIT_END;\n                                end\n                            end\n                        end\n                    end else begin\n                        // other request\n                        status_next = CPL_STATUS_UR; // unsupported request\n                        if (type_next == REQ_MEM_WRITE || (type_next & 4'b1100) == 4'b1100) begin\n                            // memory write or message - posted, no completion\n                            // report uncorrectable error\n                            status_error_uncor_next = 1'b1;\n                            if (s_axis_cq_tlast) begin\n                                s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n                                state_next = STATE_IDLE;\n                            end else begin\n                                s_axis_cq_tready_next = 1'b1;\n                                state_next = STATE_WAIT_END;\n                            end\n                        end else begin\n                            // other non-posted request, send UR completion\n                            // report correctable error\n                            status_error_cor_next = 1'b1;\n                            if (s_axis_cq_tlast) begin\n                                s_axis_cq_tready_next = 1'b0;\n                                state_next = STATE_CPL_1;\n                            end else begin\n                                s_axis_cq_tready_next = 1'b1;\n                                state_next = STATE_WAIT_END;\n                            end\n                        end\n                    end\n                end\n            end else begin\n                state_next = STATE_IDLE;\n            end\n        end\n        STATE_HEADER: begin\n            // header state, handle header (64 bit interface only)\n            s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n            // header fields\n            dword_count_next = s_axis_cq_tdata[10:0];\n            type_next = s_axis_cq_tdata[14:11];\n            requester_id_next = s_axis_cq_tdata[31:16];\n            tag_next = s_axis_cq_tdata[39:32];\n            tc_next = s_axis_cq_tdata[59:57];\n            attr_next = s_axis_cq_tdata[62:60];\n            // data\n            m_axil_wstrb_next = first_be_reg;\n            if (s_axis_cq_tready && s_axis_cq_tvalid) begin\n                if (type_next == REQ_MEM_READ || type_next == REQ_IO_READ) begin\n                    // read request\n                    if (s_axis_cq_tlast && dword_count_next == 11'd1) begin\n                        m_axil_arvalid_next = 1'b1;\n                        m_axil_rready_next = m_axis_cc_tready_int_early;\n                        s_axis_cq_tready_next = 1'b0;\n                        state_next = STATE_READ;\n                    end else begin\n                        // bad length\n                        status_next = CPL_STATUS_CA; // completer abort\n                        // report correctable error\n                        status_error_cor_next = 1'b1;\n                        if (s_axis_cq_tlast) begin\n                            s_axis_cq_tready_next = 1'b0;\n                            state_next = STATE_CPL_1;\n                        end else begin\n                            s_axis_cq_tready_next = 1'b1;\n                            state_next = STATE_WAIT_END;\n                        end\n                    end\n                end else if (type_next == REQ_MEM_WRITE || type_next == REQ_IO_WRITE) begin\n                    // write request\n                    if (dword_count_next == 11'd1) begin\n                        s_axis_cq_tready_next = 1'b1;\n                        state_next = STATE_WRITE_1;\n                    end else begin\n                        // bad length\n                        status_next = CPL_STATUS_CA; // completer abort\n                        if (type_next == REQ_MEM_WRITE) begin\n                            // memory write - posted, no completion\n                            // report uncorrectable error\n                            status_error_uncor_next = 1'b1;\n                            if (s_axis_cq_tlast) begin\n                                s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n                                state_next = STATE_IDLE;\n                            end else begin\n                                s_axis_cq_tready_next = 1'b1;\n                                state_next = STATE_WAIT_END;\n                            end\n                        end else begin\n                            // other non-posted request, send UR completion\n                            // report correctable error\n                            status_error_cor_next = 1'b1;\n                            if (s_axis_cq_tlast) begin\n                                s_axis_cq_tready_next = 1'b0;\n                                state_next = STATE_CPL_1;\n                            end else begin\n                                s_axis_cq_tready_next = 1'b1;\n                                state_next = STATE_WAIT_END;\n                            end\n                        end\n                    end\n                end else begin\n                    // other request\n                    status_next = CPL_STATUS_UR; // unsupported request\n                    if (type_next == REQ_MEM_WRITE || (type_next & 4'b1100) == 4'b1100) begin\n                        // memory write or message - posted, no completion\n                        // report uncorrectable error\n                        status_error_uncor_next = 1'b1;\n                        if (s_axis_cq_tlast) begin\n                            s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n                            state_next = STATE_IDLE;\n                        end else begin\n                            s_axis_cq_tready_next = 1'b1;\n                            state_next = STATE_WAIT_END;\n                        end\n                    end else begin\n                        // other non-posted request, send UR completion\n                        // report correctable error\n                        status_error_cor_next = 1'b1;\n                        if (s_axis_cq_tlast) begin\n                            s_axis_cq_tready_next = 1'b0;\n                            state_next = STATE_CPL_1;\n                        end else begin\n                            s_axis_cq_tready_next = 1'b1;\n                            state_next = STATE_WAIT_END;\n                        end\n                    end\n                end\n            end else begin\n                state_next = STATE_HEADER;\n            end\n        end\n        STATE_READ: begin\n            // read state, wait for read response\n            m_axil_rready_next = m_axis_cc_tready_int_early;\n            m_axis_cc_tdata_int[42:32] = 11'd1; // DWORD count\n            m_axis_cc_tdata_int[45:43] = CPL_STATUS_SC; // status: successful completion\n            m_axis_cc_tdata_int[127:96] = m_axil_rdata;\n            if (AXIS_PCIE_DATA_WIDTH == 512) begin\n                m_axis_cc_tuser_int[7:6] = 2'b01; // is_eop\n                m_axis_cc_tuser_int[11:8]  = 4'd3; // is_eop0_ptr\n                m_axis_cc_tuser_int[15:12] = 4'd0; // is_eop1_ptr\n            end\n            if (AXIS_PCIE_DATA_WIDTH == 512) begin\n                m_axis_cc_tkeep_int = 16'b0000000000001111;\n                m_axis_cc_tlast_int = 1'b1;\n            end else if (AXIS_PCIE_DATA_WIDTH == 256) begin\n                m_axis_cc_tkeep_int = 8'b00001111;\n                m_axis_cc_tlast_int = 1'b1;\n            end else if (AXIS_PCIE_DATA_WIDTH == 128) begin\n                m_axis_cc_tkeep_int = 4'b1111;\n                m_axis_cc_tlast_int = 1'b1;\n            end else if (AXIS_PCIE_DATA_WIDTH == 64) begin\n                m_axis_cc_tkeep_int = 2'b11;\n                m_axis_cc_tlast_int = 1'b0;\n            end\n            if (m_axil_rready && m_axil_rvalid) begin\n                // send completion\n                m_axis_cc_tvalid_int = 1'b1;\n                m_axil_rready_next = 1'b0;\n                if (AXIS_PCIE_DATA_WIDTH == 64) begin\n                    cpl_data_next = 1'b1;\n                    state_next = STATE_CPL_2;\n                end else begin\n                    s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n                    state_next = STATE_IDLE;\n                end\n            end else begin\n                state_next = STATE_READ;\n            end\n        end\n        STATE_WRITE_1: begin\n            // write 1 state, store write data and initiate write\n            s_axis_cq_tready_next = 1'b1;\n            // data\n            m_axil_wdata_next = s_axis_cq_tdata[31:0];\n            if (s_axis_cq_tready && s_axis_cq_tvalid) begin\n                if (s_axis_cq_tlast) begin\n                    m_axil_awvalid_next = 1'b1;\n                    m_axil_wvalid_next = 1'b1;\n                    m_axil_bready_next = m_axis_cc_tready_int_early;\n                    s_axis_cq_tready_next = 1'b0;\n                    state_next = STATE_WRITE_2;\n                end else begin\n                    s_axis_cq_tready_next = 1'b1;\n                    state_next = STATE_WAIT_END;\n                end\n            end else begin\n                state_next = STATE_WRITE_1;\n            end\n        end\n        STATE_WRITE_2: begin\n            // write 2 state, handle write response\n            m_axil_bready_next = m_axis_cc_tready_int_early;\n            if (m_axil_bready && m_axil_bvalid) begin\n                m_axil_bready_next = 1'b0;\n                if (type_reg == REQ_MEM_WRITE) begin\n                    // memory write - posted, no completion\n                    s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n                    state_next = STATE_IDLE;\n                end else begin\n                    // IO write - non-posted, send completion\n                    m_axis_cc_tvalid_int = 1'b1;\n                    m_axis_cc_tdata_int[42:32] = 11'd0; // DWORD count\n                    m_axis_cc_tdata_int[45:43] = CPL_STATUS_SC; // status: successful completion\n                    if (AXIS_PCIE_DATA_WIDTH == 512) begin\n                        m_axis_cc_tuser_int[7:6] = 2'b01; // is_eop\n                        m_axis_cc_tuser_int[11:8]  = 4'd2; // is_eop0_ptr\n                        m_axis_cc_tuser_int[15:12] = 4'd0; // is_eop1_ptr\n                    end\n                    if (AXIS_PCIE_DATA_WIDTH == 512) begin\n                        m_axis_cc_tkeep_int = 16'b0000000000000111;\n                        m_axis_cc_tlast_int = 1'b1;\n                    end else if (AXIS_PCIE_DATA_WIDTH == 256) begin\n                        m_axis_cc_tkeep_int = 8'b00000111;\n                        m_axis_cc_tlast_int = 1'b1;\n                    end else if (AXIS_PCIE_DATA_WIDTH == 128) begin\n                        m_axis_cc_tkeep_int = 4'b0111;\n                        m_axis_cc_tlast_int = 1'b1;\n                    end else if (AXIS_PCIE_DATA_WIDTH == 64) begin\n                        m_axis_cc_tkeep_int = 2'b11;\n                        m_axis_cc_tlast_int = 1'b0;\n                    end\n                    if (AXIS_PCIE_DATA_WIDTH == 64) begin\n                        cpl_data_next = 1'b0;\n                        state_next = STATE_CPL_2;\n                    end else begin\n                        s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n                        state_next = STATE_IDLE;\n                    end\n                end\n            end else begin\n                state_next = STATE_WRITE_2;\n            end\n        end\n        STATE_WAIT_END: begin\n            // wait end state, wait for end of completion request\n            s_axis_cq_tready_next = 1'b1;\n            if (s_axis_cq_tready && s_axis_cq_tvalid) begin\n                if (s_axis_cq_tlast) begin\n                    // completion\n                    if (type_reg == REQ_MEM_WRITE || (type_reg & 4'b1100) == 4'b1100) begin\n                        // memory write or message - posted, no completion\n                        s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n                        state_next = STATE_IDLE;\n                    end else begin\n                        // IO write - non-posted, send completion\n                        m_axis_cc_tvalid_int = 1'b1;\n                        m_axis_cc_tdata_int[42:32] = 11'd0; // DWORD count\n                        if (AXIS_PCIE_DATA_WIDTH == 512) begin\n                            m_axis_cc_tuser_int[7:6] = 2'b01; // is_eop\n                            m_axis_cc_tuser_int[11:8]  = 4'd2; // is_eop0_ptr\n                            m_axis_cc_tuser_int[15:12] = 4'd0; // is_eop1_ptr\n                        end\n                        if (AXIS_PCIE_DATA_WIDTH == 512) begin\n                            m_axis_cc_tkeep_int = 16'b0000000000000111;\n                            m_axis_cc_tlast_int = 1'b1;\n                        end else if (AXIS_PCIE_DATA_WIDTH == 256) begin\n                            m_axis_cc_tkeep_int = 8'b00000111;\n                            m_axis_cc_tlast_int = 1'b1;\n                        end else if (AXIS_PCIE_DATA_WIDTH == 128) begin\n                            m_axis_cc_tkeep_int = 4'b0111;\n                            m_axis_cc_tlast_int = 1'b1;\n                        end else if (AXIS_PCIE_DATA_WIDTH == 64) begin\n                            m_axis_cc_tkeep_int = 2'b11;\n                            m_axis_cc_tlast_int = 1'b0;\n                        end\n                        if (m_axis_cc_tready_int_reg) begin\n                            if (AXIS_PCIE_DATA_WIDTH == 64) begin\n                                cpl_data_next = 1'b0;\n                                state_next = STATE_CPL_2;\n                            end else begin\n                                s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n                                state_next = STATE_IDLE;\n                            end\n                        end else begin\n                            state_next = STATE_CPL_1;\n                        end\n                    end\n                end else begin\n                    state_next = STATE_WAIT_END;\n                end\n            end else begin\n                state_next = STATE_WAIT_END;\n            end\n        end\n        STATE_CPL_1: begin\n            // send completion\n            m_axis_cc_tvalid_int = 1'b1;\n            m_axis_cc_tdata_int[28:16] = 13'd0; // byte count\n            m_axis_cc_tdata_int[42:32] = 11'd0; // DWORD count\n            m_axis_cc_tdata_int[45:43] = status_reg;\n            if (AXIS_PCIE_DATA_WIDTH == 512) begin\n                m_axis_cc_tuser_int[7:6] = 2'b01; // is_eop\n                m_axis_cc_tuser_int[11:8]  = 4'd2; // is_eop0_ptr\n                m_axis_cc_tuser_int[15:12] = 4'd0; // is_eop1_ptr\n            end\n            if (AXIS_PCIE_DATA_WIDTH == 512) begin\n                m_axis_cc_tkeep_int = 16'b0000000000000111;\n                m_axis_cc_tlast_int = 1'b1;\n            end else if (AXIS_PCIE_DATA_WIDTH == 256) begin\n                m_axis_cc_tkeep_int = 8'b00000111;\n                m_axis_cc_tlast_int = 1'b1;\n            end else if (AXIS_PCIE_DATA_WIDTH == 128) begin\n                m_axis_cc_tkeep_int = 4'b0111;\n                m_axis_cc_tlast_int = 1'b1;\n            end else if (AXIS_PCIE_DATA_WIDTH == 64) begin\n                m_axis_cc_tkeep_int = 2'b11;\n                m_axis_cc_tlast_int = 1'b0;\n            end\n            if (m_axis_cc_tready_int_reg) begin\n                if (AXIS_PCIE_DATA_WIDTH == 64) begin\n                    cpl_data_next = 1'b0;\n                    state_next = STATE_CPL_2;\n                end else begin\n                    s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n                    state_next = STATE_IDLE;\n                end\n            end else begin\n                state_next = STATE_CPL_1;\n            end\n        end\n        STATE_CPL_2: begin\n            // send rest of completion\n            m_axis_cc_tvalid_int = 1'b1;\n            m_axis_cc_tdata_int[7:0] = tag_reg;\n            m_axis_cc_tdata_int[23:8] = completer_id;\n            m_axis_cc_tdata_int[24] = completer_id_enable;\n            m_axis_cc_tdata_int[27:25] = tc_reg;\n            m_axis_cc_tdata_int[30:28] = attr_reg;\n            m_axis_cc_tdata_int[31] = 1'b0; // force ECRC\n            m_axis_cc_tdata_int[63:32] = m_axil_rdata;\n            m_axis_cc_tkeep_int = {cpl_data_reg, 1'b1};\n            m_axis_cc_tlast_int = 1'b1;\n            if (m_axis_cc_tready_int_reg) begin\n                s_axis_cq_tready_next = m_axis_cc_tready_int_early;\n                state_next = STATE_IDLE;\n            end else begin\n                state_next = STATE_CPL_2;\n            end\n        end\n    endcase\nend\nalways @(posedge clk) begin\n    if (rst) begin\n        state_reg <= STATE_IDLE;\n        s_axis_cq_tready_reg <= 1'b0;\n        m_axil_awvalid_reg <= 1'b0;\n        m_axil_wvalid_reg <= 1'b0;\n        m_axil_bready_reg <= 1'b0;\n        m_axil_arvalid_reg <= 1'b0;\n        m_axil_rready_reg <= 1'b0;\n        status_error_cor_reg <= 1'b0;\n        status_error_uncor_reg <= 1'b0;\n    end else begin\n        state_reg <= state_next;\n        s_axis_cq_tready_reg <= s_axis_cq_tready_next;\n        m_axil_awvalid_reg <= m_axil_awvalid_next;\n        m_axil_wvalid_reg <= m_axil_wvalid_next;\n        m_axil_bready_reg <= m_axil_bready_next;\n        m_axil_arvalid_reg <= m_axil_arvalid_next;\n        m_axil_rready_reg <= m_axil_rready_next;\n        status_error_cor_reg <= status_error_cor_next;\n        status_error_uncor_reg <= status_error_uncor_next;\n    end\n    dword_count_reg <= dword_count_next;\n    type_reg <= type_next;\n    tag_reg <= tag_next;\n    status_reg <= status_next;\n    requester_id_reg <= requester_id_next;\n    tc_reg <= tc_next;\n    attr_reg <= attr_next;\n    first_be_reg <= first_be_next;\n    last_be_reg <= last_be_next;\n    cpl_data_reg <= cpl_data_next;\n    m_axil_addr_reg <= m_axil_addr_next;\n    m_axil_wdata_reg <= m_axil_wdata_next;\n    m_axil_wstrb_reg <= m_axil_wstrb_next;\nend\n// output datapath logic\nreg [AXIS_PCIE_DATA_WIDTH-1:0]    m_axis_cc_tdata_reg = {AXIS_PCIE_DATA_WIDTH{1'b0}};\nreg [AXIS_PCIE_KEEP_WIDTH-1:0]    m_axis_cc_tkeep_reg = {AXIS_PCIE_KEEP_WIDTH{1'b0}};\nreg                               m_axis_cc_tvalid_reg = 1'b0, m_axis_cc_tvalid_next;\nreg                               m_axis_cc_tlast_reg = 1'b0;\nreg [AXIS_PCIE_CC_USER_WIDTH-1:0] m_axis_cc_tuser_reg = {AXIS_PCIE_CC_USER_WIDTH{1'b0}};\nreg [AXIS_PCIE_DATA_WIDTH-1:0]    temp_m_axis_cc_tdata_reg = {AXIS_PCIE_DATA_WIDTH{1'b0}};\nreg [AXIS_PCIE_KEEP_WIDTH-1:0]    temp_m_axis_cc_tkeep_reg = {AXIS_PCIE_KEEP_WIDTH{1'b0}};\nreg                               temp_m_axis_cc_tvalid_reg = 1'b0, temp_m_axis_cc_tvalid_next;\nreg                               temp_m_axis_cc_tlast_reg = 1'b0;\nreg [AXIS_PCIE_CC_USER_WIDTH-1:0] temp_m_axis_cc_tuser_reg = {AXIS_PCIE_CC_USER_WIDTH{1'b0}};\n// datapath control\nreg store_axis_int_to_output;\nreg store_axis_int_to_temp;\nreg store_axis_temp_to_output;\nassign m_axis_cc_tdata = m_axis_cc_tdata_reg;\nassign m_axis_cc_tkeep = m_axis_cc_tkeep_reg;\nassign m_axis_cc_tvalid = m_axis_cc_tvalid_reg;\nassign m_axis_cc_tlast = m_axis_cc_tlast_reg;\nassign m_axis_cc_tuser = m_axis_cc_tuser_reg;\n// enable ready input next cycle if output is ready or if both output registers are empty\nassign m_axis_cc_tready_int_early = m_axis_cc_tready || (!temp_m_axis_cc_tvalid_reg && !m_axis_cc_tvalid_reg);\nalways @* begin\n    // transfer sink ready state to source\n    m_axis_cc_tvalid_next = m_axis_cc_tvalid_reg;\n    temp_m_axis_cc_tvalid_next = temp_m_axis_cc_tvalid_reg;\n    store_axis_int_to_output = 1'b0;\n    store_axis_int_to_temp = 1'b0;\n    store_axis_temp_to_output = 1'b0;\n    \n    if (m_axis_cc_tready_int_reg) begin\n        // input is ready\n        if (m_axis_cc_tready || !m_axis_cc_tvalid_reg) begin\n            // output is ready or currently not valid, transfer data to output\n            m_axis_cc_tvalid_next = m_axis_cc_tvalid_int;\n            store_axis_int_to_output = 1'b1;\n        end else begin\n            // output is not ready, store input in temp\n            temp_m_axis_cc_tvalid_next = m_axis_cc_tvalid_int;\n            store_axis_int_to_temp = 1'b1;\n        end\n    end else if (m_axis_cc_tready) begin\n        // input is not ready, but output is ready\n        m_axis_cc_tvalid_next = temp_m_axis_cc_tvalid_reg;\n        temp_m_axis_cc_tvalid_next = 1'b0;\n        store_axis_temp_to_output = 1'b1;\n    end\nend\nalways @(posedge clk) begin\n    m_axis_cc_tvalid_reg <= m_axis_cc_tvalid_next;\n    m_axis_cc_tready_int_reg <= m_axis_cc_tready_int_early;\n    temp_m_axis_cc_tvalid_reg <= temp_m_axis_cc_tvalid_next;\n    // datapath\n    if (store_axis_int_to_output) begin\n        m_axis_cc_tdata_reg <= m_axis_cc_tdata_int;\n        m_axis_cc_tkeep_reg <= m_axis_cc_tkeep_int;\n        m_axis_cc_tlast_reg <= m_axis_cc_tlast_int;\n        m_axis_cc_tuser_reg <= m_axis_cc_tuser_int;\n    end else if (store_axis_temp_to_output) begin\n        m_axis_cc_tdata_reg <= temp_m_axis_cc_tdata_reg;\n        m_axis_cc_tkeep_reg <= temp_m_axis_cc_tkeep_reg;\n        m_axis_cc_tlast_reg <= temp_m_axis_cc_tlast_reg;\n        m_axis_cc_tuser_reg <= temp_m_axis_cc_tuser_reg;\n    end\n    if (store_axis_int_to_temp) begin\n        temp_m_axis_cc_tdata_reg <= m_axis_cc_tdata_int;\n        temp_m_axis_cc_tkeep_reg <= m_axis_cc_tkeep_int;\n        temp_m_axis_cc_tlast_reg <= m_axis_cc_tlast_int;\n        temp_m_axis_cc_tuser_reg <= m_axis_cc_tuser_int;\n    end\n    if (rst) begin\n        m_axis_cc_tvalid_reg <= 1'b0;\n        m_axis_cc_tready_int_reg <= 1'b0;\n        temp_m_axis_cc_tvalid_reg <= 1'b0;\n    end\nend\nendmodule\n",
+    "method": "single_output_assignment_rhs_by_syntax_byte_range",
+    "rhs_byte_start": 8453,
+    "rhs_byte_end": 8473,
+    "original_source_sha256": "f5a7831ab82578453497e19305fdffa2c97aff0f9476653ad5c72bd4306c8189",
+    "mutated_source_sha256": "fbe8c85a91f7edabd99c75a31e07fad45630d37ea466f2506e453af4cfd875c4"
+  },
+  "output_bits": 477,
+  "event_contract": {
+    "profile": "complete_event_transition_sec_v1",
+    "source_state_bits": 752,
+    "source_known_initial_bits": 752,
+    "reset_assumptions": [],
+    "clock_constraints": [],
+    "timing": "clk2fflogic negative hold-time global input-change model"
+  },
+  "scope": {
+    "hardware": "Every output, default parameter and packed/unpacked port range of the frozen top",
+    "inputs": "All defined source inputs, including arbitrary clock and reset changes; no reset prefix or frequency relationship",
+    "state": "Complete source/event state bijection; identical known initialization and shared unknown source initialization; no extra unknown history",
+    "proof": "Initialization correspondence plus definedness, all-output equality and every next-state bit for all symbolic current states; failed cut theorems hold unless intact-machine BMC finds an output counterexample",
+    "native": "JasperGold independently proves the intact compiled event machines; source/event frontend is shared, all known initialization is round-trip checked, bitwise muxes use the four-state-verified scalar bridge",
+    "submission": "Actual submitted RTL; task instructions, stage protocol and edit scoring remain separate"
+  },
+  "control_evidence": {
+    "both_tools_control_pairs_verified": true,
+    "complete_event_transition_reviewed": true,
+    "source_control_receipt_sha256": {
+      "open_source_reference": "71dc9c029d207f39f9d61bdf94b50adfa74602909eb0b2d2f1d25de04729bee5",
+      "open_source_equivalent": "1fe34723d188bb17e54fa86f1f94d01bcb472e7bff3e5a9c27b2625aa1d58cc4",
+      "open_source_faulty": "8f42546f4f00de35a572428a36adfc007935fd4d3a713899843009b17cf456a6",
+      "commercial_reference": "3cb4668a56fb6a65483416b8dbd3b6587e2f52d6de1dc3b3253f4c6c9ebc3604",
+      "commercial_equivalent": "4dcce100b56f708e2f23269a8db93018113c58efa5e9e1acd9245e126d2d2e2d",
+      "commercial_faulty": "b2dc1b4be5421cdf639fa7290f11fee539cd22e5b15f0674d37ef8df0c18409c"
+    },
+    "retained_mutant_verified": {
+      "mutant_sha256": "bcdae4d5cc3ffd3d3ced1e344dd854c27775e66c98adbc8af4935ae73f259d86",
+      "receipts": {
+        "open_source": "a58fb1cc74dc3ed5576e01ae066e3425c5a377d739ce6df2c4371868f2b13515",
+        "commercial": "9037ef8e5c26016d1ba4746d425a0bc71bab83e189b3a202f9f7c2b93d679466"
+      }
+    }
+  },
+  "files": {
+    "artifacts.py": {
+      "sha256": "5737a128d474a8d0ba0b24acfcdf3c52a870b57c4a9517e990a0c899312e2777",
+      "size": 13141
+    },
+    "control_reference.sv": {
+      "sha256": "f5a7831ab82578453497e19305fdffa2c97aff0f9476653ad5c72bd4306c8189",
+      "size": 39704
+    },
+    "formal_support/check_sequential_startup.py": {
+      "sha256": "3d3326bd45ec8afe2c6924677f5a592c7a950e23b5234ad736bd86510d5d1307",
+      "size": 3672
+    },
+    "formal_support/commercial_log_classifier.py": {
+      "sha256": "56a44f39f6dc035b043b4fbc7ef5777492fe1d88fe83d927201b52de9cde8e2e",
+      "size": 2291
+    },
+    "formal_support/known_history_alias_proof.py": {
+      "sha256": "65563a348e31fe3509ff7eabcf66a89808bb9cdc386a928e9ea51a5b5cc1b670",
+      "size": 4260
+    },
+    "formal_support/known_history_normalizer.py": {
+      "sha256": "e94edd6f7138c9b8472f2457c998eab45247e3bad751bd5a8a61c9b4320f987a",
+      "size": 5687
+    },
+    "formal_support/known_history_runtime.py": {
+      "sha256": "b8bc222760949c73364e277d79bc3409d45bdfcb42d7fbce59b492aa272a2568",
+      "size": 2533
+    },
+    "formal_support/native_initial_literals.py": {
+      "sha256": "1b4ba47ce78abdb337a88ef16ebe0f1f841a5ad21cc10ad045f598c3e8591e64",
+      "size": 874
+    },
+    "formal_support/replay_event_transition_native.py": {
+      "sha256": "e0d19cfe2b573e280a5887a52de7804c67da6d6cb1cc3936c043278bf807b3f6",
+      "size": 3658
+    },
+    "formal_support/replay_unconstrained_event_native.py": {
+      "sha256": "4634f53da014c79a6fcfb64197f8733edf27023e4c06e70d516fde39ce43e115",
+      "size": 9422
+    },
+    "formal_support/run_checked_sec.py": {
+      "sha256": "875ec2745364a949378782f1a5afaffa6cec1f95ebdb998b78fd7e280bb9a2af",
+      "size": 3551
+    },
+    "formal_support/run_event_sec.py": {
+      "sha256": "41ae08edd657fab7af496cbd2749ce0945befb8d57c76beb9e3da6d107051cee",
+      "size": 7041
+    },
+    "formal_support/run_event_transition_sec.py": {
+      "sha256": "7ccb01594f04bc2d530788adc35f1cb6b9e1e3ac217e5af7a9607725f396563e",
+      "size": 15189
+    },
+    "formal_support/run_reset_sec.py": {
+      "sha256": "a669bfb9410e1f5f53e24001055827028db0bd47154af6ce313185b7d3733ad6",
+      "size": 9224
+    },
+    "formal_support/run_state_correspondence_sec.py": {
+      "sha256": "1b36664e372287adb8ce7c9d19b1a6bdbc1a3e16a06218527787b29287f5d0e0",
+      "size": 13881
+    },
+    "formal_support/run_unconstrained_event_sec.py": {
+      "sha256": "6547fbb84345d9c44ec97882bde665ef30e3e1277509b2b9fc0eb7c516ed418d",
+      "size": 488
+    },
+    "formal_support/run_unconstrained_event_sec_core.py": {
+      "sha256": "2b8773b901e9c6647c17395b46d0a1a48db1387354b5e34de22d3d0233fd0bfe",
+      "size": 13558
+    },
+    "formal_support/sec_output_coverage.py": {
+      "sha256": "537e71a40e37569f71ff8de08edc64d004030ecba4cdfeb0098786d05903e9f0",
+      "size": 2545
+    },
+    "formal_support/validate_native_state_domain.py": {
+      "sha256": "1c42eb517ec617444aa4c75b4fb05d130e17e660afacdf1f67ae3ff5e25bb9ac",
+      "size": 2201
+    },
+    "issue_edits.py": {
+      "sha256": "3df45de669be25a9fe0be1870080d539d162ddd6b141d0d179f64a2337623eab",
+      "size": 8325
+    },
+    "issue_preservation.py": {
+      "sha256": "ed3aa6d76bce1ec86274b851ee270d2d35be002304929e20ea72aac532bb0d37",
+      "size": 25001
+    },
+    "known_history_policy.py": {
+      "sha256": "eaab583a459c88d0af0d4a952a67c4ac39ce7f601ab2717bbc3d6c5f321ec159",
+      "size": 46095
+    },
+    "module_event.py": {
+      "sha256": "f4d3cf183cadf22459b7b3dcde6fdcd458a3a3f75efaa294a42b1f40097ef1d6",
+      "size": 6691
+    },
+    "module_formal.py": {
+      "sha256": "087668d9fe9478fff9e76d3a5e081c71afb0f466615c3d9d69b7c2b59fbe7d97",
+      "size": 15547
+    },
+    "module_observable.py": {
+      "sha256": "72a2a8816811be404f6bca7771261f8692b2a9a88a4a22f717deef6aa14fdda9",
+      "size": 9619
+    },
+    "module_refinement.py": {
+      "sha256": "6287868b428408e28fd97411bec1d85141c261e605aeb7b9b02efb5c3a585190",
+      "size": 11082
+    },
+    "module_sequential.py": {
+      "sha256": "1d5aab183ca16e581d10535f7b2a2b6ab5b5ba8ad38f588b50d712cd8d21a926",
+      "size": 10633
+    },
+    "reference.v": {
+      "sha256": "8c38c63c02c2fae91b80b00e7a0d5c7d5133fdb06d25c8b60ed98c708d749ab4",
+      "size": 39852
+    }
+  },
+  "native_initializer_contract": {
+    "change": "Convert exact unsigned decimal register literals to equal-width binary literals",
+    "binary_and_unknown_masks": "Preserved verbatim; existing native readback checks retained",
+    "source_edits": [],
+    "initialization_changes": [],
+    "proof_assumptions_added": [],
+    "parent_manifest_sha256": "639433faeb2d7a05d870ae46518ce434b451026c2c7dc06fdae068ed7c569497"
+  },
+  "reachable_counterexample_contract": {
+    "depths": [
+      3,
+      9,
+      17,
+      33
+    ],
+    "equivalence": "complete_initialized_event_transition_theorem",
+    "non_equivalence": "reachable_initialized_output_counterexample",
+    "exhausted_search": "hold"
+  },
+  "known_history_alias_contract": {
+    "schema": "rtl_benchls.known_event_history_aliases.v1",
+    "target": "compiled_global_event_registers",
+    "merge_rule": "identical_complete_D_vectors_and_identical_fully_defined_initial_values",
+    "unknown_startup_storage": "unchanged",
+    "source_rtl_and_payload": "unchanged",
+    "required_raw_proofs": [
+      "initial_domain_nonempty",
+      "startup_alias_and_state_defined",
+      "unbounded_alias_and_state_defined_induction"
+    ],
+    "complete_source_theorem": "unchanged",
+    "reset_assumptions": [],
+    "clock_constraints": []
+  },
+  "known_history_root_core_files": {
+    "module_formal.py": {
+      "sha256": "751759a85a7512fabcbc5ef154517d824a947c5465159fcba3be632423f3abe7",
+      "size": 15439
+    },
+    "module_event.py": {
+      "sha256": "f4d3cf183cadf22459b7b3dcde6fdcd458a3a3f75efaa294a42b1f40097ef1d6",
+      "size": 6691
+    },
+    "module_sequential.py": {
+      "sha256": "1d5aab183ca16e581d10535f7b2a2b6ab5b5ba8ad38f588b50d712cd8d21a926",
+      "size": 10633
+    },
+    "issue_preservation.py": {
+      "sha256": "47c2cce37cb86708de49e9f7ba88064df6987e70f2b2f92f4d64d7a737d768fc",
+      "size": 26695
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "artifacts": {
+    "private/golden.v": "04e140cf7fe12e4d2e32becd12711a0f07856b6feed9fba198f590c02c7f663d",
+    "private/hidden.v": "b1e592a468d9c19056b0d6edcfe09749e46145a8c75f8e3ded68bb70a195de69",
+    "private/wrong_restoration.v": "77f4b23c6a83c258e8e4d4f15b1ce764950610975f7485cbace6ba215cb91b9a",
+    "public/TASK.md": "96d079b93c7f51388ce72ca417b3229d278c3fc988b5b9680950546e61e221e1",
+    "public/design.v": "7c837ec7fb25d7acde8986093223bb67d5c00bbbfdedbd412e2e87001c3efb9f",
+    "public/specification.md": "47e04b8ac50ffb2b2c61cbf35b7c92f111995780c6ff294bc9c2855e6fb30248"
+  },
+  "balanced_slice": "slice_19",
+  "case_id": "t2.1.review.7c837ec7fb25d7acde898609",
+  "displaced_case_id": "t2.1.review.aaf9fc687513becf1af30afd",
+  "displaced_payload": {
+    "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/benchmark/module-level/completion/direct/task-2.1/payloads/2.1-00103.json",
+    "sha256": "500d3bb99278aaea0cb8cb86220105fe084d88e770f4eb2ebe5b766755a65afc"
+  },
+  "formal_info": {
+    "golden_sha256": "04e140cf7fe12e4d2e32becd12711a0f07856b6feed9fba198f590c02c7f663d",
+    "specification_sha256": "47e04b8ac50ffb2b2c61cbf35b7c92f111995780c6ff294bc9c2855e6fb30248",
+    "top_module": "oh_nand4"
+  },
+  "formal_route": "sec",
+  "important_reasoning": "Restore the expression driving the designated public output z.",
+  "official_task": "2.1",
+  "parent_case_id": "s1quality.04e140cf7fe12e4d2e32.47e04b8ac50f",
+  "parent_evaluator": {
+    "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/benchmark/evaluation/module_formal/packages/ca7e1769ffeb0a324ba8926c6195a45f64915a4d49f1f5af8af1377ec6c18805/package.json",
+    "sha256": "ca7e1769ffeb0a324ba8926c6195a45f64915a4d49f1f5af8af1377ec6c18805"
+  },
+  "parent_payload": {
+    "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00018.json",
+    "sha256": "a6c67b91b1ff37d111a0db392db6cf303516bce6526417fb909eb402ca9ef3b1"
+  },
+  "parent_sha256": "04e140cf7fe12e4d2e32becd12711a0f07856b6feed9fba198f590c02c7f663d",
+  "parent_task": "1.1",
+  "qualification": {
+    "method": "exact_conformal_model_and_script_replay",
+    "native_verification_complete": true,
+    "status": "licensed_source_controls_verified"
+  },
+  "restoration_bytes_match": true,
+  "round_trip": false,
+  "schema_version": "direct_completion_block_candidate.v1",
+  "source_group": "S1",
+  "status": "frozen",
+  "top_module": "oh_nand4",
+  "transformation": {
+    "kind": "functional_block_mask",
+    "spans": [
+      {
+        "end": 214,
+        "golden_sha256": "b1e592a468d9c19056b0d6edcfe09749e46145a8c75f8e3ded68bb70a195de69",
+        "marker": "/* RTL_BENCHLS_MASK: restore missing functional block */",
+        "offset_unit": "unicode_codepoints",
+        "start": 186
+      }
+    ]
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "artifacts": {
+    "private/golden.v": "f83a3c4be91ddb39ce2e6b073cf819aab53aafa73bc47fbca3e4bfbc671df651",
+    "private/hidden.v": "92076fe4862ec8958baac83ed6e7e5917ef19bc53cdab1a673d3958065e0b294",
+    "private/wrong_restoration.v": "c814ce915320e498399ac950d6756010dfe4ff3f7780fe5f68cdd04d3b357b93",
+    "public/TASK.md": "96d079b93c7f51388ce72ca417b3229d278c3fc988b5b9680950546e61e221e1",
+    "public/design.v": "526ef3e92236df26963f33e15f0faee2533102dff47ce0ff927c4581ae5b1fda",
+    "public/specification.md": "e20c4888da48736c9d2dad73bd0ffd4e8d60561c016076d898388af4a5568437"
+  },
+  "balanced_slice": "slice_20",
+  "case_id": "t2.1.review.526ef3e92236df26963f33e1",
+  "displaced_case_id": "t2.1.review.719805f914b3ce2bf4ebf68f",
+  "displaced_payload": {
+    "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/benchmark/module-level/completion/direct/task-2.1/payloads/2.1-00067.json",
+    "sha256": "498adba6f6e9f2e9838f125915fde15201a03b70c1a4ad60dd42f7c48ed6a962"
+  },
+  "formal_info": {
+    "golden_sha256": "f83a3c4be91ddb39ce2e6b073cf819aab53aafa73bc47fbca3e4bfbc671df651",
+    "specification_sha256": "e20c4888da48736c9d2dad73bd0ffd4e8d60561c016076d898388af4a5568437",
+    "top_module": "controller"
+  },
+  "formal_route": "sec",
+  "important_reasoning": "Restore the expression driving the designated public output CTRL_AEROUT_POP_NEUR.",
+  "official_task": "2.1",
+  "parent_case_id": "s1quality.f83a3c4be91ddb39ce2e.e20c4888da48",
+  "parent_evaluator": {
+    "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/benchmark/evaluation/module_formal/packages/3547586075e277bc1dca583de95573a6180b5f9eb852a8825710afc8d532b5b4/package.json",
+    "sha256": "3547586075e277bc1dca583de95573a6180b5f9eb852a8825710afc8d532b5b4"
+  },
+  "parent_payload": {
+    "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00527.json",
+    "sha256": "0c0683b6486f1c5407f740e1a95007fcbbd7b015981267aaaa71616d6207a037"
+  },
+  "parent_sha256": "f83a3c4be91ddb39ce2e6b073cf819aab53aafa73bc47fbca3e4bfbc671df651",
+  "parent_task": "1.1",
+  "qualification": {
+    "method": "exact_jaspergold_model_and_script_replay",
+    "native_verification_complete": true,
+    "status": "licensed_source_controls_verified"
+  },
+  "restoration_bytes_match": true,
+  "round_trip": false,
+  "schema_version": "direct_completion_block_candidate.v1",
+  "source_group": "S1",
+  "status": "frozen",
+  "top_module": "controller",
+  "transformation": {
+    "kind": "functional_block_mask",
+    "spans": [
+      {
+        "end": 12846,
+        "golden_sha256": "92076fe4862ec8958baac83ed6e7e5917ef19bc53cdab1a673d3958065e0b294",
+        "marker": "/* RTL_BENCHLS_MASK: restore missing functional block */",
+        "offset_unit": "unicode_codepoints",
+        "start": 12742
+      }
+    ]
+  }
+}

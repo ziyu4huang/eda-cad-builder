@@ -1,0 +1,53 @@
+{
+  "schema": "rtl_benchls.formal_artifacts.v1",
+  "task_id": "1.1",
+  "case_id": "s1quality.64666111f2a62ad25177.6122d962b062",
+  "payload_manifest": "benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00241.json",
+  "family": "formal",
+  "oracle_status": "known",
+  "dual_tool_required": true,
+  "both_controls_verified": true,
+  "open_source": {
+    "state": "controls_verified",
+    "retained_scripts": [],
+    "tool": "Yosys/Slang combinational SAT"
+  },
+  "commercial": {
+    "state": "controls_verified",
+    "retained_scripts": [
+      {
+        "name": "private/formal_qualification/negative.do",
+        "asset": "benchmark/assets/9e990893ef761342be17cb7020a81c4aa0de5f5d64f8d2049c5d179bd8513184.txt",
+        "sha256": "9e990893ef761342be17cb7020a81c4aa0de5f5d64f8d2049c5d179bd8513184",
+        "size": 266
+      },
+      {
+        "name": "private/formal_qualification/positive.do",
+        "asset": "benchmark/assets/9e990893ef761342be17cb7020a81c4aa0de5f5d64f8d2049c5d179bd8513184.txt",
+        "sha256": "9e990893ef761342be17cb7020a81c4aa0de5f5d64f8d2049c5d179bd8513184",
+        "size": 266
+      },
+      {
+        "name": "private/formal_qualification/runs/commercial_v1/negative/conformal_rtl_harder2_921a2055b18335b3f286_negative.do",
+        "asset": "benchmark/assets/9e990893ef761342be17cb7020a81c4aa0de5f5d64f8d2049c5d179bd8513184.txt",
+        "sha256": "9e990893ef761342be17cb7020a81c4aa0de5f5d64f8d2049c5d179bd8513184",
+        "size": 266
+      },
+      {
+        "name": "private/formal_qualification/runs/commercial_v1/positive/conformal_rtl_harder2_921a2055b18335b3f286_positive.do",
+        "asset": "benchmark/assets/9e990893ef761342be17cb7020a81c4aa0de5f5d64f8d2049c5d179bd8513184.txt",
+        "sha256": "9e990893ef761342be17cb7020a81c4aa0de5f5d64f8d2049c5d179bd8513184",
+        "size": 266
+      },
+      {
+        "name": "private/generated_formal/equivalence.do",
+        "asset": "benchmark/assets/9e990893ef761342be17cb7020a81c4aa0de5f5d64f8d2049c5d179bd8513184.txt",
+        "sha256": "9e990893ef761342be17cb7020a81c4aa0de5f5d64f8d2049c5d179bd8513184",
+        "size": 266
+      }
+    ],
+    "tool": "Conformal LEC"
+  },
+  "package": "benchmark/evaluation/module_formal/packages/d5d03294d727c1b347fa4ef4d49a3f93af19c65f554c49e850317ace2faa203a/package.json",
+  "missing": []
+}

@@ -668,6 +668,26 @@ else
     bad "orfs-sky130 verifier 白名單閘(見 $ABD/sky-bad.log)"
 fi
 
+# rtlbenchls verifier = 官方評分器原文 + yosys 內建 read_slang(經 rtlbenchls-shim 濾掉 -m 外掛):
+# 抽一題走 ab.py 官方路徑(正控 PASS)+ 同題官方校準負控必 FAIL(雙向;全數 603 題的雙向
+# 自檢 = tools/make_rtlbenchls_taskpack.sh selftest)。管線斷掉時兩閘一起紅。
+RBL="tools/agentbench/taskpack/rtlbenchls/t1.1.module.088080fd8603c2d1aa9a"
+guard yosys
+if "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify "$RBL" "$RBL/selftest/good/design.v" \
+        --agent gate --results "$ABD" > "$ABD/rbl-good.log" 2>&1 \
+   && grep -q "^PASS" "$(ls -td "$ABD"/rtlbenchls/*/gate/*/ | head -1)log-rtlbenchls.txt"; then
+    ok "rtlbenchls verifier:t1.1 抽樣題正控 PASS(官方評分器 + read_slang)"
+else
+    bad "rtlbenchls verifier 正控(見 $ABD/rbl-good.log)"
+fi
+# 注意:verifier 判 FAIL 時離開碼 = 1,不能用 `cmd && grep` 接(會被短路)→ 先落檔再對檔案判定
+if "$STAGE_ROOT/bin/python3" tools/agentbench/rtlbenchls_verifier.py "$RBL" --control negative \
+        > "$ABD/rbl-neg.log" 2>&1; [ $? -eq 1 ] && grep -q "^FAIL" "$ABD/rbl-neg.log"; then
+    ok "rtlbenchls verifier:同題官方校準負控 FAIL(雙向鑑別力)"
+else
+    bad "rtlbenchls verifier 負控(見 $ABD/rbl-neg.log)"
+fi
+
 # ADB 判定層單元自檢(verifiers/adb/judge.py;純 python,不需模擬器):官方面積檢查的
 # OK 行(以交付路徑開頭)不得誤判為結構違規、無行號的 checker 違規要計、gate 無結構閘
 # 步驟時照 reward 判、trap 的零 reward → validity、Traceback → harness-error

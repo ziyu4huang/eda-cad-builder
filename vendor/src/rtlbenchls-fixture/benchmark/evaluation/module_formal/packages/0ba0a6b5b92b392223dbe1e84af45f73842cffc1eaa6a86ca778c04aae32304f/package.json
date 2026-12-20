@@ -1,0 +1,907 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "proof_mode": "defined_output_combinational",
+  "task_id": "3.1",
+  "case_id": "t3.1.review.06a61cb46d603b10939fac01",
+  "browser_id": "3.1-00054",
+  "payload_manifest": "benchmark/module-level/debugging/direct/task-3.1/payloads/3.1-00054.json",
+  "payload_sha256": "8022a43939426064604413d3a60d13a9ef1b666b5bc9601efc1ec9eee1476854",
+  "source_binding": {
+    "source_asset": "benchmark/assets/d1881e827efa95f5ed26a8900592d621f156b042d0618cb5e4f25c62be4bdffd.txt",
+    "source_sha256": "d1881e827efa95f5ed26a8900592d621f156b042d0618cb5e4f25c62be4bdffd",
+    "preprocessed_sha256": "425710a31af0385bbee5320b76c7495138f1eccb012b91c8807c8cd84d12aa57",
+    "defines": [],
+    "parameters": "retained defaults",
+    "buggy_asset": "benchmark/assets/47b090fe6914a85d42f9999d50121b7f8577ddb852ee078e2557353db8dd98a8.txt",
+    "buggy_sha256": "47b090fe6914a85d42f9999d50121b7f8577ddb852ee078e2557353db8dd98a8",
+    "task_protocol": {
+      "payload_sha256": "8022a43939426064604413d3a60d13a9ef1b666b5bc9601efc1ec9eee1476854",
+      "task_sha256": "5bd865203095e97f81ab05ffd46f9bf5e278624787f76a89d204c0fb1cbc7f61",
+      "specification_sha256": "2829ee4dba7da8fbf191bb579332f9b22eb5c7fb9055807ed4e7d6f684dcec39",
+      "qualification_sha256": "b31d405b2a26240f05ba1af4195971378f0bf97a6ea08ff94e555e92d1d947d7"
+    }
+  },
+  "defines": [],
+  "preprocessor_version": "11.0.0",
+  "top": "izh_neuron_state",
+  "ports": {
+    "param_spk_ref": {
+      "direction": "input",
+      "bits": [
+        2,
+        3,
+        4
+      ]
+    },
+    "param_isi_ref": {
+      "direction": "input",
+      "bits": [
+        5,
+        6,
+        7
+      ]
+    },
+    "param_rfr": {
+      "direction": "input",
+      "bits": [
+        8,
+        9,
+        10
+      ]
+    },
+    "param_dapdel": {
+      "direction": "input",
+      "bits": [
+        11,
+        12,
+        13
+      ]
+    },
+    "param_spklat_en": {
+      "direction": "input",
+      "bits": [
+        14
+      ]
+    },
+    "param_dap_en": {
+      "direction": "input",
+      "bits": [
+        15
+      ]
+    },
+    "param_phasic_en": {
+      "direction": "input",
+      "bits": [
+        16
+      ]
+    },
+    "param_mixed_en": {
+      "direction": "input",
+      "bits": [
+        17
+      ]
+    },
+    "param_class2_en": {
+      "direction": "input",
+      "bits": [
+        18
+      ]
+    },
+    "param_neg_en": {
+      "direction": "input",
+      "bits": [
+        19
+      ]
+    },
+    "param_rebound_en": {
+      "direction": "input",
+      "bits": [
+        20
+      ]
+    },
+    "param_inhin_en": {
+      "direction": "input",
+      "bits": [
+        21
+      ]
+    },
+    "param_bist_en": {
+      "direction": "input",
+      "bits": [
+        22
+      ]
+    },
+    "param_reson_en": {
+      "direction": "input",
+      "bits": [
+        23
+      ]
+    },
+    "param_acc_en": {
+      "direction": "input",
+      "bits": [
+        24
+      ]
+    },
+    "param_reson_sharp_en": {
+      "direction": "input",
+      "bits": [
+        25
+      ]
+    },
+    "param_reson_sharp_amt": {
+      "direction": "input",
+      "bits": [
+        26,
+        27,
+        28
+      ]
+    },
+    "state_refrac": {
+      "direction": "input",
+      "bits": [
+        29
+      ]
+    },
+    "state_core": {
+      "direction": "input",
+      "bits": [
+        30,
+        31,
+        32,
+        33
+      ]
+    },
+    "state_dapdel_cnt": {
+      "direction": "input",
+      "bits": [
+        34,
+        35,
+        36
+      ]
+    },
+    "state_phasic_lock": {
+      "direction": "input",
+      "bits": [
+        37
+      ]
+    },
+    "state_mixed_lock": {
+      "direction": "input",
+      "bits": [
+        38
+      ]
+    },
+    "state_spkout_done": {
+      "direction": "input",
+      "bits": [
+        39
+      ]
+    },
+    "state_bist_lock": {
+      "direction": "input",
+      "bits": [
+        40
+      ]
+    },
+    "state_inhin_lock": {
+      "direction": "input",
+      "bits": [
+        41
+      ]
+    },
+    "state_reson_sign": {
+      "direction": "input",
+      "bits": [
+        42,
+        43
+      ]
+    },
+    "state_burst_lock": {
+      "direction": "input",
+      "bits": [
+        44
+      ]
+    },
+    "state_stim_str_tmp": {
+      "direction": "input",
+      "bits": [
+        45,
+        46,
+        47,
+        48
+      ]
+    },
+    "ovfl_leak": {
+      "direction": "input",
+      "bits": [
+        49
+      ]
+    },
+    "ovfl_inh": {
+      "direction": "input",
+      "bits": [
+        50
+      ]
+    },
+    "ovfl_exc": {
+      "direction": "input",
+      "bits": [
+        51
+      ]
+    },
+    "event_tref": {
+      "direction": "input",
+      "bits": [
+        52
+      ]
+    },
+    "burst_end": {
+      "direction": "input",
+      "bits": [
+        53
+      ]
+    },
+    "stim_gt_thr_exc": {
+      "direction": "input",
+      "bits": [
+        54
+      ]
+    },
+    "stim_tmp_gt_thr_exc": {
+      "direction": "input",
+      "bits": [
+        55
+      ]
+    },
+    "stim_gt_thr_inh": {
+      "direction": "input",
+      "bits": [
+        56
+      ]
+    },
+    "stim_tmp_gt_thr_inh": {
+      "direction": "input",
+      "bits": [
+        57
+      ]
+    },
+    "stim_lone_spike_exc": {
+      "direction": "input",
+      "bits": [
+        58
+      ]
+    },
+    "stim_lone_spike_inh": {
+      "direction": "input",
+      "bits": [
+        59
+      ]
+    },
+    "stim_zero": {
+      "direction": "input",
+      "bits": [
+        60
+      ]
+    },
+    "threshold_eff": {
+      "direction": "input",
+      "bits": [
+        61,
+        62,
+        63,
+        64
+      ]
+    },
+    "state_refrac_next": {
+      "direction": "output",
+      "bits": [
+        65
+      ]
+    },
+    "state_core_next": {
+      "direction": "output",
+      "bits": [
+        66,
+        67,
+        68,
+        69
+      ]
+    },
+    "state_dapdel_cnt_next": {
+      "direction": "output",
+      "bits": [
+        70,
+        71,
+        72
+      ]
+    },
+    "state_phasic_lock_next": {
+      "direction": "output",
+      "bits": [
+        73
+      ]
+    },
+    "state_mixed_lock_next": {
+      "direction": "output",
+      "bits": [
+        74
+      ]
+    },
+    "state_spkout_done_next": {
+      "direction": "output",
+      "bits": [
+        75
+      ]
+    },
+    "state_bist_lock_next": {
+      "direction": "output",
+      "bits": [
+        76
+      ]
+    },
+    "state_inhin_lock_next": {
+      "direction": "output",
+      "bits": [
+        77
+      ]
+    },
+    "state_reson_sign_next": {
+      "direction": "output",
+      "bits": [
+        78,
+        79
+      ]
+    },
+    "state_burst_lock_next": {
+      "direction": "output",
+      "bits": [
+        80
+      ]
+    },
+    "event_out": {
+      "direction": "output",
+      "bits": [
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87
+      ]
+    }
+  },
+  "port_shapes": {
+    "param_spk_ref": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[2:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "param_isi_ref": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[2:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "param_rfr": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[2:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "param_dapdel": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[2:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "param_spklat_en": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "param_dap_en": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "param_phasic_en": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "param_mixed_en": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "param_class2_en": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "param_neg_en": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "param_rebound_en": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "param_inhin_en": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "param_bist_en": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "param_reson_en": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "param_acc_en": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "param_reson_sharp_en": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "param_reson_sharp_amt": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[2:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "state_refrac": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "state_core": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[3:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "state_dapdel_cnt": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[2:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "state_phasic_lock": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "state_mixed_lock": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "state_spkout_done": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "state_bist_lock": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "state_inhin_lock": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "state_reson_sign": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[1:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "state_burst_lock": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "state_stim_str_tmp": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[3:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "ovfl_leak": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "ovfl_inh": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "ovfl_exc": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "event_tref": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "burst_end": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "stim_gt_thr_exc": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "stim_tmp_gt_thr_exc": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "stim_gt_thr_inh": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "stim_tmp_gt_thr_inh": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "stim_lone_spike_exc": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "stim_lone_spike_inh": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "stim_zero": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "threshold_eff": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[3:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "state_refrac_next": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "state_core_next": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[3:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "state_dapdel_cnt_next": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[2:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "state_phasic_lock_next": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "state_mixed_lock_next": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "state_spkout_done_next": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "state_bist_lock_next": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "state_inhin_lock_next": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "state_reson_sign_next": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[1:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "state_burst_lock_next": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "event_out": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[6:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "param_spk_ref": "[2:0]",
+    "param_isi_ref": "[2:0]",
+    "param_rfr": "[2:0]",
+    "param_dapdel": "[2:0]",
+    "param_spklat_en": "[0:0]",
+    "param_dap_en": "[0:0]",
+    "param_phasic_en": "[0:0]",
+    "param_mixed_en": "[0:0]",
+    "param_class2_en": "[0:0]",
+    "param_neg_en": "[0:0]",
+    "param_rebound_en": "[0:0]",
+    "param_inhin_en": "[0:0]",
+    "param_bist_en": "[0:0]",
+    "param_reson_en": "[0:0]",
+    "param_acc_en": "[0:0]",
+    "param_reson_sharp_en": "[0:0]",
+    "param_reson_sharp_amt": "[2:0]",
+    "state_refrac": "[0:0]",
+    "state_core": "[3:0]",
+    "state_dapdel_cnt": "[2:0]",
+    "state_phasic_lock": "[0:0]",
+    "state_mixed_lock": "[0:0]",
+    "state_spkout_done": "[0:0]",
+    "state_bist_lock": "[0:0]",
+    "state_inhin_lock": "[0:0]",
+    "state_reson_sign": "[1:0]",
+    "state_burst_lock": "[0:0]",
+    "state_stim_str_tmp": "[3:0]",
+    "ovfl_leak": "[0:0]",
+    "ovfl_inh": "[0:0]",
+    "ovfl_exc": "[0:0]",
+    "event_tref": "[0:0]",
+    "burst_end": "[0:0]",
+    "stim_gt_thr_exc": "[0:0]",
+    "stim_tmp_gt_thr_exc": "[0:0]",
+    "stim_gt_thr_inh": "[0:0]",
+    "stim_tmp_gt_thr_inh": "[0:0]",
+    "stim_lone_spike_exc": "[0:0]",
+    "stim_lone_spike_inh": "[0:0]",
+    "stim_zero": "[0:0]",
+    "threshold_eff": "[3:0]",
+    "state_refrac_next": "[0:0]",
+    "state_core_next": "[3:0]",
+    "state_dapdel_cnt_next": "[2:0]",
+    "state_phasic_lock_next": "[0:0]",
+    "state_mixed_lock_next": "[0:0]",
+    "state_spkout_done_next": "[0:0]",
+    "state_bist_lock_next": "[0:0]",
+    "state_inhin_lock_next": "[0:0]",
+    "state_reson_sign_next": "[1:0]",
+    "state_burst_lock_next": "[0:0]",
+    "event_out": "[6:0]"
+  },
+  "fault_output": "event_out",
+  "calibration_fault": {
+    "old": "// Copyright (C) 2016-2019 Universit\u00e9 catholique de Louvain (UCLouvain), Belgium.\n// Copyright and related rights are licensed under the Solderpad Hardware\n// License, Version 2.0 (the \"License\"); you may not use this file except in\n// compliance with the License.  You may obtain a copy of the License at\n// http://solderpad.org/licenses/SHL-2.0/. The software, hardware and materials\n// distributed under this License are provided in the hope that it will be useful\n// on an as is basis, without warranties or conditions of any kind, either\n// expressed or implied; without even the implied warranty of merchantability or\n// fitness for a particular purpose. See the Solderpad Hardware License for more\n// detailed permissions and limitations.\n//------------------------------------------------------------------------------\n//\n// \"izh_neuron state.v\" - ODIN phenomenological Izhikevich neuron update logic (neuron state part)\n// \n// Project: ODIN - An online-learning digital spiking neuromorphic processor\n//\n// Author:  C. Frenkel, Universit\u00e9 catholique de Louvain (UCLouvain), 04/2017\n//\n// Cite/paper: C. Frenkel, M. Lefebvre, J.-D. Legat and D. Bol, \"A 0.086-mm\u00b2 12.7-pJ/SOP 64k-Synapse 256-Neuron Online-Learning\n//             Digital Spiking Neuromorphic Processor in 28-nm CMOS,\" IEEE Transactions on Biomedical Circuits and Systems,\n//             vol. 13, no. 1, pp. 145-158, 2019.\n//\n//------------------------------------------------------------------------------\n \nmodule izh_neuron_state (\n    input  wire [          2:0] param_spk_ref,          // number of spikes per burst parameter\n    input  wire [          2:0] param_isi_ref,          // inter-spike-interval in burst parameter\n    input  wire [          2:0] param_rfr,              // neuron refractory period parameter\n    input  wire [          2:0] param_dapdel,           // delay for spike latency or DAP parameter\n    input  wire                 param_spklat_en,        // spike latency enable parameter\n    input  wire                 param_dap_en,           // DAP enable parameter\n    input  wire                 param_phasic_en,        // phasic behavior enable parameter\n    input  wire                 param_mixed_en,         // mixed mode behavior enable parameter\n    input  wire                 param_class2_en,        // class 2 excitability enable parameter\n    input  wire                 param_neg_en,           // negative state enable parameter\n    input  wire                 param_rebound_en,       // rebound behavior enable parameter\n    input  wire                 param_inhin_en,         // inhibition-induced behavior enable parameter\n    input  wire                 param_bist_en,          // bistability behavior enable parameter\n    input  wire                 param_reson_en,         // resonant behavior enable parameter\n    input  wire                 param_acc_en,           // accommodation behavior enable parameter (requires threshold variability enabled)\n    input  wire                 param_reson_sharp_en,   // sharp resonant behavior enable parameter\n    input  wire [          2:0] param_reson_sharp_amt,  // sharp resonant behavior time constant parameter\n    input  wire                 state_refrac,           // refractory period state from SRAM \n    input  wire [          3:0] state_core,             // membrane potential state from SRAM \n    input  wire [          2:0] state_dapdel_cnt,       // dapdel counter state from SRAM  \n    input  wire                 state_phasic_lock,      // phasic lock state from SRAM\n    input  wire                 state_mixed_lock,       // mixed lock state from SRAM\n    input  wire                 state_spkout_done,      // spike sent in current Tref interval state from SRAM\n    input  wire                 state_bist_lock,        // bistability lock state from SRAM\n    input  wire                 state_inhin_lock,       // inhibition-induced lock state from SRAM\n    input  wire [          1:0] state_reson_sign,       // resonant sign state from SRAM\n    input  wire                 state_burst_lock,       // burst lock state from SRAM\n    input  wire [          3:0] state_stim_str_tmp,     // temporary stimulation strength state from SRAM \n    input  wire                 ovfl_leak,              // overflow leakage type event\n    input  wire                 ovfl_inh,               // overflow excitatory type event\n    input  wire                 ovfl_exc,               // overflow inhibitory type event\n    input  wire                 event_tref,             // time reference event\n    input  wire                 burst_end,              // end of burst signal\n    input  wire                 stim_gt_thr_exc,        // excitatory stimulation strength greater than threshold signal\n    input  wire                 stim_tmp_gt_thr_exc,    // current excitatory stimulation strength greater than threshold signal\n    input  wire                 stim_gt_thr_inh,        // inhibitory stimulation strength greater than threshold signal\n    input  wire                 stim_tmp_gt_thr_inh,    // current inhibitory stimulation strength greater than threshold signal\n    input  wire                 stim_lone_spike_exc,    // isolated excitatory spike signal\n    input  wire                 stim_lone_spike_inh,    // isolated inhibitory spike signal\n    input  wire                 stim_zero,              // zero stimulation signal\n    input  wire [          3:0] threshold_eff,          // neuron current effective threshold signal\n    output wire                 state_refrac_next,      // next refractory period state to SRAM\n    output wire [          3:0] state_core_next,        // next membrane potential state to SRAM \n    output reg  [          2:0] state_dapdel_cnt_next,  // next dapdel counter state to SRAM\n    output reg                  state_phasic_lock_next, // next phasic lock state to SRAM\n    output reg                  state_mixed_lock_next,  // next mixed lock state to SRAM\n    output reg                  state_spkout_done_next, // next spike sent in current Tref interval state to SRAM\n    output reg                  state_bist_lock_next,   // next bistability lock state to SRAM\n    output reg                  state_inhin_lock_next,  // next inhibition-induced lock state to SRAM\n    output wire [          1:0] state_reson_sign_next,  // next resonant sign state to SRAM\n    output reg                  state_burst_lock_next,  // next burst lock state to SRAM\n    output wire [          6:0] event_out               // neuron spike event output   \n);\n    reg [3:0] state_core_next_i;\n    reg [1:0] state_reson_sign_next_i;\n    reg    spike_out;\n    wire   refrac_en;\n    wire   dap_event, spklat_event;\n    assign event_out             = state_mixed_lock ? {spike_out, 3'b000, 3'b0} : {spike_out, param_spk_ref, param_isi_ref};\n    assign refrac_en             = ~param_dap_en & |param_rfr;\n    always @(*) begin \n        if (param_spklat_en && |state_dapdel_cnt)\n            state_core_next_i = state_core;\n        else if (state_phasic_lock && ~|state_core)\n            state_core_next_i = state_core;\n        else\n            if (event_tref)\n                if      (param_reson_en)\n                    state_core_next_i = (state_reson_sign == 2'd3) ? (state_core - 4'b1) : state_core;\n                else if (state_refrac)\n                    state_core_next_i = state_burst_lock ? state_core : (state_core + 4'b1);\n                else if (param_acc_en)\n                    state_core_next_i = state_spkout_done ? state_core : (state_core - state_stim_str_tmp);\n                else if (param_dap_en && (state_dapdel_cnt == 3'b1) && (state_core > 4'b0))\n                    state_core_next_i = 4'b0;\n                else if (ovfl_leak && |state_core)\n                    state_core_next_i = state_core[3] ? (state_core + 4'b1) : (state_core - 4'b1);\n                else\n                    state_core_next_i = state_core;\n            else if (ovfl_inh)\n                if (param_reson_en)\n                    state_core_next_i = (((state_reson_sign == 2'd3) || (state_reson_sign == 2'd1)) && ~(state_core == 4'b0111)) ? (state_core + 4'b1) : ((((state_reson_sign == 2'd2) || (state_reson_sign == 2'd0)) && ~(state_core == 4'b0)) ? (state_core - 4'b1) : state_core);\n                else\n                    state_core_next_i = state_refrac ? state_core : ((param_neg_en ? (state_core == 4'b1000) : ~|state_core) ? state_core : (state_core - 1'b1)); \n            else if (ovfl_exc)\n                if (param_reson_en)\n                    state_core_next_i = (((state_reson_sign == 2'd3) || (state_reson_sign == 2'd1)) && ~(state_core == 4'b0)) ? (state_core - 4'b1) : ((((state_reson_sign == 2'd2) || (state_reson_sign == 2'd0)) && ~(state_core == 4'b0111)) ? (state_core + 4'b1) : state_core);\n                else\n                    state_core_next_i = state_refrac ? state_core : ((param_class2_en && ~stim_gt_thr_exc && ~stim_tmp_gt_thr_exc) ? state_core: ((state_core == 4'b0111) ? state_core : (state_core + 1'b1)));\n            else \n                state_core_next_i = state_core;\n    end\n    assign spklat_event      =  param_spklat_en & (state_core_next_i == threshold_eff) & (state_core != threshold_eff);\n    assign dap_event         =  param_dap_en & spike_out;\n    assign state_refrac_next = (spike_out || state_inhin_lock_next) ? (refrac_en && ~param_reson_en) : ((state_core_next_i == 4'b0) ? 1'b0 : state_refrac);\n    always @(*) begin \n        if (~param_reson_en)\n            state_reson_sign_next_i = 2'd0;\n        else\n            if (event_tref)\n                if (~|state_core)\n                    state_reson_sign_next_i = 2'd0;\n                else begin\n                    case(state_reson_sign) \n                        2'd0      : state_reson_sign_next_i = 2'd3;\n                        2'd1      : state_reson_sign_next_i = 2'd2;\n                        2'd2: state_reson_sign_next_i = 2'd0;\n                        2'd3: if (state_core_next_i == 4'b0)\n                                            state_reson_sign_next_i = 2'd0;\n                                        else\n                                            state_reson_sign_next_i = 2'd1;\n                        default:        state_reson_sign_next_i = state_reson_sign;\n                    endcase\n                end\n            else\n                state_reson_sign_next_i = state_reson_sign;\n    end\n    always @(*) begin \n        if (param_reson_sharp_en)\n            if (event_tref && ~&state_dapdel_cnt)\n                state_dapdel_cnt_next = state_dapdel_cnt + 3'b1;\n            else if (ovfl_exc)\n                state_dapdel_cnt_next = 3'b0;\n            else \n                state_dapdel_cnt_next = state_dapdel_cnt;\n        else\n            if (dap_event || spklat_event)\n                state_dapdel_cnt_next = param_dapdel;\n            else\n                if (event_tref && |state_dapdel_cnt)\n                    state_dapdel_cnt_next = state_dapdel_cnt - 3'b1;\n                else \n                    state_dapdel_cnt_next = state_dapdel_cnt;\n    end\n    always @(*) begin \n        if (spike_out && (stim_tmp_gt_thr_exc || stim_gt_thr_exc)) begin\n            state_phasic_lock_next = param_phasic_en;\n            state_mixed_lock_next  = param_mixed_en;\n        end else if (event_tref && state_spkout_done && (~|state_core || state_refrac) && stim_tmp_gt_thr_exc) begin\n            state_phasic_lock_next = param_phasic_en;\n            state_mixed_lock_next  = param_mixed_en;\n        end else if (~stim_gt_thr_exc) begin\n            state_phasic_lock_next = 1'b0;\n            state_mixed_lock_next  = 1'b0;\n        end else begin\n            state_phasic_lock_next = state_phasic_lock;\n            state_mixed_lock_next  = state_mixed_lock;\n        end\n    end\n    always @(*) begin \n        if (event_tref)\n            state_spkout_done_next = 1'b0;\n        else if (spike_out)\n            state_spkout_done_next = 1'b1;\n        else\n            state_spkout_done_next = state_spkout_done;\n    end\n    always @(*) begin \n        if (event_tref && param_bist_en)\n            state_bist_lock_next = stim_lone_spike_exc ? ~state_bist_lock : state_bist_lock;\n        else\n            state_bist_lock_next = state_bist_lock;\n    end\n    always @(*) begin \n        if (param_inhin_en && ~state_refrac && ((-state_core) == threshold_eff))\n            state_inhin_lock_next = 1'b1;\n        else if (event_tref && state_inhin_lock && (stim_zero))\n            state_inhin_lock_next = 1'b0;\n        else\n            state_inhin_lock_next = state_inhin_lock;\n    end\n    always @(*) begin \n        if (param_reson_sharp_en)\n            spike_out = (ovfl_exc && (state_dapdel_cnt == param_reson_sharp_amt));\n        else if (param_spklat_en)\n            spike_out = (event_tref && (state_dapdel_cnt == 3'b1));\n        else if (param_rebound_en)\n            spike_out = stim_lone_spike_inh || (state_core_next_i == threshold_eff);\n        else if (param_bist_en)\n            spike_out = (~state_bist_lock && stim_lone_spike_exc) || (state_bist_lock && ~|state_core_next_i) || (state_core_next_i == threshold_eff);\n        else if (state_inhin_lock)\n            spike_out = (state_core_next_i == 4'b0);\n        else if (param_reson_en)\n            spike_out = (state_reson_sign_next_i == 2'd0) && (state_core_next_i == threshold_eff);\n        else\n            spike_out = (state_core_next_i == threshold_eff);\n    end\n    always @(*) begin \n        if (event_out[6] && |event_out[5:3])\n            state_burst_lock_next = 1'b1;\n        else if (burst_end)\n            state_burst_lock_next = 1'b0;\n        else\n            state_burst_lock_next = state_burst_lock;\n    end\n    assign state_reson_sign_next = (spike_out && param_reson_en) ?                                                                  2'd1 : state_reson_sign_next_i;\n    assign state_core_next       =  spike_out                    ? ((param_dap_en || param_reson_en) ? {1'b0,param_rfr} : -{1'b0,param_rfr}) : state_core_next_i;\nendmodule \n",
+    "new": "// Copyright (C) 2016-2019 Universit\u00e9 catholique de Louvain (UCLouvain), Belgium.\n// Copyright and related rights are licensed under the Solderpad Hardware\n// License, Version 2.0 (the \"License\"); you may not use this file except in\n// compliance with the License.  You may obtain a copy of the License at\n// http://solderpad.org/licenses/SHL-2.0/. The software, hardware and materials\n// distributed under this License are provided in the hope that it will be useful\n// on an as is basis, without warranties or conditions of any kind, either\n// expressed or implied; without even the implied warranty of merchantability or\n// fitness for a particular purpose. See the Solderpad Hardware License for more\n// detailed permissions and limitations.\n//------------------------------------------------------------------------------\n//\n// \"izh_neuron state.v\" - ODIN phenomenological Izhikevich neuron update logic (neuron state part)\n// \n// Project: ODIN - An online-learning digital spiking neuromorphic processor\n//\n// Author:  C. Frenkel, Universit\u00e9 catholique de Louvain (UCLouvain), 04/2017\n//\n// Cite/paper: C. Frenkel, M. Lefebvre, J.-D. Legat and D. Bol, \"A 0.086-mm\u00b2 12.7-pJ/SOP 64k-Synapse 256-Neuron Online-Learning\n//             Digital Spiking Neuromorphic Processor in 28-nm CMOS,\" IEEE Transactions on Biomedical Circuits and Systems,\n//             vol. 13, no. 1, pp. 145-158, 2019.\n//\n//------------------------------------------------------------------------------\n \nmodule izh_neuron_state (\n    input  wire [          2:0] param_spk_ref,          // number of spikes per burst parameter\n    input  wire [          2:0] param_isi_ref,          // inter-spike-interval in burst parameter\n    input  wire [          2:0] param_rfr,              // neuron refractory period parameter\n    input  wire [          2:0] param_dapdel,           // delay for spike latency or DAP parameter\n    input  wire                 param_spklat_en,        // spike latency enable parameter\n    input  wire                 param_dap_en,           // DAP enable parameter\n    input  wire                 param_phasic_en,        // phasic behavior enable parameter\n    input  wire                 param_mixed_en,         // mixed mode behavior enable parameter\n    input  wire                 param_class2_en,        // class 2 excitability enable parameter\n    input  wire                 param_neg_en,           // negative state enable parameter\n    input  wire                 param_rebound_en,       // rebound behavior enable parameter\n    input  wire                 param_inhin_en,         // inhibition-induced behavior enable parameter\n    input  wire                 param_bist_en,          // bistability behavior enable parameter\n    input  wire                 param_reson_en,         // resonant behavior enable parameter\n    input  wire                 param_acc_en,           // accommodation behavior enable parameter (requires threshold variability enabled)\n    input  wire                 param_reson_sharp_en,   // sharp resonant behavior enable parameter\n    input  wire [          2:0] param_reson_sharp_amt,  // sharp resonant behavior time constant parameter\n    input  wire                 state_refrac,           // refractory period state from SRAM \n    input  wire [          3:0] state_core,             // membrane potential state from SRAM \n    input  wire [          2:0] state_dapdel_cnt,       // dapdel counter state from SRAM  \n    input  wire                 state_phasic_lock,      // phasic lock state from SRAM\n    input  wire                 state_mixed_lock,       // mixed lock state from SRAM\n    input  wire                 state_spkout_done,      // spike sent in current Tref interval state from SRAM\n    input  wire                 state_bist_lock,        // bistability lock state from SRAM\n    input  wire                 state_inhin_lock,       // inhibition-induced lock state from SRAM\n    input  wire [          1:0] state_reson_sign,       // resonant sign state from SRAM\n    input  wire                 state_burst_lock,       // burst lock state from SRAM\n    input  wire [          3:0] state_stim_str_tmp,     // temporary stimulation strength state from SRAM \n    input  wire                 ovfl_leak,              // overflow leakage type event\n    input  wire                 ovfl_inh,               // overflow excitatory type event\n    input  wire                 ovfl_exc,               // overflow inhibitory type event\n    input  wire                 event_tref,             // time reference event\n    input  wire                 burst_end,              // end of burst signal\n    input  wire                 stim_gt_thr_exc,        // excitatory stimulation strength greater than threshold signal\n    input  wire                 stim_tmp_gt_thr_exc,    // current excitatory stimulation strength greater than threshold signal\n    input  wire                 stim_gt_thr_inh,        // inhibitory stimulation strength greater than threshold signal\n    input  wire                 stim_tmp_gt_thr_inh,    // current inhibitory stimulation strength greater than threshold signal\n    input  wire                 stim_lone_spike_exc,    // isolated excitatory spike signal\n    input  wire                 stim_lone_spike_inh,    // isolated inhibitory spike signal\n    input  wire                 stim_zero,              // zero stimulation signal\n    input  wire [          3:0] threshold_eff,          // neuron current effective threshold signal\n    output wire                 state_refrac_next,      // next refractory period state to SRAM\n    output wire [          3:0] state_core_next,        // next membrane potential state to SRAM \n    output reg  [          2:0] state_dapdel_cnt_next,  // next dapdel counter state to SRAM\n    output reg                  state_phasic_lock_next, // next phasic lock state to SRAM\n    output reg                  state_mixed_lock_next,  // next mixed lock state to SRAM\n    output reg                  state_spkout_done_next, // next spike sent in current Tref interval state to SRAM\n    output reg                  state_bist_lock_next,   // next bistability lock state to SRAM\n    output reg                  state_inhin_lock_next,  // next inhibition-induced lock state to SRAM\n    output wire [          1:0] state_reson_sign_next,  // next resonant sign state to SRAM\n    output reg                  state_burst_lock_next,  // next burst lock state to SRAM\n    output wire [          6:0] event_out               // neuron spike event output   \n);\n    reg [3:0] state_core_next_i;\n    reg [1:0] state_reson_sign_next_i;\n    reg    spike_out;\n    wire   refrac_en;\n    wire   dap_event, spklat_event;\n    assign event_out             = ~(state_mixed_lock ? {spike_out, 3'b000, 3'b0} : {spike_out, param_spk_ref, param_isi_ref});\n    assign refrac_en             = ~param_dap_en & |param_rfr;\n    always @(*) begin \n        if (param_spklat_en && |state_dapdel_cnt)\n            state_core_next_i = state_core;\n        else if (state_phasic_lock && ~|state_core)\n            state_core_next_i = state_core;\n        else\n            if (event_tref)\n                if      (param_reson_en)\n                    state_core_next_i = (state_reson_sign == 2'd3) ? (state_core - 4'b1) : state_core;\n                else if (state_refrac)\n                    state_core_next_i = state_burst_lock ? state_core : (state_core + 4'b1);\n                else if (param_acc_en)\n                    state_core_next_i = state_spkout_done ? state_core : (state_core - state_stim_str_tmp);\n                else if (param_dap_en && (state_dapdel_cnt == 3'b1) && (state_core > 4'b0))\n                    state_core_next_i = 4'b0;\n                else if (ovfl_leak && |state_core)\n                    state_core_next_i = state_core[3] ? (state_core + 4'b1) : (state_core - 4'b1);\n                else\n                    state_core_next_i = state_core;\n            else if (ovfl_inh)\n                if (param_reson_en)\n                    state_core_next_i = (((state_reson_sign == 2'd3) || (state_reson_sign == 2'd1)) && ~(state_core == 4'b0111)) ? (state_core + 4'b1) : ((((state_reson_sign == 2'd2) || (state_reson_sign == 2'd0)) && ~(state_core == 4'b0)) ? (state_core - 4'b1) : state_core);\n                else\n                    state_core_next_i = state_refrac ? state_core : ((param_neg_en ? (state_core == 4'b1000) : ~|state_core) ? state_core : (state_core - 1'b1)); \n            else if (ovfl_exc)\n                if (param_reson_en)\n                    state_core_next_i = (((state_reson_sign == 2'd3) || (state_reson_sign == 2'd1)) && ~(state_core == 4'b0)) ? (state_core - 4'b1) : ((((state_reson_sign == 2'd2) || (state_reson_sign == 2'd0)) && ~(state_core == 4'b0111)) ? (state_core + 4'b1) : state_core);\n                else\n                    state_core_next_i = state_refrac ? state_core : ((param_class2_en && ~stim_gt_thr_exc && ~stim_tmp_gt_thr_exc) ? state_core: ((state_core == 4'b0111) ? state_core : (state_core + 1'b1)));\n            else \n                state_core_next_i = state_core;\n    end\n    assign spklat_event      =  param_spklat_en & (state_core_next_i == threshold_eff) & (state_core != threshold_eff);\n    assign dap_event         =  param_dap_en & spike_out;\n    assign state_refrac_next = (spike_out || state_inhin_lock_next) ? (refrac_en && ~param_reson_en) : ((state_core_next_i == 4'b0) ? 1'b0 : state_refrac);\n    always @(*) begin \n        if (~param_reson_en)\n            state_reson_sign_next_i = 2'd0;\n        else\n            if (event_tref)\n                if (~|state_core)\n                    state_reson_sign_next_i = 2'd0;\n                else begin\n                    case(state_reson_sign) \n                        2'd0      : state_reson_sign_next_i = 2'd3;\n                        2'd1      : state_reson_sign_next_i = 2'd2;\n                        2'd2: state_reson_sign_next_i = 2'd0;\n                        2'd3: if (state_core_next_i == 4'b0)\n                                            state_reson_sign_next_i = 2'd0;\n                                        else\n                                            state_reson_sign_next_i = 2'd1;\n                        default:        state_reson_sign_next_i = state_reson_sign;\n                    endcase\n                end\n            else\n                state_reson_sign_next_i = state_reson_sign;\n    end\n    always @(*) begin \n        if (param_reson_sharp_en)\n            if (event_tref && ~&state_dapdel_cnt)\n                state_dapdel_cnt_next = state_dapdel_cnt + 3'b1;\n            else if (ovfl_exc)\n                state_dapdel_cnt_next = 3'b0;\n            else \n                state_dapdel_cnt_next = state_dapdel_cnt;\n        else\n            if (dap_event || spklat_event)\n                state_dapdel_cnt_next = param_dapdel;\n            else\n                if (event_tref && |state_dapdel_cnt)\n                    state_dapdel_cnt_next = state_dapdel_cnt - 3'b1;\n                else \n                    state_dapdel_cnt_next = state_dapdel_cnt;\n    end\n    always @(*) begin \n        if (spike_out && (stim_tmp_gt_thr_exc || stim_gt_thr_exc)) begin\n            state_phasic_lock_next = param_phasic_en;\n            state_mixed_lock_next  = param_mixed_en;\n        end else if (event_tref && state_spkout_done && (~|state_core || state_refrac) && stim_tmp_gt_thr_exc) begin\n            state_phasic_lock_next = param_phasic_en;\n            state_mixed_lock_next  = param_mixed_en;\n        end else if (~stim_gt_thr_exc) begin\n            state_phasic_lock_next = 1'b0;\n            state_mixed_lock_next  = 1'b0;\n        end else begin\n            state_phasic_lock_next = state_phasic_lock;\n            state_mixed_lock_next  = state_mixed_lock;\n        end\n    end\n    always @(*) begin \n        if (event_tref)\n            state_spkout_done_next = 1'b0;\n        else if (spike_out)\n            state_spkout_done_next = 1'b1;\n        else\n            state_spkout_done_next = state_spkout_done;\n    end\n    always @(*) begin \n        if (event_tref && param_bist_en)\n            state_bist_lock_next = stim_lone_spike_exc ? ~state_bist_lock : state_bist_lock;\n        else\n            state_bist_lock_next = state_bist_lock;\n    end\n    always @(*) begin \n        if (param_inhin_en && ~state_refrac && ((-state_core) == threshold_eff))\n            state_inhin_lock_next = 1'b1;\n        else if (event_tref && state_inhin_lock && (stim_zero))\n            state_inhin_lock_next = 1'b0;\n        else\n            state_inhin_lock_next = state_inhin_lock;\n    end\n    always @(*) begin \n        if (param_reson_sharp_en)\n            spike_out = (ovfl_exc && (state_dapdel_cnt == param_reson_sharp_amt));\n        else if (param_spklat_en)\n            spike_out = (event_tref && (state_dapdel_cnt == 3'b1));\n        else if (param_rebound_en)\n            spike_out = stim_lone_spike_inh || (state_core_next_i == threshold_eff);\n        else if (param_bist_en)\n            spike_out = (~state_bist_lock && stim_lone_spike_exc) || (state_bist_lock && ~|state_core_next_i) || (state_core_next_i == threshold_eff);\n        else if (state_inhin_lock)\n            spike_out = (state_core_next_i == 4'b0);\n        else if (param_reson_en)\n            spike_out = (state_reson_sign_next_i == 2'd0) && (state_core_next_i == threshold_eff);\n        else\n            spike_out = (state_core_next_i == threshold_eff);\n    end\n    always @(*) begin \n        if (event_out[6] && |event_out[5:3])\n            state_burst_lock_next = 1'b1;\n        else if (burst_end)\n            state_burst_lock_next = 1'b0;\n        else\n            state_burst_lock_next = state_burst_lock;\n    end\n    assign state_reson_sign_next = (spike_out && param_reson_en) ?                                                                  2'd1 : state_reson_sign_next_i;\n    assign state_core_next       =  spike_out                    ? ((param_dap_en || param_reson_en) ? {1'b0,param_rfr} : -{1'b0,param_rfr}) : state_core_next_i;\nendmodule \n",
+    "method": "single_output_assignment_rhs_by_syntax_byte_range",
+    "rhs_byte_start": 6749,
+    "rhs_byte_end": 6837,
+    "original_source_sha256": "425710a31af0385bbee5320b76c7495138f1eccb012b91c8807c8cd84d12aa57",
+    "mutated_source_sha256": "e9627faceae62d1b8ed0ca8de21ad14a959c7bcfc8aa977366d097e582485e93"
+  },
+  "output_bits": 23,
+  "scope": {
+    "hardware": "Every primary output of the frozen top under retained default parameters",
+    "inputs": "All defined inputs; no added input, reset or traffic assumptions",
+    "state": "Stateless; retained state is rejected rather than abstracted",
+    "definedness": "Both exact RTL models must have defined outputs for every source input",
+    "proof": "Unbounded complete-output equivalence using Yosys and Conformal",
+    "submission": "Actual complete submitted RTL under the frozen task macro configuration"
+  },
+  "control_evidence": {
+    "both_tools_control_pairs_verified": true,
+    "output_domain_reviewed": true,
+    "source_control_receipt_sha256": {
+      "open_source_reference": "58c726b978c60dc0f81bdb12f4e2a83cfbc7356c60a1c4a191e7e535fb777968",
+      "open_source_equivalent": "4ae7e724a42d197449f3fe3b1e5d8e140ea87ad726c9b21f7f4f950e51430722",
+      "open_source_faulty": "8042896d0f548736d2b2ba2ce744cbaacc054e055e2c5d6102326b4a005cda8d",
+      "commercial_reference": "77e2c3db01e60e7d79a78554ef144bdc6beff97808552a075bc43c13a74d904c",
+      "commercial_equivalent": "d8a4d0561d640827691f61e84c961376edc7c26f36b70e23a51ce1c345f0497b",
+      "commercial_faulty": "5cd80806d6a9624fb9a93aab5af6810886bbbb476071519a376e189a0cd1b585"
+    },
+    "retained_mutant_verified": {
+      "mutant_sha256": "47b090fe6914a85d42f9999d50121b7f8577ddb852ee078e2557353db8dd98a8",
+      "receipts": {
+        "open_source": "b673d21d72f49998ba63239d74c9ca8a3c99465f223a8764a614e81e0fa54cce",
+        "commercial": "e6aaa780b84a64fc3069e5e44abfb1a73f2834c3026b72ee16bf25d2ddb95200"
+      }
+    }
+  },
+  "files": {
+    "artifacts.py": {
+      "sha256": "5737a128d474a8d0ba0b24acfcdf3c52a870b57c4a9517e990a0c899312e2777",
+      "size": 13141
+    },
+    "control_reference.sv": {
+      "sha256": "425710a31af0385bbee5320b76c7495138f1eccb012b91c8807c8cd84d12aa57",
+      "size": 14029
+    },
+    "formal_support/check_sequential_startup.py": {
+      "sha256": "3d3326bd45ec8afe2c6924677f5a592c7a950e23b5234ad736bd86510d5d1307",
+      "size": 3672
+    },
+    "formal_support/commercial_log_classifier.py": {
+      "sha256": "56a44f39f6dc035b043b4fbc7ef5777492fe1d88fe83d927201b52de9cde8e2e",
+      "size": 2291
+    },
+    "formal_support/native_initial_literals.py": {
+      "sha256": "1b4ba47ce78abdb337a88ef16ebe0f1f841a5ad21cc10ad045f598c3e8591e64",
+      "size": 874
+    },
+    "formal_support/replay_event_transition_native.py": {
+      "sha256": "e0d19cfe2b573e280a5887a52de7804c67da6d6cb1cc3936c043278bf807b3f6",
+      "size": 3658
+    },
+    "formal_support/replay_unconstrained_event_native.py": {
+      "sha256": "4634f53da014c79a6fcfb64197f8733edf27023e4c06e70d516fde39ce43e115",
+      "size": 9422
+    },
+    "formal_support/run_checked_sec.py": {
+      "sha256": "875ec2745364a949378782f1a5afaffa6cec1f95ebdb998b78fd7e280bb9a2af",
+      "size": 3551
+    },
+    "formal_support/run_event_sec.py": {
+      "sha256": "41ae08edd657fab7af496cbd2749ce0945befb8d57c76beb9e3da6d107051cee",
+      "size": 7041
+    },
+    "formal_support/run_event_transition_sec.py": {
+      "sha256": "6aae29ff61918e00adc93797322aab56f444ee2cc13a2381a4a37ee55e0eecc4",
+      "size": 14259
+    },
+    "formal_support/run_reset_sec.py": {
+      "sha256": "a669bfb9410e1f5f53e24001055827028db0bd47154af6ce313185b7d3733ad6",
+      "size": 9224
+    },
+    "formal_support/run_state_correspondence_sec.py": {
+      "sha256": "1b36664e372287adb8ce7c9d19b1a6bdbc1a3e16a06218527787b29287f5d0e0",
+      "size": 13881
+    },
+    "formal_support/run_unconstrained_event_sec.py": {
+      "sha256": "2b8773b901e9c6647c17395b46d0a1a48db1387354b5e34de22d3d0233fd0bfe",
+      "size": 13558
+    },
+    "formal_support/sec_output_coverage.py": {
+      "sha256": "537e71a40e37569f71ff8de08edc64d004030ecba4cdfeb0098786d05903e9f0",
+      "size": 2545
+    },
+    "formal_support/validate_native_state_domain.py": {
+      "sha256": "1c42eb517ec617444aa4c75b4fb05d130e17e660afacdf1f67ae3ff5e25bb9ac",
+      "size": 2201
+    },
+    "issue_edits.py": {
+      "sha256": "3df45de669be25a9fe0be1870080d539d162ddd6b141d0d179f64a2337623eab",
+      "size": 8325
+    },
+    "issue_preservation.py": {
+      "sha256": "ed3aa6d76bce1ec86274b851ee270d2d35be002304929e20ea72aac532bb0d37",
+      "size": 25001
+    },
+    "module_event.py": {
+      "sha256": "f4d3cf183cadf22459b7b3dcde6fdcd458a3a3f75efaa294a42b1f40097ef1d6",
+      "size": 6691
+    },
+    "module_formal.py": {
+      "sha256": "751759a85a7512fabcbc5ef154517d824a947c5465159fcba3be632423f3abe7",
+      "size": 15439
+    },
+    "module_observable.py": {
+      "sha256": "72a2a8816811be404f6bca7771261f8692b2a9a88a4a22f717deef6aa14fdda9",
+      "size": 9619
+    },
+    "module_refinement.py": {
+      "sha256": "6287868b428408e28fd97411bec1d85141c261e605aeb7b9b02efb5c3a585190",
+      "size": 11082
+    },
+    "module_sequential.py": {
+      "sha256": "1d5aab183ca16e581d10535f7b2a2b6ab5b5ba8ad38f588b50d712cd8d21a926",
+      "size": 10633
+    },
+    "reference.v": {
+      "sha256": "d1881e827efa95f5ed26a8900592d621f156b042d0618cb5e4f25c62be4bdffd",
+      "size": 14052
+    }
+  }
+}

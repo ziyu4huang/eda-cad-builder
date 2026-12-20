@@ -1,0 +1,408 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "proof_mode": "complete_event_transition_sec",
+  "task_id": "3.1",
+  "case_id": "t3.1.review.01cf2593d413e3e931c4724b",
+  "browser_id": "3.1-00018",
+  "payload_manifest": "benchmark/module-level/debugging/direct/task-3.1/payloads/3.1-00018.json",
+  "payload_sha256": "dc2c91a1028db5733d20a7e5b872e94aad370b1288238e951b82ce830c8fbcf9",
+  "source_binding": {
+    "source_asset": "benchmark/assets/3eaff563777043772c66d1bf504ff5ddcd5723689b53a50444bb90aec618c39a.txt",
+    "source_sha256": "3eaff563777043772c66d1bf504ff5ddcd5723689b53a50444bb90aec618c39a",
+    "preprocessed_sha256": "4574382a7577658e31f33ab41fb41d17fb2e065ac6858205f17970c9c8f682e6",
+    "defines": [],
+    "parameters": "retained defaults",
+    "buggy_asset": "benchmark/assets/f817ccd4e6f537a14062cb119930fdd1512cda2728952fd187b90437a8a2a247.txt",
+    "buggy_sha256": "f817ccd4e6f537a14062cb119930fdd1512cda2728952fd187b90437a8a2a247",
+    "task_protocol": {
+      "payload_sha256": "dc2c91a1028db5733d20a7e5b872e94aad370b1288238e951b82ce830c8fbcf9",
+      "task_sha256": "5bd865203095e97f81ab05ffd46f9bf5e278624787f76a89d204c0fb1cbc7f61",
+      "specification_sha256": "0b531f2a7586d9067840ba0b7c12348ac306a94e0cccba368f6e1e13c9b9b3be",
+      "qualification_sha256": "9173373f5374400f65d1769f1923efcdec3c6930898876ddfd169e784e1bdf6c"
+    }
+  },
+  "defines": [],
+  "preprocessor_version": "11.0.0",
+  "top": "uart_rx",
+  "ports": {
+    "clk_i": {
+      "direction": "input",
+      "bits": [
+        2
+      ]
+    },
+    "rstn_i": {
+      "direction": "input",
+      "bits": [
+        3
+      ]
+    },
+    "rx_i": {
+      "direction": "input",
+      "bits": [
+        4
+      ]
+    },
+    "cfg_div_i": {
+      "direction": "input",
+      "bits": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ]
+    },
+    "cfg_en_i": {
+      "direction": "input",
+      "bits": [
+        21
+      ]
+    },
+    "cfg_parity_en_i": {
+      "direction": "input",
+      "bits": [
+        22
+      ]
+    },
+    "cfg_parity_sel_i": {
+      "direction": "input",
+      "bits": [
+        23,
+        24
+      ]
+    },
+    "cfg_bits_i": {
+      "direction": "input",
+      "bits": [
+        25,
+        26
+      ]
+    },
+    "busy_o": {
+      "direction": "output",
+      "bits": [
+        27
+      ]
+    },
+    "err_o": {
+      "direction": "output",
+      "bits": [
+        28
+      ]
+    },
+    "err_clr_i": {
+      "direction": "input",
+      "bits": [
+        29
+      ]
+    },
+    "rx_data_o": {
+      "direction": "output",
+      "bits": [
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37
+      ]
+    },
+    "rx_valid_o": {
+      "direction": "output",
+      "bits": [
+        38
+      ]
+    },
+    "rx_ready_i": {
+      "direction": "input",
+      "bits": [
+        39
+      ]
+    }
+  },
+  "port_shapes": {
+    "clk_i": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "rstn_i": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "rx_i": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "cfg_div_i": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[15:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "cfg_en_i": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "cfg_parity_en_i": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "cfg_parity_sel_i": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[1:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "cfg_bits_i": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[1:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "busy_o": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "err_o": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "err_clr_i": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "rx_data_o": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[7:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "rx_valid_o": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "rx_ready_i": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "clk_i": "[0:0]",
+    "rstn_i": "[0:0]",
+    "rx_i": "[0:0]",
+    "cfg_div_i": "[15:0]",
+    "cfg_en_i": "[0:0]",
+    "cfg_parity_en_i": "[0:0]",
+    "cfg_parity_sel_i": "[1:0]",
+    "cfg_bits_i": "[1:0]",
+    "busy_o": "[0:0]",
+    "err_o": "[0:0]",
+    "err_clr_i": "[0:0]",
+    "rx_data_o": "[7:0]",
+    "rx_valid_o": "[0:0]",
+    "rx_ready_i": "[0:0]"
+  },
+  "fault_output": "busy_o",
+  "calibration_fault": {
+    "old": "// Copyright 2017 ETH Zurich and University of Bologna.\n// -- Adaptable modifications made for hbirdv2 SoC. -- \n// Copyright 2020 Nuclei System Technology, Inc.\n// Copyright and related rights are licensed under the Solderpad Hardware\n// License, Version 0.51 (the \u201cLicense\u201d); you may not use this file except in\n// compliance with the License.  You may obtain a copy of the License at\n// http://solderpad.org/licenses/SHL-0.51. Unless required by applicable law\n// or agreed to in writing, software, hardware and materials distributed under\n// this License is distributed on an \u201cAS IS\u201d BASIS, WITHOUT WARRANTIES OR\n// CONDITIONS OF ANY KIND, either express or implied. See the License for the\n// specific language governing permissions and limitations under the License.\nmodule uart_rx (\n    input  wire        clk_i,\n    input  wire        rstn_i,\n    input  wire        rx_i,\n    input  wire [15:0] cfg_div_i,\n    input  wire        cfg_en_i,\n    input  wire        cfg_parity_en_i,\n    input  wire [1:0]  cfg_parity_sel_i,\n    input  wire [1:0]  cfg_bits_i,\n    // input  wire        cfg_stop_bits_i,\n    output wire        busy_o,\n    output reg         err_o,\n    input  wire        err_clr_i,\n    output wire [7:0]  rx_data_o,\n    output reg         rx_valid_o,\n    input  wire        rx_ready_i\n);\n    localparam [2:0] IDLE      = 0;\n    localparam [2:0] START_BIT = 1;\n    localparam [2:0] DATA      = 2;\n    localparam [2:0] SAVE_DATA = 3;\n    localparam [2:0] PARITY    = 4;\n    localparam [2:0] STOP_BIT  = 5;\n    reg [2:0]  CS, NS;\n    reg [7:0]  reg_data;\n    reg [7:0]  reg_data_next;\n    reg [2:0]  reg_rx_sync;\n    reg [2:0]  reg_bit_count;\n    reg [2:0]  reg_bit_count_next;\n    reg [2:0]  s_target_bits;\n    reg        parity_bit;\n    reg        parity_bit_next;\n    reg        sampleData;\n    reg [15:0] baud_cnt;\n    reg        baudgen_en;\n    reg        bit_done;\n    reg        start_bit;\n    reg        set_error;\n    wire       s_rx_fall;\n    assign busy_o = (CS != IDLE);\n    always @(*) begin\n        case (cfg_bits_i)\n            2'b00: s_target_bits = 3'h4;\n            2'b01: s_target_bits = 3'h5;\n            2'b10: s_target_bits = 3'h6;\n            2'b11: s_target_bits = 3'h7;\n        endcase\n    end\n    always @(*) begin\n        NS = CS;\n        sampleData = 1'b0;\n        reg_bit_count_next = reg_bit_count;\n        reg_data_next = reg_data;\n        rx_valid_o = 1'b0;\n        baudgen_en = 1'b0;\n        start_bit = 1'b0;\n        parity_bit_next = parity_bit;\n        set_error = 1'b0;\n        case (CS)\n\t    IDLE: begin\n                if (s_rx_fall) begin\n                    NS         = START_BIT;\n                    baudgen_en = 1'b1;\n                    start_bit  = 1'b1;\n                end\n\t    end\n            START_BIT: begin\n                parity_bit_next = 1'b0;\n                baudgen_en      = 1'b1;\n                start_bit       = 1'b1;\n                if (bit_done) NS = DATA;\n            end\n            DATA: begin\n                baudgen_en      = 1'b1;\n                parity_bit_next = parity_bit ^ reg_rx_sync[2];\n                case (cfg_bits_i)\n                    2'b00: reg_data_next = {3'b0, reg_rx_sync[2], reg_data[4:1]};\n                    2'b01: reg_data_next = {2'b0, reg_rx_sync[2], reg_data[5:1]};\n                    2'b10: reg_data_next = {1'b0, reg_rx_sync[2], reg_data[6:1]};\n                    2'b11: reg_data_next = {reg_rx_sync[2], reg_data[7:1]};\n                endcase\n                if (bit_done) begin\n                    sampleData = 1'b1;\n                    if (reg_bit_count == s_target_bits) begin\n                    \treg_bit_count_next = 'h0;\n                    \tNS = SAVE_DATA;\n\t            end else begin\n                    \treg_bit_count_next = reg_bit_count + 1;\n\t\t    end\n                end\n            end\n            SAVE_DATA: begin\n                baudgen_en = 1'b1;\n                rx_valid_o = 1'b1;\n\t\tif (rx_ready_i) begin\n                    if (cfg_parity_en_i) NS = PARITY;\n                    else NS = STOP_BIT;\n\t        end\n            end\n            PARITY: begin\n                baudgen_en = 1'b1;\n                if (bit_done) begin\n                    case (cfg_parity_sel_i)\n                        2'b00:\n                            if (reg_rx_sync[2] != ~parity_bit) set_error = 1'b1;\n                        2'b01:\n                            if (reg_rx_sync[2] != parity_bit) set_error = 1'b1;\n                        2'b10:\n                            if (reg_rx_sync[2] != 1'b0) set_error = 1'b1;\n                        2'b11:\n                            if (reg_rx_sync[2] != 1'b1) set_error = 1'b1;\n                    endcase\n                    NS = STOP_BIT;\n                end\n            end\n            STOP_BIT: begin\n                baudgen_en = 1'b1;\n                if (bit_done) NS = IDLE;\n            end\n            default: NS = IDLE;\n        endcase\n    end\n    always @(posedge clk_i or negedge rstn_i) begin\n        if (rstn_i == 1'b0) begin\n            CS            <= IDLE;\n            reg_data      <= 8'hff;\n            reg_bit_count <= 'h0;\n            parity_bit    <= 1'b0;\n\tend else begin\n            if (bit_done)\n                parity_bit <= parity_bit_next;\n            if (sampleData)\n                reg_data <= reg_data_next;\n            reg_bit_count <= reg_bit_count_next;\n            if (cfg_en_i)\n                CS <= NS;\n            else\n                CS <= IDLE;\n        end\n    end\n    assign s_rx_fall = ~reg_rx_sync[1] & reg_rx_sync[2];\n    always @(posedge clk_i or negedge rstn_i) begin\n        if (rstn_i == 1'b0)\n            reg_rx_sync <= 3'b111;\n        else if (cfg_en_i)\n            reg_rx_sync <= {reg_rx_sync[1:0], rx_i};\n        else\n            reg_rx_sync <= 3'b111;\n    end\n    always @(posedge clk_i or negedge rstn_i) begin\n        if (rstn_i == 1'b0) begin\n            baud_cnt <= 'h0;\n            bit_done <= 1'b0;\n\tend else if (baudgen_en) begin\n            if (!start_bit && (baud_cnt == cfg_div_i)) begin\n                baud_cnt <= 'h0;\n                bit_done <= 1'b1;\n\t    end else if (start_bit && (baud_cnt == {1'b0, cfg_div_i[15:1]})) begin\n                baud_cnt <= 'h0;\n                bit_done <= 1'b1;\n\t    end else begin\n                baud_cnt <= baud_cnt + 1;\n                bit_done <= 1'b0;\n            end\n\tend else begin\n            baud_cnt <= 'h0;\n            bit_done <= 1'b0;\n        end\n    end\n    always @(posedge clk_i or negedge rstn_i)\n        if (rstn_i == 1'b0)\n            err_o <= 1'b0;\n        else if (err_clr_i)\n       \t    err_o <= 1'b0;\n        else if (set_error)\n       \t    err_o <= 1'b1;\n    assign rx_data_o = reg_data;\nendmodule\n",
+    "new": "// Copyright 2017 ETH Zurich and University of Bologna.\n// -- Adaptable modifications made for hbirdv2 SoC. -- \n// Copyright 2020 Nuclei System Technology, Inc.\n// Copyright and related rights are licensed under the Solderpad Hardware\n// License, Version 0.51 (the \u201cLicense\u201d); you may not use this file except in\n// compliance with the License.  You may obtain a copy of the License at\n// http://solderpad.org/licenses/SHL-0.51. Unless required by applicable law\n// or agreed to in writing, software, hardware and materials distributed under\n// this License is distributed on an \u201cAS IS\u201d BASIS, WITHOUT WARRANTIES OR\n// CONDITIONS OF ANY KIND, either express or implied. See the License for the\n// specific language governing permissions and limitations under the License.\nmodule uart_rx (\n    input  wire        clk_i,\n    input  wire        rstn_i,\n    input  wire        rx_i,\n    input  wire [15:0] cfg_div_i,\n    input  wire        cfg_en_i,\n    input  wire        cfg_parity_en_i,\n    input  wire [1:0]  cfg_parity_sel_i,\n    input  wire [1:0]  cfg_bits_i,\n    // input  wire        cfg_stop_bits_i,\n    output wire        busy_o,\n    output reg         err_o,\n    input  wire        err_clr_i,\n    output wire [7:0]  rx_data_o,\n    output reg         rx_valid_o,\n    input  wire        rx_ready_i\n);\n    localparam [2:0] IDLE      = 0;\n    localparam [2:0] START_BIT = 1;\n    localparam [2:0] DATA      = 2;\n    localparam [2:0] SAVE_DATA = 3;\n    localparam [2:0] PARITY    = 4;\n    localparam [2:0] STOP_BIT  = 5;\n    reg [2:0]  CS, NS;\n    reg [7:0]  reg_data;\n    reg [7:0]  reg_data_next;\n    reg [2:0]  reg_rx_sync;\n    reg [2:0]  reg_bit_count;\n    reg [2:0]  reg_bit_count_next;\n    reg [2:0]  s_target_bits;\n    reg        parity_bit;\n    reg        parity_bit_next;\n    reg        sampleData;\n    reg [15:0] baud_cnt;\n    reg        baudgen_en;\n    reg        bit_done;\n    reg        start_bit;\n    reg        set_error;\n    wire       s_rx_fall;\n    assign busy_o = ~((CS != IDLE));\n    always @(*) begin\n        case (cfg_bits_i)\n            2'b00: s_target_bits = 3'h4;\n            2'b01: s_target_bits = 3'h5;\n            2'b10: s_target_bits = 3'h6;\n            2'b11: s_target_bits = 3'h7;\n        endcase\n    end\n    always @(*) begin\n        NS = CS;\n        sampleData = 1'b0;\n        reg_bit_count_next = reg_bit_count;\n        reg_data_next = reg_data;\n        rx_valid_o = 1'b0;\n        baudgen_en = 1'b0;\n        start_bit = 1'b0;\n        parity_bit_next = parity_bit;\n        set_error = 1'b0;\n        case (CS)\n\t    IDLE: begin\n                if (s_rx_fall) begin\n                    NS         = START_BIT;\n                    baudgen_en = 1'b1;\n                    start_bit  = 1'b1;\n                end\n\t    end\n            START_BIT: begin\n                parity_bit_next = 1'b0;\n                baudgen_en      = 1'b1;\n                start_bit       = 1'b1;\n                if (bit_done) NS = DATA;\n            end\n            DATA: begin\n                baudgen_en      = 1'b1;\n                parity_bit_next = parity_bit ^ reg_rx_sync[2];\n                case (cfg_bits_i)\n                    2'b00: reg_data_next = {3'b0, reg_rx_sync[2], reg_data[4:1]};\n                    2'b01: reg_data_next = {2'b0, reg_rx_sync[2], reg_data[5:1]};\n                    2'b10: reg_data_next = {1'b0, reg_rx_sync[2], reg_data[6:1]};\n                    2'b11: reg_data_next = {reg_rx_sync[2], reg_data[7:1]};\n                endcase\n                if (bit_done) begin\n                    sampleData = 1'b1;\n                    if (reg_bit_count == s_target_bits) begin\n                    \treg_bit_count_next = 'h0;\n                    \tNS = SAVE_DATA;\n\t            end else begin\n                    \treg_bit_count_next = reg_bit_count + 1;\n\t\t    end\n                end\n            end\n            SAVE_DATA: begin\n                baudgen_en = 1'b1;\n                rx_valid_o = 1'b1;\n\t\tif (rx_ready_i) begin\n                    if (cfg_parity_en_i) NS = PARITY;\n                    else NS = STOP_BIT;\n\t        end\n            end\n            PARITY: begin\n                baudgen_en = 1'b1;\n                if (bit_done) begin\n                    case (cfg_parity_sel_i)\n                        2'b00:\n                            if (reg_rx_sync[2] != ~parity_bit) set_error = 1'b1;\n                        2'b01:\n                            if (reg_rx_sync[2] != parity_bit) set_error = 1'b1;\n                        2'b10:\n                            if (reg_rx_sync[2] != 1'b0) set_error = 1'b1;\n                        2'b11:\n                            if (reg_rx_sync[2] != 1'b1) set_error = 1'b1;\n                    endcase\n                    NS = STOP_BIT;\n                end\n            end\n            STOP_BIT: begin\n                baudgen_en = 1'b1;\n                if (bit_done) NS = IDLE;\n            end\n            default: NS = IDLE;\n        endcase\n    end\n    always @(posedge clk_i or negedge rstn_i) begin\n        if (rstn_i == 1'b0) begin\n            CS            <= IDLE;\n            reg_data      <= 8'hff;\n            reg_bit_count <= 'h0;\n            parity_bit    <= 1'b0;\n\tend else begin\n            if (bit_done)\n                parity_bit <= parity_bit_next;\n            if (sampleData)\n                reg_data <= reg_data_next;\n            reg_bit_count <= reg_bit_count_next;\n            if (cfg_en_i)\n                CS <= NS;\n            else\n                CS <= IDLE;\n        end\n    end\n    assign s_rx_fall = ~reg_rx_sync[1] & reg_rx_sync[2];\n    always @(posedge clk_i or negedge rstn_i) begin\n        if (rstn_i == 1'b0)\n            reg_rx_sync <= 3'b111;\n        else if (cfg_en_i)\n            reg_rx_sync <= {reg_rx_sync[1:0], rx_i};\n        else\n            reg_rx_sync <= 3'b111;\n    end\n    always @(posedge clk_i or negedge rstn_i) begin\n        if (rstn_i == 1'b0) begin\n            baud_cnt <= 'h0;\n            bit_done <= 1'b0;\n\tend else if (baudgen_en) begin\n            if (!start_bit && (baud_cnt == cfg_div_i)) begin\n                baud_cnt <= 'h0;\n                bit_done <= 1'b1;\n\t    end else if (start_bit && (baud_cnt == {1'b0, cfg_div_i[15:1]})) begin\n                baud_cnt <= 'h0;\n                bit_done <= 1'b1;\n\t    end else begin\n                baud_cnt <= baud_cnt + 1;\n                bit_done <= 1'b0;\n            end\n\tend else begin\n            baud_cnt <= 'h0;\n            bit_done <= 1'b0;\n        end\n    end\n    always @(posedge clk_i or negedge rstn_i)\n        if (rstn_i == 1'b0)\n            err_o <= 1'b0;\n        else if (err_clr_i)\n       \t    err_o <= 1'b0;\n        else if (set_error)\n       \t    err_o <= 1'b1;\n    assign rx_data_o = reg_data;\nendmodule\n",
+    "method": "single_output_assignment_rhs_by_syntax_byte_range",
+    "rhs_byte_start": 1992,
+    "rhs_byte_end": 2004,
+    "original_source_sha256": "4574382a7577658e31f33ab41fb41d17fb2e065ac6858205f17970c9c8f682e6",
+    "mutated_source_sha256": "d1494783834966b440e9e6decafe49f115ce31bdfe6fc572c1e9a0cc700a3838"
+  },
+  "output_bits": 11,
+  "event_contract": {
+    "profile": "complete_event_transition_sec_v1",
+    "source_state_bits": 36,
+    "source_known_initial_bits": 0,
+    "reset_assumptions": [],
+    "clock_constraints": [],
+    "timing": "clk2fflogic negative hold-time global input-change model"
+  },
+  "scope": {
+    "hardware": "Every output, default parameter and packed/unpacked port range of the frozen top",
+    "inputs": "All defined source inputs, including arbitrary clock and reset changes; no reset prefix or frequency relationship",
+    "state": "Complete source/event state bijection; identical known initialization and shared unknown source initialization; no extra unknown history",
+    "proof": "Initialization correspondence plus definedness, all-output equality and every next-state bit for all symbolic current states; failed cut theorems hold unless intact-machine BMC finds an output counterexample",
+    "native": "JasperGold independently proves the intact compiled event machines; source/event frontend is shared, all known initialization is round-trip checked, bitwise muxes use the four-state-verified scalar bridge",
+    "submission": "Actual submitted RTL; task instructions, stage protocol and edit scoring remain separate"
+  },
+  "control_evidence": {
+    "both_tools_control_pairs_verified": true,
+    "complete_event_transition_reviewed": true,
+    "source_control_receipt_sha256": {
+      "open_source_reference": "93c70b70d6f849f677e6b3a0253366c915c4c8e16bd9722043731f83efa7f555",
+      "open_source_equivalent": "0be478485f261b9744e8847aa29cfa97cccd330ade56c78fbc2e5f058e744090",
+      "open_source_faulty": "6aea656dddad8850eca2b511d98864b6860df48d0f352864bc2ea3fcf428be2c",
+      "commercial_reference": "1e02efe934351626ab9c9f2c47fb6cc420614f07c228545ce6eca3fea4779b13",
+      "commercial_equivalent": "87e7813ec2e934b0e722955a42d6c07c4091a839aa00ffd08a6a62bf5adaf7f8",
+      "commercial_faulty": "b253e09082956da9ef0122e2435cfcaf4c263aff4cac85700ef3cc83964f91fb"
+    },
+    "retained_mutant_verified": {
+      "mutant_sha256": "f817ccd4e6f537a14062cb119930fdd1512cda2728952fd187b90437a8a2a247",
+      "receipts": {
+        "open_source": "5cb3e2d5c6ba88156e1532006807bb7d05729816affe0148c176859994f80243",
+        "commercial": "b956965c4f19202a9fb1f8e0c985c3c665e11c9881758e822d31ed154e88fc39"
+      }
+    }
+  },
+  "files": {
+    "artifacts.py": {
+      "sha256": "5737a128d474a8d0ba0b24acfcdf3c52a870b57c4a9517e990a0c899312e2777",
+      "size": 13141
+    },
+    "control_reference.sv": {
+      "sha256": "4574382a7577658e31f33ab41fb41d17fb2e065ac6858205f17970c9c8f682e6",
+      "size": 6686
+    },
+    "formal_support/check_sequential_startup.py": {
+      "sha256": "3d3326bd45ec8afe2c6924677f5a592c7a950e23b5234ad736bd86510d5d1307",
+      "size": 3672
+    },
+    "formal_support/commercial_log_classifier.py": {
+      "sha256": "56a44f39f6dc035b043b4fbc7ef5777492fe1d88fe83d927201b52de9cde8e2e",
+      "size": 2291
+    },
+    "formal_support/native_initial_literals.py": {
+      "sha256": "1b4ba47ce78abdb337a88ef16ebe0f1f841a5ad21cc10ad045f598c3e8591e64",
+      "size": 874
+    },
+    "formal_support/replay_event_transition_native.py": {
+      "sha256": "e0d19cfe2b573e280a5887a52de7804c67da6d6cb1cc3936c043278bf807b3f6",
+      "size": 3658
+    },
+    "formal_support/replay_unconstrained_event_native.py": {
+      "sha256": "4634f53da014c79a6fcfb64197f8733edf27023e4c06e70d516fde39ce43e115",
+      "size": 9422
+    },
+    "formal_support/run_checked_sec.py": {
+      "sha256": "875ec2745364a949378782f1a5afaffa6cec1f95ebdb998b78fd7e280bb9a2af",
+      "size": 3551
+    },
+    "formal_support/run_event_sec.py": {
+      "sha256": "41ae08edd657fab7af496cbd2749ce0945befb8d57c76beb9e3da6d107051cee",
+      "size": 7041
+    },
+    "formal_support/run_event_transition_sec.py": {
+      "sha256": "7ccb01594f04bc2d530788adc35f1cb6b9e1e3ac217e5af7a9607725f396563e",
+      "size": 15189
+    },
+    "formal_support/run_reset_sec.py": {
+      "sha256": "a669bfb9410e1f5f53e24001055827028db0bd47154af6ce313185b7d3733ad6",
+      "size": 9224
+    },
+    "formal_support/run_state_correspondence_sec.py": {
+      "sha256": "1b36664e372287adb8ce7c9d19b1a6bdbc1a3e16a06218527787b29287f5d0e0",
+      "size": 13881
+    },
+    "formal_support/run_unconstrained_event_sec.py": {
+      "sha256": "2b8773b901e9c6647c17395b46d0a1a48db1387354b5e34de22d3d0233fd0bfe",
+      "size": 13558
+    },
+    "formal_support/sec_output_coverage.py": {
+      "sha256": "537e71a40e37569f71ff8de08edc64d004030ecba4cdfeb0098786d05903e9f0",
+      "size": 2545
+    },
+    "formal_support/validate_native_state_domain.py": {
+      "sha256": "1c42eb517ec617444aa4c75b4fb05d130e17e660afacdf1f67ae3ff5e25bb9ac",
+      "size": 2201
+    },
+    "issue_edits.py": {
+      "sha256": "3df45de669be25a9fe0be1870080d539d162ddd6b141d0d179f64a2337623eab",
+      "size": 8325
+    },
+    "issue_preservation.py": {
+      "sha256": "ed3aa6d76bce1ec86274b851ee270d2d35be002304929e20ea72aac532bb0d37",
+      "size": 25001
+    },
+    "module_event.py": {
+      "sha256": "f4d3cf183cadf22459b7b3dcde6fdcd458a3a3f75efaa294a42b1f40097ef1d6",
+      "size": 6691
+    },
+    "module_formal.py": {
+      "sha256": "751759a85a7512fabcbc5ef154517d824a947c5465159fcba3be632423f3abe7",
+      "size": 15439
+    },
+    "module_observable.py": {
+      "sha256": "72a2a8816811be404f6bca7771261f8692b2a9a88a4a22f717deef6aa14fdda9",
+      "size": 9619
+    },
+    "module_refinement.py": {
+      "sha256": "6287868b428408e28fd97411bec1d85141c261e605aeb7b9b02efb5c3a585190",
+      "size": 11082
+    },
+    "module_sequential.py": {
+      "sha256": "1d5aab183ca16e581d10535f7b2a2b6ab5b5ba8ad38f588b50d712cd8d21a926",
+      "size": 10633
+    },
+    "reference.v": {
+      "sha256": "3eaff563777043772c66d1bf504ff5ddcd5723689b53a50444bb90aec618c39a",
+      "size": 6713
+    }
+  },
+  "native_initializer_contract": {
+    "change": "Convert exact unsigned decimal register literals to equal-width binary literals",
+    "binary_and_unknown_masks": "Preserved verbatim; existing native readback checks retained",
+    "source_edits": [],
+    "initialization_changes": [],
+    "proof_assumptions_added": [],
+    "parent_manifest_sha256": "639433faeb2d7a05d870ae46518ce434b451026c2c7dc06fdae068ed7c569497"
+  },
+  "reachable_counterexample_contract": {
+    "depths": [
+      3,
+      9,
+      17,
+      33
+    ],
+    "equivalence": "complete_initialized_event_transition_theorem",
+    "non_equivalence": "reachable_initialized_output_counterexample",
+    "exhausted_search": "hold"
+  }
+}

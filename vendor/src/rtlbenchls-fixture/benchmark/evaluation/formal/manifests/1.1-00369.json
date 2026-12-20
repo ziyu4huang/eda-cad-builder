@@ -1,0 +1,41 @@
+{
+  "schema": "rtl_benchls.formal_artifacts.v1",
+  "task_id": "1.1",
+  "case_id": "s1quality.a282bb374500e52f2803.431587d33e71",
+  "payload_manifest": "benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00369.json",
+  "family": "formal",
+  "oracle_status": "known",
+  "dual_tool_required": true,
+  "both_controls_verified": true,
+  "open_source": {
+    "state": "controls_verified",
+    "retained_scripts": [],
+    "tool": "Yosys/Slang combinational SAT"
+  },
+  "commercial": {
+    "state": "controls_verified",
+    "retained_scripts": [
+      {
+        "name": "private/generated_formal/controls/negative/equivalence.do",
+        "asset": "benchmark/assets/598cc6da6cc1a69900076846037c8a62521466f0662523d3585f13bbf590be20.txt",
+        "sha256": "598cc6da6cc1a69900076846037c8a62521466f0662523d3585f13bbf590be20",
+        "size": 348
+      },
+      {
+        "name": "private/generated_formal/controls/positive/equivalence.do",
+        "asset": "benchmark/assets/598cc6da6cc1a69900076846037c8a62521466f0662523d3585f13bbf590be20.txt",
+        "sha256": "598cc6da6cc1a69900076846037c8a62521466f0662523d3585f13bbf590be20",
+        "size": 348
+      },
+      {
+        "name": "private/generated_formal/equivalence.do",
+        "asset": "benchmark/assets/598cc6da6cc1a69900076846037c8a62521466f0662523d3585f13bbf590be20.txt",
+        "sha256": "598cc6da6cc1a69900076846037c8a62521466f0662523d3585f13bbf590be20",
+        "size": 348
+      }
+    ],
+    "tool": "Conformal LEC"
+  },
+  "package": "benchmark/evaluation/module_formal/packages/df40852fd7aa30ceb8d3c6afa860a21a28ecdbdbebff24639f6f836e200c6b13/package.json",
+  "missing": []
+}

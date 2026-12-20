@@ -1,0 +1,15 @@
+always @*
+  begin
+    case (vram_a_sel)
+      VRAM_A_SEL_NT_READ:
+        vram_a_out = { 2'b10, q_vc, q_hc, q_vtc, q_htc };
+      VRAM_A_SEL_AT_READ:
+        vram_a_out = { 2'b10, q_vc, q_hc, 4'b1111, q_vtc[4:2], q_htc[4:2] };
+      VRAM_A_SEL_PT0_READ:
+        vram_a_out = { 1'b0, s_in, q_par, 1'b0, q_fvc };
+      VRAM_A_SEL_PT1_READ:
+        vram_a_out = { 1'b0, s_in, q_par, 1'b1, q_fvc };
+      default:
+        vram_a_out = { q_fvc[1:0], q_vc, q_hc, q_vtc, q_htc };
+    endcase
+  end

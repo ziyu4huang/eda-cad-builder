@@ -1,0 +1,291 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "proof_mode": "complete_event_transition_sec",
+  "task_id": "3.1",
+  "case_id": "t3.1.review.531d3d8c86a2bc045bf8f187",
+  "browser_id": "3.1-01574",
+  "payload_manifest": "benchmark/module-level/debugging/direct/task-3.1/payloads/3.1-01574.json",
+  "payload_sha256": "3185c0f0a71f1a98e038bf2d6baf411d21eac0e40e2c38c507f658a6a1f00d5a",
+  "source_binding": {
+    "source_asset": "benchmark/assets/34a22fcf48f77a32049e7e9966dbe88fe72df286aa050ecdaf5192522be10680.txt",
+    "source_sha256": "34a22fcf48f77a32049e7e9966dbe88fe72df286aa050ecdaf5192522be10680",
+    "preprocessed_sha256": "94311942829c1b121ee5eedb61967ab2c28c7bba1141ef212b4a8a15015b1996",
+    "defines": [],
+    "parameters": "retained defaults",
+    "task_protocol": {
+      "payload_sha256": "3185c0f0a71f1a98e038bf2d6baf411d21eac0e40e2c38c507f658a6a1f00d5a",
+      "task_sha256": "5bd865203095e97f81ab05ffd46f9bf5e278624787f76a89d204c0fb1cbc7f61",
+      "specification_sha256": "c25e1f9f607946e55d5fa20ea2c07ed21bf056c00b4b2a5e6422a54c985fd8de",
+      "qualification_sha256": "30b9dec3eece75a23a119f0224d1483245143945ec53ccf0c464a8436dacc373"
+    },
+    "buggy_asset": "benchmark/assets/531d3d8c86a2bc045bf8f187dba9991b1216cc8873778fd56a0098fe6b2dafdb.txt",
+    "buggy_sha256": "531d3d8c86a2bc045bf8f187dba9991b1216cc8873778fd56a0098fe6b2dafdb"
+  },
+  "defines": [],
+  "preprocessor_version": "11.0.0",
+  "top": "SDP_Y_CORE_Y_alu_core_cfg_alu_algo_rsc_triosy_obj_cfg_alu_algo_rsc_triosy_wait_dp",
+  "ports": {
+    "nvdla_core_clk": {
+      "direction": "input",
+      "bits": [
+        2
+      ]
+    },
+    "nvdla_core_rstn": {
+      "direction": "input",
+      "bits": [
+        3
+      ]
+    },
+    "cfg_alu_algo_rsc_triosy_obj_bawt": {
+      "direction": "output",
+      "bits": [
+        4
+      ]
+    },
+    "cfg_alu_algo_rsc_triosy_obj_biwt": {
+      "direction": "input",
+      "bits": [
+        5
+      ]
+    },
+    "cfg_alu_algo_rsc_triosy_obj_bdwt": {
+      "direction": "input",
+      "bits": [
+        6
+      ]
+    }
+  },
+  "port_shapes": {
+    "nvdla_core_clk": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "nvdla_core_rstn": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "cfg_alu_algo_rsc_triosy_obj_bawt": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "cfg_alu_algo_rsc_triosy_obj_biwt": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "cfg_alu_algo_rsc_triosy_obj_bdwt": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "nvdla_core_clk": "[0:0]",
+    "nvdla_core_rstn": "[0:0]",
+    "cfg_alu_algo_rsc_triosy_obj_bawt": "[0:0]",
+    "cfg_alu_algo_rsc_triosy_obj_biwt": "[0:0]",
+    "cfg_alu_algo_rsc_triosy_obj_bdwt": "[0:0]"
+  },
+  "fault_output": "cfg_alu_algo_rsc_triosy_obj_bawt",
+  "calibration_fault": {
+    "old": "module SDP_Y_CORE_Y_alu_core_cfg_alu_algo_rsc_triosy_obj_cfg_alu_algo_rsc_triosy_wait_dp (\n  nvdla_core_clk, nvdla_core_rstn, cfg_alu_algo_rsc_triosy_obj_bawt, cfg_alu_algo_rsc_triosy_obj_biwt,\n      cfg_alu_algo_rsc_triosy_obj_bdwt\n);\n  input nvdla_core_clk;\n  input nvdla_core_rstn;\n  output cfg_alu_algo_rsc_triosy_obj_bawt;\n  input cfg_alu_algo_rsc_triosy_obj_biwt;\n  input cfg_alu_algo_rsc_triosy_obj_bdwt;\n  // Interconnect Declarations\n  reg cfg_alu_algo_rsc_triosy_obj_bcwt;\n  // Interconnect Declarations for Component Instantiations \n  assign cfg_alu_algo_rsc_triosy_obj_bawt = cfg_alu_algo_rsc_triosy_obj_biwt | cfg_alu_algo_rsc_triosy_obj_bcwt;\n  always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin\n    if ( ~ nvdla_core_rstn ) begin\n      cfg_alu_algo_rsc_triosy_obj_bcwt <= 1'b0;\n    end\n    else begin\n      cfg_alu_algo_rsc_triosy_obj_bcwt <= ~((~(cfg_alu_algo_rsc_triosy_obj_bcwt |\n          cfg_alu_algo_rsc_triosy_obj_biwt)) | cfg_alu_algo_rsc_triosy_obj_bdwt);\n    end\n  end\nendmodule",
+    "new": "module SDP_Y_CORE_Y_alu_core_cfg_alu_algo_rsc_triosy_obj_cfg_alu_algo_rsc_triosy_wait_dp (\n  nvdla_core_clk, nvdla_core_rstn, cfg_alu_algo_rsc_triosy_obj_bawt, cfg_alu_algo_rsc_triosy_obj_biwt,\n      cfg_alu_algo_rsc_triosy_obj_bdwt\n);\n  input nvdla_core_clk;\n  input nvdla_core_rstn;\n  output cfg_alu_algo_rsc_triosy_obj_bawt;\n  input cfg_alu_algo_rsc_triosy_obj_biwt;\n  input cfg_alu_algo_rsc_triosy_obj_bdwt;\n  // Interconnect Declarations\n  reg cfg_alu_algo_rsc_triosy_obj_bcwt;\n  // Interconnect Declarations for Component Instantiations \n  assign cfg_alu_algo_rsc_triosy_obj_bawt = ~(cfg_alu_algo_rsc_triosy_obj_biwt | cfg_alu_algo_rsc_triosy_obj_bcwt);\n  always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin\n    if ( ~ nvdla_core_rstn ) begin\n      cfg_alu_algo_rsc_triosy_obj_bcwt <= 1'b0;\n    end\n    else begin\n      cfg_alu_algo_rsc_triosy_obj_bcwt <= ~((~(cfg_alu_algo_rsc_triosy_obj_bcwt |\n          cfg_alu_algo_rsc_triosy_obj_biwt)) | cfg_alu_algo_rsc_triosy_obj_bdwt);\n    end\n  end\nendmodule",
+    "method": "single_output_assignment_rhs_by_syntax_byte_range",
+    "rhs_byte_start": 588,
+    "rhs_byte_end": 655,
+    "original_source_sha256": "94311942829c1b121ee5eedb61967ab2c28c7bba1141ef212b4a8a15015b1996",
+    "mutated_source_sha256": "2122fe17ed8d20e997009a6758f7e30abf843b72fac92c8b6d302570b80bf46a"
+  },
+  "output_bits": 1,
+  "event_contract": {
+    "profile": "complete_event_transition_sec_v1",
+    "source_state_bits": 1,
+    "source_known_initial_bits": 0,
+    "reset_assumptions": [],
+    "clock_constraints": [],
+    "timing": "clk2fflogic negative hold-time global input-change model"
+  },
+  "scope": {
+    "hardware": "Every output, default parameter and packed/unpacked port range of the frozen top",
+    "inputs": "All defined source inputs, including arbitrary clock and reset changes; no reset prefix or frequency relationship",
+    "state": "Complete source/event state bijection; identical known initialization and shared unknown source initialization; no extra unknown history",
+    "proof": "Initialization correspondence plus definedness, all-output equality and every next-state bit for all symbolic current states; failed cut theorems hold unless intact-machine BMC finds an output counterexample",
+    "native": "JasperGold independently proves the intact compiled event machines; source/event frontend is shared, all known initialization is round-trip checked, bitwise muxes use the four-state-verified scalar bridge",
+    "submission": "Actual submitted RTL; task instructions, stage protocol and edit scoring remain separate"
+  },
+  "control_evidence": {
+    "both_tools_control_pairs_verified": true,
+    "complete_event_transition_reviewed": true,
+    "closed_scope_audit": {
+      "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task31_calibrated_reserve_native_reconcile_20261202_v1/3.1-00085/result.json",
+      "sha256": "a54cac065a9b9f4206d35e93f3b1d75ca14cee40f10d193ab2b5e2cf996f168d"
+    },
+    "archive_reuse_approval": {
+      "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task31_calibrated_archive_scorers_20261202_v1/archive_reuse_approval.json",
+      "sha256": "9660f799d3fac16cd2fec62b61597b99e502836af492b1f3cbd54ae7b5298114"
+    }
+  },
+  "files": {
+    "artifacts.py": {
+      "sha256": "5737a128d474a8d0ba0b24acfcdf3c52a870b57c4a9517e990a0c899312e2777",
+      "size": 13141
+    },
+    "control_reference.sv": {
+      "sha256": "94311942829c1b121ee5eedb61967ab2c28c7bba1141ef212b4a8a15015b1996",
+      "size": 1018
+    },
+    "issue_edits.py": {
+      "sha256": "3df45de669be25a9fe0be1870080d539d162ddd6b141d0d179f64a2337623eab",
+      "size": 8325
+    },
+    "issue_preservation.py": {
+      "sha256": "ed3aa6d76bce1ec86274b851ee270d2d35be002304929e20ea72aac532bb0d37",
+      "size": 25001
+    },
+    "module_event.py": {
+      "sha256": "fcfd94e7f1da2755ee9e0ad2b5d20b385409dad9a282c30eac71060607759972",
+      "size": 7077
+    },
+    "module_formal.py": {
+      "sha256": "77838d437b2add1b0582bd9a4a3c2e837795e335e8b2a664f7730d71121ee67f",
+      "size": 16132
+    },
+    "module_observable.py": {
+      "sha256": "72a2a8816811be404f6bca7771261f8692b2a9a88a4a22f717deef6aa14fdda9",
+      "size": 9619
+    },
+    "module_refinement.py": {
+      "sha256": "6287868b428408e28fd97411bec1d85141c261e605aeb7b9b02efb5c3a585190",
+      "size": 11082
+    },
+    "module_sequential.py": {
+      "sha256": "1d5aab183ca16e581d10535f7b2a2b6ab5b5ba8ad38f588b50d712cd8d21a926",
+      "size": 10633
+    },
+    "reference.v": {
+      "sha256": "34a22fcf48f77a32049e7e9966dbe88fe72df286aa050ecdaf5192522be10680",
+      "size": 1022
+    },
+    "closed_event_proof.py": {
+      "sha256": "232cad628a79c66990f37c9cde5ea92fb1bcbd3c66b3d6a89c6a78db1b618ee6",
+      "size": 3655
+    },
+    "formal_support/check_sequential_startup.py": {
+      "sha256": "3d3326bd45ec8afe2c6924677f5a592c7a950e23b5234ad736bd86510d5d1307",
+      "size": 3672
+    },
+    "formal_support/commercial_log_classifier.py": {
+      "sha256": "56a44f39f6dc035b043b4fbc7ef5777492fe1d88fe83d927201b52de9cde8e2e",
+      "size": 2291
+    },
+    "formal_support/native_initial_literals.py": {
+      "sha256": "1b4ba47ce78abdb337a88ef16ebe0f1f841a5ad21cc10ad045f598c3e8591e64",
+      "size": 874
+    },
+    "formal_support/replay_event_transition_native.py": {
+      "sha256": "e0d19cfe2b573e280a5887a52de7804c67da6d6cb1cc3936c043278bf807b3f6",
+      "size": 3658
+    },
+    "formal_support/replay_unconstrained_event_native.py": {
+      "sha256": "4634f53da014c79a6fcfb64197f8733edf27023e4c06e70d516fde39ce43e115",
+      "size": 9422
+    },
+    "formal_support/run_checked_sec.py": {
+      "sha256": "875ec2745364a949378782f1a5afaffa6cec1f95ebdb998b78fd7e280bb9a2af",
+      "size": 3551
+    },
+    "formal_support/run_event_sec.py": {
+      "sha256": "41ae08edd657fab7af496cbd2749ce0945befb8d57c76beb9e3da6d107051cee",
+      "size": 7041
+    },
+    "formal_support/run_event_transition_sec.py": {
+      "sha256": "6aae29ff61918e00adc93797322aab56f444ee2cc13a2381a4a37ee55e0eecc4",
+      "size": 14259
+    },
+    "formal_support/run_reset_sec.py": {
+      "sha256": "a669bfb9410e1f5f53e24001055827028db0bd47154af6ce313185b7d3733ad6",
+      "size": 9224
+    },
+    "formal_support/run_state_correspondence_sec.py": {
+      "sha256": "1b36664e372287adb8ce7c9d19b1a6bdbc1a3e16a06218527787b29287f5d0e0",
+      "size": 13881
+    },
+    "formal_support/run_unconstrained_event_sec.py": {
+      "sha256": "2b8773b901e9c6647c17395b46d0a1a48db1387354b5e34de22d3d0233fd0bfe",
+      "size": 13558
+    },
+    "formal_support/sec_output_coverage.py": {
+      "sha256": "537e71a40e37569f71ff8de08edc64d004030ecba4cdfeb0098786d05903e9f0",
+      "size": 2545
+    },
+    "formal_support/validate_native_state_domain.py": {
+      "sha256": "1c42eb517ec617444aa4c75b4fb05d130e17e660afacdf1f67ae3ff5e25bb9ac",
+      "size": 2201
+    },
+    "licensed/c843ce9ec6a39ab68f5163ace6d222f2d5f756513f008a9deab68052dedb8e46/receipt.json": {
+      "sha256": "d52c87f7e65203862e65ca0944166ce104c43b794864b65deb4e8979573a9f4c",
+      "size": 2633
+    },
+    "licensed/c843ce9ec6a39ab68f5163ace6d222f2d5f756513f008a9deab68052dedb8e46/proof.tcl": {
+      "sha256": "29d290eaad1db7b77e8e52059e1ff45add78c93ce5e44129fcac4d17171a6844",
+      "size": 884
+    },
+    "licensed/c843ce9ec6a39ab68f5163ace6d222f2d5f756513f008a9deab68052dedb8e46/transcript.log": {
+      "sha256": "962d0863e509f5c7f1021732e5fd1f85b9e4ab91d7d7c84382f89ed7b520b6b0",
+      "size": 14339
+    },
+    "licensed/c843ce9ec6a39ab68f5163ace6d222f2d5f756513f008a9deab68052dedb8e46/inactivity.json": {
+      "sha256": "0835ca49f4bfe0cfdeb37da560386629ab637002efe0f3841d96b20aa52d5d82",
+      "size": 4452
+    },
+    "licensed/3ea278efbe5fcee0f2b189083a1586a6dcbaaad222f47a56b6369ca5b97a0b9a/receipt.json": {
+      "sha256": "aae849ca59963a821119f39b7b47c98916dfae6e66c1c7c02e771ed7da7242cf",
+      "size": 2625
+    },
+    "licensed/3ea278efbe5fcee0f2b189083a1586a6dcbaaad222f47a56b6369ca5b97a0b9a/proof.tcl": {
+      "sha256": "165ede3832cccc7178a35d05ce4f4634298f84d0600737822d3594574ef1d306",
+      "size": 884
+    },
+    "licensed/3ea278efbe5fcee0f2b189083a1586a6dcbaaad222f47a56b6369ca5b97a0b9a/transcript.log": {
+      "sha256": "3ce1a41f61540dd121bd6bdc1b1f8073db87555e8048ed759d3bf952e3e32084",
+      "size": 9821
+    },
+    "licensed/3ea278efbe5fcee0f2b189083a1586a6dcbaaad222f47a56b6369ca5b97a0b9a/inactivity.json": {
+      "sha256": "0835ca49f4bfe0cfdeb37da560386629ab637002efe0f3841d96b20aa52d5d82",
+      "size": 4452
+    }
+  },
+  "native_initializer_contract": {
+    "change": "Convert exact unsigned decimal register literals to equal-width binary literals",
+    "binary_and_unknown_masks": "Preserved verbatim; existing native readback checks retained",
+    "source_edits": [],
+    "initialization_changes": [],
+    "proof_assumptions_added": [],
+    "parent_manifest_sha256": "639433faeb2d7a05d870ae46518ce434b451026c2c7dc06fdae068ed7c569497"
+  },
+  "source_adapter": "direct_debugging_v1",
+  "closed_event_proofs": {
+    "c843ce9ec6a39ab68f5163ace6d222f2d5f756513f008a9deab68052dedb8e46": {
+      "receipt.json": "d52c87f7e65203862e65ca0944166ce104c43b794864b65deb4e8979573a9f4c",
+      "proof.tcl": "29d290eaad1db7b77e8e52059e1ff45add78c93ce5e44129fcac4d17171a6844",
+      "transcript.log": "962d0863e509f5c7f1021732e5fd1f85b9e4ab91d7d7c84382f89ed7b520b6b0",
+      "inactivity.json": "0835ca49f4bfe0cfdeb37da560386629ab637002efe0f3841d96b20aa52d5d82",
+      "verdict": "equivalent",
+      "closure_evidence": "approved_read_only_check",
+      "observed_identities": 118
+    },
+    "3ea278efbe5fcee0f2b189083a1586a6dcbaaad222f47a56b6369ca5b97a0b9a": {
+      "receipt.json": "aae849ca59963a821119f39b7b47c98916dfae6e66c1c7c02e771ed7da7242cf",
+      "proof.tcl": "165ede3832cccc7178a35d05ce4f4634298f84d0600737822d3594574ef1d306",
+      "transcript.log": "3ce1a41f61540dd121bd6bdc1b1f8073db87555e8048ed759d3bf952e3e32084",
+      "inactivity.json": "0835ca49f4bfe0cfdeb37da560386629ab637002efe0f3841d96b20aa52d5d82",
+      "verdict": "non_equivalent",
+      "closure_evidence": "approved_read_only_check",
+      "observed_identities": 118
+    }
+  }
+}

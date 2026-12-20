@@ -1,0 +1,59 @@
+{
+  "artifacts": {
+    "private/golden.v": "5bb3f75b7c5c6fce9128d0aaebacd0b557f0202436f7d2ad8f3dd6754f7e8e0f",
+    "private/hidden.v": "16ea0b2037f33803c886edae29bac49c05ff72e7c416bc67a8bdcd67818e2717",
+    "private/wrong_restoration.v": "9c81a280372dc6edd29fcb1741c1e15e818643dfe9ebd7c435070a2479f0f850",
+    "public/TASK.md": "96d079b93c7f51388ce72ca417b3229d278c3fc988b5b9680950546e61e221e1",
+    "public/design.v": "30c5003eaa549650917a623e68c051c1444619c4b1206b8e9b07e499d8283772",
+    "public/specification.md": "91fd1de6f305ccbede52d7a56e24ecf2167bf13ed07fd60d429ecb5ab07b16b2"
+  },
+  "balanced_slice": "slice_17",
+  "case_id": "t2.1.review.30c5003eaa549650917a623e",
+  "displaced_case_id": "t2.1.review.b2474ca9622cd6f6062155ed",
+  "displaced_payload": {
+    "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/benchmark/module-level/completion/direct/task-2.1/payloads/2.1-00107.json",
+    "sha256": "d460c8a59a255a8cb5756db28c274be1fde62d2223552bdf2505f33047e215c7"
+  },
+  "formal_info": {
+    "golden_sha256": "5bb3f75b7c5c6fce9128d0aaebacd0b557f0202436f7d2ad8f3dd6754f7e8e0f",
+    "specification_sha256": "91fd1de6f305ccbede52d7a56e24ecf2167bf13ed07fd60d429ecb5ab07b16b2",
+    "top_module": "SDP_X_X_alu_core_staller"
+  },
+  "formal_route": "sec",
+  "important_reasoning": "Restore the expression driving the designated public output core_wen.",
+  "official_task": "2.1",
+  "parent_case_id": "s1quality.5bb3f75b7c5c6fce9128.91fd1de6f305",
+  "parent_evaluator": {
+    "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/benchmark/evaluation/module_formal/packages/6958e47e2a78ba2ad5d3d20d955db15b585cc286bd541b5462e72d1a829b02bf/package.json",
+    "sha256": "6958e47e2a78ba2ad5d3d20d955db15b585cc286bd541b5462e72d1a829b02bf"
+  },
+  "parent_payload": {
+    "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00217.json",
+    "sha256": "7625fc6eca7116079957f9c244666f1fc81f4ca215cd8c17ebcc45811d0d7db7"
+  },
+  "parent_sha256": "5bb3f75b7c5c6fce9128d0aaebacd0b557f0202436f7d2ad8f3dd6754f7e8e0f",
+  "parent_task": "1.1",
+  "qualification": {
+    "method": "exact_jaspergold_model_and_script_replay",
+    "native_verification_complete": true,
+    "status": "licensed_source_controls_verified"
+  },
+  "restoration_bytes_match": true,
+  "round_trip": false,
+  "schema_version": "direct_completion_block_candidate.v1",
+  "source_group": "S1",
+  "status": "frozen",
+  "top_module": "SDP_X_X_alu_core_staller",
+  "transformation": {
+    "kind": "functional_block_mask",
+    "spans": [
+      {
+        "end": 549,
+        "golden_sha256": "16ea0b2037f33803c886edae29bac49c05ff72e7c416bc67a8bdcd67818e2717",
+        "marker": "/* RTL_BENCHLS_MASK: restore missing functional block */",
+        "offset_unit": "unicode_codepoints",
+        "start": 451
+      }
+    ]
+  }
+}

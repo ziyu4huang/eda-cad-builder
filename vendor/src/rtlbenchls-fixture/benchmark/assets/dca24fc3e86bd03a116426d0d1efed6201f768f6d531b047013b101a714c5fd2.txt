@@ -1,0 +1,51 @@
+{
+  "artifacts": {
+    "private/golden.v": "f83a3c4be91ddb39ce2e6b073cf819aab53aafa73bc47fbca3e4bfbc671df651",
+    "private/hidden.v": "ec5e39b73c65e178d416dd1a3af34e165212aa0dd9898b65129c9ea4464d6a64",
+    "private/wrong_restoration.v": "444f6854305f227559a5e4cfa824d98c0e99aeff019fdaaf37d9ecbefb0acfa9",
+    "public/TASK.md": "26370e80760c14857e69d4140c65f71e85bfe7a38b6a7f241a7eec99e98c12e5",
+    "public/design.v": "3e21280937320534230a16164ebcd1a7a7c7390437516d1d614dc9463d436cda",
+    "public/specification.md": "e20c4888da48736c9d2dad73bd0ffd4e8d60561c016076d898388af4a5568437"
+  },
+  "balanced_slice": "slice_16",
+  "case_id": "t2.1.review.3e21280937320534230a1616",
+  "displaced_case_id": "t2.1.review.4d4f9261a0e40d2a803da184",
+  "displaced_payload": {
+    "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/benchmark/module-level/completion/direct/task-2.1/payloads/2.1-00048.json",
+    "sha256": "d410a07c682a4e83bd184768cb7bc3a51ee4678686d4dde1d924be0a398ef400"
+  },
+  "formal_info": {
+    "golden_sha256": "f83a3c4be91ddb39ce2e6b073cf819aab53aafa73bc47fbca3e4bfbc671df651",
+    "specification_sha256": "e20c4888da48736c9d2dad73bd0ffd4e8d60561c016076d898388af4a5568437",
+    "top_module": "controller"
+  },
+  "official_task": "2.1",
+  "parent_case_id": "s1quality.f83a3c4be91ddb39ce2e.e20c4888da48",
+  "parent_evaluator": {
+    "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/benchmark/evaluation/module_formal/packages/3547586075e277bc1dca583de95573a6180b5f9eb852a8825710afc8d532b5b4/package.json",
+    "sha256": "3547586075e277bc1dca583de95573a6180b5f9eb852a8825710afc8d532b5b4"
+  },
+  "parent_payload": {
+    "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00527.json",
+    "sha256": "0c0683b6486f1c5407f740e1a95007fcbbd7b015981267aaaa71616d6207a037"
+  },
+  "parent_sha256": "f83a3c4be91ddb39ce2e6b073cf819aab53aafa73bc47fbca3e4bfbc671df651",
+  "parent_task": "1.1",
+  "qualification": {
+    "method": "exact_jaspergold_model_and_script_replay",
+    "native_verification_complete": true,
+    "status": "licensed_source_controls_verified"
+  },
+  "round_trip": false,
+  "schema_version": "direct_completion_process_candidate.v1",
+  "source_group": "S1",
+  "status": "frozen",
+  "top_module": "controller",
+  "transformation": {
+    "end": 6770,
+    "hidden_sha256": "ec5e39b73c65e178d416dd1a3af34e165212aa0dd9898b65129c9ea4464d6a64",
+    "kind": "functional_process_mask",
+    "marker": "/* RTL_BENCHLS_MASK: restore missing process */",
+    "start": 5749
+  }
+}

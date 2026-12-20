@@ -1,0 +1,14 @@
+# RTL-BenchLS Direct 2.1(hkust-zhiyao;官方評分器原文,verifier rtlbenchls)
+task: "t2.1.s1p.40ecc7880d970761ab28.rhs_1d00f558c9c413a8"
+bench: rtlbenchls
+profile: core
+budget:
+  seconds: 81
+verifiers:
+  - name: rtlbenchls
+    top: oh_nor4
+    dut: solution/design.v
+    tb: private/case.json   # 評分器專用(ab.py 以 AB_TB 唯讀絕對路徑傳入;不進 agent 的 deps)
+validity:
+  - glob: solution/design.v
+hidden: []

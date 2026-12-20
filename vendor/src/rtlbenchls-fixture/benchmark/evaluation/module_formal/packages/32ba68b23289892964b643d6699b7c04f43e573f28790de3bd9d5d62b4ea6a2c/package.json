@@ -1,0 +1,227 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "proof_mode": "defined_output_combinational",
+  "task_id": "1.1",
+  "case_id": "s1quality.db71cd903fed266ff391.0bd93b22774a",
+  "browser_id": "1.1-00460",
+  "payload_manifest": "benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00460.json",
+  "payload_sha256": "b3f9d5c85f4096cf1d12c58024d0b116c436af88ed3d391873ad5c8e1bcb5032",
+  "source_binding": {
+    "source_asset": "benchmark/assets/db71cd903fed266ff39131e133c197931b1b61fca45a502225b86d8c25c224da.txt",
+    "source_sha256": "db71cd903fed266ff39131e133c197931b1b61fca45a502225b86d8c25c224da",
+    "preprocessed_sha256": "db71cd903fed266ff39131e133c197931b1b61fca45a502225b86d8c25c224da",
+    "defines": [],
+    "parameters": "retained defaults",
+    "task_protocol": {
+      "payload_sha256": "b3f9d5c85f4096cf1d12c58024d0b116c436af88ed3d391873ad5c8e1bcb5032",
+      "task_asset": "benchmark/assets/ab30638fad7fe2f369b2f2932c1e3493ac268930c07d8cbc842ae8712edb2a3d.txt",
+      "task_sha256": "ab30638fad7fe2f369b2f2932c1e3493ac268930c07d8cbc842ae8712edb2a3d"
+    }
+  },
+  "defines": [],
+  "preprocessor_version": "11.0.0",
+  "top": "oh_oai21",
+  "ports": {
+    "z": {
+      "direction": "output",
+      "bits": [
+        2
+      ]
+    },
+    "a0": {
+      "direction": "input",
+      "bits": [
+        3
+      ]
+    },
+    "a1": {
+      "direction": "input",
+      "bits": [
+        4
+      ]
+    },
+    "b0": {
+      "direction": "input",
+      "bits": [
+        5
+      ]
+    }
+  },
+  "port_shapes": {
+    "a0": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[0:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "a1": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[0:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "b0": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[0:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "z": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[0:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "z": "[0:0]",
+    "a0": "[0:0]",
+    "a1": "[0:0]",
+    "b0": "[0:0]"
+  },
+  "fault_output": "z",
+  "calibration_fault": {
+    "old": "module oh_oai21 #(parameter DW = 1 ) // array width\n   (\n    input [DW-1:0]  a0,\n    input [DW-1:0]  a1,\n    input [DW-1:0]  b0, \n    output [DW-1:0] z\n    );\n   \n   assign z = ~((a0 | a1) & b0);\n   \nendmodule",
+    "new": "module oh_oai21 #(parameter DW = 1 ) // array width\n   (\n    input [DW-1:0]  a0,\n    input [DW-1:0]  a1,\n    input [DW-1:0]  b0, \n    output [DW-1:0] z\n    );\n   \n   assign z = ~(~((a0 | a1) & b0));\n   \nendmodule",
+    "method": "single_output_assignment_rhs_by_syntax_byte_range",
+    "rhs_byte_start": 177,
+    "rhs_byte_end": 194,
+    "original_source_sha256": "db71cd903fed266ff39131e133c197931b1b61fca45a502225b86d8c25c224da",
+    "mutated_source_sha256": "8677b225cfdd0202f3b8498123e64a2d863c3d872e924dbbfb8d6836d0273128"
+  },
+  "output_bits": 1,
+  "scope": {
+    "hardware": "Every primary output of the frozen top under retained default parameters",
+    "inputs": "All defined inputs; no added input, reset or traffic assumptions",
+    "state": "Stateless; retained state is rejected rather than abstracted",
+    "definedness": "Both exact RTL models must have defined outputs for every source input",
+    "proof": "Unbounded complete-output equivalence using Yosys and Conformal",
+    "submission": "Actual complete submitted RTL under the frozen task macro configuration"
+  },
+  "control_evidence": {
+    "both_tools_control_pairs_verified": true,
+    "output_domain_reviewed": true,
+    "source_control_receipt_sha256": {
+      "open_source_reference": "1dd2f284db4f5dd656858335b5993d35a69f5fcbc502813214feef79bd5a68c5",
+      "open_source_equivalent": "736a749c926e9f8e35ee219bb9696f1a79aa9b7665551c9410848db87cb0ec02",
+      "open_source_faulty": "5b7b4f3bb8573fc4342230467cee2bc6630b42a8c93eda1211bc961490839422",
+      "commercial_reference": "88bbf8209457c21f5db8cb2f47bf34e7ff7eaf56e544ec7656d2c95dbbf04465",
+      "commercial_equivalent": "9d84058abe5d674d06123596fa23dcc51fc365d19c529a164501978b39f65717",
+      "commercial_faulty": "c61b23e2f275f48b3a37f44abb1f4e8e8b2fbd5375f3897f28cb44ba2e9bad66"
+    }
+  },
+  "files": {
+    "artifacts.py": {
+      "sha256": "5737a128d474a8d0ba0b24acfcdf3c52a870b57c4a9517e990a0c899312e2777",
+      "size": 13141
+    },
+    "control_reference.sv": {
+      "sha256": "db71cd903fed266ff39131e133c197931b1b61fca45a502225b86d8c25c224da",
+      "size": 209
+    },
+    "formal_support/check_sequential_startup.py": {
+      "sha256": "3d3326bd45ec8afe2c6924677f5a592c7a950e23b5234ad736bd86510d5d1307",
+      "size": 3672
+    },
+    "formal_support/commercial_log_classifier.py": {
+      "sha256": "56a44f39f6dc035b043b4fbc7ef5777492fe1d88fe83d927201b52de9cde8e2e",
+      "size": 2291
+    },
+    "formal_support/native_initial_literals.py": {
+      "sha256": "1b4ba47ce78abdb337a88ef16ebe0f1f841a5ad21cc10ad045f598c3e8591e64",
+      "size": 874
+    },
+    "formal_support/replay_event_transition_native.py": {
+      "sha256": "e0d19cfe2b573e280a5887a52de7804c67da6d6cb1cc3936c043278bf807b3f6",
+      "size": 3658
+    },
+    "formal_support/replay_unconstrained_event_native.py": {
+      "sha256": "4634f53da014c79a6fcfb64197f8733edf27023e4c06e70d516fde39ce43e115",
+      "size": 9422
+    },
+    "formal_support/run_checked_sec.py": {
+      "sha256": "875ec2745364a949378782f1a5afaffa6cec1f95ebdb998b78fd7e280bb9a2af",
+      "size": 3551
+    },
+    "formal_support/run_event_sec.py": {
+      "sha256": "41ae08edd657fab7af496cbd2749ce0945befb8d57c76beb9e3da6d107051cee",
+      "size": 7041
+    },
+    "formal_support/run_event_transition_sec.py": {
+      "sha256": "6aae29ff61918e00adc93797322aab56f444ee2cc13a2381a4a37ee55e0eecc4",
+      "size": 14259
+    },
+    "formal_support/run_reset_sec.py": {
+      "sha256": "a669bfb9410e1f5f53e24001055827028db0bd47154af6ce313185b7d3733ad6",
+      "size": 9224
+    },
+    "formal_support/run_state_correspondence_sec.py": {
+      "sha256": "1b36664e372287adb8ce7c9d19b1a6bdbc1a3e16a06218527787b29287f5d0e0",
+      "size": 13881
+    },
+    "formal_support/run_unconstrained_event_sec.py": {
+      "sha256": "2b8773b901e9c6647c17395b46d0a1a48db1387354b5e34de22d3d0233fd0bfe",
+      "size": 13558
+    },
+    "formal_support/sec_output_coverage.py": {
+      "sha256": "537e71a40e37569f71ff8de08edc64d004030ecba4cdfeb0098786d05903e9f0",
+      "size": 2545
+    },
+    "formal_support/validate_native_state_domain.py": {
+      "sha256": "1c42eb517ec617444aa4c75b4fb05d130e17e660afacdf1f67ae3ff5e25bb9ac",
+      "size": 2201
+    },
+    "issue_edits.py": {
+      "sha256": "3df45de669be25a9fe0be1870080d539d162ddd6b141d0d179f64a2337623eab",
+      "size": 8325
+    },
+    "issue_preservation.py": {
+      "sha256": "ed3aa6d76bce1ec86274b851ee270d2d35be002304929e20ea72aac532bb0d37",
+      "size": 25001
+    },
+    "module_event.py": {
+      "sha256": "f4d3cf183cadf22459b7b3dcde6fdcd458a3a3f75efaa294a42b1f40097ef1d6",
+      "size": 6691
+    },
+    "module_formal.py": {
+      "sha256": "751759a85a7512fabcbc5ef154517d824a947c5465159fcba3be632423f3abe7",
+      "size": 15439
+    },
+    "module_observable.py": {
+      "sha256": "72a2a8816811be404f6bca7771261f8692b2a9a88a4a22f717deef6aa14fdda9",
+      "size": 9619
+    },
+    "module_refinement.py": {
+      "sha256": "6287868b428408e28fd97411bec1d85141c261e605aeb7b9b02efb5c3a585190",
+      "size": 11082
+    },
+    "module_sequential.py": {
+      "sha256": "1d5aab183ca16e581d10535f7b2a2b6ab5b5ba8ad38f588b50d712cd8d21a926",
+      "size": 10633
+    },
+    "reference.v": {
+      "sha256": "db71cd903fed266ff39131e133c197931b1b61fca45a502225b86d8c25c224da",
+      "size": 209
+    }
+  }
+}

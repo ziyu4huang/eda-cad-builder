@@ -1,0 +1,242 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "proof_mode": "complete_event_transition_sec",
+  "task_id": "1.1",
+  "case_id": "s1quality.3e44c62795a5126b54cb.ea6fff810709",
+  "browser_id": "1.1-00156",
+  "payload_manifest": "benchmark/module-level/generation/direct/task-1.1/payloads/1.1-00156.json",
+  "payload_sha256": "d74bf8579b2185fe5af8aa2ad4baddd00935fab54c03b3318303211f47afd677",
+  "source_binding": {
+    "source_asset": "benchmark/assets/3e44c62795a5126b54cbb63c52aee1a2287e322c7b61fc5f1fd643f0be0f6f8c.txt",
+    "source_sha256": "3e44c62795a5126b54cbb63c52aee1a2287e322c7b61fc5f1fd643f0be0f6f8c",
+    "preprocessed_sha256": "6230921c33dd52d476641ea158810f12b701b116ccd25cccf3815ccdda9a49f8",
+    "defines": [],
+    "parameters": "retained defaults",
+    "task_protocol": {
+      "payload_sha256": "d74bf8579b2185fe5af8aa2ad4baddd00935fab54c03b3318303211f47afd677",
+      "task_asset": "benchmark/assets/95283f253f775c383b340ccfa1e72a58c087e038b9f980c65567c8802ec2dbcb.txt",
+      "task_sha256": "95283f253f775c383b340ccfa1e72a58c087e038b9f980c65567c8802ec2dbcb"
+    }
+  },
+  "defines": [],
+  "preprocessor_version": "11.0.0",
+  "top": "p_SSYNC3DO_S_PPP",
+  "ports": {
+    "clk": {
+      "direction": "input",
+      "bits": [
+        2
+      ]
+    },
+    "d": {
+      "direction": "input",
+      "bits": [
+        3
+      ]
+    },
+    "set_": {
+      "direction": "input",
+      "bits": [
+        4
+      ]
+    },
+    "q": {
+      "direction": "output",
+      "bits": [
+        5
+      ]
+    }
+  },
+  "port_shapes": {
+    "clk": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "d": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "set_": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "q": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "clk": "[0:0]",
+    "d": "[0:0]",
+    "set_": "[0:0]",
+    "q": "[0:0]"
+  },
+  "fault_output": "q",
+  "calibration_fault": {
+    "old": "module first_stage_of_sync();\nparameter mode = 0;\nendmodule\nmodule  p_SSYNC3DO_S_PPP (\n\t clk\n\t,d\n\t,set_\n\t,q\n\t);\n\t//---------------------------------------\n\t//IO DECLARATIONS\ninput\t clk ;\ninput\t d ;\ninput\t set_ ;\noutput\t q ;\nreg q,d1,d0;\nalways @(posedge clk or negedge set_)\nbegin\n    if(~set_)\n        {q,d1,d0} <= 3'b111;\n    else\n        {q,d1,d0} <= {d1,d0,d};\nend\nfirst_stage_of_sync first_stage_of_sync();\nendmodule",
+    "new": "module first_stage_of_sync();\nparameter mode = 0;\nendmodule\nmodule  p_SSYNC3DO_S_PPP (\n\t clk\n\t,d\n\t,set_\n\t,q\n\t);\n\t//---------------------------------------\n\t//IO DECLARATIONS\ninput\t clk ;\ninput\t d ;\ninput\t set_ ;\noutput\t q ;\nreg q,d1,d0;\nalways @(posedge clk or negedge set_)\nbegin\n    if(~set_)\n        {q,d1,d0} <= ~(3'b111);\n    else\n        {q,d1,d0} <= {d1,d0,d};\nend\nfirst_stage_of_sync first_stage_of_sync();\nendmodule",
+    "method": "mixed_output_concat_rhs_by_syntax_byte_range",
+    "rhs_byte_start": 316,
+    "rhs_byte_end": 322,
+    "concatenation_targets": [
+      "q",
+      "d1",
+      "d0"
+    ],
+    "affected_outputs": [
+      "q"
+    ],
+    "affected_internal_targets": [
+      "d1",
+      "d0"
+    ],
+    "original_source_sha256": "6230921c33dd52d476641ea158810f12b701b116ccd25cccf3815ccdda9a49f8",
+    "mutated_source_sha256": "ef52b5bb368d1ac6af08bcf9d4efab9c6c6845945e10a7a31ef59a006a2dc8d0"
+  },
+  "output_bits": 1,
+  "event_contract": {
+    "profile": "complete_event_transition_sec_v1",
+    "source_state_bits": 3,
+    "source_known_initial_bits": 0,
+    "reset_assumptions": [],
+    "clock_constraints": [],
+    "timing": "clk2fflogic negative hold-time global input-change model"
+  },
+  "scope": {
+    "hardware": "Every output, default parameter and packed/unpacked port range of the frozen top",
+    "inputs": "All defined source inputs, including arbitrary clock and reset changes; no reset prefix or frequency relationship",
+    "state": "Complete source/event state bijection; identical known initialization and shared unknown source initialization; no extra unknown history",
+    "proof": "Initialization correspondence plus definedness, all-output equality and every next-state bit for all symbolic current states; failed cut theorems hold unless intact-machine BMC finds an output counterexample",
+    "native": "JasperGold independently proves the intact compiled event machines; source/event frontend is shared, all known initialization is round-trip checked, bitwise muxes use the four-state-verified scalar bridge",
+    "submission": "Actual submitted RTL; task instructions, stage protocol and edit scoring remain separate"
+  },
+  "control_evidence": {
+    "both_tools_control_pairs_verified": true,
+    "complete_event_transition_reviewed": true,
+    "source_control_receipt_sha256": {
+      "open_source_reference": "00a9ba2cbbed05463957101cbd1b6cbb41608bbd0d9ed39980534321e827b53d",
+      "open_source_equivalent": "c3da8a7512bd24b19c78bd1d18a05cfdecb2be0f843133ac89a506a7ee744da5",
+      "open_source_faulty": "65cedfac49dadf74ab3f6828d4b153bddb60dbb77c1f04ad47181617b6c93f1b",
+      "commercial_reference": "48762948415d799b386e8b9fe5923ad7853415b48da13ecc15e571564c222aaa",
+      "commercial_equivalent": "9b3723d178d70581c6ffb049dbd1316b98f8b881babf097feff4adb83e35901a",
+      "commercial_faulty": "261e626e9b12886d43d83dc93e5e5180fa8f4d94a6c88a66919dddc37ba698d6"
+    }
+  },
+  "files": {
+    "artifacts.py": {
+      "sha256": "5737a128d474a8d0ba0b24acfcdf3c52a870b57c4a9517e990a0c899312e2777",
+      "size": 13141
+    },
+    "control_reference.sv": {
+      "sha256": "6230921c33dd52d476641ea158810f12b701b116ccd25cccf3815ccdda9a49f8",
+      "size": 421
+    },
+    "formal_support/check_sequential_startup.py": {
+      "sha256": "3d3326bd45ec8afe2c6924677f5a592c7a950e23b5234ad736bd86510d5d1307",
+      "size": 3672
+    },
+    "formal_support/commercial_log_classifier.py": {
+      "sha256": "56a44f39f6dc035b043b4fbc7ef5777492fe1d88fe83d927201b52de9cde8e2e",
+      "size": 2291
+    },
+    "formal_support/native_initial_literals.py": {
+      "sha256": "1b4ba47ce78abdb337a88ef16ebe0f1f841a5ad21cc10ad045f598c3e8591e64",
+      "size": 874
+    },
+    "formal_support/replay_event_transition_native.py": {
+      "sha256": "e0d19cfe2b573e280a5887a52de7804c67da6d6cb1cc3936c043278bf807b3f6",
+      "size": 3658
+    },
+    "formal_support/replay_unconstrained_event_native.py": {
+      "sha256": "4634f53da014c79a6fcfb64197f8733edf27023e4c06e70d516fde39ce43e115",
+      "size": 9422
+    },
+    "formal_support/run_checked_sec.py": {
+      "sha256": "875ec2745364a949378782f1a5afaffa6cec1f95ebdb998b78fd7e280bb9a2af",
+      "size": 3551
+    },
+    "formal_support/run_event_sec.py": {
+      "sha256": "41ae08edd657fab7af496cbd2749ce0945befb8d57c76beb9e3da6d107051cee",
+      "size": 7041
+    },
+    "formal_support/run_event_transition_sec.py": {
+      "sha256": "7ccb01594f04bc2d530788adc35f1cb6b9e1e3ac217e5af7a9607725f396563e",
+      "size": 15189
+    },
+    "formal_support/run_reset_sec.py": {
+      "sha256": "a669bfb9410e1f5f53e24001055827028db0bd47154af6ce313185b7d3733ad6",
+      "size": 9224
+    },
+    "formal_support/run_state_correspondence_sec.py": {
+      "sha256": "1b36664e372287adb8ce7c9d19b1a6bdbc1a3e16a06218527787b29287f5d0e0",
+      "size": 13881
+    },
+    "formal_support/run_unconstrained_event_sec.py": {
+      "sha256": "2b8773b901e9c6647c17395b46d0a1a48db1387354b5e34de22d3d0233fd0bfe",
+      "size": 13558
+    },
+    "formal_support/sec_output_coverage.py": {
+      "sha256": "537e71a40e37569f71ff8de08edc64d004030ecba4cdfeb0098786d05903e9f0",
+      "size": 2545
+    },
+    "formal_support/validate_native_state_domain.py": {
+      "sha256": "1c42eb517ec617444aa4c75b4fb05d130e17e660afacdf1f67ae3ff5e25bb9ac",
+      "size": 2201
+    },
+    "issue_edits.py": {
+      "sha256": "3df45de669be25a9fe0be1870080d539d162ddd6b141d0d179f64a2337623eab",
+      "size": 8325
+    },
+    "issue_preservation.py": {
+      "sha256": "ed3aa6d76bce1ec86274b851ee270d2d35be002304929e20ea72aac532bb0d37",
+      "size": 25001
+    },
+    "module_event.py": {
+      "sha256": "f4d3cf183cadf22459b7b3dcde6fdcd458a3a3f75efaa294a42b1f40097ef1d6",
+      "size": 6691
+    },
+    "module_formal.py": {
+      "sha256": "751759a85a7512fabcbc5ef154517d824a947c5465159fcba3be632423f3abe7",
+      "size": 15439
+    },
+    "module_observable.py": {
+      "sha256": "72a2a8816811be404f6bca7771261f8692b2a9a88a4a22f717deef6aa14fdda9",
+      "size": 9619
+    },
+    "module_refinement.py": {
+      "sha256": "6287868b428408e28fd97411bec1d85141c261e605aeb7b9b02efb5c3a585190",
+      "size": 11082
+    },
+    "module_sequential.py": {
+      "sha256": "1d5aab183ca16e581d10535f7b2a2b6ab5b5ba8ad38f588b50d712cd8d21a926",
+      "size": 10633
+    },
+    "reference.v": {
+      "sha256": "3e44c62795a5126b54cbb63c52aee1a2287e322c7b61fc5f1fd643f0be0f6f8c",
+      "size": 427
+    }
+  },
+  "native_initializer_contract": {
+    "change": "Convert exact unsigned decimal register literals to equal-width binary literals",
+    "binary_and_unknown_masks": "Preserved verbatim; existing native readback checks retained",
+    "source_edits": [],
+    "initialization_changes": [],
+    "proof_assumptions_added": [],
+    "parent_manifest_sha256": "639433faeb2d7a05d870ae46518ce434b451026c2c7dc06fdae068ed7c569497"
+  },
+  "reachable_counterexample_contract": {
+    "depths": [
+      3,
+      9,
+      17,
+      33
+    ],
+    "equivalence": "complete_initialized_event_transition_theorem",
+    "non_equivalence": "reachable_initialized_output_counterexample",
+    "exhausted_search": "hold"
+  }
+}

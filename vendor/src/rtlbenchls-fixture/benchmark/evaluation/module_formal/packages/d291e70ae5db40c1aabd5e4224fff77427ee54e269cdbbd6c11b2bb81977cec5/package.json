@@ -1,0 +1,872 @@
+{
+  "schema": "rtl_benchls.module_formal_package.v1",
+  "proof_mode": "complete_event_transition_sec",
+  "task_id": "2.1",
+  "case_id": "t2.1.review.fdab13a3816d5294b07921c1",
+  "browser_id": "2.1-01318",
+  "payload_manifest": "benchmark/module-level/completion/direct/task-2.1/payloads/2.1-01318.json",
+  "payload_sha256": "9ef18321670bf052cf28fb338dba507ea955fc5c5ac786287de54ba395f2014a",
+  "source_binding": {
+    "source_asset": "benchmark/assets/762756a437a0f9af53b730e83009288edd09f5358d2ff1c020bf65be149a8be2.txt",
+    "source_sha256": "762756a437a0f9af53b730e83009288edd09f5358d2ff1c020bf65be149a8be2",
+    "preprocessed_sha256": "f387082f6c653cba77bf7dc3422b290945d3ece3054bd85d09980a5b07002bbf",
+    "defines": [],
+    "parameters": "retained defaults",
+    "task_protocol": {
+      "payload_sha256": "9ef18321670bf052cf28fb338dba507ea955fc5c5ac786287de54ba395f2014a",
+      "case_sha256": "5570dd18c4fd4126d85d21f0c441ff1b299ce50559f03367a368efdfc34a2c14",
+      "task_sha256": "26370e80760c14857e69d4140c65f71e85bfe7a38b6a7f241a7eec99e98c12e5",
+      "specification_sha256": "3633c01d9852bb50c58dd51c58891edd303050b656addfacd8e274b827b09c3c",
+      "masked_source_sha256": "fdab13a3816d5294b07921c1fe472ca3982f0065be3347eac3c031ba67b3c370",
+      "mask_kind": "functional_process_mask",
+      "spans": [
+        {
+          "start": 14858,
+          "end": 15133,
+          "marker": "/* RTL_BENCHLS_MASK: restore missing process */",
+          "offset_unit": "unicode_codepoints",
+          "golden_sha256": "d4f6c4761255a8f9c2a053e28426ff807606bb61a7ff6cfafd26aeb0133262d8"
+        }
+      ],
+      "required_output": "complete RTL file",
+      "evaluation": "whole_module_behavior_under_retained_defaults"
+    }
+  },
+  "defines": [],
+  "preprocessor_version": "11.0.0",
+  "top": "mor1kx_fetch_tcm_prontoespresso",
+  "ports": {
+    "clk": {
+      "direction": "input",
+      "bits": [
+        2
+      ]
+    },
+    "rst": {
+      "direction": "input",
+      "bits": [
+        3
+      ]
+    },
+    "ibus_adr_o": {
+      "direction": "output",
+      "bits": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ]
+    },
+    "ibus_req_o": {
+      "direction": "output",
+      "bits": [
+        36
+      ]
+    },
+    "ibus_err_i": {
+      "direction": "input",
+      "bits": [
+        37
+      ]
+    },
+    "ibus_ack_i": {
+      "direction": "input",
+      "bits": [
+        38
+      ]
+    },
+    "ibus_dat_i": {
+      "direction": "input",
+      "bits": [
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70
+      ]
+    },
+    "padv_i": {
+      "direction": "input",
+      "bits": [
+        71
+      ]
+    },
+    "decode_insn_o": {
+      "direction": "output",
+      "bits": [
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103
+      ]
+    },
+    "fetched_pc_o": {
+      "direction": "output",
+      "bits": [
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135
+      ]
+    },
+    "fetch_ready_o": {
+      "direction": "output",
+      "bits": [
+        136
+      ]
+    },
+    "fetch_rfa_adr_o": {
+      "direction": "output",
+      "bits": [
+        137,
+        138,
+        139,
+        140,
+        141
+      ]
+    },
+    "fetch_rfb_adr_o": {
+      "direction": "output",
+      "bits": [
+        142,
+        143,
+        144,
+        145,
+        146
+      ]
+    },
+    "fetch_rf_re_o": {
+      "direction": "output",
+      "bits": [
+        147
+      ]
+    },
+    "pc_fetch_next_o": {
+      "direction": "output",
+      "bits": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ]
+    },
+    "branch_occur_i": {
+      "direction": "input",
+      "bits": [
+        148
+      ]
+    },
+    "branch_dest_i": {
+      "direction": "input",
+      "bits": [
+        149,
+        150,
+        151,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162,
+        163,
+        164,
+        165,
+        166,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177,
+        178,
+        179,
+        180
+      ]
+    },
+    "du_restart_i": {
+      "direction": "input",
+      "bits": [
+        181
+      ]
+    },
+    "du_restart_pc_i": {
+      "direction": "input",
+      "bits": [
+        182,
+        183,
+        184,
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213
+      ]
+    },
+    "fetch_take_exception_branch_i": {
+      "direction": "input",
+      "bits": [
+        214
+      ]
+    },
+    "execute_waiting_i": {
+      "direction": "input",
+      "bits": [
+        215
+      ]
+    },
+    "du_stall_i": {
+      "direction": "input",
+      "bits": [
+        216
+      ]
+    },
+    "stepping_i": {
+      "direction": "input",
+      "bits": [
+        217
+      ]
+    },
+    "flag_set_i": {
+      "direction": "input",
+      "bits": [
+        218
+      ]
+    },
+    "flag_clear_i": {
+      "direction": "input",
+      "bits": [
+        219
+      ]
+    },
+    "flag_i": {
+      "direction": "input",
+      "bits": [
+        220
+      ]
+    },
+    "decode_except_ibus_err_o": {
+      "direction": "output",
+      "bits": [
+        221
+      ]
+    },
+    "fetch_sleep_o": {
+      "direction": "output",
+      "bits": [
+        222
+      ]
+    }
+  },
+  "port_shapes": {
+    "ibus_adr_o": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[31:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "ibus_req_o": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "decode_insn_o": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[31:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "fetched_pc_o": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[31:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "fetch_ready_o": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "fetch_rfa_adr_o": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[4:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "fetch_rfb_adr_o": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[4:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "fetch_rf_re_o": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "pc_fetch_next_o": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[31:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "decode_except_ibus_err_o": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "fetch_sleep_o": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "clk": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "rst": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "ibus_err_i": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "ibus_ack_i": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "ibus_dat_i": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[31:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "padv_i": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "branch_occur_i": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "branch_dest_i": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[31:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "du_restart_i": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "du_restart_pc_i": {
+      "dimensions": [
+        {
+          "kind": "packed",
+          "range": "[31:0]",
+          "signed": false
+        }
+      ],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "fetch_take_exception_branch_i": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "execute_waiting_i": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "du_stall_i": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "stepping_i": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "flag_i": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "flag_clear_i": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    },
+    "flag_set_i": {
+      "dimensions": [],
+      "scalar_width": 1,
+      "signed": false
+    }
+  },
+  "dimensions": {
+    "clk": "[0:0]",
+    "rst": "[0:0]",
+    "ibus_adr_o": "[31:0]",
+    "ibus_req_o": "[0:0]",
+    "ibus_err_i": "[0:0]",
+    "ibus_ack_i": "[0:0]",
+    "ibus_dat_i": "[31:0]",
+    "padv_i": "[0:0]",
+    "decode_insn_o": "[31:0]",
+    "fetched_pc_o": "[31:0]",
+    "fetch_ready_o": "[0:0]",
+    "fetch_rfa_adr_o": "[4:0]",
+    "fetch_rfb_adr_o": "[4:0]",
+    "fetch_rf_re_o": "[0:0]",
+    "pc_fetch_next_o": "[31:0]",
+    "branch_occur_i": "[0:0]",
+    "branch_dest_i": "[31:0]",
+    "du_restart_i": "[0:0]",
+    "du_restart_pc_i": "[31:0]",
+    "fetch_take_exception_branch_i": "[0:0]",
+    "execute_waiting_i": "[0:0]",
+    "du_stall_i": "[0:0]",
+    "stepping_i": "[0:0]",
+    "flag_set_i": "[0:0]",
+    "flag_clear_i": "[0:0]",
+    "flag_i": "[0:0]",
+    "decode_except_ibus_err_o": "[0:0]",
+    "fetch_sleep_o": "[0:0]"
+  },
+  "fault_output": "ibus_adr_o",
+  "calibration_fault": {
+    "old": "/* ****************************************************************************\n  SPDX-License-Identifier: CERN-OHL-W-2.0\n\n  Description: mor1kx pronto espresso fetch unit for TCM memories\n\n  This is the fetch unit for the pipeline, so begins at the reset address and,\n  in lock-step with the pipeline, provides the instructions according to the\n  program flow.\n\n  It is designed to interface to a single-cycle memory system (usually referred\n  to as a tightly-coupled memory, or TCM - a ROM or a RAM). As such, it\n  attempts to maximise throughput of the fetch stage to the pipeline.\n\n  It responds to branch/exception indications from the control stage and\n  delivers the appropriate instructions to the decode stage when the pipeline\n  is ready to advance.\n\n  It will go to \"sleep\" when it hits a jump-to-self instruction (0x00000000).\n\n  Assumptions:\n  Relies _heavily_ on being attached to a single-cycle memory.\n  The ibus_adr_o requests byte-addresses, ibus_req_o is analogous to a\n  read-enable signal, and the ibus_ack_i should be aligned with the read-data\n  coming back.\n\n  indicate ibus errors\n\n  Copyright (C) 2013 Authors\n\n  Author(s): Julius Baxter <juliusbaxter@gmail.com>\n\n***************************************************************************** */\n/* ****************************************************************************\n  SPDX-License-Identifier: CERN-OHL-W-2.0\n\n  Description: mor1kx defines\n\n  Copyright (C) 2012 Authors\n\n  Author(s): Julius Baxter <juliusbaxter@gmail.com>\n\n***************************************************************************** */\n/* ORBIS32 opcodes - top 6 bits */\n/*\n`define OR1K_OPCODE_SYS     {2'b00, 4'h8}\n`define OR1K_OPCODE_TRAP    {2'b00, 4'h8}\n`define OR1K_OPCODE_MSYNC   {2'b00, 4'h8}\n`define OR1K_OPCODE_PSYNC   {2'b00, 4'h8}\n`define OR1K_OPCODE_CSYNC   {2'b00, 4'h8}\n */\n/*\n`define OR1K_OPCODE_SLLI    {2'b10, 4'hE}\n`define OR1K_OPCODE_SRLI    {2'b10, 4'hE}\n`define OR1K_OPCODE_SRAI    {2'b10, 4'hE}\n`define OR1K_OPCODE_RORI    {2'b10, 4'hE}\n*/\n/*\n`define OR1K_OPCODE_SFEQI   {2'b10, 4'hF}\n`define OR1K_OPCODE_SFNEI   {2'b10, 4'hF}\n`define OR1K_OPCODE_SFGTUI  {2'b10, 4'hF}\n`define OR1K_OPCODE_SFGEUI  {2'b10, 4'hF}\n`define OR1K_OPCODE_SFLTUI  {2'b10, 4'hF}\n`define OR1K_OPCODE_SFLEUI  {2'b10, 4'hF}\n`define OR1K_OPCODE_SFGTSI  {2'b10, 4'hF}\n`define OR1K_OPCODE_SFGESI  {2'b10, 4'hF}\n`define OR1K_OPCODE_SFLTSI  {2'b10, 4'hF}\n`define OR1K_OPCODE_SFLESI  {2'b10, 4'hF}\n*/\n/*\n`define OR1K_OPCODE_ADD     {2'b11, 4'h8}\n`define OR1K_OPCODE_ADDC    {2'b11, 4'h8}\n`define OR1K_OPCODE_SUB     {2'b11, 4'h8}\n`define OR1K_OPCODE_AND     {2'b11, 4'h8}\n`define OR1K_OPCODE_OR      {2'b11, 4'h8}\n`define OR1K_OPCODE_XOR     {2'b11, 4'h8}\n`define OR1K_OPCODE_MUL     {2'b11, 4'h8}\n\n`define OR1K_OPCODE_SLL     {2'b11, 4'h8}\n`define OR1K_OPCODE_SRL     {2'b11, 4'h8}\n`define OR1K_OPCODE_SRA     {2'b11, 4'h8}\n`define OR1K_OPCODE_ROR     {2'b11, 4'h8}\n`define OR1K_OPCODE_DIV     {2'b11, 4'h8}\n`define OR1K_OPCODE_DIVU    {2'b11, 4'h8}\n`define OR1K_OPCODE_MULU    {2'b11, 4'h8}\n`define OR1K_OPCODE_EXTBS   {2'b11, 4'h8}\n`define OR1K_OPCODE_EXTHS   {2'b11, 4'h8}\n`define OR1K_OPCODE_EXTWS   {2'b11, 4'h8}\n`define OR1K_OPCODE_EXTBZ   {2'b11, 4'h8}\n`define OR1K_OPCODE_EXTHZ   {2'b11, 4'h8}\n`define OR1K_OPCODE_EXTWZ   {2'b11, 4'h8}\n`define OR1K_OPCODE_CMOV    {2'b11, 4'h8}\n`define OR1K_OPCODE_FF1     {2'b11, 4'h8}\n`define OR1K_OPCODE_FL1     {2'b11, 4'h8}\n*/\n/*\n`define OR1K_OPCODE_SFEQ    {2'b11, 4'h9}\n`define OR1K_OPCODE_SFNE    {2'b11, 4'h9}\n`define OR1K_OPCODE_SFGTU   {2'b11, 4'h9}\n`define OR1K_OPCODE_SFGEU   {2'b11, 4'h9}\n`define OR1K_OPCODE_SFLTU   {2'b11, 4'h9}\n`define OR1K_OPCODE_SFLEU   {2'b11, 4'h9}\n`define OR1K_OPCODE_SFGTS   {2'b11, 4'h9}\n`define OR1K_OPCODE_SFGES   {2'b11, 4'h9}\n`define OR1K_OPCODE_SFLTS   {2'b11, 4'h9}\n`define OR1K_OPCODE_SFLES   {2'b11, 4'h9}\n*/\n//\n// ORFPX32 opcodes\n//\n// FP OPs\n// MSbit indicates FPU operation valid\n// Select bits for Ordered/Unordered comparison\n// Unordered comparison bit\n// FP instruction is double precision if bit 4 is set. We're a 32-bit \n// implementation thus do not support double precision FP \n// FP Arithmetic OPCs\n// FP Ordered Comparison OPCs\n// FP Unordered Comparison OPCs\n//\n// OR1K SPR defines\n//\n/* ****************************************************************************\n  SPDX-License-Identifier: CERN-OHL-W-2.0\n\n  Description: SPR definitions\n\n  Copyright (C) 2012 Authors\n\n  Author(s): Julius Baxter <juliusbaxter@gmail.com>\n\n***************************************************************************** */\n//\n// Addresses\n//\n//\n// Register bit defines\n//\n// Supervision Register\n// Version register - DEPRECATED\n// Unit Present register\n// CPU Configuration register\n// Version register 2 (new with OR1K 1.0)\n// Architecture Version register\n// Exception Vector Base Address register\n// Arithmetic Exception Control register\n// Arithmetic Exception Status register\n// Tick timer registers\n// Tick timer mode values\n// Data Cache Configuration register\n// Instruction Cache Configuration register\n// Data MMU Configuration register\n// Instruction MMU Configuration register\n// Debug Mode Register 1\n// Debug Stop Register\n// FPCSR bits\n// FPCSR sizes of fields\n// FPCSR flags\n// FPCSR reset value\n// FPCSR extention: maskable FPU flags.\n// -vvvv- uncomment the next line to switch the extention on -vvvv-\n//`define OR1K_FPCSR_MASK_FLAGS\n// bits\n// bus select\n// reset value.\n// PCU PCMR bits\n// Implementation-specific SPR defines\n/* Exception addresses */\n// Whether we'll allow things using AYNC reset to have it:\n//`define OR_ASYNC_RST or posedge rst\n// Implementation version defines\n// mor1kx breaks up the VR2 version register to be 3 8-bit fields\n// MSB is major version, middle byte is minor version number\n// and final byte is the pipeline identifier.\n// mor1kx implementation-specific register definitions\nmodule mor1kx_fetch_tcm_prontoespresso\n  (/*AUTOARG*/\n   // Outputs\n   ibus_adr_o, ibus_req_o, decode_insn_o, fetched_pc_o, fetch_ready_o,\n   fetch_rfa_adr_o, fetch_rfb_adr_o, fetch_rf_re_o, pc_fetch_next_o,\n   decode_except_ibus_err_o, fetch_sleep_o,\n   // Inputs\n   clk, rst, ibus_err_i, ibus_ack_i, ibus_dat_i, padv_i,\n   branch_occur_i, branch_dest_i, du_restart_i, du_restart_pc_i,\n   fetch_take_exception_branch_i, execute_waiting_i, du_stall_i,\n   stepping_i, flag_i, flag_clear_i, flag_set_i\n   );\n   parameter OPTION_OPERAND_WIDTH = 32;\n   parameter OPTION_RF_ADDR_WIDTH = 5;\n   parameter OPTION_RESET_PC = {{(OPTION_OPERAND_WIDTH-13){1'b0}},\n\t\t\t\t5'h01,8'd0};\n   input clk, rst;\n   // interface to ibus\n   output [OPTION_OPERAND_WIDTH-1:0] ibus_adr_o;\n   output \t\t\t     ibus_req_o;\n   input \t\t\t     ibus_err_i;\n   input \t\t\t     ibus_ack_i;\n   input [32-1:0]      ibus_dat_i;\n   // pipeline control input\n   input \t\t\t      padv_i;\n   // interface to decode unit\n   output reg [32-1:0]  decode_insn_o;\n   // PC of the current instruction, SPR_PPC basically\n   output reg [OPTION_OPERAND_WIDTH-1:0] fetched_pc_o;\n   // Indication to pipeline control that the fetch stage is ready\n   output     \t\t\t\t fetch_ready_o;\n   // Signals going to register file to do the read access as we\n   // register the instruction out to the decode stage\n   output [OPTION_RF_ADDR_WIDTH-1:0] \t fetch_rfa_adr_o;\n   output [OPTION_RF_ADDR_WIDTH-1:0] \t fetch_rfb_adr_o;\n   output \t\t\t\t fetch_rf_re_o;\n   // Signal back to the control which pc we're goint to\n   // deliver next\n   output [OPTION_OPERAND_WIDTH-1:0] \t pc_fetch_next_o;\n   // branch/jump indication\n   input \t\t\t\t  branch_occur_i;\n   input [OPTION_OPERAND_WIDTH-1:0] \t  branch_dest_i;\n   // restart signals from debug unit\n   input \t\t\t\t  du_restart_i;\n   input [OPTION_OPERAND_WIDTH-1:0] \t  du_restart_pc_i;\n   input \t\t\t\t  fetch_take_exception_branch_i;\n   input \t\t\t\t  execute_waiting_i;\n   // CPU is stalled\n   input \t\t\t\t  du_stall_i;\n   // We're single stepping - this should cause us to fetch only a single insn\n   input \t\t\t\t  stepping_i;\n   // Flag status information\n   input \t\t\t\t  flag_i, flag_clear_i, flag_set_i;\n   // instruction ibus error indication out\n   output reg \t\t\t\t  decode_except_ibus_err_o;\n   // fetch sleep mode enabled (due to jump-to-self instruction\n   output \t\t\t\t  fetch_sleep_o;\n   reg [OPTION_OPERAND_WIDTH-1:0] \t  current_bus_pc;\n   wire [OPTION_OPERAND_WIDTH-1:0] \t  next_bus_pc;\n   reg [OPTION_OPERAND_WIDTH-1:0] \t  insn_buffer;\n   wire \t\t\t\t  first_bus_req_cycle;\n   reg \t\t\t\t\t  addr_pipelined;\n   reg \t\t\t\t\t  bus_req, bus_req_r;\n   wire [6-1:0] \t  next_insn_opcode;\n   reg \t\t\t\t\t  next_insn_will_branch;\n   reg \t\t\t\t\t  jump_insn_in_decode;\n   reg \t\t\t\t\t  just_took_branch_addr;\n   wire \t\t\t\t  taking_branch_addr;\n   reg \t\t\t\t\t  insn_from_branch_on_input;\n   reg \t\t\t\t\t  insn_from_branch_in_pipeline;\n   reg \t\t\t\t\t  execute_waiting_r;\n   wire\t\t\t\t\t  execute_waiting_deasserted;\n   wire\t\t\t\t\t  execute_waiting_asserted;\n   reg \t\t\t\t\t  execute_waiting_asserted_r;\n   wire \t\t\t\t  execute_waited_single_cycle;\n   reg      \t\t\t\t  just_waited_single_cycle;\n   reg      \t\t\t\t  just_waited_single_cycle_r;\n   reg \t\t\t\t\t  insn_buffered;\n   wire \t\t\t\t  buffered_insn_is_jump;\n   reg \t\t\t\t\t  push_buffered_jump_through_pipeline;\n   wire \t\t\t\t  will_go_to_sleep;\n   reg \t\t\t\t\t  sleep;\n   reg \t\t\t\t\t  fetch_take_exception_branch_r;\n   reg [3:0] \t\t\t\t  padv_r;\n   wire \t\t\t\t  long_stall;\n   assign next_bus_pc = current_bus_pc + 4;\n   assign ibus_adr_o = addr_pipelined ? next_bus_pc : current_bus_pc;\n   assign pc_fetch_next_o = ibus_adr_o;\n   assign ibus_req_o = bus_req & !(stepping_i & ibus_ack_i)  |\n\t\t       (execute_waiting_deasserted &\n\t\t\t!(insn_buffered & next_insn_will_branch)) |\n\t\t       fetch_take_exception_branch_r;\n   // Signal rising edge on bus request signal\n   assign first_bus_req_cycle = ibus_req_o & !bus_req_r;\n   assign taking_branch_addr = (branch_occur_i & padv_i) |\n\t\t\t       fetch_take_exception_branch_i;\n   assign buffered_insn_is_jump = insn_buffered & next_insn_will_branch;\n   always @(posedge clk )\n     if (rst)\n       begin\n\t  current_bus_pc\t\t<= OPTION_RESET_PC;\n\t  just_took_branch_addr         <= 0;\n       end\n     else if (du_restart_i)\n       begin\n\t  current_bus_pc <= du_restart_pc_i;\n\t  just_took_branch_addr         <= 0;\n       end\n     else if (fetch_take_exception_branch_i)\n       begin\n\t  current_bus_pc <= branch_dest_i;\n\t  just_took_branch_addr         <= 1;\n       end\n     else if (branch_occur_i & padv_i)\n       begin\n\t  current_bus_pc <= branch_dest_i;\n\t  just_took_branch_addr         <= 1;\n       end\n     else if (ibus_ack_i & (padv_i | (just_waited_single_cycle_r &&\n\t\t\t\t      !({padv_r[0],padv_i}==2'b00))) &\n\t      !execute_waited_single_cycle & !stepping_i)\n       begin\n\t  current_bus_pc <= next_bus_pc;\n\t  just_took_branch_addr         <= 0;\n       end\n     else if (execute_waiting_asserted & ibus_ack_i & !just_took_branch_addr)\n       begin\n\t  current_bus_pc <= next_bus_pc;\n       end\n     else if (just_took_branch_addr)\n       begin\n\t  just_took_branch_addr <= 0;\n       end\n     else if (long_stall)\n       begin\n\t  // Long wait - this is a work around for an annoying bug which\n\t  // I can't solve any other way!\n\t  current_bus_pc <= fetched_pc_o + 4;\n       end\n   // BIG assumptions here - that the read only takes a single cycle!!\n   always @(posedge clk )\n     if (rst)\n       begin\n\t  insn_from_branch_on_input <= 0;\n\t  insn_from_branch_in_pipeline <= 0;\n       end\n     else\n       begin\n\t  insn_from_branch_on_input <= just_took_branch_addr;\n\t  insn_from_branch_in_pipeline <= insn_from_branch_on_input;\n       end\n   always @(posedge clk )\n     if (rst)\n       bus_req <= 1'b0;\n     else if (stepping_i & ibus_ack_i)\n       // Deassert on ack of stepping\n       bus_req <= 1'b0;\n     else if (du_stall_i)\n       bus_req <= 1'b0;\n     else if (ibus_err_i | decode_except_ibus_err_o)\n       bus_req <= 1'b0;\n     else if (sleep)\n       bus_req <= 1'b0;\n     else if (execute_waiting_i)\n       bus_req <= 1'b0;\n     else if (buffered_insn_is_jump)\n       bus_req <= 1'b0;\n     else\n       bus_req <= 1'b1;\n   always @(posedge clk )\n     if (rst)\n       bus_req_r <= 0;\n     else\n       bus_req_r <= ibus_req_o;\n   always @(posedge clk )\n     if (rst)\n       addr_pipelined <= 0;\n     else if (ibus_err_i | decode_except_ibus_err_o |\n\t      fetch_take_exception_branch_i)\n       addr_pipelined <= 0;\n     else if (first_bus_req_cycle)\n       addr_pipelined <= 1;\n     else if (taking_branch_addr)\n       addr_pipelined <= 0;\n     else if (just_took_branch_addr)\n       addr_pipelined <= 1;\n     else if (just_waited_single_cycle)\n       addr_pipelined <= 1;\n     else if (!bus_req)\n       addr_pipelined <= 0;\n   always @(posedge clk )\n     if (rst)\n       begin\n\t  decode_insn_o <= {{2'b00, 4'h5},26'd0};\n\t  fetched_pc_o  <= 0;\n       end\n     else if (sleep | (du_stall_i & !execute_waiting_i))\n       begin\n\t  decode_insn_o <= {{2'b00, 4'h5},26'd0};\n       end\n     else if (fetch_take_exception_branch_i & !du_stall_i)\n       begin\n\t  decode_insn_o <= {{2'b00, 4'h5},26'd0};\n       end\n     else if ((padv_i | stepping_i) & ibus_ack_i & (ibus_req_o | stepping_i) &\n\t      ((!jump_insn_in_decode & !just_took_branch_addr) |\n\t       (insn_from_branch_on_input))\n\t      & !(execute_waited_single_cycle | just_waited_single_cycle))\n       begin\n\t  decode_insn_o <= ibus_dat_i;\n\t  fetched_pc_o  <= current_bus_pc;\n       end\n     else if (just_waited_single_cycle_r & !execute_waiting_i)\n       begin\n\t  decode_insn_o <= ibus_dat_i;\n\t  fetched_pc_o  <= current_bus_pc;\n       end\n     else if (execute_waiting_deasserted & insn_buffered)\n       begin\n\t  decode_insn_o <= insn_buffer;\n\t  fetched_pc_o  <= fetched_pc_o + 4;\n       end\n     else if ((jump_insn_in_decode | branch_occur_i) & padv_i)\n       // About to jump - remove this instruction from the pipeline\n       decode_insn_o <= {{2'b00, 4'h5},26'd0};\n     else if (fetch_take_exception_branch_i)\n       decode_insn_o <= {{2'b00, 4'h5},26'd0};\n     else if (push_buffered_jump_through_pipeline)\n       decode_insn_o <= {{2'b00, 4'h5},26'd0};\n   reg fetch_ready_r;\n   always @(posedge clk )\n     if (rst)\n       fetch_ready_r <= 0;\n     else\n       fetch_ready_r <= fetch_ready_o;\n   assign fetch_ready_o = (ibus_ack_i | insn_buffered ) &\n\t\t\t  !(just_took_branch_addr) &\n\t\t\t  !(just_waited_single_cycle) &\n\t\t\t  !du_stall_i |\n\t\t\t  push_buffered_jump_through_pipeline ;\n   always @(posedge clk )\n     if (rst)\n       decode_except_ibus_err_o <= 0;\n     else if ((padv_i | fetch_take_exception_branch_i) &\n\t      branch_occur_i | du_stall_i)\n       decode_except_ibus_err_o <= 0;\n     else if (bus_req)\n       decode_except_ibus_err_o <= ibus_err_i;\n   assign fetch_sleep_o = sleep;\n   always @(posedge clk )\n     if (rst)\n       execute_waiting_r <= 0;\n     else\n       execute_waiting_r <= execute_waiting_i;\n   assign execute_waiting_deasserted = !execute_waiting_i & execute_waiting_r;\n   assign execute_waiting_asserted = execute_waiting_i & !execute_waiting_r;\n   // Register file control\n   assign fetch_rfa_adr_o\t= insn_buffered ? insn_buffer[20:16] :\n\t\t\t\t  ibus_dat_i[20:16];\n   assign fetch_rfb_adr_o\t= insn_buffered ? insn_buffer[15:11] :\n\t\t\t\t  ibus_dat_i[15:11];\n   assign fetch_rf_re_o\t\t= (ibus_ack_i | execute_waiting_deasserted) &\n\t\t\t\t  (padv_i | stepping_i);\n   // Pick out opcode of next instruction to go to decode stage\n   assign next_insn_opcode      = insn_buffered ?\n\t\t\t\t  insn_buffer[31:26] :\n\t\t\t\t  ibus_dat_i[31:26];\n   always @*\n     if ((ibus_ack_i & !just_took_branch_addr) | insn_buffered)\n       case (next_insn_opcode)\n\t {2'b00, 4'h0},\n\t {2'b00, 4'h1}: begin\n\t    next_insn_will_branch\t= 1;\n\t end\n\t {2'b01, 4'h1},\n\t   {2'b01, 4'h2}: begin\n\t      next_insn_will_branch\t= 1;\n\t   end\n\t {2'b00, 4'h3}: begin\n\t    next_insn_will_branch\t= !(flag_i | flag_set_i) | flag_clear_i;\n\t end\n\t {2'b00, 4'h4}: begin\n\t    next_insn_will_branch\t= !(!flag_i | flag_clear_i) |flag_set_i;\n\t end\n\t {2'b00, 4'h8},\n\t   {2'b00, 4'h9}: begin\n\t      next_insn_will_branch\t= 1;\n\t   end\n\t default: begin\n\t    next_insn_will_branch\t= 0;\n\t end\n       endcase // case (next_insn_opcode)\n     else\n       begin\n\t  next_insn_will_branch\t\t= 0;\n       end\n   always @(posedge clk )\n     if (rst)\n       jump_insn_in_decode <= 0;\n     else if (sleep)\n       jump_insn_in_decode <= 0;\n     else if (!jump_insn_in_decode & next_insn_will_branch & ibus_ack_i)\n       jump_insn_in_decode <= 1;\n     else\n       jump_insn_in_decode <= 0;\n   always @(posedge clk )\n     if (rst)\n       insn_buffer <= 0;\n     else if (execute_waiting_asserted & ibus_ack_i & !just_took_branch_addr)\n       insn_buffer <= ibus_dat_i;\n   always @(posedge clk )\n     if (rst)\n       insn_buffered <= 0;\n     else if (execute_waiting_asserted & ibus_ack_i & !just_took_branch_addr)\n       insn_buffered <= 1;\n     else if (execute_waiting_deasserted)\n       insn_buffered <= 0;\n     else if (fetch_take_exception_branch_i)\n       insn_buffered <= 0;\n     else if (long_stall)\n       insn_buffered <= 0;\n   always @(posedge clk )\n     if (rst)\n       push_buffered_jump_through_pipeline  <= 0;\n     else\n       push_buffered_jump_through_pipeline <= buffered_insn_is_jump &\n\t\t\t\t\t      execute_waiting_deasserted;\n   always @(posedge clk )\n     if (rst)\n       fetch_take_exception_branch_r <= 0;\n     else\n       fetch_take_exception_branch_r <= fetch_take_exception_branch_i;\n   always @(posedge clk )\n     if (rst)\n       sleep <= 1'b0;\n     else if (fetch_take_exception_branch_i)\n       sleep <= 1'b0;\n     else if (will_go_to_sleep)\n       sleep <= 1'b1;\n   assign will_go_to_sleep = ibus_dat_i==0 & padv_i & ibus_ack_i &\n\t\t\t     ibus_req_o & ((!jump_insn_in_decode &\n\t\t\t\t\t    !just_took_branch_addr) |\n\t\t\t\t\t   (insn_from_branch_on_input));\n   always @(posedge clk )\n     if (rst)\n       execute_waiting_asserted_r <= 0;\n     else\n       execute_waiting_asserted_r <= execute_waiting_asserted;\n   assign execute_waited_single_cycle =  execute_waiting_asserted_r &\n\t\t\t\t\t  !execute_waiting_i;\n   always @(posedge clk )\n     if (rst)\n       begin\n\t  just_waited_single_cycle <= 0;\n\t  just_waited_single_cycle_r <= 0;\n       end\n     else\n       begin\n\t  just_waited_single_cycle <= execute_waited_single_cycle;\n\t  just_waited_single_cycle_r <= just_waited_single_cycle;\n       end\n   always @(posedge clk )\n     if (rst)\n       padv_r <= 4'd0;\n     else\n       padv_r <= {padv_r[2:0],padv_i};\n   assign long_stall = {padv_r,padv_i}==5'b10000 && execute_waiting_i;\nendmodule // mor1kx_fetch_tcm_prontoespresso\n",
+    "new": "/* ****************************************************************************\n  SPDX-License-Identifier: CERN-OHL-W-2.0\n\n  Description: mor1kx pronto espresso fetch unit for TCM memories\n\n  This is the fetch unit for the pipeline, so begins at the reset address and,\n  in lock-step with the pipeline, provides the instructions according to the\n  program flow.\n\n  It is designed to interface to a single-cycle memory system (usually referred\n  to as a tightly-coupled memory, or TCM - a ROM or a RAM). As such, it\n  attempts to maximise throughput of the fetch stage to the pipeline.\n\n  It responds to branch/exception indications from the control stage and\n  delivers the appropriate instructions to the decode stage when the pipeline\n  is ready to advance.\n\n  It will go to \"sleep\" when it hits a jump-to-self instruction (0x00000000).\n\n  Assumptions:\n  Relies _heavily_ on being attached to a single-cycle memory.\n  The ibus_adr_o requests byte-addresses, ibus_req_o is analogous to a\n  read-enable signal, and the ibus_ack_i should be aligned with the read-data\n  coming back.\n\n  indicate ibus errors\n\n  Copyright (C) 2013 Authors\n\n  Author(s): Julius Baxter <juliusbaxter@gmail.com>\n\n***************************************************************************** */\n/* ****************************************************************************\n  SPDX-License-Identifier: CERN-OHL-W-2.0\n\n  Description: mor1kx defines\n\n  Copyright (C) 2012 Authors\n\n  Author(s): Julius Baxter <juliusbaxter@gmail.com>\n\n***************************************************************************** */\n/* ORBIS32 opcodes - top 6 bits */\n/*\n`define OR1K_OPCODE_SYS     {2'b00, 4'h8}\n`define OR1K_OPCODE_TRAP    {2'b00, 4'h8}\n`define OR1K_OPCODE_MSYNC   {2'b00, 4'h8}\n`define OR1K_OPCODE_PSYNC   {2'b00, 4'h8}\n`define OR1K_OPCODE_CSYNC   {2'b00, 4'h8}\n */\n/*\n`define OR1K_OPCODE_SLLI    {2'b10, 4'hE}\n`define OR1K_OPCODE_SRLI    {2'b10, 4'hE}\n`define OR1K_OPCODE_SRAI    {2'b10, 4'hE}\n`define OR1K_OPCODE_RORI    {2'b10, 4'hE}\n*/\n/*\n`define OR1K_OPCODE_SFEQI   {2'b10, 4'hF}\n`define OR1K_OPCODE_SFNEI   {2'b10, 4'hF}\n`define OR1K_OPCODE_SFGTUI  {2'b10, 4'hF}\n`define OR1K_OPCODE_SFGEUI  {2'b10, 4'hF}\n`define OR1K_OPCODE_SFLTUI  {2'b10, 4'hF}\n`define OR1K_OPCODE_SFLEUI  {2'b10, 4'hF}\n`define OR1K_OPCODE_SFGTSI  {2'b10, 4'hF}\n`define OR1K_OPCODE_SFGESI  {2'b10, 4'hF}\n`define OR1K_OPCODE_SFLTSI  {2'b10, 4'hF}\n`define OR1K_OPCODE_SFLESI  {2'b10, 4'hF}\n*/\n/*\n`define OR1K_OPCODE_ADD     {2'b11, 4'h8}\n`define OR1K_OPCODE_ADDC    {2'b11, 4'h8}\n`define OR1K_OPCODE_SUB     {2'b11, 4'h8}\n`define OR1K_OPCODE_AND     {2'b11, 4'h8}\n`define OR1K_OPCODE_OR      {2'b11, 4'h8}\n`define OR1K_OPCODE_XOR     {2'b11, 4'h8}\n`define OR1K_OPCODE_MUL     {2'b11, 4'h8}\n\n`define OR1K_OPCODE_SLL     {2'b11, 4'h8}\n`define OR1K_OPCODE_SRL     {2'b11, 4'h8}\n`define OR1K_OPCODE_SRA     {2'b11, 4'h8}\n`define OR1K_OPCODE_ROR     {2'b11, 4'h8}\n`define OR1K_OPCODE_DIV     {2'b11, 4'h8}\n`define OR1K_OPCODE_DIVU    {2'b11, 4'h8}\n`define OR1K_OPCODE_MULU    {2'b11, 4'h8}\n`define OR1K_OPCODE_EXTBS   {2'b11, 4'h8}\n`define OR1K_OPCODE_EXTHS   {2'b11, 4'h8}\n`define OR1K_OPCODE_EXTWS   {2'b11, 4'h8}\n`define OR1K_OPCODE_EXTBZ   {2'b11, 4'h8}\n`define OR1K_OPCODE_EXTHZ   {2'b11, 4'h8}\n`define OR1K_OPCODE_EXTWZ   {2'b11, 4'h8}\n`define OR1K_OPCODE_CMOV    {2'b11, 4'h8}\n`define OR1K_OPCODE_FF1     {2'b11, 4'h8}\n`define OR1K_OPCODE_FL1     {2'b11, 4'h8}\n*/\n/*\n`define OR1K_OPCODE_SFEQ    {2'b11, 4'h9}\n`define OR1K_OPCODE_SFNE    {2'b11, 4'h9}\n`define OR1K_OPCODE_SFGTU   {2'b11, 4'h9}\n`define OR1K_OPCODE_SFGEU   {2'b11, 4'h9}\n`define OR1K_OPCODE_SFLTU   {2'b11, 4'h9}\n`define OR1K_OPCODE_SFLEU   {2'b11, 4'h9}\n`define OR1K_OPCODE_SFGTS   {2'b11, 4'h9}\n`define OR1K_OPCODE_SFGES   {2'b11, 4'h9}\n`define OR1K_OPCODE_SFLTS   {2'b11, 4'h9}\n`define OR1K_OPCODE_SFLES   {2'b11, 4'h9}\n*/\n//\n// ORFPX32 opcodes\n//\n// FP OPs\n// MSbit indicates FPU operation valid\n// Select bits for Ordered/Unordered comparison\n// Unordered comparison bit\n// FP instruction is double precision if bit 4 is set. We're a 32-bit \n// implementation thus do not support double precision FP \n// FP Arithmetic OPCs\n// FP Ordered Comparison OPCs\n// FP Unordered Comparison OPCs\n//\n// OR1K SPR defines\n//\n/* ****************************************************************************\n  SPDX-License-Identifier: CERN-OHL-W-2.0\n\n  Description: SPR definitions\n\n  Copyright (C) 2012 Authors\n\n  Author(s): Julius Baxter <juliusbaxter@gmail.com>\n\n***************************************************************************** */\n//\n// Addresses\n//\n//\n// Register bit defines\n//\n// Supervision Register\n// Version register - DEPRECATED\n// Unit Present register\n// CPU Configuration register\n// Version register 2 (new with OR1K 1.0)\n// Architecture Version register\n// Exception Vector Base Address register\n// Arithmetic Exception Control register\n// Arithmetic Exception Status register\n// Tick timer registers\n// Tick timer mode values\n// Data Cache Configuration register\n// Instruction Cache Configuration register\n// Data MMU Configuration register\n// Instruction MMU Configuration register\n// Debug Mode Register 1\n// Debug Stop Register\n// FPCSR bits\n// FPCSR sizes of fields\n// FPCSR flags\n// FPCSR reset value\n// FPCSR extention: maskable FPU flags.\n// -vvvv- uncomment the next line to switch the extention on -vvvv-\n//`define OR1K_FPCSR_MASK_FLAGS\n// bits\n// bus select\n// reset value.\n// PCU PCMR bits\n// Implementation-specific SPR defines\n/* Exception addresses */\n// Whether we'll allow things using AYNC reset to have it:\n//`define OR_ASYNC_RST or posedge rst\n// Implementation version defines\n// mor1kx breaks up the VR2 version register to be 3 8-bit fields\n// MSB is major version, middle byte is minor version number\n// and final byte is the pipeline identifier.\n// mor1kx implementation-specific register definitions\nmodule mor1kx_fetch_tcm_prontoespresso\n  (/*AUTOARG*/\n   // Outputs\n   ibus_adr_o, ibus_req_o, decode_insn_o, fetched_pc_o, fetch_ready_o,\n   fetch_rfa_adr_o, fetch_rfb_adr_o, fetch_rf_re_o, pc_fetch_next_o,\n   decode_except_ibus_err_o, fetch_sleep_o,\n   // Inputs\n   clk, rst, ibus_err_i, ibus_ack_i, ibus_dat_i, padv_i,\n   branch_occur_i, branch_dest_i, du_restart_i, du_restart_pc_i,\n   fetch_take_exception_branch_i, execute_waiting_i, du_stall_i,\n   stepping_i, flag_i, flag_clear_i, flag_set_i\n   );\n   parameter OPTION_OPERAND_WIDTH = 32;\n   parameter OPTION_RF_ADDR_WIDTH = 5;\n   parameter OPTION_RESET_PC = {{(OPTION_OPERAND_WIDTH-13){1'b0}},\n\t\t\t\t5'h01,8'd0};\n   input clk, rst;\n   // interface to ibus\n   output [OPTION_OPERAND_WIDTH-1:0] ibus_adr_o;\n   output \t\t\t     ibus_req_o;\n   input \t\t\t     ibus_err_i;\n   input \t\t\t     ibus_ack_i;\n   input [32-1:0]      ibus_dat_i;\n   // pipeline control input\n   input \t\t\t      padv_i;\n   // interface to decode unit\n   output reg [32-1:0]  decode_insn_o;\n   // PC of the current instruction, SPR_PPC basically\n   output reg [OPTION_OPERAND_WIDTH-1:0] fetched_pc_o;\n   // Indication to pipeline control that the fetch stage is ready\n   output     \t\t\t\t fetch_ready_o;\n   // Signals going to register file to do the read access as we\n   // register the instruction out to the decode stage\n   output [OPTION_RF_ADDR_WIDTH-1:0] \t fetch_rfa_adr_o;\n   output [OPTION_RF_ADDR_WIDTH-1:0] \t fetch_rfb_adr_o;\n   output \t\t\t\t fetch_rf_re_o;\n   // Signal back to the control which pc we're goint to\n   // deliver next\n   output [OPTION_OPERAND_WIDTH-1:0] \t pc_fetch_next_o;\n   // branch/jump indication\n   input \t\t\t\t  branch_occur_i;\n   input [OPTION_OPERAND_WIDTH-1:0] \t  branch_dest_i;\n   // restart signals from debug unit\n   input \t\t\t\t  du_restart_i;\n   input [OPTION_OPERAND_WIDTH-1:0] \t  du_restart_pc_i;\n   input \t\t\t\t  fetch_take_exception_branch_i;\n   input \t\t\t\t  execute_waiting_i;\n   // CPU is stalled\n   input \t\t\t\t  du_stall_i;\n   // We're single stepping - this should cause us to fetch only a single insn\n   input \t\t\t\t  stepping_i;\n   // Flag status information\n   input \t\t\t\t  flag_i, flag_clear_i, flag_set_i;\n   // instruction ibus error indication out\n   output reg \t\t\t\t  decode_except_ibus_err_o;\n   // fetch sleep mode enabled (due to jump-to-self instruction\n   output \t\t\t\t  fetch_sleep_o;\n   reg [OPTION_OPERAND_WIDTH-1:0] \t  current_bus_pc;\n   wire [OPTION_OPERAND_WIDTH-1:0] \t  next_bus_pc;\n   reg [OPTION_OPERAND_WIDTH-1:0] \t  insn_buffer;\n   wire \t\t\t\t  first_bus_req_cycle;\n   reg \t\t\t\t\t  addr_pipelined;\n   reg \t\t\t\t\t  bus_req, bus_req_r;\n   wire [6-1:0] \t  next_insn_opcode;\n   reg \t\t\t\t\t  next_insn_will_branch;\n   reg \t\t\t\t\t  jump_insn_in_decode;\n   reg \t\t\t\t\t  just_took_branch_addr;\n   wire \t\t\t\t  taking_branch_addr;\n   reg \t\t\t\t\t  insn_from_branch_on_input;\n   reg \t\t\t\t\t  insn_from_branch_in_pipeline;\n   reg \t\t\t\t\t  execute_waiting_r;\n   wire\t\t\t\t\t  execute_waiting_deasserted;\n   wire\t\t\t\t\t  execute_waiting_asserted;\n   reg \t\t\t\t\t  execute_waiting_asserted_r;\n   wire \t\t\t\t  execute_waited_single_cycle;\n   reg      \t\t\t\t  just_waited_single_cycle;\n   reg      \t\t\t\t  just_waited_single_cycle_r;\n   reg \t\t\t\t\t  insn_buffered;\n   wire \t\t\t\t  buffered_insn_is_jump;\n   reg \t\t\t\t\t  push_buffered_jump_through_pipeline;\n   wire \t\t\t\t  will_go_to_sleep;\n   reg \t\t\t\t\t  sleep;\n   reg \t\t\t\t\t  fetch_take_exception_branch_r;\n   reg [3:0] \t\t\t\t  padv_r;\n   wire \t\t\t\t  long_stall;\n   assign next_bus_pc = current_bus_pc + 4;\n   assign ibus_adr_o = ~(addr_pipelined ? next_bus_pc : current_bus_pc);\n   assign pc_fetch_next_o = ibus_adr_o;\n   assign ibus_req_o = bus_req & !(stepping_i & ibus_ack_i)  |\n\t\t       (execute_waiting_deasserted &\n\t\t\t!(insn_buffered & next_insn_will_branch)) |\n\t\t       fetch_take_exception_branch_r;\n   // Signal rising edge on bus request signal\n   assign first_bus_req_cycle = ibus_req_o & !bus_req_r;\n   assign taking_branch_addr = (branch_occur_i & padv_i) |\n\t\t\t       fetch_take_exception_branch_i;\n   assign buffered_insn_is_jump = insn_buffered & next_insn_will_branch;\n   always @(posedge clk )\n     if (rst)\n       begin\n\t  current_bus_pc\t\t<= OPTION_RESET_PC;\n\t  just_took_branch_addr         <= 0;\n       end\n     else if (du_restart_i)\n       begin\n\t  current_bus_pc <= du_restart_pc_i;\n\t  just_took_branch_addr         <= 0;\n       end\n     else if (fetch_take_exception_branch_i)\n       begin\n\t  current_bus_pc <= branch_dest_i;\n\t  just_took_branch_addr         <= 1;\n       end\n     else if (branch_occur_i & padv_i)\n       begin\n\t  current_bus_pc <= branch_dest_i;\n\t  just_took_branch_addr         <= 1;\n       end\n     else if (ibus_ack_i & (padv_i | (just_waited_single_cycle_r &&\n\t\t\t\t      !({padv_r[0],padv_i}==2'b00))) &\n\t      !execute_waited_single_cycle & !stepping_i)\n       begin\n\t  current_bus_pc <= next_bus_pc;\n\t  just_took_branch_addr         <= 0;\n       end\n     else if (execute_waiting_asserted & ibus_ack_i & !just_took_branch_addr)\n       begin\n\t  current_bus_pc <= next_bus_pc;\n       end\n     else if (just_took_branch_addr)\n       begin\n\t  just_took_branch_addr <= 0;\n       end\n     else if (long_stall)\n       begin\n\t  // Long wait - this is a work around for an annoying bug which\n\t  // I can't solve any other way!\n\t  current_bus_pc <= fetched_pc_o + 4;\n       end\n   // BIG assumptions here - that the read only takes a single cycle!!\n   always @(posedge clk )\n     if (rst)\n       begin\n\t  insn_from_branch_on_input <= 0;\n\t  insn_from_branch_in_pipeline <= 0;\n       end\n     else\n       begin\n\t  insn_from_branch_on_input <= just_took_branch_addr;\n\t  insn_from_branch_in_pipeline <= insn_from_branch_on_input;\n       end\n   always @(posedge clk )\n     if (rst)\n       bus_req <= 1'b0;\n     else if (stepping_i & ibus_ack_i)\n       // Deassert on ack of stepping\n       bus_req <= 1'b0;\n     else if (du_stall_i)\n       bus_req <= 1'b0;\n     else if (ibus_err_i | decode_except_ibus_err_o)\n       bus_req <= 1'b0;\n     else if (sleep)\n       bus_req <= 1'b0;\n     else if (execute_waiting_i)\n       bus_req <= 1'b0;\n     else if (buffered_insn_is_jump)\n       bus_req <= 1'b0;\n     else\n       bus_req <= 1'b1;\n   always @(posedge clk )\n     if (rst)\n       bus_req_r <= 0;\n     else\n       bus_req_r <= ibus_req_o;\n   always @(posedge clk )\n     if (rst)\n       addr_pipelined <= 0;\n     else if (ibus_err_i | decode_except_ibus_err_o |\n\t      fetch_take_exception_branch_i)\n       addr_pipelined <= 0;\n     else if (first_bus_req_cycle)\n       addr_pipelined <= 1;\n     else if (taking_branch_addr)\n       addr_pipelined <= 0;\n     else if (just_took_branch_addr)\n       addr_pipelined <= 1;\n     else if (just_waited_single_cycle)\n       addr_pipelined <= 1;\n     else if (!bus_req)\n       addr_pipelined <= 0;\n   always @(posedge clk )\n     if (rst)\n       begin\n\t  decode_insn_o <= {{2'b00, 4'h5},26'd0};\n\t  fetched_pc_o  <= 0;\n       end\n     else if (sleep | (du_stall_i & !execute_waiting_i))\n       begin\n\t  decode_insn_o <= {{2'b00, 4'h5},26'd0};\n       end\n     else if (fetch_take_exception_branch_i & !du_stall_i)\n       begin\n\t  decode_insn_o <= {{2'b00, 4'h5},26'd0};\n       end\n     else if ((padv_i | stepping_i) & ibus_ack_i & (ibus_req_o | stepping_i) &\n\t      ((!jump_insn_in_decode & !just_took_branch_addr) |\n\t       (insn_from_branch_on_input))\n\t      & !(execute_waited_single_cycle | just_waited_single_cycle))\n       begin\n\t  decode_insn_o <= ibus_dat_i;\n\t  fetched_pc_o  <= current_bus_pc;\n       end\n     else if (just_waited_single_cycle_r & !execute_waiting_i)\n       begin\n\t  decode_insn_o <= ibus_dat_i;\n\t  fetched_pc_o  <= current_bus_pc;\n       end\n     else if (execute_waiting_deasserted & insn_buffered)\n       begin\n\t  decode_insn_o <= insn_buffer;\n\t  fetched_pc_o  <= fetched_pc_o + 4;\n       end\n     else if ((jump_insn_in_decode | branch_occur_i) & padv_i)\n       // About to jump - remove this instruction from the pipeline\n       decode_insn_o <= {{2'b00, 4'h5},26'd0};\n     else if (fetch_take_exception_branch_i)\n       decode_insn_o <= {{2'b00, 4'h5},26'd0};\n     else if (push_buffered_jump_through_pipeline)\n       decode_insn_o <= {{2'b00, 4'h5},26'd0};\n   reg fetch_ready_r;\n   always @(posedge clk )\n     if (rst)\n       fetch_ready_r <= 0;\n     else\n       fetch_ready_r <= fetch_ready_o;\n   assign fetch_ready_o = (ibus_ack_i | insn_buffered ) &\n\t\t\t  !(just_took_branch_addr) &\n\t\t\t  !(just_waited_single_cycle) &\n\t\t\t  !du_stall_i |\n\t\t\t  push_buffered_jump_through_pipeline ;\n   always @(posedge clk )\n     if (rst)\n       decode_except_ibus_err_o <= 0;\n     else if ((padv_i | fetch_take_exception_branch_i) &\n\t      branch_occur_i | du_stall_i)\n       decode_except_ibus_err_o <= 0;\n     else if (bus_req)\n       decode_except_ibus_err_o <= ibus_err_i;\n   assign fetch_sleep_o = sleep;\n   always @(posedge clk )\n     if (rst)\n       execute_waiting_r <= 0;\n     else\n       execute_waiting_r <= execute_waiting_i;\n   assign execute_waiting_deasserted = !execute_waiting_i & execute_waiting_r;\n   assign execute_waiting_asserted = execute_waiting_i & !execute_waiting_r;\n   // Register file control\n   assign fetch_rfa_adr_o\t= insn_buffered ? insn_buffer[20:16] :\n\t\t\t\t  ibus_dat_i[20:16];\n   assign fetch_rfb_adr_o\t= insn_buffered ? insn_buffer[15:11] :\n\t\t\t\t  ibus_dat_i[15:11];\n   assign fetch_rf_re_o\t\t= (ibus_ack_i | execute_waiting_deasserted) &\n\t\t\t\t  (padv_i | stepping_i);\n   // Pick out opcode of next instruction to go to decode stage\n   assign next_insn_opcode      = insn_buffered ?\n\t\t\t\t  insn_buffer[31:26] :\n\t\t\t\t  ibus_dat_i[31:26];\n   always @*\n     if ((ibus_ack_i & !just_took_branch_addr) | insn_buffered)\n       case (next_insn_opcode)\n\t {2'b00, 4'h0},\n\t {2'b00, 4'h1}: begin\n\t    next_insn_will_branch\t= 1;\n\t end\n\t {2'b01, 4'h1},\n\t   {2'b01, 4'h2}: begin\n\t      next_insn_will_branch\t= 1;\n\t   end\n\t {2'b00, 4'h3}: begin\n\t    next_insn_will_branch\t= !(flag_i | flag_set_i) | flag_clear_i;\n\t end\n\t {2'b00, 4'h4}: begin\n\t    next_insn_will_branch\t= !(!flag_i | flag_clear_i) |flag_set_i;\n\t end\n\t {2'b00, 4'h8},\n\t   {2'b00, 4'h9}: begin\n\t      next_insn_will_branch\t= 1;\n\t   end\n\t default: begin\n\t    next_insn_will_branch\t= 0;\n\t end\n       endcase // case (next_insn_opcode)\n     else\n       begin\n\t  next_insn_will_branch\t\t= 0;\n       end\n   always @(posedge clk )\n     if (rst)\n       jump_insn_in_decode <= 0;\n     else if (sleep)\n       jump_insn_in_decode <= 0;\n     else if (!jump_insn_in_decode & next_insn_will_branch & ibus_ack_i)\n       jump_insn_in_decode <= 1;\n     else\n       jump_insn_in_decode <= 0;\n   always @(posedge clk )\n     if (rst)\n       insn_buffer <= 0;\n     else if (execute_waiting_asserted & ibus_ack_i & !just_took_branch_addr)\n       insn_buffer <= ibus_dat_i;\n   always @(posedge clk )\n     if (rst)\n       insn_buffered <= 0;\n     else if (execute_waiting_asserted & ibus_ack_i & !just_took_branch_addr)\n       insn_buffered <= 1;\n     else if (execute_waiting_deasserted)\n       insn_buffered <= 0;\n     else if (fetch_take_exception_branch_i)\n       insn_buffered <= 0;\n     else if (long_stall)\n       insn_buffered <= 0;\n   always @(posedge clk )\n     if (rst)\n       push_buffered_jump_through_pipeline  <= 0;\n     else\n       push_buffered_jump_through_pipeline <= buffered_insn_is_jump &\n\t\t\t\t\t      execute_waiting_deasserted;\n   always @(posedge clk )\n     if (rst)\n       fetch_take_exception_branch_r <= 0;\n     else\n       fetch_take_exception_branch_r <= fetch_take_exception_branch_i;\n   always @(posedge clk )\n     if (rst)\n       sleep <= 1'b0;\n     else if (fetch_take_exception_branch_i)\n       sleep <= 1'b0;\n     else if (will_go_to_sleep)\n       sleep <= 1'b1;\n   assign will_go_to_sleep = ibus_dat_i==0 & padv_i & ibus_ack_i &\n\t\t\t     ibus_req_o & ((!jump_insn_in_decode &\n\t\t\t\t\t    !just_took_branch_addr) |\n\t\t\t\t\t   (insn_from_branch_on_input));\n   always @(posedge clk )\n     if (rst)\n       execute_waiting_asserted_r <= 0;\n     else\n       execute_waiting_asserted_r <= execute_waiting_asserted;\n   assign execute_waited_single_cycle =  execute_waiting_asserted_r &\n\t\t\t\t\t  !execute_waiting_i;\n   always @(posedge clk )\n     if (rst)\n       begin\n\t  just_waited_single_cycle <= 0;\n\t  just_waited_single_cycle_r <= 0;\n       end\n     else\n       begin\n\t  just_waited_single_cycle <= execute_waited_single_cycle;\n\t  just_waited_single_cycle_r <= just_waited_single_cycle;\n       end\n   always @(posedge clk )\n     if (rst)\n       padv_r <= 4'd0;\n     else\n       padv_r <= {padv_r[2:0],padv_i};\n   assign long_stall = {padv_r,padv_i}==5'b10000 && execute_waiting_i;\nendmodule // mor1kx_fetch_tcm_prontoespresso\n",
+    "method": "single_output_assignment_rhs_by_syntax_byte_range",
+    "rhs_byte_start": 9350,
+    "rhs_byte_end": 9395,
+    "original_source_sha256": "f387082f6c653cba77bf7dc3422b290945d3ece3054bd85d09980a5b07002bbf",
+    "mutated_source_sha256": "5008df5b20e3a6cccbc19b96149b24c8fa8dc2294d9e6e2c61272ebddcb1eaed"
+  },
+  "output_bits": 143,
+  "event_contract": {
+    "profile": "complete_event_transition_sec_v1",
+    "source_state_bits": 147,
+    "source_known_initial_bits": 0,
+    "reset_assumptions": [],
+    "clock_constraints": [],
+    "timing": "clk2fflogic negative hold-time global input-change model"
+  },
+  "scope": {
+    "hardware": "Every output, default parameter and packed/unpacked port range of the frozen top",
+    "inputs": "All defined source inputs, including arbitrary clock and reset changes; no reset prefix or frequency relationship",
+    "state": "Complete source/event state bijection; identical known initialization and shared unknown source initialization; no extra unknown history",
+    "proof": "Initialization correspondence plus definedness, all-output equality and every next-state bit for all symbolic current states; failed cut theorems hold unless intact-machine BMC finds an output counterexample",
+    "native": "JasperGold independently proves the intact compiled event machines; source/event frontend is shared, all known initialization is round-trip checked, bitwise muxes use the four-state-verified scalar bridge",
+    "submission": "Actual submitted RTL; task instructions, stage protocol and edit scoring remain separate"
+  },
+  "control_evidence": {
+    "both_tools_control_pairs_verified": true,
+    "complete_event_transition_reviewed": true,
+    "closed_scope_audit": {
+      "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task21_task31_event_reserves_paid_scoring_20261202_v1/2.1/scope/2.1-00008/result.json",
+      "sha256": "33a7d7a351055fb1934ac6e3923ace7c2ed95f408d5ecbdbc30948292ccc6cab"
+    },
+    "archive_reuse_approval": {
+      "path": "/home/jwangjw/project_3rd/ICLR-RTL-BenchLS/release/open_source_prep/dual_verification_20261007/current_source_replenishment_triage_20261112_v1/task21_task31_event_reserve_jaspergold_plan_20261202_v1/archive_reuse_approval.json",
+      "sha256": "23ab85d36bfbb6f78249ee573b665fa2e13119fd9c04def983a4bd295452e17f"
+    }
+  },
+  "files": {
+    "artifacts.py": {
+      "sha256": "5737a128d474a8d0ba0b24acfcdf3c52a870b57c4a9517e990a0c899312e2777",
+      "size": 13141
+    },
+    "control_reference.sv": {
+      "sha256": "f387082f6c653cba77bf7dc3422b290945d3ece3054bd85d09980a5b07002bbf",
+      "size": 18405
+    },
+    "issue_edits.py": {
+      "sha256": "3df45de669be25a9fe0be1870080d539d162ddd6b141d0d179f64a2337623eab",
+      "size": 8325
+    },
+    "issue_preservation.py": {
+      "sha256": "ed3aa6d76bce1ec86274b851ee270d2d35be002304929e20ea72aac532bb0d37",
+      "size": 25001
+    },
+    "module_event.py": {
+      "sha256": "fcfd94e7f1da2755ee9e0ad2b5d20b385409dad9a282c30eac71060607759972",
+      "size": 7077
+    },
+    "module_formal.py": {
+      "sha256": "574dc82fd9b2cba493b1700e503edad6f5e4bf8084fb833d7733a92b80cb8033",
+      "size": 16314
+    },
+    "module_observable.py": {
+      "sha256": "72a2a8816811be404f6bca7771261f8692b2a9a88a4a22f717deef6aa14fdda9",
+      "size": 9619
+    },
+    "module_refinement.py": {
+      "sha256": "6287868b428408e28fd97411bec1d85141c261e605aeb7b9b02efb5c3a585190",
+      "size": 11082
+    },
+    "module_sequential.py": {
+      "sha256": "1d5aab183ca16e581d10535f7b2a2b6ab5b5ba8ad38f588b50d712cd8d21a926",
+      "size": 10633
+    },
+    "reference.v": {
+      "sha256": "762756a437a0f9af53b730e83009288edd09f5358d2ff1c020bf65be149a8be2",
+      "size": 18981
+    },
+    "calibration_fault.v": {
+      "sha256": "707e4fd621db5e62c839c749e97a2411c7872618059c3c4cb32f1cdc6c85da25",
+      "size": 18984
+    },
+    "closed_event_proof.py": {
+      "sha256": "232cad628a79c66990f37c9cde5ea92fb1bcbd3c66b3d6a89c6a78db1b618ee6",
+      "size": 3655
+    },
+    "formal_support/check_sequential_startup.py": {
+      "sha256": "3d3326bd45ec8afe2c6924677f5a592c7a950e23b5234ad736bd86510d5d1307",
+      "size": 3672
+    },
+    "formal_support/commercial_log_classifier.py": {
+      "sha256": "56a44f39f6dc035b043b4fbc7ef5777492fe1d88fe83d927201b52de9cde8e2e",
+      "size": 2291
+    },
+    "formal_support/native_initial_literals.py": {
+      "sha256": "1b4ba47ce78abdb337a88ef16ebe0f1f841a5ad21cc10ad045f598c3e8591e64",
+      "size": 874
+    },
+    "formal_support/replay_event_transition_native.py": {
+      "sha256": "e0d19cfe2b573e280a5887a52de7804c67da6d6cb1cc3936c043278bf807b3f6",
+      "size": 3658
+    },
+    "formal_support/replay_unconstrained_event_native.py": {
+      "sha256": "4634f53da014c79a6fcfb64197f8733edf27023e4c06e70d516fde39ce43e115",
+      "size": 9422
+    },
+    "formal_support/run_checked_sec.py": {
+      "sha256": "875ec2745364a949378782f1a5afaffa6cec1f95ebdb998b78fd7e280bb9a2af",
+      "size": 3551
+    },
+    "formal_support/run_event_sec.py": {
+      "sha256": "41ae08edd657fab7af496cbd2749ce0945befb8d57c76beb9e3da6d107051cee",
+      "size": 7041
+    },
+    "formal_support/run_event_transition_sec.py": {
+      "sha256": "7ccb01594f04bc2d530788adc35f1cb6b9e1e3ac217e5af7a9607725f396563e",
+      "size": 15189
+    },
+    "formal_support/run_reset_sec.py": {
+      "sha256": "a669bfb9410e1f5f53e24001055827028db0bd47154af6ce313185b7d3733ad6",
+      "size": 9224
+    },
+    "formal_support/run_state_correspondence_sec.py": {
+      "sha256": "1b36664e372287adb8ce7c9d19b1a6bdbc1a3e16a06218527787b29287f5d0e0",
+      "size": 13881
+    },
+    "formal_support/run_unconstrained_event_sec.py": {
+      "sha256": "2b8773b901e9c6647c17395b46d0a1a48db1387354b5e34de22d3d0233fd0bfe",
+      "size": 13558
+    },
+    "formal_support/sec_output_coverage.py": {
+      "sha256": "537e71a40e37569f71ff8de08edc64d004030ecba4cdfeb0098786d05903e9f0",
+      "size": 2545
+    },
+    "formal_support/validate_native_state_domain.py": {
+      "sha256": "1c42eb517ec617444aa4c75b4fb05d130e17e660afacdf1f67ae3ff5e25bb9ac",
+      "size": 2201
+    },
+    "licensed/152828ea1bca751dec417c68895ce4c6cfea1338e94c817a16ad90cfd8631134/receipt.json": {
+      "sha256": "73d9190c78fe0c5eba8089deeb71c073543cdffe8fb86defbfa955b1630187ba",
+      "size": 2712
+    },
+    "licensed/152828ea1bca751dec417c68895ce4c6cfea1338e94c817a16ad90cfd8631134/proof.tcl": {
+      "sha256": "2d0aab6f1bd09286f4a5e7c4e11f1c5f1a95993ee291b1393ed1ce5a721c76ca",
+      "size": 5865
+    },
+    "licensed/152828ea1bca751dec417c68895ce4c6cfea1338e94c817a16ad90cfd8631134/transcript.log": {
+      "sha256": "bcbd558d8aa9cfa43c45f98e2638e051a8515800f1d17bda26e55fec679a0b79",
+      "size": 21221
+    },
+    "licensed/152828ea1bca751dec417c68895ce4c6cfea1338e94c817a16ad90cfd8631134/closure.json": {
+      "sha256": "4253c1b05fe3642a6485147979c9d4b20f9ca3adb7190836f49375f991c9428d",
+      "size": 852
+    },
+    "licensed/27331fad137148f27526948e8c954348fe5ba3c6d2cb3bf70a0554812d969be0/receipt.json": {
+      "sha256": "61cbd5df9bb7e568a854e274a94f858477342ef30d1db2d9f6f50ad9cf470bee",
+      "size": 2759
+    },
+    "licensed/27331fad137148f27526948e8c954348fe5ba3c6d2cb3bf70a0554812d969be0/proof.tcl": {
+      "sha256": "5bab032a706c39032eeebfa65820f7b21136298020c73395e519c77dfa9e8d01",
+      "size": 5866
+    },
+    "licensed/27331fad137148f27526948e8c954348fe5ba3c6d2cb3bf70a0554812d969be0/transcript.log": {
+      "sha256": "0831ea3c373b7636c0763ffc6145e842dc2da9311eb2368f69cc19471915762e",
+      "size": 21586
+    },
+    "licensed/27331fad137148f27526948e8c954348fe5ba3c6d2cb3bf70a0554812d969be0/inactivity.json": {
+      "sha256": "4b1c173d010354ee171be948bc76b9ab3e0988c973477e4062bf8ce68563d9da",
+      "size": 1827
+    }
+  },
+  "native_initializer_contract": {
+    "change": "Convert exact unsigned decimal register literals to equal-width binary literals",
+    "binary_and_unknown_masks": "Preserved verbatim; existing native readback checks retained",
+    "source_edits": [],
+    "initialization_changes": [],
+    "proof_assumptions_added": [],
+    "parent_manifest_sha256": "639433faeb2d7a05d870ae46518ce434b451026c2c7dc06fdae068ed7c569497"
+  },
+  "reachable_counterexample_contract": {
+    "depths": [
+      3,
+      9,
+      17,
+      33
+    ],
+    "equivalence": "complete_initialized_event_transition_theorem",
+    "non_equivalence": "reachable_initialized_output_counterexample",
+    "exhausted_search": "hold"
+  },
+  "source_adapter": "functional_module_completion_v1",
+  "explicit_calibration_source": "calibration_fault.v",
+  "closed_event_proofs": {
+    "152828ea1bca751dec417c68895ce4c6cfea1338e94c817a16ad90cfd8631134": {
+      "receipt.json": "73d9190c78fe0c5eba8089deeb71c073543cdffe8fb86defbfa955b1630187ba",
+      "proof.tcl": "2d0aab6f1bd09286f4a5e7c4e11f1c5f1a95993ee291b1393ed1ce5a721c76ca",
+      "transcript.log": "bcbd558d8aa9cfa43c45f98e2638e051a8515800f1d17bda26e55fec679a0b79",
+      "closure.json": "4253c1b05fe3642a6485147979c9d4b20f9ca3adb7190836f49375f991c9428d",
+      "verdict": "non_equivalent",
+      "closure_evidence": "original_receipt"
+    },
+    "27331fad137148f27526948e8c954348fe5ba3c6d2cb3bf70a0554812d969be0": {
+      "receipt.json": "61cbd5df9bb7e568a854e274a94f858477342ef30d1db2d9f6f50ad9cf470bee",
+      "proof.tcl": "5bab032a706c39032eeebfa65820f7b21136298020c73395e519c77dfa9e8d01",
+      "transcript.log": "0831ea3c373b7636c0763ffc6145e842dc2da9311eb2368f69cc19471915762e",
+      "inactivity.json": "4b1c173d010354ee171be948bc76b9ab3e0988c973477e4062bf8ce68563d9da",
+      "verdict": "equivalent",
+      "closure_evidence": "approved_read_only_check",
+      "observed_identities": 36
+    }
+  }
+}
