@@ -14,7 +14,7 @@ ICLayout-Bench、PDAgent PlaceReasoner 16 題。
 | 上游 | 我們 | 上游現況 | 動作 |
 |---|---|---|---|
 | **RTLLM** (hkust-zhiyao, MIT, 248★) | 40 題(v1.x) | **v2.1**(2026-08):50 題 + 分類 + TB/描述修正 | **追新**:40→50,v2.1 修正重錄 |
-| **CVDP** (NVlabs, Apache-2.0, 277★) | 268 題 | **v1.2.2**(活躍,2026-12 push);HF dataset v1.1.0;被 Si2 LLM Benchmarking Coalition 採用 | **追新**:對照上游全集,擴收 + 基建對齊 |
+| **CVDP** (NVlabs, Apache-2.0, 277★) | 268 題 | **v1.2.2**(活躍,2026-12 push);HF dataset v1.1.0;被 Si2 LLM Benchmarking Coalition 採用 | **追新**:對照上游全集,擴收 + 基建對齊 | **2026-12-20 分集判定**(v1.1.0 共 7 個分集):已收 nonagentic_code_generation_no_commercial(302 → 268);擴收中 = agentic_code_generation_no_commercial(92)+ agentic_heavy_code_generation_no_commercial(75;官方 harness 用開源模擬器);**不收** = commercial 三個分集(官方 harness 指定 `xrun`,離線無商用工具;nonagentic 187 / agentic 68 / heavy 25)、nonagentic_code_comprehension(123;無 harness,純問答)。⚠ **上游未釋出任何參考解**(agentic 的 `patch`、各分集的 `response` 全空)→ 全系列都做不了「官方解必 PASS」正控,驗證深度 = 初步驗證(harness 可跑 + 起始 / 空交付必 FAIL)|
 
 ## 2. 候選清單(授權初判;⚠ = 收錄前必細查授權條款)
 
