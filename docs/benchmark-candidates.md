@@ -22,15 +22,14 @@ ICLayout-Bench、PDAgent PlaceReasoner 16 題。
 
 | 候選 | stars | license | 面 | 為什麼收 |
 |---|---|---|---|---|
-| **VerilogEval** (NVlabs) | 505 | ⚠ NOASSERTION(細查) | RTL gen(module/spec-to-RTL) | RTL gen 事實標準;與 RTLLM/CVDP 互補 |
+| **VerilogEval** (NVlabs) | 505 | **MIT**(2026-12-20 已驗:LICENSE 檔實質 MIT,API NOASSERTION 誤報) | RTL gen(module/spec-to-RTL) | RTL gen 事實標準;與 RTLLM/CVDP 互補 |
 | **RTL-Repo** (AUCOHL) | 35 | Apache-2.0 | repo 級多檔 RTL | 唯一 repo-context 面(我們全是單檔題) |
 | **CorrectBench** (AutoBench) | 45 | MIT | testbench 生成互評 | verification 生成面 + 既有 harness 好接 |
-| **FVEval** (NVlabs) | 47 | ⚠ NOASSERTION | formal property 推理 | 我們有 sby — formal 面離線可跑 |
-| **VeriThoughts** (wilyub) | 25 | ⚠ 無 license 檔(細查;NeurIPS 2025) | reasoning + **formal 驗證判分** | 判分用 formal = 比 simulation 強;repo 找到就細查 |
+| **FVEval** (NVlabs) | 47 | **Apache-2.0**(2026-12-20 已驗:SPDX 標頭在檔內) | formal property 推理 | 我們有 sby — formal 面離線可跑 |
 | **HLS-Eval** (sharc-lab) | 30 | AGPL-3.0(全文 vendor 可合規,標注出處) | **HLS**(C→RTL,94 題) | 我們有完整 XLS/verilator 面,HLS 面空白 |
 | **FloorSet** (IntelLabs) | 122 | Apache-2.0(archived=停更,靜態資料無妨) | **floorplan 資料** | PD 面資料,接 OpenROAD 工具鏈 |
 | **OpenRTLSet** (UIUC-ChenLab) | 15 | Apache-2.0 | RTL 資料集(規模面) | 資料集補充,低星但 license 乾淨 |
-| **razavi-bench** (Arcadia-1) | 120 | ⚠ NOASSERTION(細查) | analog reasoning | analog 面 + 高星;我們有 ngspice |
+| **razavi-bench** (Arcadia-1) | 120 | ⚠ **自訂分層條款**(code/benchmark/third-party 分層權限,2026-12-20 已驗) | analog reasoning | analog 面 + 高星;收錄前細讀資料層條款 |
 | **NetlistBench** (WoshiMayou) | 2 | ⚠ NOASSERTION | SPICE netlist 可靠性 | 低星但精準補 netlist 面;量小收錄快 |
 
 ### 2.2 觀察級(論文存在、repo 未開源或找不到)
@@ -43,6 +42,7 @@ SHARP(SystemC HLS)、GoGoTB、CLOSER-Bench、PostEDA-Bench、Agentic DRC Benchma
 ### 2.3 待授權 / 拒收留痕
 
 - TicTacBench(既有決定:無 LICENSE 待官方聲明)
+- VeriThoughts(25★,NeurIPS 2025,repo **無 LICENSE 檔** — 預設拒收;formal-判分面可惜,可聯繫作者問授權)
 - assertion_data_for_LLM(32★,**無 license** — 預設拒收,除非拿到授權)
 - HardSecBench / SafeGenBench:paper 級,repo/license 待查
 
