@@ -154,6 +154,18 @@ while read -r name url commit; do
         ext_skip=$((ext_skip+1))
         continue
     fi
+    # 未初始化的 submodule(空目錄、或只有 .git 指標檔):必須 SKIP。不能用 rev-parse 失敗
+    # 判 — `git -C <空目錄>` 會往上找到外層 repo,回傳的是工作樹自己的 HEAD,拿去比 pin
+    # 必不等 → 報成「mirror ≠ pin,請更新 pin」的錯誤紅字(照做會把 pin 改壞)。
+    # 判據 = 該目錄自己的 toplevel(無 tar 形態的 MANIFEST.sha256 時)
+    if [ ! -f "$d/MANIFEST.sha256" ]; then
+        top=$(git -C "$d" rev-parse --show-toplevel 2>/dev/null || true)
+        if [ -z "$top" ] || [ "$(cd "$d" && pwd -P)" != "$(cd "$top" 2>/dev/null && pwd -P)" ]; then
+            echo "SKIP: external $name submodule 未初始化(pin $url @ ${commit:0:9})— git submodule update --init $d"
+            ext_skip=$((ext_skip+1))
+            continue
+        fi
+    fi
     if command -v git >/dev/null 2>&1 && git -C "$d" rev-parse HEAD >/dev/null 2>&1; then
         cur=$(git -C "$d" rev-parse HEAD 2>/dev/null)
         if [ "$cur" != "$commit" ]; then
