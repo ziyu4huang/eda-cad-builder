@@ -72,11 +72,12 @@ glob、expect;cocotb2 另吃 params/param_sweep/plusargs/srcs、ngspice-sky130
   平台預設 SKIP、`--allow-platform` 強制評分時正控必 FAIL,否則限定過期須除名)。
   `DYNAMIC_REJECT`(整題不產出)目前為空。預算 900s = 最慢正控 wall(darwin 190s)的
   4.7×。**授權:內容 CC-BY-NC-4.0**(商業使用需書面許可 — 見各 pack NOTICE.md)。
-- `taskpack/rtllm/` = **RTLLM 40/50 題**(2026-12-17;`tools/make_rtllm_taskpack.sh`;MIT;
+- `taskpack/rtllm/` = **RTLLM 48/50 題**(2026-12-17 收 40、2026-12-20 回收 8;`tools/make_rtllm_taskpack.sh`;MIT;
   來源 `vendor/src/rtllm-fixture/`)。sim-iverilog verifier 機判 `Your Design Passed`
   (官方 = vcs + 輸出含 Pass/pass);`srcs: private/ts.v` = 官方 `-timescale=1ns/1ns` 的
-  等義前導檔。10 題拒收全歸類 = 8 題官方參考解在 iverilog 下不過自家 TB(含 2 題 TB
-  語法 iverilog 不吃 / elaboration 內部錯)+ 2 題參考解模組名與描述不符;另 3 題官方
+  等義前導檔。2026-12-20 回收 8 題(通則 `$readmemh` 內聯 ×4、逐題表 TB_FIXES ×2、
+  REF_TOP_RENAME ×2;均記錄於轉錄器與 NOTICE)。2 題維持拒收 = radix2_div(官方參考解
+  真算錯)、ring_counter(TB 無條件印 Passed,無鑑別力);另 3 題官方
   makefile 的 TEST_DESIGN 打錯字(描述與 TB 一致 → 照收,NOTICE 記差異)
 
 cid007 面(CVDP 官方 docker-compose 第二 service 的轉錄;SL3-B)— verifier 契約:

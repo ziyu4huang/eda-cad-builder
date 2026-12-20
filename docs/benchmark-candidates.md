@@ -8,7 +8,7 @@
 
 ## 1. 現況與兩個立刻的追新案例
 
-已收錄:CVDP 268、VeriScope 501、ADB 50/50、RTLLM 40;快照未轉錄:AnalogLayoutWorld、
+已收錄:CVDP 268、VeriScope 501、ADB 50/50、RTLLM 48;快照未轉錄:AnalogLayoutWorld、
 ICLayout-Bench、PDAgent PlaceReasoner 16 題。
 
 | 上游 | 我們 | 上游現況 | 動作 |

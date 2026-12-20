@@ -189,10 +189,10 @@ leaderboard 對照。已轉錄(2026-12-16 現況):
   Linux/glibc)→ 這 3 題 task.yaml 標 `platforms: [linux]`(**平台閘**:其他平台 SKIP、
   不計分;`PLATFORM_ONLY` 表載證據,`--selftest` 驗限定仍成立)。`DYNAMIC_REJECT`(整題
   不產出)目前為空。
-- **RTLLM 40/50**(2026-12-17;`tools/make_rtllm_taskpack.sh`;MIT)——sim-iverilog 機判
+- **RTLLM 48/50**(2026-12-17 收 40、2026-12-20 回收 8;`tools/make_rtllm_taskpack.sh`;MIT)——sim-iverilog 機判
   `Your Design Passed`(官方 = vcs + 輸出含 Pass/pass),`srcs: private/ts.v` 等義官方
-  `-timescale=1ns/1ns`;10 題拒收 = 8 題官方參考解在 iverilog 下不過自家 TB + 2 題參考解
-  模組名與描述不符(全部 fail-closed,見產生器表頭)
+  `-timescale=1ns/1ns`;2 題維持拒收(radix2_div 官方參考解真算錯、ring_counter TB 無鑑別力),
+  回收 8 題的修正全記錄於產生器表頭
 - AB3 sky130 自建題(格式標竿 CLOSER;不算轉錄)
 
 ### 4.3 自我改進迴圈

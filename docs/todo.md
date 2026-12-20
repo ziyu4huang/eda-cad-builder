@@ -239,7 +239,7 @@
       FVEval = Apache-2.0 已驗;razavi-bench = 自訂分層待細讀;VeriThoughts / 
       assertion_data_for_LLM 無 license = 拒收留痕)。DFT/CDC 缺口確認真空白
       (觀察 Si2 LBC / 自造二擇一)
-- [ ] RTLLM **拒收題回收評估**(2026-12-20 更正:快照 pin `51ed553d0` = 上游 v2.1 HEAD,
+- [x] RTLLM **拒收題回收** ✅ 2026-12-20:40 → **48/50**(Flash 子代理於隔離工作樹執行,主樹重驗:`--check` 0 mismatch、正控 48/48 PASS、stub 48/48 FAIL)。回收 8 = 通則 `$readmemh` 內聯(asyn_fifo / calendar / alu / signal_generator — 沙箱無資料檔)+ TB_FIXES(clkgenerator 取樣 race、freq_divbyeven `checker` 保留字)+ REF_TOP_RENAME(adder_pipe_64bit、multi_pipe_4bit);維持拒收 2 = radix2_div(參考解真算錯)、ring_counter(TB 無條件印 Passed)。⚠ clkgenerator 動到官方 TB 時序(取樣移半週期中點;stuck-clk 負控 FAIL)= 判斷題。原計畫說明保留如下 —— **拒收題回收評估**(2026-12-20 更正:快照 pin `51ed553d0` = 上游 v2.1 HEAD,
       已無版本可追;40/50 的缺口 = 10 題技術性拒收,上游 v2.1 仍未修):逐題檢視 8 題
       「官方參考解不過 iverilog TB」— 若屬 vcs/iverilog 語義差(TB 相容性)→ 轉錄器加
       per-題 TB patch(決定性、記錄於轉錄器,upstream 換版時 rebase)= patch 慣例的

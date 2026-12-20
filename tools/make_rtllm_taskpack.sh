@@ -19,6 +19,18 @@
 #      頂層模組名正規化為描述名);其他 = ref_module_mismatch
 #   V3 正控:TB + 前導檔 + 參考解以 iverilog 編譯、vvp 執行,輸出須含成功字面
 #   V4 TB 含成功字面 "Your Design Passed"(expect 行依據)
+#   V5 TB 修正面(通則 + 逐題表,見 TB_FIXES / REF_TOP_RENAME):
+#      - 通則:TB 的 $readmemh("<資料檔>", <mem>) — 官方 runner 在題目目錄內跑、相對路徑
+#        讀得到的資料檔,本 verifier 沙箱沒有 → 由轉錄器把資料逐項內聯成 mem[i]='h… 賦值
+#        (語義等價;資料檔缺檔 / 非純 hex token / 有未覆蓋形態 = fail-closed 拒收)。
+#      - 逐題:模擬器語義差(同時間步 race、SV 保留字)記在 TB_FIXES;參考解頂層模組名
+#        打錯字(≠ verified_<描述名>)記在 REF_TOP_RENAME。每項帶理由、可重放。
+#   2026-12-20 拒收復原診斷結論(B 類維持拒收、不改行為,證據 = 拒收時的 V3 輸出):
+#     radix2_div — 官方參考解真的算錯(TB 判定正確):帶符號向量 quotient 給 -15/-6
+#       (expected -10)、123/123 給 {rem=100, quo=0}(expected 1)→ 上游設計缺陷。
+#     ring_counter — TB 於 i==9 無條件印 "Your Design Passed"(mismatch 只 $display 不
+#       gate)→ 任合編譯的 DUT 都過,verifier 無鑑別力;另 iverilog 對 TB 陣列初始化
+#       `{…}` 為內部錯誤(internal error)→ 不修 TB(修了也收不得)。
 set -e
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 CACHE="$REPO/vendor/src/rtllm-fixture"
@@ -51,6 +63,74 @@ KEYWORDS = set('''module if for while always initial case function task else beg
 integer parameter localparam input output inout genvar generate repeat forever wait disable signed
 logic bit int return or and not nand nor xor xnor buf'''.split())
 
+# ── V5 逐題修正表(有記錄、可重放;--selftest 對修正後的 TB 跑真 verifier 雙向自檢)──
+# 每項 = 題名 → (修正說明 + 理由, 套用函式;套用不中(原文變了)= fail-closed 丟例外拒收)
+TB_FIXES = {
+    'clkgenerator': (
+        'TB 在 #5(= DUT 半週期 PERIOD/2=5 的切換時刻)取樣 clk — 同一時間步的排程 race,'
+        'vcs 的排序恰好過、iverilog 恆 DUT 的 blocking toggle 先行 → 20 比全錯。改成先 '
+        '#2.5 偏移、之後在每個半週期中點取樣(仍 20 次、每 5ns 一比,語義不變),取樣時刻'
+        '不再與 DUT 事件重疊 = 確定性。',
+        lambda tb: _replace_once(tb,
+            '        repeat (20) begin // Simulate 20 clock cycles\n'
+            '            #5; // Time delay between clock cycles\n'
+            '            error = (res == clk_tb) ? error :error+1;\n'
+            '            res = res + 1;',
+            '        #2.5; // sample mid half-period (avoid same-timestep race with DUT toggle)\n'
+            '        repeat (20) begin // Simulate 20 clock cycles\n'
+            '            error = (res == clk_tb) ? error :error+1;\n'
+            '            res = res + 1;\n'
+            '            #5; // Time delay between clock cycles')),
+    'freq_divbyeven': (
+        'TB 把例化名取成 `checker` — SystemVerilog 保留字,iverilog -g2012 直接 syntax '
+        'error(vcs 不視為保留字)。改名為 checker_i(僅實例名,語義不變)。',
+        lambda tb: _replace_once(tb, ') checker (', ') checker_i (')),
+}
+
+# ── V5 參考解頂層模組名打錯字(≠ verified_<描述名>)的例外正規化表 ────────────────
+# 收錄判準:TB 實際例化的模組名 = 描述名(✓ V1),參考解僅「頂層模組名拼錯」,
+# 電路原文不動、只改頂層模組名;改完走 V3 正控 + stub 負控驗證功能等價。
+REF_TOP_RENAME = {
+    'adder_pipe_64bit': ('verified_adder_64bit',
+        '官方參考解頂層拼成 verified_adder_64bit(TB 例化名 = 描述名 adder_pipe_64bit);'
+        '僅把頂層模組名改為描述名。'),
+    'multi_pipe_4bit': ('verified_multi_pipe',
+        '官方參考解頂層拼成 verified_multi_pipe(少 _4bit);同上,僅改頂層模組名。'),
+}
+
+def _replace_once(text, old, new):
+    """單次精確替換;找不到 / 多處命中 = 呼叫端 TB 原文與記錄不符 → 例外(fail-closed)。"""
+    n = text.count(old)
+    if n != 1:
+        raise ValueError('TB 修正錨點命中 %d 次(預期 1):%r' % (n, old[:60]))
+    return text.replace(old, new)
+
+def _inline_readmemh(tb, dp):
+    """通則:$readmemh("<資料檔>", <mem>) → 內聯 mem[i]='h<值> 賦值。
+    官方 runner 在題目目錄內跑,相對路徑讀得到資料檔;本 verifier 沙箱沒有 → 轉錄時內聯
+    (語義等價:陣列同樣在 initial 流程該點被初始化)。資料檔缺檔 / 有非純 hex token
+    (@ 位址、註解等)/ 空檔 = fail-closed 丟 ValueError;未覆蓋的 readmemh 形態同樣拒收。"""
+    def sub(m):
+        fn, mem = m.group(1), m.group(2)
+        p = os.path.join(dp, fn)
+        if not os.path.isfile(p):
+            raise ValueError('readmemh 資料檔缺:%s' % fn)
+        vals = []
+        for line in open(p, encoding='utf-8', errors='replace'):
+            s = line.strip()
+            if not s:
+                continue
+            if not re.fullmatch(r'[0-9A-Fa-f]+', s):
+                raise ValueError('readmemh 資料非純 hex token(%r 於 %s)' % (s[:40], fn))
+            vals.append(s)
+        if not vals:
+            raise ValueError('readmemh 資料檔空:%s' % fn)
+        return ' '.join("%s[%d]='h%s;" % (mem, i, v) for i, v in enumerate(vals))
+    tb2 = re.sub(r'\$readmemh\(\s*"([^"]+)"\s*,\s*(\w+)\s*\)\s*;', sub, tb)
+    if '$readmemh' in tb2:
+        raise ValueError('TB 含未覆蓋的 $readmemh 形態(僅支援 ("檔名", 記憶體) 兩參數)')
+    return tb2
+
 designs = []
 for cat in ('Arithmetic', 'Control', 'Memory', 'Miscellaneous'):
     for dp, dn, fn in sorted(os.walk(os.path.join(cache, cat))):
@@ -78,6 +158,7 @@ for dp in designs:
     else:
         refs = sorted(f for f in os.listdir(dp) if f.startswith('verified') and f.endswith('.v'))
         good = None
+        fix_note = None   # REF_TOP_RENAME 的說明(進 NOTICE)
         for f in refs:
             src = open(os.path.join(dp, f), encoding='utf-8', errors='replace').read()
             mods = re.findall(r'^\s*module\s+(\w+)', src, re.M)
@@ -85,36 +166,62 @@ for dp in designs:
                 good = src
             elif 'verified_' + dname in mods:
                 good = re.sub(r'\bverified_%s\b' % re.escape(dname), dname, src)   # 頂層模組名正規化
+            elif name in REF_TOP_RENAME and REF_TOP_RENAME[name][0] in mods:
+                old, fix_note = REF_TOP_RENAME[name]
+                good = re.sub(r'\b%s\b' % re.escape(old), dname, src)   # 逐題表:頂層模組名正規化
             if good is not None:
                 break
         if good is None:
             reason = 'V2 ref_module_mismatch(%s)' % refs
         else:
-            # V3 正控:iverilog + vvp(TB 原文 + 前導檔 + 正規化參考解)
-            gdir = os.path.join(work, 'good'); os.makedirs(gdir, exist_ok=True)
-            for f in os.listdir(gdir):
-                os.unlink(os.path.join(gdir, f))
-            open(os.path.join(gdir, 'ts.v'), 'w').write(TS)
-            open(os.path.join(gdir, 'tb.v'), 'w').write(tb)
-            open(os.path.join(gdir, 'dut.v'), 'w').write(good)
+            # V5:TB 修正(通則 readmemh 內聯 + 逐題表)→ private/testbench.v 與 V3 共用同一份
             try:
-                r = subprocess.run([iv, '-g2012', '-s', tbmods[0], '-o', os.path.join(gdir, 's.vvp'),
-                                    os.path.join(gdir, 'ts.v'), os.path.join(gdir, 'tb.v'),
-                                    os.path.join(gdir, 'dut.v')], capture_output=True, text=True, timeout=120)
-                if r.returncode != 0:
-                    reason = 'V3 good_compile: ' + (r.stderr.strip().splitlines() or ['?'])[0][:120]
-                else:
-                    r = subprocess.run([vvp, os.path.join(gdir, 's.vvp')], capture_output=True,
-                                       text=True, timeout=120)
-                    if SUCCESS not in r.stdout:
-                        reason = 'V3 good_fail: ' + (r.stdout.strip().splitlines() or ['?'])[-1][:120]
-            except subprocess.TimeoutExpired:
-                reason = 'V3 good_timeout'
+                tb_use = _inline_readmemh(tb, dp)
+                if name in TB_FIXES:
+                    tb_use = TB_FIXES[name][1](tb_use)
+            except ValueError as e:
+                reason = 'V5 tb_fix: %s' % e
+                tb_use = None
+            # V3 正控:iverilog + vvp(修正後 TB + 前導檔 + 正規化參考解);V5 已拒收則跳過
+            if tb_use is not None:
+                gdir = os.path.join(work, 'good'); os.makedirs(gdir, exist_ok=True)
+                for f in os.listdir(gdir):
+                    os.unlink(os.path.join(gdir, f))
+                open(os.path.join(gdir, 'ts.v'), 'w').write(TS)
+                open(os.path.join(gdir, 'tb.v'), 'w').write(tb_use)
+                open(os.path.join(gdir, 'dut.v'), 'w').write(good)
+                try:
+                    r = subprocess.run([iv, '-g2012', '-s', tbmods[0], '-o', os.path.join(gdir, 's.vvp'),
+                                        os.path.join(gdir, 'ts.v'), os.path.join(gdir, 'tb.v'),
+                                        os.path.join(gdir, 'dut.v')], capture_output=True, text=True, timeout=120)
+                    if r.returncode != 0:
+                        reason = 'V3 good_compile: ' + (r.stderr.strip().splitlines() or ['?'])[0][:120]
+                    else:
+                        r = subprocess.run([vvp, os.path.join(gdir, 's.vvp')], capture_output=True,
+                                           text=True, timeout=120)
+                        if SUCCESS not in r.stdout:
+                            reason = 'V3 good_fail: ' + (r.stdout.strip().splitlines() or ['?'])[-1][:120]
+                except subprocess.TimeoutExpired:
+                    reason = 'V3 good_timeout'
     if reason:
         rej.append((name, reason)); continue
+    rm_files = sorted(set(re.findall(r'\$readmemh\(\s*"([^"]+)"', tb)) -
+                      set(re.findall(r'\$readmemh\(\s*"([^"]+)"', tb_use)))
+    fix_lines = [
+        '- 轉錄修正(逐題表見 tools/make_rtllm_taskpack.sh 的 TB_FIXES / REF_TOP_RENAME,'
+        '均有理由記錄、可重放):',
+    ] if (rm_files or name in TB_FIXES or fix_note) else []
+    if rm_files:
+        fix_lines.append(
+            '  - TB 的 $readmemh 資料檔(%s)已內聯:官方 runner 在題目目錄內跑、相對路徑讀得到;'
+            '本 verifier 沙箱無資料檔 → 轉錄時逐項寫成 mem[i] 賦值(語義等價)。' % ', '.join(rm_files))
+    if name in TB_FIXES:
+        fix_lines.append('  - %s' % TB_FIXES[name][0])
+    if fix_note:
+        fix_lines.append('  - %s' % fix_note)
     files = {
         'public/design_description.txt': desc,
-        'private/testbench.v': tb,
+        'private/testbench.v': tb_use,
         'private/ts.v': TS,
         'selftest/good/%s.v' % name: good,
         'task.yaml': '\n'.join([
@@ -144,7 +251,8 @@ for dp in designs:
             ' "RTLLM: An Open-Source Benchmark for Design RTL Generation with Large Language Model"),' % CACHE_REL,
             '  題目 `%s`。' % rel.replace(os.sep, '/'),
             '- 授權:**MIT**(LICENSE 隨快取於 vendor/src/rtllm-fixture/)。',
-            '- 轉錄:public/design_description.txt、private/testbench.v = 官方原文;selftest/good = 官方'
+            '- 轉錄:public/design_description.txt = 官方原文;private/testbench.v = 官方原文'
+            '(僅含文末逐題修正,若有);selftest/good = 官方'
             ' `verified_*.v` 參考解(公開),僅把頂層模組名正規化為描述的 Module name `%s`。' % dname,
             '- 已記差異:官方 runner = vcs `-timescale=1ns/1ns` + 輸出含 Pass/pass;本轉錄 = iverilog'
             ' + 成功字面 "Your Design Passed",private/ts.v 等義 -timescale(DUT 自帶 timescale 者照舊;'
@@ -152,6 +260,7 @@ for dp in designs:
                 '官方 makefile 的 TEST_DESIGN 拼成 `%s`(與描述 / TB 不符)— 以描述為準。' % mk.group(1).strip()
                 if mk and mk.group(1).strip() != dname else ''),
             '- 官方 Pass@k 以多次取樣計;本 harness 一次一筆(逐題 PASS/FAIL)。',
+        ] + fix_lines + [
         ]) + '\n',
     }
     ok.append(name)
