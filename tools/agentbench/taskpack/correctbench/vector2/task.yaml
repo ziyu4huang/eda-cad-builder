@@ -1,0 +1,20 @@
+# CorrectBench 轉錄題(鐵則 3;tools/make_correctbench_taskpack.sh 產生)
+# 評分 = Eval1(golden DUT 必過)+ Eval2(逐 mutant 與 golden TB 判決一致;上游 TB4_eval 語義)。
+# judge:tools/agentbench/correctbench_verify.py(殼 = tools/agentbench/verifiers/correctbench.sh,
+# 以 stage 的 python3 / iverilog 呼叫)。private/golden_tb.v 的目錄即 golden_dut.v 與 mutants/ 的根。
+task: "vector2"   # 加引號:純數字題名(7420 / 7458)否則被 YAML 讀成 int,ab.py 組路徑時 TypeError
+bench: correctbench
+profile: core
+budget:
+  seconds: 270
+verifiers:
+  - name: correctbench
+    tb: private/golden_tb.v      # judge 讀它取得 golden TB;同時是 Eval2 的 golden 判決基準
+    top: tb
+    dut: solution/*.v            # agent 交付 = testbench(可以有 多檔,judge 全部一起編)
+validity:
+  - glob: solution/*.v
+hidden:
+  - private/golden_dut.v
+  - private/golden_tb.v
+  - private/mutants/

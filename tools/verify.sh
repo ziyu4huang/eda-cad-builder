@@ -829,6 +829,27 @@ for fk in good bad trivial; do
     esac
 done
 
+# CorrectBench:correctbench(交付 TB 對 golden DUT 必過 + 逐 mutant 與 golden TB 判決一致)。
+# agent 交付的是 testbench;三種交付物從 selftest/ 複製成 solution/tb.v
+CBT=tools/agentbench/taskpack/correctbench/notgate
+for ck in good stub broken; do
+    case "$ck" in good) cf=good_tb.v ;; stub) cf=stub_tb.v ;; broken) cf=stub_broken_tb.v ;; esac
+    mkdir -p "$ABD/cb-$ck"
+    cp "$CBT/selftest/$cf" "$ABD/cb-$ck/tb.v"
+    if "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify "$CBT" "$ABD/cb-$ck" \
+        --agent gate --results "$ABD" > "$ABD/cb-$ck.log" 2>&1; then
+        crc=0
+    else
+        crc=$?
+    fi
+    case "$ck:$crc" in
+        good:0) ok "correctbench 判決:golden TB → PASS(Eval1 + Eval2 全 mutant 一致)" ;;
+        stub:0|broken:0) bad "correctbench 判決($ck 竟通過;見 $ABD/cb-$ck.log)" ;;
+        stub:*|broken:*) ok "correctbench 判決:$ck 反例 FAIL(verifier 有鑑別力)" ;;
+        *) bad "correctbench 判決(good rc=$crc;見 $ABD/cb-good.log)" ;;
+    esac
+done
+
 # == SL1:agentbench chaos / 收屍 / 拒收 / SIGPIPE 守護閘(4 支,<60s) ==========
 # 自含離線 fixtures 在 tests/agentbench/;驗證監管者自保(killpg 整組收屍、
 # SIGPIPE/BrokenPipeError 防護與 detail log 全量落盤)與拒收路徑(F3/F4)。

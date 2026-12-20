@@ -1,0 +1,13 @@
+module top_module(
+	input clk,
+	input [7:0] d,
+	input areset,
+	output reg [7:0] q);
+
+	always @(posedge clk) // Change: Removed posedge areset from sensitivity list
+		if (areset)
+			q <= 0;
+		else
+			q <= d;
+	
+endmodule

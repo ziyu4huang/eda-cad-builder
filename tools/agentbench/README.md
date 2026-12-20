@@ -90,6 +90,12 @@ glob、expect;cocotb2 另吃 params/param_sweep/plusargs/srcs、ngspice-sky130
   (agent 斷言 ⇔ 隱藏參考斷言;上游 Jasper PEC 語義的開源重實作)。交付檔名固定
   `solution/assertion.sva`;支援片段外的斷言判 FAIL。拒收 / 不收見 `taskpack/fveval/REJECTS.txt`
   (靜態 105 題;design2sva 192 題無參考解且上游 TB 用 `bind`)。verify 抽樣閘 ×3。
+- `taskpack/correctbench/` = **CorrectBench 153/156 題**(2026-12-20;AutoBench,MIT;`tools/make_correctbench_taskpack.sh` +
+  `tools/agentbench/correctbench_{transcribe,verify,selftest}.*`;來源 `vendor/src/correctbench-fixture/` @ a2dcd360)。
+  agent 交付 testbench;verifier `correctbench` = Eval1(golden DUT 必過)+ Eval2(逐 mutant 與
+  golden TB 判決一致)。拒收 3 題見 `taskpack/correctbench/REJECTS.md`(golden TB 無鑑別力)。
+  verify 抽樣閘 ×3。
+
 
 
 
