@@ -11,9 +11,10 @@
 - **標頭格式**:`--- a/<路徑>` / `+++ b/<路徑>`,相對於組件樹根;新增檔用 `--- /dev/null`。
   **不得含絕對路徑或本機帳號名**(`diff -u dir1 dir2` 會把兩端完整路徑寫進標頭 — 產生後要改寫;
   2026-12-20 z3 首版即中招,雖靠 `---` 行仍可套用,但脆弱且外洩本機資訊)。
-- **套用方式**:builder/*.sh 以 glob 迴圈套用(範式):
+- **套用方式**:builder/*.sh 以 glob 迴圈套用(範式;**帶 `-E`** — macOS 的 BSD `patch` 對刪檔
+  patch 只留 0-byte 檔案,GNU `patch` 會移除,`-E` 兩平台統一成移除):
   ```bash
-  for p in "$PATCHES_DIR"/<comp>/*.patch; do patch -d "$src" -p1 < "$p"; done
+  for p in "$PATCHES_DIR"/<comp>/*.patch; do patch -d "$src" -p1 -E < "$p"; done
   ```
   新增 patch 不用改 builder;**base = vendor/src/<comp> slim 基準樹**(不是上游 tag —
   trim 已由 vendor.sh 定義,patch 疊在其上)。
@@ -44,8 +45,7 @@
 
 判定原則:改的是「上游源碼內容」→ 形態 1 或 2;改的是「建置/安裝產物」→ 形態 3。
 **尚未物化的已知項**(第二階段工程,現狀 = builder inline,語意上屬形態 1):
-boost build.jam 剔除、magic makedbh shebang、prjtrellis version.cpp 預置(生成物預置,
-近形態 3)。
+magic makedbh shebang、prjtrellis version.cpp 預置(生成物預置,近形態 3)。
 
 ## 現有系列(逐條理由)
 
@@ -78,6 +78,14 @@ boost build.jam 剔除、magic makedbh shebang、prjtrellis version.cpp 預置(�
 - `0001-protobuf-config-mode.patch`:ortoolsConfig 強制 stock FindProtobuf(module
   mode)— module 建的 target 沒帶 utf8_range 傳遞,openroad 連結缺 `_utf8_range_*`
   符號 → 一律 CONFIG mode(我們的 protobuf 是 CMake 安裝)。
+
+### boost(1)
+- `0001-remove-histogram-build-jam.patch`:刪除 `libs/histogram/build.jam` — 它用到
+  b2 5.2 的 `<local-visibility>` feature,tarball 自帶的 `tools/build` 不支援 → 剔除該庫的
+  建置宣告(suite 也不需要 histogram)。升級 boost 時:上游若已自帶支援的 b2 或移除
+  histogram,本 patch 可刪。
+- builder 另有 install 後修正(**不做 patch**,形態 3):boost-install 生成的 cmake config
+  對 zlib / bz2 寫裸名,改成 vendored 靜態庫路徑。
 
 ### yosys(1)
 - `0001-autotest-mkdir-lock.patch`:`tests/tools/autotest.sh` 的並行鎖可攜化 — 上游用

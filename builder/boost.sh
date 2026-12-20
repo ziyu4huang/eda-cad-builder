@@ -12,9 +12,12 @@ case "$ARCH_BASE" in
     linux)  toolset=gcc ;;
     *) toolset=clang ;;
 esac
-# histogram 的 build.jam 用到 b2 5.2 的 <local-visibility> feature,
-# tarball 自帶的 tools/build 不支援 → 剔除該庫的建置宣告(我們也不需要它)
-rm -f libs/histogram/build.jam
+# patches/boost/ — 對上游源碼的靜態修改(histogram 剔除),glob 迴圈套用
+# (-E:macOS patch 對刪檔 patch 只留 0-byte 檔,GNU patch 會移除;統一清掉空檔)
+for p in "$PATCHES_DIR"/boost/*.patch; do
+    [ -f "$p" ] || continue
+    patch -d . -p1 -E < "$p"
+done
 ./bootstrap.sh --with-toolset="$toolset" \
     --with-libraries=program_options,filesystem,thread,iostreams,regex,json,serialization,random,container,stacktrace,chrono,atomic
 
@@ -36,7 +39,8 @@ rm -f libs/histogram/build.jam
 # 零 BZ2_* 符號)— 不關的話 b2 會自動偵測系統 libbz2(macOS SDK 有、容器有
 # libbz2-dev 都蒙混過),生成的 config 帶裸名 `bz2` → 消費端 -lbz2:GNU ld 在
 # 裸離線機(無 libbz2.so)連結期直接 cannot find -lbz2
-# config 裸名釘死:boost-install 生成的 INTERFACE_LINK_LIBRARIES 對 zlib 寫裸名
+# config 裸名釘死(install 後修正,形態 b′ — 改的是 install 生成的 cmake config,
+# 內容含建置機路徑,patch 化不可):boost-install 生成的 INTERFACE_LINK_LIBRARIES 對 zlib 寫裸名
 # `z`(-lz),解析路徑不受我們控制(裸 Linux 無 libz.so dev symlink 也是爆點)
 # → sed 成 vendored 靜態庫絕對路徑;殘餘裸名 bz2(NO_BZIP2 未生效時)一併釘死
 for f in "$LIBS_ROOT"/boost/lib/cmake/boost_iostreams-*/libboost_iostreams-variant-*.cmake; do
