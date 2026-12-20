@@ -1,0 +1,34 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "--log-cli-level=INFO",
+  "-o",
+  "cache_dir=/tmp/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s --log-cli-level=INFO -o cache_dir=/tmp/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "1-bug-resolution-in-axis-switch",
+  "MODULE": "test_axis_switch",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "axis_switch",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/src/priority_encoder.v /code/src/axis_switch.v /code/src/axis_register.v /code/src/arbiter.v",
+  "WAVE": "1"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_axis_switch"
+ ],
+ "runner": "test_runner.py",
+ "service": "sanity",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": "axis_switch",
+ "working_dir": "/code/rundir/"
+}

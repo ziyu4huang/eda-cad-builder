@@ -1,0 +1,34 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "--log-cli-level=INFO",
+  "-o",
+  "cache_dir=/tmp/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s --log-cli-level=INFO -o cache_dir=/tmp/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "3-bug-fix-for-ram_if-fifo-2",
+  "MODULE": "test_async_bidir_ramif_fifo",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "async_bidir_ramif_fifo",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/async_bidir_ramif_fifo.v /code/rtl/sync_ptr.v /code/rtl/wptr_full.v /code/rtl/rptr_empty.v",
+  "WAVE": "True"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_async_bidir_ramif_fifo"
+ ],
+ "runner": "test_runner.py",
+ "service": "sanity",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": "async_bidir_ramif_fifo",
+ "working_dir": "/rundir/"
+}

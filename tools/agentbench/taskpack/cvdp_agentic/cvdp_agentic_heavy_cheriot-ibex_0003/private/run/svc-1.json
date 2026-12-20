@@ -1,0 +1,37 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "--log-cli-level=INFO",
+  "-o",
+  "cache_dir=/tmp/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s --log-cli-level=INFO -o cache_dir=/tmp/.cache /src/test_runner.py -v",
+ "env": {
+  "COVERAGE": "False",
+  "HASH": "c93ed7c7411cf7d085eeac6d1ecb149e202372bc",
+  "INST": "dut",
+  "MODULE": "test_ibex_compressed_decoder",
+  "PYTHONPATH": "/src",
+  "SIM": "verilator",
+  "TOPLEVEL": "ibex_compressed_decoder",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_INCLUDE_DIRS": "/code/vendor/lowrisc_ip/ip/prim/rtl",
+  "VERILOG_SOURCES": "/code/rtl/cheri_pkg.sv /code/rtl/ibex_pkg.sv /code/rtl/ibex_compressed_decoder.sv",
+  "WAVE": "False"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_ibex_compressed_decoder"
+ ],
+ "runner": "test_runner.py",
+ "service": "sanity",
+ "shell_wrap": null,
+ "sim": "verilator",
+ "subset": "heavy",
+ "top": "ibex_compressed_decoder",
+ "working_dir": "/rundir/"
+}

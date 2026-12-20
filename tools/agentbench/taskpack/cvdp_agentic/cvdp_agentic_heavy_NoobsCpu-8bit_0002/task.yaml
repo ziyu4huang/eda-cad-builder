@@ -1,0 +1,32 @@
+# CVDP agentic 轉錄題(鐵則 3;tools/make_cvdp_agentic_taskpack.sh 產生)— 來源 cvdp_agentic_heavy_NoobsCpu-8bit_0002(heavy:cid005,hard)
+# 授權:題目文字 = CC BY 4.0 / harness 代碼 = Apache-2.0(見 NOTICE.md)。
+# 上游未釋出參考解(patch 欄值全空)→ 無「官方解必 PASS」正控;已做初步驗證(負控)= 官方 runner
+# 在離線工具鏈可執行 + 起始狀態 / 空交付必 FAIL;正確設計下會 PASS 未經驗證(證據見收錄報告)。
+# 評分 = 官方 docker-compose 的 1 個 service 全過:每個 service 一條 cvdp-agentic verifier 條目
+# (verifier = tools/agentbench/cvdp_agentic_verifier.py;規格 private/run/svc-<n>.json;首個 FAIL 即停)。
+# 交付 = solution/ 下「新增或修改的檔」保留相對路徑;verifier 把它疊合到 public/ 起始檔上跑官方 harness。
+# dut / validity 的 glob:ab.py 的非遞迴 glob 下 `solution/**` ≡ `solution/*`(第一層任一條目;
+# 空目錄 = validity FAIL);selfcheck 的遞迴 glob 才展開全樹。
+task: "cvdp_agentic_heavy_NoobsCpu-8bit_0002"
+bench: cvdp_agentic
+profile: core
+budget:
+  seconds: 600
+verifiers:
+  - name: cvdp-agentic
+    tb: private/run/svc-1.json
+    top: noobs_cpu
+    dut: solution/**
+validity:
+  - glob: solution/*
+hidden:
+  - private/cvdp_agentic.meta.json
+  - private/harness/docker-compose.yml
+  - private/harness/src/.env
+  - private/harness/src/code.txt
+  - private/harness/src/data.txt
+  - private/harness/src/harness_library.py
+  - private/harness/src/test_cpu.py
+  - private/harness/src/test_runner.py
+  - private/run/svc-1.json
+  - private/system_message.txt

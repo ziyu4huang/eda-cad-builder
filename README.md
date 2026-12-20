@@ -35,7 +35,7 @@
 | 第二真設計基線 | [Ibex](https://github.com/lowRISC/ibex) v2.1.0 RV32IMC — lint + Verilator 執行程式 + yosys `read_slang` 綜合(12.5k cells)+ **ORFS sky130hd P&R e2e → GDS、Magic DRC 0** | ✅ Phase 8(綜合經 yosys v0.71 內建 sv-elab;P&R 為 A6)|
 | ORFS 相容層 | [ORFS](https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts) 26Q4 flow 子集(`share/orfs`)+ sky130hd platform + klayout shim — sky130hd/gcd e2e:套件工具鏈 synth→P&R→GDS,**Magic DRC 0、netgen LVS match uniquely**;sky130hd/ibex(Ibex v2.1.0,slang 綜合)為第二設計 | ✅ Phase 7(消費端接線;signoff 走 Magic/netgen × sky130A)|
 
-驗收:verify **123 項**(兩平台;ORFS sky130hd/gcd e2e + Magic DRC 0 + netgen LVS 為
+驗收:verify **125 項**(兩平台;ORFS sky130hd/gcd e2e + Magic DRC 0 + netgen LVS 為
 最重的一項);regression darwin 64 PASS / linux 66 PASS、0 FAIL(yosys 上游回歸
 升級至 v0.71 的 39 個 suite);docker 斷網全測(build+verify+regression+audit 零網路)。
 
@@ -103,7 +103,7 @@ tools/build.sh                # 全量
 # 3)打包可搬遷 tarball
 tools/pack.sh
 
-# 4)驗證(123 項:ICE40/ECP5 端到端 + STA + P&R + 模擬 + ngspice + sby/smtbmc
+# 4)驗證(125 項:ICE40/ECP5 端到端 + STA + P&R + 模擬 + ngspice + sby/smtbmc
 #    + icebox + python HDL + cocotb + fusesoc + SERV 真設計基線全鏈
 #    + XLS HLS 前端 spec→GDS + Magic/netgen 物理驗證閉環 + Ibex 基線
 #    + ORFS sky130hd/gcd e2e → Magic DRC 0 → netgen LVS + RISC-V R0 組譯器

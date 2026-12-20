@@ -1,0 +1,17 @@
+{
+ "command": "sh -c \"echo 'Compiling...'\n       iverilog -g2012 /code/rtl/router/router_register.v /src/router_register_tb.sv;\n       echo 'Executing...'\n       vvp a.out\"\n",
+ "env": {
+  "HASH": "49-bug-fix-router-register",
+  "PYTHONPATH": "/src"
+ },
+ "env_file": "src/.env",
+ "kind": "shell",
+ "modules": [],
+ "script": "echo 'Compiling...'\n       iverilog -g2012 /code/rtl/router/router_register.v /src/router_register_tb.sv;\n       echo 'Executing...'\n       vvp a.out",
+ "service": "xrun",
+ "shell_wrap": "sh -c",
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": null,
+ "working_dir": null
+}

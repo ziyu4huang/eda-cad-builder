@@ -1,0 +1,33 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "--log-cli-level=INFO",
+  "-o",
+  "cache_dir=/rundir/harness/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s --log-cli-level=INFO -o cache_dir=/rundir/harness/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "1-rtl-design-for-16-bit-signed-comparator",
+  "MODULE": "test_signed_comparator",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "signed_comparator",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/signed_comparator.sv"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_signed_comparator"
+ ],
+ "runner": "test_runner.py",
+ "service": "direct",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "agentic",
+ "top": "signed_comparator",
+ "working_dir": null
+}

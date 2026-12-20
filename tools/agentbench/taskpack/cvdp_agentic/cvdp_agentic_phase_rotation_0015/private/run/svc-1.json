@@ -1,0 +1,32 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "-o",
+  "cache_dir=/rundir/harness/.cache",
+  "/src/test_runner.py",
+  "-s"
+ ],
+ "command": "/bin/sh -c \"pytest -s -o cache_dir=/rundir/harness/.cache /src/test_runner.py -s\"",
+ "env": {
+  "HASH": "15-modify-rtl---top-phase-rotation",
+  "MODULE": "test_phase_rot",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "top_phase_rotation",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/phase_rotation.sv /code/rtl/gen_cos_sin_lut.sv /code/rtl/top_phase_rotation.sv"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_phase_rot"
+ ],
+ "runner": "test_runner.py",
+ "service": "direct",
+ "shell_wrap": "sh -c",
+ "sim": "icarus",
+ "subset": "agentic",
+ "top": "top_phase_rotation",
+ "working_dir": "/code/rundir"
+}

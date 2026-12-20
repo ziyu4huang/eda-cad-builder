@@ -1,0 +1,34 @@
+{
+ "argv": [
+  "pytest",
+  "--log-cli-level=INFO",
+  "-o",
+  "cache_dir=/code/rundir/.cache",
+  "/src/test_poly_decimator/test_runner.py",
+  "-v",
+  "-s"
+ ],
+ "command": "pytest --log-cli-level=INFO -o cache_dir=/code/rundir/.cache /src/test_poly_decimator/test_runner.py -v -s",
+ "env": {
+  "HASH": "1-rtl-modules-integration-for-polyphase-decimation",
+  "MODULE": "test_poly_decimator",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "poly_decimator",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/adder_tree.sv /code/rtl/coeff_ram.sv /code/rtl/shift_register.sv /code/rtl/poly_filter.sv /code/rtl/poly_decimator.sv",
+  "WAVE": "True"
+ },
+ "env_file": "src/test_poly_decimator/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_poly_decimator"
+ ],
+ "runner": "test_poly_decimator/test_runner.py",
+ "service": "test_poly_decimator",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "agentic",
+ "top": "poly_decimator",
+ "working_dir": "/code/rundir"
+}

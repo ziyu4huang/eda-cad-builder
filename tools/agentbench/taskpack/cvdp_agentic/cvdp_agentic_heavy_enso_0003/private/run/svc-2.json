@@ -1,0 +1,14 @@
+{
+ "command": "sh -c \"echo 'Compiling...'\n       iverilog -g2012 /code/hardware/src/constants.sv /code/hardware/src/flow_director.sv /code/hardware/tests/tb_flow_director.sv\n       echo 'Executing...'\n       vvp a.out\"",
+ "env": {},
+ "env_file": null,
+ "kind": "shell",
+ "modules": [],
+ "script": "echo 'Compiling...'\n       iverilog -g2012 /code/hardware/src/constants.sv /code/hardware/src/flow_director.sv /code/hardware/tests/tb_flow_director.sv\n       echo 'Executing...'\n       vvp a.out",
+ "service": "tb_test",
+ "shell_wrap": "sh -c",
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": null,
+ "working_dir": null
+}

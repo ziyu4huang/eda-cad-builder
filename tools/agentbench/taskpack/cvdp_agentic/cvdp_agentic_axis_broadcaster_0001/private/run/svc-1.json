@@ -1,0 +1,34 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "--log-cli-level=INFO",
+  "-o",
+  "cache_dir=/rundir/harness/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s --log-cli-level=INFO -o cache_dir=/rundir/harness/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "7fca2b548d2ef12a3895f94be9b1e3fdd353e4a2",
+  "MODULE": "test_axis_broadcast",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "axis_broadcast",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/axis_broadcast.sv",
+  "WAVE": "False"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_axis_broadcast"
+ ],
+ "runner": "test_runner.py",
+ "service": "direct",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "agentic",
+ "top": "axis_broadcast",
+ "working_dir": null
+}

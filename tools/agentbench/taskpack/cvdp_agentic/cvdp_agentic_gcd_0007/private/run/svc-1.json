@@ -1,0 +1,33 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "-o",
+  "cache_dir=/rundir/harness/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s -o cache_dir=/rundir/harness/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "7-generate-crypto_accelerator-top",
+  "MODULE": "test_crypto_accelerator",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "crypto_accelerator",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/gcd_top_1.sv /code/rtl/gcd_top_2.sv /code/rtl/gcd_datapath_5.sv /code/rtl/gcd_controlpath_3.sv /code/rtl/gcd_datapath_6.sv /code/rtl/gcd_controlpath_4.sv /code/rtl/modular_multiplier.sv /code/rtl/modular_exponentiation.sv /code/rtl/crypto_accelerator.sv",
+  "WAVE": "True"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_crypto_accelerator"
+ ],
+ "runner": "test_runner.py",
+ "service": "01-new-tb",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "agentic",
+ "top": "crypto_accelerator",
+ "working_dir": "/code/rundir"
+}

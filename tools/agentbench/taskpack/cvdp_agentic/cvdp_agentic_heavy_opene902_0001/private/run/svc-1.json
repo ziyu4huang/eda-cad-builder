@@ -1,0 +1,33 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "--log-cli-level=INFO",
+  "-o",
+  "cache_dir=/tmp/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s --log-cli-level=INFO -o cache_dir=/tmp/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "1-biu_rtl_bug_fix_issue",
+  "MODULE": "test_cr_iahbl_top",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "cr_iahbl_top",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/E902_RTL_FACTORY/gen_rtl/biu/rtl/cr_iahbl_top.v /code/E902_RTL_FACTORY/gen_rtl/biu/rtl/cr_ahbl_req_arb.v  /code/E902_RTL_FACTORY/gen_rtl/biu/rtl/cr_ahbl_if.v /code/E902_RTL_FACTORY/gen_rtl/biu/rtl/gated_clk_cell.v"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_cr_iahbl_top"
+ ],
+ "runner": "test_runner.py",
+ "service": "sanity",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": "cr_iahbl_top",
+ "working_dir": "/code/rundir/"
+}

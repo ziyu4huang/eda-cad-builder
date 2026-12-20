@@ -1,0 +1,33 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "-o",
+  "cache_dir=/rundir/harness/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s -o cache_dir=/rundir/harness/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "89e25e0bcc604d170ede28f3649c3623cb94c207",
+  "MODULE": "test_arithmetic_progression_generator",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "arithmetic_progression_generator",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/arithmetic_progression_generator.sv",
+  "WAVE": "False"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_arithmetic_progression_generator"
+ ],
+ "runner": "test_runner.py",
+ "service": "01-new-tb",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "agentic",
+ "top": "arithmetic_progression_generator",
+ "working_dir": "/code/rundir"
+}

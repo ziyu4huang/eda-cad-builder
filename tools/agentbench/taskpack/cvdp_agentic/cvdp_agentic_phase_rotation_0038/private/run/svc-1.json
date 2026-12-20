@@ -1,0 +1,32 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "-o",
+  "cache_dir=/rundir/harness/.cache",
+  "/src/test_runner.py",
+  "-s"
+ ],
+ "command": "/bin/sh -c \"pytest -s -o cache_dir=/rundir/harness/.cache /src/test_runner.py -s\"",
+ "env": {
+  "HASH": "38-fsm---proc---new-rtl",
+  "MODULE": "test_control_fsm",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "control_fsm",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/control_fsm.sv"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_control_fsm"
+ ],
+ "runner": "test_runner.py",
+ "service": "direct",
+ "shell_wrap": "sh -c",
+ "sim": "icarus",
+ "subset": "agentic",
+ "top": "control_fsm",
+ "working_dir": "/code/rundir"
+}

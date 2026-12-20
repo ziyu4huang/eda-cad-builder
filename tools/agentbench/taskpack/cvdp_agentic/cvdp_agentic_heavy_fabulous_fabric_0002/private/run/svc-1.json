@@ -1,0 +1,33 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "--log-cli-level=INFO",
+  "-o",
+  "cache_dir=/tmp/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s --log-cli-level=INFO -o cache_dir=/tmp/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "6f03c88b0506891469bd4a53759311a1426c90ec",
+  "MODULE": "test_spi_cfg",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "spi_cfg_top",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/fabric_spi_controller.sv /code/rtl/fabric_config.sv /code/rtl/spi_cfg_top.sv"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_spi_cfg"
+ ],
+ "runner": "test_runner.py",
+ "service": "sanity",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": "spi_cfg_top",
+ "working_dir": "/rundir/"
+}

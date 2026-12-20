@@ -1,0 +1,34 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "--log-cli-level=INFO",
+  "-o",
+  "cache_dir=/tmp/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s --log-cli-level=INFO -o cache_dir=/tmp/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "3-uart-transmitter-rtl",
+  "MODULE": "test_uart_tx",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "uart_tx",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/hw/src/cmn/uart/uart_tx.v",
+  "WAVE": "True"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_uart_tx"
+ ],
+ "runner": "test_runner.py",
+ "service": "sanity",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": "uart_tx",
+ "working_dir": "/code/rundir/"
+}

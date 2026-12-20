@@ -1,0 +1,15 @@
+services:
+  sanity:
+    image: __OSS_SIM_IMAGE__
+    volumes:
+      - ./src:/src/      
+    working_dir : /rundir
+    env_file    : ./src/.env
+    command     : pytest /src/test_runner.py -s -v -o cache_dir=/rundir/harness/.cache
+  tb_test:
+    image: __OSS_SIM_IMAGE__
+    command: >
+      sh -c "echo 'Compiling...'
+             iverilog -g2012 /code/hardware/src/constants.sv /code/hardware/src/rate_limiter.sv /code/hardware/tests/tb_rate_limiter.sv
+             echo 'Executing...'
+             vvp a.out"

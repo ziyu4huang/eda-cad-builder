@@ -1,0 +1,32 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "--log-cli-level=INFO",
+  "-o",
+  "cache_dir=/tmp/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s --log-cli-level=INFO -o cache_dir=/tmp/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "2-fix-fp-adder-and-normalization-modules-1",
+  "MODULE": "test_sanity",
+  "PYTHONPATH": "/src",
+  "TOPLEVEL": "fm_3d_fadd",
+  "VERILOG_SOURCES": "/code/rtl/fm_3d/fm_3d_fadd.v /code/rtl/fm_3d/fm_3d_norm.v",
+  "WAVE": "1"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_sanity"
+ ],
+ "runner": "test_runner.py",
+ "service": "sanity",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": "fm_3d_fadd",
+ "working_dir": "/rundir/"
+}

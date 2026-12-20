@@ -1,0 +1,33 @@
+{
+ "argv": [
+  "pytest",
+  "/src/test_runner_event_array.py",
+  "-s",
+  "-v",
+  "-o",
+  "cache_dir=/rundir/harness/.cache"
+ ],
+ "command": "pytest /src/test_runner_event_array.py -s -v -o cache_dir=/rundir/harness/.cache",
+ "env": {
+  "HASH": "1-modify-event-storage-and-create-event-array",
+  "MODULE": "test_event_array",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "event_array",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/event_array.sv /code/rtl/column_selector.sv /code/rtl/event_storage.sv",
+  "WAVE": "true"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_event_array"
+ ],
+ "runner": "test_runner_event_array.py",
+ "service": "sanity",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "agentic",
+ "top": "event_array",
+ "working_dir": "/code/rundir"
+}

@@ -1,0 +1,32 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "-o",
+  "cache_dir=/rundir/harness/.cache",
+  "/src/test_runner.py",
+  "-s"
+ ],
+ "command": "/bin/sh -c \"pytest -s -o cache_dir=/rundir/harness/.cache /src/test_runner.py -s\"",
+ "env": {
+  "HASH": "4-new-rtl---pulse-merge",
+  "MODULE": "test_pulse_merge",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "pulse_merge",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/pulse_merge.v"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_pulse_merge"
+ ],
+ "runner": "test_runner.py",
+ "service": "direct",
+ "shell_wrap": "sh -c",
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": "pulse_merge",
+ "working_dir": "/code/rundir"
+}

@@ -1,0 +1,33 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "--log-cli-level=INFO",
+  "-o",
+  "cache_dir=/tmp/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s --log-cli-level=INFO -o cache_dir=/tmp/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "1-dcache_arbiter_bug_fix_issue",
+  "MODULE": "test_DCache_Arbiter",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "DCache_Arbiter",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/Hardware_Source_Files/rtl/Core/DCache/DCache_Arbiter.v"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_DCache_Arbiter"
+ ],
+ "runner": "test_runner.py",
+ "service": "sanity",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": "DCache_Arbiter",
+ "working_dir": "/rundir/"
+}

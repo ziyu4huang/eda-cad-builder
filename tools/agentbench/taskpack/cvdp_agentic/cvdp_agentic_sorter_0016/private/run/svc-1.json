@@ -1,0 +1,33 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "--log-cli-level=INFO",
+  "-o",
+  "cache_dir=/rundir/harness/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s --log-cli-level=INFO -o cache_dir=/rundir/harness/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "16-parallel-sorter-component-integration-2",
+  "MODULE": "test_order_matching_engine",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "order_matching_engine",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/order_matching_engine.sv /code/rtl/sorting_engine.sv"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_order_matching_engine"
+ ],
+ "runner": "test_runner.py",
+ "service": "direct",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "agentic",
+ "top": "order_matching_engine",
+ "working_dir": "/code/rundir"
+}

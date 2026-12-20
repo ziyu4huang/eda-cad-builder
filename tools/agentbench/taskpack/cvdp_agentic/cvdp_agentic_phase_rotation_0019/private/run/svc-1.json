@@ -1,0 +1,32 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "-o",
+  "cache_dir=/rundir/harness/.cache",
+  "/src/test_runner.py",
+  "-s"
+ ],
+ "command": "/bin/sh -c \"pytest -s -o cache_dir=/rundir/harness/.cache /src/test_runner.py -s\"",
+ "env": {
+  "HASH": "19-modify-rtl---phase-lut",
+  "MODULE": "test_phase_lut",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "phase_lut",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/phase_lut.sv"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_phase_lut"
+ ],
+ "runner": "test_runner.py",
+ "service": "direct",
+ "shell_wrap": "sh -c",
+ "sim": "icarus",
+ "subset": "agentic",
+ "top": "phase_lut",
+ "working_dir": "/code/rundir"
+}

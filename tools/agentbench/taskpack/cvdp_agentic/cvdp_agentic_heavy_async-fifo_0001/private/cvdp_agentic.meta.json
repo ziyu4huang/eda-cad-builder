@@ -1,0 +1,100 @@
+{
+ "categories": [
+  "cid016",
+  "hard"
+ ],
+ "heavy": {
+  "bundle_sha256": "cdca16b076dba57a23d0bad06ddedcb6578234d3669d7068e7f33996187cc132",
+  "commit": "edaf2b5f0cf632e94da38223f43db32664857f6a",
+  "external_prefix_stripped": true,
+  "repo": "cvdp_agentic_heavy_async-fifo",
+  "selected": [
+   {
+    "bytes": 1072,
+    "from": "external/LICENSE",
+    "path": "LICENSE",
+    "why": "license"
+   },
+   {
+    "bytes": 3198,
+    "from": "external/README.md",
+    "path": "README.md",
+    "why": "license"
+   },
+   {
+    "bytes": 5398,
+    "from": "external/rtl/async_bidir_fifo.v",
+    "path": "rtl/async_bidir_fifo.v",
+    "why": "prompt-dir"
+   },
+   {
+    "bytes": 6218,
+    "from": "external/rtl/async_bidir_ramif_fifo.v",
+    "path": "rtl/async_bidir_ramif_fifo.v",
+    "why": "prompt-dir"
+   },
+   {
+    "bytes": 2384,
+    "from": "external/rtl/async_fifo.v",
+    "path": "rtl/async_fifo.v",
+    "why": "source+prompt+prompt-dir"
+   },
+   {
+    "bytes": 1385,
+    "from": "external/rtl/fifomem.v",
+    "path": "rtl/fifomem.v",
+    "why": "source+patch+prompt-dir"
+   },
+   {
+    "bytes": 2839,
+    "from": "external/rtl/fifomem_dp.v",
+    "path": "rtl/fifomem_dp.v",
+    "why": "prompt-dir"
+   },
+   {
+    "bytes": 1821,
+    "from": "external/rtl/rptr_empty.v",
+    "path": "rtl/rptr_empty.v",
+    "why": "source+patch+prompt-dir"
+   },
+   {
+    "bytes": 586,
+    "from": "external/rtl/sync_ptr.v",
+    "path": "rtl/sync_ptr.v",
+    "why": "prompt-dir"
+   },
+   {
+    "bytes": 573,
+    "from": "external/rtl/sync_r2w.v",
+    "path": "rtl/sync_r2w.v",
+    "why": "source+prompt-dir"
+   },
+   {
+    "bytes": 573,
+    "from": "external/rtl/sync_w2r.v",
+    "path": "rtl/sync_w2r.v",
+    "why": "source+prompt-dir"
+   },
+   {
+    "bytes": 1985,
+    "from": "external/rtl/wptr_full.v",
+    "path": "rtl/wptr_full.v",
+    "why": "source+patch+prompt-dir"
+   }
+  ],
+  "tree_files": 36
+ },
+ "patch_targets": [
+  "rtl/fifomem.v",
+  "rtl/rptr_empty.v",
+  "rtl/wptr_full.v"
+ ],
+ "services": [
+  "sanity"
+ ],
+ "skipped_harness": [],
+ "stubs": [],
+ "subset": "heavy",
+ "unresolved_include_sites": [],
+ "unresolved_includes": []
+}

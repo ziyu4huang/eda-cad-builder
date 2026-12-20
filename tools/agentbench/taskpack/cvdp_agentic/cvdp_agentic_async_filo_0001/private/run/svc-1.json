@@ -1,0 +1,33 @@
+{
+ "argv": [
+  "pytest",
+  "-o",
+  "cache_dir=/code/rundir/.cache",
+  "/src/test_runner.py",
+  "-v",
+  "-s"
+ ],
+ "command": "pytest -o cache_dir=/code/rundir/.cache /src/test_runner.py -v -s",
+ "env": {
+  "HASH": "c20e368fea05b0a4ff1e5f22eb6d10f4825faed0",
+  "MODULE": "test_async_filo",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "async_filo",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/async_filo.sv",
+  "WAVE": "1"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_async_filo"
+ ],
+ "runner": "test_runner.py",
+ "service": "direct",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "agentic",
+ "top": "async_filo",
+ "working_dir": "/code/rundir"
+}

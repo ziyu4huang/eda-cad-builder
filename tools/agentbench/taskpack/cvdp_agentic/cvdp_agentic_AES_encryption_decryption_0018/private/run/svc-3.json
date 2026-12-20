@@ -1,0 +1,33 @@
+{
+ "argv": [
+  "pytest",
+  "/src/test_runner_enc_top.py",
+  "-s",
+  "-v",
+  "-o",
+  "cache_dir=/rundir/harness/.cache"
+ ],
+ "command": "pytest /src/test_runner_enc_top.py -s -v -o cache_dir=/rundir/harness/.cache",
+ "env": {
+  "HASH": "18-create-aes-padding",
+  "MODULE": "test_aes_enc_top",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "aes_enc_top",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/aes_enc_top.sv /code/rtl/aes_encrypt.sv /code/rtl/sbox.sv",
+  "WAVE": "true"
+ },
+ "env_file": "src/.env_encrypt",
+ "kind": "pytest",
+ "modules": [
+  "test_aes_enc_top"
+ ],
+ "runner": "test_runner_enc_top.py",
+ "service": "test_encrypt",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "agentic",
+ "top": "aes_enc_top",
+ "working_dir": "/code/rundir"
+}

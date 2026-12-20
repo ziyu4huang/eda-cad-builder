@@ -1,0 +1,32 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "-o",
+  "cache_dir=/rundir/harness/.cache",
+  "/src/test_runner.py",
+  "-s"
+ ],
+ "command": "/bin/sh -c \"pytest -s -o cache_dir=/rundir/harness/.cache /src/test_runner.py -s\"",
+ "env": {
+  "HASH": "13-modify-rtl---slicer-top",
+  "MODULE": "test_slicer_top",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "slicer_top",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/slicer_top.sv /code/rtl/slicer.sv"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_slicer_top"
+ ],
+ "runner": "test_runner.py",
+ "service": "direct",
+ "shell_wrap": "sh -c",
+ "sim": "icarus",
+ "subset": "agentic",
+ "top": "slicer_top",
+ "working_dir": "/code/rundir"
+}

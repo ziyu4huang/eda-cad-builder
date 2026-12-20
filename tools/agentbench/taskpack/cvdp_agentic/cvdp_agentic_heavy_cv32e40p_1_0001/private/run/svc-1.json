@@ -1,0 +1,34 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "--log-cli-level=INFO",
+  "-o",
+  "cache_dir=/tmp/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s --log-cli-level=INFO -o cache_dir=/tmp/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "1-rtl-component-integration-1",
+  "MODULE": "test_riscv_lsu",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "cv32e40p_load_store_unit",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/cv32e40p_load_store_unit.sv /code/rtl/cv32e40p_lsu_monitor.sv /code/rtl/cv32e40p_obi_interface.sv",
+  "WAVE": "1"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_riscv_lsu"
+ ],
+ "runner": "test_runner.py",
+ "service": "sanity",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": "cv32e40p_load_store_unit",
+ "working_dir": "/code/rundir/"
+}

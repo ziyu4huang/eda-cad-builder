@@ -1,0 +1,66 @@
+{
+ "categories": [
+  "cid016",
+  "hard"
+ ],
+ "heavy": {
+  "bundle_sha256": "3119b8c47aa22ac6eb5714a4e869d014e8f85173cc746570d4d9029cc77d0de7",
+  "commit": "cfa9853eb6b87ea6b9f702e26abaa8112e1b7ff2",
+  "external_prefix_stripped": true,
+  "repo": "cvdp_agentic_heavy_fpga_nes",
+  "selected": [
+   {
+    "bytes": 1300,
+    "from": "external/LICENSE",
+    "path": "LICENSE",
+    "why": "license"
+   },
+   {
+    "bytes": 1867,
+    "from": "external/README.md",
+    "path": "README.md",
+    "why": "license"
+   },
+   {
+    "bytes": 3018,
+    "from": "external/hw/src/cpu/apu/apu_div.v",
+    "path": "hw/src/cpu/apu/apu_div.v",
+    "why": "source+prompt"
+   },
+   {
+    "bytes": 1890,
+    "from": "external/hw/src/cpu/apu/apu_envelope_generator.v",
+    "path": "hw/src/cpu/apu/apu_envelope_generator.v",
+    "why": "source+patch+prompt"
+   },
+   {
+    "bytes": 4104,
+    "from": "external/hw/src/cpu/apu/apu_length_counter.v",
+    "path": "hw/src/cpu/apu/apu_length_counter.v",
+    "why": "source+prompt"
+   },
+   {
+    "bytes": 5820,
+    "from": "external/hw/src/cpu/apu/apu_noise.v",
+    "path": "hw/src/cpu/apu/apu_noise.v",
+    "why": "source+patch+prompt"
+   }
+  ],
+  "tree_files": 179
+ },
+ "patch_targets": [
+  "hw/src/cpu/apu/apu_envelope_generator.v",
+  "hw/src/cpu/apu/apu_noise.v"
+ ],
+ "services": [
+  "sanity"
+ ],
+ "skipped_harness": [
+  "src/__pycache__/test_apu_noise.cpython-39-pytest-8.3.2.pyc(上游夾帶的 __pycache__ 條目)",
+  "src/__pycache__/test_runner.cpython-39-pytest-8.3.2.pyc(上游夾帶的 __pycache__ 條目)"
+ ],
+ "stubs": [],
+ "subset": "heavy",
+ "unresolved_include_sites": [],
+ "unresolved_includes": []
+}

@@ -1,0 +1,34 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "--log-cli-level=INFO",
+  "-o",
+  "cache_dir=/tmp/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s --log-cli-level=INFO -o cache_dir=/tmp/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "1-bug-resolution-in-edma",
+  "MODULE": "test_edma",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "edma",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/src/edma.v /code/src/edma_ctrl.v  /code/src/edma_dp.v /code/src/edma_regs.v /code/src/emesh2packet.v /code/src/oh_mux3.v /code/src/packet2emesh.v",
+  "WAVE": "True"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_edma"
+ ],
+ "runner": "test_runner.py",
+ "service": "01-new-tb",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": "edma",
+ "working_dir": "/code/rundir/"
+}

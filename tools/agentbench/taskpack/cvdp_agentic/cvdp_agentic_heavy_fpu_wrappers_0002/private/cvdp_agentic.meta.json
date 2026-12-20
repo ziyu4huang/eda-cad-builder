@@ -1,0 +1,44 @@
+{
+ "categories": [
+  "cid003",
+  "hard"
+ ],
+ "heavy": {
+  "bundle_sha256": "683159640ff464469ae3d2342c256ced7dd8f14edb0f5335e6cc9e7736ce8693",
+  "commit": "5a86d8fb3a378438fffa3127f529790030931309",
+  "external_prefix_stripped": true,
+  "repo": "cvdp_agentic_heavy_fpu_wrappers",
+  "selected": [
+   {
+    "bytes": 1067,
+    "from": "external/LICENSE",
+    "path": "LICENSE",
+    "why": "license"
+   },
+   {
+    "bytes": 2473,
+    "from": "external/README.md",
+    "path": "README.md",
+    "why": "license"
+   },
+   {
+    "bytes": 16508,
+    "from": "external/fpu-wrappers/resources/opencores/fpu.v",
+    "path": "fpu-wrappers/resources/opencores/fpu.v",
+    "why": "prompt"
+   }
+  ],
+  "tree_files": 124
+ },
+ "patch_targets": [
+  "fpu-wrappers/resources/opencores/pre_norm.v"
+ ],
+ "services": [
+  "01-new-tb"
+ ],
+ "skipped_harness": [],
+ "stubs": [],
+ "subset": "heavy",
+ "unresolved_include_sites": [],
+ "unresolved_includes": []
+}

@@ -1,0 +1,34 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "-o",
+  "cache_dir=/rundir/harness/.cache",
+  "/src/test_runner_axi2mem.py",
+  "-s",
+  "-v",
+  "--log-cli-level=INFO"
+ ],
+ "command": "/bin/sh -c \"pytest -s -o cache_dir=/rundir/harness/.cache /src/test_runner_axi2mem.py -s -v --log-cli-level=INFO\"",
+ "env": {
+  "HASH": "4-cid004---rtl-modify-code",
+  "MODULE": "test_harness_axi2mem",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "axi2mem",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/axi2mem.sv"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_harness_axi2mem"
+ ],
+ "runner": "test_runner_axi2mem.py",
+ "service": "direct_axi2mem",
+ "shell_wrap": "sh -c",
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": "axi2mem",
+ "working_dir": "/code/rundir"
+}

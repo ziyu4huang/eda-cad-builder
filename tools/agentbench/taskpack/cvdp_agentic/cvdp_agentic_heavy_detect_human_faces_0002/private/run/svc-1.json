@@ -1,0 +1,33 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "-o",
+  "cache_dir=/rundir/harness/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s -o cache_dir=/rundir/harness/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "response_cid003_dp1",
+  "MODULE": "test_encode",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "encode",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/hardware/peripheral/camera/encode.v",
+  "WAVE": "False"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_encode"
+ ],
+ "runner": "test_runner.py",
+ "service": "01-new-tb",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": "encode",
+ "working_dir": "/code/rundir"
+}

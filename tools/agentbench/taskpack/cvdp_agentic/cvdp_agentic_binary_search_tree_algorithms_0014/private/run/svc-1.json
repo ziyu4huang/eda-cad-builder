@@ -1,0 +1,32 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "-o",
+  "cache_dir=/rundir/harness/.cache",
+  "/src/test_runner.py",
+  "-vs"
+ ],
+ "command": "pytest -s -o cache_dir=/rundir/harness/.cache /src/test_runner.py -vs",
+ "env": {
+  "HASH": "14-bst-operations-initial-wo-insert",
+  "MODULE": "test_bst_operations",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "bst_operations",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/bst_operations.sv /code/rtl/binary_search_tree_sort.sv   /code/rtl/bst_tree_construct.sv  /code/rtl/search_binary_search_tree.sv /code/rtl/delete_node_binary_search_tree.sv"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_bst_operations"
+ ],
+ "runner": "test_runner.py",
+ "service": "tb",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "agentic",
+ "top": "bst_operations",
+ "working_dir": "/code/rundir"
+}

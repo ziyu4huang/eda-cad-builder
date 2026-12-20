@@ -1,0 +1,34 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "-o",
+  "cache_dir=/rundir/harness/.cache",
+  "/src/test_runner_core2axi.py",
+  "-s",
+  "-v",
+  "--log-cli-level=INFO"
+ ],
+ "command": "/bin/sh -c \"pytest -s -o cache_dir=/rundir/harness/.cache /src/test_runner_core2axi.py -s -v --log-cli-level=INFO\"",
+ "env": {
+  "HASH": "4-cid004---rtl-modify-code",
+  "MODULE": "test_harness_core2axi",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "core2axi",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/core2axi.sv"
+ },
+ "env_file": "src/.env_core2axi",
+ "kind": "pytest",
+ "modules": [
+  "test_harness_core2axi"
+ ],
+ "runner": "test_runner_core2axi.py",
+ "service": "direct_core2axi",
+ "shell_wrap": "sh -c",
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": "core2axi",
+ "working_dir": "/code/rundir"
+}

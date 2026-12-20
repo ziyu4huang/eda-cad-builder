@@ -1,0 +1,32 @@
+{
+ "argv": [
+  "pytest",
+  "-o",
+  "cache_dir=/rundir/harness/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -o cache_dir=/rundir/harness/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "6-rtl-integration",
+  "MODULE": "test_async_fifo",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "async_fifo",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/async_fifo.sv /code/rtl/read_to_write_pointer_sync.sv /code/rtl/write_to_read_pointer_sync.sv /code/rtl/wptr_full.sv /code/rtl/fifo_memory.sv /code/rtl/rptr_empty.sv",
+  "WAVE": "False"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_async_fifo"
+ ],
+ "runner": "test_runner.py",
+ "service": "01-new-tb",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "agentic",
+ "top": "async_fifo",
+ "working_dir": null
+}

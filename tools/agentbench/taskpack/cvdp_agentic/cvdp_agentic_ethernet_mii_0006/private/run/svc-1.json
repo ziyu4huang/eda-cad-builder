@@ -1,0 +1,32 @@
+{
+ "argv": [
+  "pytest",
+  "-o",
+  "cache_dir=/code/rundir/.cache",
+  "/src/test_runner.py",
+  "-v",
+  "-s"
+ ],
+ "command": "pytest -o cache_dir=/code/rundir/.cache /src/test_runner.py -v -s",
+ "env": {
+  "HASH": "6-rtl-for-tx-ethernet-mac",
+  "MODULE": "test_ethernet_mac_tx",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "ethernet_mac_tx",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/ethernet_mac_tx.sv /code/rtl/ethernet_dp_ram.sv"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_ethernet_mac_tx"
+ ],
+ "runner": "test_runner.py",
+ "service": "direct",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "agentic",
+ "top": "ethernet_mac_tx",
+ "working_dir": "/code/rundir"
+}

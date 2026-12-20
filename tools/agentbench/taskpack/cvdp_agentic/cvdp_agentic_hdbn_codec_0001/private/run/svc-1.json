@@ -1,0 +1,32 @@
+{
+ "argv": [
+  "pytest",
+  "-o",
+  "cache_dir=/code/rundir/.cache",
+  "/src/test_runner.py",
+  "-v",
+  "-s"
+ ],
+ "command": "pytest -o cache_dir=/code/rundir/.cache /src/test_runner.py -v -s",
+ "env": {
+  "HASH": "2d02ffadf32fdd91f5a1dccbbbc21d479f812824",
+  "MODULE": "test_hdbn_top",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "hdbn_top",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/hdbn_top.sv /code/rtl/hdbn_encoder.sv /code/rtl/hdbn_decoder.sv"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_hdbn_top"
+ ],
+ "runner": "test_runner.py",
+ "service": "direct",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "agentic",
+ "top": "hdbn_top",
+ "working_dir": "/code/rundir"
+}

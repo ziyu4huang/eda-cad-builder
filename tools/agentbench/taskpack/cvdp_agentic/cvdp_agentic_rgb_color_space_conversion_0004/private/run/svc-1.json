@@ -1,0 +1,32 @@
+{
+ "argv": [
+  "pytest",
+  "-o",
+  "cache_dir=/code/rundir/.cache",
+  "/src/test_runner.py",
+  "-v",
+  "-s"
+ ],
+ "command": "pytest -o cache_dir=/code/rundir/.cache /src/test_runner.py -v -s",
+ "env": {
+  "HASH": "4-rtl-code-modification",
+  "MODULE": "test_rgb_color_space_conversion",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "rgb_color_space_conversion",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/rgb_color_space_conversion.sv"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_rgb_color_space_conversion"
+ ],
+ "runner": "test_runner.py",
+ "service": "direct",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "agentic",
+ "top": "rgb_color_space_conversion",
+ "working_dir": "/code/rundir"
+}

@@ -1,0 +1,33 @@
+{
+ "argv": [
+  "pytest",
+  "/src/test_runner.py",
+  "-s",
+  "-v",
+  "-o",
+  "cache_dir=/rundir/harness/.cache"
+ ],
+ "command": "pytest /src/test_runner.py -s -v -o cache_dir=/rundir/harness/.cache",
+ "env": {
+  "HASH": "60-bugfix-input-comp",
+  "MODULE": "test_input_comp",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "wrapper",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/hardware/src/constants.sv /code/hardware/src/input_comp.sv /src/wrapper.sv",
+  "WAVE": "true"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_input_comp"
+ ],
+ "runner": "test_runner.py",
+ "service": "sanity",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": "wrapper",
+ "working_dir": "/rundir"
+}

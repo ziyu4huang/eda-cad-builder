@@ -1,0 +1,44 @@
+{
+ "categories": [
+  "cid016",
+  "hard"
+ ],
+ "heavy": {
+  "bundle_sha256": "984bbe04d15cc337ac77c5b8a3f3381cf443cd053a233213aa287b74b6e7a04a",
+  "commit": "c92c93f82040b31049129811696dd9363c55b629",
+  "external_prefix_stripped": true,
+  "repo": "cvdp_agentic_heavy_usb_cdc",
+  "selected": [
+   {
+    "bytes": 1063,
+    "from": "external/LICENSE",
+    "path": "LICENSE",
+    "why": "license"
+   },
+   {
+    "bytes": 9552,
+    "from": "external/README.md",
+    "path": "README.md",
+    "why": "license"
+   },
+   {
+    "bytes": 13362,
+    "from": "external/usb_cdc/in_fifo.v",
+    "path": "usb_cdc/in_fifo.v",
+    "why": "source+patch+prompt"
+   }
+  ],
+  "tree_files": 258
+ },
+ "patch_targets": [
+  "usb_cdc/in_fifo.v"
+ ],
+ "services": [
+  "sanity"
+ ],
+ "skipped_harness": [],
+ "stubs": [],
+ "subset": "heavy",
+ "unresolved_include_sites": [],
+ "unresolved_includes": []
+}

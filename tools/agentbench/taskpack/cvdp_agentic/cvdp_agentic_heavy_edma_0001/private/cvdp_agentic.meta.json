@@ -1,0 +1,80 @@
+{
+ "categories": [
+  "cid016",
+  "hard"
+ ],
+ "heavy": {
+  "bundle_sha256": "9202f04bb5996a06325d5a4a034c466bfeea3968a1fa26fe01c9344516b490a4",
+  "commit": "2365a703f4aae8c2051704bbe3cac2102f1bf37e",
+  "external_prefix_stripped": true,
+  "repo": "cvdp_agentic_heavy_edma",
+  "selected": [
+   {
+    "bytes": 1083,
+    "from": "external/LICENSE",
+    "path": "LICENSE",
+    "why": "license"
+   },
+   {
+    "bytes": 7209,
+    "from": "external/README.md",
+    "path": "README.md",
+    "why": "license"
+   },
+   {
+    "bytes": 7836,
+    "from": "external/src/edma.v",
+    "path": "src/edma.v",
+    "why": "source+prompt+prompt-dir"
+   },
+   {
+    "bytes": 9012,
+    "from": "external/src/edma_ctrl.v",
+    "path": "src/edma_ctrl.v",
+    "why": "source+prompt-dir"
+   },
+   {
+    "bytes": 7289,
+    "from": "external/src/edma_dp.v",
+    "path": "src/edma_dp.v",
+    "why": "source+patch+prompt+prompt-dir"
+   },
+   {
+    "bytes": 10228,
+    "from": "external/src/edma_regs.v",
+    "path": "src/edma_regs.v",
+    "why": "source+prompt-dir"
+   },
+   {
+    "bytes": 1690,
+    "from": "external/src/emesh2packet.v",
+    "path": "src/emesh2packet.v",
+    "why": "source+prompt-dir"
+   },
+   {
+    "bytes": 392,
+    "from": "external/src/oh_mux3.v",
+    "path": "src/oh_mux3.v",
+    "why": "source+prompt-dir"
+   },
+   {
+    "bytes": 1874,
+    "from": "external/src/packet2emesh.v",
+    "path": "src/packet2emesh.v",
+    "why": "source+prompt-dir"
+   }
+  ],
+  "tree_files": 15
+ },
+ "patch_targets": [
+  "src/edma_dp.v"
+ ],
+ "services": [
+  "01-new-tb"
+ ],
+ "skipped_harness": [],
+ "stubs": [],
+ "subset": "heavy",
+ "unresolved_include_sites": [],
+ "unresolved_includes": []
+}

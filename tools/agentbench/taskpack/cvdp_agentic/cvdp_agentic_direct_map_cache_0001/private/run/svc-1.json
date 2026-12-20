@@ -1,0 +1,34 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "-o",
+  "cache_dir=/code/rundir/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s -o cache_dir=/code/rundir/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "7d6d6a545dcd85e02f1bfbab0e16beafe1fa49d2",
+  "MODULE": "test_direct_map_cache",
+  "PYTHONPATH": "/src",
+  "RANDOM_SEED": "1742307655",
+  "SIM": "icarus",
+  "TOPLEVEL": "direct_map_cache",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/direct_map_cache.sv",
+  "WAVE": "True"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_direct_map_cache"
+ ],
+ "runner": "test_runner.py",
+ "service": "01-new-tb",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "agentic",
+ "top": "direct_map_cache",
+ "working_dir": null
+}

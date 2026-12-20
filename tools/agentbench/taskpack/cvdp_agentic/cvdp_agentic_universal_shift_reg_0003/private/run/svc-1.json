@@ -1,0 +1,33 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "-o",
+  "cache_dir=/code/rundir/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s -o cache_dir=/code/rundir/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "5d1ab95ebe46e3710df8adfc9d84fd210d0f983f",
+  "MODULE": "test_universal_shift_register",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "universal_shift_register",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/universal_shift_register.sv",
+  "WAVE": "True"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_universal_shift_register"
+ ],
+ "runner": "test_runner.py",
+ "service": "03-new-tb",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "agentic",
+ "top": "universal_shift_register",
+ "working_dir": null
+}

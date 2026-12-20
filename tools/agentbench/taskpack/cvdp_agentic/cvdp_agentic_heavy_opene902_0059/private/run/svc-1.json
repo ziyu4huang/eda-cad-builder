@@ -1,0 +1,33 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "--log-cli-level=INFO",
+  "-o",
+  "cache_dir=/tmp/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s --log-cli-level=INFO -o cache_dir=/tmp/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "59-lsu_control_bug_fix_issue",
+  "MODULE": "test_cr_lsu_ctrl",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "cr_lsu_ctrl",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/E902_RTL_FACTORY/gen_rtl/lsu/rtl/cr_lsu_ctrl.v"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_cr_lsu_ctrl"
+ ],
+ "runner": "test_runner.py",
+ "service": "sanity",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": "cr_lsu_ctrl",
+ "working_dir": "/rundir/"
+}

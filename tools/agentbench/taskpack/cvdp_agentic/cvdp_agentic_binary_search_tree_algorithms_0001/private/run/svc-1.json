@@ -1,0 +1,32 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "-o",
+  "cache_dir=/rundir/harness/.cache",
+  "/src/test_runner.py",
+  "-vs"
+ ],
+ "command": "pytest -s -o cache_dir=/rundir/harness/.cache /src/test_runner.py -vs",
+ "env": {
+  "HASH": "1-deletion-of-a-node-in-bst-code-modify",
+  "MODULE": "test_delete_node_binary_search_tree",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "delete_node_binary_search_tree",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/search_binary_search_tree.sv"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_delete_node_binary_search_tree"
+ ],
+ "runner": "test_runner.py",
+ "service": "tb",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "agentic",
+ "top": "delete_node_binary_search_tree",
+ "working_dir": "/code/rundir"
+}

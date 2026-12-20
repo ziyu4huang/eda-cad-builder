@@ -1,0 +1,33 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "--log-cli-level=INFO",
+  "-o",
+  "cache_dir=/tmp/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s --log-cli-level=INFO -o cache_dir=/tmp/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "7-simple_arbiter_bug_fix_issue",
+  "MODULE": "test_simple_arbiter",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "simple_arbiter",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/Hardware_Source_Files/rtl/generic/simple_arbiter.v"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_simple_arbiter"
+ ],
+ "runner": "test_runner.py",
+ "service": "sanity",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": "simple_arbiter",
+ "working_dir": "/rundir/"
+}

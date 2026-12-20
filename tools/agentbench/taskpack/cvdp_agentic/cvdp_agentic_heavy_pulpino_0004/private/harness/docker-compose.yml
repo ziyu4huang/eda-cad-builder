@@ -1,0 +1,16 @@
+services:
+  direct_axi2mem:
+    image: __OSS_SIM_IMAGE__
+    volumes:
+      - ./src/:/src/:ro # Infrastructure location
+    working_dir : /code/rundir
+    env_file    : ./src/.env
+    command     : /bin/sh -c "pytest -s -o cache_dir=/rundir/harness/.cache /src/test_runner_axi2mem.py -s -v --log-cli-level=INFO"
+
+  direct_core2axi:
+    image: __OSS_SIM_IMAGE__
+    volumes:
+      - ./src/:/src/:ro # Infrastructure location
+    working_dir : /code/rundir
+    env_file    : ./src/.env_core2axi
+    command     : /bin/sh -c "pytest -s -o cache_dir=/rundir/harness/.cache /src/test_runner_core2axi.py -s -v --log-cli-level=INFO"

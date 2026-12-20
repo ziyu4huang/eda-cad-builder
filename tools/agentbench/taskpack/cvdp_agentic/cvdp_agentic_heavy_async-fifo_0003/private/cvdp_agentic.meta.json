@@ -1,0 +1,65 @@
+{
+ "categories": [
+  "cid016",
+  "hard"
+ ],
+ "heavy": {
+  "bundle_sha256": "cdca16b076dba57a23d0bad06ddedcb6578234d3669d7068e7f33996187cc132",
+  "commit": "3ebe80fb9a9b6dac011d1bc5a51a3d6172cbdc3e",
+  "external_prefix_stripped": true,
+  "repo": "cvdp_agentic_heavy_async-fifo",
+  "selected": [
+   {
+    "bytes": 1072,
+    "from": "external/LICENSE",
+    "path": "LICENSE",
+    "why": "license"
+   },
+   {
+    "bytes": 3198,
+    "from": "external/README.md",
+    "path": "README.md",
+    "why": "license"
+   },
+   {
+    "bytes": 6210,
+    "from": "external/rtl/async_bidir_ramif_fifo.v",
+    "path": "rtl/async_bidir_ramif_fifo.v",
+    "why": "source+patch+prompt"
+   },
+   {
+    "bytes": 1791,
+    "from": "external/rtl/rptr_empty.v",
+    "path": "rtl/rptr_empty.v",
+    "why": "source+patch"
+   },
+   {
+    "bytes": 561,
+    "from": "external/rtl/sync_ptr.v",
+    "path": "rtl/sync_ptr.v",
+    "why": "source+patch"
+   },
+   {
+    "bytes": 1863,
+    "from": "external/rtl/wptr_full.v",
+    "path": "rtl/wptr_full.v",
+    "why": "source+patch"
+   }
+  ],
+  "tree_files": 36
+ },
+ "patch_targets": [
+  "rtl/async_bidir_ramif_fifo.v",
+  "rtl/rptr_empty.v",
+  "rtl/sync_ptr.v",
+  "rtl/wptr_full.v"
+ ],
+ "services": [
+  "sanity"
+ ],
+ "skipped_harness": [],
+ "stubs": [],
+ "subset": "heavy",
+ "unresolved_include_sites": [],
+ "unresolved_includes": []
+}

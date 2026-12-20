@@ -1,0 +1,44 @@
+{
+ "categories": [
+  "cid016",
+  "hard"
+ ],
+ "heavy": {
+  "bundle_sha256": "cb0d984910f42633b15334a4f2c37540da8d38e84fa8c4dcbf6e7ad301f9aa5d",
+  "commit": "18c77c3af0ff66e2cdda23fc62ea1b2013c20207",
+  "external_prefix_stripped": true,
+  "repo": "cvdp_agentic_heavy_wifi_ldpc_codec",
+  "selected": [
+   {
+    "bytes": 1068,
+    "from": "external/LICENSE",
+    "path": "LICENSE",
+    "why": "license"
+   },
+   {
+    "bytes": 27,
+    "from": "external/README.md",
+    "path": "README.md",
+    "why": "license"
+   },
+   {
+    "bytes": 5633,
+    "from": "external/rtl/ldpcenc/ldpcenc_cu.v",
+    "path": "rtl/ldpcenc/ldpcenc_cu.v",
+    "why": "source+patch+prompt"
+   }
+  ],
+  "tree_files": 49
+ },
+ "patch_targets": [
+  "rtl/ldpcenc/ldpcenc_cu.v"
+ ],
+ "services": [
+  "sanity"
+ ],
+ "skipped_harness": [],
+ "stubs": [],
+ "subset": "heavy",
+ "unresolved_include_sites": [],
+ "unresolved_includes": []
+}

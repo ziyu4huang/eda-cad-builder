@@ -1,0 +1,33 @@
+{
+ "argv": [
+  "pytest",
+  "/src/test_runner.py",
+  "-s",
+  "-v",
+  "-o",
+  "cache_dir=/rundir/harness/.cache"
+ ],
+ "command": "pytest /src/test_runner.py -s -v -o cache_dir=/rundir/harness/.cache",
+ "env": {
+  "HASH": "7-create-des3-dec",
+  "MODULE": "test_des_dec",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "des_dec",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/des_dec.sv /code/rtl/S1.sv /code/rtl/S2.sv /code/rtl/S3.sv /code/rtl/S4.sv /code/rtl/S5.sv /code/rtl/S6.sv /code/rtl/S7.sv /code/rtl/S8.sv",
+  "WAVE": "true"
+ },
+ "env_file": "src/.env_des_dec",
+ "kind": "pytest",
+ "modules": [
+  "test_des_dec"
+ ],
+ "runner": "test_runner.py",
+ "service": "des_dec",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "agentic",
+ "top": "des_dec",
+ "working_dir": "/code/rundir"
+}

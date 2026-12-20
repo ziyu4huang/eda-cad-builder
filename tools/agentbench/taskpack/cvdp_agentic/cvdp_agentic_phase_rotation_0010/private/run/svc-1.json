@@ -1,0 +1,32 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "-o",
+  "cache_dir=/rundir/harness/.cache",
+  "/src/test_runner.py",
+  "-s"
+ ],
+ "command": "/bin/sh -c \"pytest -s -o cache_dir=/rundir/harness/.cache /src/test_runner.py -s\"",
+ "env": {
+  "HASH": "10-integrate-blocks-phase-rotation-viterbi",
+  "MODULE": "test_phase_rotation_viterbi",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "phase_rotation_viterbi",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/phase_rotation_viterbi.sv /code/rtl/phase_lut.sv /code/rtl/top_phase_rotation.sv /code/rtl/gen_cos_sin_lut.sv /code/rtl/phase_rotation.sv /code/rtl/saturation.sv /code/rtl/power4.sv"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_phase_rotation_viterbi"
+ ],
+ "runner": "test_runner.py",
+ "service": "direct",
+ "shell_wrap": "sh -c",
+ "sim": "icarus",
+ "subset": "agentic",
+ "top": "phase_rotation_viterbi",
+ "working_dir": "/code/rundir"
+}

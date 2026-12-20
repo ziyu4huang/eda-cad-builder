@@ -1,0 +1,33 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "--log-cli-level=INFO",
+  "-o",
+  "cache_dir=/tmp/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s --log-cli-level=INFO -o cache_dir=/tmp/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "57-clint_reg_bug_fix_issue",
+  "MODULE": "test_cr_clint_regs",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "cr_clint_regs",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/E902_RTL_FACTORY/gen_rtl/clint/rtl/cr_clint_regs.v"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_cr_clint_regs"
+ ],
+ "runner": "test_runner.py",
+ "service": "sanity",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": "cr_clint_regs",
+ "working_dir": "/rundir/"
+}

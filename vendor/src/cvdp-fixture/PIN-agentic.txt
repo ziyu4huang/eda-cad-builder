@@ -1,0 +1,45 @@
+URL: https://huggingface.co/datasets/nvidia/cvdp-benchmark-dataset
+version: v1.1.0 (resolve/main;pin = tools/agentbench/cvdp_agentic_pins.json)
+fetched: 2026-12-20
+license: 非代碼(題目文字 / context)= CC BY 4.0;代碼(TB / harness)= Apache-2.0
+         (LICENSE 本體已核;NOTICE 列各題衍生來源的授權)
+used by: tools/make_cvdp_agentic_taskpack.sh → tools/agentbench/taskpack/cvdp_agentic/
+         (轉錄核心 tools/agentbench/cvdp_agentic_transcribe.py;verifier
+          tools/agentbench/cvdp_agentic_verifier.py)
+本檔只記 agentic 兩分集的快取;nonagentic 分集的快取由 tools/make_cvdp_taskpack.sh 自管。
+
+files:
+  cvdp_v1.1.0_agentic_code_generation_no_commercial.jsonl
+    3505834 bytes  sha256 2007f4311ed731a985a4ed9187479ad2cfc2462bc4013eba0d72a9f35642fdcf  (92 題)
+  cvdp_v1.1.0_agentic_heavy_code_generation_no_commercial.jsonl
+    1405895 bytes  sha256 809916fa3248a4b2597b2a2ac364d3450d24936cad0e25bbe1bf0f1243ad1ea7  (75 題)
+  cvdp_v1.1.0_agentic_heavy_code_generation_public/README.md, manifest.txt
+    (上游目錄說明 + original→sanitized commit 對照表;原樣)
+  cvdp_v1.1.0_agentic_heavy_code_generation_public/<repo>.bundle × 33
+    heavy 的 context(git bundle;LFS;sha256 = pins 檔的 heavy_bundles[*].sha256,逐檔驗過)
+
+heavy bundle 取捨規則:HF 回報 bytes <= 30 MB 才收(快取進此目錄),更大的題記 bundle_size 不收。
+  HF 上共 40 個 bundle;no_commercial heavy 75 題引用其中 36 個 repo:
+    收 33 個 repo / 69 題(合計 142.6 MB;最大 opene902 26.8 MB)
+    不收(體積)3 個 repo / 6 題:SoomRV 1034.31 MB(1 題)、learn_fpga 114.25 MB(1 題)、
+                              cva6_riscv_core 40.08 MB(4 題)
+    未被引用、未快取 4 個:ULX3S_FPGA_Sobel_Edge_Detection_OV7670、caliptra-rtl、
+                          pequeno_riscv、vortexgpu
+  展開(git clone --bare --no-checkout)只到 _builds/cvdp-agentic-heavy/(gitignored),
+  不進 vendor;taskpack 只收 harness 編譯閉包 + 題目修改檔 + prompt 點名路徑 + 授權檔。
+
+excluded: heavy 分集的 commercial 版 jsonl、agentic commercial 分集(harness 指定商用模擬器)、
+          nonagentic_code_comprehension(無 harness)— 本輪範圍外
+notes: 上游未釋出任何參考解(patch 欄的值全是空字串)→ 無「官方解必 PASS」正控。
+       heavy 的 context 樹為上游 sanitize 佈局(repo 在 external/ 下、工作區目錄為空);
+       官方 harness 與 prompt 以 /code/<repo 相對路徑> 引用 → 轉錄去 external/ 前綴。
+
+
+## heavy bundle 存放(2026-12-20,主 session 註記)
+
+33 個 git bundle(合計 142.62 MB)**未進本 repo 的 git** — 超過本 repo「單一來源 > 100 MB 切 external repo」的慣例,
+目前只保留在建置機的 `_builds/cvdp-heavy-bundles/cvdp_v1.1.0_agentic_heavy_code_generation_public/`
+(要重跑 `tools/make_cvdp_agentic_taskpack.sh --check` 時,把該目錄放回
+`vendor/src/cvdp-fixture/` 同名路徑,或從 HF 重新下載)。已提交的 taskpack(`tools/agentbench/taskpack/cvdp_agentic/`)
+本身自含、離線可跑,不依賴 bundle;bundle 只有重生 / 比對轉錄時需要。去處待定:
+進 external repo(git submodule,比照 vendor/external/{sky130,klayout})或直接 commit。

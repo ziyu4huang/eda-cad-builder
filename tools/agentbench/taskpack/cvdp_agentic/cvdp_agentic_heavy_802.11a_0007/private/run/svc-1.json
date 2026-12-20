@@ -1,0 +1,33 @@
+{
+ "argv": [
+  "pytest",
+  "-o",
+  "cache_dir=/code/rundir/.cache",
+  "/src/test_runner.py",
+  "-v",
+  "-s"
+ ],
+ "command": "pytest -o cache_dir=/code/rundir/.cache /src/test_runner.py -v -s",
+ "env": {
+  "HASH": "7-rtl-bug-fix-in-transmitter-module",
+  "MODULE": "test_Transmitter",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "Transmitter",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_INCLUDE_DIRS": "/code/Hardware/Transmitter",
+  "VERILOG_SOURCES": "/code/Hardware/Transmitter/Transmitter.v"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_Transmitter"
+ ],
+ "runner": "test_runner.py",
+ "service": "direct",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": "Transmitter",
+ "working_dir": "/rundir"
+}

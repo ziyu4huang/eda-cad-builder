@@ -1,0 +1,33 @@
+{
+ "argv": [
+  "pytest",
+  "/src/test_runner.py",
+  "-s",
+  "-v",
+  "-o",
+  "cache_dir=/rundir/harness/.cache"
+ ],
+ "command": "pytest /src/test_runner.py -s -v -o cache_dir=/rundir/harness/.cache",
+ "env": {
+  "HASH": "9-modify-aes-encrypt-to-256",
+  "MODULE": "test_aes_encrypt",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "aes_encrypt",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/rtl/aes_encrypt.sv /code/rtl/sbox.sv",
+  "WAVE": "true"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_aes_encrypt"
+ ],
+ "runner": "test_runner.py",
+ "service": "sanity",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "agentic",
+ "top": "aes_encrypt",
+ "working_dir": "/code/rundir"
+}

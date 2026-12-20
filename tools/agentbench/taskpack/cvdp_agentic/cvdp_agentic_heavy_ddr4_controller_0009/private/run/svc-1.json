@@ -1,0 +1,34 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "-o",
+  "cache_dir=/rundir/harness/.cache",
+  "/src/test_runner.py",
+  "-s",
+  "-v",
+  "--log-cli-level=INFO"
+ ],
+ "command": "/bin/sh -c \"pytest -s -o cache_dir=/rundir/harness/.cache /src/test_runner.py -s -v --log-cli-level=INFO\"",
+ "env": {
+  "HASH": "9-cid016---rtl-bug-fixing",
+  "MODULE": "test_harness",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "lowest_nr_identifier_8",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/ips/ems_lib/min_8/lowest_nr_identifier.sv"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_harness"
+ ],
+ "runner": "test_runner.py",
+ "service": "direct",
+ "shell_wrap": "sh -c",
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": "lowest_nr_identifier_8",
+ "working_dir": "/rundir"
+}

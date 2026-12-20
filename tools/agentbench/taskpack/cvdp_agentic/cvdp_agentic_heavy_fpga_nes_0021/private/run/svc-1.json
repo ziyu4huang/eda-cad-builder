@@ -1,0 +1,34 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "--log-cli-level=INFO",
+  "-o",
+  "cache_dir=/tmp/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s --log-cli-level=INFO -o cache_dir=/tmp/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "21-bug-fix-for-apu-noise",
+  "MODULE": "test_apu_noise",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "apu_noise",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/hw/src/cpu/apu/apu_noise.v /code/hw/src/cpu/apu/apu_div.v /code/hw/src/cpu/apu/apu_length_counter.v /code/hw/src/cpu/apu/apu_envelope_generator.v",
+  "WAVE": "True"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_apu_noise"
+ ],
+ "runner": "test_runner.py",
+ "service": "sanity",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": "apu_noise",
+ "working_dir": "/rundir/"
+}

@@ -1,0 +1,33 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "--log-cli-level=INFO",
+  "-o",
+  "cache_dir=/tmp/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s --log-cli-level=INFO -o cache_dir=/tmp/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "ec2c31fa6b521c2ecd8eda060c169844feb06651",
+  "MODULE": "test_usb_cdc",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "usb_cdc",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/usb_cdc/bulk_endp.v /code/usb_cdc/ctrl_endp.v /code/usb_cdc/in_fifo.v /code/usb_cdc/out_fifo.v /code/usb_cdc/phy_rx.v /code/usb_cdc/phy_tx.v /code/usb_cdc/sie.v /code/usb_cdc/usb_cdc.v"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_usb_cdc"
+ ],
+ "runner": "test_runner.py",
+ "service": "sanity",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": "usb_cdc",
+ "working_dir": "/rundir/"
+}

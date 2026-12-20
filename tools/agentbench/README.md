@@ -104,7 +104,12 @@ glob、expect;cocotb2 另吃 params/param_sweep/plusargs/srcs、ngspice-sky130
   `tools/agentbench/floorset_{pth,geom,transcribe,verifier}.py`;來源 `vendor/src/floorset-fixture/` @ 62734a5c)。
   FloorSet-Lite validation 面(ICCAD 2026 contest 語義);verifier `floorset-cost` = 硬約束 +
   HPWL / 面積門檻 + soft violations(純 python 幾何引擎)。交付檔名固定 `solution/floorplan.json`。
-  verify 抽樣閘 ×3。
+  verify 抽樣閘 ×3。- `taskpack/cvdp_agentic/` = **CVDP agentic / heavy 157 題**(2026-12-20;`tools/make_cvdp_agentic_taskpack.sh` +
+  `tools/agentbench/cvdp_agentic_*.py`;來源 = CVDP v1.1.0 的兩個 no_commercial agentic 分集)。
+  多檔任務:`public/` = 起始檔,agent 交付新增 / 修改的檔到 `solution/`(保留相對路徑);
+  verifier `cvdp-agentic` 疊合後跑官方 harness(cocotb 2.0.1 variant)。**無正控**(上游無參考解),
+  驗證 = 起始 / 空交付必 FAIL。heavy 的 git bundle 未進 git(見 `vendor/src/cvdp-fixture/PIN-agentic.txt`)。
+
 - `taskpack/netlistbench/` = **NetlistBench 2342 題**(2026-12-20;WoshiMayou;`tools/make_netlistbench_taskpack.sh` +
   `tools/agentbench/netlistbench_{transcribe,judge,selftest}.py`;來源 `vendor/src/netlistbench-fixture/` @ 413c56f4)。
   網表編輯 1542 / 等價判斷 100 / 結構識別 700;verifier `netlistbench-oracle` = 重用上游官方

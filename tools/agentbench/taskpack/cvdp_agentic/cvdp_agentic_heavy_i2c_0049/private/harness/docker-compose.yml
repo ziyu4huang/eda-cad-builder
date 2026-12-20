@@ -1,0 +1,19 @@
+services:
+
+  xrun:
+    image: __OSS_SIM_IMAGE__
+    volumes:
+      - ./src/:/src/:ro # Infrastructure location
+    env_file : ./src/.env
+    command: >
+      sh -c "echo 'Compiling...'
+             iverilog -g2012 /code/rtl/router/router_register.v /src/router_register_tb.sv;
+             echo 'Executing...'
+             vvp a.out"
+    networks:
+      - licnetwork
+
+networks:
+  licnetwork:
+      name: licnetwork
+      external: true

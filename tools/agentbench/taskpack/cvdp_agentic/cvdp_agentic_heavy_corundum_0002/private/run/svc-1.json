@@ -1,0 +1,33 @@
+{
+ "argv": [
+  "pytest",
+  "-s",
+  "-o",
+  "cache_dir=/rundir/harness/.cache",
+  "/src/test_runner.py",
+  "-v"
+ ],
+ "command": "pytest -s -o cache_dir=/rundir/harness/.cache /src/test_runner.py -v",
+ "env": {
+  "HASH": "response_cid003_dp1",
+  "MODULE": "test_xcvr_ctrl",
+  "PYTHONPATH": "/src",
+  "SIM": "icarus",
+  "TOPLEVEL": "xcvr_ctrl",
+  "TOPLEVEL_LANG": "verilog",
+  "VERILOG_SOURCES": "/code/fpga/lib/eth/example/S10DX_DK/fpga_10g/rtl/xcvr_ctrl.v",
+  "WAVE": "False"
+ },
+ "env_file": "src/.env",
+ "kind": "pytest",
+ "modules": [
+  "test_xcvr_ctrl"
+ ],
+ "runner": "test_runner.py",
+ "service": "01-new-tb",
+ "shell_wrap": null,
+ "sim": "icarus",
+ "subset": "heavy",
+ "top": "xcvr_ctrl",
+ "working_dir": "/rundir"
+}

@@ -1,0 +1,56 @@
+{
+ "categories": [
+  "cid016",
+  "hard"
+ ],
+ "heavy": {
+  "bundle_sha256": "984bbe04d15cc337ac77c5b8a3f3381cf443cd053a233213aa287b74b6e7a04a",
+  "commit": "748f6c7f638e591d34e75bd6357b9b95f798d718",
+  "external_prefix_stripped": true,
+  "repo": "cvdp_agentic_heavy_usb_cdc",
+  "selected": [
+   {
+    "bytes": 1063,
+    "from": "external/LICENSE",
+    "path": "LICENSE",
+    "why": "license"
+   },
+   {
+    "bytes": 9552,
+    "from": "external/README.md",
+    "path": "README.md",
+    "why": "license"
+   },
+   {
+    "bytes": 13846,
+    "from": "external/usb_cdc/phy_rx.v",
+    "path": "usb_cdc/phy_rx.v",
+    "why": "source+prompt"
+   },
+   {
+    "bytes": 5582,
+    "from": "external/usb_cdc/phy_tx.v",
+    "path": "usb_cdc/phy_tx.v",
+    "why": "source+prompt"
+   },
+   {
+    "bytes": 25548,
+    "from": "external/usb_cdc/sie.v",
+    "path": "usb_cdc/sie.v",
+    "why": "source+patch+prompt"
+   }
+  ],
+  "tree_files": 258
+ },
+ "patch_targets": [
+  "usb_cdc/sie.v"
+ ],
+ "services": [
+  "sanity"
+ ],
+ "skipped_harness": [],
+ "stubs": [],
+ "subset": "heavy",
+ "unresolved_include_sites": [],
+ "unresolved_includes": []
+}

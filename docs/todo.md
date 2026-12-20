@@ -247,7 +247,12 @@
       per-題 TB patch(決定性、記錄於轉錄器,upstream 換版時 rebase)= patch 慣例的
       benchmark 版應用;若屬真設計錯誤 → 維持拒收。2 題模組名不符 → 評估 V2 正規化
       放寬(正控自檢守門)。目標 40→50;全量雙向自檢照動線
-- [ ] CVDP **v1.1.0 擴收**(2026-12-20 盤點:快照 pin 已是 HF v1.1.0 = 上游最新
+- [x] **CVDP 擴收 ✅ 2026-12-20**:`cvdp_agentic` 157/167 題(agentic 91 / heavy 66),GLM-5.4 子代理於隔離工作樹執行。
+      上游未釋出參考解 → 驗證層級 = 初步(全數走 ab.py:起始檔交付判 FAIL、HARNESS 0;主樹抽樣確認
+      官方 pytest 跑到 cocotb 測例)。不收:commercial 分集(xrun)、comprehension(無 harness)、
+      heavy bundle > 30 MB 的 6 題、需 `cocotbext` 的 1 題。**待裁決**:heavy 的 33 個 git bundle
+      (142.6 MB,現存 `_builds/cvdp-heavy-bundles/`)進 external repo 或直接 commit。原計畫說明如下 —
+      CVDP **v1.1.0 擴收**(2026-12-20 盤點:快照 pin 已是 HF v1.1.0 = 上游最新
       release;基建 v1.2.2 = runner 版本非 dataset 版本;真正缺口 = 我們只收了
       **7 個分集中的 1 個**):現有 = nonagentic_cg_no_commercial(302 題 → 收 268);
       未收 = agentic_cg(commercial 2.1MB / no_commercial 3.5MB)、

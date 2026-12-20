@@ -1,0 +1,44 @@
+{
+ "categories": [
+  "cid003",
+  "hard"
+ ],
+ "heavy": {
+  "bundle_sha256": "3119b8c47aa22ac6eb5714a4e869d014e8f85173cc746570d4d9029cc77d0de7",
+  "commit": "44aabb0d719ecb7fba80257157c3e18ad2bb1ffa",
+  "external_prefix_stripped": true,
+  "repo": "cvdp_agentic_heavy_fpga_nes",
+  "selected": [
+   {
+    "bytes": 1300,
+    "from": "external/LICENSE",
+    "path": "LICENSE",
+    "why": "license"
+   },
+   {
+    "bytes": 1867,
+    "from": "external/README.md",
+    "path": "README.md",
+    "why": "license"
+   },
+   {
+    "bytes": 4898,
+    "from": "external/hw/src/cmn/uart/uart.v",
+    "path": "hw/src/cmn/uart/uart.v",
+    "why": "prompt"
+   }
+  ],
+  "tree_files": 178
+ },
+ "patch_targets": [
+  "hw/src/cmn/uart/uart_tx.v"
+ ],
+ "services": [
+  "sanity"
+ ],
+ "skipped_harness": [],
+ "stubs": [],
+ "subset": "heavy",
+ "unresolved_include_sites": [],
+ "unresolved_includes": []
+}

@@ -1,0 +1,44 @@
+{
+ "categories": [
+  "cid016",
+  "hard"
+ ],
+ "heavy": {
+  "bundle_sha256": "3119b8c47aa22ac6eb5714a4e869d014e8f85173cc746570d4d9029cc77d0de7",
+  "commit": "96e3e448d17cd6152ff8b28c52641e28495c8684",
+  "external_prefix_stripped": true,
+  "repo": "cvdp_agentic_heavy_fpga_nes",
+  "selected": [
+   {
+    "bytes": 1300,
+    "from": "external/LICENSE",
+    "path": "LICENSE",
+    "why": "license"
+   },
+   {
+    "bytes": 1867,
+    "from": "external/README.md",
+    "path": "README.md",
+    "why": "license"
+   },
+   {
+    "bytes": 14147,
+    "from": "external/hw/src/ppu/ppu_ri.v",
+    "path": "hw/src/ppu/ppu_ri.v",
+    "why": "source+patch"
+   }
+  ],
+  "tree_files": 185
+ },
+ "patch_targets": [
+  "hw/src/ppu/ppu_ri.v"
+ ],
+ "services": [
+  "sanity"
+ ],
+ "skipped_harness": [],
+ "stubs": [],
+ "subset": "heavy",
+ "unresolved_include_sites": [],
+ "unresolved_includes": []
+}

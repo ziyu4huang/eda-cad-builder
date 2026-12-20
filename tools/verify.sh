@@ -916,6 +916,25 @@ for nbt in basic_compound_edit_sequence_12step__complex_compound_071 flat__1054_
     fi
 done
 
+# CVDP agentic / heavy:cvdp-agentic(官方 cocotb harness 的離線執行 — 交付疊合起始檔後跑
+# 官方 pytest)。上游未釋出參考解 → 無正控;閘 = 起始檔原樣交付必 FAIL(且非 harness-error)
+for vat in cvdp_agentic_phase_rotation_0015 cvdp_agentic_heavy_rvx_0002; do
+    VAT=tools/agentbench/taskpack/cvdp_agentic/$vat
+    mkdir -p "$ABD/va-$vat"
+    cp -R "$VAT/public/." "$ABD/va-$vat/"
+    rm -f "$ABD/va-$vat/"*.md
+    if ! "$STAGE_ROOT/bin/python3" tools/agentbench/ab.py verify "$VAT" "$ABD/va-$vat" \
+            --agent gate --results "$ABD" > "$ABD/va-$vat.log" 2>&1; then
+        if grep -q "gate: FAIL(cvdp-agentic=FAIL" "$ABD/va-$vat.log"; then
+            ok "cvdp-agentic:$vat 起始檔交付 → FAIL(官方 harness 跑到測試;無正控,上游無參考解)"
+        else
+            bad "cvdp-agentic($vat 非 verifier 判定 FAIL;見 $ABD/va-$vat.log)"
+        fi
+    else
+        bad "cvdp-agentic($vat 起始檔竟通過;見 $ABD/va-$vat.log)"
+    fi
+done
+
 # == SL1:agentbench chaos / 收屍 / 拒收 / SIGPIPE 守護閘(4 支,<60s) ==========
 # 自含離線 fixtures 在 tests/agentbench/;驗證監管者自保(killpg 整組收屍、
 # SIGPIPE/BrokenPipeError 防護與 detail log 全量落盤)與拒收路徑(F3/F4)。

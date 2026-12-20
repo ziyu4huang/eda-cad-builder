@@ -1,0 +1,69 @@
+{
+ "categories": [
+  "cid016",
+  "hard"
+ ],
+ "heavy": {
+  "bundle_sha256": "73a5780be90441176d5eaf76f602f6f45b5480fa2dd5c5fb74162f9deb38fe55",
+  "commit": "c8483411d01e521ea3178fd6f86f71df4365ca22",
+  "external_prefix_stripped": true,
+  "repo": "cvdp_agentic_heavy_fabulous_fabric",
+  "selected": [
+   {
+    "bytes": 11357,
+    "from": "external/LICENSE",
+    "path": "LICENSE",
+    "why": "license"
+   },
+   {
+    "bytes": 2018,
+    "from": "external/README.md",
+    "path": "README.md",
+    "why": "license"
+   },
+   {
+    "bytes": 5537,
+    "from": "external/rtl/fabric_config.sv",
+    "path": "rtl/fabric_config.sv",
+    "why": "source+patch+prompt"
+   },
+   {
+    "bytes": 6222,
+    "from": "external/rtl/fabric_spi_controller.sv",
+    "path": "rtl/fabric_spi_controller.sv",
+    "why": "source+patch+prompt"
+   },
+   {
+    "bytes": 2378,
+    "from": "external/rtl/fabric_spi_receiver.sv",
+    "path": "rtl/fabric_spi_receiver.sv",
+    "why": "prompt"
+   },
+   {
+    "bytes": 2604,
+    "from": "external/rtl/spi_cfg_top.sv",
+    "path": "rtl/spi_cfg_top.sv",
+    "why": "source+prompt"
+   },
+   {
+    "bytes": 1712,
+    "from": "external/rtl/top_fabric_spi_config.sv",
+    "path": "rtl/top_fabric_spi_config.sv",
+    "why": "prompt"
+   }
+  ],
+  "tree_files": 206
+ },
+ "patch_targets": [
+  "rtl/fabric_config.sv",
+  "rtl/fabric_spi_controller.sv"
+ ],
+ "services": [
+  "sanity"
+ ],
+ "skipped_harness": [],
+ "stubs": [],
+ "subset": "heavy",
+ "unresolved_include_sites": [],
+ "unresolved_includes": []
+}
