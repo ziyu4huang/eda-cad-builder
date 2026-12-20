@@ -74,7 +74,7 @@ audit 全綠。agent 面現況不變:toolloop-4 = 4/14、63 題面 53/63、**沒
 
 | # | 項目 | 說明 | 狀態 |
 |---|---|---|---|
-| 0a | **RTL-BenchLS 可行性探針 → 收錄** | 8★、資料 CC BY 4.0 / 程式 MIT;18,851 題 formal 等價評分;開源路線 = Yosys/Slang + Icarus(`pyslang 11.0.0` 已進 repo)。先對少數題跑官方評分器確認正控 PASS / 負控 FAIL,再寫轉錄器;切片成品走 external repo。詳見 todo §G | **下一個建議動作** |
+| 0a | **RTL-BenchLS 收錄(探針已過,待授權裁決)** | 8★、資料 CC BY 4.0 / 程式 MIT;18,851 題 formal 等價評分;開源路線 = Yosys/Slang + Icarus(`pyslang 11.0.0` 已進 repo)。先對少數題跑官方評分器確認正控 PASS / 負控 FAIL,再寫轉錄器;切片成品走 external repo。詳見 todo §G | **下一個建議動作** |
 | 0b | 自造 ORFS 調優題(依據 ORFS-Agent)| 3 設計 × 2 目標,OpenROAD 指標機判 | 排在 0a 之後 |
 | 0c | slang 的 Linux 建置驗證 | 2026-12-20 只在 darwin arm64 驗過(271 秒、verify gate ×3);兩平台全量驗證時補 | 待兩平台輪 |
 | 1 | runner 端修法落地(sc 範本) | 額度剩 ≤2 保證末次 compile + `sc spice` 帶結構閘;改完 selftest 加斷言、兩平台全量 verify | (已由使用者確認與打包無關,延後) |

@@ -311,6 +311,9 @@ Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也�
 | `slang: error: no value provided for argument '--ast-json'` | `--ast-json` 帶**輸出檔路徑**參數,不是布林旗標 | `slang x.sv --ast-json out.json`;stdout 另有 `Build succeeded: N errors, M warnings` 行可作零診斷判據 |
 | pybind11 模組在 build 樹找不到;`AttributeError: module 'pyslang' has no attribute 'SyntaxTree'` | ① python 模組檔名恆為 `.so`(macOS 也是,不是 `$SHARED_EXT`),輸出在 `build/lib/`;② pyslang API 在子命名空間(`pyslang.syntax.SyntaxTree`、`pyslang.ast.*`)| builder 以 `find build/lib -name 'pyslang.*'` 取檔;驗證腳本用完整命名空間 |
 | 上游 `pylib` 安裝組件不可用於離線 | `bindings/generate_stubs.cmake` 缺 `pybind11-stubgen` 時 `pip install`(觸網);模組裝在 prefix 根(wheel 佈局)| 不跑該組件;模組 + `__init__.py` / `py.typed` 手動排進 site-packages;stubs 不收 |
+| RTL-BenchLS 評估器回 `status: hold` / `FileNotFoundError: '/nonexistent'` | 評分器只檢查 `--slang-plugin` 路徑**存在**,實際由 `yosys -m <外掛>` 載入;我們的 yosys v0.71 內建 `read_slang` | 給一個存在的空檔當 placeholder,並以 shim 濾掉 `-m <path>`(其餘參數原樣轉呼 yosys)|
+| 官方 `evaluation.json` 的指令用 `eval` / `subprocess` 跑成 `p: command not found` | `commands` 有**兩種形態**:部分套件是 argv 清單、部分是整行字串;把字串當清單迭代就會逐字元拆開 | 一律 `shlex.split` 處理字串形態;`$RTL_BENCHLS_SLANG_PLUGIN` 以環境變數代入,不經 shell |
+| 上游評估器回 `inconclusive: The reviewed event program uses Icarus 12.0` | 版本硬釘(`:ivl_version "12.0 (stable)"`),不是我們的 13.0 | 該路線的題不收並留痕;不為了單一 benchmark 並存第二套 iverilog |
 | 子代理做到一半消失 | provider 5 小時用量上限;4 個併發也會撞限流 | 主 session 接手(不要原地重派);併發 ≤ 2;報告先落盤 |
 
 
