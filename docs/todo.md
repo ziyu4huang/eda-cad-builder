@@ -234,3 +234,20 @@
       已隨 collateral 自帶(不必另做 platform repo)。QA rubric 面 122 題(LLM judge)與
       vendor 腳本題 178 題(商用工具)= out-of-wall 不收;sta 11 題可機判面 = 0(有 answer
       的 7 題全帶 PNG、無圖的 4 題 answer 官方抽空)。論文 arXiv 2606.17253(v8)
+- [x] **offline 打包目標調研** ✅ 2026-12-20:arXiv + GitHub 高星掃描 →
+      [benchmark-candidates.md](benchmark-candidates.md)(授權初判:VerilogEval = MIT、
+      FVEval = Apache-2.0 已驗;razavi-bench = 自訂分層待細讀;VeriThoughts / 
+      assertion_data_for_LLM 無 license = 拒收留痕)。DFT/CDC 缺口確認真空白
+      (觀察 Si2 LBC / 自造二擇一)
+- [ ] RTLLM **v2.1 追新**(上游 2026-08):40→50 題 + 分類;v2.1 修正 design
+      descriptions / testbenches → 既有 10 題技術性拒收(官方解不過 iverilog TB / 
+      模組名不符)有機會直接回收;`vendor/src/rtllm-fixture/` 重抓 v2.1 pin → 
+      `make_rtllm_taskpack.sh` 重錄 → 全量雙向自檢
+- [ ] CVDP **v1.2.2 對照追新**(上游活躍 + Si2 LBC 採用;HF dataset v1.1.0):對照
+      上游全集(1500+ 級)與我們的 268 題,決定擴收面(注意 20 題 harness 問題未
+      公開、reference solutions 未釋出 = 轉錄判分面要 re-derive)
+- [ ] 新候選收錄(順序照 [benchmark-candidates.md](benchmark-candidates.md) §2.1,
+      每案走 eda-bench-collect 全動線):VerilogEval(MIT)→ CorrectBench(MIT)→ 
+      FVEval(Apache-2.0)→ RTL-Repo(Apache-2.0,repo 級多檔 = taskpack 形態要擴)→
+      HLS-Eval(AGPL-3.0 標注)→ FloorSet(Apache-2.0)→ OpenRTLSet(Apache-2.0)→
+      razavi-bench(先細讀分層條款)→ NetlistBench
