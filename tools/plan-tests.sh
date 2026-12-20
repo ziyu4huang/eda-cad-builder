@@ -161,12 +161,15 @@ plan_for_paths() {
         case "$path" in
             patches/*/*.patch)
                 comp=$(echo "$path" | cut -d/ -f2)  # 目錄名 = 組件名(慣例 patches/README.md)
-                comps="$comps${comps:+,}$comp"
-                continue ;;
+                # 目錄名是組件 → 直接觸發;否則為跨組件 patch(目錄名 = 來源名,如
+                # patches/numpy 由 pypkgs 套用)→ 落到下一段的來源反查
+                if awk -F'\t' -v c="$comp" '!/^#/ && $1==c {f=1} END {exit !f}' "$TSV"; then
+                    comps="$comps${comps:+,}$comp"; continue
+                fi ;;
         esac
         case "$path" in
-            vendor/src/*)
-                comp=$(echo "$path" | cut -d/ -f3)
+            vendor/src/*|patches/*/*.patch)
+                case "$path" in vendor/src/*) comp=$(echo "$path" | cut -d/ -f3) ;; esac  # patches: comp 已在上段設定
                 while IFS=$'\t' read -r name _g _u srcs _d; do
                     case "$name" in ''|\#*) continue ;; esac
                     [ "$srcs" = "-" ] && continue

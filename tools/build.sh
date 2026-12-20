@@ -88,17 +88,22 @@ cmd_check_units() { # P6:每個 tracked path 恰屬一 unit(A 凍結/B 活躍/D 
     # 與 cvdp-fixture 同規:veriscope / pdagent-open / iclayout / analoglayoutworld / adb / rtllm)
     awk -F'\t' '!/^#/ && NF>=4 && $4!="-" {n=split($4,a,","); for(j=1;j<=n;j++) print "S:" a[j], $3}' "$TSV" > "$mapf"
     printf 'S:serv D\nS:ibex D\nS:asap7-pnr-fixture D\nS:cvdp-fixture B\n' >> "$mapf"
-    printf 'S:veriscope-fixture B\nS:pdagent-open-fixture B\nS:iclayout-fixture B\nS:analoglayoutworld-fixture B\nS:adb-fixture B\nS:rtllm-fixture B\nS:verilogeval-fixture B\nS:fveval-fixture B\nS:correctbench-fixture B\nS:hls-eval-fixture B\nS:floorset-fixture B\n' >> "$mapf"
+    printf 'S:veriscope-fixture B\nS:pdagent-open-fixture B\nS:iclayout-fixture B\nS:analoglayoutworld-fixture B\nS:adb-fixture B\nS:rtllm-fixture B\nS:verilogeval-fixture B\nS:fveval-fixture B\nS:correctbench-fixture B\nS:hls-eval-fixture B\nS:floorset-fixture B\nS:netlistbench-fixture B\n' >> "$mapf"
     # builder/<comp>.sh → unit
     awk -F'\t' '!/^#/ && NF>=3 {print "B:builder/" $1 ".sh", $3}' "$TSV" >> "$mapf"
     # patches/<comp>/NNNN-*.patch → builder unit(目錄名 = 組件名;慣例 patches/README.md)。
     # 非目錄檔 = README.md / environment(執行期契約)記 H;含 .patch 的目錄若組件名
-    # 不在 TSV,消費端查無 unit 會 fail = 孤兒 patch 系列紅燈
+    # 不在 TSV,消費端查無 unit 會 fail = 孤兒 patch 系列紅燈。
+    # 跨組件 patch(如 patches/numpy — 目錄名 = 來源名,套用者是 pypkgs):目錄名不是
+    # 組件時,反查「來源清單含該名的組件」的 unit
     local p u
     for p in patches/*; do
         [ -e "$p" ] || continue
         if [ -d "$p" ] && ls "$p"/*.patch >/dev/null 2>&1; then
-            u=$(awk -F'\t' -v c="$(basename "$p")" '!/^#/ && $1==c {print $3; exit}' "$TSV")
+            u=$(awk -F'\t' -v c="$(basename "$p")" '
+                !/^#/ && $1==c {print $3; exit}' "$TSV")
+            [ -n "$u" ] || u=$(awk -F'\t' -v c="$(basename "$p")" '
+                !/^#/ && NF>=4 && $4!="-" { n=split($4,a,","); for(j=1;j<=n;j++) if(a[j]==c) { print $3; exit } }' "$TSV")
             printf 'P:%s %s\n' "$p" "${u:-?}" >> "$mapf"
         else
             printf 'P:%s H\n' "$p" >> "$mapf"

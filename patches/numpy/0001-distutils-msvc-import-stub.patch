@@ -1,0 +1,54 @@
+# numpy 1.26 的 numpy.distutils 對 setuptools 已移除的 msvc 模組做無條件 import:
+# setuptools >= 74 的 local distutils(py3.12 無 stdlib distutils,由 _distutils_hack
+# 提供的版本)刪掉了 mingw32ccompiler / msvccompiler / msvc9compiler 的 msvc* 類別,
+# import 直接炸。darwin / linux 的 gcc / clang 建置根本不會實體化這些類別 →
+# 三處改成 try / except ImportError 後 stub(get_build_msvc_version 回 0.0;
+# MSVCCompiler 基底改 object),語義對非 MSVC 平台等價。
+# 上游檔案(numpy/distutils/{mingw32ccompiler,msvccompiler,msvc9compiler}.py)。
+# 套用者 = builder/pypkgs.sh(對 $BUILD_DIR/numpy = vendor/src/numpy 的建置副本;
+# **跨組件**:patch 目錄名 = 來源名 numpy,不是套用者的組件名,見 patches/README.md)。
+# 升級 numpy 時:上游 2.x 已移除 numpy.distutils,屆時本 patch 整個可刪。
+--- a/numpy/distutils/mingw32ccompiler.py
++++ b/numpy/distutils/mingw32ccompiler.py
+@@ -24,7 +24,12 @@
+ 
+ import distutils.cygwinccompiler
+ from distutils.unixccompiler import UnixCCompiler
+-from distutils.msvccompiler import get_build_version as get_build_msvc_version
++try:
++    from distutils.msvccompiler import get_build_version as get_build_msvc_version
++except ImportError:  # setuptools>=74 的 distutils 已移除;非 MSVC 建置用不到
++    def get_build_msvc_version():
++        return 0.0
++
+ from distutils.errors import UnknownFileError
+ from numpy.distutils.misc_util import (msvc_runtime_library,
+                                        msvc_runtime_version,
+--- a/numpy/distutils/msvccompiler.py
++++ b/numpy/distutils/msvccompiler.py
+@@ -1,6 +1,10 @@
+ import os
+-from distutils.msvccompiler import MSVCCompiler as _MSVCCompiler
++try:
++    from distutils.msvccompiler import MSVCCompiler as _MSVCCompiler
++except ImportError:  # 非 MSVC 建置不會實體化此類 → object 基底即可
++    _MSVCCompiler = object
+ 
++
+ from .system_info import platform_bits
+ 
+ 
+--- a/numpy/distutils/msvc9compiler.py
++++ b/numpy/distutils/msvc9compiler.py
+@@ -1,6 +1,10 @@
+ import os
+-from distutils.msvc9compiler import MSVCCompiler as _MSVCCompiler
++try:
++    from distutils.msvc9compiler import MSVCCompiler as _MSVCCompiler
++except ImportError:  # 非 MSVC 建置不會實體化此類 → object 基底即可
++    _MSVCCompiler = object
+ 
++
+ from .system_info import platform_bits
+ 
+ 

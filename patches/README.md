@@ -20,6 +20,9 @@
   trim 已由 vendor.sh 定義,patch 疊在其上)。
 - **可重放驗證**:`tools/patch-replay.sh [--check-all | <comp>]` 在基準樹上乾跑全系列;
   `tools/audit-offline.sh` 已整合(升級上游的先決檢查,失配 = 紅燈不准升級)。
+- **跨組件 patch**:被改的來源與套用它的 builder 不同名時(例:`patches/numpy/` 由
+  `builder/pypkgs.sh` 套用),目錄名仍取**來源名**(重放基準 = `vendor/src/<來源>`),builder 用
+  `patch -d <該來源的建置副本>` 明確指定目標;unit 映射改反查「來源清單含該名的組件」。
 - **映射**:build.sh `--check` / plan-tests.sh 以「目錄名 = 組件名」直配 unit —
   新增組件系列零映射維護;組件名不在 components.tsv = 孤兒系列紅燈。
 
@@ -45,7 +48,8 @@
 
 判定原則:改的是「上游源碼內容」→ 形態 1 或 2;改的是「建置/安裝產物」→ 形態 3。
 **尚未物化的已知項**(第二階段工程,現狀 = builder inline,語意上屬形態 1):
-magic makedbh shebang、prjtrellis version.cpp 預置(生成物預置,近形態 3)。
+prjtrellis version.cpp 預置(生成物預置,近形態 3)。(magic 的 makedbh shebang 已判定為
+形態 3:目標是 configure 生成物且值含安裝路徑 — 不做 patch,2026-12-20)
 
 ## 現有系列(逐條理由)
 
@@ -108,6 +112,14 @@ magic makedbh shebang、prjtrellis version.cpp 預置(生成物預置,近形態 
   spdlog 複製 bundled fmt — 內容來自另一組件,patch 無法表達)與一條 grep 斷言(擋上游
   新版新增含 `<format>` 的檔;出現時把該檔併進本 patch)。
 - 升級 z3 時:patch 只涵蓋已知 6 檔;上游若換到 libstdc++ 13+ 才建置,整個系列可刪。
+
+### numpy(1;跨組件 — 由 pypkgs 套用)
+- `0001-distutils-msvc-import-stub.patch`:numpy 1.26 的 `numpy.distutils` 對 setuptools
+  已移除的 msvc 模組做無條件 import(setuptools >= 74 的 local distutils 刪掉 msvc* 類別)
+  → `mingw32ccompiler.py` / `msvccompiler.py` / `msvc9compiler.py` 三處改成
+  `try / except ImportError` 後 stub。darwin / linux 的 gcc / clang 建置不會實體化這些
+  類別,語義等價。`builder/pypkgs.sh` 以 `-d "$BUILD_DIR/numpy"` 套用。
+- 升級 numpy 時:上游 2.x 已移除 `numpy.distutils`,屆時整個系列可刪。
 
 ### xls(8;升級 XLS = 全系列重放,衝突比照檔內 note 重做)
 - `0001-grpc-cut.patch`:剪除 `xls/synthesis/yosys/yosys_synthesis_service` 的 grpc

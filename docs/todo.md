@@ -262,7 +262,7 @@
       HLS-Eval(AGPL-3.0 標注)→ FloorSet(Apache-2.0)→ OpenRTLSet(Apache-2.0)→
       razavi-bench(先細讀分層條款)→ NetlistBench
 - [x] **HLS-Eval 15/146** ✅ 2026-12-20:只收 exit_code 面(官方 self-checking C TB 編譯 + 執行 rc==0,不需 Vitis);machsuite 10 + llm4pqc 5。**使用者裁決:照原樣收**(上游 repo AGPL-3.0,快取含上游自標授權未明的第三方內容)。主樹走 ab.py 全量:正控 15/15 PASS、stub 15/15 FAIL。QoR 面 = 商用 HLS 恆定缺口
-- [ ] patch 標準化第二階段:~5 處 builder inline 源碼修改物化成 patch 檔
+- [x] **patch 標準化第二階段** ✅ 2026-12-20:物化 yosys(`autotest.sh` 並行鎖)、z3(`<format>` 相容層)、boost(刪 `histogram/build.jam`)、numpy(`distutils` msvc import stub;跨組件,由 pypkgs 套用)— 各與既有 `_builds` 建置樹逐位元組比對等價;magic 判定形態 3(makedbh 是 configure 生成物、值含安裝路徑)不做 patch。patch-replay 涵蓋 9 個系列並加「標頭不得含絕對路徑」閘;新增跨組件規則(目錄名 = 來源名)。餘下未物化 = 機械改寫段(xls MutexLock)與 (b′) install 後修正,已定調維持 —— 原計畫說明:**patch 標準化第二階段**
       (yosys autotest.sh heredoc、z3 std_format_compat.h、boost build.jam、magic
       makedbh、pypkgs numpy stub;清單與三形態判定見 patches/README.md)。
       機械改寫(xls MutexLock perl)與 (b′) install 後修正維持現形態 — 已定調

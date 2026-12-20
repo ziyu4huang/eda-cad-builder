@@ -111,42 +111,13 @@ step "cython: sdist setup.py install(numpy 1.26 generate_cython 需要)"
     install --prefix="$OUTPUT_DIR" >/dev/null)
 
 step "numpy: sdist setup.py install(estimator 擬合用)"
-# setuptools >= 74 的 local distutils 已移除 msvc* 模組;numpy 1.26 的
-# numpy.distutils 三處無條件 import 會炸 — darwin/linux 的 gcc/clang 建置
-# 根本用不到,一律 stub 成 no-op / object 基底
-"$STAGE_ROOT/bin/python3" - "$BUILD_DIR/numpy" <<'PYEOF'
-import pathlib, sys
-root = pathlib.Path(sys.argv[1])
-edits = {
-    'numpy/distutils/mingw32ccompiler.py': [(
-        'from distutils.msvccompiler import get_build_version as get_build_msvc_version',
-        'try:\n'
-        '    from distutils.msvccompiler import get_build_version as get_build_msvc_version\n'
-        'except ImportError:  # setuptools>=74 的 distutils 已移除;非 MSVC 建置用不到\n'
-        '    def get_build_msvc_version():\n'
-        '        return 0.0\n')],
-    'numpy/distutils/msvccompiler.py': [(
-        'from distutils.msvccompiler import MSVCCompiler as _MSVCCompiler',
-        'try:\n'
-        '    from distutils.msvccompiler import MSVCCompiler as _MSVCCompiler\n'
-        'except ImportError:  # 非 MSVC 建置不會實體化此類 → object 基底即可\n'
-        '    _MSVCCompiler = object\n')],
-    'numpy/distutils/msvc9compiler.py': [(
-        'from distutils.msvc9compiler import MSVCCompiler as _MSVCCompiler',
-        'try:\n'
-        '    from distutils.msvc9compiler import MSVCCompiler as _MSVCCompiler\n'
-        'except ImportError:  # 非 MSVC 建置不會實體化此類 → object 基底即可\n'
-        '    _MSVCCompiler = object\n')],
-}
-for rel, pairs in edits.items():
-    p = root / rel
-    s = p.read_text()
-    for old, new in pairs:
-        assert old in s, f'{rel}: pattern not found'
-        s = s.replace(old, new)
-    p.write_text(s)
-print('numpy msvc stubs applied')
-PYEOF
+# numpy 1.26 的 numpy.distutils 對 setuptools >= 74 已移除的 msvc 模組做無條件 import
+# (darwin / linux 建置根本用不到)— 修正已物化為 patches/numpy/0001(標頭有完整理由)。
+# 跨組件 patch:目錄名 = 來源名 numpy(重放基準 = vendor/src/numpy),套用者是本腳本
+# (-d 指向 numpy 的建置副本,不是 cwd)。慣例見 patches/README.md。
+for p in "$PATCHES_DIR"/numpy/*.patch; do
+    patch -d "$BUILD_DIR/numpy" -p1 -E < "$p"
+done
 (cd "$BUILD_DIR/numpy" && "$STAGE_ROOT/bin/python3" -c \
     "import sys, os; sys.argv = ['setup.py', 'build']; \
      import setuptools; import distutils; \

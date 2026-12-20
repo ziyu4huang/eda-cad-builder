@@ -30,6 +30,9 @@ export PYTHON3="$STAGE_ROOT/bin/python3"
 # database/database.h)即死(2026-12-13 Linux docker 實證;darwin 因系統有 python
 # 而蒙混過)。生成 @PYTHON3@ 的檔只有 scripts/makedbh;上方已 export PYTHON3,
 # configure 應直接指對 — sed 為雙保險,shebang 直接指套件 python 絕對路徑
+# 形態(patches/README.md 三形態):形態 3「生成物修正」,**不做成 patch** —
+# scripts/makedbh 由 scripts/makedbh.in 於 configure 時生成,不在上游源碼樹裡;
+# 且改寫值是 $STAGE_ROOT 的絕對路徑(隨安裝位置變動),patch 化會把路徑烤進 diff。
 sed_i "s|^#!.*$|#!$STAGE_ROOT/bin/python3|" scripts/makedbh
 grep -q "^#!$STAGE_ROOT/bin/python3" scripts/makedbh \
     || { echo "magic: scripts/makedbh 的 shebang 修法未命中(configure 輸出變了)"; exit 1; }
