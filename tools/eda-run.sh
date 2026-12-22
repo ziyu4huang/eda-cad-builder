@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# tools/eda-run.sh — 長跑(>10 分)唯一合法啟動器:tmux + 單一 log 檔 + EXIT= 標記 + ledger
+#
+#   tools/eda-run.sh <what> <cmd...>
+#   例:tools/eda-run.sh linux-cold env BUILD_START=slang BUILD_NPROC=9 LINUX_SRC_REF=WORKTREE tools/baseline.sh linux
+#
+#   * session = eda-<what>;已存在 → 拒絕(exit 2;負控:有工作在跑時不得再開 — 鐵則「動 volume 前先查現況」)
+#   * log = _builds/<what>-<ts>.log(每次新檔;append 舊 log 的 EXIT= 行會讓 watcher 假綠)
+#   * ledger = _builds/ledger.tsv(ts / what / START|FINISH / rc / HEAD / log);tools/eda-resume.sh 據此判定
+#   * 指令以 %q 寫成 .cmd 檔交給 bash,不在 tmux 字串裡巢狀引號(2026-12-20 兩次引號炸的教訓)
+#   * log 路徑只展開一次(2026-12-20 兩個 $(date) 分別展開 → log 與 EXIT 行可能落進不同檔)
+set -euo pipefail
+what="${1:-}"
+[ -n "$what" ] && [ $# -ge 2 ] || { sed -n '2,10p' "$0"; exit 2; }
+shift
+case "$what" in *[!A-Za-z0-9._-]*) echo "ERROR: <what> 只能含 [A-Za-z0-9._-]" >&2; exit 2 ;; esac
+repo="$(git rev-parse --show-toplevel)"; cd "$repo"; mkdir -p _builds
+session="eda-$what"
+if tmux has-session -t "=$session" 2>/dev/null; then
+    echo "REFUSED:tmux session $session 已在執行 — 先跑 tools/eda-resume.sh" >&2; exit 2
+fi
+ts="$(date +%Y%m%d-%H%M%S)"
+log="$repo/_builds/$what-$ts.log"; cmdf="$repo/_builds/$what-$ts.cmd"; ledger="$repo/_builds/ledger.tsv"
+head_sha="$(git rev-parse --short HEAD)"
+printf "%q " "$@" > "$cmdf"; echo >> "$cmdf"
+printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$ts" "$what" START - "$head_sha" "$log" >> "$ledger"
+tmux new-session -d -s "$session" \
+    "cd $(printf "%q" "$repo") && { bash $(printf "%q" "$cmdf") > $(printf "%q" "$log") 2>&1; rc=\$?; echo EXIT=\$rc >> $(printf "%q" "$log"); printf '%s\t%s\t%s\t%s\t%s\t%s\n' \"\$(date +%Y%m%d-%H%M%S)\" $what FINISH \$rc $head_sha $(printf "%q" "$log") >> $(printf "%q" "$ledger"); }"
+echo "launched: session=$session"
+echo "  log:    $log"
+echo "  status: tools/eda-resume.sh  |  tail -n 5 $log"

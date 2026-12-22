@@ -118,7 +118,7 @@ fi
 # 交回來的 pack 卻跑不了 ab.py 的形態實證過四種(缺 top 欄、純數字題名、殼不存在、
 # 沒執行權限),整合前由 tools/dispatch.ts 以整合前模式把關;這裡是主樹的最後一道。
 # 輸出寫檔再判定(鐵 5);tools/dispatch.ts selftest = 本閘的對照測試(壞題必擋)。
-lint_out="$(mktemp -t tp-lint)"
+lint_out="$(mktemp "${TMPDIR:-/tmp}/tp-lint.XXXXXX")"   # 可攜:BSD `mktemp -t name` 在 GNU mktemp 是「模板至少 3 個 X」→ 炸(2026-12-21 Linux audit 實證)
 set +e
 tools/taskpack-lint.sh > "$lint_out" 2>&1
 rc=$?

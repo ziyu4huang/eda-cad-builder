@@ -84,6 +84,11 @@ tmux ls; tail -20 _builds/<what>.log   # 查進度;log 尾的 EXIT 行 = 完成�
 tmux server 與 agent session 無關,重啟 ZCode 不影響;macOS 重開機才會殺(log 恆存,
 重啟後以 log + EXIT 行判斷要不要重跑)。docker 長跑(baseline linux)同樣在 tmux 內跑。
 
+**長跑 / resume 一律走 `.agents/skills/eda-long-run-protocol/`**:開工第一步 `tools/eda-resume.sh`
+(exit 3 = 有工作在跑,不得重啟);啟動只用 `tools/eda-run.sh <what> <cmd...>`(tmux + 單一 log +
+EXIT 標記 + `_builds/ledger.tsv`);要驗未 commit 的工作用 `LINUX_SRC_REF=WORKTREE`;同步進 volume
+後 `tools/tree-snapshot.sh verify-volume` 必綠(0 AppleDouble、mirror 齊、in-flight 雜湊一致)。
+
 **sparse/partial clone 樹**(見 [docs/repo-layout.md](docs/repo-layout.md) §3):
 `baseline.sh local` 拒跑、audit 對未 checkout 來源記 SKIP;`git archive`/`git diff`
 讀缺 blob 會觸網(lazy fetch)。Linux 斷網全測一律用全量 hydrate 樹。

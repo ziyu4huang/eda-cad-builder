@@ -40,8 +40,12 @@ done
 # 2) ORFS sky130hd platform → share/orfs/flow/platforms/(orfs 組件先行已佈 flow 樹)
 [ -d "$OUTPUT_DIR/share/orfs/flow" ] || die "share/orfs/flow 不存在 — orfs 組件應先建"
 mkdir -p "$OUTPUT_DIR/share/orfs/flow/platforms"
-tar -xzf "$EXT/tarballs/orfs-platform-sky130hd.tar.gz" \
+# --exclude='._*':mirror 內的 tarball 在 macOS 以 bsdtar 打包,帶 AppleDouble(._*)成員;
+# macOS 解開時 bsdtar 悄悄併回 xattr、Linux GNU tar 則長出 29 個 ._* 檔進 stage(會多匹配 glob)
+# — 2026-12-21 Linux 冷建置由 tree-snapshot.sh verify-volume 抓到。
+tar -xzf "$EXT/tarballs/orfs-platform-sky130hd.tar.gz" --exclude='._*' \
     -C "$OUTPUT_DIR/share/orfs/flow/platforms/"
+find "$OUTPUT_DIR/share/orfs/flow/platforms" -name '._*' -delete   # 舊 tar / 舊 bsdtar 的保險
 [ -f "$OUTPUT_DIR/share/orfs/flow/platforms/sky130hd/config.mk" ] \
     || die "sky130hd platform 未解出"
 

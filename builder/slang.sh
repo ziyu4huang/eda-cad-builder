@@ -55,8 +55,10 @@ SITE="$("$PY" -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')"
 SITE_REL="${SITE#"$STAGE_ROOT/"}"        # 去前綴要連斜線一起          # stage 內相對路徑(lib/python3.x/site-packages)
 [ -n "$SITE_REL" ] && [ -d "$STAGE_ROOT/$SITE_REL" ] || { echo "slang: site-packages 不在 stage 內:$SITE"; exit 1; }
 # python 模組檔名恆為 .so(不用 SHARED_EXT — macOS 上 pybind11 模組也是 .so,不是 .dylib);
-# 輸出在 build/lib/(CMAKE_LIBRARY_OUTPUT_DIRECTORY)
-MOD="$(find build/lib -maxdepth 1 -name 'pyslang.*' -type f 2>/dev/null | head -1)"
+# 輸出在 build/lib/(CMAKE_LIBRARY_OUTPUT_DIRECTORY);Debian/Ubuntu multiarch 的 python 另加
+# 一層 platlibdir(build/lib/aarch64-linux-gnu/ — 2026-12-21 Linux 冷建置實證,darwin 是平的)
+# → 找兩層。教訓:只在一個平台驗過的路徑假設,寫進 pitfall 時要標 verified-on。
+MOD="$(find build/lib -maxdepth 2 -name 'pyslang.*' -type f 2>/dev/null | head -1)"
 [ -n "$MOD" ] || { echo "slang: build 樹找不到 pyslang 模組(上游輸出佈局變了)"; exit 1; }
 mkdir -p "$STAGE_ROOT/$SITE_REL/pyslang"
 cp "$MOD" "$STAGE_ROOT/$SITE_REL/pyslang/"

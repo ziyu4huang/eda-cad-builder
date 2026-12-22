@@ -1,89 +1,119 @@
-# 交接文件 — 2026-12-20 上午(v3 歷史壓縮 + 「可重建檔不進 git」閘落地後)
+# 交接文件 — 2026-12-21 晚(Linux 冷建置失敗復盤 → 長跑協定落地後)
 
 > 給下一位接手的人 / agent(任何 harness 皆可)。先讀這份,再讀 [AGENTS.md](../AGENTS.md)、
-> [docs/todo.md](todo.md) §F 與 [docs/agentbench-glm54-probe.md](agentbench-glm54-probe.md) §10–§12。
-> 文件與程式碼衝突時以程式碼與 `git log` 為準。本檔每次交接整份覆寫(不累積歷史版);
-> 上一版在 commit `ed29cdcf1`。
+> skill `.agents/skills/eda-long-run-protocol/`。文件與程式碼衝突時以程式碼與 `git log` 為準。
+> 本檔每次交接整份覆寫(不累積歷史版);上一版在 commit `e5cd436ba` 的工作樹。
+
+## 0. 執行中工作
+
+**無。** 本檔寫入時 `tools/eda-resume.sh` = idle;ledger 最近一筆 = `linux-final FINISH 0`。
+接手第一件事仍是跑 `tools/eda-resume.sh`(規則見 skill `eda-long-run-protocol`)。
+
+本輪 run 紀錄(全部有 EXIT 行 + ledger):
+
+| what | 結果 |
+|---|---|
+| `linux-cold`(12/21 19:46,`BUILD_START=slang`)| slang 起 4 組件建好 → verify 128/2 FAIL(VerilogEval `\d`)|
+| `linux-cold2` / `linux-cold3` | 被 `verify-volume` 擋下(29 個 `._*` 來自 mirror 內 tarball;啟動後改樹)|
+| `linux-cold4`(verify+regression+audit)| verify **130/0**、regression **66 PASS/0 FAIL/0 SKIP**、audit 在 mktemp 炸 → 修 |
+| `linux-audit2`(audit)| GREEN、EXIT=0(但 doc 是舊的 — 分段跑覆蓋,見 pitfalls)|
+| **`linux-final`(regression+audit 同輪)** | **66 PASS / 0 FAIL / 0 SKIP、audit 綠、doc 搬回、VERDICT GREEN、EXIT=0** |
+| `slang-darwin`(`ONLY=slang`)| EXIT=0(108 s)|
+| `verify-darwin`(全量 `tools/verify.sh`)| **130 pass / 0 fail**、EXIT=0 |
 
 ## 1. 一句話現況
 
-repo 完成 **v3 歷史壓縮**:origin/main = `ed29cdcf1` = baseline root `16a800edb`(全史
-squash 成單一 root)+ 1 個衛生 commit(可重建檔閘),已 force-with-lease push、**無備份**
-(沿用 12-13 裁示)。新鐵則「**可重建的檔不進 git**」已落 `tools/audit-offline.sh` 模式閘,
-audit 全綠。agent 面現況不變:toolloop-4 = 4/14、63 題面 53/63、**沒有任何 agent 在跑**、
-無 tmux 殘留。
+12/20 的 Linux 冷建置在 `slang` 失敗(multiarch 路徑),**放 21 小時沒人發現**;本輪找出根因、
+修 builder、把 7 類失誤全部變成可執行閘(`tools/eda-run.sh` / `eda-resume.sh` / `tree-snapshot.sh`、
+新 skill `eda-long-run-protocol`、pitfalls 8 條),並以正規驅動續跑 Linux 全測(結果見 §3)。
+agent 面其他狀態不變:無 agent 在跑、orfs-tune 工作仍未 commit(`main` @ `e5cd436ba` + 3 改 + taskpack)。
 
-## 2. repo 層狀態
+## 2. repo 層狀態(全部未 commit — 使用者裁決何時 commit)
+
+| 檔案 | 變更 |
+|---|---|
+| `builder/slang.sh` | `find build/lib -maxdepth 2`(Ubuntu multiarch:`build/lib/aarch64-linux-gnu/`)|
+| `tools/baseline.sh` | 新 `LINUX_SRC_REF=WORKTREE`(暫存 index 快照 tree;doc git 欄帶 `(HEAD+worktree +wt:…)`);volume 同步改走 `tree-snapshot.sh seed-volume` + `verify-volume` |
+| `tools/eda-run.sh`(新)| 長跑唯一啟動器:tmux、單一 log、`EXIT=`、ledger;session 已存在則拒絕(負控實測 exit 2)|
+| `tools/eda-resume.sh`(新)| 開工第一步:ledger → tmux → docker → EXIT 行;有工作在跑 exit 3(實測)|
+| `tools/tree-snapshot.sh`(新)| `tree`(快照不動 git)/ `sync-volume` / `seed-volume`(mirror + `COPYFILE_DISABLE=1 --no-xattrs`)/ `verify-volume`(消費端 fail-closed)|
+| `.agents/skills/eda-long-run-protocol/`(新)| 10 條鐵則 + 標準動線 + 收尾復盤 + 失誤分類;`agent-profile.md` = DSH 設定檔 |
+| `eda-baseline` / `eda-linux-docker` SKILL.md | 各加一節指向協定 |
+| `docs/pitfalls.md` | 修正 #312(darwin-only 假設,補 verified-on)+ 7 條新坑(各附閘名)|
+| `AGENTS.md` | 長跑段加協定指引 |
+| `builder/pdk-sky130.sh` | 解 platform tarball 加 `--exclude='._*'` + 解後清除(F12)|
+| `tools/agentbench/taskpack/verilogeval/*/task.yaml`(310)+ `verilogeval_transcribe.py` | `expect` `\d+` → `[0-9]+`(F11)|
+| `tools/agentbench/verifiers/sim-iverilog.sh` | `AB_EXPECT_NORM` 防禦性正規化(F11)|
+| `tools/agentbench/taskpack_lint.py` | 新 E8:expect 必為 POSIX ERE(首跑抓 310)|
+| `tools/audit-offline.sh` / `tools/taskpack-lint.sh` | 可攜 mktemp;lint 入口自帶 stage `LD_LIBRARY_PATH`(F13)|
+| `docs/regression-baseline-linux-arm64.md` | 12-21 重生:66 PASS / 0 FAIL(git 欄 `e5cd436ba` = HEAD+worktree)|
+| 使用者 in-flight(非本輪)| `tools/agentbench/ab.py`、`orfs_tune_verifier.py`、`verifiers/orfs-tune.sh`、`taskpack/sky130/riscv32i-tune-slack/` |
+
+## 3. 驗收(2026-12-21 21:25 全部成立)
 
 | 項目 | 狀態 |
 |---|---|
-| 歷史 | `16a800edb`(root:「oss-eda-suite monorepo baseline (squashed from 93e3d7840, 2026-12-20)」,rev-count 1,tree = 舊鏈末 commit 全等 → 衛生 commit 前樹僅差 results.xml 除名)+ `ed29cdcf1`(audit 閘)。v2 之後所有 benchmark 收錄(CVDP/VeriScope/ADB/RTLLM/fftw)與 submodule 轉換全在 root 內 |
-| 遠端 | `origin/main = ed29cdcf1`(ls-remote 驗證);舊鏈(62af2a8e0 及更早)已覆蓋,**舊史無任何備份** — 舊 clone 一律重新 clone(fetch 會 non-fast-forward) |
-| submodule | `vendor/external/klayout`(3b0ca775)、`vendor/external/sky130`(0469eab4)— 各自**已是單 commit、與遠端同步、fsck 乾淨**;`.git/modules` 439M 是必要內容(87M+352M),無 GC 空間;gitlink 無需動 |
-| .git | **812M** = pack 353.5M(主 repo 最小態)+ 439M submodule modules + 19M index;fresh clone 成本 = 主 repo 353M + submodule 450M(fresh clone 驗收全綠) |
-| verify / baseline 新鮮度 | 本輪改動 = git 層(history rewrite、results.xml 除名)+ audit 腳本 + builder die 訊息**文字** + docs — **建置面零變更**,verify/regression 不重跑;上一綠:darwin 102/0/0(`_builds/verify-tl4-docs.log`)、兩平台 GREEN @ 舊史 `5d9d4c218`(樹等價)。⚠️ baseline doc 的 git 欄記的舊 commit 已不在新史,`baseline.sh report` 會顯示過時 — 屬預期,下次全量 baseline 自然重生成 |
-| audit | `tools/audit-offline.sh` **EXIT=0 全綠**(含新閘);順手修掉 klayout/pdk-sky130 die 訊息誤觸零網路 pattern 的既有破損 |
-| 未 commit | 無(git status 全淨;results.xml 已除名 + `/results.xml` 進 .gitignore,之後它只會以 ignored 暫存在工作樹) |
+| Linux u22gcc13 build(slang 起 4 組件,冷建續跑)| ✅ `_builds/linux-cold-20261221-194600.log` |
+| Linux verify **130 / 0 / 0** | ✅ 同上 |
+| Linux regression **66 PASS / 0 FAIL / 0 SKIP / 0 NOTRUN** | ✅ `_builds/linux-final-20261221-*.log`;doc `docs/regression-baseline-linux-arm64.md`(2026-12-21,git `e5cd436ba` = HEAD+worktree,`baseline.sh report` = fresh)|
+| Linux audit(零網路 / vendor / patch 重放 / taskpack-lint E1–E8 / 無可重建檔)| ✅ |
+| darwin:`ONLY=slang` 重建 | ✅ EXIT=0 |
+| darwin:`tools/verify.sh` **130 pass / 0 fail** | ✅ `_builds/verify-darwin-*.log` |
+| darwin host audit | ✅ EXIT=0(34 PASS)|
+| volume 消費端驗證 | ✅ AppleDouble 0、mirror 3 齊、in-flight 363 檔雜湊一致 |
+| host git 狀態 | ✅ `main`、無 stash、無暫存分支;所有變更未 commit(§2)|
+| resume / 啟動器演練 | ✅ 有工作在跑:eda-run exit 2、eda-resume exit 3 |
+| **未做**:darwin `regression.sh` 全量(本輪未改任何 darwin 建置路徑以外的行為;slang 改動已由 ONLY=slang + 全量 verify 覆蓋)| 下次 `baseline.sh local` 一併跑 |
 
-## 3. 這一輪做了什麼(v3,2026-12-20 上午)
+測的樹 = `main` @ `e5cd436ba` + 未 commit 工作樹(含使用者的 orfs-tune in-flight 與本輪全部改動;snapshot tree `c25434348`)。
+orfs-sky130 / rtlbenchls / cvdp / netlistbench 等 agentbench verifier 閘在兩平台都過。
 
-1. **確認既有 squash**(01dca53f4,tree `2179e63c0` 與來源全等)→ results.xml 除名 +
-   gitignore,amend 進 root → `16a800edb`。
-2. **清殘留**:worktree `~/.zcode/worktrees/7d79/eda-cad-builder`(2.0G 舊史樹)+ branch
-   `u22gcc13-linux-verify`(8873c2125 = 舊史 commit,握舊物件擋 GC)已移除。
-3. **GC**:reflog 260 條 → 0、loose 17 → 0、worktree metadata 清除;`git fsck --full` 零輸出。
-4. **push**:`--force-with-lease` 62af2a8e0 → 16a800edb,無 bundle(使用者裁決)。
-5. **新鐵則落地**(使用者明示):可重建/工具會重生的檔案絕不進 git。掃描抓到真違規
-   `vendor/src/pyyaml/.../__pycache__/*.pyc`(本機建置殘留)、`vendor/src/lemon/lemon/.DS_Store`
-   — 均刪;`tools/audit-offline.sh` 加模式閘(pyc/pycache/results.xml/.DS_Store 全域、
-   o/a/so/log/orig 非vendor;非 git 環境 SKIP),首跑即抓到 lemon `.DS_Store`,證明閘有效。
-   AGENTS.md(常用命令 + 驗收標準 3)、pitfalls.md 已記;`.gitignore` 補
-   `*.pyc`/`*.orig`/`*.rej`/`*.swp`/`nohup.out`。commit = `ed29cdcf1`(fast-forward push)。
-6. **判定過但沒刪的**:`vendor/src/analoglayoutworld-fixture/analoglayoutworld-main.tar.gz`
-   (21.5M)— 不是 waste,是 todo §F 收錄計畫的**版本快照**(上游 main 重抓會漂移);
-   判定可刪前先查 `docs/todo.md` 的收錄計畫,引用可能在計畫裡不在腳本裡。
+## 4. 這一輪的復盤(失誤 → 根因 → 攔住它的閘)
 
-## 4. 一定要知道的事
+| # | 症狀 | 根因 | 閘 |
+|---|---|---|---|
+| F1 | volume 74 個 `._*`(首輪 252,166)| 已知坑只修主樹沒遷移到 tar 步驟;macOS `tar -tf` 假綠燈(看 0、GNU tar 看 73)| `seed-volume` 固定帶 `COPYFILE_DISABLE=1`;`verify-volume` 消費端檢查 |
+| F2 | 把未 commit 工作 commit 到暫存分支 | 不知暫存 index 作法 | `tree-snapshot.sh tree`;`LINUX_SRC_REF=WORKTREE` |
+| F3 | 巢狀 `bash -c` 引號炸兩次 | 工具保真 | 協定規則 8;`eda-run.sh` 用 `.cmd` 檔 |
+| F4 | 手拼 tmux(雙 `$(date)`)、繞過 `baseline.sh linux` | 沒有正規啟動器 | `eda-run.sh` |
+| F5 | EXIT=1 放 21 h;resume 差點重啟 | 沒有 resume 協定;狀態只在 context | `eda-resume.sh` + ledger + 本檔 §0 |
+| F6 | slang 只在 Linux 炸 | pitfall #312 把 darwin 路徑寫成通則 | `-maxdepth 2`;pitfall 加 verified-on |
+| F7 | 未限流的 diff 灌 150 行進 context | 紀律 | 規則 9 |
+| F8(新發現)| `baseline.sh linux` 在全新 volume 上 mirror 全空、且 HEAD 同步會覆蓋 in-flight 檔 | 驅動沒有 seed / 快照步驟 | `seed-volume` 內建進驅動;`verify-volume` 比雜湊 |
+| F9(新發現)| DSH 設定檔還原時整檔覆蓋,5 個 entry 消失、reasoning 變 low | 還原不用 diff | `agent-profile.md`:備份 + YAML 驗證 + diff 還原 |
+| F10(本輪自踩)| `eda-resume.sh` 把執行中的 session 標成 INTERRUPTED | 未完 ledger 判定沒排除活 session | 已修(執行中者跳過);寫工具也要跑「正在跑」的正控 |
+| F11 | VerilogEval good 解在 Linux 全 FAIL(sim 卻 Mismatches: 0;stub 也 FAIL = 鑑別力 0)| task.yaml `expect` 用 `\d`(BSD grep 延伸),GNU grep -E 不認;310 題 + 產生器 | 資料/產生器改 `[0-9]+`;verifier 防禦性正規化;**閘:taskpack-lint E8(首跑抓 310)** |
+| F12 | stage 內 29 個 `._*`(主機 find 卻 0)| mirror 內 tarball 帶 AppleDouble 成員;bsdtar 悄悄併回、GNU tar 長出檔 | `pdk-sky130.sh` 解 bundle `--exclude='._*'`;**閘:verify-volume(就是它抓到的)** |
+| F13 | audit 在 Linux 炸 `mktemp: too few X's` 與 taskpack-lint rc=127 | BSD-only `mktemp -t`;audit 沒帶 stage `LD_LIBRARY_PATH`(macOS @rpath 不需要)| 可攜 mktemp;lint 入口自帶 LD_LIBRARY_PATH |
+| F14 | 分段跑後「搬回 doc」是 12-19 舊檔,看起來全綠 | 每輪 `git archive` 同步覆蓋容器內生成的 doc | regression + 搬回同輪(`linux-final`);skill 規則 11 |
+| F15(本輪自踩 ×2)| 啟動後改工作樹 → verify-volume 判不一致中止 | 剛寫完規則 12 就踩 | 閘有效;收尾整輪重跑 |
+| F16(本輪自踩,多次)| 工具呼叫內巢狀引號 → 程式碼不解析 / 指令 0 效果 | 規則 8 | 改以腳本檔(`/tmp/*.sh` + `bash -s`)後零失敗 — 規則有效 |
 
-- **可重建檔不進 git**:執法點 = audit-offline.sh 閘,不靠人記;vendored 上游測試資料、
-  `-fixture` 來源快取(鐵則 3 慣例)、`tests/` fixture 資料檔不算違規。
-- **squash 慣例**:先驗 `git rev-parse HEAD^{tree}` 與來源全等(commit-tree reuse)才動;
-  push 一律 `--force-with-lease`;無備份是既定常態,不要再問。
-- **量法陷阱(持續有效)**:`git pack-objects --revs` / `rev-list --objects` 是歷史 closure,
-  量樹快照用 `git ls-tree -r -t HEAD | awk '{print $3}' | sort -u | git pack-objects`。
-- **_builds 15G 經裁決保留**(2026-12-20):刪了重編會原樣長回來、峰值更大只賠工時;
-  probe 1.2G(toolloop 證據)本來就不可覆寫。
-- agent 面鐵律(pitfalls):headless ZCode 派不了 GLM-5.4 → DSH subagent 路由;子代理並發
-  上限 2;絕不重跑 `_builds/probe/tl_prep.sh`(rm -rf 舊證據)。
+**核心結論**:12/20 的模型 reasoning 已是 high,失誤照樣發生 → 瓶頸不是推理深度,是教訓只在文字裡。
+設定值 1.2x;可執行閘 + 協定才是 10x(完整提案:`_builds/proposals/eda-knowledge-harden-10x.html`)。
 
-## 5. 環境重現要點
+## 5. 一定要知道的事
 
-- 一律 bash;工具在 `$STAGE_ROOT/bin`(`bash -c 'set +e; source builder/common.sh; export PATH="$STAGE_ROOT/bin:$PATH"; …'`)。
-- 容器內跑 `ab.py` 要帶 `LD_LIBRARY_PATH=/work/output/stage/lib`;Linux 全測帶 `BUILD_NPROC=9`。
-- 長跑掛 tmux;查進度用 DSH plugin 工具 `eda_runs_status` 或 `tail _builds/<what>.log`;
-  log 尾 `EXIT=` = 完成標記。本 session 結束時 tmux 殘留:**無**。
-- 新 clone 後:`git submodule update --init vendor/external/klayout vendor/external/sky130`
-  (builder 的 die 訊息會提示;external mirror 缺時消費組件不在建置閉包,audit 記 SKIP)。
-- toolloop 派工(下次實驗):DSH subagent + `dsh-plugins/tl4-llm-config` 安裝
-  (`subagent-model-selection-settings` enabled,route = zai/glm-5.4;`reasoningEfforts high`);
-  **實驗後移除 bundle 還原政策**。
-- 單題看回饋:`ab.py verify <pack> <solution> --results <dir>` → `ab.py feedback <pack> <run dir>
-  --level assert`(失敗情境段;`--no-trace` 關 VCD)。
+- **開工第一步 `tools/eda-resume.sh`、啟動只用 `tools/eda-run.sh`**;要驗未 commit 工作必用 `LINUX_SRC_REF=WORKTREE`。
+- **macOS 的 tar 驗證不可信**(bsdtar 隱藏 `._*`);一律消費端驗。
+- 正在執行的 `baseline.sh` / `test-linux-docker.sh` 不編輯(host 端 bash 分塊讀檔);docs / skills 可改。
+- DSH 設定檔改動備份:`~/.dsh/profiles/desktop/cordis.patch.yml.bak-before-profile-20261221-194907`。
+- 沿用:可重建檔不進 git(audit 閘)、squash 慣例、`_builds` 保留、量法陷阱、agent 鐵律(見 pitfalls)。
 
-## 6. 待辦(建議順序)與待決策
+## 6. 環境重現要點
+
+- 一律 bash;工具在 `$STAGE_ROOT/bin`;容器內 `ab.py` 帶 `LD_LIBRARY_PATH=/work/output/stage/lib`;Linux 全測 `BUILD_NPROC=9`。
+- 標準樹 volume `eda-linux-u22gcc13` 現為「12/20 冷建 + 本輪續建」的暖樹;判準全測不開 ccache。
+- 新 clone 後 `git submodule update --init vendor/external/{klayout,sky130,cvdp-heavy}`(seed-volume 需要主機有 mirror)。
+
+## 7. 待辦與待決策
 
 | # | 項目 | 說明 | 狀態 |
 |---|---|---|---|
-| 0a | **RTL-BenchLS 收錄 ✅** | Direct 603 題(`taskpack/rtlbenchls/`;選題 692 → 雙向自檢拒收 89);官方評分器原文 + Yosys 內建 read_slang;全數題 ab.py 正控 PASS / 起始檔 FAIL;verify 抽樣閘 ×2(128 → **130 項**,只在 darwin 驗過)。copyleft 來源(basic_verilog 709 題等)要收需另案裁決 | 完成(本 commit)|
-| 0b | 自造 ORFS 調優題(依據 ORFS-Agent)| gcd 太小(3.0 ns 下沒有配置能同時過時序又優於預設)。riscv32i:上游預設 6 ns 所有配置都不過時序(WS ≈ −0.86);放寬到 8 ns 後預設 WS +0.243 / 面積 4456.8,而 `CELL_PAD_IN_SITES_GLOBAL_PLACEMENT = 2` 面積 3783.6(−15%)且 WS +0.246 → **可行**(單次 flow 4–7 分鐘)。`tools/agentbench/orfs_tune_verifier.py` + `verifiers/orfs-tune.sh` = 未接線的原型(不在 ab.py / verify 內)。待裁決:要不要做;做的話閾值、正控(該配置)/ 負控(預設配置)、verify 閘的執行時間都要先定 | 掃描完成,待裁決 |
-| 0c | slang 的 Linux 建置驗證 | 2026-12-20 只在 darwin arm64 驗過(271 秒、verify gate ×3);兩平台全量驗證時補 | 待兩平台輪 |
-| 1 | runner 端修法落地(sc 範本) | 額度剩 ≤2 保證末次 compile + `sc spice` 帶結構閘;改完 selftest 加斷言、兩平台全量 verify | (已由使用者確認與打包無關,延後) |
-| 2 | feedback 失敗情境段加「判定時機」語義 | 斷言行號 / 觸發邊緣一行;不改判定面;對 String_to_ASCII 型退步直接有效 | 未開始 |
-| 3 | toolloop-5(同 14 題、只加 #1+#2) | 併發 2;判讀與 tl4 對照 | 待 #1/#2 |
-| 4 | §G ADB agent 面 50 題 / RTLLM 40 題 | todo §G;成本高,先壓單題成本 | 未開始 |
-| 5 | SL5-b ④ 殘項 | 單回應輸出上限 / 工具呼叫硬上限由 runner 端強制 | 未開始 |
-| 6 | `output/` 三個舊 tarball 共 761M | `pack.sh` 可再生(20261215 suite 413M / base 284M / 20261210 64M) | **待你決定**(不刪也不礙事) |
-| 7 | toolloop-3 剩 8 題 | 建議不續跑;工作目錄可清(保留 ledger / wave map) | 待你決定 |
+| 1 | commit 本輪改動 | §2 全部未 commit(331 檔:310 為 VerilogEval expect 修正)。建議拆兩筆:① `bench: VerilogEval expect → POSIX ERE + lint E8`(310 task.yaml + transcriber + lint + verifier)② `tools: long-run protocol, linux cold-rebuild fixes + skills`。orfs-tune in-flight 是否一起 commit 由你定 | **待你決定** |
+| 2 | orfs-tune 原型接線 | 上一版 §0b 的裁決仍待定(閾值 / 正負控 / verify 時間)| 待裁決 |
+| 3 | 執行計畫步驤 ④ 收尾 | 兩個 run 結束 → 填 §3 → `tools/baseline.sh local`?(本輪未改 darwin 建置路徑以外的東西;slang 改動由 `ONLY=slang` 驗)| 進行中 |
+| 4 | `tools/verify.sh` 的 128/130 表述 | AGENTS 命令段仍寫 128 項、驗收段寫 130 — 以實際計數統一 | 小修 |
+| 5 | 舊待辦沿用 | runner sc 範本修法、feedback 判定時機語義、toolloop-5、ADB/RTLLM、`output/` 舊 tarball | 同上一版 |
 
-非本 repo 範圍備查:`~/.zcode/worktrees/6217`(3.3G)= jmcomic-downloader(另一專案的
-session 殘留),未動。
+非本 repo 範圍備查:`~/.zcode/worktrees/6217`(jmcomic-downloader 殘留),未動。

@@ -117,3 +117,13 @@ docker run --rm -v eda-linux-u22gcc13:/work ubuntu:22.04 \
 相關:`eda-baseline` skill(判準動線)、`tools/test-linux-docker.sh` 檔頭(環境變數總表)、
 `docs/pitfalls.md`(含 u22gcc13 映像三雷與長跑編輯坑)、`_builds/u22-full.log`(gcc-11
 實驗紀錄)。
+
+## 長跑與 resume 協定(2026-12-21 起,細節見 `eda-long-run-protocol`)
+
+- 啟動只用 `tools/eda-run.sh <what> <cmd...>`(tmux + 單一 log + `EXIT=` 標記 + ledger);
+  resume / 開工第一步 `tools/eda-resume.sh`(exit 3 = 有工作在跑,不得重啟)。
+- 要驗未 commit 的工作:`LINUX_SRC_REF=WORKTREE tools/baseline.sh linux`(暫存 index 快照;
+  預設 HEAD 會把 in-flight 檔案覆蓋回 commit 版 = 測錯樹)。
+- `baseline.sh linux` 現在同步後自動補 submodule mirror 並做消費端驗證
+  (`tools/tree-snapshot.sh seed-volume` / `verify-volume`:0 AppleDouble、mirror 齊、in-flight 雜湊一致)。
+- doc git 欄帶 `(HEAD+worktree +wt:<tree>)` 註記時,代表測的是未 commit 的工作樹。

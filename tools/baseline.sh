@@ -16,6 +16,11 @@
 #                              git archive HEAD 串流進容器解包;標準樹保留、ad-hoc
 #                              volume 全綠後自動清(KEEP_LINUX_TREE=1/0 明示)。
 #                              BASELINE_LINUX_TREE=<path> 覆寫為 bind 模式。
+#                              LINUX_SRC_REF=WORKTREE 同步「HEAD + 工作樹變更」(暫存 index 快照
+#                              tree,不動 branch/index;要驗未 commit 的 in-flight 工作時用 —
+#                              預設 HEAD 會把 volume 內未 commit 檔案覆蓋回 commit 版 = 測錯樹)。
+#                              submodule mirror(vendor/external/*)由 tools/tree-snapshot.sh
+#                              seed-volume 補齊(git archive 只帶 gitlink)+ 消費端 AppleDouble 驗證。
 #   tools/baseline.sh report   只讀:兩平台 baseline doc 現況 + 過時偵測
 #                              (doc 記的 git 是否 HEAD 祖先)
 #
@@ -150,7 +155,15 @@ cmd_linux() {
     # LINUX_SRC_REF:同步來源 ref(預設 HEAD = 驗當前工作樹;可指 origin/main 驗已推主線)
     local src_ref="${LINUX_SRC_REF:-HEAD}"
     local host_arch workdir_spec doc_rel="docs/regression-baseline-linux-arm64.md" src dst
-    host_arch=$(git rev-parse --short "$src_ref" 2>/dev/null || echo n/a)
+    # WORKTREE:HEAD + 工作樹變更 → 暫存 index 快照 tree(不動 branch/HEAD/index/stash)。
+    # 2026-12-21 教訓:預設 HEAD 同步會把 volume 內未 commit 的 in-flight 檔案悄悄覆蓋回
+    # commit 版 — 測的是錯的樹卻全綠。doc git 欄帶括號註記(report 會剝掉括號後可再生效)。
+    local wt_note=""
+    if [ "$src_ref" = "WORKTREE" ]; then
+        src_ref="$(tools/tree-snapshot.sh tree)"
+        wt_note="(HEAD+worktree +wt:${src_ref:0:9})"
+    fi
+    host_arch="$(git rev-parse --short HEAD 2>/dev/null || echo n/a)$wt_note"
     dst="$DOCS_DIR/regression-baseline-linux-arm64.md"
 
     if [ -n "${REBUILD_IMAGE:-}" ]; then
@@ -165,7 +178,8 @@ cmd_linux() {
         workdir_spec="$tree"
     else
         echo "== 同步測試樹進 docker volume:$vol(git archive $src_ref 串流進容器解包;保留 _builds/output 供續建)=="
-        git archive "$src_ref" | docker run --rm -i -v "$vol:/work" "$image" tar -x -C /work
+        tools/tree-snapshot.sh seed-volume "$vol" "$image" "$src_ref"
+        tools/tree-snapshot.sh verify-volume "$vol" "$image"
         workdir_spec="volume:$vol"
     fi
 
