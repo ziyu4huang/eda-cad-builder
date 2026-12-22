@@ -135,10 +135,11 @@ def _classify_metric(m, rundir):
     if _COMPILE_ERR_RE.search(txt):
         return 'compile-error'
     # 其他 verifier 完成機判的 FAIL 行(ngspice-sky130 / orfs-sky130 / sim-iverilog)
-    if re.search(r'^(?:FAIL checks=|FAIL gates=|FAIL:|wns=\S+ drc_ok=)', txt, re.M):
+    # FAIL orfs-tune objective= … = flow 跑完、指標未達(orfs-tune);invalid-config / 範圍外另歸 validity
+    if re.search(r'^(?:FAIL checks=|FAIL gates=|FAIL:|FAIL orfs-tune (?:objective=|flow-incomplete)|wns=\S+ drc_ok=)', txt, re.M):
         return 'tb-fail'
     # verifier 內置結構/白名單閘拒收(agent 交付不合契約)
-    if re.search(r'^(?:INVALID_CONFIG:|INVALID_NETLIST:)', txt, re.M):
+    if re.search(r'^(?:INVALID_CONFIG:|INVALID_NETLIST:|FAIL orfs-tune invalid-config)', txt, re.M):
         return 'validity'
     return 'harness-error'
 
@@ -700,7 +701,7 @@ _FB_MAX_LINE = 300
 _FB_POLICY = {
     'cocotb2': 'cocotb',
     'cid007-lint': 'verifier', 'cid007-synth': 'verifier',
-    'ngspice-sky130': 'adb', 'orfs-sky130': 'verifier',
+    'ngspice-sky130': 'adb', 'orfs-sky130': 'verifier', 'orfs-tune': 'verifier',
     'rtlbenchls': 'verifier',          # 判定行 + 對交付檔的結構違規(同 orfs-sky130 政策)
 }
 _FB_ADB_FINAL = re.compile(r'^(?:PASS checks=|FAIL checks=|FAIL struct-gate|HARNESS\b|INVALID_NETLIST:)')

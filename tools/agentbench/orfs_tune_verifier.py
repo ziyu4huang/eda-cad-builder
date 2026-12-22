@@ -4,12 +4,14 @@ LLM 調 ORFS flow 參數以最佳化時序 / 面積)。
 
 agent 契約:solution/config.mk 只准 `export KEY = VALUE` 行,KEY ∈ private/tune.json 的
 knobs 白名單且 VALUE 在範圍內(逐行驗;白名單外 = FAIL invalid-config — SDC 不在交付面,
-防「鬆綁時脈自肥」)。verifier = 上游設計 config + agent 覆寫(末行勝)→ WORK_HOME 隔離跑
-`make finish` → 讀 6_report.json 的指標:
+防「鬆綁時脈自肥」)。verifier = 上游設計 config + 题目 SDC(spec["sdc"],相對 taskpack)+
+agent 覆寫(末行勝)→ WORK_HOME 隔離跑 `make finish` → 讀 6_report.json 的指標:
 
   ws     finish__timing__setup__ws        設置時序最差餘裕(ns;同一時脈週期下愈大愈好)
   tns    finish__timing__setup__tns
-  area   Σ finish__design__instance__area__class:*(不含 fill_cell / cover)
+  area   Σ finish__design__instance__area__class:*(不含 fill_cell / cover;= 流程尾端
+         `report_design_area` 的 Design area um^2;**不是** stdcell 總計 − fill 類 —
+         fill 類別值不是分割的一部分,相減會得到假的 -15%)
   wl     detailedroute__route__wirelength(5_2_route.json)
   viol   所有 *__violations 的總和(繞線 DRC)
 
@@ -22,6 +24,7 @@ knobs 白名單且 VALUE 在範圍內(逐行驗;白名單外 = FAIL invalid-conf
 
 呼叫:verifiers/orfs-tune.sh(參數由 ab.py 以 env 傳入;cwd = rundir)
   argv: <taskpack 目錄> <solution/config.mk>    env:AB_TOP / AB_LOG / AB_METRIC
+  (task.yaml 以 tb 欄指 private/tune.json → AB_TB;殼由其目錄反推 taskpack)
 """
 import json
 import os
@@ -153,10 +156,15 @@ def main():
                        ('KLAYOUT_EXE', 'bin/klayout'), ('PDK_ROOT', 'share/pdk')):
             env[k] = os.path.join(stage, rel)
         cfg = os.path.join(work, 'design', 'config.mk')
+        sdc = os.path.join(tp, spec['sdc'])
+        if not os.path.isfile(sdc):
+            return out('HARNESS', '題目 SDC 缺:%s' % sdc, rc=2)
         with open(cfg, 'w', encoding='utf-8') as w, \
                 open(os.path.join(design_dir, 'config.mk'), encoding='utf-8') as r:
-            w.write('# assembled by orfs_tune_verifier.py:上游設計 config + agent 覆寫(末行勝)\n')
+            w.write('# assembled by orfs_tune_verifier.py:上游設計 config + 題目 SDC + agent 覆寫(末行勝)\n')
             w.write(r.read())
+            w.write('\n# --- 題目時序約束(agent 不可改)---\n')
+            w.write('export SDC_FILE = %s\n' % sdc)
             w.write('\n# --- agent overrides ---\n')
             for k in sorted(over):
                 w.write('export %s = %s\n' % (k, over[k]))

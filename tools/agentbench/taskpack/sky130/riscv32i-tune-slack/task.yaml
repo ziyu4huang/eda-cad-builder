@@ -1,0 +1,15 @@
+# 自建題(sky130hd/riscv32i flow 調優 — 時序餘裕)— 本 repo 原創,任務形態依據 ORFS-Agent(BSD-3)
+# 評分 = ORFS make finish + 零繞線違規 + WS >= 目標(verifier orfs-tune;單次 flow 約 4–7 分鐘)
+task: riscv32i-tune-slack
+bench: sky130
+profile: core
+budget:
+  seconds: 3600
+verifiers:
+  - name: orfs-tune
+    top: riscv
+    dut: solution/config.mk
+    tb: private/tune.json   # 評分器專用(白名單 / 閾值;ab.py 以唯讀 AB_TB 傳入,不進 agent 視野)
+validity:
+  - glob: solution/config.mk
+hidden: []

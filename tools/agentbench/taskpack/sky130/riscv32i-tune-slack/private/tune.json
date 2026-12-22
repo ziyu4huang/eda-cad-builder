@@ -1,0 +1,23 @@
+{
+  "design": "riscv32i",
+  "platform": "sky130hd",
+  "sdc": "public/design/constraint.sdc",
+  "objective": "slack",
+  "limits": {"min_slack": 0.40},
+  "knobs": {
+    "ABC_AREA": [0, 1],
+    "ABC_CLOCK_PERIOD_IN_PS": [0, 20000],
+    "SYNTH_STRATEGY": [0, 3],
+    "CORE_UTILIZATION": [20, 75],
+    "CORE_ASPECT_RATIO": [0.5, 2.5],
+    "PLACE_DENSITY_LB_ADDON": [0, 1],
+    "CELL_PAD_IN_SITES_GLOBAL_PLACEMENT": [0, 8],
+    "CELL_PAD_IN_SITES_DETAIL_PLACEMENT": [0, 8],
+    "GPL_TIMING_DRIVEN": [0, 1],
+    "SKIP_GATE_CLONING": [0, 1],
+    "TNS_END_PERCENT": [0, 100],
+    "CTS_CLUSTER_SIZE": [1, 200],
+    "CTS_CLUSTER_DIAMETER": [1, 500],
+    "CTS_BUF_DISTANCE": [0, 200]
+  }
+}
