@@ -27,7 +27,7 @@
 
 | 狀態 | 內容 |
 |---|---|
-| 已 commit(12-22)| `921497cf6` VerilogEval expect → POSIX ERE + lint E8(310 task.yaml)· `633a7f6ab` 長跑協定 + Linux 冷建修法 + skills · `2aca5232d` **orfs-tune in-flight WIP(unwired;可單筆 revert)** · `c7f039f9d` plan v2 · SDL0 commit(主題 `loop: SDL0`)|
+| 已 commit(12-22)| `921497cf6` VerilogEval expect → POSIX ERE + lint E8(310 task.yaml)· `633a7f6ab` 長跑協定 + Linux 冷建修法 + skills · `2aca5232d` **orfs-tune in-flight WIP(unwired;可單筆 revert)** · `c7f039f9d` plan v2 · `14dce92f7` **SDL0 進料帳本**(`loop: SDL0`)|
 | in-flight | 無(orfs-tune 已以 WIP commit 入 git;接線與否 = §7 #2)|
 
 ## 3. 驗證(2026-12-22)
@@ -41,7 +41,8 @@
 | 啟動器 SIGPIPE 負控 | ✅ `tools/eda-run.sh x true \| head -0`:修前 rc=141 → 修後 rc=0(ledger START/FINISH 齊;拒絕路徑 rc=2 不變)|
 | `eda-retro.sh` 正控 | ✅ 現行 handoff 復盤表 16 / 16 列;class 猜中 15 / 16 |
 | regression | 本輪未跑(未動工具鏈 / 建置路徑;上輪 66/0/0 沿用)|
-| **Linux audit(新閘在 mawk + bash 5 下的可攜性)** | ⏳ **SDL0 commit 後跑** `PHASES=audit WORKDIR=volume:eda-linux-u22gcc13 tools/test-linux-docker.sh`(tmux);若 mawk 對 lesson-lint 的 regex 有異,修法進 follow-up commit |
+| **Linux audit(新閘在 mawk + bash 5 下的可攜性)** | ✅ `linux-audit-sdl0`(PHASES=audit 經 `baseline.sh linux`;verify-volume OK、**32 PASS、VERDICT GREEN、EXIT=0**;lesson-lint selftest 12/12)|
+| E15 帳本縮水負控(commit 後) | ✅ 工作樹帳本截成 36 列 vs HEAD 48 → `E15` → audit EXIT=1(`_builds/audit-e15-negctl-*.log`);還原後 git 0 變更 |
 
 ## 4. 這一輪的復盤(已進帳本 `docs/lessons.tsv`;收尾改用 `tools/eda-retro.sh`)
 
@@ -70,7 +71,7 @@
 | # | 項目 | 說明 | 狀態 |
 |---|---|---|---|
 | 1 | **SDL1 proven 層** | `tools/baseline.sh proven [--sample N|--full]`:接線既有 selftest / 正控 / 負控,不新寫閘;負控 = good→starter 必紅;兩平台 | **下一步** |
-| 2 | Linux audit 可攜性 | §3 最後一列 | SDL0 commit 後 |
+| 2 | Linux audit 可攜性 | ✅ 2026-12-22 `linux-audit-sdl0` GREEN(見 §3)| 完成 |
 | 3 | orfs-tune 原型接線 | 閾值 / 正負控 / verify 時間待裁決(WIP commit `2aca5232d`) | 待裁決 |
 | 4 | SDL2 閘登錄表 → `SMOKE=` 子集 → coverage.md → skill-lint | 見 plan v2 §4 | 排隊 |
 | 5 | 舊待辦沿用 | runner sc 範本修法、feedback 判定時機語義、toolloop-5、ADB/RTLLM、`output/` 舊 tarball | 同上一版 |
