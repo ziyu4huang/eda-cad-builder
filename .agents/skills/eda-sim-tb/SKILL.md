@@ -1,9 +1,9 @@
 ---
 name: eda-sim-tb
-description: 模擬與 testbench 慣例 — iverilog / vvp 與 Verilator 煙囪、同一次 sim 的 HDL 檔統一 timescale(外部題以 srcs 前導檔補)、cocotb 1.9.2 core pin 的 iverilog VPI env 三件組(PYTHONHOME / LIBPYTHON_LOC / COCOTB_RESOLVE_X)、cocotb 2.0.1 variant 的 runner 契約(PYGPI_PYTHON_BIN、COCOTB_TEST_MODULES / COCOTB_TOPLEVEL)、「產物寫檔再 grep」判定、iverilog exit status = 錯誤數、sim 閘的正控 / 負控。觸發時機:寫或除錯 testbench、在本 repo 跑 iverilog / vvp / Verilator / cocotb、要為 verify.sh 新增 sim gate、轉錄或自檢 sim 型 benchmark(sim-iverilog / cocotb2 verifier)、遇到 timescale / SIGPIPE / results.xml / cocotb 版本問題時。
+description: 模擬與 TB(test bench)慣例 — iverilog / vvp 與 Verilator 煙囪、同一次 sim 的 HDL 檔統一 timescale(外部題以 srcs 前導檔補)、cocotb 1.9.2 core pin 的 iverilog VPI env 三件組(PYTHONHOME / LIBPYTHON_LOC / COCOTB_RESOLVE_X)、cocotb 2.0.1 variant 的 runner 契約(PYGPI_PYTHON_BIN、COCOTB_TEST_MODULES / COCOTB_TOPLEVEL)、「產物寫檔再 grep」判定、iverilog exit status = 錯誤數、sim 閘的正控 / 負控。觸發時機:寫或除錯 TB、在本 repo 跑 iverilog / vvp / Verilator / cocotb、要為 verify.sh 新增 sim gate、轉錄或自檢 sim 型 benchmark(sim-iverilog / cocotb2 verifier)、遇到 timescale / SIGPIPE / results.xml / cocotb 版本問題時。
 ---
 
-# eda-sim-tb — 模擬與 testbench 慣例(iverilog / vvp / Verilator / cocotb 1.9 pin × 2.0 variant)
+# eda-sim-tb — 模擬與 TB(test bench)慣例(iverilog / vvp / Verilator / cocotb 1.9 pin × 2.0 variant)
 
 **心智模型:一個 sim 閘只有在「編譯、環境、判定行」三者都顯式時才可信。** iverilog 對 timescale 不一致**不報錯**(rc 0),
 cocotb 少一個 env 就 `dlopen("")`,`cmd | grep -q` 在 pipefail 下會把紅燈變綠燈 — 編譯過 ≠ 模擬對 ≠ 判定對。
@@ -87,14 +87,14 @@ bash -c 'set -e; source builder/common.sh; export PATH="$STAGE_ROOT/bin:$PATH"; 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/sim-tb.XXXXXX")"     # 顯式模板;產物不落 repo 樹
 
 # (1) iverilog / vvp 煙囪(對應 verify 閘「iverilog/vvp counter sim」;寫檔再 grep)
-iverilog -o "$WORK/sim_vvp" tests/counter.v tests/counter_tb.v > "$WORK/sim.log" 2>&1 \
+iverilog -o "$WORK/sim_vvp" tests/counter.v tests/counter*_tb.v > "$WORK/sim.log" 2>&1 \
   && vvp "$WORK/sim_vvp" >> "$WORK/sim.log" 2>&1 \
   && grep -q "^PASS" "$WORK/sim.log" && echo "GATE=GREEN" \
   || echo "GATE=RED(見 $WORK/sim.log)"
 
 # (2) Verilator(對應「verilator lint」+「verilator --binary counter sim」兩閘)
 verilator --lint-only tests/counter.v --top-module counter > "$WORK/vlint.log" 2>&1 && echo "GATE=GREEN" || echo "GATE=RED(見 $WORK/vlint.log)"
-verilator --binary --timing -Mdir "$WORK/vbuild" -o simv tests/counter.v tests/counter_tb.v --top-module tb_counter > "$WORK/vbuild.log" 2>&1 \
+verilator --binary --timing -Mdir "$WORK/vbuild" -o simv tests/counter.v tests/counter*_tb.v --top-module tb_counter > "$WORK/vbuild.log" 2>&1 \
   && "$WORK/vbuild/simv" > "$WORK/vsim.log" 2>&1 \
   && grep -q PASS "$WORK/vsim.log" && echo "GATE=GREEN" || echo "GATE=RED(見 $WORK/vbuild.log / vsim.log)"
 

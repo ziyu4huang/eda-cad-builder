@@ -41,6 +41,10 @@ description: 在本 repo 寫 / 改 / 驗證一支 .agents/skills/<name>/SKILL.md
    **禁無上限輸出 / 寫檔指令**(`yes > 檔`、無 `$finish` 的 TB — 2026-12-23 子代理在 repo 根寫出 197 GB 約 1 分鐘)。
    *(2026-12-23 SDL3:任務書路徑寫錯由子代理抓到、yes 檔案事故 — `docs/lessons.tsv` L0058 / L0059;`eda-dispatch` §一 / §四)*
 
+10. **skill 內文不得含私有題識別字**(`ab.py check` = AB5 污染閘,verify 與 L1 proven 都會跑;audit 不會):
+    「test bench」寫成單一英文字的通用寫法正是 rtllm / veriscope / fveval 私有 TB 的 top 名;repo 公開 fixture 的檔名 stem
+    也可能撞上私有模組名 — 寫「TB / test bench(兩字)」、路徑用可展開的 glob(如 `tests/counter*_tb.v`),不用字面識別字。
+    *(2026-12-23:eda-sim-tb 以 audit 綠 commit,下一次全階梯 L1 即紅、exit 4;L0064;`tools/agentbench/ab.py` check;L0021 的結構性誤報家族)*
 ## 標準動線
 
 ```bash
