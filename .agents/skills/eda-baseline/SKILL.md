@@ -13,16 +13,30 @@ description: 統一 baseline workflow — 驗收三件套(audit/verify/regressio
 | 模式 | 做什麼 | 何時用 | 時長 |
 |---|---|---|---|
 | `report` | 只讀:兩平台 doc 的 git/結果/新鮮度(doc git 是否 HEAD 祖先) | session 開頭、commit 前檢查 | 秒級 |
-| `local` | audit → verify → regression → 重生本平台 doc → 與 commit 版逐 suite diff | 改了 builder/tests/regression.sh、升級上游、重生 baseline | 約 20–40 分 |
+| `proven` | **L1 儀器層**:全部 selftest(lesson-lint / plan-tests / dispatch / agentbench / taskpack-lint / ab.py check)+ 每 pack 正控(good → PASS)/ 負控(bad 或空目錄 → FAIL)抽樣;`--full` 全部題、`--selftest` 本層對照 | 每次迭代開始 / 收案前;儀器本身量不到時,smoke / regression 的數字不可信 | 約 2 分(2026-12-22 實測 1m46s:31 checks) |
+| `local` | **proven** → audit → verify → regression → 重生本平台 doc → 與 commit 版逐 suite diff(L1 紅 → exit 4 不跑下層;`PROVEN=0` 跳過) | 改了 builder/tests/regression.sh、升級上游、重生 baseline | 約 20–40 分 |
 | `linux` | `git archive HEAD` 同步測試樹進標準 volume `eda-linux-u22gcc13`(ubuntu 22.04 + gcc-13,對齊公司落地機;`LINUX_TARGET=u24` 退回 24.04 舊基準)→ docker 斷網全測(build→verify→regression→audit)→ doc 搬回 + 補 git sha | 兩平台判準、更新 linux baseline | 約 1.5 小時(2026-12-17 實測 82 分:全量乾淨建置 + 三件套,`BUILD_NPROC=9`);`BUILD_START` 續建可中斷重來 |
 
 ```bash
 tools/baseline.sh report                      # 隨時可跑
+tools/baseline.sh proven                      # L1(預設每 pack 抽 1 題;--full 全部題)
+tools/baseline.sh proven --selftest           # 本層對照:demo 綠 + good 換 bad 必紅
 tools/baseline.sh local                       # 需先有 output/stage(build 過)
 BUILD_NPROC=9 tools/baseline.sh linux         # 標準全測(必帶:容器預設 -j18 會撞 OrbStack
                                               #   VM 15.66GiB OOM,見 docs/pitfalls.md)
 BUILD_START=<comp> BUILD_NPROC=9 tools/baseline.sh linux    # 續建中斷的 docker 建置
 ```
+
+## 三層驗證階梯(docs/self-improve-plan-v2.md §2)
+
+```
+L1 proven(~2 分)   儀器本身量得到嗎?→ 紅 = 儀器壞了,下面兩層的數字不可信,不要跑
+L2 smoke(~4.5 分)  tools/verify.sh 130 閘:工具鏈端到端健康
+L3 regression(30+) tools/regression.sh 66 suite + ab.py sweep/diff + audit:跟 baseline 比有沒有變
+```
+
+由快到慢、上層紅就不跑下層;verifier / 判定層 / 任何閘一改,該層以下全部重跑。
+Linux 容器端 `PHASES=proven`(預設全測序列 build → proven → verify → regression → audit)。
 
 ## agent 硬則
 

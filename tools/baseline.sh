@@ -101,6 +101,19 @@ cmd_local() {
             || die "baseline local 是全量驗收,目前 stage 是部分建置($(grep -c . "$MARKER")/$total)— 全量建置後再跑"
     fi
 
+    # [0/3] L1 proven(儀器自測 + 正控 / 負控抽樣;docs/self-improve-plan-v2.md §2):儀器本身
+    # 量不到時,audit / verify / regression 的數字不可信 → 紅則 exit 4 不跑三件套。
+    # PROVEN=0 跳過;PROVEN_SAMPLE=N 抽樣題數(預設 1)。
+    if [ "${PROVEN:-1}" != "0" ]; then
+        echo "== [0/3] proven(L1:儀器自測 + 正控 / 負控抽樣)=="
+        if ! tools/proven.sh --sample "${PROVEN_SAMPLE:-1}" > "$WORK/proven.out" 2>&1; then
+            sed $'s/\033\\[[0-9;]*m//g' "$WORK/proven.out" | grep -E 'FAIL|NOTRUN|summary' | head -20
+            echo "VERDICT: L1 RED — 儀器本身量不到(proven 紅),不跑 audit / verify / regression;詳 $WORK/proven.out"
+            exit 4
+        fi
+        grep -E '^== proven summary' "$WORK/proven.out"
+    fi
+
     echo "== [1/3] audit-offline =="
     tools/audit-offline.sh > "$WORK/audit.log" 2>&1 || audit_rc=$?
     tail -5 "$WORK/audit.log"
@@ -256,5 +269,6 @@ case "${1:-local}" in
     local)  cmd_local ;;
     linux)  cmd_linux ;;
     report) cmd_report ;;
-    *) die "用法: tools/baseline.sh [local|linux|report]" ;;
+    proven) shift; tools/proven.sh "$@" ;;
+    *) die "用法: tools/baseline.sh [local|linux|report|proven [--sample N|--full|--only …|--selftest]]" ;;
 esac

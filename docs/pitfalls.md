@@ -91,6 +91,8 @@ Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也�
 | icebox asc↔hlc roundtrip 掛(IO tile ieren None) | icestorm main 上游缺陷(對 PnR 產生的 asc) | 已知限制;smoke 改用 stat/explain/vlog + icepack↔iceunpack |
 | awk 程式炸 `nonterminated character class`(regex literal 含 `#`,如 `/[#]/`、`/[A-Za-z0-9_./#-]/`)**verified-on: darwin(BSD awk 20200816);Linux 容器 mawk 不炸** | BSD awk 把 regex literal 裡的 `#` 當註解起點,右邊全被吃掉 | regex 一律寫成**字串形**(`$8 !~ "^[A-Za-z0-9_./#-]+$"`、`sub("#.*", "", p)`);閘:`tools/lesson-lint.sh --selftest`(audit;2026-12-22 正控首跑即抓) |
 | 資料檔被一行未測的 awk 就地改寫後清空(`awk 'NR==FNR{next}'` 對**單一**輸入檔 = 全部略過 → 0 列輸出直接 `mv` 蓋掉 `docs/lessons.tsv`);**而且 0 列帳本 lint 綠、audit 也會綠**(2026-12-22)| 雙重缺口:就地改寫沒有「先寫暫存、比對列數、再覆蓋」;lint 只有「不得違規」沒有「不得縮水」 | 就地改寫一律暫存檔 + 列數 / diff 比對後才覆蓋;**閘:`tools/lesson-lint.sh --min-rows N`(E15)**,audit 以 `git show HEAD:docs/lessons.tsv` 的列數為下限 → 帳本縮水必紅(負控:min-rows 5 對 3 列 → E15;帳本 L0048)|
+| 「記錄紅燈後繼續」的腳本在第一個 rc≠0 的受測指令後**無聲結束**(`bash -x` 追到該指令即止、沒有錯誤訊息、沒有摘要)**verified-on: darwin + linux 容器(bash 3.2 / 5 皆同)** | `source builder/common.sh` 帶入 `set -euo pipefail`(**含 -e**);腳本自己的 `set -uo pipefail` 寫在 source **之前**,以為沒開 -e | 需要繼續量測的腳本在 source 之後明確 `set +e`(保留 -u / pipefail);閘:`tools/baseline.sh proven --selftest` 正控(負控 rc≠0 後仍走到摘要;2026-12-22 首跑實證,帳本 L0049)|
+| bash 3.2 + `set -u`:同一行 `local a="$1" b="$a"` 報右邊變數 unbound variable(右邊讀不到左邊剛設的值)**verified-on: darwin(bash 3.2)** | `local` 多個指定在同一行時,右邊的展開發生在左邊指定生效之前 | 同一行 `local` 不互相引用;分兩行;閘:`tools/baseline.sh proven` 可跑完(selftest 正控;2026-12-22,帳本 L0050)|
 
 ## 打包/搬遷
 

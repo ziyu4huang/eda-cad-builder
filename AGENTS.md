@@ -39,6 +39,8 @@ bash -c 'set -e; source builder/common.sh; export PATH="$STAGE_ROOT/bin:$PATH";
 ```
 
 - `builder/common.sh` 提供 `REPO_ROOT / STAGE_ROOT / BUILDS_ROOT / LIBS_ROOT / NPROC`。
+- `common.sh` 本身是 `set -euo pipefail`(**含 -e**):要「記錄失敗後繼續」的腳本(如 `tools/proven.sh`)
+  source 之後自行 `set +e`,否則第一個非 0 的受測指令就把腳本殺了(2026-12-22 實證)。
 - Python(amaranth/migen/cocotb/fusesoc/sby…)= `output/stage/bin/python3`,不要用系統 python。
 - cocotb 跑法(iverilog VPI)與所需 env(`PYTHONHOME/LIBPYTHON_LOC/COCOTB_RESOLVE_X`)
   照抄 `tools/verify.sh` 的 cocotb 段。
@@ -65,6 +67,8 @@ tools/baseline.sh                  # 統一 baseline 入口:local=三件套+doc 
                                    # 24.04 舊基準;BASELINE_LINUX_TREE=bind 退路;
                                    # USE_CCACHE=1 迭代加速、判準全測勿開);report=baseline
                                    # 新鮮度(動線見 .agents/skills/eda-baseline/)
+tools/baseline.sh proven           # L1 儀器層:全部 selftest + 每 pack 正控/負控抽樣(~2 分);
+                                   # local 先跑它,紅則 exit 4 不跑三件套;--full / --selftest
 tools/vendor.sh                    # (網路機)抓來源 + 更新 MANIFEST;skip-existing,重跑安全
 tools/pack.sh                      # 打包搬遷 tarball
 tools/test-linux-docker.sh         # Linux 斷網驗證(階段一備映像 → 階段二 network none);
@@ -153,7 +157,7 @@ EXIT 標記 + `_builds/ledger.tsv`);要驗未 commit 的工作用 `LINUX_SRC_REF
 
 ## 驗收標準(改動完成 = 全部成立)
 
-1–3 可用 `tools/baseline.sh local` 一鍵跑完並自動對 commit 版 baseline 做 suite diff:
+0–3 可用 `tools/baseline.sh local` 一鍵跑完(0 = L1 proven 儀器層,紅則 exit 4 不跑下層)並自動對 commit 版 baseline 做 suite diff:
 1. `tools/verify.sh` 全綠(目前 **130 項**,兩平台)。
 2. `tools/regression.sh` 兩平台 0 FAIL(重跑與 baseline 一致;速度數字僅供相對對照)。
    baseline doc(`docs/regression-baseline-<os>-<arch>.md`)隨改動一起 commit — doc git 欄

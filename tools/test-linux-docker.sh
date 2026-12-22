@@ -44,7 +44,7 @@ esac
 CCACHE_IMAGE="oss-eda-ubuntu-ccache:1"
 CCACHE_VOLUME="${CCACHE_VOLUME:-eda-linux-ccache}"
 USE_CCACHE="${CCACHE:-0}"
-PHASES="${PHASES:-build verify regression audit}"
+PHASES="${PHASES:-build proven verify regression audit}"
 # 掛載的工作樹(預設 repo 本體;測 Linux 時請指向 git archive 解壓的獨立副本,
 # 避免容器把 Linux ELF 裝進與 macOS 共用的 _toolchain)
 WORKDIR="${WORKDIR:-$(pwd)}"
@@ -146,6 +146,7 @@ if [ "${USE_CCACHE:-0}" = "1" ]; then
     echo "== ccache 啟用(masquerade /ccache-bin;統計見結尾)=="
 fi
 if phase_selected build; then tools/build.sh; fi
+if phase_selected proven; then tools/proven.sh --sample "${PROVEN_SAMPLE:-1}"; fi   # L1 儀器層:紅則不跑下層
 if phase_selected verify; then tools/verify.sh; fi
 if phase_selected regression; then tools/regression.sh; fi
 if phase_selected audit; then tools/audit-offline.sh; fi
