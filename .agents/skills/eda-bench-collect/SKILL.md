@@ -38,14 +38,14 @@ tools/agentbench/taskpack/<name>/<task>/{task.yaml,NOTICE.md,public/,private/,se
    basename 樣式會比對所有子目錄)。官方 reference / 量測值(`results/reference.json`)
    不進 repo;官方 `solution/` 若是公開交付物,取為 `selftest/good`(正控)。
 2. **註冊**:`tools/build.sh` 的 `cmd_check_units` 把新快取加進 unit B,否則 audit 報「無 unit 歸屬」。
-3. **轉錄器**:`--check` 模式重算並 byte 對照(含 exec bit)— 任何改動之後必跑。
-4. **鏡像來源 = 官方的部署清單**:容器型 benchmark 以 Dockerfile 的 COPY 行為唯一真相
+3. **轉錄器**:`--check` 模式重算並 byte 對照(含 exec bit)— 任何改動之後必跑。 (*2026-12-17 Benchmark 擴充輪:rsync exclude 未錨定 — pitfalls harness 節*)
+4. **鏡像來源 = 官方的部署清單**:容器型 benchmark 以 Dockerfile 的 COPY 行為唯一真相 (*2026-12-17 ADB 容器型轉錄:`tools/agentbench/adb_transcribe.py` 以 Dockerfile COPY 行為唯一真相*)
    決定哪些檔進 `private/`,不要用「看起來像」的規則。
 5. **回歸**:`tools/verify.sh` 留 good→PASS / starter→FAIL 兩個閘(抽樣),全量自檢掛 tmux;
    **兩平台各跑一輪**(Linux 斷網容器跑同一份 pack)— 類比簽核題的邊際檢查會分平台;
    平台限定題另留一個閘(預設 SKIP rc 3、`--allow-platform` 後負控仍 FAIL);
    `ab.py check`(私有識別字不得進 `.agents/skills/`)、selftest、audit、SL4 日誌列。
-6. **預算**:以正控 wall 標定(取全題最大值,至少 4–5× 餘裕),把證據寫進 README;
+6. **預算**:以正控 wall 標定(取全題最大值,至少 4–5× 餘裕),把證據寫進 README; (*ADB 900s = 最慢正控 wall 的 4.7×;`tools/agentbench/taskpack/adb/*/task.yaml` 的 budget 欄*)
    agent 的解可能比參考解更慢(更大電路、收斂更差),不要只看中位數。
 
 ## 三、自檢三層(缺一不可)
@@ -93,10 +93,10 @@ tools/agentbench/taskpack/<name>/<task>/{task.yaml,NOTICE.md,public/,private/,se
 
 **正控不過時不要猜 — 依「先排除自己、再排除環境、最後才歸給工具」的順序做對照實驗:**
 
-1. **轉錯了嗎**(瞬間全敗 / 例外 / `expected … literal`):保留沙箱重跑,讀逐 run 診斷。
-2. **版本嗎**:同 binary 換來源版本重跑 — 數值相同即排除(別被 provenance 的版本欄牽著走)。
-3. **平台嗎**:同一份 pack 丟進 Linux 斷網容器重跑 — 過了 = 平台數值敏感 → 標 `platforms:`。
-4. **建置組態嗎**:兩邊 binary 的連結庫 / 組態旗標對照(`strings`、`ldd`、`otool -L`)→ 補組態後回收。
+1. **轉錯了嗎**(瞬間全敗 / 例外 / `expected … literal`):保留沙箱重跑,讀逐 run 診斷。 (*2026-12-17 ADB 正控失敗鑑別 3 列 — pitfalls harness 節「正控失敗鑑別」*)
+2. **版本嗎**:同 binary 換來源版本重跑 — 數值相同即排除(別被 provenance 的版本欄牽著走)。 (*2026-12-17:provenance 版本線索 ≠ 因果 — 照 pin 重建 ngspice-46 數值相同;`docs/pitfalls.md` harness 節*)
+3. **平台嗎**:同一份 pack 丟進 Linux 斷網容器重跑 — 過了 = 平台數值敏感 → 標 `platforms:`。 (*2026-12-17:macOS libc 亂數流 / libm 使邊際 MC 題不可比 → `platforms: [linux]`,見 `tools/agentbench/taskpack/adb` 的 PLATFORM_ONLY 題*)
+4. **建置組態嗎**:兩邊 binary 的連結庫 / 組態旗標對照(`strings`、`ldd`、`otool -L`)→ 補組態後回收。 (*2026-12-17:官方 ngspice binary 連 FFTW → vendor fftw + `builder/ngspice.sh` `--with-fftw3`,`cfdcba8da`*)
 
 分類結果有兩種去處,**都是「表 + 自檢驗新鮮」,差在題目收不收**:
 

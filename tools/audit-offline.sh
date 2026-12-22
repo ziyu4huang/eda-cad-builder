@@ -154,6 +154,29 @@ else
 fi
 rm -f "$ll_out"
 
+# skill 契約 + 覆蓋矩陣 + 閘登錄表(SDL2;docs/self-improve-plan-v2.md):
+#   tools/skill-lint.sh  — .agents/skills/*/SKILL.md:front-matter 觸發契約、路徑 / skill 必存在、
+#                          每條編號規則必引用日期 / 路徑 / fixture / 閘(selftest = 正控 1 + 負控 5)
+#   tools/coverage-gen.sh --check — docs/coverage.md 必須等於產生器輸出(過期 = 紅)
+#   tools/verify-gates.sh static  — verify.sh 每個 ok/run 呼叫點都在 tools/verify-gates.tsv
+#                          (加了閘卻沒重捕登錄表 = 紅;完整動態比對 = tools/verify-gates.sh check,跑 verify 一次)
+sk_out="$(mktemp "${TMPDIR:-/tmp}/skill-lint.XXXXXX")"
+set +e
+tools/skill-lint.sh --selftest > "$sk_out" 2>&1; rc1=$?
+tools/skill-lint.sh >> "$sk_out" 2>&1; rc2=$?
+tools/coverage-gen.sh --check >> "$sk_out" 2>&1; rc3=$?
+tools/verify-gates.sh static >> "$sk_out" 2>&1; rc4=$?
+set -e
+if [ "$rc1" -ne 0 ] || [ "$rc2" -ne 0 ] || [ "$rc3" -ne 0 ] || [ "$rc4" -ne 0 ]; then
+    cat "$sk_out"
+    echo "FAIL: skill 契約 / 覆蓋矩陣 / 閘登錄表(selftest rc=${rc1} / lint rc=${rc2} / coverage rc=${rc3} / registry rc=${rc4})"
+    fails=1
+else
+    grep -E '^skill-lint selftest:|^skill-lint: |^PASS: coverage|^static: ' "$sk_out" | sed 's/^/      /'
+    echo "PASS: skill 契約(skill-lint S1–S4;selftest 正控 1 + 負控 5)+ 覆蓋矩陣新鮮 + 閘登錄表靜態一致"
+fi
+rm -f "$sk_out"
+
 # 可重建檔案不得被追蹤(鐵則:本 repo 工具/run 會重生的檔案只活在工作樹 +
 # .gitignore)。實證:results.xml(cocotb 每跑重生)兩度被 add 掃進 git、pyyaml
 # 樹混進本機建置的 .pyc — 上游不會帶 cpython-3xx 位元碼,全是本機殘留。

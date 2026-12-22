@@ -33,6 +33,8 @@ pass=0; fail=0; skip=0
 MARKER="$STAGE_ROOT/share/eda/components"
 SKIP_ZONE=""
 ok()   { if [ -n "$SKIP_ZONE" ]; then printf 'SKIP %s(%s)\n' "$*" "$SKIP_ZONE"; skip=$((skip+1)); return 0; fi
+         # 閘登錄表捕獲(tools/verify-gates.sh capture):行號 + 當前 guard + 時間戳 + 描述;未設 env = 零影響
+         if [ -n "${VERIFY_GATE_LOG:-}" ]; then printf '%s\t%s\t%s\t%s\t%s\n' "${RUN_SITE:-${BASH_LINENO[0]}}" "${LAST_GUARD:-}" "$(date +%s)" "$pass" "$*" >> "$VERIFY_GATE_LOG"; fi
          printf '\033[32mPASS\033[0m %s\n' "$*"; pass=$((pass+1)); }
 bad()  { if [ -n "$SKIP_ZONE" ]; then printf 'SKIP %s(%s)\n' "$*" "$SKIP_ZONE"; skip=$((skip+1)); return 0; fi
          printf '\033[31mFAIL\033[0m %s\n' "$*"; fail=$((fail+1)); }
@@ -43,6 +45,7 @@ have_all() { # have_all comp,csv → 0 = 全部已建
     return 0
 }
 guard() { # guard <comps csv> — 缺組件時啟用 SKIP 區(直到下一次 guard)
+    LAST_GUARD="$1"   # 只記錄給閘登錄表捕獲用(不改行為)
     if have_all "$1"; then SKIP_ZONE=""; else
         SKIP_ZONE="未建置:$1(GROUP/STAGE 選擇性建置模式)"
         echo "   [skip-zone] $SKIP_ZONE"
@@ -50,7 +53,9 @@ guard() { # guard <comps csv> — 缺組件時啟用 SKIP 區(直到下一次 gu
 }
 run()  { # run <desc> <cmd...>
     local desc="$1"; shift
+    RUN_SITE="${BASH_LINENO[0]}"   # 只給閘登錄表捕獲:記 run 的呼叫點(ok() 自己看到的是 run() 內的行號)
     if "$@" >/dev/null 2>&1; then ok "$desc"; else bad "$desc"; fi
+    RUN_SITE=""
 }
 [ -x "$STAGE_ROOT/bin/python3" ] \
     || die "stage 缺 bin/python3 — 先跑 tools/build.sh(選擇性建置也必含 python:boot 閉包)"
@@ -1434,5 +1439,19 @@ if [ "$fail" -ne 0 ]; then exit 1; fi
 if [ ! -f "$MARKER" ] && [ "$skip" -ne 0 ]; then
     echo "FAIL: 全量模式出現 $skip 個 SKIP(NEEDS 守衛誤傷?)" >&2
     exit 1
+fi
+# 閘登錄表一致性(tools/verify-gates.tsv;docs/self-improve-plan-v2.md SDL2):登錄表在且未關閉
+# (VERIFY_GATES=0 關)時,全量本輪計數必須等於登錄表列數 — 加 / 減 / 改閘卻沒重捕登錄表 = 漂移
+# (AGENTS 寫 128、實跑 130 的教訓)。非計數閘(不進 pass / fail);選擇性建置模式只提示不判。
+REG="$REPO_ROOT/tools/verify-gates.tsv"
+if [ "${VERIFY_GATES:-1}" != "0" ] && [ -f "$REG" ]; then
+    # 資料列數(不含表頭),只計本平台:platform = -(兩平台)或本平台名(adb 平台限定題的條件分支)
+    reg_n=$(awk -F'\t' -v p="$(uname | sed 's/Darwin/darwin/; s/Linux/linux/')" 'NR>1 && $1 ~ /^[0-9]+$/ && ($6 == "-" || $6 == p)' "$REG" | wc -l | tr -d ' ')
+    if [ "$skip" -eq 0 ] && [ "$pass" -ne "$reg_n" ]; then
+        echo "FAIL: 閘數 $pass ≠ 登錄表 $reg_n 列(tools/verify-gates.tsv)— 改了閘就重捕:tools/verify-gates.sh capture" >&2
+        exit 1
+    elif [ "$skip" -ne 0 ]; then
+        echo "INFO: 選擇性建置模式(pass $pass / skip $skip / 登錄表 $reg_n)— 登錄表一致性只在全量模式判定"
+    fi
 fi
 exit 0

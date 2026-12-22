@@ -116,6 +116,8 @@ docker run --rm \
     ${BUILD_NPROC:+-e NPROC="$BUILD_NPROC"} \
     -e "PHASES=$PHASES" \
     -e "USE_CCACHE=$USE_CCACHE" \
+    ${VERIFY_GATE_LOG:+-e VERIFY_GATE_LOG="$VERIFY_GATE_LOG"} \
+    ${VERIFY_GATES:+-e VERIFY_GATES="$VERIFY_GATES"} \
     -e "REGRESSION_GIT_SHA=$(git rev-parse --short HEAD 2>/dev/null || echo n/a)" \
     -e "REGRESSION_HARDWARE=$( (sysctl -n machdep.cpu.brand_string 2>/dev/null \
         || grep -m1 "model name" /proc/cpuinfo 2>/dev/null | cut -d: -f2 \

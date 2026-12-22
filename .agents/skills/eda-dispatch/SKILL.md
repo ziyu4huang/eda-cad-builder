@@ -66,7 +66,7 @@ bun tools/dispatch.ts selftest                      # 整合前閘的對照測�
 watch → finish(越界檢查)→ integrate(整合前閘)→ 補殼 / 註冊 → 正式路徑重驗 → 抽樣閘 → 文件 → audit → commit
 ```
 
-1. **`finish`**:越界 = 退回。共用 symlink 不算越界;主 session 自己放進工作樹的除錯檔要自己清。
+1. **`finish`**:越界 = 退回。共用 symlink 不算越界;主 session 自己放進工作樹的除錯檔要自己清。 (*§六「越界檢查把共用 symlink 判成越界」;閘:`tools/dispatch.ts finish`*)
 2. **`integrate` 的整合前閘**(任一不過 = 不複製任何檔):
    - 改到 `tools/agentbench/taskpack/<bench>` → `tools/taskpack-lint.sh`(**整合前模式**:
      verifier 殼不存在只列 TODO,不算錯 — 子代理不得寫 `verifiers/`,殼由主 session 裝);
@@ -80,25 +80,25 @@ watch → finish(越界檢查)→ integrate(整合前閘)→ 補殼 / 註冊 →
    (缺 top 欄、數字題名、無執行權限)都是回報「自檢通過」後在主樹才現形。
    驗證深度按階段:收集期 = 初步(能 compile、跑得通);**verifier / 判定層一改,先前的自檢結果作廢**。
 5. **無正控要寫明**:上游不釋出參考解時只有負控,文件、README、lint 的無正控計數都要載明。
-6. **不收也要留痕**:拒收理由寫進判定表與 todo;完整報告留本機 `_builds/dispatch-reports/`,
+6. **不收也要留痕**:拒收理由寫進判定表與 todo;完整報告留本機 `_builds/dispatch-reports/`, (*AGENTS 動線 F;拒收表 = `docs/todo.md` 與 `docs/agent-ic-baseline.md` §4a*)
    不進 git。
 7. **文件同步**:`tools/agentbench/README.md`、`docs/agent-benchmarks.md`、`docs/agent-ic-baseline.md` §4a、
    `docs/todo.md`;verify 項數有變 → AGENTS.md 與 README.md 的「N 項」。
 8. **`tools/audit-offline.sh` 綠 → `git status` 確認 → commit / push**(主 session)。
    `.zcode/`、`results.xml`、run dir 不進 commit。
-9. **`drop`** 工作樹。
+9. **`drop`** 工作樹。 (*`tools/dispatch.ts drop`;工作樹在 `_builds/wt/<id>`(gitignored)*)
 
 ## 五、子代理被中斷時的接手
 
 症狀:子代理停住不報、`watch` 看到耗時異常、或 provider 回用量上限錯誤。
 
-1. **stall ≠ 死亡**:先 `watch` 看工作樹裡有沒有新檔在長、tmux 有沒有在跑;不要急著殺。
-2. 真的被限流 / 用量上限打斷 → **主 session 接手**,不要原地重派(同一個 provider 帳號,
+1. **stall ≠ 死亡**:先 `watch` 看工作樹裡有沒有新檔在長、tmux 有沒有在跑;不要急著殺。 (*2026-12-16 探針 §5:stall ≠ 死亡 — `docs/agentbench-glm54-probe.md`*)
+2. 真的被限流 / 用量上限打斷 → **主 session 接手**,不要原地重派(同一個 provider 帳號, (*2026-12-17 provider 5 小時用量上限實證;§六「子代理做到一半消失」*)
    重派一樣會撞)。接手步驟:讀工作樹裡已落盤的報告與變更(`finish` 列出)→ 判定完成度 →
    從斷點續做。
-3. **不要重跑會清場的前置腳本**(會 `rm -rf` 舊證據);看門腳本在硬停收案後要把該題從時刻表移掉。
-4. 別的 harness 收不到本 session 子代理的通知、也停不了它們 — 跨 harness 交接時要寫明。
-5. 接手後一樣走第四節清單;「沒有子代理報告」要在 commit 訊息或文件寫明。
+3. **不要重跑會清場的前置腳本**(會 `rm -rf` 舊證據);看門腳本在硬停收案後要把該題從時刻表移掉。 (*不要重跑會清場的前置腳本 — §五 3;`tools/dispatch.ts watch`*)
+4. 別的 harness 收不到本 session 子代理的通知、也停不了它們 — 跨 harness 交接時要寫明。 (*跨 harness 交接寫明 — 2026-12-16 ZCode → DSH 路線切換實證,`docs/agentbench-glm54-probe.md` §12*)
+5. 接手後一樣走第四節清單;「沒有子代理報告」要在 commit 訊息或文件寫明。 (*§四清單;閘:`tools/taskpack-lint.sh` 整合前模式 + `tools/patch-replay.sh`*)
 
 ## 六、歷次踩坑(症狀 → 根因 → 做法)
 
@@ -118,7 +118,7 @@ watch → finish(越界檢查)→ integrate(整合前閘)→ 補殼 / 註冊 →
 
 - 新增或修改任何閘(lint、patch-replay、audit 段、verify gate):
   1. 先對全量跑一次看**誤報**(首版 lint 把 137 個跑過 cocotb 的題目判成錯誤);
-  2. 做**負控**(壞例必紅)與**正控**(好例必綠),SKIP 不算過;
+  2. 做**負控**(壞例必紅)與**正控**(好例必綠),SKIP 不算過; (*新閘必附負控 — AGENTS 動線 G;閘:`tools/dispatch.ts selftest`*)
   3. 會重複發生的就做成自我測試:`bun tools/dispatch.ts selftest`(開拋棄式工作樹、放壞題、
      確認被擋、清場)——**沒被實際觸發過的檢查不可信**;
   4. 閘的輸出寫檔,用 rc 判定。

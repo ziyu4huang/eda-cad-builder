@@ -53,10 +53,10 @@ docker run --rm -v eda-linux-u22gcc13:/work ubuntu:22.04 \
 
 ## 映像產製三雷(u22+gcc13 實錄,腳本內均有註解)
 
-1. `add-apt-repository` 需要 **gnupg**(最小 base 映像沒有 gpg-agent)
-2. `update-alternatives`:**c++/cc 已是 master alternative,不能互當 slave** —
+1. `add-apt-repository` 需要 **gnupg**(最小 base 映像沒有 gpg-agent) (*2026-12-14 u22gcc13 映像產製;`tools/test-linux-docker.sh` 階段一*)
+2. `update-alternatives`:**c++/cc 已是 master alternative,不能互當 slave** — (*2026-12-14 映像建置實證;`.agents/skills/eda-linux-docker/make-u22gcc13-image.sh`*)
    cc/c++/gcc/g++ 各自 `--install <link> <name> <target> 100` 加高優先項
-3. **software-properties-common 以 python3 實作** → apt 依賴拖進 python3,違反契約 →
+3. **software-properties-common 以 python3 實作** → apt 依賴拖進 python3,違反契約 → (*同上;閘:容器前置檢查「python3 不應存在」— `tools/test-linux-docker.sh`*)
    PPA 註冊 + gcc 裝完後 `apt-get purge python3 && apt-get autoremove --purge`
    (gcc-13 本身不依賴 python),腳本尾端斷言 python3 不存在
 
@@ -90,8 +90,8 @@ docker run --rm -v eda-linux-u22gcc13:/work ubuntu:22.04 \
 
 ## 標準樹 bootstrap(全新 volume 的完整動線)
 
-1. `git archive` 同步 tracked 檔(`baseline.sh linux` 自帶)
-2. **播種 `vendor/external/`** — untracked external repo mirror(~1.1G),`git archive`
+1. `git archive` 同步 tracked 檔(`baseline.sh linux` 自帶) (*2026-12-20 全新 volume mirror 全空實證;`tools/tree-snapshot.sh seed-volume`*)
+2. **播種 `vendor/external/`** — untracked external repo mirror(~1.1G),`git archive` (*同上;閘:`tools/tree-snapshot.sh verify-volume` fail-closed*)
    永遠帶不進;不種則 klayout/pdk-sky130 炸「缺 mirror」:
    ```bash
    tar -C <主工作區>/vendor/external -cf - . | docker run --rm -i -v eda-linux-u22gcc13:/work \
@@ -99,17 +99,17 @@ docker run --rm -v eda-linux-u22gcc13:/work ubuntu:22.04 \
    ```
 3. RED 時續建 = `BUILD_START=<失敗組件> tools/baseline.sh linux`(**同一 LINUX_SRC_REF**);
    只驗不建 = `PHASES="verify regression audit"`
-4. watcher 紀律:**每輪跑用全新 log 檔** — append 式 log 的舊 `EXIT=` 行會讓
+4. watcher 紀律:**每輪跑用全新 log 檔** — append 式 log 的舊 `EXIT=` 行會讓 (*2026-12-20 雙 \$(date) 展開 → log 與 EXIT 行落進不同檔;`tools/eda-run.sh`*)
    `grep -q '^EXIT='` watcher 誤觸(實錄)
 
 ## 新增第三平台變體的配方(RH8/UBI8 待做)
 
-1. 選 base(= 離線機 glibc floor;RH8 = glibc 2.28)+ 編譯器來源(階段一觸網合法:
+1. 選 base(= 離線機 glibc floor;RH8 = glibc 2.28)+ 編譯器來源(階段一觸網合法: (*u22gcc13 先例;`.agents/skills/eda-linux-docker/make-u22gcc13-image.sh`*)
    apt/PPA;RH8 = gcc-toolset-13 SCL)
-2. 照 `make-u22gcc13-image.sh` 寫 `make-<variant>-image.sh`(前置 + 編譯器 + 三雷迴避 +
+2. 照 `make-u22gcc13-image.sh` 寫 `make-<variant>-image.sh`(前置 + 編譯器 + 三雷迴避 + (*三雷 = update-alternatives / python3 拖入 / mktemp 可攜性 — `docs/pitfalls.md` Linux 容器節,2026-12-14 / 12-21*)
    契約自檢 python3/cmake/bzlib)
-3. **STAGED 用自家 tag** — 與既有 tag 撞名 = 階段一被跳過、測錯基底
-4. **獨立 volume**(ABI 隔離);GREEN 後依磁碟治理清
+3. **STAGED 用自家 tag** — 與既有 tag 撞名 = 階段一被跳過、測錯基底 (*標準樹 volume 暖用 — 2026-12-14 使用者指示;`tools/baseline.sh linux`*)
+4. **獨立 volume**(ABI 隔離);GREEN 後依磁碟治理清 (*閘:`tools/audit-offline.sh` 在容器內跑 — 2026-12-21 mktemp 可攜性實證*)
 5. RH8 差異:gcc-toolset-13 的 cc 在 `/opt/rh/gcc-toolset-13/root/usr/bin`(SCL),
    alternatives/PATH 策略與 PPA 不同,要另驗證;參考 `docs/external-repos.md` 與
    company-runtime 約束

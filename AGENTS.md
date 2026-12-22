@@ -53,7 +53,7 @@ tools/build.sh                     # 全量離線建置 → output/stage
 # GROUP=<g1,g2> / STAGE=<stage>    # 選擇性建置(群組閉包 / 階段前綴;單一真相表 =
 #                                  # builder/components.tsv;與 ONLY/START 互斥)
 # tools/build.sh --list / --check / --list-sources   # 乾跑 / 校驗 / 來源食譜
-tools/verify.sh                    # 130 項煙囪驗證(全綠 = 建置可信;與驗收標準 1 同步)
+tools/verify.sh                    # 煙囪驗證(全綠 = 建置可信;閘數 = tools/verify-gates.sh count,現 130)
 tools/xls2gds.sh                   # MVP:XLS DSLX spec → GDS 全鏈(mac16)
 tools/regression.sh                # 上游回歸 → docs/regression-baseline-<os>-<arch>.md(自動重產)
                                    # SUITES='<glob>' 可選擇性執行(前置鏈自動帶入;未選記 NOTRUN;
@@ -69,6 +69,12 @@ tools/baseline.sh                  # 統一 baseline 入口:local=三件套+doc 
                                    # 新鮮度(動線見 .agents/skills/eda-baseline/)
 tools/baseline.sh proven           # L1 儀器層:全部 selftest + 每 pack 正控/負控抽樣(~2 分);
                                    # local 先跑它,紅則 exit 4 不跑三件套;--full / --selftest
+tools/verify-gates.sh count|list|static|check|capture   # verify 閘登錄表(tools/verify-gates.tsv):
+                                   # count = 閘數單一真相;list --comps/--area = SMOKE= 子集源;
+                                   # static(audit)= 每個 ok/run 呼叫點都在表;check = 跑 verify 動態比對;
+                                   # capture = 改了閘就重捕(verify 尾端斷言會擋未重捕)
+tools/coverage-gen.sh [--check]    # docs/coverage.md 覆蓋矩陣(段 × 閘 × suite × 題 × skill;audit 把關過期)
+tools/skill-lint.sh [--selftest]   # .agents/skills 契約:觸發時機 / 路徑存在 / 每條規則引證據(audit)
 tools/vendor.sh                    # (網路機)抓來源 + 更新 MANIFEST;skip-existing,重跑安全
 tools/pack.sh                      # 打包搬遷 tarball
 tools/test-linux-docker.sh         # Linux 斷網驗證(階段一備映像 → 階段二 network none);
@@ -122,6 +128,8 @@ EXIT 標記 + `_builds/ledger.tsv`);要驗未 commit 的工作用 `LINUX_SRC_REF
    — 常數 net 不映射成 tie cell 會被 detailed_route 拒絕(DRT-0305)。
 3. cocotb fixture:所有 rtl 檔統一 `timescale`;跑的時候帶 `COCOTB_RESOLVE_X=ZEROS`。
 4. 計數會變 — README/AGENTS 的「N 項」表述跟著更新。
+   **改完跑 `tools/verify-gates.sh capture` 重捕登錄表**(~5 分):verify.sh 尾端斷言「閘數 ≠ 登錄表列數」
+   會把未重捕的改動擋成紅燈;audit 的 `static` 另擋「加了 ok/run 呼叫點卻沒重捕」。
 5. run dir / log 路徑一律顯式加 `/`(`"${rd:?}/log-….txt"`);新 gate 加完**兩平台各跑一次
    全量 verify**(單一指令層測試涵蓋不到 gate 的接管)。
 
@@ -158,7 +166,7 @@ EXIT 標記 + `_builds/ledger.tsv`);要驗未 commit 的工作用 `LINUX_SRC_REF
 ## 驗收標準(改動完成 = 全部成立)
 
 0–3 可用 `tools/baseline.sh local` 一鍵跑完(0 = L1 proven 儀器層,紅則 exit 4 不跑下層)並自動對 commit 版 baseline 做 suite diff:
-1. `tools/verify.sh` 全綠(目前 **130 項**,兩平台)。
+1. `tools/verify.sh` 全綠(兩平台;閘數以 `tools/verify-gates.sh count` 為單一真相,現為 130)。
 2. `tools/regression.sh` 兩平台 0 FAIL(重跑與 baseline 一致;速度數字僅供相對對照)。
    baseline doc(`docs/regression-baseline-<os>-<arch>.md`)隨改動一起 commit — doc git 欄
    記當時 commit,`tools/baseline.sh report` 可查新鮮度。
@@ -191,6 +199,7 @@ EXIT 標記 + `_builds/ledger.tsv`);要驗未 commit 的工作用 `LINUX_SRC_REF
 | [docs/self-improve-plan-v1.md](docs/self-improve-plan-v1.md) | 自我改進迴圈計畫(反思 / 失敗分類學 / SL0–SL5 迭代)|
 | [docs/self-improve-plan-v2.md](docs/self-improve-plan-v2.md) | 自我改進迴圈 v2(SDL0–SDL5):進料帳本 → proven / smoke / regression 三層 → 閘登錄 + 可追溯矩陣 → skill 發展 → builder skip 閘 |
 | [docs/lessons.tsv](docs/lessons.tsv) | **教訓帳本**(機讀;每列失效 → tool / skill / pitfall / debt;`tools/lesson-lint.sh` 把關、`tools/eda-retro.sh` 收尾進料)|
+| [docs/coverage.md](docs/coverage.md) | **覆蓋矩陣**(自動生成,勿手改:工具鏈段 × verify 閘 × regression suite × taskpack × skill;空格 = 登記的缺口)|
 | [docs/agentbench-glm54-probe.md](docs/agentbench-glm54-probe.md) | GLM-5.4 探針報告(第一個 agent 能力分數 + runner 契約實測調參 + 回饋重試實測 §8:37 → 49/63 + 工具迴圈實測 §9:同 14 題 0/14,瓶頸 = 每步思考量)|
 | [docs/regression-baseline-*.md](docs/regression-baseline-darwin-arm64.md) | 兩平台回歸 baseline |
 | [vendor/MANIFEST.txt](vendor/MANIFEST.txt) | 所有 vendored 來源的 pin 記錄 |

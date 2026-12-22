@@ -139,7 +139,7 @@ suites_for_comps() { # <comps csv> → 命中的 suite globs(csv;依 SUITE_NEEDS
 }
 
 # —— 規則引擎:第一命中勝。輸入 stdin = 變更路徑(每行一個)——
-plan_for_paths() {
+plan_for_paths_core() {
     local path comp comps="" uniq="" out c IFS0="$IFS"
     while IFS= read -r path; do
         [ -n "$path" ] || continue
@@ -217,8 +217,32 @@ plan_for_paths() {
     return 0
 }
 
+plan_for_paths() { # 包住 plan_for_paths_core:既有 BUILD / SUITES / NOTE 之後附加 SMOKE=
+    # SMOKE=<verify 閘 id csv> = tools/verify-gates.tsv 登錄表中與這次變更相關的閘(三層階梯的 L2 子集;
+    # 改單一組件時先跑這些再跑全量 — 全量 verify 只剩 ~4 分,子集的價值是「先看相關的」與覆蓋矩陣)
+    local out build smoke="" ids
+    out="$(plan_for_paths_core "$@")" || return $?
+    printf '%s\n' "$out"
+    build="$(printf '%s\n' "$out" | sed -n 's/^BUILD=//p')"
+    vg=tools/verify-gates.sh
+    [ -f tools/verify-gates.tsv ] || { echo "SMOKE=none"; return 0; }
+    case "$build" in
+        FULL) smoke=all ;;
+        GROUP=*) smoke=$("$vg" list --comps "${build#GROUP=}" | awk -F'\t' '$1 ~ /^[0-9]+$/ {print $1}') ;;
+        NONE)  case "$out" in
+                   *tests/orfs*|*tests/ibex*) smoke=$("$vg" list --area "Phase 7"; "$vg" list --area "Phase 8"; "$vg" list --area "ORFS") ;;
+                   *tests/serv*)              smoke=$("$vg" list --area "SERV") ;;
+                   *tests/pnr*)               smoke=$("$vg" list --area "P&R"; "$vg" list --area "STA") ;;
+                   *tests/xls*|*xls2gds*)     smoke=$("$vg" list --area "Phase 5") ;;
+                   *harness*變更*)            smoke=all ;;
+               esac ;;
+    esac
+    [ "$smoke" = all ] && { echo "SMOKE=all"; return 0; }
+    ids="$(printf '%s\n' "$smoke" | awk -F'\t' '$1 ~ /^[0-9]+$/ {print $1}' | sort -n | uniq | paste -s -d, -)"
+    echo "SMOKE=${ids:-none}"
+}
 cmd_selftest() {
-    local fail=0
+    local fail=0 vg=tools/verify-gates.sh
     check() { # check <desc> <path> <key> <expected>
         local desc="$1" path="$2" key="$3" want="$4" got
         got=$(printf '%s\n' "$path" | plan_for_paths | grep "^$key=" | cut -d= -f2-)
@@ -241,13 +265,17 @@ cmd_selftest() {
     check "文件免測"     "docs/notes.md"                     BUILD NONE
     check "harness"      "tools/regression.sh"               SUITES none
     check "unknown保守"  "Makefile"                          BUILD FULL
+    check "SMOKE:單一builder 給閘 id" "builder/openroad.sh"       SMOKE "$("$vg" list --comps toolchain,cmake,zlib,bzip2,readline,libffi,sqlite,python,eigen,boost,tcl,pcre2,swig,spdlog,lemon,cudd,abseil,protobuf,re2,ortools,yaml-cpp,opensta,openroad | awk -F'\t' '$1 ~ /^[0-9]+$/ {print $1}' | sort -n | uniq | paste -s -d, -)"
+    check "SMOKE:文件免測"  "docs/notes.md"                     SMOKE none
+    check "SMOKE:未知保守"  "Makefile"                          SMOKE all
+    check "SMOKE:tests/serv → SERV 區閘" "tests/serv/top.sv"      SMOKE "$("$vg" list --area SERV | awk -F'\t' '$1 ~ /^[0-9]+$/ {print $1}' | sort -n | uniq | paste -s -d, -)"
     if [ "$fail" = 0 ]; then echo "SELFTEST: ALL GREEN"; else echo "SELFTEST: RED"; fi
     return $fail
 }
 
 case "${1:-}" in
     --selftest) cmd_selftest; exit $? ;;
-    --all)      echo "BUILD=FULL"; echo "SUITES=all"; echo "NOTE=--all 保守全量"; exit 0 ;;
+    --all)      echo "BUILD=FULL"; echo "SUITES=all"; echo "SMOKE=all"; echo "NOTE=--all 保守全量"; exit 0 ;;
     --diff)
         shift
         [ -n "${1:-}" ] || { echo "用法: --diff <base>..<head>" >&2; exit 2; }

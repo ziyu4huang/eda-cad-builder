@@ -14,7 +14,7 @@ description: 統一 baseline workflow — 驗收三件套(audit/verify/regressio
 |---|---|---|---|
 | `report` | 只讀:兩平台 doc 的 git/結果/新鮮度(doc git 是否 HEAD 祖先) | session 開頭、commit 前檢查 | 秒級 |
 | `proven` | **L1 儀器層**:全部 selftest(lesson-lint / plan-tests / dispatch / agentbench / taskpack-lint / ab.py check)+ 每 pack 正控(good → PASS)/ 負控(bad 或空目錄 → FAIL)抽樣;`--full` 全部題、`--selftest` 本層對照 | 每次迭代開始 / 收案前;儀器本身量不到時,smoke / regression 的數字不可信 | 約 2 分(2026-12-22 實測 1m46s:31 checks) |
-| `local` | **proven** → audit → verify → regression → 重生本平台 doc → 與 commit 版逐 suite diff(L1 紅 → exit 4 不跑下層;`PROVEN=0` 跳過) | 改了 builder/tests/regression.sh、升級上游、重生 baseline | 約 20–40 分 |
+| `local` | **proven** → audit → verify → regression → 重生本平台 doc → 與 commit 版逐 suite diff(L1 紅 → exit 4 不跑下層;`PROVEN=0` 跳過) | 改了 `builder/`、`tests/` 或 `tools/regression.sh`、升級上游、重生 baseline | 約 20–40 分 |
 | `linux` | `git archive HEAD` 同步測試樹進標準 volume `eda-linux-u22gcc13`(ubuntu 22.04 + gcc-13,對齊公司落地機;`LINUX_TARGET=u24` 退回 24.04 舊基準)→ docker 斷網全測(build→verify→regression→audit)→ doc 搬回 + 補 git sha | 兩平台判準、更新 linux baseline | 約 1.5 小時(2026-12-17 實測 82 分:全量乾淨建置 + 三件套,`BUILD_NPROC=9`);`BUILD_START` 續建可中斷重來 |
 
 ```bash
@@ -37,6 +37,11 @@ L3 regression(30+) tools/regression.sh 66 suite + ab.py sweep/diff + audit:跟 b
 
 由快到慢、上層紅就不跑下層;verifier / 判定層 / 任何閘一改,該層以下全部重跑。
 Linux 容器端 `PHASES=proven`(預設全測序列 build → proven → verify → regression → audit)。
+
+**L2 的閘有登錄表**(`tools/verify-gates.tsv`,`tools/verify-gates.sh capture` 動態捕獲):改了 `tools/verify.sh`
+的任何 ok/run 閘 → 重捕登錄表,否則 verify 尾端斷言「閘數 ≠ 登錄表」直接紅(2026-12-22 實證攔到 130 vs 131);
+phase 收尾跑 `tools/verify-gates.sh check`(跑 verify 一次,動態 + 靜態逐列比對,兩平台 130/130)。
+`tools/plan-tests.sh` 的 `SMOKE=` 子集與 `docs/coverage.md` 覆蓋矩陣都從這張表衍生。
 
 ## agent 硬則
 
@@ -89,7 +94,7 @@ Linux 容器端 `PHASES=proven`(預設全測序列 build → proven → verify �
 
 1. `tools/baseline.sh local` → `VERDICT: GREEN`(verify 全綠 + regression 0 FAIL + audit PASS)
 2. `tools/baseline.sh linux` → 容器四段全過,linux doc 更新
-3. 兩份 baseline doc 與 workflow 改動**同一批 commit**(doc 的 git 欄記當時 commit,
+3. 兩份 baseline doc 與 workflow 改動**同一批 commit**(doc 的 git 欄記當時 commit, (*2026-12-14 制度化:`docs/baseline-metrics.md` §2;閘:`tools/baseline.sh report` 新鮮度*)
    下輪 diff 以它為對照基準)
 
 ## 長跑與 resume 協定(2026-12-21 起,細節見 `eda-long-run-protocol`)
