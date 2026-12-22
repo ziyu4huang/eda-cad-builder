@@ -82,7 +82,7 @@ v2 計畫經使用者裁決(D1–D8 全照建議)並開跑:**SDL0** 教訓帳本
 | # | 項目 | 說明 | 狀態 |
 |---|---|---|---|
 | 1 | **SDL5 全量 268 題 agent run** | 成本 = 億級 token(v1 §4 SL5-c);前置全齊(L1 proven 讓每輪收案重驗降到 2 分) | **待使用者裁決** |
-| 0 | **SDL4 驗收證據** | 冷建 `tools/cold-build.sh` **2233s**(60 / 60、60 markers);冷建後全階梯 `baseline.sh local`:L1 proven 31 / 28 / 0 / 3 → audit → verify **130 / 0 / 0** → regression(見 ledger `sdl4-ladder`);暖全量 **5s**;負控:改 builder 一行 → 重編、弄髒 dep marker(expat)→ 依賴者 klayout 重編、FORCE=1 → 重編;Linux 容器 `BUILD_ONLY=bzip2 PHASES=build` 兩次:建(1s)→ skip。**冷 +5.3% 在 ±5% 邊緣**:指紋總成本見 baseline-metrics §6 本輪列 |
+| 0 | **SDL4 驗收證據** | 冷建 `tools/cold-build.sh` **2233s**(60 / 60、60 markers);冷建後全階梯 `baseline.sh local`:L1 proven 31 / 28 / 0 / 3 → audit → verify **130 / 0 / 0** → regression(見 ledger `sdl4-ladder`);暖全量 **5s**;負控:改 builder 一行 → 重編、弄髒 dep marker(expat)→ 依賴者 klayout 重編、FORCE=1 → 重編;Linux 容器 `BUILD_ONLY=bzip2 PHASES=build` 兩次:建(1s)→ skip。冷建兩樣本 **2233s / 2245s**(各 60 / 60):對 58 組件基線 2121s 名目 +5.3% / +5.8%,**扣除基線後新增的 slang + fftw(145–146s)後原 58 組件 = 2087s / 2100s(−1.6% / −1.0%)**→ 同組件集冷建不變;指紋機制 5s = 0.2%;第二次冷建 stage verify 130 / 0 / 0(`sdl4-cold2`)|
 | 1a | SDL3 殘餘 | L0061(負控壞例沒建出來 → debt);子代理回報的 verify.sh L286 `vvp … | grep -q` 管線寫法(鐵則 5 變體,verify.sh 自身)— 候選 SDL4 / 下輪 | 排隊 |
 | 1b | SDL2 殘餘債 | L0053 negctl 逐閘盤點(登錄表加 negctl 欄);L0052 verify.sh 手拼暫存塊 ↔ `stage_solution` 收編;README 的「N 項」表述改引用 `tools/verify-gates.sh count` | 排隊 |
 | 2 | SDL4 builder skip 閘 | `eda-lesson-intake`、`eda-skill-authoring`、`eda-rtl2gds`、`eda-sim-tb`;走 eda-dispatch | 排隊 |
