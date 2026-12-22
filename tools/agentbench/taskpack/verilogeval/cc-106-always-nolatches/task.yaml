@@ -12,7 +12,7 @@ verifiers:
     srcs: private/ref.sv
     top: tb
     dut: solution/*.v
-    expect: 'Mismatches: 0 in \d+ samples'
+    expect: 'Mismatches: 0 in [0-9]+ samples'
 validity:
   - glob: solution/*.v
 hidden:

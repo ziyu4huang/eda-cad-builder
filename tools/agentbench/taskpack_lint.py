@@ -24,6 +24,8 @@ verifier 殼不存在、腳本沒有執行權限、產物含本機絕對路徑�
   E4 validity 非空且每個 glob 在 solution/ 之下
   E5 hidden 指到的路徑存在,且不在 public/ 之下
   E6 budget.seconds 為正整數
+  E8 verifier 的 expect(若有)為非空字串且為 POSIX ERE — \\d / \\w / \\s 是 BSD grep 延伸,
+     GNU grep -E 不認(2026-12-21 Linux 全測:VerilogEval 310 題 good 解全 FAIL;darwin 全綠)
   E7 task.yaml、NOTICE.md、public/*.md 不含**本機使用者**的絕對路徑(外洩帳號);
      上游原文裡別人的路徑只計數(INFO)— 那是第三方的資料,不是我們的外洩
   I2 磁碟上的 __pycache__ / *.pyc 只計數(未追蹤的執行期暫存;「追蹤了可重建檔」
@@ -117,6 +119,14 @@ def lint_task(d, yaml):
         dut = str(v.get('dut', ''))
         if dut and not dut.startswith('solution/'):
             err('E3', 'dut 必須在 solution/ 之下:%r' % dut)
+        # E8 expect 必須是 POSIX ERE:verifier 以 grep -E 判讀,\d / \w / \s 是 BSD grep 的延伸,
+        # GNU grep -E 不認 → 只在 Linux 全炸(2026-12-21:VerilogEval 310 題 good 解全 FAIL)
+        exp = v.get('expect')
+        if exp is not None:
+            if not isinstance(exp, str) or not exp.strip():
+                err('E8', 'expect 必須是非空字串')
+            elif re.search(r'\\[dDwWsS]', exp):
+                err('E8', 'expect 含非 POSIX ERE 跳脫(BSD grep 專用;GNU grep -E 不認):%r → 用 [0-9] / [A-Za-z0-9_] / [[:space:]]' % exp)
         for k in ('tb', 'srcs'):
             val = v.get(k)
             if not val:
