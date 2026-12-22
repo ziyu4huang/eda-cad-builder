@@ -46,7 +46,7 @@
 
 ## 3. Skills(`.agents/skills/`;契约 = `tools/skill-lint.sh` S1–S4)
 
-eda-baseline eda-bench-collect eda-dispatch eda-linux-docker eda-long-run-protocol 
+eda-baseline eda-bench-collect eda-dispatch eda-lesson-intake eda-linux-docker eda-long-run-protocol eda-rtl2gds eda-sim-tb eda-skill-authoring 
 
 ## 4. 缺口(登記為債;見 `docs/lessons.tsv` landing=debt)
 

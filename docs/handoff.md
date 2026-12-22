@@ -1,4 +1,4 @@
-# 交接文件 — 2026-12-22 深夜(自我改進迴圈 v2:SDL0 進料帳本 + SDL1 proven 層 + SDL2 登錄 / 可追溯落地)
+# 交接文件 — 2026-12-23 凌晨(自我改進迴圈 v2:SDL0–SDL3 落地;SDL4 進行中)
 
 > 給下一位接手的人 / agent(任何 harness 皆可)。先讀這份,再讀 [AGENTS.md](../AGENTS.md)、
 > skill `.agents/skills/eda-long-run-protocol/`、計畫 [self-improve-plan-v2.md](self-improve-plan-v2.md)。
@@ -24,13 +24,13 @@
 v2 計畫經使用者裁決(D1–D8 全照建議)並開跑:**SDL0** 教訓帳本(`docs/lessons.tsv` 52 列 + lint E1–E15 + 收尾進料)
 、**SDL1** proven 層(`tools/baseline.sh proven`;`local` 的 [0/3];容器 `PHASES=proven`)與 **SDL2** 結構 I(閘登錄表
 `tools/verify-gates.tsv` + verify 尾端漂移斷言、`plan-tests.sh` 的 `SMOKE=`、`docs/coverage.md` 覆蓋矩陣、`tools/skill-lint.sh`)
-都已落地;SDL0/1 以全階梯 `baseline.sh local` GREEN 收尾,SDL2 兩平台登錄表零差。下一步 = **SDL3 skill 發展**。
+、**SDL3** skill 發展(9 支 skill 全綠)都已落地;SDL0/1 以全階梯 `baseline.sh local` GREEN 收尾,SDL2 兩平台登錄表零差,SDL3 每支 skill 正負控由主 session 重驗。下一步 = **SDL4 builder skip 閘**(程式已落地:暖全量 1820s → 5s、60/60 skip;負控實證;待冷建置 ±5% 量測與 Linux 容器證明)。
 
 ## 2. repo 層狀態
 
 | 狀態 | 內容 |
 |---|---|
-| 已 commit(12-22)| `921497cf6` VerilogEval ERE + lint E8 · `633a7f6ab` 長跑協定 + Linux 冷建修法 · `2aca5232d` orfs-tune WIP(unwired;可單筆 revert)· `c7f039f9d` plan v2 · `14dce92f7` + `bc3b6aa71` **SDL0** · SDL1 commit(`97e08e889`)· SDL2 commit(主題 `loop: SDL2`)|
+| 已 commit(12-22)| `921497cf6` VerilogEval ERE + lint E8 · `633a7f6ab` 長跑協定 + Linux 冷建修法 · `2aca5232d` orfs-tune WIP(unwired;可單筆 revert)· `c7f039f9d` plan v2 · `14dce92f7` + `bc3b6aa71` **SDL0** · SDL1 commit(`97e08e889`)· SDL2 `9baa85135` + `0ec4cfc99` · SDL3 commit(主題 `loop: SDL3`)|
 | in-flight | 無 |
 
 ## 3. 驗證(2026-12-22)
@@ -46,6 +46,7 @@ v2 計畫經使用者裁決(D1–D8 全照建議)並開跑:**SDL0** 教訓帳本
 | 教訓帳本 | 57 列 = landed 47 / open 0 / debt 10;`lesson-lint --selftest` 12 / 12 |
 | **SDL2 閘登錄表** | ✅ `tools/verify-gates.tsv` 131 列 = 每平台 130;`compare` 零差(darwin 130 / linux 130,linux 捕獲經 `PHASES=verify VERIFY_GATE_LOG=/work/_builds/gates-linux.log`);verify.sh 尾端斷言實證攔截(130 vs 131);`static` 120 呼叫點齊 |
 | **SDL2 收尾:Linux verify(登錄表斷言開啟)** | ✅ `linux-verify-sdl2`(PHASES=verify,HEAD `9baa85135`)130 / 0 / 0、VERDICT GREEN、EXIT=0 — 平台感知計數 130 ≡ 130,無漂移行;darwin `verify-gates.sh check` OK(130 / 130 動態 + 120 呼叫點靜態)|
+| **SDL3 skills(9 支)** | ✅ `tools/skill-lint.sh` 9 / 9、selftest 7 / 7(含圍欄盲點負控);新 skill 正控:`PROVEN_PACKS=sky130 … proven --only controls` good PASS(32s)/ neg FAIL;`PROVEN_PACKS=demo … --sample 4` 8 / 8 ok;負控(主 session 重驗):白名單外 config → `FAIL(orfs-sky130=FAIL)` rc 1、cocotb2-demo good→bad → `FAIL(cocotb2=FAIL)` rc 1 |
 | **SDL2 skill-lint / coverage / SMOKE=** | ✅ skill-lint selftest 6 / 6、5 支 skill PASS(28 條規則補引證);coverage.md 與產生器零差;plan-tests selftest 15 / 15;負控:coverage 過期 → rc 1、假呼叫點 → rc 1 |
 | Linux verify / regression 全測 | 本輪未跑(未動工具鏈 / 建置路徑;上輪 130/0 + 66/0/0 沿用;下次 `baseline.sh linux` 全測時預設序列已含 proven)|
 
@@ -80,7 +81,8 @@ v2 計畫經使用者裁決(D1–D8 全照建議)並開跑:**SDL0** 教訓帳本
 
 | # | 項目 | 說明 | 狀態 |
 |---|---|---|---|
-| 1 | **SDL3 skill 發展** | `eda-lesson-intake`、`eda-skill-authoring`、`eda-rtl2gds`、`eda-sim-tb`;每支 skill-lint 綠、≥5 條規則各引日期 / fixture、正控(動線跑 good fixture → 閘綠)+ 負控(違反一條規則 → 閘紅);走 eda-dispatch,主 session 重驗 | **下一步** |
+| 1 | **SDL4 builder skip 閘** | 程式已在工作樹(`builder/common.sh` component_fingerprint / run_component skip;`tools/build.sh --force / --bless`);暖全量 **5s(60/60 skip)** vs 1820s;負控:改 builder 一行 → 重編、弄髒 dep marker → 依賴者重編。**待做**:冷建置 wall(±5% vs 2121s,tmux)、Linux 容器 `BUILD_ONLY=bzip2 PHASES=build` 兩次(建 → skip)、docs、commit | **進行中** |
+| 1a | SDL3 殘餘 | L0061(負控壞例沒建出來 → debt);子代理回報的 verify.sh L286 `vvp … | grep -q` 管線寫法(鐵則 5 變體,verify.sh 自身)— 候選 SDL4 / 下輪 | 排隊 |
 | 1b | SDL2 殘餘債 | L0053 negctl 逐閘盤點(登錄表加 negctl 欄);L0052 verify.sh 手拼暫存塊 ↔ `stage_solution` 收編;README 的「N 項」表述改引用 `tools/verify-gates.sh count` | 排隊 |
 | 2 | SDL4 builder skip 閘 | `eda-lesson-intake`、`eda-skill-authoring`、`eda-rtl2gds`、`eda-sim-tb`;走 eda-dispatch | 排隊 |
 | 3 | orfs-tune 原型接線 | 閾值 / 正負控 / verify 時間待裁決(WIP `2aca5232d`)| 待裁決 |

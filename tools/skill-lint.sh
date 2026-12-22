@@ -3,7 +3,7 @@
 # (docs/self-improve-plan-v2.md SDL2 ④;SDL3 skill 發展的驗收儀器)
 #
 #   tools/skill-lint.sh [--skills <dir>] [--file <SKILL.md>]   # 檢查;預設 .agents/skills/*/
-#   tools/skill-lint.sh --selftest                               # 正控 1 + 負控 5(秒級;audit 閘)
+#   tools/skill-lint.sh --selftest                               # 正控 1 + 負控 6(秒級;audit 閘)
 #
 # 規則(任一違規 → rc 1):
 #   S1 front-matter:第一行 ---、name = 目錄名、description 非空且含「觸發時機」(skill 的觸發契約)
@@ -41,6 +41,8 @@ lint_one() { # lint_one <SKILL.md> → 違規逐行「S<n>: <file>:<line>: msg�
             next
         }
         fm {
+            if ($0 ~ /^```/) { fence = !fence; next }   # 圍欄程式碼塊:不是規則本文,也不算引證(2026-12-23 子代理回報的 S3 盲點)
+            if (fence) next
             # S2:repo 路徑必須存在(去掉尾巴標點與 #錨點)
             line = $0
             while (match(line, /(tools|builder|tests|docs|patches|\.agents)\/[A-Za-z0-9_.\/-]*[A-Za-z0-9_]/)) {
@@ -122,6 +124,17 @@ description: 這是夠長的測試描述,用來通過 S1 的長度與觸發時�
 1. 一定要小心
 2. 要小心
 EOF
+    mk fencecite <<'EOF'
+---
+name: fencecite
+description: 這是夠長的測試描述,用來通過 S1 的長度與觸發時機檢查。觸發時機:只在 selftest。
+---
+1. 一定要小心
+```
+tools/eda-run.sh
+```
+2. 要小心
+EOF
     mk badskill <<'EOF'
 ---
 name: badskill
@@ -135,6 +148,7 @@ EOF
     run "路徑不存在"        badpath    S2
     run "編號規則無證據"    nocite     S3
     run "引用不存在的 skill" badskill   S4
+    run "無證據規則後接含路徑的程式碼塊" fencecite S3
     rm -rf "$t"
     echo "skill-lint selftest: $pass / $n"
     [ "$pass" -eq "$n" ]

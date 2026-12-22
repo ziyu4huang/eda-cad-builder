@@ -103,6 +103,9 @@ EXIT 標記 + `_builds/ledger.tsv`);要驗未 commit 的工作用 `LINUX_SRC_REF
 草稿(`--write`)進 `docs/lessons.tsv`,分流完(`open` = 0)才 commit — audit 以 `tools/lesson-lint.sh
 --max-open 0` 把關;同一根因復發若要標 landed,landing 必須是 tool(lint E13)。
 
+**收尾進料走 `.agents/skills/eda-lesson-intake/`;寫 / 改任何 skill 走 `.agents/skills/eda-skill-authoring/`**
+(front-matter 觸發契約、每條規則引證據、正控 + 負控;`tools/skill-lint.sh` + audit 把關)。領域 skill:`eda-rtl2gds`、`eda-sim-tb`。
+
 **sparse/partial clone 樹**(見 [docs/repo-layout.md](docs/repo-layout.md) §3):
 `baseline.sh local` 拒跑、audit 對未 checkout 來源記 SKIP;`git archive`/`git diff`
 讀缺 blob 會觸網(lazy fetch)。Linux 斷網全測一律用全量 hydrate 樹。
