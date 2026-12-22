@@ -45,6 +45,7 @@ v2 計畫經使用者裁決(D1–D8 全照建議)並開跑:**SDL0** 教訓帳本
 | Linux audit / proven | ✅ 見 §0 |
 | 教訓帳本 | 57 列 = landed 47 / open 0 / debt 10;`lesson-lint --selftest` 12 / 12 |
 | **SDL2 閘登錄表** | ✅ `tools/verify-gates.tsv` 131 列 = 每平台 130;`compare` 零差(darwin 130 / linux 130,linux 捕獲經 `PHASES=verify VERIFY_GATE_LOG=/work/_builds/gates-linux.log`);verify.sh 尾端斷言實證攔截(130 vs 131);`static` 120 呼叫點齊 |
+| **SDL2 收尾:Linux verify(登錄表斷言開啟)** | ✅ `linux-verify-sdl2`(PHASES=verify,HEAD `9baa85135`)130 / 0 / 0、VERDICT GREEN、EXIT=0 — 平台感知計數 130 ≡ 130,無漂移行;darwin `verify-gates.sh check` OK(130 / 130 動態 + 120 呼叫點靜態)|
 | **SDL2 skill-lint / coverage / SMOKE=** | ✅ skill-lint selftest 6 / 6、5 支 skill PASS(28 條規則補引證);coverage.md 與產生器零差;plan-tests selftest 15 / 15;負控:coverage 過期 → rc 1、假呼叫點 → rc 1 |
 | Linux verify / regression 全測 | 本輪未跑(未動工具鏈 / 建置路徑;上輪 130/0 + 66/0/0 沿用;下次 `baseline.sh linux` 全測時預設序列已含 proven)|
 
