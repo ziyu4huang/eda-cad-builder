@@ -67,8 +67,11 @@ eda_runs_status / tail -n 5 _builds/<what>-<ts>.log    # 5 追蹤;EXIT= 行 = �
 ## 收尾(每個 session 結束前 5 分鐘)
 
 1. `tools/eda-resume.sh` 確認 idle(或把在跑的 session / log 寫進 handoff 的「執行中工作」)
-2. 復盤:每個失誤一行 — 症狀 → 根因 → **會攔住它的閘**(工具 / skill 規則 / pitfall 條目)。
-   沒有閘的教訓 = 下次會再踩。pitfall 條目要標 **verified-on**(darwin / linux)。
+2. 復盤走 `tools/eda-retro.sh`(盤點自帳本最新一日的 commit / ledger 失敗 / handoff 復盤表 → 草稿),
+   `--write` 進 `docs/lessons.tsv` 後分流:每個失誤一行 — 症狀 → 根因 → **落點**(tool / skill /
+   pitfall / debt)。沒有落點的教訓 = 下次會再踩;同一根因復發若要標 landed,landing 必須是 tool
+   (lint E13)。pitfall 條目要標 **verified-on**(darwin / linux)。**`open` 列 = 0 才 commit**
+   (audit 以 `tools/lesson-lint.sh --max-open 0` 把關;2026-12-22 SDL0 落地)。
 3. `docs/handoff.md` 整份覆寫:現況、repo 層狀態、一定要知道的事、待辦與待決策。
 
 ## 失誤分類(用來決定教訓落在哪)

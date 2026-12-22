@@ -51,7 +51,7 @@ tools/build.sh                     # 全量離線建置 → output/stage
 # GROUP=<g1,g2> / STAGE=<stage>    # 選擇性建置(群組閉包 / 階段前綴;單一真相表 =
 #                                  # builder/components.tsv;與 ONLY/START 互斥)
 # tools/build.sh --list / --check / --list-sources   # 乾跑 / 校驗 / 來源食譜
-tools/verify.sh                    # 128 項煙囪驗證(全綠 = 建置可信)
+tools/verify.sh                    # 130 項煙囪驗證(全綠 = 建置可信;與驗收標準 1 同步)
 tools/xls2gds.sh                   # MVP:XLS DSLX spec → GDS 全鏈(mac16)
 tools/regression.sh                # 上游回歸 → docs/regression-baseline-<os>-<arch>.md(自動重產)
                                    # SUITES='<glob>' 可選擇性執行(前置鏈自動帶入;未選記 NOTRUN;
@@ -88,6 +88,10 @@ tmux server 與 agent session 無關,重啟 ZCode 不影響;macOS 重開機才�
 (exit 3 = 有工作在跑,不得重啟);啟動只用 `tools/eda-run.sh <what> <cmd...>`(tmux + 單一 log +
 EXIT 標記 + `_builds/ledger.tsv`);要驗未 commit 的工作用 `LINUX_SRC_REF=WORKTREE`;同步進 volume
 後 `tools/tree-snapshot.sh verify-volume` 必綠(0 AppleDouble、mirror 齊、in-flight 雜湊一致)。
+
+**session 收尾一律 `tools/eda-retro.sh`**:盤點自帳本最新一日的 commit / ledger 失敗 / handoff 復盤表 →
+草稿(`--write`)進 `docs/lessons.tsv`,分流完(`open` = 0)才 commit — audit 以 `tools/lesson-lint.sh
+--max-open 0` 把關;同一根因復發若要標 landed,landing 必須是 tool(lint E13)。
 
 **sparse/partial clone 樹**(見 [docs/repo-layout.md](docs/repo-layout.md) §3):
 `baseline.sh local` 拒跑、audit 對未 checkout 來源記 SKIP;`git archive`/`git diff`
@@ -155,7 +159,8 @@ EXIT 標記 + `_builds/ledger.tsv`);要驗未 commit 的工作用 `LINUX_SRC_REF
    baseline doc(`docs/regression-baseline-<os>-<arch>.md`)隨改動一起 commit — doc git 欄
    記當時 commit,`tools/baseline.sh report` 可查新鮮度。
 3. `tools/audit-offline.sh` 通過(有新的網路抓取路徑 = 違反離線契約;追蹤了可重建檔
-   — 工具/run 會重生的產物如 results.xml、.pyc — 同樣紅燈,可重建的不進 git)。
+   — 工具/run 會重生的產物如 results.xml、.pyc — 同樣紅燈,可重建的不進 git;教訓帳本
+   `docs/lessons.tsv` 契約不過 — 失效無落點、`open` > 0 — 同樣紅燈)。
 4. 新增的坑**當場寫進** `docs/pitfalls.md`(症狀 → 根因 → 修法三欄)。
 
 ## Git 慣例
@@ -180,6 +185,8 @@ EXIT 標記 + `_builds/ledger.tsv`);要驗未 commit 的工作用 `LINUX_SRC_REF
 | [docs/agent-benchmarks.md](docs/agent-benchmarks.md) | agent IC 設計 benchmark 查證、差距矩陣、評測 harness / 自我改進迴圈設計 |
 | [docs/agent-ic-baseline.md](docs/agent-ic-baseline.md) | **Agent IC 自動化基線帳本**(have / can-have / out-of-wall;基線定義)|
 | [docs/self-improve-plan-v1.md](docs/self-improve-plan-v1.md) | 自我改進迴圈計畫(反思 / 失敗分類學 / SL0–SL5 迭代)|
+| [docs/self-improve-plan-v2.md](docs/self-improve-plan-v2.md) | 自我改進迴圈 v2(SDL0–SDL5):進料帳本 → proven / smoke / regression 三層 → 閘登錄 + 可追溯矩陣 → skill 發展 → builder skip 閘 |
+| [docs/lessons.tsv](docs/lessons.tsv) | **教訓帳本**(機讀;每列失效 → tool / skill / pitfall / debt;`tools/lesson-lint.sh` 把關、`tools/eda-retro.sh` 收尾進料)|
 | [docs/agentbench-glm54-probe.md](docs/agentbench-glm54-probe.md) | GLM-5.4 探針報告(第一個 agent 能力分數 + runner 契約實測調參 + 回饋重試實測 §8:37 → 49/63 + 工具迴圈實測 §9:同 14 題 0/14,瓶頸 = 每步思考量)|
 | [docs/regression-baseline-*.md](docs/regression-baseline-darwin-arm64.md) | 兩平台回歸 baseline |
 | [vendor/MANIFEST.txt](vendor/MANIFEST.txt) | 所有 vendored 來源的 pin 記錄 |

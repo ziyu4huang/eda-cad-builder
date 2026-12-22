@@ -129,6 +129,31 @@ if [ "$rc" -ne 0 ]; then
     fails=1
 fi
 
+# 教訓帳本契約(docs/lessons.tsv = 自我改進迴圈 v2 的進料;docs/self-improve-plan-v2.md SDL0):
+# 每列失效必須有落點(tool / skill / pitfall / debt)、landed 必有驗證平台、同一根因復發
+# 不得再以文字標 landed(E13)、open(未分流草稿)= 0 才准 commit、**列數不得少於 HEAD 版**
+# (E15 只增不減 — 2026-12-22 清空事故:0 列帳本 lint 綠、audit 也會綠)。純 bash 3.2 + awk
+# (容器無 python 也能跑);tools/lesson-lint.sh --selftest = 本閘的對照測試(正控 1 +
+# 負控 11,每個壞形必紅)。輸出寫檔再判定(鐵 5)。
+ll_min=-1
+if git cat-file -e HEAD:docs/lessons.tsv 2>/dev/null; then
+    ll_min=$(git show HEAD:docs/lessons.tsv | grep -cE '^L[0-9][0-9][0-9][0-9]' || true)
+fi
+ll_out="$(mktemp "${TMPDIR:-/tmp}/lesson-lint.XXXXXX")"
+set +e
+tools/lesson-lint.sh --selftest > "$ll_out" 2>&1; rc1=$?
+tools/lesson-lint.sh --max-open 0 --min-rows "$ll_min" >> "$ll_out" 2>&1; rc2=$?
+set -e
+if [ "$rc1" -ne 0 ] || [ "$rc2" -ne 0 ]; then
+    cat "$ll_out"
+    echo "FAIL: 教訓帳本契約(selftest rc=${rc1} / lint rc=${rc2})"
+    fails=1
+else
+    grep -E '^lesson-lint selftest:|^lessons:' "$ll_out" | sed 's/^/      /'
+    echo "PASS: 教訓帳本契約(lesson-lint E1–E15、open = 0、列數 ≥ HEAD ${ll_min};selftest 正控 1 + 負控 11)"
+fi
+rm -f "$ll_out"
+
 # 可重建檔案不得被追蹤(鐵則:本 repo 工具/run 會重生的檔案只活在工作樹 +
 # .gitignore)。實證:results.xml(cocotb 每跑重生)兩度被 add 掃進 git、pyyaml
 # 樹混進本機建置的 .pyc — 上游不會帶 cpython-3xx 位元碼,全是本機殘留。

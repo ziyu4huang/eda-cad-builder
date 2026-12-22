@@ -89,6 +89,8 @@ Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也�
 | regression 全部 0 秒 FAIL | log 檔名含 `/` 無法開檔 | suite 名做 `${name//\//__}` sanitize |
 | Linux VM 驗證遇 header EBADF、ELF 二進位消失 | OrbStack 對 macOS /tmp 共享目錄的檔案層損毀 | 工作樹放 **docker volume**(原生 ext4),一次性 `cp -a` 進去;斷網續建模板見 docs/offline-rebuild.md |
 | icebox asc↔hlc roundtrip 掛(IO tile ieren None) | icestorm main 上游缺陷(對 PnR 產生的 asc) | 已知限制;smoke 改用 stat/explain/vlog + icepack↔iceunpack |
+| awk 程式炸 `nonterminated character class`(regex literal 含 `#`,如 `/[#]/`、`/[A-Za-z0-9_./#-]/`)**verified-on: darwin(BSD awk 20200816);Linux 容器 mawk 不炸** | BSD awk 把 regex literal 裡的 `#` 當註解起點,右邊全被吃掉 | regex 一律寫成**字串形**(`$8 !~ "^[A-Za-z0-9_./#-]+$"`、`sub("#.*", "", p)`);閘:`tools/lesson-lint.sh --selftest`(audit;2026-12-22 正控首跑即抓) |
+| 資料檔被一行未測的 awk 就地改寫後清空(`awk 'NR==FNR{next}'` 對**單一**輸入檔 = 全部略過 → 0 列輸出直接 `mv` 蓋掉 `docs/lessons.tsv`);**而且 0 列帳本 lint 綠、audit 也會綠**(2026-12-22)| 雙重缺口:就地改寫沒有「先寫暫存、比對列數、再覆蓋」;lint 只有「不得違規」沒有「不得縮水」 | 就地改寫一律暫存檔 + 列數 / diff 比對後才覆蓋;**閘:`tools/lesson-lint.sh --min-rows N`(E15)**,audit 以 `git show HEAD:docs/lessons.tsv` 的列數為下限 → 帳本縮水必紅(負控:min-rows 5 對 3 列 → E15;帳本 L0048)|
 
 ## 打包/搬遷
 
@@ -210,7 +212,7 @@ Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也�
 
 | 症狀 | 根因 | 修法 |
 |---|---|---|
-| sweep 進度行寫 `python3 ab.py … \| head -1` → sweep 在某題後整批死、孤兒 vvp 永掛吃滿 CPU | `head -1` 拿到首行就退出 → ab.py 寫第二行吃 SIGPIPE 被殺 → **timeout 監管者(ab.py subprocess.run timeout)跟著消失**,verifier 裡的 vvp 變孤兒;進度管線的早退 = 殺監管者 | 長跑進度行**不得對帶 timeout 責任的行程用 head/grep 早退**:全輸出導 detail log,進度行由外層 shell 自印(鐵則 5 的 SIGPIPE 面在此的新變體:受害的不是產能端而是監管端)|
+| sweep 進度行寫 `python3 ab.py … \| head -1` → sweep 在某題後整批死、孤兒 vvp 永掛吃滿 CPU | `head -1` 拿到首行就退出 → ab.py 寫第二行吃 SIGPIPE 被殺 → **timeout 監管者(ab.py subprocess.run timeout)跟著消失**,verifier 裡的 vvp 變孤兒;進度管線的早退 = 殺監管者 | 長跑進度行**不得對帶 timeout 責任的行程用 head/grep 早退**:全輸出導 detail log,進度行由外層 shell 自印(鐵則 5 的 SIGPIPE 面在此的新變體:受害的不是產能端而是監管端)。**復發 +1(2026-12-22;帳本 L0047)**:`tools/eda-run.sh … \| head -2` → 啟動器印 2 行後 rc=141,但 tmux 其實已起、ledger 已寫(看起來像失敗)。升級為閘:`eda-run.sh` 在 tmux 啟動後 `trap '' PIPE` + 資訊行 `\|\| true`;負控 `tools/eda-run.sh x true \| head -0` 修前 rc=141 → 修後 rc=0 |
 | mac 上 `grep -E '\s'` 全空(bad config 白名單檢查放行一切)| BSD grep 的 ERE 不支援 `\s`(Linux GNU grep 支援)→ 同一 verifier 兩平台行為分歧 | POSIX 字元類 `[[:space:]]` 全庫通用;**驗證「拒收路徑」時要看它真的拒了**(bad fixture 煙囪)|
 | calib 函式 `mkdir sol-$2` 但檔案建在 `sol-$3` → solution 永遠空目錄、validity 全 FAIL | shell 變數錯位($2=label vs $3=dir)在 wrapper 層;錯誤呈現 = 離行為一層的 validity,真兇難一眼見 | 多參數 wrapper 的路徑變數單一來源化;`bash -x` 追函式級展開最快 |
 | klayout `./build.sh -without-qt` 全綠但**沒有 `klayout` 執行檔**(只有 libs/pymod/strm*)| 0.30.14 的 `src/klayout.pro` 把 `klayout_main` 關在 `!equals(HAVE_QT,"0")` 內;`.lydrc/.lylvs` 的 drc/lvs DSL 引擎也被 `HAVE_RUBY` 開關控 — **without-qt = 沒有 CLI 本體**,wheel 只有 python 模組 | CLI binary 要 **Qt 全建**(qmake 當 Makefile 產生器,即使 batch 用途)+ brew ruby(drc/lvs)+ libgit2(tlGit.h);`-noruby/-nolibgit2` 可關 |
@@ -285,7 +287,7 @@ Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也�
 | toolloop-3 第一次開跑同時派 4 題,開派 1 分鐘內 4 個全部 `[1302][Rate limit reached for requests]`(usage DB `error_type=rate_limited`),連主 session 的請求也被限 | provider 對子代理同時連線有上限;toolloop-2 的「並發 ≤ 4」在當時沒撞上是運氣(離峰)| 子代理**並發上限 2**;派前查近 30 分鐘 rate_limited 計數必須為 0;被限流的實驗作廢、清 `a1/`、不計(2026-12-19)|
 | 任務書寫「單次回覆寫檔 ≤ 150 行、不逐項展開推導」,前 4 題仍出 9 筆單回應 ≥ 5 萬 token、4 筆寫滿 128k(toolloop-3) | 提示側的「長度紀律」對生成階段沒有強制力 — 模型在生成中不會回頭看任務書;放寬預算(45 → 75 分)也沒帶來翻轉 | 生成側上限要由**平台 / runner 端**強制(單回應輸出上限、工具呼叫硬上限 = runner 包裝計數器),不要靠任務書;變因無效就中途記帳,不要為了「跑完」再燒數小時(2026-12-19 中止,樣本 6 題)|
 | 要在 cocotb(iverilog)模擬落 VCD 卻開不出來:`bind` 直接 syntax error;加了 dump 模組也「VCD info: dumping is suppressed」 | iverilog 13 **不支援 `bind`**;cocotb runner 關 `waves` 時 vvp 命令列尾帶 `-none` = vvp 內建 dump 全停,**連使用者模組的 `$dumpfile/$dumpvars` 一起停**;runner 的 `waves=True` 走 FST(純 stdlib 解不了)且傾印全樹 | dump 模組當**第二個 root**(`build_args=["-s","ab_dump"]` + 來源檔;runner 的 `-s <top>` 只選一棵樹,多一個 `-s` 就多一棵)、路徑經 `+ab_trace=` plusarg 傳入(sweep 逐跑各自落檔);PATH 前置一個濾掉 `-none` 的 `vvp` 包裝(`exec` 真 vvp);`$dumpvars(1, <top>)` 只傾頂層 = 埠 + 頂層內部訊號(CVDP 實測 1–32 KB、wall 差 < 0.1 s;`cocotb2.sh`)|
-| `die "…應含「$pat」"` 炸 `pat\xxx: unbound variable`(訊息亂碼、看不到是哪條) | bash 3.2 把緊接變數名的**多位元組字元**(`」`)吃進變數名 → 查無此變數;該 die 行平時不執行,只在斷言失敗時現形 = 最需要訊息的時候沒訊息 | 字串內變數後面緊接中文 / 全形標點一律寫 `${pat}`;既有 die 行遇到就順手改 |
+| `die "…應含「$pat」"` 炸 `pat\xxx: unbound variable`(訊息亂碼、看不到是哪條) | bash 3.2 把緊接變數名的**多位元組字元**(`」`)吃進變數名 → 查無此變數;該 die 行平時不執行,只在斷言失敗時現形 = 最需要訊息的時候沒訊息 | 字串內變數後面緊接中文 / 全形標點一律寫 `${pat}`;既有 die 行遇到就順手改。**verified-on: darwin(bash 3.2);Linux 容器 bash 5 不炸**。**復發 +1(2026-12-22)**:lesson-lint.sh selftest 的 `"「$desc」"` 首跑即炸 — 文字條目沒攔住,升級為閘:`tools/lesson-lint.sh --selftest`(audit;正控會走過該行,退回 `$desc」` 即紅;帳本 L0045→L0046)|
 | 改 selftest 的 heredoc 合成 log 後,一條既有斷言(交付檔編譯診斷行)無聲失效 | patch 的上下文行多帶一個前導空白 → 合成 log 的 `solution/x.sv:7: …` 變成有前導空白,行政策 `^(?:\S*/)?solution/` 不再匹配;heredoc 內**行首空白是資料的一部分** | 改 heredoc fixture 後 `git diff` 逐行看前導字元;合成 fixture 的關鍵行以 `grep -n '^solution/'` 之類錨住 |
 
 | runner 端 `sc` 包裝(toolloop 系列)的 `spice` 檢查**不含官方結構閘**:agent 對 analog-mux 自建 960 次 AC 掃描全過,交付 w=15/30/40µm(nf=1)一進 harness 即 `INVALID_NETLIST`(sky130 模型化範圍 w ≤ 7µm/finger),30 分白燒 | `sc` 的 spice 只跑 ngspice 量測;結構檢查(`w/nf` 模型化範圍、子電路埠、理想元件禁用)在 verifier 的 validity 面,`sc` 沒有對應入口;analog 題的公開 TB 跑法(passive/starter)也常不含結構閘 | runner 端修法:tl 系列 `sc` 範本的 spice 段先跑一次 `ab.py` 的結構檢查(或把 `check_netlist` 獨立成 `sc check`);任務書加「交付前結構檢查必過」;額度計數要含失敗的自檢(2026-12-20 toolloop-4)|
