@@ -43,6 +43,14 @@ Linux 容器端 `PHASES=proven`(預設全測序列 build → proven → verify �
 phase 收尾跑 `tools/verify-gates.sh check`(跑 verify 一次,動態 + 靜態逐列比對,兩平台 130/130)。
 `tools/plan-tests.sh` 的 `SMOKE=` 子集與 `docs/coverage.md` 覆蓋矩陣都從這張表衍生。
 
+**建置的暖 / 冷口徑(2026-12-23,SDL4)**:builder 有「已建即跳過」marker(`stage/share/eda/components.d/<name>`,
+指紋 = builder 腳本 + common.sh + tsv 列 + 來源 MANIFEST pin + patches + deps marker),暖重跑 = 秒級
+(darwin 實測 **5 s / 60 skip**,前值 1820 s);`tools/build.sh --force` / `FORCE=<csv>` 重編;`--bless` 只用於
+「stage 確由目前 builder / 來源建出」的暖採用。冷 = `tools/cold-build.sh`(只清組件建置目錄 + `_libs` + stage,
+不清 `_builds/` 的 ledger 與長跑 log;舊食譜 `rm -rf _builds` 會把帳本一起刪)。**任何非 ONLY 的
+`tools/build.sh` 一律經 `tools/eda-run.sh` 啟動**(marker 不全時它可能是 30 分鐘的冷建,不是秒級 — 2026-12-23
+前景誤判成背景 job,帳本 L0063);判準全測不開 FORCE / ccache。
+
 ## agent 硬則
 
 - **長跑一律掛 tmux**(`linux` 一個多小時、`local` 20–40 分):tmux 指令整段包 `bash -c '…'`

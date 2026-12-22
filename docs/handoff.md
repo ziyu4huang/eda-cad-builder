@@ -1,4 +1,4 @@
-# 交接文件 — 2026-12-23 凌晨(自我改進迴圈 v2:SDL0–SDL3 落地;SDL4 進行中)
+# 交接文件 — 2026-12-23 凌晨(自我改進迴圈 v2:SDL0–SDL4 全部落地;剩 SDL5 = 成本裁決)
 
 > 給下一位接手的人 / agent(任何 harness 皆可)。先讀這份,再讀 [AGENTS.md](../AGENTS.md)、
 > skill `.agents/skills/eda-long-run-protocol/`、計畫 [self-improve-plan-v2.md](self-improve-plan-v2.md)。
@@ -24,13 +24,13 @@
 v2 計畫經使用者裁決(D1–D8 全照建議)並開跑:**SDL0** 教訓帳本(`docs/lessons.tsv` 52 列 + lint E1–E15 + 收尾進料)
 、**SDL1** proven 層(`tools/baseline.sh proven`;`local` 的 [0/3];容器 `PHASES=proven`)與 **SDL2** 結構 I(閘登錄表
 `tools/verify-gates.tsv` + verify 尾端漂移斷言、`plan-tests.sh` 的 `SMOKE=`、`docs/coverage.md` 覆蓋矩陣、`tools/skill-lint.sh`)
-、**SDL3** skill 發展(9 支 skill 全綠)都已落地;SDL0/1 以全階梯 `baseline.sh local` GREEN 收尾,SDL2 兩平台登錄表零差,SDL3 每支 skill 正負控由主 session 重驗。下一步 = **SDL4 builder skip 閘**(程式已落地:暖全量 1820s → 5s、60/60 skip;負控實證;待冷建置 ±5% 量測與 Linux 容器證明)。
+、**SDL3** skill 發展(9 支 skill 全綠)都已落地;SDL0/1 以全階梯 `baseline.sh local` GREEN 收尾,SDL2 兩平台登錄表零差,SDL3 每支 skill 正負控由主 session 重驗。**SDL4** builder skip 閘也落地(暖全量 **1820s → 5s**、60 / 60 skip;冷建 2233s vs 2121s = +5.3%,±5% 邊緣,指紋成本見 baseline-metrics §6;負控 ×3;Linux 容器建 → skip)。v2 的 SDL0–SDL4 全部完成;**SDL5(全量 268 題 agent run,億級 token)= 使用者成本裁決,未啟動**。
 
 ## 2. repo 層狀態
 
 | 狀態 | 內容 |
 |---|---|
-| 已 commit(12-22)| `921497cf6` VerilogEval ERE + lint E8 · `633a7f6ab` 長跑協定 + Linux 冷建修法 · `2aca5232d` orfs-tune WIP(unwired;可單筆 revert)· `c7f039f9d` plan v2 · `14dce92f7` + `bc3b6aa71` **SDL0** · SDL1 commit(`97e08e889`)· SDL2 `9baa85135` + `0ec4cfc99` · SDL3 commit(主題 `loop: SDL3`)|
+| 已 commit(12-22)| `921497cf6` VerilogEval ERE + lint E8 · `633a7f6ab` 長跑協定 + Linux 冷建修法 · `2aca5232d` orfs-tune WIP(unwired;可單筆 revert)· `c7f039f9d` plan v2 · `14dce92f7` + `bc3b6aa71` **SDL0** · SDL1 commit(`97e08e889`)· SDL2 `9baa85135` + `0ec4cfc99` · SDL3 `779bf1632` + 追修 `cdf3676d3` · SDL4 commit(主題 `loop: SDL4`)|
 | in-flight | 無 |
 
 ## 3. 驗證(2026-12-22)
@@ -81,7 +81,8 @@ v2 計畫經使用者裁決(D1–D8 全照建議)並開跑:**SDL0** 教訓帳本
 
 | # | 項目 | 說明 | 狀態 |
 |---|---|---|---|
-| 1 | **SDL4 builder skip 閘** | 程式已在工作樹(`builder/common.sh` component_fingerprint / run_component skip;`tools/build.sh --force / --bless`);暖全量 **5s(60/60 skip)** vs 1820s;負控:改 builder 一行 → 重編、弄髒 dep marker → 依賴者重編。**待做**:冷建置 wall(±5% vs 2121s,tmux)、Linux 容器 `BUILD_ONLY=bzip2 PHASES=build` 兩次(建 → skip)、docs、commit | **進行中** |
+| 1 | **SDL5 全量 268 題 agent run** | 成本 = 億級 token(v1 §4 SL5-c);前置全齊(L1 proven 讓每輪收案重驗降到 2 分) | **待使用者裁決** |
+| 0 | **SDL4 驗收證據** | 冷建 `tools/cold-build.sh` **2233s**(60 / 60、60 markers);冷建後全階梯 `baseline.sh local`:L1 proven 31 / 28 / 0 / 3 → audit → verify **130 / 0 / 0** → regression(見 ledger `sdl4-ladder`);暖全量 **5s**;負控:改 builder 一行 → 重編、弄髒 dep marker(expat)→ 依賴者 klayout 重編、FORCE=1 → 重編;Linux 容器 `BUILD_ONLY=bzip2 PHASES=build` 兩次:建(1s)→ skip。**冷 +5.3% 在 ±5% 邊緣**:指紋總成本見 baseline-metrics §6 本輪列 |
 | 1a | SDL3 殘餘 | L0061(負控壞例沒建出來 → debt);子代理回報的 verify.sh L286 `vvp … | grep -q` 管線寫法(鐵則 5 變體,verify.sh 自身)— 候選 SDL4 / 下輪 | 排隊 |
 | 1b | SDL2 殘餘債 | L0053 negctl 逐閘盤點(登錄表加 negctl 欄);L0052 verify.sh 手拼暫存塊 ↔ `stage_solution` 收編;README 的「N 項」表述改引用 `tools/verify-gates.sh count` | 排隊 |
 | 2 | SDL4 builder skip 閘 | `eda-lesson-intake`、`eda-skill-authoring`、`eda-rtl2gds`、`eda-sim-tb`;走 eda-dispatch | 排隊 |

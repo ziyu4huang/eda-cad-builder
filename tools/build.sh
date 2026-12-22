@@ -11,6 +11,10 @@
 #   tools/build.sh --list-sources       # 印閉包需要的 vendor/src 來源(partial clone sparse 食譜;
 #                                       #  GROUP=/STAGE= 由環境給定,未給 = 全量)
 #   tools/build.sh --check              # 校驗 components.tsv(唯一性/builder 對應/deps 已定義/
+#   tools/build.sh --force              # 同 FORCE=1:忽略「已建即跳過」marker,全部重編
+#                                       # (FORCE=<csv> 只重編指定組件;marker = stage/share/eda/components.d/<name>,
+#                                       #  指紋 = builder 腳本 + common.sh + tsv 列 + 來源 MANIFEST pin + patches + deps marker)
+#   tools/build.sh --bless              # 為 stage 裡已建的組件補寫指紋 marker(不建置;暖採用既有樹用)
 #                                       #  來源 ∈ MANIFEST/unit 合法)
 # 建置成功標記:$STAGE_ROOT/share/eda/components(部分建置檢查用;全建模式先清空)
 # 相容性:macOS bash 3.2(無 declare -A / mapfile;關聯查表用平行陣列 + 線性查找)
@@ -213,7 +217,20 @@ elif [ -n "${GROUP:-}" ] || [ -n "${STAGE:-}" ]; then
     [ -n "${GROUP:-}" ] && [ -n "${STAGE:-}" ] && die "GROUP 與 STAGE 互斥"
 fi
 
+cmd_bless() { # 為已建好的 stage 補 marker(不動任何產物)— 前提:此 stage 確由目前 builder / 來源建出
+    local m="$STAGE_ROOT/share/eda/components" n=0 c
+    [ -f "$m" ] || die "--bless:stage 沒有組件名 marker($m)— 先全量建置"
+    mkdir -p "$STAGE_ROOT/share/eda/components.d"
+    while read -r c; do
+        [ -n "$c" ] || continue
+        [ -f "$REPO_ROOT/builder/$c.sh" ] || continue
+        component_fingerprint "$c" > "$STAGE_ROOT/share/eda/components.d/$c"; n=$((n+1))
+    done < "$m"
+    log "--bless:為 $n 個已建組件寫入指紋 marker(假設 stage 由目前 builder / 來源建出;不是的話 FORCE=1 或冷建置)"
+}
+
 case "${1:-}" in
+    --force)   FORCE=1; export FORCE; shift; [ -z "${1:-}" ] || die "--force 不可與其他旗標併用" ;;
     --list)
         if [ "$mode" = group ]; then
             if [ -n "${GROUP:-}" ]; then closure_of "$GROUP"; else stage_rows "$STAGE"; fi
@@ -224,8 +241,9 @@ case "${1:-}" in
     --list-sources) cmd_list_sources; exit 0 ;;
     --check) cmd_check; exit $? ;;
     --check-units) cmd_check_units; exit $? ;;
+    --bless)   cmd_bless; exit $? ;;
     "") : ;;
-    *) die "用法: tools/build.sh [--list|--list-sources|--check|--check-units];選擇:ONLY=/START=/GROUP=/STAGE=" ;;
+    *) die "用法: tools/build.sh [--force|--list|--list-sources|--check|--check-units|--bless];選擇:ONLY=/START=/GROUP=/STAGE=" ;;
 esac
 
 log "oss-eda-suite builder: arch=$ARCH  nproc=$NPROC"

@@ -53,6 +53,11 @@ tools/build.sh                     # 全量離線建置 → output/stage
 # GROUP=<g1,g2> / STAGE=<stage>    # 選擇性建置(群組閉包 / 階段前綴;單一真相表 =
 #                                  # builder/components.tsv;與 ONLY/START 互斥)
 # tools/build.sh --list / --check / --list-sources   # 乾跑 / 校驗 / 來源食譜
+# tools/build.sh --force              # 忽略「已建即跳過」marker 全部重編(FORCE=<csv> 指定組件)
+# tools/build.sh --bless              # 為已建 stage 補指紋 marker(暖採用;前提 stage 確由目前來源建出)
+#                                   # marker = stage/share/eda/components.d/<name>:builder 腳本 + common.sh + tsv 列
+#                                   # + 來源 MANIFEST pin + patches + deps marker 皆未變 → 暖重跑秒級(2026-12-23:5s / 60 skip)
+tools/cold-build.sh               # 冷建置量測:只清組件建置目錄 + _libs + stage(不清 _builds 的 ledger / log)→ 印 COLD_WALL_SECS
 tools/verify.sh                    # 煙囪驗證(全綠 = 建置可信;閘數 = tools/verify-gates.sh count,現 130)
 tools/xls2gds.sh                   # MVP:XLS DSLX spec → GDS 全鏈(mac16)
 tools/regression.sh                # 上游回歸 → docs/regression-baseline-<os>-<arch>.md(自動重產)

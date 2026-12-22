@@ -47,13 +47,59 @@ log()  { printf '\033[32m==> \033[0m%s\n' "$*"; }
 step() { printf '\033[34m -> \033[0m%s\n' "$*"; }
 die()  { printf '\033[31m==> ERROR: \033[0m%s\n' "$*" >&2; exit 1; }
 
-# 組件建置:每組件乾淨的 BUILD_DIR,install 直接落到 STAGE_ROOT(DESTDIR 模式,
-# INSTALL_PREFIX=/ 即套件根)。工具鏈 PATH 前置 _toolchain。
+# --- 已建即跳過(SDL4;docs/self-improve-plan-v2.md)--------------------------------------
+# marker = $STAGE_ROOT/share/eda/components.d/<name>,內容 = 指紋。指紋相同 = 上次成功建置以來
+# builder/<name>.sh、builder/common.sh、components.tsv 的該列、來源的 MANIFEST pin、patches/<name>/、
+# 以及所有 deps 的 marker 都沒變 → 跳過(暖重跑從「全量重編」變成「秒級」)。
+# * 來源身分用 vendor/MANIFEST.txt 的該行(vendor.sh 抓取時寫入)— 容器內無 git,不用 git 物件;
+#   手改 vendor/src 卻不更新 MANIFEST = 指紋不變 → 這種情況用 FORCE(契約:vendor 只經 vendor.sh 改)。
+# * FORCE=1(全部)/ FORCE=<csv>(指定)/ tools/build.sh --force 一律重編。
+# * 負控(2026-12-22):ONLY=bzip2 建一次 → 再跑 = [skip];對 builder/bzip2.sh 加一行註解 → 再跑必重編。
+component_fingerprint() { # <name> → 一行指紋
+    local name="$1" row srcs deps d s fp=""
+    row="$(awk -F'\t' -v n="$name" '!/^#/ && $1==n {print $4 "\t" $5; exit}' "$REPO_ROOT/builder/components.tsv")"
+    srcs="${row%%$'\t'*}"; deps="${row#*$'\t'}"
+    [ "$srcs" = "-" ] && srcs=""
+    [ "$deps" = "-" ] && deps=""
+    fp="script=$(shasum -a 256 "$REPO_ROOT/builder/$name.sh" | cut -c1-16)"
+    fp="$fp common=$(shasum -a 256 "$REPO_ROOT/builder/common.sh" | cut -c1-16)"
+    fp="$fp row=$(printf '%s' "$row" | shasum -a 256 | cut -c1-16)"
+    # 每個子雜湊都容錯(2026-12-22 --bless 首跑實證:在 build.sh 的 set -e + pipefail 下,
+    # MANIFEST 查不到 / dep marker 還不存在 / 沒有 patches 的任一個 rc≠0 都讓指紋函式無聲死亡):
+    # 缺件 = 以 "none" 入指紋(之後出現即改變指紋 → 重編),不讓指紋函式成為建置的失敗點。
+    local IFS=,
+    for s in $srcs; do
+        fp="$fp src:$s=$({ grep -E "^$s[[:space:]]" "$REPO_ROOT/vendor/MANIFEST.txt" 2>/dev/null || echo none; } | shasum -a 256 | cut -c1-16)"
+    done
+    unset IFS
+    fp="$fp patches=$({ cat "$REPO_ROOT"/patches/$name/*.patch 2>/dev/null || true; } | shasum -a 256 | cut -c1-16)"
+    local IFS=,
+    for d in $deps; do
+        fp="$fp dep:$d=$({ cat "$STAGE_ROOT/share/eda/components.d/$d" 2>/dev/null || echo none; } | shasum -a 256 | cut -c1-16)"
+    done
+    unset IFS
+    printf '%s\n' "$fp"
+}
+
+component_forced() { # <name> → 0 = 要重編
+    case ",${FORCE:-0}," in *",$1,"*) return 0 ;; esac
+    [ "${FORCE:-0}" = "1" ]
+}
+
 run_component() {
     local name="$1"
     local script="$REPO_ROOT/builder/${name}.sh"
     [ -f "$script" ] || die "builder/${name}.sh 不存在"
     local build_dir="$BUILDS_ROOT/$name"
+    local marker="$STAGE_ROOT/share/eda/components.d/$name" fp
+    mkdir -p "$STAGE_ROOT/share/eda/components.d"
+    if ! component_forced "$name" && [ -f "$marker" ]; then
+        fp="$(component_fingerprint "$name")"
+        if [ "$(cat "$marker")" = "$fp" ]; then
+            step "[skip] $name(指紋相同:builder / common.sh / tsv 列 / 來源 pin / patches / deps 未變;FORCE=1 重編)"
+            return 0
+        fi
+    fi
     rm -rf "$build_dir"; mkdir -p "$build_dir" "$STAGE_ROOT"
     log "[build] $name (log: _builds/$name.log)"
     # 不用 `( ... ) || { die }`:|| 左側語境會禁用 errexit(bash 規範 —
@@ -85,6 +131,7 @@ run_component() {
         tail -40 "$BUILDS_ROOT/$name.log" >&2
         die "component '$name' 建置失敗(${elapsed}s;詳見 _builds/$name.log)"
     fi
+    component_fingerprint "$name" > "$marker"
     step "$name 完成 (${elapsed}s)"
 }
 
