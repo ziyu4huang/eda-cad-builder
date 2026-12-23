@@ -30,7 +30,10 @@ echo "== in-flight workdirs (no DONE, no terminal row) =="
 for d in _builds/sdl5/*/a*/; do
     t=$(basename "$(dirname "$d")"); a=$(basename "$d")
     [ -f "$d/DONE" ] && continue
-    grep -qE "^$t	$a	([0-9]|ratelimit|transport-fail)" "$LED" && continue
+    # 只看該題該次的「最後一列」(2026-12-23 實踩:重派一個有舊 transport-fail 列的題,它永遠不出現在在飛清單):
+    # 最後一列 = 無 / redispatch(派工記帳)/ stall(註記)→ 在飛;數字 rc / ratelimit / transport-fail → 已終端。
+    last=$(awk -F'\t' -v t="$t" -v a="$a" '$1==t && $2==a {l=$3} END{print l}' "$LED")
+    case "$last" in ''|redispatch|stall) ;; *) continue ;; esac
     bm=$(stat -f '%Sm' -t '%m-%d %H:%M' "$d/BRIEF.md" 2>/dev/null || echo "")
     if awk -F'\t' -v t="$t" -v bm="$bm" '$3==t && $2>=bm{f=1} END{exit !f}' _builds/sdl5/waves.tsv 2>/dev/null; then st=dispatched; else st="STAGED(not dispatched)"; fi
     nf=$(find "$d/solution" -type f 2>/dev/null | wc -l | tr -d ' ')
@@ -41,11 +44,13 @@ for d in _builds/sdl5/*/a*/; do
     idle=$([ -n "$last" ] && echo $(( ( $(date +%s) - last ) / 60 )) || echo "-")
     echo "  $t/$a $st solution_files=$nf agent_wrote=$nw selfchecks=$sc idle_min=$idle"
 done
-echo "== next ${1:-3} to dispatch (no PASS yet; [staged] = 工作目錄已備好; dead = 傳輸 / 429 死亡次數) =="
-awk -F'\t' '$4=="PASS"{print $1}' "$LED" | sort -u > /tmp/sdl5-done.txt
-grep -vxFxf /tmp/sdl5-done.txt "$TASKS" | head -n "${1:-3}" | while read -r t; do
+# 下一批 a1 候選 = 沒有 PASS、沒有 FAIL(FAIL 走第二輪 a2,不重派 a1)、目前不在飛(最後一列不是 redispatch / stall)
+awk -F'\t' '$4=="PASS"{p[$1]=1} $4=="FAIL"{f[$1]=1} $2=="a1"{last[$1]=$3} END{while((getline t < "/dev/stdin")>0) if(!(t in p) && !(t in f) && !(last[t]=="redispatch"||last[t]=="stall")) print t}' "$LED" < "$TASKS" > /tmp/sdl5-next.txt
+echo "== next ${1:-3} to dispatch, a1 (no PASS / no FAIL / not in flight; $(wc -l < /tmp/sdl5-next.txt | tr -d ' ') left; [staged] = 工作目錄已備好; dead = 傳輸 / 429 死亡次數) =="
+head -n "${1:-3}" /tmp/sdl5-next.txt | while read -r t; do
     bm=$(stat -f '%Sm' -t '%m-%d %H:%M' "_builds/sdl5/$t/a1/BRIEF.md" 2>/dev/null || echo "")
     if [ -n "$bm" ] && ! awk -F'\t' -v t="$t" -v bm="$bm" '$3==t && $2>=bm{f=1} END{exit !f}' _builds/sdl5/waves.tsv 2>/dev/null; then s=staged
-    else s="dead=$(awk -F'\t' -v t="$t" '$1==t && ($3=="ratelimit"||$3=="transport-fail")' "$LED" | wc -l | tr -d ' ') fail=$(awk -F'\t' -v t="$t" '$1==t && $4=="FAIL"' "$LED" | wc -l | tr -d ' ')"; fi
+    else s="dead=$(awk -F'\t' -v t="$t" '$1==t && ($3=="ratelimit"||$3=="transport-fail")' "$LED" | wc -l | tr -d ' ')"; fi
     echo "  $t [$s]"
 done
+echo "== FAIL awaiting round 2 (a2, with feedback.md): $(awk -F'\t' '$4=="FAIL"{print $1}' "$LED" | sort -u | while read -r t; do [ -f "_builds/sdl5/$t/a1/feedback.md" ] && echo "$t"; done | wc -l | tr -d ' ') =="
