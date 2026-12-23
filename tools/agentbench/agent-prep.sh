@@ -33,6 +33,9 @@ cat > "$W/BRIEF.md" <<BRIEF
 - **只准寫入 $W/**(solution/、DONE、自己的草稿)。不得修改 repo 任何其他檔案;不得 git add/commit/stash/checkout。
 - **不得讀取 $PACK/ 目錄本身(尤其 private/)、也不得讀取任何 tools/agentbench/taskpack/ 下的目錄**;
   你唯一需要的題目資訊都在 ./public/。不得 ls / find / grep 該目錄。
+- **不得使用網路(web_search / web_fetch / curl / wget)**:本測驗是 public-only — 這題的上游資料集(含參考解與隱藏 TB)
+  在公開網路上就查得到,搜尋結果本身就算越界;./public/ 與 stage 裡的工具是你唯一的資訊與回饋來源
+  (2026-12-23 w12 有一個 agent 自報搜尋過一次,自 w13 起列為硬性規則)。
 - 不得刪除或改動 output/、_libs/、_toolchain/、_builds/ 下不屬於你的東西。
 - 預算:自檢呼叫 ≤ 20 次;總工作時間 ≤ 25 分鐘;到期就交付現狀並寫 DONE(寧可交付半成品也不要空手)。
 
