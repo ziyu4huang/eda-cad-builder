@@ -44,10 +44,13 @@ iverilog / yosys / verilator / python(=\$STAGE_ROOT/bin/python3)都在 stage 裡
 
 ## 自檢(唯一合法的回饋通道;逐字執行,不要改參數)
 \`\`\`bash
+# 第一次(只編譯 / lint / 面積):
 bash -c 'source builder/common.sh; export PATH="\$STAGE_ROOT/bin:\$PATH"; python3 tools/agentbench/ab.py selfcheck "$PACK" "$W/solution" --log "$W/selfcheck.jsonl"'
+# 寫好自己的 TB 後(放 ./tb/,不要放 solution/),加上 --tb 才會跑模擬:
+bash -c 'source builder/common.sh; export PATH="\$STAGE_ROOT/bin:\$PATH"; python3 tools/agentbench/ab.py selfcheck "$PACK" "$W/solution" --log "$W/selfcheck.jsonl" --tb "$W/tb/tb_$TOP.sv"'
 \`\`\`
-它會編譯 / lint / 綜合面積 / 用你自己的 TB 模擬(可放 ./solution/tb_*.v 或 ./tb/)並回報;**永遠不會跑隱藏 TB**。
-你可以自己寫 TB 驗證規格(放在 ./solution/ 外的 ./tb/ 也行);注意自寫 TB 驗的是你對規格的讀法,不是判準。
+它會編譯 / lint / 綜合面積 /(有 --tb 時)用你自己的 TB 模擬並回報;**永遠不會跑隱藏 TB**。
+自寫 TB 放 ./tb/(solution/ 只放交付檔);注意自寫 TB 驗的是你對規格的讀法,不是判準。
 判定成敗一律「輸出寫檔再 grep」,不要 \`cmd | head\`。
 
 ## 規格讀法提醒
