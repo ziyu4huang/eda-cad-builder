@@ -708,13 +708,14 @@ work 檔 mtime vs 最終 verify 時間)**:
 | w6 | 12-23 13:13 | 1 / 1 | 1(Attenuator_0001)| 0 | 0(stall 註記:零落檔,**2h07m 後甦醒並交付**)| concurrency-1 探針;「慢 ≠ 死」的直接證據 |
 | w7 | 12-23 14:53–15:54 | 12 / 12 | **10**(CLA_0001 / 0005、FIR_0001 / 0003、IIR_0019、GFCM_0001 / 0003、MSHR_0008、String_to_ASCII、Muller_C)| **2**(tb-fail:MSHR_0001、Serial_Line_Converter_0001)| **0** | 逐題 1–3 並發連派;provider 這段完全健康 |
 | w8 | 12-23 15:49–16:01 | 3 / 0 | — | — | **3 × QUOTA/429(16:02 同時)** | Serial_Line_Converter_0011(3 次自檢、solution + tb 已落盤)、adc_data_rotate_0001(1 次自檢)、aes_key_expansion_0001(零落檔);無 DONE 不可收案 → **停派** |
-| w9 | 12-23 19:17–19:24 | 4 / 1 | 0 | 1(tb-fail:ahb_clk_counter_0001)| 0 | 停派 3h15m 後的單題探針 5.7 分交付(3 次自檢)→ provider 恢復,隨即補派 3 題(14:53 後 w7 的模式重現);ahb_clk_counter 敗在「overflow 後 STOP/START 要從 0 重數」的未定義行為 |
-| w10 | 12-23 19:37–19:43 | 3 / 3 | 2(apb_dsp_unit_0001、adc_data_rotate_0001)| 1(tb-fail:apb_dsp_op_0002,隱藏 TB 15 測 14 過)| 0 | 槽位一空即補派(不再等整波);QUOTA 中斷的 adc_data_rotate 重派即過 |
-| w11 | 12-23 19:47–19:50 | 3 / 3 | 2(aes_key_expansion_0001、alphablending_0003)| 1(tb-fail:Serial_Line_Converter_0011)| 0 | 每題 9–12 分交付;alphablending 自報 33 分(超出 25 分預算 → 預算是軟規則,帳本註記);aes 的 strict LEAK ×3 = 契約 top 名誤報(L0071),改 `--strict-no-public` 重驗 clean |
+| w9 | 12-23 19:17–19:24 | 4 / 4 | 2(apb_dsp_unit_0001、alphablending_0003)| 2(tb-fail:ahb_clk_counter_0001「overflow 後 STOP/START 要從 0 重數」、apb_dsp_op_0002 隱藏 TB 15 測 14 過)| 0 | 停派 3h15m 後的單題探針 5.7 分交付(3 次自檢)→ provider 恢復,隨即補派 3 題(w7 的模式重現)|
+| w10 | 12-23 19:37–19:47 | 3 / 3 | 2(aes_key_expansion_0001、adc_data_rotate_0001)| 1(tb-fail:Serial_Line_Converter_0011)| 0 | 槽位一空即補派(不再等整波);QUOTA 中斷的三題重派全交付;aes 的 strict LEAK ×3 = 契約 top 名誤報(L0071),改 `--strict-no-public` 重驗 clean |
+| w11 | 12-23 19:48–19:49 | 3 / 3 | 1(apb_history_shift_register_0001)| 2(tb-fail:apb_gpio_0001、apb_gpio_0005)| 0 | APB 家族暫存器語義歧義開始集中失分(int_state 可清 / 極性 / 方向暫存器);agent 自報 33 分(超出 25 分預算 → 預算是軟規則,帳本註記)|
+| w12 | 12-23 19:54–20:29 | 9 / 6 | 3(16qam_mapper_0006 第 5 次、8x3_priority_encoder_0013、apg_0003)| 3(tb-fail:decoder_0011、encoder_0009、apg_0015)| **0** | 先清「重複死亡」題:5 題重派 **5/5 交付**(4 次死的 16qam_0006 一跑即 PASS)→ 中午的死亡是 provider 侧事件,不是題目性質;槽位一空即補派;3 題在飛 |
 
-**累計(截至 2026-12-23 19:55)**:已收案 26 題 = PASS **21** / FAIL **5**(皆 tb-fail,各帶 `feedback.md`,待第二輪);
-派工 44 次(429/QUOTA 6、TRANSPORT 9;stall 2 為同一 agent 的註記列,不另計);LEAK 0(strict 誤報 1 件已查清 = 契約 top 名,L0071);
-harness-error 0;repo 越界 0;**19:17 重啟後 10 派 10 交付、零死亡**(w7 14:53–15:54 亦 12 派 12 過)。
+**累計(截至 2026-12-23 20:30)**:已收案 35 題 = PASS **25** / FAIL **10**(皆 tb-fail,各帶 `feedback.md`,待第二輪);
+派工 53 次(429/QUOTA 6、TRANSPORT 9;stall 2 為同一 agent 的註記列,不另計);LEAK 0(strict 誤報 1 件已查清 = 契約 top 名,L0071);
+harness-error 0;repo 越界 0;**19:17 重啟後 19 派 19 交付、零死亡**(w7 14:53–15:54 亦 12 派 12 過)。
 尚無 PASS 列的題:16qam_mapper_0006(4 死)、64b66b_decoder_0011(3 死)、64b66b_encoder_0009(2 死)、
 64b66b_encoder_0022、8x3_priority_encoder_0013、Serial_Line_Converter_0011、adc_data_rotate_0001、aes_key_expansion_0001。
 
