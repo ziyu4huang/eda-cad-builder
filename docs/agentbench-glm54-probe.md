@@ -673,3 +673,42 @@ work 檔 mtime vs 最終 verify 時間)**:
 - 迴圈產生的固化物:`dsh-plugins/eda-agent-tools/`(commit a7f8ba2fe)、pitfalls ×2
   (commits b3ab51b56、3e51a5063)、tl4 設定 bundle `dsh-plugins/tl4-llm-config/`
   (實驗後移除安裝、保留源)。
+
+## 13. SDL5 全量 268 題 agent run(2026-12-23 起;執行中;`comparable: no`)
+
+> **一句話**:使用者裁決「just do it」後,第一次對 CVDP 全量 268 題做 agent run。runner = DSH 子代理
+> (本 harness),每題只看 `public/`,交付進隔離工作目錄,主 session 以 `ab.py verify` 收案並對每個交付做
+> strict 洩漏稽核。狀態活在檔案:`_builds/sdl5/ledger.tsv`(逐嘗試)、`_builds/sdl5/tasks.txt`、
+> `tools/agentbench/sdl5-status.sh`(聚合 / 在飛 / 收案掃描)。**本節分數與 §8–§12 的 14 / 63 題樣本面
+> 協定不同(工具、任務書、並發、平台皆不同),不可直接比較。**
+
+### 13.1 協定(分數標籤 `sdl5 / public-only / selfcheck / 1 輪`)
+
+- 派工:`tools/agentbench/agent-prep.sh <pack> _builds/sdl5/<task>/a1` → 只複製 `public/` + `BRIEF.md`
+  (契約:top / dut 由 task.yaml 推;統一 timescale;**只准寫工作目錄、禁讀 pack 與 taskpack/、禁 git**;
+  ≤ 20 次自檢、≤ 25 分;先落盤再完美;DONE 三行)。自檢 = `ab.py selfcheck`(compile / lint / 面積;
+  `--kind sim --tb <自備 TB>` 才跑模擬 — 第一版任務書漏了 `--kind sim`,wave 1–2 的 agent 只拿到 compile 回饋)。
+- 收案(`tools/agentbench/agent-collect.sh`):`ab.py verify` → overall / class;**strict 洩漏稽核**
+  (`ab.py check --strict --roots <pack> --targets <workdir>/solution`);FAIL 時產 `feedback.md`(assert 級、帶失敗情境)
+  供第二輪;帳本一行(task / attempt / verify_rc / verdict / class / leak / done / secs)。
+- 並發:harness 上限 6;**實測 provider 在 4–6 並發即回 429**(wave 1:6 → 2 個 429;wave 2:4 在飛 → 1 個 429),
+  之後固定 ≤ 3。長考:**stall ≠ 死亡**(16qam_0001 零落檔 50 分後甦醒並 PASS);零落檔的 TRANSPORT 死亡
+  (3 件)全發生在「沒有早期落檔」的 agent 上 → 任務書改為「5 分鐘內先寫出可編譯第一版」。
+- 第二輪(a2):只在 FAIL 且有 `feedback.md` 時派;本輪先跑完 a1 全量再決定。
+
+### 13.2 逐波帳(wave → 题數 / 結果;持续更新)
+
+| wave | 日期 | 題數(派 / 收案) | PASS | FAIL(class) | 失效(ratelimit / transport / stall) | 備註 |
+|---|---|---|---|---|---|---|
+| w1 | 12-23 08:28 | 6 / 3 | 3(decoder_0001、encoder_0001、16qam_0001)| 0 | 2 × 429;1 × TRANSPORT(decoder_0011);16qam_0001 零落檔 50 分後甦醒 PASS | 任務書漏 `--kind sim`(agent 只拿到 compile) |
+| w2 | 12-23 09:38 | 3 / 1 | 1(encoder_0005)| 0 | 1 × 429(encoder_0009);1 × TRANSPORT(encoder_0022) | encoder_0005 自行查出需 `--kind sim` → 任務書修 |
+| w3 | 12-23 09:56 | 3 / 1 | 1(Brent_Kung_0001)| 0 | 16qam_0006 重派 TRANSPORT(77 分零落檔);decoder_0011 重派在飛 | |
+| w4 | 12-23 11:40 | 2 / — | — | — | — | 16qam_0006(第 3 次)、encoder_0009(第 2 次);任務書加「5 分內先落檔」 |
+
+TALLY_PLACEHOLDER
+
+### 13.3 判讀(隨波次更新)
+
+- 量測管線:每個收案 = `ab.py verify` 對固定落盤交付 → 同交付重驗零差(收案時即為第二次量測;全量結束再對全數交付重驗一次)。
+- 洩漏:strict 稽核(連檔名 stem 都算)對每個交付 → 目前 0 LEAK。
+- harness-error:目前 0。
