@@ -46,10 +46,11 @@ iverilog / yosys / verilator / python(=\$STAGE_ROOT/bin/python3)都在 stage 裡
 \`\`\`bash
 # 第一次(只編譯 / lint / 面積):
 bash -c 'source builder/common.sh; export PATH="\$STAGE_ROOT/bin:\$PATH"; python3 tools/agentbench/ab.py selfcheck "$PACK" "$W/solution" --log "$W/selfcheck.jsonl"'
-# 寫好自己的 TB 後(放 ./tb/,不要放 solution/),加上 --tb 才會跑模擬:
-bash -c 'source builder/common.sh; export PATH="\$STAGE_ROOT/bin:\$PATH"; python3 tools/agentbench/ab.py selfcheck "$PACK" "$W/solution" --log "$W/selfcheck.jsonl" --tb "$W/tb/tb_$TOP.sv"'
+# 寫好自己的 TB 後(放 ./tb/,不要放 solution/),要同時給 --kind sim 與 --tb 才會跑模擬
+# (--tb 只給路徑;沒有 --kind sim 時只跑該題預設的 kind,通常是 compile 而已):
+bash -c 'source builder/common.sh; export PATH="\$STAGE_ROOT/bin:\$PATH"; python3 tools/agentbench/ab.py selfcheck "$PACK" "$W/solution" --log "$W/selfcheck.jsonl" --kind sim --tb "$W/tb/tb_$TOP.sv"'
 \`\`\`
-它會編譯 / lint / 綜合面積 /(有 --tb 時)用你自己的 TB 模擬並回報;**永遠不會跑隱藏 TB**。
+第一道 = 編譯 / lint / 綜合面積(該題有的才跑);第二道 = 用你自己的 TB 模擬;**永遠不會跑隱藏 TB**。
 自寫 TB 放 ./tb/(solution/ 只放交付檔);注意自寫 TB 驗的是你對規格的讀法,不是判準。
 判定成敗一律「輸出寫檔再 grep」,不要 \`cmd | head\`。
 
