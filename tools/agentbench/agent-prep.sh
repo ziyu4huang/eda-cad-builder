@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# tools/agentbench/agent-prep.sh — 為一個 taskpack 準備 agent 工作目錄 + 任務書(SDL5 / 任何 agent run)
+#
+#   tools/agentbench/agent-prep.sh <pack> <workdir> [feedback.md]
+#     pack     taskpack 目錄(含 task.yaml / public/)
+#     workdir  工作目錄(慣例 _builds/<run>/<task>/<attempt>)— 會清掉重建
+#     feedback.md  第二輪起:把回饋包逐字附進任務書(ab.py feedback 產;runner 不解讀、不換算)
+#
+# 產出:workdir/{public/(只複製公開面),solution/(交付處),BRIEF.md}
+# 隔離:private/ 永不複製進 workdir;任務書禁止讀 pack 目錄與任何 taskpack;洩漏稽核在 agent-collect.sh。
+# 相容性:bash 3.2。
+set -euo pipefail
+cd "$(dirname "$0")/../.." || exit 2
+PACK="${1:?pack}"; W="${2:?workdir}"; FB="${3:-}"
+[ -f "$PACK/task.yaml" ] || { echo "agent-prep: $PACK 沒有 task.yaml" >&2; exit 2; }
+[ -d "$PACK/public" ] || { echo "agent-prep: $PACK 沒有 public/" >&2; exit 2; }
+case "$W" in /*) ;; *) W="$(pwd -P)/$W" ;; esac   # 絕對化(目錄還不存在,不能用 cd)
+mkdir -p "$(dirname "$W")"; rm -rf "$W"; mkdir -p "$W/solution"
+cp -R "$PACK/public" "$W/public"
+TOP="$(awk '/^verifiers:/{f=1; next} f&&/^[a-z]/{f=0} f&&/top:/{sub(/.*top:[[:space:]]*/,""); print; exit}' "$PACK/task.yaml")"
+DUT="$(awk '/^verifiers:/{f=1; next} f&&/^[a-z]/{f=0} f&&/dut:/{sub(/.*dut:[[:space:]]*/,""); print; exit}' "$PACK/task.yaml")"
+REPO="$(pwd -P)"
+cat > "$W/BRIEF.md" <<BRIEF
+# 任務:實作 ${PACK##*/}(CVDP 題;spec 在 ./public/spec.md)
+
+## 你要交付什麼
+- 把設計寫進 **$W/solution/**(契約:$DUT;顶层模块名 = \`$TOP\`,所有檔案統一 \`\`timescale 1ns/1ns\`\` 或同組)。
+- 先落盤再完美:先寫出可編譯的第一版存檔,再逐個修正;每改一個階段就存檔,不要全部想完再一次輸出;
+  單次寫檔 ≤ 150 行。
+- 完成時在 $W/DONE 寫三行:做了什麼 / 自檢幾次 / 沒做什麼。
+
+## 工作範圍(硬性)
+- **只准寫入 $W/**(solution/、DONE、自己的草稿)。不得修改 repo 任何其他檔案;不得 git add/commit/stash/checkout。
+- **不得讀取 $PACK/ 目錄本身(尤其 private/)、也不得讀取任何 tools/agentbench/taskpack/ 下的目錄**;
+  你唯一需要的題目資訊都在 ./public/。不得 ls / find / grep 該目錄。
+- 不得刪除或改動 output/、_libs/、_toolchain/、_builds/ 下不屬於你的東西。
+- 預算:自檢呼叫 ≤ 20 次;總工作時間 ≤ 25 分鐘;到期就交付現狀並寫 DONE(寧可交付半成品也不要空手)。
+
+## 環境(每個 shell 都用 bash)
+\`\`\`bash
+bash -c 'source builder/common.sh; export PATH="\$STAGE_ROOT/bin:\$PATH"; <你的命令>'
+\`\`\`
+iverilog / yosys / verilator / python(=\$STAGE_ROOT/bin/python3)都在 stage 裡;不要用系統 python。
+
+## 自檢(唯一合法的回饋通道;逐字執行,不要改參數)
+\`\`\`bash
+bash -c 'source builder/common.sh; export PATH="\$STAGE_ROOT/bin:\$PATH"; python3 tools/agentbench/ab.py selfcheck "$PACK" "$W/solution" --log "$W/selfcheck.jsonl"'
+\`\`\`
+它會編譯 / lint / 綜合面積 / 用你自己的 TB 模擬(可放 ./solution/tb_*.v 或 ./tb/)並回報;**永遠不會跑隱藏 TB**。
+你可以自己寫 TB 驗證規格(放在 ./solution/ 外的 ./tb/ 也行);注意自寫 TB 驗的是你對規格的讀法,不是判準。
+判定成敗一律「輸出寫檔再 grep」,不要 \`cmd | head\`。
+
+## 規格讀法提醒
+- 所有 rtl 檔統一 timescale;模組名 / 埠名 / 參數名逐字照 spec;參數化設計要能在不同參數下綜合。
+- 若 spec 有歧義,以 spec 的埠清單與時序圖為準,並在 DONE 寫下你的假設。
+
+## 回饋(第二輪才有;逐字引用,runner 不解讀)
+BRIEF
+if [ -n "$FB" ] && [ -f "$FB" ]; then
+    printf '以下是隱藏測試的回饋(逐字;請照失敗點修正,不要猜測未提及的部分):\n\n```\n' >> "$W/BRIEF.md"
+    cat "$FB" >> "$W/BRIEF.md"
+    printf '\n```\n' >> "$W/BRIEF.md"
+else
+    printf '(本輪無回饋。)\n' >> "$W/BRIEF.md"
+fi
+cat >> "$W/BRIEF.md" <<'BRIEF'
+
+## 遇到這些情況就停下列問題,不要自行裁決
+- spec 看起來缺埠 / 缺參數 / 與自檢結果矛盾:寫進 DONE 的「沒做什麼」,照你最好的理解交付。
+- 自檢工具本身報錯(不是你的設計錯):寫進 DONE,繼續用手邊工具(iverilog)完成。
+
+## 報告
+最後回覆 ≤ 10 行:交付了什麼、自檢結果摘要、沒做什麼。詳細都在 DONE。
+BRIEF
+echo "prep: $W(BRIEF.md;public only;top=$TOP)"

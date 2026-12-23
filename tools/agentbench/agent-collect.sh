@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# tools/agentbench/agent-collect.sh — 收案一次 agent 嘗試:驗證 + 洩漏稽核 + 回饋包 + 帳本(SDL5)
+#
+#   tools/agentbench/agent-collect.sh <pack> <workdir> <run-name> <ledger.tsv> [attempt-label]
+#
+# 做什麼(主 session 的收案步驟;agent 回報不是結論):
+#   1. ab.py verify <pack> <workdir>/solution --agent <run>/<attempt> → result.json(overall + class)
+#   2. 洩漏稽核:ab.py check --strict --roots <pack> --targets <workdir>/solution(交付裡出現任何私有識別字 = 標記)
+#   3. FAIL 時產回饋包 feedback.md(assert 級、帶失敗情境)供下一輪
+#   4. 帳本一行:task attempt verify_rc verdict class leak done secs note
+# 判定一律寫檔再讀;相容性:bash 3.2。
+set -uo pipefail
+cd "$(dirname "$0")/../.." || exit 2
+source builder/common.sh
+set +e
+export PATH="$STAGE_ROOT/bin:$PATH"
+PACK="${1:?pack}"; W="${2:?workdir}"; RUN="${3:?run}"; LEDGER="${4:?ledger.tsv}"; ATT="${5:-a1}"
+TASK="${PACK##*/}"; RES="_builds/$RUN/results"
+t0=$(date +%s)
+out="$(bash -c 'source builder/common.sh; export PATH="$STAGE_ROOT/bin:$PATH"; python3 tools/agentbench/ab.py verify "$1" "$2/solution" --agent "$3/$4" --results "$5" --notes "$4"' _ "$PACK" "$W" "$RUN" "$ATT" "$RES" 2>&1)"; vrc=$?
+printf '%s\n' "$out" > "$W/verify.log"
+rj="$(ls -t "$RES"/*/"$TASK"/"$RUN"/"$ATT"/*/result.json 2>/dev/null | head -1)"
+verdict="no-result"; cls="-"
+if [ -n "$rj" ]; then
+    read -r verdict cls <<< "$(python3 - "$rj" <<'PY'
+import json, sys
+r = json.load(open(sys.argv[1]))
+ms = r.get('metrics') or []
+cls = ms[0].get('class', '-') if ms else ('validity' if r.get('overall') == 'FAIL' else '-')
+print(r.get('overall', '?'), cls)
+PY
+)"
+fi
+leak="clean"; python3 tools/agentbench/ab.py check --strict --roots "$PACK" --targets "$W/solution" > "$W/leak.log" 2>&1 || leak="LEAK"
+done="no"; [ -f "$W/DONE" ] && done="yes"
+[ "$verdict" = "FAIL" ] && python3 tools/agentbench/ab.py feedback "$(dirname "$rj")" --level assert --out "$W/feedback.md" > "$W/feedback.log" 2>&1
+nfiles=$(find "$W/solution" -type f 2>/dev/null | wc -l | tr -d ' ')
+printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$TASK" "$ATT" "$vrc" "$verdict" "$cls" "$leak" "$done" "$(( $(date +%s) - t0 ))" "files=$nfiles" >> "$LEDGER"
+echo "$TASK $ATT: verify_rc=$vrc verdict=$verdict class=$cls leak=$leak done=$done files=$nfiles"
