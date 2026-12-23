@@ -1,4 +1,4 @@
-# 交接文件 — 2026-12-23 晚(v2 SDL0–SDL4 + 債清理落地;SDL5 全量 agent run 35 / 268 收案 = 25 PASS / 10 tb-fail,配額 429 停派後 19:17 探針重啟、續跑中)
+# 交接文件 — 2026-12-24 凌晨(v2 SDL0–SDL4 + 債清理落地;SDL5 全量 agent run 57 / 268 收案 = 40 PASS / 17 FAIL;兩次配額 429 停派,01:38 探針重啟)
 
 > 給下一位接手的人 / agent(任何 harness 皆可)。先讀這份,再讀 [AGENTS.md](../AGENTS.md)、
 > skill `.agents/skills/eda-long-run-protocol/`、計畫 [self-improve-plan-v2.md](self-improve-plan-v2.md)。
@@ -10,10 +10,11 @@
 
 **SDL5 續跑中**:16:02 三個 agent **同時** QUOTA/429(配額視窗耗盡,不是傳輸;w7 14:53–15:54 才連派 12 題全交付)→ 停派;
 19:17 派 1 題探針(`cvdp_copilot_ahb_clk_counter_0001`),4.5 分內已落檔 → provider 已恢復,續派(並發 ≤ 3,**槽位一空即補派**)。
-截至 20:30:已收案 35 題(**25 PASS / 10 FAIL**,全 tb-fail,各帶 feedback.md 待第二輪);19:17 後 19 派 19 交付、零死亡;
+截至 01:40:已收案 57 題(**40 PASS / 17 FAIL** = 15 tb-fail + 2 timeout;FAIL 各帶 feedback.md 待第二輪,a2 候選 17);19:17–21:53 38 派 38 交付、零傳輸死,21:55 配額 429 ×3 → 停派,01:38 探針重啟;
 五個「重複死亡」題重派 **5/5 交付**(4 次死的 16qam_0006 一跑即 PASS)→ 中午的死亡是 provider 侧事件。
 流程:每題派工前 `tools/agentbench/sdl5-dispatch-log.sh <task>`(waves + 帳本 redispatch 列);收案 `agent-collect.sh`(洩漏稽核已改 `--strict-no-public`,L0071);
-每輪 `tools/agentbench/sdl5-status.sh collect` 掃 DONE;量測零差 `tools/agentbench/sdl5-reverify.sh`(35 交付 ZERO-DIFF)。
+每輪 `tools/agentbench/sdl5-status.sh collect` 掃 DONE(越界檢查的使用者白名單在 `_builds/sdl5/user-wip.txt`);量測零差 `tools/agentbench/sdl5-reverify.sh`(51 交付 ZERO-DIFF;timeout 題各付 300s)。
+**使用者平行工作(不可動、不可 commit)**:`AGENTS.md`、`docs/benchmark-collect-plan.md`、`tests/i2c/`、`tests/orfs/i2c-sv|xls/`、`builder/orfs.sh`、`tools/verify.sh`、`tools/regression.sh`、`tests/orfs/lvs_prep.py`(I2C / ORFS in-flight)。
 
 本輪 run 紀錄(ledger 全有;全部經 `tools/eda-run.sh`):
 
@@ -31,7 +32,7 @@
 v2 計畫經使用者裁決(D1–D8 全照建議)並開跑:**SDL0** 教訓帳本(`docs/lessons.tsv` 52 列 + lint E1–E15 + 收尾進料)
 、**SDL1** proven 層(`tools/baseline.sh proven`;`local` 的 [0/3];容器 `PHASES=proven`)與 **SDL2** 結構 I(閘登錄表
 `tools/verify-gates.tsv` + verify 尾端漂移斷言、`plan-tests.sh` 的 `SMOKE=`、`docs/coverage.md` 覆蓋矩陣、`tools/skill-lint.sh`)
-、**SDL3** skill 發展(9 支 skill 全綠)都已落地;SDL0/1 以全階梯 `baseline.sh local` GREEN 收尾,SDL2 兩平台登錄表零差,SDL3 每支 skill 正負控由主 session 重驗。**SDL4** 落地(暖全量 **1820s → 5s**;冷同組件集不變),四筆債清理落地(L0021 / L0053 / L0061 / L0063 → tool)。**SDL5 = 使用者 2026-12-23 裁決「just do it」→ 已開跑**:runner = `tools/agentbench/agent-prep.sh` / `agent-collect.sh` / `sdl5-status.sh`,DSH 子代理每題只看 public/;**35 / 268 收案 = PASS 25 / FAIL 10(皆 tb-fail)、LEAK 0、harness-error 0**(探針報告 §13);失效 = 中午 TRANSPORT 死 9 + 並發 429 3 + **16:02 配額 429 ×3**(全部 agent 同時死 → 停派);19:17 探針確認恢復後續派,槽位一空即補派、19 派 19 交付;目標 `goal-cacabe54` 保持 active。
+、**SDL3** skill 發展(9 支 skill 全綠)都已落地;SDL0/1 以全階梯 `baseline.sh local` GREEN 收尾,SDL2 兩平台登錄表零差,SDL3 每支 skill 正負控由主 session 重驗。**SDL4** 落地(暖全量 **1820s → 5s**;冷同組件集不變),四筆債清理落地(L0021 / L0053 / L0061 / L0063 → tool)。**SDL5 = 使用者 2026-12-23 裁決「just do it」→ 已開跑**:runner = `tools/agentbench/agent-prep.sh` / `agent-collect.sh` / `sdl5-status.sh`,DSH 子代理每題只看 public/;**57 / 268 收案 = PASS 40 / FAIL 17(15 tb-fail + 2 timeout)、LEAK 0、harness-error 0**(探針報告 §13;里程碑已入 baseline-metrics ⑤ + §6);失效 = 中午 TRANSPORT 死 9 + 並發 429 3 + **16:02 配額 429 ×3**(全部 agent 同時死 → 停派);19:17 探針確認恢復後續派,槽位一空即補派、38 派 38 交付;21:55 第二次配額 429 → 停派,01:38 探針重啟;目標 `goal-cacabe54` 保持 active。
 
 ## 2. repo 層狀態
 
@@ -88,7 +89,7 @@ v2 計畫經使用者裁決(D1–D8 全照建議)並開跑:**SDL0** 教訓帳本
 
 | # | 項目 | 說明 | 狀態 |
 |---|---|---|---|
-| 1 | **SDL5 續跑** | 每輪開工:`tools/agentbench/sdl5-status.sh 3` 眺望;**停派後重啟先派 1 題探針**(`tools/agentbench/agent-prep.sh` + 子代理),**5 分內有落檔才續派**;並發 ≤ 3(並發 429 在 4–6 出現);**配額 429(全部 agent 同時死)→ 停派不燒重試,等 ≥ 3h 再探針**;收案只對有 DONE 的目錄(`agent-collect.sh` 無 DONE 即拒);每波 `tools/agentbench/sdl5-status.sh collect` 掃描 + 越界檢查;state = `_builds/sdl5/ledger.tsv`、`tasks.txt`(下一個未派 = 第一個沒有工作目錄的行);分數入探針報告 §13(不可與 §8–§12 比較)| **續跑中(並發 3)** |
+| 1 | **SDL5 續跑** | 每輪開工:`tools/agentbench/sdl5-status.sh 3` 眺望;**停派後重啟先派 1 題探針**(`tools/agentbench/agent-prep.sh` + 子代理),**5 分內有落檔才續派**;並發 ≤ 3(並發 429 在 4–6 出現);**配額 429(全部 agent 同時死)→ 停派不燒重試,等 ≥ 3h 再探針**;收案只對有 DONE 的目錄(`agent-collect.sh` 無 DONE 即拒);每波 `tools/agentbench/sdl5-status.sh collect` 掃描 + 越界檢查;state = `_builds/sdl5/ledger.tsv`、`tasks.txt`(下一個未派 = 第一個沒有工作目錄的行);分數入探針報告 §13(不可與 §8–§12 比較)| **續跑中(01:38 探針活;並發 ≤ 3)** |
 | 0 | **SDL4 驗收證據** | 冷建 `tools/cold-build.sh` **2233s**(60 / 60、60 markers);冷建後全階梯 `baseline.sh local`:L1 proven 31 / 28 / 0 / 3 → audit → verify **130 / 0 / 0** → regression(見 ledger `sdl4-ladder`);暖全量 **5s**;負控:改 builder 一行 → 重編、弄髒 dep marker(expat)→ 依賴者 klayout 重編、FORCE=1 → 重編;Linux 容器 `BUILD_ONLY=bzip2 PHASES=build` 兩次:建(1s)→ skip。冷建兩樣本 **2233s / 2245s**(各 60 / 60):對 58 組件基線 2121s 名目 +5.3% / +5.8%,**扣除基線後新增的 slang + fftw(145–146s)後原 58 組件 = 2087s / 2100s(−1.6% / −1.0%)**→ 同組件集冷建不變;指紋機制 5s = 0.2%;第二次冷建 stage verify 130 / 0 / 0(`sdl4-cold2`)|
 | 1a | SDL3 殘餘 | L0061(負控壞例沒建出來 → debt);子代理回報的 verify.sh L286 `vvp … | grep -q` 管線寫法(鐵則 5 變體,verify.sh 自身)— 候選 SDL4 / 下輪 | 排隊 |
 | 1b | SDL2 殘餘債 | L0053 negctl 逐閘盤點(登錄表加 negctl 欄);L0052 verify.sh 手拼暫存塊 ↔ `stage_solution` 收編;README 的「N 項」表述改引用 `tools/verify-gates.sh count` | 排隊 |

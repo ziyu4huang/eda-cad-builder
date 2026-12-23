@@ -711,13 +711,14 @@ work 檔 mtime vs 最終 verify 時間)**:
 | w9 | 12-23 19:17–19:24 | 4 / 4 | 2(apb_dsp_unit_0001、alphablending_0003)| 2(tb-fail:ahb_clk_counter_0001「overflow 後 STOP/START 要從 0 重數」、apb_dsp_op_0002 隱藏 TB 15 測 14 過)| 0 | 停派 3h15m 後的單題探針 5.7 分交付(3 次自檢)→ provider 恢復,隨即補派 3 題(w7 的模式重現)|
 | w10 | 12-23 19:37–19:47 | 3 / 3 | 2(aes_key_expansion_0001、adc_data_rotate_0001)| 1(tb-fail:Serial_Line_Converter_0011)| 0 | 槽位一空即補派(不再等整波);QUOTA 中斷的三題重派全交付;aes 的 strict LEAK ×3 = 契約 top 名誤報(L0071),改 `--strict-no-public` 重驗 clean |
 | w11 | 12-23 19:48–19:49 | 3 / 3 | 1(apb_history_shift_register_0001)| 2(tb-fail:apb_gpio_0001、apb_gpio_0005)| 0 | APB 家族暫存器語義歧義開始集中失分(int_state 可清 / 極性 / 方向暫存器);agent 自報 33 分(超出 25 分預算 → 預算是軟規則,帳本註記)|
-| w12 | 12-23 19:54–20:37 | 11 / 11 | 6(16qam_mapper_0006 第 5 次、8x3_priority_encoder_0013、apg_0003、async_filo_0001 / 0025、axi_register_0001)| 5(tb-fail:decoder_0011、encoder_0009、encoder_0022、apg_0015;**timeout**:axi_alu_0001)| **0** | 先清「重複死亡」題:5 題重派 **5/5 交付**(4 次死的 16qam_0006 一跑即 PASS)→ 中午的死亡是 provider 侧事件,不是題目性質;槽位一空即補派;w12 末一個 agent 自報一次 web_search(結果列出公開 CVDP 鏡像;L0072 → w13 起禁網路)|
-| w13 | 12-23 20:46–21:42 | 12 / 12 | 8(axi_tap_0001、axis_mux、axis_joiner、barrel_shifter_0001 / 0037 / 0054 / 0058、bcd_adder、bcd_counter)| 4(tb-fail:axi_stream_upscale、axi_tap_0009、barrel_shifter_0064;**timeout**:axil_precision_counter)| **0** | 任務書加禁網路;barrel 家族 4/5 過;兩個 timeout 都是 AXI-Lite slave 讓隱藏 TB 等不到交握(axi_alu 在第 2 測 410ns 凍住、axil 從 0ns 凍住)→ 設計側掛死,非 harness |
+| w12 | 12-23 19:54–20:39 | 12 / 12 | 6(16qam_mapper_0006 第 5 次、8x3_priority_encoder_0013、apg_0003、async_filo_0001 / 0025、axi_register_0001)| 6(tb-fail:decoder_0011、encoder_0009、encoder_0022、apg_0015、axi_stream_downscale;**timeout**:axi_alu_0001)| **0** | 先清「重複死亡」題:5 題重派 **5/5 交付**(4 次死的 16qam_0006 一跑即 PASS)→ 中午的死亡是 provider 侧事件,不是題目性質;槽位一空即補派;w12 末一個 agent 自報一次 web_search(結果列出公開 CVDP 鏡像;L0072 → w13 起禁網路)|
+| w13 | 12-23 20:46–21:53 | 19 / 16 | 12(axi_tap_0001、axis_mux、axis_joiner、barrel_shifter_0001 / 0037 / 0054 / 0058、bcd_adder、bcd_counter、bcd_to_excess_3_0001 / 0008、binary_multiplier_0012)| 4(tb-fail:axi_stream_upscale、axi_tap_0009、barrel_shifter_0064;**timeout**:axil_precision_counter)| **3 × QUOTA/429(21:55 同時)** | 任務書加禁網路;barrel 家族 4/5 過;兩個 timeout 都是 AXI-Lite slave 讓隱藏 TB 等不到交握(axi_alu 在第 2 測 410ns 凍住、axil 從 0ns 凍住)→ 設計側掛死,非 harness;**第二次配額停派**:bst_sorting_0001 已落 solution + 52 檔、跑自檢 #3 時被殺(無 DONE 不可收案)|
+| w14 | 12-24 01:38 | 1 / — | (探針在飛)| | | 停派 3h39m 後單題探針(binary_to_BCD_0001)|
 
-**累計(截至 2026-12-23 21:45;里程碑 54 / 268)**:已收案 54 題 = PASS **37(69%)** / FAIL **17**;
-class 分布 = pass 37 / tb-fail 15 / timeout 2 / validity 0 / compile-error 0 / **harness-error 0**;
-派工 72 次(429/QUOTA 6、TRANSPORT 9;stall 2 為註記列不另計);LEAK 0(strict 誤報 1 件已查清 = 契約 top 名,L0071);repo 越界 0;
-**19:17 重啟後 34 派 34 交付、零死亡**(w7 14:53–15:54 亦 12 派 12 過);量測管線:51 交付 reverify **ZERO-DIFF**(timeout 題重驗各付 300s)。
+**累計(截至 2026-12-24 01:40;里程碑 57 / 268)**:已收案 57 題 = PASS **40(70%)** / FAIL **17**;
+class 分布 = pass 40 / tb-fail 15 / timeout 2 / validity 0 / compile-error 0 / **harness-error 0**;
+派工 76 次(429/QUOTA 9、TRANSPORT 9;stall 2 為註記列不另計);LEAK 0(strict 誤報 1 件已查清 = 契約 top 名,L0071);repo 越界 0;
+19:17–21:53 **38 派 38 交付、零傳輸死**,21:44–21:53 派的最後 3 題在 21:55 被配額 429 同時殺 → 停派;量測管線:51 交付 reverify **ZERO-DIFF**(timeout 題重驗各付 300s)。
 **FAIL 的長相**:17 件裡 15 件 tb-fail 的 feedback 顯示隱藏 TB 共 82 測、**過 51 測(62%)**,7 題過半(decoder_0011 8/10、encoder_0022 11/13、apb_dsp_op 14/15、apb_gpio_0001 5/10、apb_gpio_0005 3/6、barrel_shifter_0064 4/6、ahb 1/2)
 → 多數 FAIL 是「一個未定義行為讀錯」,不是整體不會;依家族 = 匯流排協定(APB / AHB / AXI 暫存器語義、交握)9、線路編碼(64b66b / serial-line,規格表與範例自相矛盾)5、參數 / 邊界 2、FSM 1;
 而資料通路題(FIR / GFCM / 加法器 / FIFO / 16qam / barrel / BCD) 幾乎全過。
