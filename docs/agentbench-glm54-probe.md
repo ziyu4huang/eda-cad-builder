@@ -709,9 +709,12 @@ work 檔 mtime vs 最終 verify 時間)**:
 | w7 | 12-23 14:53–15:54 | 12 / 12 | **10**(CLA_0001 / 0005、FIR_0001 / 0003、IIR_0019、GFCM_0001 / 0003、MSHR_0008、String_to_ASCII、Muller_C)| **2**(tb-fail:MSHR_0001、Serial_Line_Converter_0001)| **0** | 逐題 1–3 並發連派;provider 這段完全健康 |
 | w8 | 12-23 15:49–16:01 | 3 / 0 | — | — | **3 × QUOTA/429(16:02 同時)** | Serial_Line_Converter_0011(3 次自檢、solution + tb 已落盤)、adc_data_rotate_0001(1 次自檢)、aes_key_expansion_0001(零落檔);無 DONE 不可收案 → **停派** |
 | w9 | 12-23 19:17–19:24 | 4 / 1 | 0 | 1(tb-fail:ahb_clk_counter_0001)| 0 | 停派 3h15m 後的單題探針 5.7 分交付(3 次自檢)→ provider 恢復,隨即補派 3 題(14:53 後 w7 的模式重現);ahb_clk_counter 敗在「overflow 後 STOP/START 要從 0 重數」的未定義行為 |
+| w10 | 12-23 19:37–19:43 | 3 / 3 | 2(apb_dsp_unit_0001、adc_data_rotate_0001)| 1(tb-fail:apb_dsp_op_0002,隱藏 TB 15 測 14 過)| 0 | 槽位一空即補派(不再等整波);QUOTA 中斷的 adc_data_rotate 重派即過 |
+| w11 | 12-23 19:47–19:50 | 3 / 3 | 2(aes_key_expansion_0001、alphablending_0003)| 1(tb-fail:Serial_Line_Converter_0011)| 0 | 每題 9–12 分交付;alphablending 自報 33 分(超出 25 分預算 → 預算是軟規則,帳本註記);aes 的 strict LEAK ×3 = 契約 top 名誤報(L0071),改 `--strict-no-public` 重驗 clean |
 
-**累計(截至 2026-12-23 19:30)**:已收案 20 題 = PASS **17** / FAIL **3**(皆 tb-fail,各帶 `feedback.md`,待第二輪);
-派工 38 次(429/QUOTA 6、TRANSPORT 9;stall 2 為同一 agent 的註記列,不另計);LEAK 0;harness-error 0;repo 越界 0。
+**累計(截至 2026-12-23 19:55)**:已收案 26 題 = PASS **21** / FAIL **5**(皆 tb-fail,各帶 `feedback.md`,待第二輪);
+派工 44 次(429/QUOTA 6、TRANSPORT 9;stall 2 為同一 agent 的註記列,不另計);LEAK 0(strict 誤報 1 件已查清 = 契約 top 名,L0071);
+harness-error 0;repo 越界 0;**19:17 重啟後 10 派 10 交付、零死亡**(w7 14:53–15:54 亦 12 派 12 過)。
 尚無 PASS 列的題:16qam_mapper_0006(4 死)、64b66b_decoder_0011(3 死)、64b66b_encoder_0009(2 死)、
 64b66b_encoder_0022、8x3_priority_encoder_0013、Serial_Line_Converter_0011、adc_data_rotate_0001、aes_key_expansion_0001。
 
@@ -727,3 +730,8 @@ work 檔 mtime vs 最終 verify 時間)**:
 - harness-error:目前 0。
 - 兩個 tb-fail 都不是粗心錯:MSHR_0001 的隱藏 TB 要求 `allocate_ready` 在特定週期為 1(組合 vs 暫存時序);
   Serial_Line_Converter_0001 同型。第二輪帶 assert 級 feedback 重派即見回饋是否夠用。
+- **規格大小不預測傳輸死**:MSHR_0008 的 spec 17.5 KB(350 行)PASS,encoder_0022 的 1.5 KB 卻死;L0066 的
+  「6.2–7.5 KB」相關是弱相關。三個重複死亡題(16qam_0006 / decoder_0011 / encoder_0009)是在 12:56 同時死的 →
+  比較像 provider 侧事件;19:17 重啟後 10 派 10 過,三題下一波各再給一次機會。
+- **strict 洩漏稽核對交付是錯口徑**:契約 top 名(= 公開 starter 的 module 名 = hidden before/ 的檔名 stem)在 `--strict`
+  下必被標 LEAK;交付稽核改用 `--strict-no-public`(內容詞照收、公開面可見的詞不算)。`--strict` 本身語義不動。
