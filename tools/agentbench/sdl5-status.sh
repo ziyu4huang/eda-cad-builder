@@ -12,9 +12,12 @@ if [ "${1:-}" = "collect" ]; then
         grep -qE "^$t	$a	([0-9]|ratelimit|transport-fail)" "$LED" && continue
         tools/agentbench/agent-collect.sh "tools/agentbench/taskpack/cvdp/$t" "$d" sdl5 "$LED" "$a"
     done
-    # 使用者平行工作的檔案(2026-12-23 實證:AGENTS.md、benchmark-collect-plan.md、tests/i2c/ 設計草稿)不計越界;
+    # 使用者平行工作的檔案不計越界:內建清單 + _builds/sdl5/user-wip.txt(一行一個 git status --short 行的 regex;
+    # 使用者的 in-flight 集合會長大 — 2026-12-23 晚實證:AGENTS.md、benchmark-collect-plan.md、tests/i2c/、
+    # tests/orfs/i2c-*、builder/orfs.sh、tools/verify.sh、tools/regression.sh、state.txt 都是使用者的 I2C / ORFS 工作)。
     # runner 自己的工具(agent-prep / agent-collect / sdl5-status / sdl5-reverify)也不計 — 主 session 的編輯走 commit。
-    USER_WIP='^ M AGENTS\.md$|^\?\? docs/benchmark-collect-plan\.md$|^\?\? tests/i2c/$'
+    USER_WIP='^ M AGENTS\.md$|^\?\? docs/benchmark-collect-plan\.md$'
+    if [ -f _builds/sdl5/user-wip.txt ]; then USER_WIP="$USER_WIP|$(grep -v '^#' _builds/sdl5/user-wip.txt | sed 's/[[:space:]]*$//' | grep -v '^$' | tr '\n' '|' | sed 's/|$//')"; fi
     stray=$(git status --short | grep -vE 'tools/agentbench/(agent-prep|agent-collect|sdl5-status|sdl5-reverify)\.sh' | grep -vE "$USER_WIP" | wc -l | tr -d ' ')
     if [ "$stray" = "0" ]; then echo "repo: clean(無 agent 越界;使用者 in-flight 的 AGENTS.md / benchmark-collect-plan.md / tests/i2c/ 不計)"
     else echo "repo: $stray 個非預期變更 — 檢查 agent 越界:"; git status --short | grep -vE 'agent-prep|agent-collect|sdl5-status|sdl5-reverify' | grep -vE "$USER_WIP"; fi
