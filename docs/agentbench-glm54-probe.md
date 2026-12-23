@@ -705,7 +705,7 @@ work 檔 mtime vs 最終 verify 時間)**:
 | w3 | 12-23 09:56 | 3 / 1 | 1(Brent_Kung_0001)| 0 | 16qam_0006 重派 TRANSPORT(77 分零落檔);decoder_0011 重派在飛 | |
 | w4 | 12-23 11:40 | 2 / — | — | — | — | 16qam_0006(第 3 次)、encoder_0009(第 2 次);任務書加「5 分內先落檔」 |
 
-**累計(截至 2026-12-23 12:00)**:已收案 5 題 = PASS **5** / FAIL 0;派工 12 次(ratelimit 3、transport 3);LEAK 0;harness-error 0;repo 越界 0。
+**累計(截至 2026-12-23 14:50)**:已收案 6 題 = PASS **6** / FAIL 0;派工 20 次(ratelimit 3、transport 9、stall 2);LEAK 0;harness-error 0;repo 越界 0;**12:30 起停派**。
 
 ### 13.3 判讀(隨波次更新)
 
