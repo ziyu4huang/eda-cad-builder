@@ -153,5 +153,10 @@ ccache 判準(全測不開,沿既有規則)。
 > **2026-12-22 裁決:D1–D8 全數照建議通過。** 執行細節的兩個調整:(a) landing 值 `gate` 定名為
 > `tool`(tools/ builder/ 的閘或修法皆算可執行落點;lint E13 的「復發必升級」仍認 tool);
 > (b) orfs-tune in-flight 以獨立 WIP commit 入 git(可單筆 revert),不混入本輪兩筆。
+>
+> **2026-12-23 債清理(使用者指示「fix it」)**:L0053(逐閘負控盤點 → `verify-gates.sh negctl`,self 31 / absent 8 / — 92,真債 6 閘列 coverage.md)、
+> L0021(AB5 結構性誤報 → `ab.py check` 分內容詞 / 結構詞,--strict 保留舊行為,合成 pack 負控)、L0061(負控壞例沒建出來 →
+> `tools/skip-marker-selftest.sh` 每步先斷言契例 / 壞例存在,10 / 10)、L0063(暖跑其實是冷建 → `build.sh` 冷建守衛,非 eda-run / ALLOW_COLD /
+> 容器 PHASES 一律拒)。SDL5 = 使用者 2026-12-23 裁決「just do it」→ 執行中。
 
 (End of file — 117 lines)

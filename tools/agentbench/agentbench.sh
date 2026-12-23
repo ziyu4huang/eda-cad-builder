@@ -54,30 +54,39 @@ case "${1:-}" in
             cat "$W/report.md"; die "agentbench selftest:report 計數不符"; }
         grep -qF "1 題:0 PASS / 1 FAIL|class:validity:1" "$W/report.md" || {
             cat "$W/report.md"; die "agentbench selftest:report 依題視圖應為 1 題 FAIL(validity)"; }
-        # (5) check 污染檢查:乾淨目標→PASS(且識別字抽取非空)、植入私有名→抓到
+        # (5) check 污染檢查(AB5;2026-12-23 起分「內容詞 / 結構詞」):
+        #     乾淨目標 → PASS(識別字集非空 — 用預設 roots = 全部 pack,與 verify 閘同口徑;demo / cvdp 單獨只有
+        #     結構詞或公開面可見的 DUT 名,預設模式會判「掃描面破損」,這是對的);
+        #     植入「內容詞」(hidden 檔內 module 名 ≠ 檔名 stem)→ 必 FAIL 並點名;
+        #     植入「結構詞」(hidden 檔名 stem)→ 預設 PASS(F21 / L0021 的結構性誤報家族不再擋)、--strict 必 FAIL。
+        #     合成 pack,不依賴真題內容。
         mkdir -p "$W/clean-target"
-        "$STAGE_ROOT/bin/python3" "$AB/ab.py" check --roots "$AB/taskpack/demo" \
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" check \
             --targets "$W/clean-target" > "$W/check1.log" 2>&1 || {
             cat "$W/check1.log"; die "agentbench selftest:check 乾淨目標應 PASS"; }
         grep -q "識別字 × " "$W/check1.log" || {
             cat "$W/check1.log"; die "agentbench selftest:check 應抽出非空識別字集"; }
-        # 取 cvdp 第一個 pack 的第一個 hidden 檔名為植入樣本(單一 python 呼叫;
-        # 不走 ls|head pipe — pipefail 下 head 早退會讓 ls 吃 SIGPIPE = 鐵則 5 雷)
-        PRIVATE_NAME=$("$STAGE_ROOT/bin/python3" - "$AB/taskpack/cvdp" <<'EOF'
-import glob, sys, yaml
-tp = sorted(glob.glob(sys.argv[1] + '/*/'))[0]
-print(yaml.safe_load(open(tp + 'task.yaml'))['hidden'][0]
-      .rsplit('/', 1)[-1].rsplit('.', 1)[0])
-EOF
-)
-        mkdir -p "$W/fake-skills"
-        printf '參考 %s 的做法\n' "$PRIVATE_NAME" > "$W/fake-skills/leaked.md"
-        if "$STAGE_ROOT/bin/python3" "$AB/ab.py" check --roots "$AB/taskpack/cvdp" \
+        FP="$W/fake-pack"; mkdir -p "$FP/private" "$FP/public" "$W/fake-skills"
+        printf 'task: fake\nhidden:\n  - private/tb_probe_fixture.v\n' > "$FP/task.yaml"
+        printf 'module tb_probe_fixture; endmodule\nmodule secret_probe_dut; endmodule\n' > "$FP/private/tb_probe_fixture.v"
+        printf 'spec\n' > "$FP/public/spec.md"
+        printf '參考 secret_probe_dut 的做法\n' > "$W/fake-skills/leaked.md"
+        if "$STAGE_ROOT/bin/python3" "$AB/ab.py" check --roots "$FP" \
             --targets "$W/fake-skills" > "$W/check2.log" 2>&1; then
-            cat "$W/check2.log"; die "agentbench selftest:check 植入私有名應 FAIL"
+            cat "$W/check2.log"; die "agentbench selftest:check 植入內容詞應 FAIL"
         fi
-        grep -q "POLLUTE $PRIVATE_NAME" "$W/check2.log" || {
-            cat "$W/check2.log"; die "agentbench selftest:check 應點名被植入的識別字"; }
+        grep -q "POLLUTE secret_probe_dut" "$W/check2.log" || {
+            cat "$W/check2.log"; die "agentbench selftest:check 應點名被植入的內容詞"; }
+        printf '參考 tb_probe_fixture 的做法\n' > "$W/fake-skills/leaked.md"
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" check --roots "$FP" \
+            --targets "$W/fake-skills" > "$W/check3.log" 2>&1 || {
+            cat "$W/check3.log"; die "agentbench selftest:check 結構詞(檔名 stem)預設不應誤報"; }
+        if "$STAGE_ROOT/bin/python3" "$AB/ab.py" check --strict --roots "$FP" \
+            --targets "$W/fake-skills" > "$W/check4.log" 2>&1; then
+            cat "$W/check4.log"; die "agentbench selftest:check --strict 應連結構詞一起收(舊行為)"
+        fi
+        grep -q "POLLUTE tb_probe_fixture" "$W/check4.log" || {
+            cat "$W/check4.log"; die "agentbench selftest:check --strict 應點名結構詞"; }
         # (6) feedback 回饋包的洩漏邊界(合成 log 放 fake rundir,不依賴真題結果):
         #     兩級都必有 — lint 警告行、交付檔編譯診斷、driver 判定行、tb-print 判定詞次數;
         #     兩級都必無 — TB 原始碼 / traceback / + where / INFO 級 TB 日誌 / 私有識別字;

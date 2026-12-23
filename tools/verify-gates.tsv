@@ -1,132 +1,132 @@
-seq	line	area	comps	kind	platform	desc
-1	64	tool versions	yosys	version	-	yosys
-2	65	tool versions	nextpnr-ice40	version	-	nextpnr-ice40
-3	66	tool versions	iverilog	version	-	iverilog
-4	67	tool versions	iverilog	version	-	vvp
-5	68	tool versions	verilator	version	-	verilator
-6	71	tool versions	icestorm	version	-	icepack
-7	75	tool versions	openfpgaloader	version	-	openFPGALoader
-8	78	STA / PnR	opensta	pnr	-	sta
-9	79	STA / PnR	openroad	pnr	-	openroad
-10	82	Phase 2:SMT solvers	z3	formal	-	z3
-11	83	Phase 2:SMT solvers	yices	formal	-	yices-smt2
-12	84	Phase 2:SMT solvers	boolector	formal	-	boolector
-13	85	Phase 2:SMT solvers	bitwuzla	formal	-	bitwuzla
-14	88	Phase 2:SMT solvers	boolector	formal	-	btormc
-15	88	Phase 2:SMT solvers	yices	formal	-	yices
-16	88	Phase 2:SMT solvers	yices	formal	-	yices-sat
-17	92	Phase 2:formal 前端	sby	formal	-	sby
-18	93	Phase 2:formal 前端	eqy	formal	-	eqy
-19	94	Phase 2:formal 前端	mcy	formal	-	mcy
-20	95	Phase 2:formal 前端	yosys	formal	-	yosys-smtbmc
-21	98	SV 前端:slang(獨立 driver + pyslang;綜合前端另見 yosys 內建 read_slang)	slang	sv-frontend	-	slang
-22	103	SV 前端:slang(獨立 driver + pyslang;綜合前端另見 yosys 內建 read_slang)	slang,python	sv-frontend	-	slang elaboration(SV → --ast-json,零診斷)
-23	109	SV 前端:slang(獨立 driver + pyslang;綜合前端另見 yosys 內建 read_slang)	slang,python	sv-frontend	-	pyslang 11.0 import(stage python;RTL-BenchLS 開源評分路線的 pin)
-24	115	Phase 2:ECP5	nextpnr-ecp5	fpga	-	nextpnr-ecp5
-25	119	Phase 2:ECP5	prjtrellis	fpga	-	ecppack/ecppll/ecpunpack
-26	131	ICE40 end-to-end	yosys,nextpnr-ice40,icestorm	fpga	-	yosys → nextpnr-ice40 → icepack (<REPO>/_builds/verify-work/blinky.bin)
-27	151	STA end-to-end(OpenSTA 煙囪:asap7 liberty + reg1 設計)	opensta	pnr	-	sta: read_liberty → link → report_checks (<REPO>/_builds/verify-work/sta_report.txt)
-28	159	STA end-to-end(OpenSTA 煙囪:asap7 liberty + reg1 設計)	openroad	pnr	-	openroad: Tcl 直譯器啟動 + script 執行
-29	175	ASIC P&R end-to-end(OpenROAD:asap7 floorplan→place→CTS→route)	yosys,openroad	pnr	-	yosys → OpenROAD P&R floorplan→place→CTS→GRT→DRT (<REPO>/_builds/verify-work/pnr_flow.log)
-30	181	ASIC P&R end-to-end(OpenROAD:asap7 floorplan→place→CTS→route)	yosys,openroad	pnr	-	OpenROAD DRT 零 violation
-31	187	ASIC P&R end-to-end(OpenROAD:asap7 floorplan→place→CTS→route)	yosys,openroad	pnr	-	P&R 產物:DEF instance > 0 + STA slack MET
-32	199	ECP5 end-to-end	yosys,nextpnr-ecp5,prjtrellis	fpga	-	yosys synth_ecp5 → nextpnr-ecp5 → ecppack (<REPO>/_builds/verify-work/ecp5.bit)
-33	213	formal(sby/smtbmc)smoke	yosys,yices	formal	-	yosys write_smt2 → yosys-smtbmc(yices)-t 6 (<REPO>/_builds/verify-work/smtbmc.log)
-34	221	formal(sby/smtbmc)smoke	sby,yices	formal	-	sby BMC(yices)counter_fv PASS
-35	229	formal(sby/smtbmc)smoke	yosys	formal	-	yosys Tcl 介面(ENABLE_TCL)
-36	236	formal(sby/smtbmc)smoke	yosys,eqy	formal	-	yosys plugin 機制(ENABLE_PLUGINS,eqy_partition)
-37	249	icebox python 工具群	yosys,nextpnr-ice40,icestorm	fpga	-	icebox_stat + icebox_explain(hx1k)
-38	255	icebox python 工具群	yosys,nextpnr-ice40,icestorm	fpga	-	icebox_vlog(asc → verilog)
-39	264	icebox python 工具群	yosys,nextpnr-ice40,icestorm	fpga	-	icepack → iceunpack roundtrip(up5k)
-40	273	python HDL(amaranth/migen)	pypkgs,yosys	sim	-	amaranth elaborate → yosys read_rtlil
-41	279	python HDL(amaranth/migen)	pypkgs,yosys	sim	-	migen elaborate → yosys read_verilog
-42	288	simulation	iverilog	sim	-	iverilog/vvp counter sim
-43	293	simulation	verilator	sim	-	verilator lint
-44	297	simulation	verilator	sim	-	verilator --binary counter sim
-45	304	ngspice(SPICE 電路模擬)	ngspice	analog	-	ngspice
-46	312	ngspice(SPICE 電路模擬)	ngspice	analog	-	ngspice RC transient .measure(9.9326e-01 = 1-exp(-5))
-47	335	cocotb(python testbench → iverilog VPI)	iverilog,pypkgs	sim	-	cocotb python testbench → vvp VPI(count 1..5,PASS=1 FAIL=0)
-48	346	fusesoc(專案管理 → edalize → iverilog)	pypkgs	sim	-	fusesoc core 解析 → edalize → icarus 模擬(counter sim PASS)
-49	362	openroad 自含性(vendored bzip2)	openroad	pnr	-	openroad 無 libbz2 動態依賴(靜態連結 vendored libbz2.a)
-50	372	SERV 真設計基線(Phase 4):RV32E bit-serial CPU,~2.1kGE	yosys	serv	-	yosys synth serv_pnr_top(SERV RV32E,<REPO>/_builds/verify-work/serv_generic.json)
-51	381	SERV 真設計基線(Phase 4):RV32E bit-serial CPU,~2.1kGE	pypkgs	serv	-	fusesoc serv_smoke:SERV 執行程式(dbus 寫出 12 = x1+x2)
-52	392	SERV 真設計基線(Phase 4):RV32E bit-serial CPU,~2.1kGE	nextpnr-ecp5,prjtrellis	serv	-	SERV ECP5: synth_ecp5 → nextpnr-ecp5(85k CABGA756)→ ecppack
-53	401	SERV 真設計基線(Phase 4):RV32E bit-serial CPU,~2.1kGE	nextpnr-ecp5,prjtrellis	serv	-	yosys asap7 綜合 SERV(dfflibmap+abc+hilomap,<REPO>/_builds/verify-work/serv_pnr_netlist.v)
-54	419	SERV 真設計基線(Phase 4):RV32E bit-serial CPU,~2.1kGE	opensta	serv	-	sta SERV:真 CPU netlist report_checks(<REPO>/_builds/verify-work/serv_sta_report.txt)
-55	429	SERV 真設計基線(Phase 4):RV32E bit-serial CPU,~2.1kGE	openroad	serv	-	OpenROAD P&R SERV:floorplan→place→CTS→GRT→DRT(~950um2)
-56	435	SERV 真設計基線(Phase 4):RV32E bit-serial CPU,~2.1kGE	openroad	serv	-	SERV DRT 零 violation
-57	442	SERV 真設計基線(Phase 4):RV32E bit-serial CPU,~2.1kGE	openroad	serv	-	SERV P&R 產物:DEF instance > 0 + report_checks
-58	457	SERV 真設計基線(Phase 4):RV32E bit-serial CPU,~2.1kGE	iverilog,pypkgs	serv	-	cocotb SERV:python TB 驅動 serv_rf_top 執行程式(x3=12,PASS=1)
-59	466	SERV 真設計基線(Phase 4):RV32E bit-serial CPU,~2.1kGE	sby,yices	serv	-	sby SERV:serv_alu bool 路徑組合性質(yices)PASS
-60	478	D1:RISC-V R0 組譯器(tools/rvasm.py;RV32I/E)→ SERV 執行	sby,yices	software	-	rvasm 編碼金值:RV32I 全格式 vs 手推 spec(enc-base)
-61	485	D1:RISC-V R0 組譯器(tools/rvasm.py;RV32I/E)→ SERV 執行	sby,yices	software	-	rvasm 偽指令展開/指示詞/稀疏 .org(expand)
-62	499	D1:RISC-V R0 組譯器(tools/rvasm.py;RV32I/E)→ SERV 執行	sby,yices	software	-	rvasm 錯誤偵測:rv32e 超面/未知指令/branch 超範/未定義符號 全 exit 1
-63	512	D1:RISC-V R0 組譯器(tools/rvasm.py;RV32I/E)→ SERV 執行	iverilog	software	-	rvasm e2e:SERV 實跑組譯產出(迴圈+lui → dbus 寫出 0x100F)
-64	529	E1:agentbench harness 骨架 selftest	iverilog	harness	-	agentbench selftest:harness 十八斷言(good→PASS/bad→FAIL/run 無產物→FAIL/report+依題/check/feedback 洩漏邊界/feedback 失敗情境/rounds+AB1b/不吃回饋仍 FAIL/diff A-B/sweep/selfcheck/非 HDL 題預設 spice/相對 roots 依賴源/ADB 回饋政策/verify 路徑 rc 2/metric 層/平台閘)
-65	540	AB5:私有題污染檢查(agentbench check)	iverilog	harness	-	agentbench check:AB5 污染 grep(taskpack 私有識別字 × .agents/skills 零外洩)
-66	556	E4b:cocotb 2.0.1 variant(variant side-install,core pin 1.9.2 不動)	iverilog,cocotb2-variant	harness	-	cocotb2 variant:runner × icarus 最小 fixture(cocotb 2.0.1 + pytest 8.3.2)
-67	600	AB2/AB3/AB4:agentbench 三 verifier 對拍 gate(committed selftest 件)	iverilog,cocotb2-variant	harness	-	cocotb2 verifier:demo 題 good→PASS / bad→FAIL(AB2 同款機判路)+ sweep 路徑 ×10 逐跑落追蹤、feedback 失敗情境 ×3
-68	632	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	yosys	harness	-	cid007-synth verifier:demo 題 good→PASS / bad(無改善)→FAIL(官方 synth.tcl before/after stats 對比)
-69	652	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	verilator	harness	-	cid007-lint verifier:demo 題 good→PASS / bad→FAIL(verilator --lint-only -Wall + lint_config.vlt)
-70	662	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	orfs,pdk-sky130,klayout,openroad,yosys,magic	harness	-	orfs-sky130 verifier:gcd-floorplan good 配置三閘收斂(全流程+DRC0+WNS≥0)
-71	671	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	orfs,pdk-sky130,klayout,openroad,yosys,magic	harness	-	orfs-sky130 verifier:白名單外配置拒收(INVALID_CONFIG 即刻 FAIL)
-72	684	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	yosys	harness	-	rtlbenchls verifier:t1.1 抽樣題正控 PASS(官方評分器 + read_slang)
-73	691	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	yosys	harness	-	rtlbenchls verifier:同題官方校準負控 FAIL(雙向鑑別力)
-74	701	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	yosys	harness	-	ngspice-sky130 judge:判定層單元自檢(面積 OK 行不誤判 / 無行號違規 / trap 零 reward → validity)
-75	741	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice	harness	-	ngspice fft 走 FFTW:正弦峰值 / 洩漏對拍(peak=0.99961 leak=0.0001;無 FFTW = 0.922 / 6.2e-4 不過)
-76	751	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	ngspice-sky130 verifier:ADB mux 5 電氣閘全過(15 PVT×VCM 點,~60s)
-77	759	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	ngspice-sky130 verifier:ADB ahuja OTA 8 電氣閘全過(4 階 fail-fast 簽核)
-78	767	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	ngspice-sky130 verifier:starter 空網表拒收(結構閘/模擬面 FAIL)
-79	786	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	ngspice-sky130 verifier:官方結構閘(理想元件不在允許清單)拒收 → validity
-80	800	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	darwin	task.yaml 平台閘:非支援平台 SKIP(rc 3、不計分);--allow-platform 強制評分 → 正控 FAIL(限定仍成立)
-80	805	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	linux	task.yaml 平台閘:支援平台照常評分(平台限定題官方解 PASS)
-81	815	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	sim-iverilog 前導源檔:RTLLM 官方參考解 → PASS(timescale 前導 + self-checking TB)
-82	824	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	sim-iverilog 前導源檔:RTLLM stub 反例 FAIL(compile-error)
-83	836	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	sim-iverilog 隱藏參考解:VerilogEval spec-001-zero 官方參考解 → PASS(對隱藏 RefModule 等價)
-84	845	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	sim-iverilog 隱藏參考解:VerilogEval spec-001-zero stub 反例 FAIL
-85	836	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	sim-iverilog 隱藏參考解:VerilogEval cc-001-zero 官方參考解 → PASS(對隱藏 RefModule 等價)
-86	845	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	sim-iverilog 隱藏參考解:VerilogEval cc-001-zero stub 反例 FAIL
-87	867	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	fveval-pec 形式等價:FVEval 官方參考斷言 → PASS(雙向蘊含證明)
-88	869	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	fveval-pec 形式等價:FVEval bad 反例 FAIL(verifier 有鑑別力)
-89	869	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	fveval-pec 形式等價:FVEval trivial 反例 FAIL(verifier 有鑑別力)
-90	888	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	correctbench 判決:golden TB → PASS(Eval1 + Eval2 全 mutant 一致)
-91	890	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	correctbench 判決:stub 反例 FAIL(verifier 有鑑別力)
-92	890	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	correctbench 判決:broken 反例 FAIL(verifier 有鑑別力)
-93	901	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	hlscpp-run:HLS-Eval machsuite-bfs_bulk 官方參考解 → PASS(編譯 + self-checking TB)
-94	909	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	hlscpp-run:HLS-Eval machsuite-bfs_bulk stub 反例 FAIL
-95	901	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	hlscpp-run:HLS-Eval llm4pqc_benchmarks-kyber_ntt 官方參考解 → PASS(編譯 + self-checking TB)
-96	909	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	hlscpp-run:HLS-Eval llm4pqc_benchmarks-kyber_ntt stub 反例 FAIL
-97	922	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	floorset-cost:官方參考擺放 → PASS(硬約束可行 + QoR 門檻)
-98	928	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	floorset-cost:stub 反例 FAIL
-99	935	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	floorset-cost:缺交付(lite-120)反例 FAIL
-100	946	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	netlistbench-oracle:basic_compound_edit_sequence_12step__complex_compound_071 官方參考解 → PASS
-101	955	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	netlistbench-oracle:basic_compound_edit_sequence_12step__complex_compound_071 空交付反例 FAIL
-102	946	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	netlistbench-oracle:flat__1054__T3__42 官方參考解 → PASS
-103	955	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	netlistbench-oracle:flat__1054__T3__42 空交付反例 FAIL
-104	971	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	cvdp-agentic:cvdp_agentic_phase_rotation_0015 起始檔交付 → FAIL(官方 harness 跑到測試;無正控,上游無參考解)
-105	971	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	cvdp-agentic:cvdp_agentic_heavy_rvx_0002 起始檔交付 → FAIL(官方 harness 跑到測試;無正控,上游無參考解)
-106	1045	SL1:agentbench chaos / 收屍 / 拒收 / SIGPIPE 守護閘(4 支,<60s)	iverilog	chaos	-	SL1 chaos(1/4)掛死收屍:hang-vvp × 5s 預算 → killpg 終止(class=timeout)+ 零殘留 vvp
-107	1087	SL1:agentbench chaos / 收屍 / 拒收 / SIGPIPE 守護閘(4 支,<60s)	orfs	chaos	-	SL1 chaos(2/4)config 越界拒收:orfs-sky130 三種注入形(shell/override/meta)→ INVALID_CONFIG + class=validity
-108	1133	SL1:agentbench chaos / 收屍 / 拒收 / SIGPIPE 守護閘(4 支,<60s)	iverilog,cocotb2-variant	chaos	-	SL1 chaos(3/4)stub 無副產物拒收:缺 solution/ 與錯副檔名 → validity FAIL + metrics=[] + 零 verifier 啟動
-109	1202	SL1:agentbench chaos / 收屍 / 拒收 / SIGPIPE 守護閘(4 支,<60s)	iverilog	chaos	-	SL1 chaos(4/4)SIGPIPE 守護:ab.py | head -1 早退斷管 → 無崩潰/detail log 全量落盤(220+行)/零殘留
-110	1222	XLS HLS 前端(Phase 5):DSLX spec → GDS 全鏈	xls	hls	-	XLS:DSLX spec → IR → opt → combinational Verilog(<REPO>/_builds/verify-work/xls/mac16.v)
-111	1230	XLS HLS 前端(Phase 5):DSLX spec → GDS 全鏈	iverilog	hls	-	XLS mac16 行為驗證(iverilog self-checking TB,38 vectors)
-112	1244	XLS HLS 前端(Phase 5):DSLX spec → GDS 全鏈	iverilog	hls	-	yosys asap7 綜合 XLS mac16(-sv+opt_clean+rename+hilomap)
-113	1257	XLS HLS 前端(Phase 5):DSLX spec → GDS 全鏈	openroad	hls	-	OpenROAD P&R XLS mac16(routed DEF,零 DRC violation)
-114	1268	XLS HLS 前端(Phase 5):DSLX spec → GDS 全鏈	openroad	hls	-	GDSII tap-out(<REPO>/_builds/verify-work/xls/mac16.gds,routed DEF → GDS;  211072 bytes)
-115	1279	Phase 6:物理驗證閉環(Magic / netgen)	magic	physver	-	magic
-116	1280	Phase 6:物理驗證閉環(Magic / netgen)	netgen	physver	-	netgen-lvs
-117	1289	Phase 6:物理驗證閉環(Magic / netgen)	magic,netgen	physver	-	Magic DRC:SCMOS nfet 版圖零違規(drc check + listall)
-118	1295	Phase 6:物理驗證閉環(Magic / netgen)	magic,netgen	physver	-	Magic 萃取 + ext2spice(.ext 一顆 nfet → SPICE 網表)
-119	1301	Phase 6:物理驗證閉環(Magic / netgen)	magic,netgen	physver	-	GDS 寫出 → 讀回(gds write/read,重建後再萃取得同一顆 nfet;630 bytes)
-120	1309	Phase 6:物理驗證閉環(Magic / netgen)	magic,netgen	physver	-	netgen LVS:版圖網表 = 原理圖(Netlists match uniquely;ports 與屬性皆符)
-121	1315	Phase 6:物理驗證閉環(Magic / netgen)	magic,netgen	physver	-	netgen LVS 負向:串聯兩顆的原理圖被拒(比對有鑑別力)
-122	1326	Phase 6:物理驗證閉環(Magic / netgen)	magic,netgen	physver	-	Magic DRC 負向:2λ diffusion 間距被抓到(偵測有鑑別力)
-123	1343	Phase 8:Ibex 基線(RV32IMC,現代 SystemVerilog)	verilator	ibex	-	Verilator lint Ibex core + TB(現代 SV:package 限定型別、interface struct;0 error)
-124	1356	Phase 8:Ibex 基線(RV32IMC,現代 SystemVerilog)	verilator	ibex	-	Ibex 執行程式:RV32I 加法 → store 寫出 42(Verilator --binary,after 12 cycles)
-125	1368	Phase 8:Ibex 基線(RV32IMC,現代 SystemVerilog)	yosys	ibex	-	yosys read_slang 綜合 Ibex(RV32IMC → generic netlist,12537cells from stat)
-126	1379	Phase 7:ORFS 相容層 + sky130(KLayout / GDS / DRC / LVS)	expat,klayout	orfs	-	klayout shim -v(KLayout 0.30.14 wheel + batch 介面)
-127	1394	Phase 7:ORFS 相容層 + sky130(KLayout / GDS / DRC / LVS)	orfs,pdk-sky130,klayout,openroad,yosys,magic,netgen	orfs	-	ORFS e2e:sky130hd/gcd 以套件工具鏈跑完 synth→P&R→GDS→CDL(make all gds + 6_final.cdl)
-128	1403	Phase 7:ORFS 相容層 + sky130(KLayout / GDS / DRC / LVS)	orfs,pdk-sky130,klayout,openroad,yosys,magic,netgen	orfs	-	klayout.db 讀回 ORFS GDS(top=gcd cells=76 layers=39)
-129	1413	Phase 7:ORFS 相容層 + sky130(KLayout / GDS / DRC / LVS)	orfs,pdk-sky130,klayout,openroad,yosys,magic,netgen	orfs	-	Magic DRC(sky130A):ORFS routed GDS 零違規
-130	1431	Phase 7:ORFS 相容層 + sky130(KLayout / GDS / DRC / LVS)	orfs,pdk-sky130,klayout,openroad,yosys,magic,netgen	orfs	-	netgen LVS(sky130A):ORFS 版圖萃取 vs gate 網表 — Netlists match uniquely
+seq	line	area	comps	kind	platform	desc	negctl
+1	64	tool versions	yosys	version	-	yosys	-
+2	65	tool versions	nextpnr-ice40	version	-	nextpnr-ice40	-
+3	66	tool versions	iverilog	version	-	iverilog	-
+4	67	tool versions	iverilog	version	-	vvp	-
+5	68	tool versions	verilator	version	-	verilator	-
+6	71	tool versions	icestorm	version	-	icepack	-
+7	75	tool versions	openfpgaloader	version	-	openFPGALoader	-
+8	78	STA / PnR	opensta	pnr	-	sta	-
+9	79	STA / PnR	openroad	pnr	-	openroad	-
+10	82	Phase 2:SMT solvers	z3	formal	-	z3	-
+11	83	Phase 2:SMT solvers	yices	formal	-	yices-smt2	-
+12	84	Phase 2:SMT solvers	boolector	formal	-	boolector	-
+13	85	Phase 2:SMT solvers	bitwuzla	formal	-	bitwuzla	-
+14	88	Phase 2:SMT solvers	boolector	formal	-	btormc	-
+15	88	Phase 2:SMT solvers	yices	formal	-	yices	-
+16	88	Phase 2:SMT solvers	yices	formal	-	yices-sat	-
+17	92	Phase 2:formal 前端	sby	formal	-	sby	-
+18	93	Phase 2:formal 前端	eqy	formal	-	eqy	-
+19	94	Phase 2:formal 前端	mcy	formal	-	mcy	-
+20	95	Phase 2:formal 前端	yosys	formal	-	yosys-smtbmc	-
+21	98	SV 前端:slang(獨立 driver + pyslang;綜合前端另見 yosys 內建 read_slang)	slang	sv-frontend	-	slang	-
+22	103	SV 前端:slang(獨立 driver + pyslang;綜合前端另見 yosys 內建 read_slang)	slang,python	sv-frontend	-	slang elaboration(SV → --ast-json,零診斷)	absent
+23	109	SV 前端:slang(獨立 driver + pyslang;綜合前端另見 yosys 內建 read_slang)	slang,python	sv-frontend	-	pyslang 11.0 import(stage python;RTL-BenchLS 開源評分路線的 pin)	-
+24	115	Phase 2:ECP5	nextpnr-ecp5	fpga	-	nextpnr-ecp5	-
+25	119	Phase 2:ECP5	prjtrellis	fpga	-	ecppack/ecppll/ecpunpack	-
+26	131	ICE40 end-to-end	yosys,nextpnr-ice40,icestorm	fpga	-	yosys → nextpnr-ice40 → icepack (<REPO>/_builds/verify-work/blinky.bin)	-
+27	151	STA end-to-end(OpenSTA 煙囪:asap7 liberty + reg1 設計)	opensta	pnr	-	sta: read_liberty → link → report_checks (<REPO>/_builds/verify-work/sta_report.txt)	-
+28	159	STA end-to-end(OpenSTA 煙囪:asap7 liberty + reg1 設計)	openroad	pnr	-	openroad: Tcl 直譯器啟動 + script 執行	-
+29	175	ASIC P&R end-to-end(OpenROAD:asap7 floorplan→place→CTS→route)	yosys,openroad	pnr	-	yosys → OpenROAD P&R floorplan→place→CTS→GRT→DRT (<REPO>/_builds/verify-work/pnr_flow.log)	-
+30	181	ASIC P&R end-to-end(OpenROAD:asap7 floorplan→place→CTS→route)	yosys,openroad	pnr	-	OpenROAD DRT 零 violation	absent
+31	187	ASIC P&R end-to-end(OpenROAD:asap7 floorplan→place→CTS→route)	yosys,openroad	pnr	-	P&R 產物:DEF instance > 0 + STA slack MET	absent
+32	199	ECP5 end-to-end	yosys,nextpnr-ecp5,prjtrellis	fpga	-	yosys synth_ecp5 → nextpnr-ecp5 → ecppack (<REPO>/_builds/verify-work/ecp5.bit)	-
+33	213	formal(sby/smtbmc)smoke	yosys,yices	formal	-	yosys write_smt2 → yosys-smtbmc(yices)-t 6 (<REPO>/_builds/verify-work/smtbmc.log)	-
+34	221	formal(sby/smtbmc)smoke	sby,yices	formal	-	sby BMC(yices)counter_fv PASS	-
+35	229	formal(sby/smtbmc)smoke	yosys	formal	-	yosys Tcl 介面(ENABLE_TCL)	-
+36	236	formal(sby/smtbmc)smoke	yosys,eqy	formal	-	yosys plugin 機制(ENABLE_PLUGINS,eqy_partition)	-
+37	249	icebox python 工具群	yosys,nextpnr-ice40,icestorm	fpga	-	icebox_stat + icebox_explain(hx1k)	-
+38	255	icebox python 工具群	yosys,nextpnr-ice40,icestorm	fpga	-	icebox_vlog(asc → verilog)	-
+39	264	icebox python 工具群	yosys,nextpnr-ice40,icestorm	fpga	-	icepack → iceunpack roundtrip(up5k)	-
+40	273	python HDL(amaranth/migen)	pypkgs,yosys	sim	-	amaranth elaborate → yosys read_rtlil	-
+41	279	python HDL(amaranth/migen)	pypkgs,yosys	sim	-	migen elaborate → yosys read_verilog	-
+42	288	simulation	iverilog	sim	-	iverilog/vvp counter sim	-
+43	293	simulation	verilator	sim	-	verilator lint	-
+44	297	simulation	verilator	sim	-	verilator --binary counter sim	-
+45	304	ngspice(SPICE 電路模擬)	ngspice	analog	-	ngspice	-
+46	312	ngspice(SPICE 電路模擬)	ngspice	analog	-	ngspice RC transient .measure(9.9326e-01 = 1-exp(-5))	-
+47	335	cocotb(python testbench → iverilog VPI)	iverilog,pypkgs	sim	-	cocotb python testbench → vvp VPI(count 1..5,PASS=1 FAIL=0)	-
+48	346	fusesoc(專案管理 → edalize → iverilog)	pypkgs	sim	-	fusesoc core 解析 → edalize → icarus 模擬(counter sim PASS)	-
+49	362	openroad 自含性(vendored bzip2)	openroad	pnr	-	openroad 無 libbz2 動態依賴(靜態連結 vendored libbz2.a)	-
+50	372	SERV 真設計基線(Phase 4):RV32E bit-serial CPU,~2.1kGE	yosys	serv	-	yosys synth serv_pnr_top(SERV RV32E,<REPO>/_builds/verify-work/serv_generic.json)	-
+51	381	SERV 真設計基線(Phase 4):RV32E bit-serial CPU,~2.1kGE	pypkgs	serv	-	fusesoc serv_smoke:SERV 執行程式(dbus 寫出 12 = x1+x2)	-
+52	392	SERV 真設計基線(Phase 4):RV32E bit-serial CPU,~2.1kGE	nextpnr-ecp5,prjtrellis	serv	-	SERV ECP5: synth_ecp5 → nextpnr-ecp5(85k CABGA756)→ ecppack	-
+53	401	SERV 真設計基線(Phase 4):RV32E bit-serial CPU,~2.1kGE	nextpnr-ecp5,prjtrellis	serv	-	yosys asap7 綜合 SERV(dfflibmap+abc+hilomap,<REPO>/_builds/verify-work/serv_pnr_netlist.v)	-
+54	419	SERV 真設計基線(Phase 4):RV32E bit-serial CPU,~2.1kGE	opensta	serv	-	sta SERV:真 CPU netlist report_checks(<REPO>/_builds/verify-work/serv_sta_report.txt)	-
+55	429	SERV 真設計基線(Phase 4):RV32E bit-serial CPU,~2.1kGE	openroad	serv	-	OpenROAD P&R SERV:floorplan→place→CTS→GRT→DRT(~950um2)	-
+56	435	SERV 真設計基線(Phase 4):RV32E bit-serial CPU,~2.1kGE	openroad	serv	-	SERV DRT 零 violation	absent
+57	442	SERV 真設計基線(Phase 4):RV32E bit-serial CPU,~2.1kGE	openroad	serv	-	SERV P&R 產物:DEF instance > 0 + report_checks	-
+58	457	SERV 真設計基線(Phase 4):RV32E bit-serial CPU,~2.1kGE	iverilog,pypkgs	serv	-	cocotb SERV:python TB 驅動 serv_rf_top 執行程式(x3=12,PASS=1)	-
+59	466	SERV 真設計基線(Phase 4):RV32E bit-serial CPU,~2.1kGE	sby,yices	serv	-	sby SERV:serv_alu bool 路徑組合性質(yices)PASS	-
+60	478	D1:RISC-V R0 組譯器(tools/rvasm.py;RV32I/E)→ SERV 執行	sby,yices	software	-	rvasm 編碼金值:RV32I 全格式 vs 手推 spec(enc-base)	-
+61	485	D1:RISC-V R0 組譯器(tools/rvasm.py;RV32I/E)→ SERV 執行	sby,yices	software	-	rvasm 偽指令展開/指示詞/稀疏 .org(expand)	-
+62	499	D1:RISC-V R0 組譯器(tools/rvasm.py;RV32I/E)→ SERV 執行	sby,yices	software	-	rvasm 錯誤偵測:rv32e 超面/未知指令/branch 超範/未定義符號 全 exit 1	self
+63	512	D1:RISC-V R0 組譯器(tools/rvasm.py;RV32I/E)→ SERV 執行	iverilog	software	-	rvasm e2e:SERV 實跑組譯產出(迴圈+lui → dbus 寫出 0x100F)	-
+64	529	E1:agentbench harness 骨架 selftest	iverilog	harness	-	agentbench selftest:harness 十八斷言(good→PASS/bad→FAIL/run 無產物→FAIL/report+依題/check/feedback 洩漏邊界/feedback 失敗情境/rounds+AB1b/不吃回饋仍 FAIL/diff A-B/sweep/selfcheck/非 HDL 題預設 spice/相對 roots 依賴源/ADB 回饋政策/verify 路徑 rc 2/metric 層/平台閘)	self
+65	540	AB5:私有題污染檢查(agentbench check)	iverilog	harness	-	agentbench check:AB5 污染 grep(taskpack 私有識別字 × .agents/skills 零外洩)	self
+66	556	E4b:cocotb 2.0.1 variant(variant side-install,core pin 1.9.2 不動)	iverilog,cocotb2-variant	harness	-	cocotb2 variant:runner × icarus 最小 fixture(cocotb 2.0.1 + pytest 8.3.2)	-
+67	600	AB2/AB3/AB4:agentbench 三 verifier 對拍 gate(committed selftest 件)	iverilog,cocotb2-variant	harness	-	cocotb2 verifier:demo 題 good→PASS / bad→FAIL(AB2 同款機判路)+ sweep 路徑 ×10 逐跑落追蹤、feedback 失敗情境 ×3	self
+68	632	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	yosys	harness	-	cid007-synth verifier:demo 題 good→PASS / bad(無改善)→FAIL(官方 synth.tcl before/after stats 對比)	self
+69	652	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	verilator	harness	-	cid007-lint verifier:demo 題 good→PASS / bad→FAIL(verilator --lint-only -Wall + lint_config.vlt)	self
+70	662	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	orfs,pdk-sky130,klayout,openroad,yosys,magic	harness	-	orfs-sky130 verifier:gcd-floorplan good 配置三閘收斂(全流程+DRC0+WNS≥0)	-
+71	671	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	orfs,pdk-sky130,klayout,openroad,yosys,magic	harness	-	orfs-sky130 verifier:白名單外配置拒收(INVALID_CONFIG 即刻 FAIL)	self
+72	684	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	yosys	harness	-	rtlbenchls verifier:t1.1 抽樣題正控 PASS(官方評分器 + read_slang)	-
+73	691	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	yosys	harness	-	rtlbenchls verifier:同題官方校準負控 FAIL(雙向鑑別力)	self
+74	701	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	yosys	harness	-	ngspice-sky130 judge:判定層單元自檢(面積 OK 行不誤判 / 無行號違規 / trap 零 reward → validity)	self
+75	741	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice	harness	-	ngspice fft 走 FFTW:正弦峰值 / 洩漏對拍(peak=0.99961 leak=0.0001;無 FFTW = 0.922 / 6.2e-4 不過)	self
+76	751	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	ngspice-sky130 verifier:ADB mux 5 電氣閘全過(15 PVT×VCM 點,~60s)	-
+77	759	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	ngspice-sky130 verifier:ADB ahuja OTA 8 電氣閘全過(4 階 fail-fast 簽核)	-
+78	767	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	ngspice-sky130 verifier:starter 空網表拒收(結構閘/模擬面 FAIL)	self
+79	786	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	ngspice-sky130 verifier:官方結構閘(理想元件不在允許清單)拒收 → validity	self
+80	800	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	darwin	task.yaml 平台閘:非支援平台 SKIP(rc 3、不計分);--allow-platform 強制評分 → 正控 FAIL(限定仍成立)	-
+80	805	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	linux	task.yaml 平台閘:支援平台照常評分(平台限定題官方解 PASS)	-
+81	815	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	sim-iverilog 前導源檔:RTLLM 官方參考解 → PASS(timescale 前導 + self-checking TB)	-
+82	824	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	sim-iverilog 前導源檔:RTLLM stub 反例 FAIL(compile-error)	self
+83	836	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	sim-iverilog 隱藏參考解:VerilogEval spec-001-zero 官方參考解 → PASS(對隱藏 RefModule 等價)	-
+84	845	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	sim-iverilog 隱藏參考解:VerilogEval spec-001-zero stub 反例 FAIL	self
+85	836	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	sim-iverilog 隱藏參考解:VerilogEval cc-001-zero 官方參考解 → PASS(對隱藏 RefModule 等價)	-
+86	845	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	sim-iverilog 隱藏參考解:VerilogEval cc-001-zero stub 反例 FAIL	self
+87	867	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	fveval-pec 形式等價:FVEval 官方參考斷言 → PASS(雙向蘊含證明)	-
+88	869	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	fveval-pec 形式等價:FVEval bad 反例 FAIL(verifier 有鑑別力)	self
+89	869	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	fveval-pec 形式等價:FVEval trivial 反例 FAIL(verifier 有鑑別力)	self
+90	888	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	correctbench 判決:golden TB → PASS(Eval1 + Eval2 全 mutant 一致)	-
+91	890	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	correctbench 判決:stub 反例 FAIL(verifier 有鑑別力)	self
+92	890	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	correctbench 判決:broken 反例 FAIL(verifier 有鑑別力)	self
+93	901	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	hlscpp-run:HLS-Eval machsuite-bfs_bulk 官方參考解 → PASS(編譯 + self-checking TB)	-
+94	909	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	hlscpp-run:HLS-Eval machsuite-bfs_bulk stub 反例 FAIL	self
+95	901	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	hlscpp-run:HLS-Eval llm4pqc_benchmarks-kyber_ntt 官方參考解 → PASS(編譯 + self-checking TB)	-
+96	909	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	hlscpp-run:HLS-Eval llm4pqc_benchmarks-kyber_ntt stub 反例 FAIL	self
+97	922	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	floorset-cost:官方參考擺放 → PASS(硬約束可行 + QoR 門檻)	-
+98	928	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	floorset-cost:stub 反例 FAIL	self
+99	935	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	floorset-cost:缺交付(lite-120)反例 FAIL	self
+100	946	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	netlistbench-oracle:basic_compound_edit_sequence_12step__complex_compound_071 官方參考解 → PASS	-
+101	955	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	netlistbench-oracle:basic_compound_edit_sequence_12step__complex_compound_071 空交付反例 FAIL	self
+102	946	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	netlistbench-oracle:flat__1054__T3__42 官方參考解 → PASS	-
+103	955	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	netlistbench-oracle:flat__1054__T3__42 空交付反例 FAIL	self
+104	971	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	cvdp-agentic:cvdp_agentic_phase_rotation_0015 起始檔交付 → FAIL(官方 harness 跑到測試;無正控,上游無參考解)	-
+105	971	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	cvdp-agentic:cvdp_agentic_heavy_rvx_0002 起始檔交付 → FAIL(官方 harness 跑到測試;無正控,上游無參考解)	-
+106	1045	SL1:agentbench chaos / 收屍 / 拒收 / SIGPIPE 守護閘(4 支,<60s)	iverilog	chaos	-	SL1 chaos(1/4)掛死收屍:hang-vvp × 5s 預算 → killpg 終止(class=timeout)+ 零殘留 vvp	self
+107	1087	SL1:agentbench chaos / 收屍 / 拒收 / SIGPIPE 守護閘(4 支,<60s)	orfs	chaos	-	SL1 chaos(2/4)config 越界拒收:orfs-sky130 三種注入形(shell/override/meta)→ INVALID_CONFIG + class=validity	self
+108	1133	SL1:agentbench chaos / 收屍 / 拒收 / SIGPIPE 守護閘(4 支,<60s)	iverilog,cocotb2-variant	chaos	-	SL1 chaos(3/4)stub 無副產物拒收:缺 solution/ 與錯副檔名 → validity FAIL + metrics=[] + 零 verifier 啟動	self
+109	1202	SL1:agentbench chaos / 收屍 / 拒收 / SIGPIPE 守護閘(4 支,<60s)	iverilog	chaos	-	SL1 chaos(4/4)SIGPIPE 守護:ab.py | head -1 早退斷管 → 無崩潰/detail log 全量落盤(220+行)/零殘留	self
+110	1222	XLS HLS 前端(Phase 5):DSLX spec → GDS 全鏈	xls	hls	-	XLS:DSLX spec → IR → opt → combinational Verilog(<REPO>/_builds/verify-work/xls/mac16.v)	-
+111	1230	XLS HLS 前端(Phase 5):DSLX spec → GDS 全鏈	iverilog	hls	-	XLS mac16 行為驗證(iverilog self-checking TB,38 vectors)	-
+112	1244	XLS HLS 前端(Phase 5):DSLX spec → GDS 全鏈	iverilog	hls	-	yosys asap7 綜合 XLS mac16(-sv+opt_clean+rename+hilomap)	-
+113	1257	XLS HLS 前端(Phase 5):DSLX spec → GDS 全鏈	openroad	hls	-	OpenROAD P&R XLS mac16(routed DEF,零 DRC violation)	-
+114	1268	XLS HLS 前端(Phase 5):DSLX spec → GDS 全鏈	openroad	hls	-	GDSII tap-out(<REPO>/_builds/verify-work/xls/mac16.gds,routed DEF → GDS;  211072 bytes)	-
+115	1279	Phase 6:物理驗證閉環(Magic / netgen)	magic	physver	-	magic	-
+116	1280	Phase 6:物理驗證閉環(Magic / netgen)	netgen	physver	-	netgen-lvs	-
+117	1289	Phase 6:物理驗證閉環(Magic / netgen)	magic,netgen	physver	-	Magic DRC:SCMOS nfet 版圖零違規(drc check + listall)	absent
+118	1295	Phase 6:物理驗證閉環(Magic / netgen)	magic,netgen	physver	-	Magic 萃取 + ext2spice(.ext 一顆 nfet → SPICE 網表)	-
+119	1301	Phase 6:物理驗證閉環(Magic / netgen)	magic,netgen	physver	-	GDS 寫出 → 讀回(gds write/read,重建後再萃取得同一顆 nfet;630 bytes)	-
+120	1309	Phase 6:物理驗證閉環(Magic / netgen)	magic,netgen	physver	-	netgen LVS:版圖網表 = 原理圖(Netlists match uniquely;ports 與屬性皆符)	absent
+121	1315	Phase 6:物理驗證閉環(Magic / netgen)	magic,netgen	physver	-	netgen LVS 負向:串聯兩顆的原理圖被拒(比對有鑑別力)	self
+122	1326	Phase 6:物理驗證閉環(Magic / netgen)	magic,netgen	physver	-	Magic DRC 負向:2λ diffusion 間距被抓到(偵測有鑑別力)	self
+123	1343	Phase 8:Ibex 基線(RV32IMC,現代 SystemVerilog)	verilator	ibex	-	Verilator lint Ibex core + TB(現代 SV:package 限定型別、interface struct;0 error)	-
+124	1356	Phase 8:Ibex 基線(RV32IMC,現代 SystemVerilog)	verilator	ibex	-	Ibex 執行程式:RV32I 加法 → store 寫出 42(Verilator --binary,after 12 cycles)	-
+125	1368	Phase 8:Ibex 基線(RV32IMC,現代 SystemVerilog)	yosys	ibex	-	yosys read_slang 綜合 Ibex(RV32IMC → generic netlist,12537cells from stat)	-
+126	1379	Phase 7:ORFS 相容層 + sky130(KLayout / GDS / DRC / LVS)	expat,klayout	orfs	-	klayout shim -v(KLayout 0.30.14 wheel + batch 介面)	-
+127	1394	Phase 7:ORFS 相容層 + sky130(KLayout / GDS / DRC / LVS)	orfs,pdk-sky130,klayout,openroad,yosys,magic,netgen	orfs	-	ORFS e2e:sky130hd/gcd 以套件工具鏈跑完 synth→P&R→GDS→CDL(make all gds + 6_final.cdl)	-
+128	1403	Phase 7:ORFS 相容層 + sky130(KLayout / GDS / DRC / LVS)	orfs,pdk-sky130,klayout,openroad,yosys,magic,netgen	orfs	-	klayout.db 讀回 ORFS GDS(top=gcd cells=76 layers=39)	-
+129	1413	Phase 7:ORFS 相容層 + sky130(KLayout / GDS / DRC / LVS)	orfs,pdk-sky130,klayout,openroad,yosys,magic,netgen	orfs	-	Magic DRC(sky130A):ORFS routed GDS 零違規	absent
+130	1431	Phase 7:ORFS 相容層 + sky130(KLayout / GDS / DRC / LVS)	orfs,pdk-sky130,klayout,openroad,yosys,magic,netgen	orfs	-	netgen LVS(sky130A):ORFS 版圖萃取 vs gate 網表 — Netlists match uniquely	absent

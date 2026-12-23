@@ -54,10 +54,11 @@ gates_by_stage() { # 每段:閘數 + id 範圍 + 組件
         else if (k == "hls") s = "HLS"; else if (k == "analog") s = "類比"; else if (k == "serv") s = "真設計基線(SERV)"
         else if (k == "software") s = "軟體"; else if (k == "harness") s = "評測 harness"; else if (k == "chaos") s = "評測 harness(chaos)"
         cnt[s]++; if (!(s in first)) first[s] = $1; last[s] = $1
+        if ($8 == "self") ns[s]++; else if ($8 == "absent") na[s]++
         if ($4 != "-") { n = split($4, g, ","); for (i = 1; i <= n; i++) comp[s "," g[i]] = 1 }
     }
     END { for (s in cnt) { ids = (first[s] == last[s] ? first[s] : first[s] "–" last[s]); cs = ""; for (x in comp) { split(x, y, ","); if (y[1] == s) cs = cs (cs == "" ? "" : ",") y[2] }
-          print s "\t" cnt[s] "\t" ids "\t" cs } }' "$REG" | sort
+          print s "\t" cnt[s] "\t" ids "\t" cs "\t" ns[s]+0 "\t" na[s]+0 } }' "$REG" | sort
 }
 suites_by_stage() { # 每段:suite 數 + globs(由 SUITE_NEEDS 的組件 → components.tsv group → 段)
     # 兩階段:先讀 components.tsv 的 name→group,再讀 SUITE_NEEDS
@@ -90,18 +91,18 @@ gen() {
     echo
     echo "## 1. 段 × 閘(verify.sh:每平台 130 筆計數;登錄表 \`tools/verify-gates.tsv\` $(awk -F'\t' 'NR>1 && $1 ~ /^[0-9]+$/' "$REG" | wc -l | tr -d ' ') 列,含 1 列平台條件變體)"
     echo
-    echo "| 工具鏈段 | 組件數(components.tsv) | verify 閘數 | 閘 id | 掛 guard 的組件 | regression suite 數 | suite globs |"
-    echo "|---|---|---|---|---|---|---|"
+    echo "| 工具鏈段 | 組件數(components.tsv) | verify 閘數 | 閘 id | 掛 guard 的組件 | 負控閘 self / 未證鑑別力(absent;債) | regression suite 數 | suite globs |"
+    echo "|---|---|---|---|---|---|---|---|"
     gates_by_stage > /tmp/cov.g; suites_by_stage > /tmp/cov.s
     for st in "${STAGE_ARR[@]}"; do
         comps=$(awk -F'\t' -v s="$st" 'function sog(g) { return (g=="boot"||g=="libs") ? "core(版本)" : g=="synth"||g=="asic" ? "綜合 / STA / P&R" : g=="signoff" ? "signoff(DRC/LVS)" : g=="fpga" ? "FPGA" : g=="sim" ? "模擬 / Python HDL" : g=="formal" ? "formal" : g=="hls" ? "HLS" : g=="verif" ? "評測 harness" : "" } !/^#/ && NF>=2 { n = split($2, gs, ","); for (j = 1; j <= n; j++) if (sog(gs[j]) == s) { print $1; break } }' "$TSV" | wc -l | tr -d ' ')
         # 段名 ↔ group 名不完全同義:以閘表 / suite 表的段名為準;組件數只對能對上的 group 名給
-        g=$(awk -F'\t' -v s="$st" '$1==s {print $2"|"$3"|"$4}' /tmp/cov.g); s=$(awk -F'\t' -v s="$st" '$1==s {print $2"|"$3}' /tmp/cov.s)
-        gc="${g%%|*}"; rest="${g#*|}"; gid="${rest%%|*}"; gcomps="${rest#*|}"
+        g=$(awk -F'\t' -v s="$st" '$1==s {print $2"|"$3"|"$4"|"$5"|"$6}' /tmp/cov.g); s=$(awk -F'\t' -v s="$st" '$1==s {print $2"|"$3}' /tmp/cov.s)
+        gc="${g%%|*}"; rest="${g#*|}"; gid="${rest%%|*}"; rest="${rest#*|}"; gcomps="${rest%%|*}"; rest="${rest#*|}"; gns="${rest%%|*}"; gna="${rest#*|}"
         sc="${s%%|*}"; sgl="${s#*|}"
-        [ -z "$g" ] && { gc=0; gid="—"; gcomps="—"; }
+        [ -z "$g" ] && { gc=0; gid="—"; gcomps="—"; gns=0; gna=0; }
         [ -z "$s" ] && { sc="—"; sgl="—"; }
-        printf '| %s | %s | %s | %s | %s | %s | %s |\n' "$st" "${comps:-—}" "$gc" "$gid" "${gcomps:-—}" "$sc" "${sgl:-—}"
+        printf '| %s | %s | %s | %s | %s | %s / %s | %s | %s |\n' "$st" "${comps:-—}" "$gc" "$gid" "${gcomps:-—}" "$gns" "$gna" "$sc" "${sgl:-—}"
     done
     rm -f /tmp/cov.g /tmp/cov.s
     echo
@@ -118,7 +119,7 @@ gen() {
     echo "## 4. 缺口(登記為債;見 \`docs/lessons.tsv\` landing=debt)"
     echo
     echo "- cvdp / cvdp_agentic / veriscope:上游不釋出參考解 → proven 正控面 NOTRUN(負控面 = verify.sh 既有 stub 閘)。"
-    echo "- verify 閘的負控盤點(哪些閘沒有「壞例必紅」的對照)未逐閘登記 → 登錄表加 negctl 欄 = SDL2 債(L0053)。"
+    echo "- verify 閘負控盤點(登錄表第 8 欄 negctl,\`tools/verify-gates.sh negctl\`):$(awk -F'\t' 'NR>1 && $1 ~ /^[0-9]+$/ {c[$8]++} END{printf "self %d / absent %d / — %d", c["self"], c["absent"], c["-"]}' "$REG")。absent = 判準為否定斷言(零 violation / 零診斷 / match uniquely)但未用壞例證明鑑別力 → 債清單:$(awk -F'\t' 'NR>1 && $8=="absent" {printf "#%s ", $1}' "$REG")(其中 #117/#120 同段另有配對負向閘;真債 = #22 #30 #31 #56 #129 #130)。"
     echo "- 「類比」「signoff」段的 regression suite 若為 — :該段目前只由 verify 閘與 taskpack 覆蓋。"
 }
 

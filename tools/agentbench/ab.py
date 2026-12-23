@@ -1326,16 +1326,28 @@ def cmd_selfcheck(a):
 
 
 # == AB5 污染檢查(docs/agent-benchmarks.md §4.4)==============================
-# 私有題識別字 = hidden 清單(缺列時退掃 private/ 樹)的檔名去副檔名 +
-# hidden .v/.sv 內的 module 宣告名。只抓識別字不抓內容: TB 內容若被抄進
-# skill,module 名必然伴隨出現;而通用詞(def/class 名)誤報面大,不收。
+# 私有題識別字(AB5;2026-12-23 依 v1 §1.2 F21 / lessons L0021 分兩類):
+#   content(內容詞)= hidden .v/.sv 宣告的 module 名且「≠ 所在檔名 stem」→ 私有題內容,永遠收。
+#   structural(結構詞 / 慣用詞)= hidden 檔名 stem、與 stem 同名的 module(testbench.v → testbench、
+#     golden_tb.v)、以及出現在任何 pack 公開面(public/)的字 — 這些是檔名 / top 的結構產物或
+#     benchmark 慣用名(RefModule、stimulus_gen、counter_tb),不是題目內容;另:同一個詞在 ≥ max_packs
+#     個不同 pack 都宣告為 module = 慣用名。預設只收 content;--strict 全收(舊行為)。
+# 只抓識別字不抓內容: TB 內容若被抄進 skill,module 名必然伴隨出現。
 
 def _check_pack_names(tp_dir, min_len):
-    """一個 taskpack 的私有識別字集合(檔名 base + hidden verilog module 名)。"""
-    names = set()
+    """一個 taskpack 的私有識別字集合(全收:內容詞 + 結構詞)。回饋包的洩漏邊界(build_feedback)
+    用這個 — 回饋通道必須連檔名 stem 一起遮。(2026-12-23 教訓:改這個函式的回傳型別前只 grep 了 def,
+    沒 grep 呼叫點,feedback 當場炸;所以這裡保留舊介面。)"""
+    return set(_check_pack_kinds(tp_dir, min_len)[0])
+
+
+def _check_pack_kinds(tp_dir, min_len):
+    """一個 taskpack 的私有識別字 → ({name: kind}, public_words);kind ∈ {'content', 'structural'}。
+    public_words = 該 pack 公開面(public/)出現過的詞(文字檔;二進位跳過)。"""
+    names, public = {}, set()
     tpy = os.path.join(tp_dir, 'task.yaml')
     if not os.path.isfile(tpy):
-        return names
+        return names, public
     tp = load_yaml(tpy)
     hidden = tp.get('hidden') or []
     if not hidden:
@@ -1343,11 +1355,24 @@ def _check_pack_names(tp_dir, min_len):
         if os.path.isdir(priv):
             for r, _dirs, fs in os.walk(priv):
                 hidden.extend(os.path.join(r, f) for f in fs)
+    pub = os.path.join(tp_dir, 'public')
+    if os.path.isdir(pub):
+        for r, _dirs, fs in os.walk(pub):
+            for f in fs:
+                fp = os.path.join(r, f)
+                try:
+                    with open(fp, errors='replace') as fh:
+                        txt = fh.read()
+                except OSError:
+                    continue
+                if '\x00' in txt[:4096]:
+                    continue
+                public.update(w for w in re.findall(r'\b[A-Za-z_]\w*\b', txt) if len(w) >= min_len)
     for h in hidden:
         p = h if os.path.isabs(h) else os.path.join(tp_dir, h)
         base = os.path.splitext(os.path.basename(p))[0]
         if len(base) >= min_len:
-            names.add(base)
+            names[base] = 'structural'
         if os.path.isfile(p) and p.endswith(('.v', '.sv')):
             try:
                 with open(p, errors='replace') as f:
@@ -1355,9 +1380,10 @@ def _check_pack_names(tp_dir, min_len):
             except OSError:
                 continue
             for m in re.finditer(r'(?m)^\s*module\s+([A-Za-z_]\w*)', txt):
-                if len(m.group(1)) >= min_len:
-                    names.add(m.group(1))
-    return names
+                n = m.group(1)
+                if len(n) >= min_len:
+                    names[n] = 'structural' if n == base else 'content'
+    return names, public
 
 
 def _find_packs(roots):
@@ -1381,15 +1407,38 @@ def _find_packs(roots):
 
 def cmd_check(a):
     packs = _find_packs(a.roots)
-    names = {}
+    strict = bool(getattr(a, 'strict', False))
+    max_packs = int(getattr(a, 'max_packs', 3))
+    kinds, packs_of, public_of = {}, {}, {}
     for tp in packs:
-        for n in _check_pack_names(tp, a.min_len):
-            names.setdefault(n, []).append(os.path.basename(os.path.normpath(tp)))
+        pk, public = _check_pack_kinds(tp, a.min_len)
+        for n, kind in pk.items():
+            kinds.setdefault(n, kind)
+            packs_of.setdefault(n, set()).add(os.path.basename(os.path.normpath(tp)))
+            if n in public:
+                public_of.setdefault(n, set()).add(os.path.basename(os.path.normpath(tp)))
+    # 預設模式:只收 content 詞,且排除「任一宣告它的 pack 的公開面就看得到」與「≥ max_packs 個 pack 都
+    # 宣告」的慣用名;strict = 舊行為全收。排除統計印在 PASS 行,讓誤報面可被看見。
+    excluded_struct = sum(1 for n in kinds if kinds[n] == 'structural')
+    excluded_pub = excluded_conv = 0
+    names = {}
+    for n, kind in kinds.items():
+        if not strict:
+            if kind != 'content':
+                continue
+            if n in public_of:
+                excluded_pub += 1
+                continue
+            if len(packs_of[n]) >= max_packs:
+                excluded_conv += 1
+                continue
+        names[n] = sorted(packs_of[n])
     if not packs:
         _safe_print('check FAIL:roots 內找不到任何 taskpack(%s)' % ', '.join(a.roots))
         return 1
     if not names:
-        _safe_print('check FAIL:掃描面破損 — %d 個 pack 都沒有私有識別字' % len(packs))
+        _safe_print('check FAIL:掃描面破損 — %d 個 pack 都沒有可掃的私有識別字(結構詞 %d 已排除;--strict 全收)'
+                    % (len(packs), excluded_struct))
         return 1
     if not a.targets:
         _safe_print('check FAIL:無掃描目標(.agents/skills 不存在?)')
@@ -1418,8 +1467,14 @@ def cmd_check(a):
             _safe_print('... 共 %d 筆' % len(hits))
         _safe_print('check FAIL:%d 個私有題識別字外洩於 %s' % (len(hits), ', '.join(a.targets)))
         return 1
-    _safe_print('check PASS:%d 個 taskpack / %d 個私有識別字 × 目標 %s — 零外洩'
-                % (len(packs), len(names), ', '.join(a.targets)))
+    if strict:
+        _safe_print('check PASS(strict):%d 個 taskpack / %d 個私有識別字 × 目標 %s — 零外洩'
+                    % (len(packs), len(names), ', '.join(a.targets)))
+    else:
+        _safe_print('check PASS:%d 個 taskpack / %d 個私有內容識別字 × 目標 %s — 零外洩'
+                    '（已排除:結構詞 %d、公開面可見 %d、慣用名 ≥%d pack %d;--strict 全收）'
+                    % (len(packs), len(names), ', '.join(a.targets),
+                       excluded_struct, excluded_pub, max_packs, excluded_conv))
     return 0
 
 
@@ -1505,6 +1560,10 @@ def main(argv=None):
                    help='掃描目標目錄(預設 .agents/skills;§4.4 的「文件」面靠收題把關)')
     c.add_argument('--min-len', type=int, default=8,
                    help='識別字最小長度(濾掉 tb/top 這類通用短名)')
+    c.add_argument('--strict', action='store_true',
+                   help='舊行為:結構詞(檔名 stem / 同名 module)與慣用名也收(預設只收 content 詞)')
+    c.add_argument('--max-packs', type=int, default=3,
+                   help='同一個詞在 ≥ N 個不同 pack 宣告為 module = 慣用名,預設不收(strict 時忽略)')
     c.set_defaults(fn=cmd_check)
     a = ap.parse_args(argv)
     if getattr(a, 'no_trace', False):

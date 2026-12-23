@@ -274,7 +274,17 @@ log "選擇組件 $n_sel 個(順序見 builder/components.tsv)"
 [ "$n_sel" -gt 0 ] || die "選擇結果為空(ONLY=${ONLY:-} START=${START:-} 不在 components.tsv)"
 
 MARKER="$STAGE_ROOT/share/eda/components"
-mkdir -p "$STAGE_ROOT/share/eda"
+mkdir -p "$STAGE_ROOT/share/eda" "$STAGE_ROOT/share/eda/components.d"
+# 冷建守衛(2026-12-23 L0063):全量模式且 marker 不全(或 FORCE=1)= 這一跑其實是 20–40 分的冷建,
+# 不是秒級暖跑 — 一律經 tools/eda-run.sh(tmux + ledger)啟動。直接在下拉 shell / 工具呼叫前景跑過
+# 一次 14 分鐘被丟成背景 job。放行條件:ONLY/START(legacy)、EDA_RUN=1(啟動器)、ALLOW_COLD=1
+# (tools/cold-build.sh)、PHASES(容器驅動)。負控:拔一個 marker → tools/build.sh 必拒(rc 1)。
+if [ "$mode" = full ] && [ -z "${EDA_RUN:-}" ] && [ -z "${ALLOW_COLD:-}" ] && [ -z "${PHASES:-}" ]; then
+    have=0; for c in "${run_list[@]}"; do [ -f "$STAGE_ROOT/share/eda/components.d/$c" ] && have=$((have+1)); done
+    if [ "$have" -ne "${#run_list[@]}" ] || [ "${FORCE:-0}" = "1" ]; then
+        die "這是冷建(marker $have / ${#run_list[@]}$([ "${FORCE:-0}" = "1" ] && echo ';FORCE=1'))— 全量建置一律經 tools/eda-run.sh 啟動(tmux + log + EXIT + ledger),或 ALLOW_COLD=1 / tools/cold-build.sh;單組件迭代用 ONLY=<comp>"
+    fi
+fi
 if [ "$mode" = full ]; then rm -f "$MARKER"; fi
 
 skip=1

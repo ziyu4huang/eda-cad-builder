@@ -96,6 +96,7 @@ capture() { # capture [--out <tsv>]
     fi
     grep '^== summary' "$log.out"
     process_log "$log" > "$out.tmp" && mv "$out.tmp" "$out"
+    [ "$out" = "$REG" ] && negctl > /dev/null     # 登錄表本體:補 negctl 欄(合併他平台變體時由 merge 後的 negctl 補)
     # 逐節耗時(area 首閘 ~ 末閘;粗略分佈用,判準仍以 PASS/FAIL 為準)
     echo "== 各 area 閘數 / 耗時(粗略:首閘 ~ 末閘)=="
     awk -F'\t' -v vf="$VERIFY" '
@@ -138,6 +139,26 @@ check() {
 }
 
 count() { reg_rows; }
+
+# 負控盤點(L0053):每個閘有沒有「壞例必紅」的對照。由描述分三類 —
+#   self   = 閘本身就是負控 / selftest(含 bad→FAIL、拒收、守護、chaos、對拍)
+#   absent = 判準是否定斷言(零 violation / 零診斷 / match uniquely)但沒用壞例證明過鑑別力 → 這是債
+#   -      = 正向煙囪(版本 / e2e 跑通);要不要負控逐閘另議
+# 寫進登錄表第 8 欄(由描述衍生、可重生;capture 也會呼叫)。暫存檔 + 列數比對後才覆蓋(E15 教訓)。
+negctl() {
+    local tmp; tmp="$(mktemp "${TMPDIR:-/tmp}/negctl.XXXXXX")"
+    awk -F'	' -v OFS='\t' '
+        NR == 1 { print $0 (NF >= 8 ? "" : "\tnegctl"); next }
+        { if (NF < 8) $(NF + 1) = ""; d = $7
+          if (d ~ /拒收|反例|bad|stub|必 ?FAIL|必紅|負向|負控|鑑別力|INVALID|守護|SIGPIPE|孤兒|零殘留|越界|污染|零外洩|selftest|對拍|竟|無產物|死|拒|不過|必炸|誤|守衛/) $8 = "self"
+          else if (d ~ /零違規|零 ?violation|零診斷|match uniquely|Mismatches: 0|零 error|無誤|零 mismatch| slack MET/) $8 = "absent"
+          else $8 = "-"
+          print }' "$REG" > "$tmp"
+    if [ "$(reg_rows "$tmp")" -ne "$(reg_rows)" ]; then echo "negctl: 列數變化($(reg_rows) → $(reg_rows "$tmp"))— 不覆蓋" >&2; rm -f "$tmp"; return 1; fi
+    mv "$tmp" "$REG"
+    echo "negctl 盤點:$(awk -F'\t' 'NR>1 && $1 ~ /^[0-9]+$/ {c[$8]++} END{printf "self %d / absent %d(債)/ — %d", c["self"], c["absent"], c["-"]}' "$REG")"
+    echo "absent(判準為否定斷言、未證明鑑別力)— 債清單:"; awk -F'\t' 'NR>1 && $8=="absent" {printf "  #%s [%s] %s\n", $1, $5, substr($7,1,80)}' "$REG"
+}
 
 static_check() { # 靜態交叉核對(不跑 verify):每個 ok "…" / run "…" 呼叫點都必須在登錄表有列(audit 用,秒級)
     local plat; plat="$(uname | sed 's/Darwin/darwin/; s/Linux/linux/')"; local miss=0 sites
@@ -191,6 +212,7 @@ case "${1:-}" in
     capture) shift; capture "$@" ;;
     check)   check ;;
     count)   count ;;
+    negctl)  negctl ;;
     static)  static_check ;;
     list)    shift; list "$@" ;;
     process) process_log "${2:?process <gate log>}" ;;   # 原始鉤子 log → 登錄表(除錯用)

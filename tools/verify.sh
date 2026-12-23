@@ -516,7 +516,7 @@ fi
 
 # == E1:agentbench harness 骨架 selftest ======================================
 # 十八斷言:good 解→PASS、bad 解→FAIL、run 無產物→validity FAIL、report 計數+依題視圖、
-# check 污染檢查(乾淨→PASS/植入私有名→抓到)、feedback 回饋包洩漏邊界(outcome/assert
+# check 污染檢查(乾淨→PASS/植入內容詞→抓到/結構詞預設不誤報、--strict 全收;2026-12-23)、feedback 回饋包洩漏邊界(outcome/assert
 # 兩級:TB 原始碼/traceback/私有識別字不進)、run --rounds 迴圈(FAIL→回饋→PASS +
 # AB1b 呼叫計數)、不吃回饋的 agent 兩輪仍 FAIL、diff A/B(PASS→FAIL = rc 1 / 自比零差)、
 # sweep 逐題掃描(FAIL 不中斷 + 依題分數)、selfcheck agent 端自檢(編譯/lint 閘同判定/

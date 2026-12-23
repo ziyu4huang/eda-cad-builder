@@ -57,7 +57,9 @@ tools/build.sh                     # 全量離線建置 → output/stage
 # tools/build.sh --bless              # 為已建 stage 補指紋 marker(暖採用;前提 stage 確由目前來源建出)
 #                                   # marker = stage/share/eda/components.d/<name>:builder 腳本 + common.sh + tsv 列
 #                                   # + 來源 MANIFEST pin + patches + deps marker 皆未變 → 暖重跑秒級(2026-12-23:5s / 60 skip)
+#                                   # marker 不全或 FORCE=1 的全量跑 = 冷建:非 eda-run.sh / ALLOW_COLD=1 / 容器 PHASES 一律拒(L0063)
 tools/cold-build.sh               # 冷建置量測:只清組件建置目錄 + _libs + stage(不清 _builds 的 ledger / log)→ 印 COLD_WALL_SECS
+tools/skip-marker-selftest.sh    # 「已建即跳過」marker 的正控 / 負控 / 守衛對照(10 項,~15s;每個控制先斷言壞例存在)
 tools/verify.sh                    # 煙囪驗證(全綠 = 建置可信;閘數 = tools/verify-gates.sh count,現 130)
 tools/xls2gds.sh                   # MVP:XLS DSLX spec → GDS 全鏈(mac16)
 tools/regression.sh                # 上游回歸 → docs/regression-baseline-<os>-<arch>.md(自動重產)
@@ -80,6 +82,8 @@ tools/verify-gates.sh count|list|static|check|capture   # verify 閘登錄表(to
                                    # capture = 改了閘就重捕(verify 尾端斷言會擋未重捕)
 tools/coverage-gen.sh [--check]    # docs/coverage.md 覆蓋矩陣(段 × 閘 × suite × 題 × skill;audit 把關過期)
 tools/skill-lint.sh [--selftest]   # .agents/skills 契約:觸發時機 / 路徑存在 / 每條規則引證據(audit)
+tools/agentbench/ab.py check [--strict]  # AB5 私有題污染閘:預設只收「內容詞」(hidden module ≠ 檔名 stem、不在公開面、<3 pack);
+                                   # 結構詞 / 慣用名(檔名 stem、testbench 類)不誤報;--strict = 舊行為全收;feedback 遮蔽仍用全集
 tools/vendor.sh                    # (網路機)抓來源 + 更新 MANIFEST;skip-existing,重跑安全
 tools/pack.sh                      # 打包搬遷 tarball
 tools/test-linux-docker.sh         # Linux 斷網驗證(階段一備映像 → 階段二 network none);

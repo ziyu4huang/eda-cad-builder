@@ -25,7 +25,7 @@ head_sha="$(git rev-parse --short HEAD)"
 printf "%q " "$@" > "$cmdf"; echo >> "$cmdf"
 printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$ts" "$what" START - "$head_sha" "$log" >> "$ledger"
 tmux new-session -d -s "$session" \
-    "cd $(printf "%q" "$repo") && { bash $(printf "%q" "$cmdf") > $(printf "%q" "$log") 2>&1; rc=\$?; echo EXIT=\$rc >> $(printf "%q" "$log"); printf '%s\t%s\t%s\t%s\t%s\t%s\n' \"\$(date +%Y%m%d-%H%M%S)\" $what FINISH \$rc $head_sha $(printf "%q" "$log") >> $(printf "%q" "$ledger"); }"
+    "cd $(printf "%q" "$repo") && { EDA_RUN=1 bash $(printf "%q" "$cmdf") > $(printf "%q" "$log") 2>&1; rc=\$?; echo EXIT=\$rc >> $(printf "%q" "$log"); printf '%s\t%s\t%s\t%s\t%s\t%s\n' \"\$(date +%Y%m%d-%H%M%S)\" $what FINISH \$rc $head_sha $(printf "%q" "$log") >> $(printf "%q" "$ledger"); }"
 # 啟動已完成;以下只是資訊行。消費端早退(`eda-run.sh … | head -2`)不得 SIGPIPE 殺掉啟動器 —
 # 2026-12-22 自踩:tmux 已起、ledger 已寫,啟動器卻以 rc=141 收場看起來像失敗(鐵則 5 的變種;
 # 負控 = `tools/eda-run.sh x true | head -0` → 修前 rc=141、修後 rc=0 且 ledger 有 START/FINISH)。

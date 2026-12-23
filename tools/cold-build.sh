@@ -19,5 +19,5 @@ fi
 for c in $names; do rm -rf "${BUILDS_ROOT:?}/$c"; done
 rm -rf "${LIBS_ROOT:?}" "${STAGE_ROOT:?}"
 t0=$SECONDS
-tools/build.sh
+ALLOW_COLD=1 tools/build.sh
 echo "COLD_WALL_SECS=$((SECONDS - t0))  組件 $(echo "$names" | wc -l | tr -d ' ')  marker 檔 $(ls "$STAGE_ROOT/share/eda/components.d" | wc -l | tr -d ' ')"
