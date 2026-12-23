@@ -15,6 +15,10 @@ source builder/common.sh
 set +e
 export PATH="$STAGE_ROOT/bin:$PATH"
 PACK="${1:?pack}"; W="${2:?workdir}"; RUN="${3:?run}"; LEDGER="${4:?ledger.tsv}"; ATT="${5:-a1}"
+# 收案前提:交付已落盤(DONE 在)。對還在跑的 agent 收案 = 寫進一列假的 FAIL / validity(2026-12-23 自踩兩次);
+# 要對未完成的目錄強制收案,明給 --allow-unfinished。
+case "${1:-}" in --allow-unfinished) shift ;; esac
+ALLOW_UNFIN="${ALLOW_UNFIN:-0}"
 TASK="${PACK##*/}"; RES="_builds/$RUN/results"
 t0=$(date +%s)
 out="$(bash -c 'source builder/common.sh; export PATH="$STAGE_ROOT/bin:$PATH"; python3 tools/agentbench/ab.py verify "$1" "$2/solution" --agent "$3/$4" --results "$5" --notes "$4"' _ "$PACK" "$W" "$RUN" "$ATT" "$RES" 2>&1)"; vrc=$?
@@ -32,6 +36,9 @@ PY
 )"
 fi
 leak="clean"; python3 tools/agentbench/ab.py check --strict --roots "$PACK" --targets "$W/solution" > "$W/leak.log" 2>&1 || leak="LEAK"
+if [ ! -f "$W/DONE" ] && [ "$ALLOW_UNFIN" != "1" ]; then
+    echo "collect: $W 沒有 DONE — agent 可能還在跑;拒絕收案(要強制:ALLOW_UNFIN=1)"; exit 3
+fi
 done="no"; [ -f "$W/DONE" ] && done="yes"
 [ "$verdict" = "FAIL" ] && python3 tools/agentbench/ab.py feedback "$(dirname "$rj")" --level assert --out "$W/feedback.md" > "$W/feedback.log" 2>&1
 nfiles=$(find "$W/solution" -type f 2>/dev/null | wc -l | tr -d ' ')
