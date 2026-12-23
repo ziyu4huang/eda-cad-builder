@@ -1,4 +1,4 @@
-# 交接文件 — 2026-12-23 下午(v2 SDL0–SDL4 + 債清理落地;SDL5 全量 agent run 6 / 268 後因 provider 傳輸不穩停派)
+# 交接文件 — 2026-12-23 晚(v2 SDL0–SDL4 + 債清理落地;SDL5 全量 agent run 19 / 268 收案 = 17 PASS / 2 FAIL,配額 429 停派後 19:17 探針重啟)
 
 > 給下一位接手的人 / agent(任何 harness 皆可)。先讀這份,再讀 [AGENTS.md](../AGENTS.md)、
 > skill `.agents/skills/eda-long-run-protocol/`、計畫 [self-improve-plan-v2.md](self-improve-plan-v2.md)。
@@ -8,7 +8,10 @@
 
 **無。** 本檔寫入時 `tools/eda-resume.sh` = idle。接手第一件事仍是跑 `tools/eda-resume.sh`。
 
-**SDL5 停派中**:最後一個探針 agent(`cvdp_copilot_Attenuator_0001`,concurrency 1,13:13 派)至 14:47 零落檔 — 可能仍掛在 provider 連線上,不估它會回來;重派前照 §6 #1 的探針規則。12:30 前的 6 個 PASS 交付都在 `_builds/sdl5/<task>/a1/`,已收案。
+**SDL5 續跑中**:16:02 三個 agent **同時** QUOTA/429(配額視窗耗盡,不是傳輸;w7 14:53–15:54 才連派 12 題全交付)→ 停派;
+19:17 派 1 題探針(`cvdp_copilot_ahb_clk_counter_0001`),4.5 分內已落 solution + 自備 TB、2 次自檢 → provider 已恢復,續派(並發 ≤ 3)。
+已收案 19 題(17 PASS / 2 FAIL tb-fail,各帶 feedback.md 待第二輪);8 題尚無 PASS 列(中午傳輸死 / 16:02 配額中斷,清單見探針報告 §13 累計行)。
+`Serial_Line_Converter_0011` / `adc_data_rotate_0001` 的 a1/ 有半成品但**無 DONE,不可收案**。
 
 本輪 run 紀錄(ledger 全有;全部經 `tools/eda-run.sh`):
 
@@ -26,7 +29,7 @@
 v2 計畫經使用者裁決(D1–D8 全照建議)並開跑:**SDL0** 教訓帳本(`docs/lessons.tsv` 52 列 + lint E1–E15 + 收尾進料)
 、**SDL1** proven 層(`tools/baseline.sh proven`;`local` 的 [0/3];容器 `PHASES=proven`)與 **SDL2** 結構 I(閘登錄表
 `tools/verify-gates.tsv` + verify 尾端漂移斷言、`plan-tests.sh` 的 `SMOKE=`、`docs/coverage.md` 覆蓋矩陣、`tools/skill-lint.sh`)
-、**SDL3** skill 發展(9 支 skill 全綠)都已落地;SDL0/1 以全階梯 `baseline.sh local` GREEN 收尾,SDL2 兩平台登錄表零差,SDL3 每支 skill 正負控由主 session 重驗。**SDL4** 落地(暖全量 **1820s → 5s**;冷同組件集不變),四筆債清理落地(L0021 / L0053 / L0061 / L0063 → tool)。**SDL5 = 使用者 2026-12-23 裁決「just do it」→ 已開跑**:runner = `tools/agentbench/agent-prep.sh` / `agent-collect.sh` / `sdl5-status.sh`,DSH 子代理每題只看 public/;**6 / 268 收案全 PASS、0 FAIL、0 LEAK、harness-error 0**(探針報告 §13);**12:30 起 provider 傳輸不穩**(9 × TRANSPORT、3 × 429;effort high、並發 1 都沒擋住)→ **停派**;目標 `goal-cacabe54` 保持 active。
+、**SDL3** skill 發展(9 支 skill 全綠)都已落地;SDL0/1 以全階梯 `baseline.sh local` GREEN 收尾,SDL2 兩平台登錄表零差,SDL3 每支 skill 正負控由主 session 重驗。**SDL4** 落地(暖全量 **1820s → 5s**;冷同組件集不變),四筆債清理落地(L0021 / L0053 / L0061 / L0063 → tool)。**SDL5 = 使用者 2026-12-23 裁決「just do it」→ 已開跑**:runner = `tools/agentbench/agent-prep.sh` / `agent-collect.sh` / `sdl5-status.sh`,DSH 子代理每題只看 public/;**19 / 268 收案 = PASS 17 / FAIL 2(tb-fail)、LEAK 0、harness-error 0**(探針報告 §13);失效 = 中午 TRANSPORT 死 9 + 並發 429 3 + **16:02 配額 429 ×3**(全部 agent 同時死 → 停派);19:17 探針確認恢復後續派;目標 `goal-cacabe54` 保持 active。
 
 ## 2. repo 層狀態
 
@@ -83,7 +86,7 @@ v2 計畫經使用者裁決(D1–D8 全照建議)並開跑:**SDL0** 教訓帳本
 
 | # | 項目 | 說明 | 狀態 |
 |---|---|---|---|
-| 1 | **SDL5 續跑** | 每輪開工:**先派 1 題探針**(`tools/agentbench/agent-prep.sh` + 子代理);**10 分內有落檔且 DONE 才續派**,並發 ≤ 3(429 在 4–6 並發出現);收案只對有 DONE 的目錄(`agent-collect.sh` 無 DONE 即拒);每波 `tools/agentbench/sdl5-status.sh collect` 掃描 + 越界檢查;state = `_builds/sdl5/ledger.tsv`、`tasks.txt`;分數入探針報告 §13(不可與 §8–§12 比較)| **停派中(provider)** |
+| 1 | **SDL5 續跑** | 每輪開工:`tools/agentbench/sdl5-status.sh 3` 眺望;**停派後重啟先派 1 題探針**(`tools/agentbench/agent-prep.sh` + 子代理),**5 分內有落檔才續派**;並發 ≤ 3(並發 429 在 4–6 出現);**配額 429(全部 agent 同時死)→ 停派不燒重試,等 ≥ 3h 再探針**;收案只對有 DONE 的目錄(`agent-collect.sh` 無 DONE 即拒);每波 `tools/agentbench/sdl5-status.sh collect` 掃描 + 越界檢查;state = `_builds/sdl5/ledger.tsv`、`tasks.txt`(下一個未派 = 第一個沒有工作目錄的行);分數入探針報告 §13(不可與 §8–§12 比較)| **續跑中(19:17 探針活)** |
 | 0 | **SDL4 驗收證據** | 冷建 `tools/cold-build.sh` **2233s**(60 / 60、60 markers);冷建後全階梯 `baseline.sh local`:L1 proven 31 / 28 / 0 / 3 → audit → verify **130 / 0 / 0** → regression(見 ledger `sdl4-ladder`);暖全量 **5s**;負控:改 builder 一行 → 重編、弄髒 dep marker(expat)→ 依賴者 klayout 重編、FORCE=1 → 重編;Linux 容器 `BUILD_ONLY=bzip2 PHASES=build` 兩次:建(1s)→ skip。冷建兩樣本 **2233s / 2245s**(各 60 / 60):對 58 組件基線 2121s 名目 +5.3% / +5.8%,**扣除基線後新增的 slang + fftw(145–146s)後原 58 組件 = 2087s / 2100s(−1.6% / −1.0%)**→ 同組件集冷建不變;指紋機制 5s = 0.2%;第二次冷建 stage verify 130 / 0 / 0(`sdl4-cold2`)|
 | 1a | SDL3 殘餘 | L0061(負控壞例沒建出來 → debt);子代理回報的 verify.sh L286 `vvp … | grep -q` 管線寫法(鐵則 5 變體,verify.sh 自身)— 候選 SDL4 / 下輪 | 排隊 |
 | 1b | SDL2 殘餘債 | L0053 negctl 逐閘盤點(登錄表加 negctl 欄);L0052 verify.sh 手拼暫存塊 ↔ `stage_solution` 收編;README 的「N 項」表述改引用 `tools/verify-gates.sh count` | 排隊 |

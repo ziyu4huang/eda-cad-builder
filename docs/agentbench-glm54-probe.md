@@ -702,13 +702,28 @@ work 檔 mtime vs 最終 verify 時間)**:
 |---|---|---|---|---|---|---|
 | w1 | 12-23 08:28 | 6 / 3 | 3(decoder_0001、encoder_0001、16qam_0001)| 0 | 2 × 429;1 × TRANSPORT(decoder_0011);16qam_0001 零落檔 50 分後甦醒 PASS | 任務書漏 `--kind sim`(agent 只拿到 compile) |
 | w2 | 12-23 09:38 | 3 / 1 | 1(encoder_0005)| 0 | 1 × 429(encoder_0009);1 × TRANSPORT(encoder_0022) | encoder_0005 自行查出需 `--kind sim` → 任務書修 |
-| w3 | 12-23 09:56 | 3 / 1 | 1(Brent_Kung_0001)| 0 | 16qam_0006 重派 TRANSPORT(77 分零落檔);decoder_0011 重派在飛 | |
-| w4 | 12-23 11:40 | 2 / — | — | — | — | 16qam_0006(第 3 次)、encoder_0009(第 2 次);任務書加「5 分內先落檔」 |
+| w3 | 12-23 09:56 | 3 / 2 | 1(Brent_Kung_0001 重派)+ 16qam_0001 零落檔 50 分後甦醒 PASS | 0 | 2 × TRANSPORT(16qam_0006 重派 77 分;decoder_0011 重派 44 分)| |
+| w4 | 12-23 11:40 | 2 / 0 | — | — | 2 × TRANSPORT(~60 分;effort=max)| 16qam_0006、encoder_0009;任務書加「5 分內先落檔」 |
+| w5 | 12-23 11:57–12:56 | 4 / 1 | 1(8x3_priority_encoder_0001)| 0 | 3 × TRANSPORT(16qam_0006 第 5 次、decoder_0011 第 3 次、priority_encoder_0013 **16 分**)| 三件都改 effort=high 仍死 → 傳輸死與思考深度無關 |
+| w6 | 12-23 13:13 | 1 / 1 | 1(Attenuator_0001)| 0 | 0(stall 註記:零落檔,**2h07m 後甦醒並交付**)| concurrency-1 探針;「慢 ≠ 死」的直接證據 |
+| w7 | 12-23 14:53–15:54 | 12 / 12 | **10**(CLA_0001 / 0005、FIR_0001 / 0003、IIR_0019、GFCM_0001 / 0003、MSHR_0008、String_to_ASCII、Muller_C)| **2**(tb-fail:MSHR_0001、Serial_Line_Converter_0001)| **0** | 逐題 1–3 並發連派;provider 這段完全健康 |
+| w8 | 12-23 15:49–16:01 | 3 / 0 | — | — | **3 × QUOTA/429(16:02 同時)** | Serial_Line_Converter_0011(3 次自檢、solution + tb 已落盤)、adc_data_rotate_0001(1 次自檢)、aes_key_expansion_0001(零落檔);無 DONE 不可收案 → **停派** |
+| w9 | 12-23 19:17–19:24 | 4 / 1 | 0 | 1(tb-fail:ahb_clk_counter_0001)| 0 | 停派 3h15m 後的單題探針 5.7 分交付(3 次自檢)→ provider 恢復,隨即補派 3 題(14:53 後 w7 的模式重現);ahb_clk_counter 敗在「overflow 後 STOP/START 要從 0 重數」的未定義行為 |
 
-**累計(截至 2026-12-23 14:50)**:已收案 6 題 = PASS **6** / FAIL 0;派工 20 次(ratelimit 3、transport 9、stall 2);LEAK 0;harness-error 0;repo 越界 0;**12:30 起停派**。
+**累計(截至 2026-12-23 19:30)**:已收案 20 題 = PASS **17** / FAIL **3**(皆 tb-fail,各帶 `feedback.md`,待第二輪);
+派工 38 次(429/QUOTA 6、TRANSPORT 9;stall 2 為同一 agent 的註記列,不另計);LEAK 0;harness-error 0;repo 越界 0。
+尚無 PASS 列的題:16qam_mapper_0006(4 死)、64b66b_decoder_0011(3 死)、64b66b_encoder_0009(2 死)、
+64b66b_encoder_0022、8x3_priority_encoder_0013、Serial_Line_Converter_0011、adc_data_rotate_0001、aes_key_expansion_0001。
 
 ### 13.3 判讀(隨波次更新)
 
+- **「12:30 起 provider 傳輸不穩」要修正**:w7(14:53–15:54)連派 12 題全數交付、零傳輸死,證明 provider 那段完全健康。
+  中午的 TRANSPORT 死亡(11:40–13:00)集中在「長考、無早期落檔」的 agent;13:13 的 Attenuator 探針不是死,是慢
+  (2h07m 後醒來並 PASS)。真正把 run 停下來的是 **16:02 三個 agent 同時 QUOTA/429** — 用量視窗耗盡,不是傳輸。
+- 429 的兩種面貌要分開記:**並發 429**(4–6 並發時即時回、降並發即解)vs. **配額 429**(全部 agent 同時死、
+  降並發與 effort 都無效)。後者的處置 = 停派、不燒重試;重啟前先派 1 題探針。
 - 量測管線:每個收案 = `ab.py verify` 對固定落盤交付 → 同交付重驗零差(收案時即為第二次量測;全量結束再對全數交付重驗一次)。
 - 洩漏:strict 稽核(連檔名 stem 都算)對每個交付 → 目前 0 LEAK。
 - harness-error:目前 0。
+- 兩個 tb-fail 都不是粗心錯:MSHR_0001 的隱藏 TB 要求 `allocate_ready` 在特定週期為 1(組合 vs 暫存時序);
+  Serial_Line_Converter_0001 同型。第二輪帶 assert 級 feedback 重派即見回饋是否夠用。

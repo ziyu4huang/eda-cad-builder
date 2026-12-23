@@ -19,16 +19,30 @@ if [ "${1:-}" = "collect" ]; then
 fi
 
 echo "== ledger ($(grep -c . "$LED") rows) =="
-awk -F'\t' '$4=="PASS"{p++} $4=="FAIL"&&$5!="validity"{f++} $4=="FAIL"&&$5=="validity"{v++} $5=="compile-error"{c++} $5=="tb-fail"{t++} $5=="harness-error"{h++} $6=="LEAK"{l++} $3=="ratelimit"{r++} $3=="stall"{s++} $3=="transport-fail"{x++} END{printf "PASS %d | FAIL %d (validity %d / compile %d / tb-fail %d / harness-error %d) | LEAK %d | ratelimit %d stall %d transport %d\n", p, f, v, c, t, h, l, r, s, x}' "$LED"
+# 429 兩種面貌要分開(L0069):note 含「QUOTA」= 配額視窗耗盡(全部 agent 同時死 → 停派等視窗);其餘 = 並發 429(降並發即解)
+awk -F'\t' '$4=="PASS"{p++} $4=="FAIL"&&$5!="validity"{f++} $4=="FAIL"&&$5=="validity"{v++} $5=="compile-error"{c++} $5=="tb-fail"{t++} $5=="harness-error"{h++} $6=="LEAK"{l++} $3=="ratelimit"{r++; if($9~/QUOTA/)q++} $3=="stall"{s++} $3=="transport-fail"{x++} END{printf "PASS %d | FAIL %d (validity %d / compile %d / tb-fail %d / harness-error %d) | LEAK %d | ratelimit %d (quota %d / concurrent %d) stall %d transport %d\n", p, f, v, c, t, h, l, r, q, r-q, s, x}' "$LED"
 echo "== tasks with a collected verdict: $(awk -F'\t' '$4=="PASS"||$4=="FAIL"{print $1}' "$LED" | sort -u | wc -l | tr -d ' ') / $(grep -c . "$TASKS") =="
 echo "== in-flight workdirs (no DONE, no terminal row) =="
+# waves.tsv = 派工日誌(wave / 'MM-DD HH:MM' / task);a1 目錄存在但沒有「晚於 BRIEF.md」的派工列 = 只備好未派(staged)
 for d in _builds/sdl5/*/a*/; do
     t=$(basename "$(dirname "$d")"); a=$(basename "$d")
     [ -f "$d/DONE" ] && continue
     grep -qE "^$t	$a	([0-9]|ratelimit|transport-fail)" "$LED" && continue
+    bm=$(stat -f '%Sm' -t '%m-%d %H:%M' "$d/BRIEF.md" 2>/dev/null || echo "")
+    if awk -F'\t' -v t="$t" -v bm="$bm" '$3==t && $2>=bm{f=1} END{exit !f}' _builds/sdl5/waves.tsv 2>/dev/null; then st=dispatched; else st="STAGED(not dispatched)"; fi
     nf=$(find "$d/solution" -type f 2>/dev/null | wc -l | tr -d ' ')
-    echo "  $t/$a files=$nf newest=$(find "$d" -type f -not -path '*/public/*' -newer "$d/BRIEF.md" 2>/dev/null | wc -l | tr -d ' ')"
+    nw=$(find "$d" -type f -not -path '*/public/*' -newer "$d/BRIEF.md" 2>/dev/null | wc -l | tr -d ' ')
+    sc=$([ -f "$d/selfcheck.jsonl" ] && wc -l < "$d/selfcheck.jsonl" | tr -d ' ' || echo 0)
+    # idle_min = 距 agent 最後一次寫檔的分鐘數(L0070:harness 可能 3 小時後才報死亡,不能只等通知)
+    last=$(find "$d" -type f -not -path '*/public/*' -not -name BRIEF.md 2>/dev/null -exec stat -f '%m' {} + | sort -n | tail -n 1)
+    idle=$([ -n "$last" ] && echo $(( ( $(date +%s) - last ) / 60 )) || echo "-")
+    echo "  $t/$a $st solution_files=$nf agent_wrote=$nw selfchecks=$sc idle_min=$idle"
 done
-echo "== next ${1:-3} to dispatch (no PASS yet) =="
+echo "== next ${1:-3} to dispatch (no PASS yet; [staged] = 工作目錄已備好; dead = 傳輸 / 429 死亡次數) =="
 awk -F'\t' '$4=="PASS"{print $1}' "$LED" | sort -u > /tmp/sdl5-done.txt
-grep -vxFxf /tmp/sdl5-done.txt "$TASKS" | head -n "${1:-3}"
+grep -vxFxf /tmp/sdl5-done.txt "$TASKS" | head -n "${1:-3}" | while read -r t; do
+    bm=$(stat -f '%Sm' -t '%m-%d %H:%M' "_builds/sdl5/$t/a1/BRIEF.md" 2>/dev/null || echo "")
+    if [ -n "$bm" ] && ! awk -F'\t' -v t="$t" -v bm="$bm" '$3==t && $2>=bm{f=1} END{exit !f}' _builds/sdl5/waves.tsv 2>/dev/null; then s=staged
+    else s="dead=$(awk -F'\t' -v t="$t" '$1==t && ($3=="ratelimit"||$3=="transport-fail")' "$LED" | wc -l | tr -d ' ') fail=$(awk -F'\t' -v t="$t" '$1==t && $4=="FAIL"' "$LED" | wc -l | tr -d ' ')"; fi
+    echo "  $t [$s]"
+done
