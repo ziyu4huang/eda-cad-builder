@@ -23,7 +23,7 @@ fi
 
 echo "== ledger ($(grep -c . "$LED") rows) =="
 # 429 兩種面貌要分開(L0069):note 含「QUOTA」= 配額視窗耗盡(全部 agent 同時死 → 停派等視窗);其餘 = 並發 429(降並發即解)
-awk -F'\t' '$4=="PASS"{p++} $4=="FAIL"&&$5!="validity"{f++} $4=="FAIL"&&$5=="validity"{v++} $5=="compile-error"{c++} $5=="tb-fail"{t++} $5=="harness-error"{h++} $6=="LEAK"{l++} $3=="ratelimit"{r++; if($9~/QUOTA/)q++} $3=="stall"{s++} $3=="transport-fail"{x++} END{printf "PASS %d | FAIL %d (validity %d / compile %d / tb-fail %d / harness-error %d) | LEAK %d | ratelimit %d (quota %d / concurrent %d) stall %d transport %d\n", p, f, v, c, t, h, l, r, q, r-q, s, x}' "$LED"
+awk -F'\t' '$4=="PASS"{p++} $4=="FAIL"&&$5!="validity"{f++} $4=="FAIL"&&$5=="validity"{v++} $5=="compile-error"{c++} $5=="tb-fail"{t++} $5=="timeout"{to++} $5=="harness-error"{h++} $6=="LEAK"{l++} $3=="ratelimit"{r++; if($9~/QUOTA/)q++} $3=="stall"{s++} $3=="transport-fail"{x++} END{printf "PASS %d | FAIL %d (validity %d / compile %d / tb-fail %d / timeout %d / harness-error %d) | LEAK %d | ratelimit %d (quota %d / concurrent %d) stall %d transport %d\n", p, f, v, c, t, to, h, l, r, q, r-q, s, x}' "$LED"
 echo "== tasks with a collected verdict: $(awk -F'\t' '$4=="PASS"||$4=="FAIL"{print $1}' "$LED" | sort -u | wc -l | tr -d ' ') / $(grep -c . "$TASKS") =="
 echo "== in-flight workdirs (no DONE, no terminal row) =="
 # waves.tsv = 派工日誌(wave / 'MM-DD HH:MM' / task);a1 目錄存在但沒有「晚於 BRIEF.md」的派工列 = 只備好未派(staged)
