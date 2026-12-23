@@ -40,7 +40,7 @@ if [ ! -f "$W/DONE" ] && [ "$ALLOW_UNFIN" != "1" ]; then
     echo "collect: $W 沒有 DONE — agent 可能還在跑;拒絕收案(要強制:ALLOW_UNFIN=1)"; exit 3
 fi
 done="no"; [ -f "$W/DONE" ] && done="yes"
-[ "$verdict" = "FAIL" ] && python3 tools/agentbench/ab.py feedback "$(dirname "$rj")" --level assert --out "$W/feedback.md" > "$W/feedback.log" 2>&1
+if [ "$verdict" = "FAIL" ] && [ -n "$rj" ]; then python3 tools/agentbench/ab.py feedback "$PACK" "$(dirname "$rj")" --level assert --out "$W/feedback.md" > "$W/feedback.log" 2>&1 || echo "feedback 產生失敗(見 $W/feedback.log)" >&2; fi
 nfiles=$(find "$W/solution" -type f 2>/dev/null | wc -l | tr -d ' ')
 printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$TASK" "$ATT" "$vrc" "$verdict" "$cls" "$leak" "$done" "$(( $(date +%s) - t0 ))" "files=$nfiles" >> "$LEDGER"
 echo "$TASK $ATT: verify_rc=$vrc verdict=$verdict class=$cls leak=$leak done=$done files=$nfiles"
