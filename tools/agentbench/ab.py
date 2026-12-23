@@ -1408,6 +1408,13 @@ def _find_packs(roots):
 def cmd_check(a):
     packs = _find_packs(a.roots)
     strict = bool(getattr(a, 'strict', False))
+    # --strict-no-public(2026-12-23 SDL5 收案實證):strict 全收,但「該 pack 公開面看得到的詞」不算私有 —
+     # 交付稽核用的口徑。任務書契約給的 top 名(= 公開 starter 的 module 名 = hidden before/ 的檔名 stem)
+     # 在 --strict 下必被標成 LEAK(aes_key_expansion_0001 的 key_expansion_128aes ×3),那是契約不是外洩;
+     # 而內容詞、以及公開面看不到的結構詞(hidden TB 檔名 stem)照樣收。--strict 本身語義不動(selftest 釘住)。
+    no_public = bool(getattr(a, 'strict_no_public', False))
+    if no_public:
+        strict = True
     max_packs = int(getattr(a, 'max_packs', 3))
     kinds, packs_of, public_of = {}, {}, {}
     for tp in packs:
@@ -1432,6 +1439,9 @@ def cmd_check(a):
             if len(packs_of[n]) >= max_packs:
                 excluded_conv += 1
                 continue
+        elif no_public and n in public_of:
+            excluded_pub += 1
+            continue
         names[n] = sorted(packs_of[n])
     if not packs:
         _safe_print('check FAIL:roots 內找不到任何 taskpack(%s)' % ', '.join(a.roots))
@@ -1468,8 +1478,12 @@ def cmd_check(a):
         _safe_print('check FAIL:%d 個私有題識別字外洩於 %s' % (len(hits), ', '.join(a.targets)))
         return 1
     if strict:
-        _safe_print('check PASS(strict):%d 個 taskpack / %d 個私有識別字 × 目標 %s — 零外洩'
-                    % (len(packs), len(names), ', '.join(a.targets)))
+        if no_public:
+            _safe_print('check PASS(strict-no-public):%d 個 taskpack / %d 個私有識別字(已排除公開面可見 %d)× 目標 %s — 零外洩'
+                        % (len(packs), len(names), excluded_pub, ', '.join(a.targets)))
+        else:
+            _safe_print('check PASS(strict):%d 個 taskpack / %d 個私有識別字 × 目標 %s — 零外洩'
+                        % (len(packs), len(names), ', '.join(a.targets)))
     else:
         _safe_print('check PASS:%d 個 taskpack / %d 個私有內容識別字 × 目標 %s — 零外洩'
                     '（已排除:結構詞 %d、公開面可見 %d、慣用名 ≥%d pack %d;--strict 全收）'
@@ -1562,6 +1576,8 @@ def main(argv=None):
                    help='識別字最小長度(濾掉 tb/top 這類通用短名)')
     c.add_argument('--strict', action='store_true',
                    help='舊行為:結構詞(檔名 stem / 同名 module)與慣用名也收(預設只收 content 詞)')
+    c.add_argument('--strict-no-public', action='store_true',
+                   help='交付稽核口徑:strict 全收,但排除「該 pack 公開面看得到的詞」(契約 top 名 / 公開 starter 的 module 名不可能外洩)')
     c.add_argument('--max-packs', type=int, default=3,
                    help='同一個詞在 ≥ N 個不同 pack 宣告為 module = 慣用名,預設不收(strict 時忽略)')
     c.set_defaults(fn=cmd_check)

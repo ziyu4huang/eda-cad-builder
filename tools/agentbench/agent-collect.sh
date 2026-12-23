@@ -5,7 +5,8 @@
 #
 # 做什麼(主 session 的收案步驟;agent 回報不是結論):
 #   1. ab.py verify <pack> <workdir>/solution --agent <run>/<attempt> → result.json(overall + class)
-#   2. 洩漏稽核:ab.py check --strict --roots <pack> --targets <workdir>/solution(交付裡出現任何私有識別字 = 標記)
+#   2. 洩漏稽核:ab.py check --strict-no-public --roots <pack> --targets <workdir>/solution
+#      (交付裡出現任何私有識別字 = 標記;契約 top 名 / 公開 starter 的 module 名不算 — 2026-12-23 SDL5 L0071)
 #   3. FAIL 時產回饋包 feedback.md(assert 級、帶失敗情境)供下一輪
 #   4. 帳本一行:task attempt verify_rc verdict class leak done secs note
 # 判定一律寫檔再讀;相容性:bash 3.2。
@@ -35,7 +36,7 @@ print(r.get('overall', '?'), cls)
 PY
 )"
 fi
-leak="clean"; python3 tools/agentbench/ab.py check --strict --roots "$PACK" --targets "$W/solution" > "$W/leak.log" 2>&1 || leak="LEAK"
+leak="clean"; python3 tools/agentbench/ab.py check --strict-no-public --roots "$PACK" --targets "$W/solution" > "$W/leak.log" 2>&1 || leak="LEAK"
 if [ ! -f "$W/DONE" ] && [ "$ALLOW_UNFIN" != "1" ]; then
     echo "collect: $W 沒有 DONE — agent 可能還在跑;拒絕收案(要強制:ALLOW_UNFIN=1)"; exit 3
 fi

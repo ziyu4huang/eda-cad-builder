@@ -87,6 +87,23 @@ case "${1:-}" in
         fi
         grep -q "POLLUTE tb_probe_fixture" "$W/check4.log" || {
             cat "$W/check4.log"; die "agentbench selftest:check --strict 應點名結構詞"; }
+        # (5b) --strict-no-public(交付稽核口徑;2026-12-23 SDL5 L0071):strict 全收,但「該 pack 公開面看得到的詞」不算私有。
+        #     正控:結構詞 tb_probe_fixture 同時寫進 public/spec.md → --strict-no-public PASS(目標裡仍是它);
+        #     負控:換成內容詞 secret_probe_dut → --strict-no-public 必 FAIL 並點名(公開面排除只救公開詞);之後還原 spec.md。
+        printf 'spec\nthe top is tb_probe_fixture\n' > "$FP/public/spec.md"
+        "$STAGE_ROOT/bin/python3" "$AB/ab.py" check --strict-no-public --roots "$FP" \
+            --targets "$W/fake-skills" > "$W/check5.log" 2>&1 || {
+            cat "$W/check5.log"; die "agentbench selftest:check --strict-no-public 對公開面可見的結構詞應 PASS"; }
+        grep -q "PASS(strict-no-public)" "$W/check5.log" || {
+            cat "$W/check5.log"; die "agentbench selftest:check --strict-no-public PASS 行應標明口徑"; }
+        printf '參考 secret_probe_dut 的做法\n' > "$W/fake-skills/leaked.md"
+        if "$STAGE_ROOT/bin/python3" "$AB/ab.py" check --strict-no-public --roots "$FP" \
+            --targets "$W/fake-skills" > "$W/check6.log" 2>&1; then
+            cat "$W/check6.log"; die "agentbench selftest:check --strict-no-public 對內容詞應 FAIL"
+        fi
+        grep -q "POLLUTE secret_probe_dut" "$W/check6.log" || {
+            cat "$W/check6.log"; die "agentbench selftest:check --strict-no-public 應點名內容詞"; }
+        printf 'spec\n' > "$FP/public/spec.md"
         # (6) feedback 回饋包的洩漏邊界(合成 log 放 fake rundir,不依賴真題結果):
         #     兩級都必有 — lint 警告行、交付檔編譯診斷、driver 判定行、tb-print 判定詞次數;
         #     兩級都必無 — TB 原始碼 / traceback / + where / INFO 級 TB 日誌 / 私有識別字;

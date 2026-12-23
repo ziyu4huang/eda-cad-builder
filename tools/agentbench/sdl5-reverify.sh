@@ -23,7 +23,7 @@ r = json.load(open(sys.argv[1])); ms = r.get('metrics') or []
 print(r.get('overall', '?'), ms[0].get('class', '-') if ms else ('validity' if r.get('overall') == 'FAIL' else '-'))
 PY
 )"; fi
-    nlk="clean"; python3 tools/agentbench/ab.py check --strict --roots "$PACK" --targets "$W/solution" > "$RES/$t.$a.leak.out" 2>&1 || nlk="LEAK"
+    nlk="clean"; python3 tools/agentbench/ab.py check --strict-no-public --roots "$PACK" --targets "$W/solution" > "$RES/$t.$a.leak.out" 2>&1 || nlk="LEAK"
     if [ "$nv" = "$v" ] && [ "$nc" = "$c" ] && [ "$nlk" = "$lk" ]; then echo "OK   $t/$a $v/$c/$lk"; else echo "DIFF $t/$a: ledger=$v/$c/$lk reverify=$nv/$nc/$nlk"; DIFFS=$((DIFFS+1)); fi
 done < "$LIST"
 rm -f "$LIST"
