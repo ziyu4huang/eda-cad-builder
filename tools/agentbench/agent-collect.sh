@@ -21,6 +21,11 @@ PACK="${1:?pack}"; W="${2:?workdir}"; RUN="${3:?run}"; LEDGER="${4:?ledger.tsv}"
 case "${1:-}" in --allow-unfinished) shift ;; esac
 ALLOW_UNFIN="${ALLOW_UNFIN:-0}"
 TASK="${PACK##*/}"; RES="_builds/$RUN/results"
+# 同一題同一次不收第二次(2026-12-24 自踩:sdl5-status collect 掃描已收案,接著手動再收一次 → 帳本兩列、PASS 多算 1)。
+# 要重收(量測管線改版後的 re-collect)明給 ALLOW_RECOLLECT=1。
+if [ "${ALLOW_RECOLLECT:-0}" != "1" ] && grep -qE "^${TASK}	${ATT}	[0-9]+	(PASS|FAIL)" "$LEDGER" 2>/dev/null; then
+    echo "collect: $TASK/$ATT 帳本已有判定列 — 拒絕重複收案(要強制:ALLOW_RECOLLECT=1)"; exit 4
+fi
 t0=$(date +%s)
 out="$(bash -c 'source builder/common.sh; export PATH="$STAGE_ROOT/bin:$PATH"; python3 tools/agentbench/ab.py verify "$1" "$2/solution" --agent "$3/$4" --results "$5" --notes "$4"' _ "$PACK" "$W" "$RUN" "$ATT" "$RES" 2>&1)"; vrc=$?
 printf '%s\n' "$out" > "$W/verify.log"
