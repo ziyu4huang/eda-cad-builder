@@ -1,4 +1,4 @@
-# 交接文件 — 2026-12-24 凌晨(v2 SDL0–SDL4 + 債清理落地;SDL5 全量 agent run 57 / 268 收案 = 40 PASS / 17 FAIL;兩次配額 429 停派,01:38 探針重啟)
+# 交接文件 — 2026-12-24 凌晨(v2 SDL0–SDL4 + 債清理落地;SDL5 全量 agent run 100 / 268 收案 = 71 PASS / 29 FAIL;兩次配額 429 停派,01:38 探針重啟、續跑中)
 
 > 給下一位接手的人 / agent(任何 harness 皆可)。先讀這份,再讀 [AGENTS.md](../AGENTS.md)、
 > skill `.agents/skills/eda-long-run-protocol/`、計畫 [self-improve-plan-v2.md](self-improve-plan-v2.md)。
@@ -10,7 +10,8 @@
 
 **SDL5 續跑中**:16:02 三個 agent **同時** QUOTA/429(配額視窗耗盡,不是傳輸;w7 14:53–15:54 才連派 12 題全交付)→ 停派;
 19:17 派 1 題探針(`cvdp_copilot_ahb_clk_counter_0001`),4.5 分內已落檔 → provider 已恢復,續派(並發 ≤ 3,**槽位一空即補派**)。
-截至 01:40:已收案 57 題(**40 PASS / 17 FAIL** = 15 tb-fail + 2 timeout;FAIL 各帶 feedback.md 待第二輪,a2 候選 17);19:17–21:53 38 派 38 交付、零傳輸死,21:55 配額 429 ×3 → 停派,01:38 探針重啟;
+截至 03:30:已收案 100 題(**71 PASS / 29 FAIL** = 26 tb-fail + 3 timeout;FAIL 各帶 feedback.md 待第二輪,a2 候選 29);19:17–21:53 38 派 38 交付,01:38 重啟後 46 派 46 交付,皆零傳輸死;
+**平行 session 警告**:同一工作樹有使用者的 I2C / ORFS session 在寫 `docs/handoff.md §7`、`docs/lessons.tsv L0073–L0082`、verify gates 131–139(未 commit)— 不可 commit、不可 revert;SDL5 的下一個 lesson id = **L0084**;commit 共用檔只 stage 自己的 hunk(`git show HEAD:<f>` 套自己的改動 → `git hash-object -w` → `git update-index --cacheinfo`)。
 五個「重複死亡」題重派 **5/5 交付**(4 次死的 16qam_0006 一跑即 PASS)→ 中午的死亡是 provider 侧事件。
 流程:每題派工前 `tools/agentbench/sdl5-dispatch-log.sh <task>`(waves + 帳本 redispatch 列);收案 `agent-collect.sh`(洩漏稽核已改 `--strict-no-public`,L0071);
 每輪 `tools/agentbench/sdl5-status.sh collect` 掃 DONE(越界檢查的使用者白名單在 `_builds/sdl5/user-wip.txt`);量測零差 `tools/agentbench/sdl5-reverify.sh`(51 交付 ZERO-DIFF;timeout 題各付 300s)。
@@ -32,7 +33,7 @@
 v2 計畫經使用者裁決(D1–D8 全照建議)並開跑:**SDL0** 教訓帳本(`docs/lessons.tsv` 52 列 + lint E1–E15 + 收尾進料)
 、**SDL1** proven 層(`tools/baseline.sh proven`;`local` 的 [0/3];容器 `PHASES=proven`)與 **SDL2** 結構 I(閘登錄表
 `tools/verify-gates.tsv` + verify 尾端漂移斷言、`plan-tests.sh` 的 `SMOKE=`、`docs/coverage.md` 覆蓋矩陣、`tools/skill-lint.sh`)
-、**SDL3** skill 發展(9 支 skill 全綠)都已落地;SDL0/1 以全階梯 `baseline.sh local` GREEN 收尾,SDL2 兩平台登錄表零差,SDL3 每支 skill 正負控由主 session 重驗。**SDL4** 落地(暖全量 **1820s → 5s**;冷同組件集不變),四筆債清理落地(L0021 / L0053 / L0061 / L0063 → tool)。**SDL5 = 使用者 2026-12-23 裁決「just do it」→ 已開跑**:runner = `tools/agentbench/agent-prep.sh` / `agent-collect.sh` / `sdl5-status.sh`,DSH 子代理每題只看 public/;**57 / 268 收案 = PASS 40 / FAIL 17(15 tb-fail + 2 timeout)、LEAK 0、harness-error 0**(探針報告 §13;里程碑已入 baseline-metrics ⑤ + §6);失效 = 中午 TRANSPORT 死 9 + 並發 429 3 + **16:02 配額 429 ×3**(全部 agent 同時死 → 停派);19:17 探針確認恢復後續派,槽位一空即補派、38 派 38 交付;21:55 第二次配額 429 → 停派,01:38 探針重啟;目標 `goal-cacabe54` 保持 active。
+、**SDL3** skill 發展(9 支 skill 全綠)都已落地;SDL0/1 以全階梯 `baseline.sh local` GREEN 收尾,SDL2 兩平台登錄表零差,SDL3 每支 skill 正負控由主 session 重驗。**SDL4** 落地(暖全量 **1820s → 5s**;冷同組件集不變),四筆債清理落地(L0021 / L0053 / L0061 / L0063 → tool)。**SDL5 = 使用者 2026-12-23 裁決「just do it」→ 已開跑**:runner = `tools/agentbench/agent-prep.sh` / `agent-collect.sh` / `sdl5-status.sh`,DSH 子代理每題只看 public/;**100 / 268 收案 = PASS 71 / FAIL 29(26 tb-fail + 3 timeout)、LEAK 0、harness-error 0**(探針報告 §13;里程碑已入 baseline-metrics ⑤ + §6);失效 = 中午 TRANSPORT 死 9 + 並發 429 3 + **16:02 配額 429 ×3**(全部 agent 同時死 → 停派);19:17 探針確認恢復後續派,槽位一空即補派、38 派 38 交付;21:55 第二次配額 429 → 停派,01:38 探針重啟後零死亡續跑;目標 `goal-cacabe54` 保持 active。
 
 ## 2. repo 層狀態
 
