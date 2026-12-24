@@ -24,7 +24,8 @@ cat > "$W/BRIEF.md" <<BRIEF
 # 任務:實作 ${PACK##*/}(CVDP 題;spec 在 ./public/spec.md)
 
 ## 你要交付什麼
-- 把設計寫進 **$W/solution/**(契約:$DUT;顶层模块名 = \`$TOP\`,所有檔案統一 \`\`timescale 1ns/1ns\`\` 或同組)。
+- 把設計寫進 **$W/solution/**(契约:$DUT;顶层模块名 = \`$TOP\`;timescale 跟 ./public/ 既有檔案的慣例走 —
+  它們有 \`\`timescale\` 你就統一同一組,它們沒有就不要加,加了官方 lint 會報 TIMESCALEMOD)。
 - 先落盤再完美:先寫出可編譯的第一版存檔,再逐個修正;每改一個階段就存檔,不要全部想完再一次輸出;
   單次寫檔 ≤ 150 行。
 - 完成時在 $W/DONE 寫三行:做了什麼 / 自檢幾次 / 沒做什麼。
