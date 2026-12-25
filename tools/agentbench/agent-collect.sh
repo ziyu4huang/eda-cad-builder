@@ -32,11 +32,14 @@ printf '%s\n' "$out" > "$W/verify.log"
 rj="$(ls -t "$RES"/*/"$TASK"/"$RUN"/"$ATT"/*/result.json 2>/dev/null | head -1)"
 verdict="no-result"; cls="-"
 if [ -n "$rj" ]; then
+    # class 以 result.json 頂層 class 為準(ab.py classify_result = 各 verifier 中最差者);多 verifier 的題
+    # 不能取 metrics[0].class — 2026-12-24 gaussian_rounding_div_0022:cocotb2 pass、cid007-synth timeout,
+    # 舊寫法把 FAIL 記成 class=pass(L0085)。
     read -r verdict cls <<< "$(python3 - "$rj" <<'PY'
 import json, sys
 r = json.load(open(sys.argv[1]))
 ms = r.get('metrics') or []
-cls = ms[0].get('class', '-') if ms else ('validity' if r.get('overall') == 'FAIL' else '-')
+cls = r.get('class') or (ms[0].get('class', '-') if ms else ('validity' if r.get('overall') == 'FAIL' else '-'))
 print(r.get('overall', '?'), cls)
 PY
 )"
