@@ -56,6 +56,8 @@ bash -c 'source builder/common.sh; export PATH="\$STAGE_ROOT/bin:\$PATH"; python
 \`\`\`
 第一道 = 編譯 / lint / 綜合面積(該題有的才跑);第二道 = 用你自己的 TB 模擬;**永遠不會跑隱藏 TB**。
 自寫 TB 放 ./tb/(solution/ 只放交付檔);注意自寫 TB 驗的是你對規格的讀法,不是判準。
+**自寫 TB 有任何 FAIL 就要以 \`\$fatal\` 收尾**:\`sim — OK\` 只看 vvp 的結束碼 — 印了 FAIL 卻 \`\$finish\`(rc 0)
+也會算 OK(2026-12-25 實踩);所以看到 OK 還要確認 TB 自己印的 PASS 行。
 判定成敗一律「輸出寫檔再 grep」,不要 \`cmd | head\`。
 
 ## 規格讀法提醒
