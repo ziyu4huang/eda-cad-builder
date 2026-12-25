@@ -1,9 +1,9 @@
 {
   "name": "@local/eda-agent-tools",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "Agent tools for eda-cad-builder long-run monitoring (tmux, _builds logs, regression progress).",
+  "description": "Agent tools for eda-cad-builder long-run monitoring (tmux + ledger status, log tails, bounded EXIT waits, SDL5 sweep state).",
   "exports": {
     ".": "./index.js",
     "./locale/*.json": "./locale/*.json",
@@ -14,8 +14,7 @@
     "cordis.patch.yml",
     "locale/*.json",
     "docs",
-    "icon.svg",
-    "README.md"
+    "icon.svg"
   ],
   "dsh": {
     "bundle": {
