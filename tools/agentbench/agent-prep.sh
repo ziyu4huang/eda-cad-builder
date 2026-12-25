@@ -37,6 +37,8 @@ cat > "$W/BRIEF.md" <<BRIEF
 - **只准寫入 $W/**(solution/、DONE、自己的草稿)。不得修改 repo 任何其他檔案;不得 git add/commit/stash/checkout。
 - **不得讀取 $PACK/ 目錄本身(尤其 private/)、也不得讀取任何 tools/agentbench/taskpack/ 下的目錄**;
   你唯一需要的題目資訊都在 ./public/。不得 ls / find / grep 該目錄。
+  **也不要對 tools/agentbench/ 整個目錄做 ls / find / grep(含 \`--include\`)*.py*)— 它的 taskpack/ 子樹含所有題的私有測試,
+  glob 會掃進去(2026-12-25 a2 兩個 agent 自報)**;要讀 harness 就只開 tools/agentbench/ab.py 這一個檔,不要搜尋。
 - **不得使用網路(web_search / web_fetch / curl / wget)**:本測驗是 public-only — 這題的上游資料集(含參考解與隱藏 TB)
   在公開網路上就查得到,搜尋結果本身就算越界;./public/ 與 stage 裡的工具是你唯一的資訊與回饋來源
   (2026-12-23 w12 有一個 agent 自報搜尋過一次,自 w13 起列為硬性規則)。
