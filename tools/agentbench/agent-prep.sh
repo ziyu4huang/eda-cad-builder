@@ -68,6 +68,10 @@ bash -c 'source builder/common.sh; export PATH="\$STAGE_ROOT/bin:\$PATH"; python
 ## 規格讀法提醒
 - 所有 rtl 檔統一 timescale;模組名 / 埠名 / 參數名逐字照 spec;參數化設計要能在不同參數下綜合。
 - 若 spec 有歧義,以 spec 的埠清單與時序圖為準,並在 DONE 寫下你的假設。
+- **若 public/src 有起始碼(starter / 骨架),保留它宣告的內部訊號與暫存器名稱、模組實體名與階層**:隱藏 TB 可能以階層路徑
+  直接探測它們(\`contains no child object named …\`);2026-12-25 a1 有 4 件因為改名或拿掉起始碼的內部名稱而零分
+  (cdc_pulse_synchronizer_0013 的 \`rst_src_sync\`、data_bus_controller_0001 的 \`s_ready\`、static_branch_predict_0001 的
+  \`register_addr_i\`、skid_buffer_0001 的 \`i_data\`)。可以新增訊號,不要改名或刪除;非得重寫時,把原名保留成 wire / reg 別名。
 
 ## 回饋(第二輪才有;逐字引用,runner 不解讀)
 BRIEF
