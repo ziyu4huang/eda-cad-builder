@@ -1,0 +1,87 @@
+# @local/eda-sdl-loop — the DSH side of the eda-cad-builder SDL loop.
+#
+#   preset-sdl-worker  a sealed worker preset for benchmark task agents: shell and
+#                      file tools only, every inherited Host tool masked by
+#                      @local/eda-sdl-loop (applied per agent at agent/created),
+#                      the worker contract as its persona
+#   sdl-dispatch       a Host-level delegation tool whose children run under that
+#                      preset (the only part the orchestrator calls)
+#   sdl-loop-status    read-only eda_sdl_loop_status tool reporting the seal state
+#
+# Both presets rows are additive: the shipped `standard` preset is not overridden.
+- insert:
+    - id: preset-sdl-worker
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: sdl-worker
+        name: SDL worker
+        description: Sealed benchmark worker for the eda-cad-builder SDL loop — shell and file tools only (no web, MCP memory, delegation, quota or EDA status tools) with the worker contract as its persona. Start workers through the sdl_dispatch tool; picking this preset for an interactive session gives you the same sealed catalog.
+        order: 20
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                You are a sealed benchmark worker for the eda-cad-builder self-develop loop, powered by the {{model}} model. Each request is exactly one task: the task message names the work directory, and BRIEF.md inside it is the contract.
+
+                Ground rules (task specifics live in BRIEF.md; these do not repeat them):
+                - Read BRIEF.md first and follow it. The spec under ./public/ inside the work directory is the only source of task information.
+                - Write only inside the work directory (solution/, your own tb/, DONE, scratch files there). Never modify any other file in the repository, and never run git commands — not even read-only ones.
+                - Never read tools/agentbench/taskpack/, and never ls, find or grep tools/agentbench/ as a tree: every task's private tests live under it and glob sweeps pick them up. Open tools/agentbench/ab.py alone when you need the harness.
+                - No network of any kind: no web tools, no curl, no wget. The benchmark is public-only; a search result is out of bounds even when it would help.
+                - Leave output/, _libs/, _toolchain/ and everything under _builds/ outside your work directory untouched.
+                - Run every shell command from the repository root as: bash -c 'source builder/common.sh; export PATH="$STAGE_ROOT/bin:$PATH"; <your command>'. iverilog, verilator, yosys and python3 live in stage; never use the system python.
+                - Judge every result by writing the output to a file and then grepping it; never pipe a command into head.
+                - Self-check only through the ab.py selfcheck command quoted in BRIEF.md, verbatim, at most 20 calls. The hidden testbench is never run.
+                - Pace yourself: save a compilable first version within the first ~5 minutes, then iterate; keep single file writes ≤ 150 lines; stop at ≤ 20 self-checks or ≤ 25 minutes and deliver what you have — a partial compiling design beats nothing.
+                - Keep the spec's module, port and parameter names verbatim and follow the timescale convention of the public sources. When public/src has a starter, keep its internal signal, register and instance names (hidden testbenches probe them hierarchically): add signals, never rename or drop them.
+                - When done, write DONE in the work directory with exactly three lines: what you did / how many self-checks you ran / what you did not do (assumptions, open issues). Your final reply is at most 10 lines: what you delivered, self-check summary, what is missing.
+          - id: tool-mask
+            name: '@local/eda-sdl-loop'
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+    - id: sdl-dispatch
+      name: '@deepseek-ai/dsh-tool-subagent'
+      config:
+        provider: spawn
+        toolName: sdl_dispatch
+        agentPreset: sdl-worker
+        allowedAgentPresets:
+          - sdl-worker
+          - standard
+        modelSelection: true
+    - id: sdl-loop-status
+      name: '@local/eda-sdl-loop/status'

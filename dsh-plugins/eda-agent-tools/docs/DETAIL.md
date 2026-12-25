@@ -1,12 +1,15 @@
-# EDA run monitor
+# EDA run monitor & SDL5 loop
 
 Turns the eda-cad-builder long-run operating experience (AGENTS.md 動線 + the
-2026-12-22..25 SDL session reflection) into four read-only agent tools, so an
-agent no longer needs ad-hoc `sleep N; tail _builds/*.log` poll loops, hand-rolled
-`tmux ls + ledger` resume checks, or the repo status script to babysit a baseline,
-full build, Linux docker test, or the SDL5 agent sweep.
+2026-12-22..26 SDL session reflections) into eight agent tools: four read-only
+long-run monitors, and the SDL5 self-develop loop — a read-only status snapshot,
+a read-only wave tally, and three loop steps that invoke the repo runner scripts.
+An agent no longer needs ad-hoc `sleep N; tail _builds/*.log` poll loops,
+hand-rolled `tmux ls + ledger` resume checks, or the
+`collect …; sdl5-status.sh | awk …; dispatch-log …; prep …` bash pipelines to
+babysit a baseline, full build, Linux docker test, or the SDL5 agent sweep.
 
-## Tools
+## Long-run monitoring
 
 ### `eda_runs_status`
 
@@ -41,6 +44,8 @@ the marker appears, or with the current idle/bytes-grown state when the budget
 elapses. Replaces the hand-rolled `for i in …; do grep EXIT; sleep 5; done` bash
 loops; the name is resolved at call start (supports `newest`).
 
+## SDL5 self-develop loop
+
 ### `eda_sdl5_status`
 
 Read-only snapshot of the SDL5 agent sweep (`_builds/sdl5/`):
@@ -49,15 +54,56 @@ Read-only snapshot of the SDL5 agent sweep (`_builds/sdl5/`):
   (validity / compile-error / tb-fail / timeout / harness-error), LEAK count
 - death counts: ratelimit split into quota-window vs concurrent 429
   (two different remedies — L0069), stall, transport-fail
-- in-flight attempt workdirs: dispatched vs staged, solution files, files the
-  agent wrote since BRIEF.md, selfcheck count, and idle time since the agent's
-  last write — the reliable death signal, because the harness may report an
-  agent death much later (L0070)
-- next tasks to dispatch (no PASS/FAIL row, not in flight) with `[staged]` /
-  `[dead=N]` annotations, and FAIL tasks whose round-2 `feedback.md` is ready
+- in-flight attempt workdirs split into **dispatched** (with solution files,
+  files the agent wrote since BRIEF.md, selfcheck count, and idle time since the
+  agent's last write — the reliable death signal, because the harness may report
+  an agent death much later, L0070) and **staged only** (prepped, never
+  dispatched; their age is not a death signal)
+- **ready to collect**: workdirs with a `DONE` marker and no terminal ledger row
+- a2 feedback-round tally: flipped (a1 FAIL → a2 PASS) / still FAIL / in flight /
+  awaiting dispatch, plus the next a2 candidates
+- next a1 tasks to dispatch (no PASS/FAIL row, not in flight) with `[staged]` /
+  `[dead=N]` annotations
+- quota gate: how long ago the last QUOTA/429 stop was noted and whether the
+  3-hour wait before a single probe dispatch has elapsed (`quotaWaitMin`)
 
-Collecting a DONE workdir (verification, verdict rows, leak audit) mutates state
-and stays in the repo: `tools/agentbench/sdl5-status.sh collect`.
+### `eda_sdl5_wave_stats`
+
+Read-only per-wave tally from `waves.tsv` + `ledger.tsv`: tasks dispatched,
+collected, PASS / FAIL by class, deaths and attempts still in flight — the
+numbers behind the per-wave report table. With `wave`, the PASS, FAIL (class)
+and non-terminal task lists of that wave. A task redispatched in several waves
+is counted in each under its latest ledger row.
+
+### `eda_sdl5_collect`
+
+Runs the repo verifier `tools/agentbench/agent-collect.sh` for one `task` /
+`attempt`, or (without `task`) for up to `maxTasks` workdirs that are DONE
+without a verdict row: hidden-test verification, strict leak audit, a
+`feedback.md` pack on FAIL, and the ledger row — the agent's own report is
+never the verdict. Ends with the repo-overrun check (stray edits outside the
+runner scripts and the `_builds/sdl5/user-wip.txt` whitelist). Refuses attempts
+that are still running (no DONE), already collected, or dead on 429/transport.
+
+### `eda_sdl5_dispatch_log`
+
+Runs `tools/agentbench/sdl5-dispatch-log.sh` for up to 20 tasks right before the
+`subagent` calls: one `waves.tsv` row and one non-terminal `redispatch` ledger
+row each, which is what makes an attempt show as in-flight. Refuses a task that
+is not in `tasks.txt`, has no `BRIEF.md` yet, or whose latest row is already a
+dispatch/stall row (double dispatch).
+
+### `eda_sdl5_stage`
+
+Runs `tools/agentbench/agent-prep.sh` for up to 20 workdirs: public-only copy,
+empty `solution/`, and the BRIEF. Without `tasks` it picks the next candidates:
+round **a1** = tasks with no verdict that are not in flight; round **a2** = a1
+FAILs whose `feedback.md` exists and that have no a2 row (the a1 solution is
+seeded into `prev/` and the feedback appended to the BRIEF). It never wipes a
+workdir that holds agent files without a death row, a DONE marker, or a
+dispatch/collected ledger row; only workdirs that are merely staged are
+re-prepped (so they carry the current BRIEF), and dead attempts are wiped
+deliberately (`[wiped dead attempt]`).
 
 ## How agents should use them
 
@@ -66,16 +112,30 @@ and stays in the repo: `tools/agentbench/sdl5-status.sh collect`.
 - While a run is mid-flight, wait with `eda_run_wait` (≤ 300 s budgets) instead
   of bash sleep loops; check the overall picture with `eda_runs_status` again
   only when the wait returns without an EXIT line.
-- `EXIT=0` = finished clean, `EXIT=1+` = failed; no `EXIT` line + low idle =
-  progressing; no `EXIT` line + high idle = stalled → inspect with `eda_run_log`.
-- During the SDL5 sweep, call `eda_sdl5_status` once per wave instead of running
-  the repo status script through bash; collect with the repo script only.
+- `EXIT=0` = finished clean, `EXIT=1+` = failed; no EXIT line + low idle =
+  progressing; no EXIT line + high idle = stalled → inspect with `eda_run_log`.
+- During the SDL5 sweep, drive one loop step per finished agent:
+  `eda_sdl5_collect` (verify the DONE workdir) → `eda_sdl5_dispatch_log`
+  (record the back-fill) → `subagent` → `eda_sdl5_stage` when the staged queue
+  runs dry. `eda_sdl5_status` is the snapshot between steps; never parse
+  `sdl5-status.sh` text with awk.
+- After a QUOTA/429 stop, read the quota line of `eda_sdl5_status` before
+  dispatching: probe only once the wait has elapsed, then keep ≤ 3 in flight.
 
 ## Limits
 
-- Read-only: the tools never start, stop, or write anything.
+- `eda_runs_status`, `eda_run_log`, `eda_run_wait`, `eda_sdl5_status` and
+  `eda_sdl5_wave_stats` are read-only. `eda_sdl5_collect`,
+  `eda_sdl5_dispatch_log` and `eda_sdl5_stage` write ledger/waves rows and
+  workdirs **only through the repo runner scripts** — the scripts stay the
+  source of truth for verification, audit, BRIEF text and the ledger format.
 - The default repo root is `/Users/huangziyu/proj/eda-cad-builder`; pass `repo`
   to inspect another tree.
 - Log content is whitespace-collapsed and line-clipped for model-friendly output.
-- `eda_sdl5_status` mirrors the status-mode logic of the repo script; if the
-  ledger schema evolves, update both.
+- The status/tally tools mirror the logic of the repo status script; if the
+  ledger or waves schema evolves, update both.
+- A death (agent killed by 429 or a transport failure) is not recorded
+  automatically: append the `ratelimit` / `transport-fail` row yourself.
+- Tool parameter schemas accept only the Harness value-schema vocabulary
+  (`type`, `items`, `properties`, `enum`, `description`); list bounds are
+  enforced in code and stated on the parameters.

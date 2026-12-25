@@ -2,7 +2,7 @@
  * eda-agent-tools — DSH Host plugin that exposes the eda-cad-builder long-run
  * operating experience as agent tools.
  *
- * Tools (all read-only; they never start, stop, or write anything):
+ * Long-run monitoring (read-only; they never start, stop, or write anything):
  * - `eda_runs_status`  One-shot health snapshot of every long run: tmux
  *                      sessions paired with their logs, `_builds/*.log`
  *                      freshness + EXIT markers + running/stalled verdicts,
@@ -14,11 +14,24 @@
  * - `eda_run_wait`     Bounded read-only wait for an `EXIT=` marker on one
  *                      log, polling in-process — replaces the hand-rolled
  *                      `for i in …; do grep EXIT; sleep 5; done` bash loops.
- * - `eda_sdl5_status`  Read-only snapshot of the SDL5 agent sweep state
- *                      (`_builds/sdl5/ledger.tsv` + waves + workdirs):
- *                      verdict aggregate, in-flight attempts with idle time,
- *                      next tasks to dispatch. Collecting stays in the repo
- *                      (`tools/agentbench/sdl5-status.sh collect`).
+ *
+ * SDL5 self-develop loop (`_builds/sdl5/`):
+ * - `eda_sdl5_status`      Read-only sweep snapshot: verdict aggregate, deaths
+ *                          split quota/concurrent, in-flight vs staged, DONE-
+ *                          but-uncollected workdirs, a2 round tally, quota-stop
+ *                          gate, next tasks per round.
+ * - `eda_sdl5_wave_stats`  Read-only per-wave tally behind the report table.
+ * - `eda_sdl5_collect`     Runs `tools/agentbench/agent-collect.sh` (hidden-test
+ *                          verification + leak audit + feedback + ledger row).
+ * - `eda_sdl5_dispatch_log` Runs `tools/agentbench/sdl5-dispatch-log.sh` before
+ *                          a dispatch; refuses double dispatch.
+ * - `eda_sdl5_stage`       Runs `tools/agentbench/agent-prep.sh` for the next a1
+ *                          or a2 candidates; never wipes live agent work.
+ *
+ * The mutating tools are thin invocations of the tracked repo runner scripts:
+ * the scripts remain the single source of truth for verification, audit, BRIEF
+ * text and the ledger format. Every tool result is a lossless-JSON value
+ * (no `undefined`-valued properties): the Harness rejects anything else.
  */
 
 import { execFile } from 'node:child_process'
@@ -562,9 +575,36 @@ const waitTool = {
 }
 
 // ---------------------------------------------------------------------------
-// SDL5 agent sweep (`_builds/sdl5/`) — read-only mirror of the status mode of
-// tools/agentbench/sdl5-status.sh. Collecting (mutating) stays in the repo.
+// SDL5 agent sweep (`_builds/sdl5/`)
+//
+// Read-only:  eda_sdl5_status, eda_sdl5_wave_stats — JS mirrors of the status
+//             mode of tools/agentbench/sdl5-status.sh and of the per-wave tally.
+// Mutating:   eda_sdl5_collect / eda_sdl5_dispatch_log / eda_sdl5_stage — thin
+//             invocations of the tracked repo runner scripts (agent-collect.sh,
+//             sdl5-dispatch-log.sh, agent-prep.sh). The scripts stay the single
+//             source of truth for verification, leak audit, BRIEF text and the
+//             ledger row format; the tools replace the hand-rolled
+//             `collect …; sdl5-status.sh | awk …; dispatch-log …; prep …`
+//             bash pipelines and build in the guards those pipelines relied on.
 // ---------------------------------------------------------------------------
+
+const SDL5_DIR = '_builds/sdl5'
+const TERMINAL_DEATH = new Set(['ratelimit', 'transport-fail'])
+const SHORT_PREFIX = /^cvdp_copilot_/
+const MAX_TASKS_PER_CALL = 20
+
+function isTerminalStatus(status) {
+  return /^\d+$/.test(String(status ?? '')) || TERMINAL_DEATH.has(status)
+}
+
+/**
+ * An attempt is open while its LATEST ledger row is a dispatch/stall row or
+ * absent. The last row decides, not "any terminal row": a task re-dispatched
+ * after a 429/transport death carries that old row forever (2026-12-23 pitfall).
+ */
+function isOpenStatus(status) {
+  return status === '' || status === 'redispatch' || status === 'stall'
+}
 
 /** Parse a waves.tsv time `MM-DD HH:MM` into epoch ms (year-rollover safe). */
 function waveTimeToMs(s) {
@@ -604,26 +644,178 @@ async function lineCount(path) {
   return text === null ? 0 : text.split('\n').filter(l => l !== '').length
 }
 
-/** Last ledger status (column 3) for one task/attempt, '' when absent. */
-function lastStatusFor(rows, task, attempt) {
-  let last = ''
+/** Last ledger row for one task/attempt (null when absent). Columns: task, attempt, status, verdict, class, leak, done, secs, note. */
+function lastRowFor(rows, task, attempt) {
+  let last = null
   for (const r of rows) {
-    if (r[0] === task && r[1] === attempt) last = r[2] ?? ''
+    if (r[0] === task && r[1] === attempt) last = r
   }
   return last
 }
 
-async function sdl5Status(repo, nextN) {
-  const dir = join(repo, '_builds', 'sdl5')
-  const now = Date.now()
+async function readSdl5(repo) {
+  const dir = join(repo, SDL5_DIR)
   const ledgerText = await readText(join(dir, 'ledger.tsv'))
   const tasksText = await readText(join(dir, 'tasks.txt'))
-  if (ledgerText === null || tasksText === null) {
-    return { present: false, text: `no SDL5 sweep state (${dir}/ledger.tsv or tasks.txt missing)` }
+  if (ledgerText === null || tasksText === null) return null
+  return {
+    dir,
+    ledger: parseTSV(ledgerText),
+    tasks: tasksText.split('\n').filter(Boolean),
+    waves: parseTSV(await readText(join(dir, 'waves.tsv'))),
   }
-  const ledger = parseTSV(ledgerText)
-  const tasks = tasksText.split('\n').filter(Boolean)
-  const waves = parseTSV(await readText(join(dir, 'waves.tsv')))
+}
+
+/** Repo-relative taskpack dir containing `<task>/task.yaml`, or null. */
+async function packDirFor(repo, task) {
+  const root = join(repo, 'tools', 'agentbench', 'taskpack')
+  let families = []
+  try {
+    families = (await readdir(root, { withFileTypes: true })).filter(e => e.isDirectory()).map(e => e.name).sort()
+  } catch {
+    return null
+  }
+  for (const f of families) {
+    const rel = `tools/agentbench/taskpack/${f}/${task}`
+    if (await existsP(join(repo, rel, 'task.yaml'))) return rel
+  }
+  return null
+}
+
+/**
+ * What an agent left in a workdir: DONE marker, BRIEF presence, and files
+ * newer than BRIEF.md outside public/ and prev/ (the sdl5-status.sh rule).
+ */
+async function workdirState(workdir) {
+  const briefMs = await mtimeMsOf(join(workdir, 'BRIEF.md'))
+  const files = await walkFiles(workdir, new Set(['public', 'prev', 'BRIEF.md']))
+  let agentFiles = 0
+  let newestWriteMs = 0
+  for (const f of files) {
+    const m = await mtimeMsOf(f)
+    if (m === null) continue
+    if (briefMs !== null && m > briefMs) agentFiles++
+    if (m > newestWriteMs) newestWriteMs = m
+  }
+  return {
+    brief: briefMs !== null,
+    briefMs,
+    done: await existsP(join(workdir, 'DONE')),
+    agentFiles,
+    newestWriteMs,
+    solutionFiles: (await walkFiles(join(workdir, 'solution'))).length,
+    selfchecks: await lineCount(join(workdir, 'selfcheck.jsonl')),
+  }
+}
+
+/** Latest dispatch time per task from waves.tsv. */
+function latestDispatchMs(waves) {
+  const waveMaxMs = new Map()
+  for (const w of waves) {
+    const ms = waveTimeToMs(w[1])
+    if (ms !== null && w[2] !== undefined) {
+      const cur = waveMaxMs.get(w[2])
+      if (cur === undefined || ms > cur) waveMaxMs.set(w[2], ms)
+    }
+  }
+  return task => waveMaxMs.get(task) ?? null
+}
+
+/** a1 candidates: no PASS/FAIL row and the last a1 row is not a dispatch/stall row. */
+function nextA1(s) {
+  const passT = new Set(), failT = new Set(), lastA1 = new Map()
+  for (const r of s.ledger) {
+    if (r[3] === 'PASS') passT.add(r[0])
+    if (r[3] === 'FAIL') failT.add(r[0])
+    if (r[1] === 'a1') lastA1.set(r[0], r[2] ?? '')
+  }
+  return s.tasks.filter(t => !passT.has(t) && !failT.has(t) && lastA1.get(t) !== 'redispatch' && lastA1.get(t) !== 'stall')
+}
+
+/** a1 FAIL tasks with a feedback.md (the a2 pool), in ledger order. */
+async function a1FailWithFeedback(s) {
+  const out = []
+  for (const r of s.ledger) {
+    if (r[1] !== 'a1' || r[3] !== 'FAIL' || out.includes(r[0])) continue
+    if (await existsP(join(s.dir, r[0], 'a1', 'feedback.md'))) out.push(r[0])
+  }
+  return out
+}
+
+/** a2 candidates: tasks from the a2 pool without any a2 ledger row (tasks.txt order). */
+async function nextA2(s) {
+  const pool = await a1FailWithFeedback(s)
+  return s.tasks.filter(t => pool.includes(t) && !s.ledger.some(r => r[0] === t && r[1] === 'a2'))
+}
+
+/**
+ * Quota-stop gate: the protocol after a QUOTA/429 stop is "wait >= 3h, then a
+ * single probe". The ledger has no timestamp column, so the stop time is read
+ * from the `HH:MM` the stop notes carry; absent timestamps are reported as
+ * unknown rather than guessed.
+ */
+function quotaGate(ledger, nowMs, waitMin) {
+  let last = null
+  let killed = 0
+  for (const r of ledger) {
+    if (r[2] !== 'ratelimit' || !String(r[8] ?? '').includes('QUOTA')) continue
+    killed++
+    const m = /(\d{1,2}):(\d{2})/.exec(String(r[8]))
+    if (m !== null) last = { hour: Number(m[1]), minute: Number(m[2]), at: `${m[1]}:${m[2]}` }
+  }
+  if (last === null) return { known: false, killed }
+  const d = new Date(nowMs)
+  let at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), last.hour, last.minute).getTime()
+  if (at > nowMs + 3600_000) at -= 86400_000
+  const sinceMin = Math.max(0, Math.round((nowMs - at) / 60_000))
+  return { known: true, killed, at: last.at, sinceMin, waitMin, probeAllowed: sinceMin >= waitMin }
+}
+
+function fmtDuration(min) {
+  if (min < 60) return `${min}m`
+  return min % 60 === 0 ? `${Math.floor(min / 60)}h` : `${Math.floor(min / 60)}h${min % 60}m`
+}
+
+function nextItemSchema() {
+  return {
+    type: 'array',
+    items: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['task', 'state'],
+      properties: { task: { type: 'string' }, state: { type: 'string' } },
+    },
+  }
+}
+
+/** Attempt dirs of every task (sorted), as `{task, attempt}`. */
+async function attemptDirs(s) {
+  const out = []
+  let topEntries = []
+  try {
+    topEntries = (await readdir(s.dir, { withFileTypes: true })).filter(e => e.isDirectory()).map(e => e.name).sort()
+  } catch {
+    topEntries = []
+  }
+  for (const t of topEntries) {
+    let atts = []
+    try {
+      atts = (await readdir(join(s.dir, t), { withFileTypes: true })).filter(e => e.isDirectory() && /^a\d/.test(e.name)).map(e => e.name).sort()
+    } catch {
+      continue
+    }
+    for (const a of atts) out.push({ task: t, attempt: a })
+  }
+  return out
+}
+
+async function sdl5Status(repo, nextN, quotaWaitMin) {
+  const s = await readSdl5(repo)
+  if (s === null) {
+    return { present: false, text: `no SDL5 sweep state (${join(repo, SDL5_DIR)}/ledger.tsv or tasks.txt missing)` }
+  }
+  const { ledger, tasks, waves } = s
+  const now = Date.now()
 
   // Verdict / death aggregate (mirror sdl5-status.sh awk).
   let pass = 0, fail = 0, validity = 0, compileErr = 0, tbFail = 0, timeoutN = 0, harnessErr = 0, leak = 0, rate = 0, quota = 0, stall = 0, transport = 0
@@ -646,88 +838,68 @@ async function sdl5Status(repo, nextN) {
     if (r[2] === 'transport-fail') transport++
   }
 
-  // Latest dispatch time per task from waves.tsv.
-  const waveMaxMs = new Map()
-  for (const w of waves) {
-    const ms = waveTimeToMs(w[1])
-    if (ms !== null && w[2] !== undefined) {
-      const cur = waveMaxMs.get(w[2])
-      if (cur === undefined || ms > cur) waveMaxMs.set(w[2], ms)
-    }
-  }
+  const dispatchMs = latestDispatchMs(waves)
   const dispatchedAfter = (task, briefMs) =>
-    briefMs !== null && waveMaxMs.has(task) && waveMaxMs.get(task) >= briefMs - 90_000
+    briefMs !== null && dispatchMs(task) !== null && dispatchMs(task) >= briefMs - 90_000
 
-  // In-flight workdirs: attempt dirs with no DONE and a non-terminal last row.
-  let topEntries = []
-  try {
-    topEntries = (await readdir(dir, { withFileTypes: true })).filter(e => e.isDirectory()).map(e => e.name).sort()
-  } catch {
-    topEntries = []
-  }
-  const inFlight = []
-  for (const t of topEntries) {
-    let atts = []
-    try {
-      atts = (await readdir(join(dir, t), { withFileTypes: true })).filter(e => e.isDirectory() && /^a\d/.test(e.name)).map(e => e.name).sort()
-    } catch {
+  // In-flight (no DONE, open last row) and ready to collect (DONE, open last row).
+  const dispatched = []
+  const staged = []
+  const ready = []
+  for (const { task: t, attempt: a } of await attemptDirs(s)) {
+    const lastStatus = lastRowFor(ledger, t, a)?.[2] ?? ''
+    const open = isOpenStatus(lastStatus)
+    const wd = join(s.dir, t, a)
+    if (await existsP(join(wd, 'DONE'))) {
+      if (open) ready.push({ task: t, attempt: a })
       continue
     }
-    for (const a of atts) {
-      const d = join(dir, t, a)
-      if (await existsP(join(d, 'DONE'))) continue
-      const last = lastStatusFor(ledger, t, a)
-      if (!(last === '' || last === 'redispatch' || last === 'stall')) continue
-      const briefMs = await mtimeMsOf(join(d, 'BRIEF.md'))
-      const state = dispatchedAfter(t, briefMs) ? 'dispatched' : 'staged'
-      const solutionFiles = (await walkFiles(join(d, 'solution'))).length
-      const workFiles = await walkFiles(d, new Set(['public', 'BRIEF.md']))
-      let agentWrote = 0
-      let newestWriteMs = 0
-      for (const f of workFiles) {
-        const m = await mtimeMsOf(f)
-        if (m === null) continue
-        if (briefMs !== null && m > briefMs) agentWrote++
-        if (m > newestWriteMs) newestWriteMs = m
-      }
-      const idleSec = newestWriteMs > 0 ? Math.max(0, Math.round((now - newestWriteMs) / 1000)) : null
-      inFlight.push({
-        task: t,
-        attempt: a,
-        state,
-        solutionFiles,
-        agentWrote,
-        selfchecks: await lineCount(join(d, 'selfcheck.jsonl')),
-        ...(idleSec !== null ? { idleSec } : {}),
-      })
+    if (!open) continue
+    const w = await workdirState(wd)
+    const entry = {
+      task: t,
+      attempt: a,
+      solutionFiles: w.solutionFiles,
+      agentWrote: w.agentFiles,
+      selfchecks: w.selfchecks,
+      ...(w.newestWriteMs > 0 ? { idleSec: Math.max(0, Math.round((now - w.newestWriteMs) / 1000)) } : {}),
     }
+    if (dispatchedAfter(t, w.briefMs)) dispatched.push(entry)
+    else staged.push(entry)
   }
+  const inFlight = [...dispatched, ...staged]
 
-  // Next-to-dispatch candidates (mirror sdl5-status.sh awk): no PASS/FAIL row,
-  // last a1 row not redispatch/stall.
-  const passT = new Set(), failT = new Set()
-  const lastA1 = new Map()
-  for (const r of ledger) {
-    if (r[3] === 'PASS') passT.add(r[0])
-    if (r[3] === 'FAIL') failT.add(r[0])
-    if (r[1] === 'a1') lastA1.set(r[0], r[2] ?? '')
-  }
-  const candidates = tasks.filter(t => !passT.has(t) && !failT.has(t) && lastA1.get(t) !== 'redispatch' && lastA1.get(t) !== 'stall')
+  // Next a1 candidates with staged/dead annotation.
+  const candidates = nextA1(s)
   const next = []
   for (const t of candidates.slice(0, nextN)) {
-    const briefMs = await mtimeMsOf(join(dir, t, 'a1', 'BRIEF.md'))
-    const dead = ledger.filter(r => r[0] === t && (r[2] === 'ratelimit' || r[2] === 'transport-fail')).length
+    const briefMs = await mtimeMsOf(join(s.dir, t, 'a1', 'BRIEF.md'))
+    const dead = ledger.filter(r => r[0] === t && TERMINAL_DEATH.has(r[2])).length
     next.push({ task: t, state: briefMs !== null && !dispatchedAfter(t, briefMs) ? 'staged' : `dead=${dead}` })
   }
 
-  // FAIL tasks whose round-2 feedback is ready.
-  const failTasks = [...new Set(ledger.filter(r => r[3] === 'FAIL').map(r => r[0]))]
-  let awaitingRound2 = 0
-  for (const t of failTasks) {
-    if (await existsP(join(dir, t, 'a1', 'feedback.md'))) awaitingRound2++
+  // a2 feedback round.
+  const pool = await a1FailWithFeedback(s)
+  let a2Awaiting = 0
+  let a2Flipped = 0
+  let a2StillFail = 0
+  let a2InFlight = 0
+  for (const t of pool) {
+    const last = lastRowFor(ledger, t, 'a2')
+    const status = last?.[2] ?? ''
+    if (last?.[3] === 'PASS') a2Flipped++
+    else if (last?.[3] === 'FAIL') a2StillFail++
+    else if (status === 'redispatch' || status === 'stall') a2InFlight++
+    else a2Awaiting++
+  }
+  const a2Next = []
+  for (const t of (await nextA2(s)).slice(0, nextN)) {
+    const w = await workdirState(join(s.dir, t, 'a2'))
+    a2Next.push({ task: t, state: w.brief && w.agentFiles === 0 && !w.done ? 'staged' : 'feedback-ready' })
   }
 
-  const oldestIdleSec = inFlight.reduce((max, e) => (e.idleSec !== undefined && e.idleSec > max ? e.idleSec : max), 0)
+  const gate = quotaGate(ledger, now, quotaWaitMin)
+  const oldestDispatchedIdle = dispatched.reduce((max, e) => (e.idleSec !== undefined && e.idleSec > max ? e.idleSec : max), 0)
   const verdictTasks = new Set(ledger.filter(r => r[3] === 'PASS' || r[3] === 'FAIL').map(r => r[0]))
 
   const lines = []
@@ -735,15 +907,24 @@ async function sdl5Status(repo, nextN) {
   lines.push(`verdicts: PASS ${pass} | FAIL ${fail} (validity ${validity} / compile-error ${compileErr} / tb-fail ${tbFail} / timeout ${timeoutN} / harness-error ${harnessErr}) | LEAK ${leak}`)
   lines.push(`deaths: ratelimit ${rate} (quota ${quota} / concurrent ${rate - quota}) | stall ${stall} | transport-fail ${transport}`)
   lines.push(`tasks with a collected verdict: ${verdictTasks.size} / ${tasks.length}`)
-  lines.push(`in-flight workdirs: ${inFlight.length}${oldestIdleSec > 0 ? `, oldest write ${Math.round(oldestIdleSec / 60)} min ago${oldestIdleSec > 2700 ? ' (SUSPECT — agent may have died; harness reports late)' : ''}` : ''}`)
+  lines.push(`in-flight: ${dispatched.length} dispatched${oldestDispatchedIdle > 0 ? ` (oldest write ${fmtDuration(Math.round(oldestDispatchedIdle / 60))} ago${oldestDispatchedIdle > 2700 ? ' — SUSPECT, agent may have died; the harness reports late' : ''})` : ''}, ${staged.length} staged only`)
   for (const e of inFlight.slice(0, 12)) {
-    lines.push(`  ${e.task}/${e.attempt} ${e.state} solution_files=${e.solutionFiles} agent_wrote=${e.agentWrote} selfchecks=${e.selfchecks}${e.idleSec !== undefined ? ` idle_min=${Math.round(e.idleSec / 60)}` : ''}`)
+    lines.push(`  ${e.task}/${e.attempt} ${dispatched.includes(e) ? 'dispatched' : 'staged'} solution_files=${e.solutionFiles} agent_wrote=${e.agentWrote} selfchecks=${e.selfchecks}${e.idleSec !== undefined ? ` idle_min=${Math.round(e.idleSec / 60)}` : ''}`)
   }
   if (inFlight.length > 12) lines.push(`  … ${inFlight.length - 12} more`)
-  lines.push(`next ${next.length} to dispatch (${candidates.length} left; [staged] = workdir prepped; dead = transport/429 deaths):`)
+  lines.push(`ready to collect (DONE, no verdict row): ${ready.length}${ready.length === 0 ? '' : ' → eda_sdl5_collect'}`)
+  for (const r of ready.slice(0, 12)) lines.push(`  ${r.task}/${r.attempt}`)
+  lines.push(`a2 feedback round: flipped (a1 FAIL → a2 PASS) ${a2Flipped} | still FAIL ${a2StillFail} | in flight ${a2InFlight} | awaiting dispatch ${a2Awaiting}`)
+  if (a2Next.length > 0) {
+    lines.push(`next a2 to stage/dispatch:`)
+    for (const n of a2Next) lines.push(`  ${n.task} [${n.state}]`)
+  }
+  lines.push(`next a1 to dispatch (${candidates.length} left; [staged] = workdir prepped; dead = transport/429 deaths):`)
   for (const n of next) lines.push(`  ${n.task} [${n.state}]`)
-  lines.push(`FAIL awaiting round 2 (a2, feedback.md ready): ${awaitingRound2}`)
-  lines.push('collect (mutating) stays in the repo: tools/agentbench/sdl5-status.sh collect')
+  lines.push(gate.known
+    ? `quota: ${gate.killed} agent row(s) killed by QUOTA, last stop noted at ${gate.at} → ${fmtDuration(gate.sinceMin)} ago; ${gate.probeAllowed ? `probe allowed (>= ${fmtDuration(gate.waitMin)} waited)` : `WAIT — probe no earlier than ${fmtDuration(gate.waitMin)} after the stop (${fmtDuration(gate.waitMin - gate.sinceMin)} left)`}`
+    : `quota: ${gate.killed} QUOTA-killed row(s) carry no HH:MM — time the 3h wait from the stop you observed`)
+  lines.push('loop: eda_sdl5_collect → eda_sdl5_dispatch_log → eda_sdl5_stage (repo runner scripts underneath; do not hand-roll awk over sdl5-status.sh)')
 
   return {
     present: true,
@@ -757,8 +938,12 @@ async function sdl5Status(repo, nextN) {
     transportFail: transport,
     stall,
     inFlight: inFlight.length,
-    oldestInFlightIdleSec: oldestIdleSec > 0 ? oldestIdleSec : undefined,
-    failAwaitingRound2: awaitingRound2,
+    dispatched: dispatched.length,
+    staged: staged.length,
+    ...(oldestDispatchedIdle > 0 ? { oldestDispatchedIdleSec: oldestDispatchedIdle } : {}),
+    readyToCollect: ready.length,
+    a2: { flipped: a2Flipped, stillFail: a2StillFail, inFlight: a2InFlight, awaitingDispatch: a2Awaiting, next: a2Next },
+    quota: { killed: gate.killed, known: gate.known, ...(gate.known ? { sinceMin: gate.sinceMin, probeAllowed: gate.probeAllowed } : {}) },
     nextRemaining: candidates.length,
     next,
     text: lines.join('\n'),
@@ -769,13 +954,14 @@ const sdl5Tool = {
   name: 'eda_sdl5_status',
   host: 'independent',
   description:
-    'Read-only snapshot of the SDL5 agent-benchmark sweep state in `_builds/sdl5/` (ledger.tsv + waves.tsv + attempt workdirs): PASS/FAIL verdict aggregate by class, 429/transport/stall death counts split into quota vs concurrent, in-flight attempts with per-attempt file activity and idle time (the reliable death signal — the harness may report an agent death much later), the next tasks to dispatch with staged/dead annotations, and FAIL tasks whose round-2 feedback is ready. Mirrors the status mode of `tools/agentbench/sdl5-status.sh`; collecting a DONE workdir (verification, verdict rows) stays in that repo script and is not done here.',
+    'Snapshot of the SDL5 agent-benchmark sweep state in `_builds/sdl5/` (ledger.tsv + waves.tsv + attempt workdirs): PASS/FAIL aggregate by class, 429 deaths split into quota vs concurrent, in-flight attempts with file activity and idle time (the reliable death signal), workdirs that are DONE but not yet collected, the a2 feedback-round tally (flipped / still FAIL / awaiting dispatch), the next tasks to stage or dispatch, and whether the post-quota-stop wait has elapsed. Read-only; collecting, staging and dispatch logging are the eda_sdl5_collect / eda_sdl5_stage / eda_sdl5_dispatch_log tools.',
   parameters: {
     type: 'object',
     additionalProperties: false,
     properties: {
       repo: { type: 'string', description: 'Repository root. Defaults to the eda-cad-builder checkout; only set it when inspecting another tree.' },
-      nextN: { type: 'integer', description: 'How many next-to-dispatch tasks to list, 0-10. Default 3.' },
+      nextN: { type: 'integer', description: 'How many next-to-dispatch tasks to list per round, 0-10. Default 3.' },
+      quotaWaitMin: { type: 'integer', description: 'Minutes that must pass after a QUOTA stop before a probe dispatch is allowed. Default 180 (the 3h protocol).' },
     },
   },
   isConcurrencySafe: () => true,
@@ -797,16 +983,498 @@ const sdl5Tool = {
         transportFail: { type: 'integer' },
         stall: { type: 'integer' },
         inFlight: { type: 'integer' },
-        oldestInFlightIdleSec: { type: 'integer' },
-        failAwaitingRound2: { type: 'integer' },
+        dispatched: { type: 'integer' },
+        staged: { type: 'integer' },
+        oldestDispatchedIdleSec: { type: 'integer' },
+        readyToCollect: { type: 'integer' },
+        a2: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['flipped', 'stillFail', 'inFlight', 'awaitingDispatch', 'next'],
+          properties: {
+            flipped: { type: 'integer' },
+            stillFail: { type: 'integer' },
+            inFlight: { type: 'integer' },
+            awaitingDispatch: { type: 'integer' },
+            next: nextItemSchema(),
+          },
+        },
+        quota: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['killed', 'known'],
+          properties: {
+            killed: { type: 'integer' },
+            known: { type: 'boolean' },
+            sinceMin: { type: 'integer' },
+            probeAllowed: { type: 'boolean' },
+          },
+        },
         nextRemaining: { type: 'integer' },
-        next: {
+        next: nextItemSchema(),
+        text: { type: 'string' },
+      },
+    },
+    render: (_args, value) => [{ type: 'text', text: value.text }],
+  },
+  async execute(args) {
+    const repo = typeof args?.repo === 'string' && args.repo !== '' ? args.repo : DEFAULT_REPO
+    const nextN = Math.min(10, Math.max(0, Number.isFinite(args?.nextN) ? Math.trunc(args.nextN) : 3))
+    const quotaWaitMin = Math.min(1440, Math.max(1, Number.isFinite(args?.quotaWaitMin) ? Math.trunc(args.quotaWaitMin) : 180))
+    const value = await sdl5Status(repo, nextN, quotaWaitMin)
+    const { text, present, ...rest } = value
+    return present ? { present, text, ...rest } : { present, text }
+  },
+}
+
+// ---- mutating tools: thin invocations of the repo runner scripts ----------
+
+/** Run one command from the repo root; abort kills the child. */
+function run(repo, cmd, args, { env = {}, signal, timeoutMs = 60_000 } = {}) {
+  return new Promise(resolve => {
+    const child = execFile(cmd, args, {
+      cwd: repo,
+      maxBuffer: 8 * 1024 * 1024,
+      timeout: timeoutMs,
+      env: { ...process.env, ...env },
+    }, (err, stdout, stderr) => {
+      const code = err ? (typeof err.code === 'number' ? err.code : 1) : 0
+      if (signal) signal.removeEventListener('abort', onAbort)
+      resolve({ code, stdout: String(stdout ?? ''), stderr: String(stderr ?? ''), killed: signal?.aborted === true })
+    })
+    const onAbort = () => child.kill('SIGTERM')
+    if (signal) {
+      if (signal.aborted) child.kill('SIGTERM')
+      else signal.addEventListener('abort', onAbort, { once: true })
+    }
+  })
+}
+
+const runScript = (repo, script, args, opts) => run(repo, 'bash', [script, ...args], opts)
+
+function lastLine(text) {
+  return clip((String(text ?? '').split('\n').map(l => l.trim()).filter(Boolean).pop() ?? ''), 160)
+}
+
+function plainNames(values) {
+  return values.every(v => /^[A-Za-z0-9_]+$/.test(v))
+}
+
+/** Repo-overrun check (port of the tail of `sdl5-status.sh collect`). */
+async function repoOverrun(repo) {
+  const wip = await readText(join(repo, SDL5_DIR, 'user-wip.txt'))
+  const runner = /tools\/agentbench\/(agent-prep|agent-collect|sdl5-status|sdl5-reverify|sdl5-dispatch-log)\.sh/
+  const builtin = [/^ M AGENTS\.md$/, /^\?\? docs\/benchmark-collect-plan\.md$/]
+  const user = (wip ?? '').split('\n').map(l => l.replace(/\s+$/, '')).filter(l => l !== '' && !l.startsWith('#'))
+    .map(p => { try { return new RegExp(p) } catch { return null } })
+    .filter(r => r !== null)
+  const res = await run(repo, 'git', ['status', '--short'], { timeoutMs: 15_000 })
+  const stray = res.stdout.split('\n').filter(Boolean)
+    .filter(l => !runner.test(l))
+    .filter(l => !builtin.some(p => p.test(l)) && !user.some(p => p.test(l)))
+  return { stray: stray.length, lines: stray.slice(0, 10).map(l => clip(l, 120)) }
+}
+
+const collectTool = {
+  name: 'eda_sdl5_collect',
+  host: 'independent',
+  description:
+    'Collect finished SDL5 attempts by running the repo verifier (`tools/agentbench/agent-collect.sh`): hidden-test verification, strict leak audit, a feedback.md pack on FAIL and the ledger verdict row — the agent report is never the verdict. With `task` it collects that one attempt; without it, it collects up to `maxTasks` workdirs that hold a DONE marker but no verdict row (what `eda_sdl5_status` lists as ready). Ends with the repo-overrun check (stray edits outside the runner scripts and the user-wip whitelist). Refuses to collect an attempt that is still running, was already collected, or died on 429/transport.',
+  parameters: {
+    type: 'object',
+    additionalProperties: false,
+    properties: {
+      task: { type: 'string', description: 'Taskpack name (e.g. cvdp_copilot_sorter_0001). Omit to sweep every ready workdir.' },
+      attempt: { type: 'string', description: 'Attempt label, default a1; set a2 for the feedback round. Only used with `task`.' },
+      maxTasks: { type: 'integer', description: 'Sweep only: collect at most this many ready workdirs per call, 1-10. Default 4 (each verification can take minutes).' },
+      repo: { type: 'string', description: 'Repository root. Defaults to the eda-cad-builder checkout.' },
+    },
+  },
+  isConcurrencySafe: () => false,
+  timeoutMs: 900_000,
+  output: {
+    schema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['collected', 'text'],
+      properties: {
+        collected: { type: 'integer' },
+        pass: { type: 'integer' },
+        fail: { type: 'integer' },
+        rows: {
           type: 'array',
           items: {
             type: 'object',
             additionalProperties: false,
-            required: ['task', 'state'],
-            properties: { task: { type: 'string' }, state: { type: 'string' } },
+            required: ['task', 'attempt'],
+            properties: {
+              task: { type: 'string' },
+              attempt: { type: 'string' },
+              verdict: { type: 'string' },
+              class: { type: 'string' },
+              leak: { type: 'string' },
+              files: { type: 'integer' },
+              feedback: { type: 'boolean' },
+              skipped: { type: 'string' },
+              error: { type: 'string' },
+            },
+          },
+        },
+        repoStray: { type: 'integer' },
+        aborted: { type: 'boolean' },
+        text: { type: 'string' },
+      },
+    },
+    render: (_args, value) => [{ type: 'text', text: value.text }],
+  },
+  async execute(args, exec) {
+    const repo = typeof args?.repo === 'string' && args.repo !== '' ? args.repo : DEFAULT_REPO
+    const signal = exec?.signal
+    const s = await readSdl5(repo)
+    if (s === null) throw new Error(`eda_sdl5_collect: no SDL5 sweep state under ${join(repo, SDL5_DIR)}`)
+
+    let targets = []
+    if (typeof args?.task === 'string' && args.task !== '') {
+      const attempt = typeof args?.attempt === 'string' && args.attempt !== '' ? args.attempt : 'a1'
+      if (!plainNames([args.task]) || !/^[a-z0-9]+$/.test(attempt)) {
+        throw new Error('eda_sdl5_collect: `task` and `attempt` must be plain names')
+      }
+      targets = [{ task: args.task, attempt }]
+    } else {
+      const maxTasks = Math.min(10, Math.max(1, Number.isFinite(args?.maxTasks) ? Math.trunc(args.maxTasks) : 4))
+      for (const { task, attempt } of await attemptDirs(s)) {
+        if (targets.length >= maxTasks) break
+        if (!(await existsP(join(s.dir, task, attempt, 'DONE')))) continue
+        if (!isOpenStatus(lastRowFor(s.ledger, task, attempt)?.[2] ?? '')) continue
+        targets.push({ task, attempt })
+      }
+    }
+
+    const rows = []
+    let aborted = false
+    for (const { task, attempt } of targets) {
+      if (signal?.aborted) { aborted = true; break }
+      const wd = join(SDL5_DIR, task, attempt)
+      const last = lastRowFor(s.ledger, task, attempt)
+      const lastStatus = last?.[2] ?? ''
+      if (last?.[3] === 'PASS' || last?.[3] === 'FAIL') {
+        rows.push({ task, attempt, skipped: `already collected (${last[3]})` })
+        continue
+      }
+      if (TERMINAL_DEATH.has(lastStatus)) {
+        rows.push({ task, attempt, skipped: `attempt died (${lastStatus}) — re-stage and redispatch instead` })
+        continue
+      }
+      if (!(await existsP(join(repo, wd, 'DONE')))) {
+        rows.push({
+          task,
+          attempt,
+          skipped: lastStatus === 'redispatch' || lastStatus === 'stall'
+            ? 'no DONE yet — agent still running (collect only after DONE)'
+            : 'no DONE in workdir',
+        })
+        continue
+      }
+      const pack = await packDirFor(repo, task)
+      if (pack === null) {
+        rows.push({ task, attempt, error: 'no taskpack found under tools/agentbench/taskpack/*/' })
+        continue
+      }
+      const res = await runScript(repo, 'tools/agentbench/agent-collect.sh', [pack, wd, 'sdl5', join(SDL5_DIR, 'ledger.tsv'), attempt], { signal, timeoutMs: 600_000 })
+      if (res.killed && signal?.aborted) {
+        aborted = true
+        rows.push({ task, attempt, error: 'collect aborted mid-verification — the ledger row was not written; collect again' })
+        break
+      }
+      const m = /^(\S+) (\S+): verify_rc=(\d+) verdict=(\S+) class=(\S+) leak=(\S+) done=(\S+) files=(\d+)$/.exec(lastLine(res.stdout))
+      if (m !== null) {
+        rows.push({
+          task,
+          attempt,
+          verdict: m[4],
+          class: m[5],
+          leak: m[6],
+          files: Number(m[8]),
+          feedback: m[4] === 'FAIL' ? await existsP(join(repo, wd, 'feedback.md')) : false,
+        })
+      } else {
+        rows.push({ task, attempt, error: `agent-collect exit ${res.code}: ${lastLine(res.stderr || res.stdout)}` })
+      }
+    }
+
+    const collected = rows.filter(r => r.verdict !== undefined)
+    const overrun = aborted ? { stray: 0, lines: [] } : await repoOverrun(repo)
+    const lines = []
+    lines.push(collected.length === 0
+      ? `collected: none (${targets.length === 0 ? 'no workdir is DONE without a verdict row' : 'see rows'})`
+      : `collected ${collected.length}: ${collected.map(r => `${r.task.replace(SHORT_PREFIX, '')}/${r.attempt}=${r.verdict}${r.verdict === 'FAIL' ? `(${r.class})` : ''}${r.leak === 'LEAK' ? ' LEAK' : ''}`).join(', ')}`)
+    for (const r of rows) {
+      if (r.skipped !== undefined) lines.push(`  skipped ${r.task}/${r.attempt}: ${r.skipped}`)
+      else if (r.error !== undefined) lines.push(`  error   ${r.task}/${r.attempt}: ${r.error}`)
+      else if (r.feedback) lines.push(`  feedback: ${SDL5_DIR}/${r.task}/${r.attempt}/feedback.md`)
+    }
+    if (aborted) lines.push('repo overrun check skipped (aborted)')
+    else if (overrun.stray === 0) lines.push('repo: clean (no agent edits outside the runner scripts and the user-wip whitelist)')
+    else {
+      lines.push(`repo: ${overrun.stray} unexpected change(s) — check for agent overrun:`)
+      for (const l of overrun.lines) lines.push(`  ${l}`)
+    }
+    lines.push('next: eda_sdl5_dispatch_log for the task you are about to dispatch, then eda_sdl5_stage to back-fill')
+    return {
+      collected: collected.length,
+      pass: collected.filter(r => r.verdict === 'PASS').length,
+      fail: collected.filter(r => r.verdict === 'FAIL').length,
+      rows,
+      repoStray: overrun.stray,
+      aborted,
+      text: lines.join('\n'),
+    }
+  },
+}
+
+const dispatchLogTool = {
+  name: 'eda_sdl5_dispatch_log',
+  host: 'independent',
+  description:
+    'Record SDL5 dispatches in the ledger (`tools/agentbench/sdl5-dispatch-log.sh`): one waves.tsv row per task and a non-terminal `redispatch` ledger row, which is what makes an attempt show as in-flight. Call it right before each `subagent` dispatch. Refuses a task that is not in tasks.txt, whose workdir has no BRIEF.md (stage it first), or whose latest ledger row is already a dispatch/stall row (double dispatch). Up to 20 tasks per call.',
+  parameters: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['tasks'],
+    properties: {
+      tasks: {
+        type: 'array',
+        items: { type: 'string', description: 'Taskpack name, e.g. cvdp_copilot_sorter_0001.' },
+        description: 'Taskpacks about to be dispatched (1-20).',
+      },
+      attempt: { type: 'string', description: 'Attempt label written to the ledger: a1 for the first sweep, a2 for the feedback round. Default a1.' },
+      wave: { type: 'string', description: 'Wave label for waves.tsv (e.g. w19). Omit to continue the latest wave in the file.' },
+      repo: { type: 'string', description: 'Repository root. Defaults to the eda-cad-builder checkout.' },
+    },
+  },
+  isConcurrencySafe: () => false,
+  timeoutMs: 60_000,
+  output: {
+    schema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['logged', 'text'],
+      properties: {
+        logged: { type: 'integer' },
+        refused: { type: 'integer' },
+        text: { type: 'string' },
+      },
+    },
+    render: (_args, value) => [{ type: 'text', text: value.text }],
+  },
+  async execute(args) {
+    const tasks = Array.isArray(args?.tasks) ? [...new Set(args.tasks.filter(t => typeof t === 'string' && t !== ''))] : []
+    if (tasks.length === 0 || tasks.length > MAX_TASKS_PER_CALL) {
+      throw new Error(`eda_sdl5_dispatch_log: \`tasks\` must name 1-${MAX_TASKS_PER_CALL} taskpacks`)
+    }
+    const attempt = typeof args?.attempt === 'string' && args.attempt !== '' ? args.attempt : 'a1'
+    const wave = typeof args?.wave === 'string' && args.wave !== '' ? args.wave : undefined
+    if (!plainNames(tasks) || !/^[a-z0-9]+$/.test(attempt) || (wave !== undefined && !/^[A-Za-z0-9_-]+$/.test(wave))) {
+      throw new Error('eda_sdl5_dispatch_log: task, attempt and wave must be plain names')
+    }
+    const repo = typeof args?.repo === 'string' && args.repo !== '' ? args.repo : DEFAULT_REPO
+    const s = await readSdl5(repo)
+    if (s === null) throw new Error(`eda_sdl5_dispatch_log: no SDL5 sweep state under ${join(repo, SDL5_DIR)}`)
+
+    const logged = []
+    const refused = []
+    for (const t of tasks) {
+      if (!s.tasks.includes(t)) { refused.push({ task: t, reason: 'not in tasks.txt' }); continue }
+      const last = lastRowFor(s.ledger, t, attempt)
+      const status = last?.[2] ?? ''
+      if (status === 'redispatch' || status === 'stall') { refused.push({ task: t, reason: `already in flight (latest ${attempt} row is ${status})` }); continue }
+      if (last?.[3] === 'PASS' || last?.[3] === 'FAIL') { refused.push({ task: t, reason: `already collected (${last[3]})` }); continue }
+      if (!(await existsP(join(repo, SDL5_DIR, t, attempt, 'BRIEF.md')))) { refused.push({ task: t, reason: `workdir has no BRIEF.md — eda_sdl5_stage first` }); continue }
+      const res = await runScript(repo, 'tools/agentbench/sdl5-dispatch-log.sh', [t, attempt], { env: wave !== undefined ? { WAVE: wave } : {}, timeoutMs: 15_000 })
+      if (res.code === 0) logged.push({ task: t, line: clip(lastLine(res.stdout), 120) })
+      else refused.push({ task: t, reason: `dispatch-log exit ${res.code}: ${lastLine(res.stderr || res.stdout)}` })
+    }
+    const lines = []
+    lines.push(`logged ${logged.length} dispatch row(s)${wave !== undefined ? ` (wave ${wave})` : ''}`)
+    for (const l of logged) lines.push(`  ${l.task}: ${l.line}`)
+    for (const r of refused) lines.push(`  REFUSED ${r.task}: ${r.reason}`)
+    if (logged.length > 0) lines.push('dispatch now; record a death as a ratelimit/transport-fail ledger row yourself if the agent dies')
+    return { logged: logged.length, refused: refused.length, text: lines.join('\n') }
+  },
+}
+
+const stageTool = {
+  name: 'eda_sdl5_stage',
+  host: 'independent',
+  description:
+    'Prepare SDL5 work directories with the repo runner (`tools/agentbench/agent-prep.sh`): public-only copy, empty solution/ and the BRIEF. Without `tasks` it picks the next candidates itself — round a1: tasks with no verdict not in flight; round a2: a1 FAILs whose feedback.md exists and that have no a2 row (the previous solution is seeded into prev/ and the feedback appended to the BRIEF). Never wipes a workdir that holds agent files without a death row, a DONE marker, or a dispatch/collected ledger row; such tasks are reported under skipped. Workdirs that were only staged are re-prepped so they carry the current BRIEF.',
+  parameters: {
+    type: 'object',
+    additionalProperties: false,
+    properties: {
+      round: { type: 'string', enum: ['a1', 'a2'], description: 'a1 = first sweep (default); a2 = feedback round (needs feedback.md from the a1 collect).' },
+      count: { type: 'integer', description: 'How many workdirs to prepare per call when `tasks` is omitted, 1-20. Default 4.' },
+      tasks: {
+        type: 'array',
+        items: { type: 'string', description: 'Taskpack name, e.g. cvdp_copilot_sorter_0001.' },
+        description: 'Explicit taskpacks to prepare (1-20), overriding the automatic candidate pick.',
+      },
+      repo: { type: 'string', description: 'Repository root. Defaults to the eda-cad-builder checkout.' },
+    },
+  },
+  isConcurrencySafe: () => false,
+  timeoutMs: 120_000,
+  output: {
+    schema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['staged', 'text'],
+      properties: {
+        staged: { type: 'integer' },
+        skipped: { type: 'integer' },
+        round: { type: 'string' },
+        text: { type: 'string' },
+      },
+    },
+    render: (_args, value) => [{ type: 'text', text: value.text }],
+  },
+  async execute(args, exec) {
+    const repo = typeof args?.repo === 'string' && args.repo !== '' ? args.repo : DEFAULT_REPO
+    const round = args?.round === 'a2' ? 'a2' : 'a1'
+    const count = Math.min(20, Math.max(1, Number.isFinite(args?.count) ? Math.trunc(args.count) : 4))
+    const explicit = Array.isArray(args?.tasks) ? [...new Set(args.tasks.filter(t => typeof t === 'string' && t !== ''))] : []
+    if (explicit.length > MAX_TASKS_PER_CALL) throw new Error(`eda_sdl5_stage: \`tasks\` accepts at most ${MAX_TASKS_PER_CALL} taskpacks`)
+    if (!plainNames(explicit)) throw new Error('eda_sdl5_stage: `tasks` must be plain taskpack names')
+    const s = await readSdl5(repo)
+    if (s === null) throw new Error(`eda_sdl5_stage: no SDL5 sweep state under ${join(repo, SDL5_DIR)}`)
+
+    const candidates = explicit.length > 0 ? explicit : round === 'a1' ? nextA1(s) : await nextA2(s)
+    const staged = []
+    const skipped = []
+    for (const t of candidates) {
+      if (staged.length >= count) break
+      if (!s.tasks.includes(t)) { skipped.push({ task: t, reason: 'not in tasks.txt' }); continue }
+      const last = lastRowFor(s.ledger, t, round)
+      const status = last?.[2] ?? ''
+      if (last?.[3] === 'PASS' || last?.[3] === 'FAIL') { skipped.push({ task: t, reason: `already collected (${last[3]})` }); continue }
+      const dead = TERMINAL_DEATH.has(status)
+      const wd = join(SDL5_DIR, t, round)
+      const w = await workdirState(join(repo, wd))
+      if (w.done) { skipped.push({ task: t, reason: 'DONE present but not collected — eda_sdl5_collect first' }); continue }
+      if (status === 'redispatch' || status === 'stall') { skipped.push({ task: t, reason: `in flight (latest ${round} row is ${status})` }); continue }
+      if (w.agentFiles > 0 && !dead) { skipped.push({ task: t, reason: 'workdir holds agent files with no death row (unknown state) — not wiping' }); continue }
+      const pack = await packDirFor(repo, t)
+      if (pack === null) { skipped.push({ task: t, reason: 'no taskpack found under tools/agentbench/taskpack/*/' }); continue }
+      const scriptArgs = [pack, wd]
+      const env = {}
+      if (round === 'a2') {
+        const feedback = join(SDL5_DIR, t, 'a1', 'feedback.md')
+        const prev = join(SDL5_DIR, t, 'a1', 'solution')
+        if (!(await existsP(join(repo, feedback)))) { skipped.push({ task: t, reason: 'no a1 feedback.md' }); continue }
+        if (!(await existsP(join(repo, prev)))) { skipped.push({ task: t, reason: 'no a1 solution/ to seed prev/' }); continue }
+        scriptArgs.push(feedback)
+        env.PREV = prev
+      }
+      const res = await runScript(repo, 'tools/agentbench/agent-prep.sh', scriptArgs, { env, signal: exec?.signal, timeoutMs: 60_000 })
+      if (res.code === 0) staged.push({ task: t, refreshed: w.brief, wiped: dead })
+      else skipped.push({ task: t, reason: `agent-prep exit ${res.code}: ${lastLine(res.stderr || res.stdout)}` })
+    }
+
+    const lines = []
+    lines.push(`staged ${staged.length} ${round} workdir(s)${staged.length === 0 ? '' : ': ' + staged.map(x => `${x.task.replace(SHORT_PREFIX, '')}${x.wiped ? ' [wiped dead attempt]' : x.refreshed ? ' [refreshed]' : ''}`).join(', ')}`)
+    for (const k of skipped) lines.push(`  skipped ${k.task.replace(SHORT_PREFIX, '')}: ${k.reason}`)
+    const left = candidates.length - staged.length - skipped.length
+    if (left > 0) lines.push(`${left} more ${round} candidate(s) remain`)
+    lines.push('log the dispatch with eda_sdl5_dispatch_log right before each subagent call')
+    return { staged: staged.length, skipped: skipped.length, round, text: lines.join('\n') }
+  },
+}
+
+/** Per-wave tally from waves.tsv + ledger.tsv (mirror of the wave-stats helper). */
+async function waveStats(repo, wave, round) {
+  const s = await readSdl5(repo)
+  if (s === null) throw new Error(`eda_sdl5_wave_stats: no SDL5 sweep state under ${join(repo, SDL5_DIR)}`)
+  const byWave = new Map()
+  for (const w of s.waves) {
+    if (w[0] === undefined || w[0] === '') continue
+    if (!byWave.has(w[0])) byWave.set(w[0], [])
+    byWave.get(w[0]).push(w)
+  }
+  const summarize = (name, rows) => {
+    const tasks = [...new Set(rows.map(r => r[2]))].filter(t => t !== undefined && t !== '')
+    const per = tasks.map(t => {
+      const r = lastRowFor(s.ledger, t, round)
+      return { task: t, status: r?.[2] ?? '', verdict: r?.[3] ?? '-', cls: r?.[4] ?? '-' }
+    })
+    const pass = per.filter(p => p.verdict === 'PASS')
+    const fail = per.filter(p => p.verdict === 'FAIL')
+    return {
+      wave: name,
+      span: `${rows[0][1]} .. ${rows[rows.length - 1][1]}`,
+      dispatched: tasks.length,
+      collected: pass.length + fail.length,
+      pass: pass.length,
+      fail: fail.length,
+      tbFail: fail.filter(p => p.cls === 'tb-fail').length,
+      timeout: fail.filter(p => p.cls === 'timeout').length,
+      deaths: per.filter(p => TERMINAL_DEATH.has(p.status)).length,
+      inFlight: per.filter(p => p.status === 'redispatch' || p.status === 'stall' || p.status === '').length,
+      passTasks: pass.map(p => p.task.replace(SHORT_PREFIX, '')),
+      failTasks: fail.map(p => `${p.task.replace(SHORT_PREFIX, '')}=${p.cls}`),
+      nonTerminal: per.filter(p => p.verdict === '-').map(p => `${p.task.replace(SHORT_PREFIX, '')}=${p.status === '' ? 'no-row' : p.status}`),
+    }
+  }
+  if (wave !== undefined) {
+    if (!byWave.has(wave)) throw new Error(`eda_sdl5_wave_stats: wave ${wave} not in waves.tsv (known: ${[...byWave.keys()].join(', ') || 'none'})`)
+    return { waves: [summarize(wave, byWave.get(wave))] }
+  }
+  return { waves: [...byWave.entries()].map(([name, rows]) => summarize(name, rows)) }
+}
+
+function waveLine(w) {
+  return `${w.wave.padEnd(5)} ${w.span} dispatched=${w.dispatched} collected=${w.collected} PASS=${w.pass} FAIL=${w.fail} (tb-fail ${w.tbFail} / timeout ${w.timeout}) deaths=${w.deaths} in-flight=${w.inFlight}`
+}
+
+const waveStatsTool = {
+  name: 'eda_sdl5_wave_stats',
+  host: 'independent',
+  description:
+    'Per-wave tally of the SDL5 sweep from waves.tsv + ledger.tsv: tasks dispatched in each wave, collected verdicts, PASS/FAIL by class, deaths and attempts still in flight — the numbers behind the per-wave report table. With `wave`, also lists the PASS, FAIL (with class) and non-terminal tasks of that wave. A task redispatched in several waves is counted in each under its latest ledger row. Read-only.',
+  parameters: {
+    type: 'object',
+    additionalProperties: false,
+    properties: {
+      wave: { type: 'string', description: 'Wave label (e.g. w18). Omit for one summary line per wave.' },
+      round: { type: 'string', enum: ['a1', 'a2'], description: 'Ledger attempt label to read outcomes from. Default a1.' },
+      repo: { type: 'string', description: 'Repository root. Defaults to the eda-cad-builder checkout.' },
+    },
+  },
+  isConcurrencySafe: () => true,
+  timeoutMs: 30_000,
+  output: {
+    schema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['text'],
+      properties: {
+        waves: {
+          type: 'array',
+          items: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['wave', 'dispatched', 'collected', 'pass', 'fail', 'tbFail', 'timeout', 'deaths', 'inFlight'],
+            properties: {
+              wave: { type: 'string' },
+              span: { type: 'string' },
+              dispatched: { type: 'integer' },
+              collected: { type: 'integer' },
+              pass: { type: 'integer' },
+              fail: { type: 'integer' },
+              tbFail: { type: 'integer' },
+              timeout: { type: 'integer' },
+              deaths: { type: 'integer' },
+              inFlight: { type: 'integer' },
+            },
           },
         },
         text: { type: 'string' },
@@ -816,10 +1484,28 @@ const sdl5Tool = {
   },
   async execute(args) {
     const repo = typeof args?.repo === 'string' && args.repo !== '' ? args.repo : DEFAULT_REPO
-    const nextN = Math.min(10, Math.max(0, Number.isFinite(args?.nextN) ? Math.trunc(args.nextN) : 3))
-    const value = await sdl5Status(repo, nextN)
-    const { text, present, ...rest } = value
-    return present ? { present, text, ...rest } : { present, text }
+    const round = args?.round === 'a2' ? 'a2' : 'a1'
+    const wave = typeof args?.wave === 'string' && args.wave !== '' ? args.wave : undefined
+    if (wave !== undefined && !/^[A-Za-z0-9_-]+$/.test(wave)) throw new Error('eda_sdl5_wave_stats: `wave` must be a plain wave label')
+    const { waves } = await waveStats(repo, wave, round)
+    const lines = [`round ${round}: ${wave !== undefined ? `wave ${wave}` : `${waves.length} wave(s)`}`]
+    for (const w of waves) lines.push(waveLine(w))
+    if (wave !== undefined) {
+      const w = waves[0]
+      lines.push(`--- PASS --- ${w.passTasks.join(' ')}`)
+      lines.push(`--- FAIL --- ${w.failTasks.join(' ')}`)
+      lines.push(`--- non-terminal --- ${w.nonTerminal.join(' ')}`)
+    }
+    if (waves.length > 1) {
+      const total = waves.reduce((acc, w) => ({
+        d: acc.d + w.dispatched, c: acc.c + w.collected, p: acc.p + w.pass, f: acc.f + w.fail, x: acc.x + w.deaths, i: acc.i + w.inFlight,
+      }), { d: 0, c: 0, p: 0, f: 0, x: 0, i: 0 })
+      lines.push(`total dispatched=${total.d} collected=${total.c} PASS=${total.p} FAIL=${total.f} deaths=${total.x} in-flight=${total.i}`)
+    }
+    return {
+      waves: waves.map(({ passTasks, failTasks, nonTerminal, ...w }) => w),
+      text: lines.join('\n'),
+    }
   },
 }
 
@@ -831,6 +1517,10 @@ export function apply(ctx) {
     ctx.tools.register(logTool),
     ctx.tools.register(waitTool),
     ctx.tools.register(sdl5Tool),
+    ctx.tools.register(collectTool),
+    ctx.tools.register(dispatchLogTool),
+    ctx.tools.register(stageTool),
+    ctx.tools.register(waveStatsTool),
   ]
   return ctx.effect(() => () => {
     for (const dispose of disposers) dispose()
