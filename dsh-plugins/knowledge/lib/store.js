@@ -111,8 +111,17 @@ export function createStore(filePath) {
     return load().find(r => r.id === String(id ?? ''))
   }
 
+  /** Lower-cased tokens; hyphenated words also contribute their parts and plurals their singular. */
   function tokens(text) {
-    return String(text ?? '').toLowerCase().split(/[^\p{L}\p{N}_.-]+/u).filter(t => t.length >= 2)
+    const raw = String(text ?? '').toLowerCase().split(/[^\p{L}\p{N}_]+/u)
+    const out = []
+    for (const t of raw) {
+      if (t.length < 2) continue
+      out.push(t)
+      if (t.endsWith('s') && t.length > 3) out.push(t.slice(0, -1))
+      if (t.includes('-')) for (const part of t.split('-')) if (part.length >= 2) out.push(part)
+    }
+    return out
   }
 
   /** Weighted keyword search; `project` keeps records tagged for that workspace or "*". */
