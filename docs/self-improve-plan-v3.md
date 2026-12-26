@@ -1,0 +1,102 @@
+# 自我改進迴圈計畫 v3(SDL6–SDL10 — 基礎設施也是儀器)
+
+> 2026-12-26 初稿。v2([self-improve-plan-v2.md](self-improve-plan-v2.md))SDL0–SDL4 已落地、SDL5 進行中
+> (a1 268 / 268 收案:PASS 201 / FAIL 112;a2 回饋輪 20 翻轉 / 25 仍 FAIL / 42 待派)。v3 的燃料是
+> 2026-12-26 這個 session:把 subagent 跑在本地 qwen4 上,**一天內 5 次「ran out of room」死亡、0 件 a2 翻轉**,
+> 而整條 LLM 堆疊(DSH 設定 ↔ LM Studio ↔ 模型)沒有任何一道閘、知識只活在對話裡。v3 要補的是:
+> **LLM 堆疊成為被驗證的儀器、知識成為住在 DSH 裡的可執行物、死亡自動分診、難題自動升級。**
+> 同日已落地第一版:`@local/llm-doctor`(SDL6)與 `@local/dsh-knowledge`(SDL7),見 §3 ✅。
+
+## 0. 心智模型(一句話)
+
+> **工具鏈是儀器,LLM 堆疊也是儀器:醫生守儀器、知識庫守 agent;先驗後派、死亡即進料、教訓落成閘。**
+
+v2 把失效收進帳本並落成閘,對象是 EDA 工具鏈;v3 把同一條血統往 **agent 基礎設施**延伸:
+派工前先跑醫生(fail 不派)、死亡自動分診並寫帳、每個教訓同時落兩處 — repo 的閘(守工具鏈)與
+DSH 知識庫的紀錄 + 偵測樣式(守每一個 session 的 agent)。
+
+## 1. 2026-12-26 量到的缺口(v3 的燃料;全部可機判覆核)
+
+| # | 量到的缺口 | 證據 | 迴圈缺口 → §3 |
+|---|---|---|---|
+| I1 | **subagent 死亡沒有閘、也沒有分診** | qwen4 一天 **5 次** `turn/end max-tokens`(high 64,768 tok / low 24,576 / off 102 KB 逐字重複);每次 2–3 分鐘後才由完成通知發現;帳本死亡列手寫 → 10 欄 ×3(L0088、L0090)| SDL6 醫生 `dsh.subagent.deaths`;SDL8 分診 |
+| I2 | **可調的旋鈕只有兩個,卻沒人知道** | DSH `GenerateOptions` 無 penalty 欄位(dsh-llm README L183);LM Studio 忽略 `thinking_token_budget`(實測 50 → 仍 4,000 reasoning tok);模型預設 `operation.fields` 空(L0091)| SDL6 閘 `lms.model_defaults.sampling` / `lms.probe.thinking_budget`;SDL7 紀錄 K0001 K0002 |
+| I3 | **DSH 設定漂移多日無人察覺** | 殘留 `qwen4-35b-a3b-uncensored`(伺服器沒有、含 `medium`)、`contextWindow 500224 > 載入 500000`;醫生第一次線上跑即 FAIL → 修 → 15 pass / 3 warn / 0 fail(L0093)| SDL6 全部 DSH 閘;§4 動線第 1 步 |
+| I4 | **知識只活在對話** | DSH plugin 解剖(module loader / `main` keyed slot / `sidebar.panellist` / Fetch route 只准 GET)、loader Entry `options.{id,name}`、`/v1/models` vs `/api/v1/models` 形狀 — 全部重學一次(L0092)| SDL7 知識庫(digest + 工具 + 自動提醒) |
+| I5 | **模型分級靠直覺** | a2 在 glm-5.4 翻轉 20 / 45(44%);qwen4 a2 **0 / 2**(icache、intc 皆 FAIL,且全部死亡);「low level run 省 token」與「難題升級」沒有規則 | SDL8 分級表;SDL9 a3 升級輪 |
+| I6 | **並發 2 從沒被量過** | LM Studio `parallel 1` vs `maxActiveSubagents 2` 排隊;重載 `--parallel 2` 後實測兩併發 0.78 / 0.81 s vs 單 0.77 s | SDL6 閘 `dsh.subagent.max_active` / `lms.probe.parallel` |
+| I7 | **醫生自身的可信度** | 第一版醫生誤報 4 個 row missing(L0092)→ loader 形狀修正 + 以 loader 形狀的 stub 做 selftest;負控 = 真實設定缺陷被抓到(FAIL → 修 → pass)| 醫生也走「檢查器自己也要被檢查」(v2 規則 8)|
+
+> 結論:v2 說「瓶頸是知識的形態」;v3 再推一步 — **agent 跑在哪個模型、用什麼參數、死過幾次,也必須是知識的形態**:量得到、擋得住、查得到。
+
+## 2. v3 的三層迴圈(互相餵料)
+
+| 迴圈 | 週期 | 一步 | 產物 |
+|---|---|---|---|
+| **A session 迴圈**(分鐘)| 每一波 | `llm_doctor` 準入 → 依分級派工 → 死亡分診(寫帳 + 收案)→ `dsh_knowledge add` | 帳本終端列、知識紀錄、醫生報告 |
+| **B phase 迴圈**(小時)| 每個 phase 收尾 | `eda-retro.sh` → lessons.tsv → 分流(tool > skill > pitfall > debt)→ `knowledge-sync` → commit 自有 hunk | 列數只增、open = 0、知識庫同步 |
+| **C iteration 迴圈**(天)| SDL6 → SDL10 | 一個變因 + 機判驗收 + 三層階梯(proven / smoke / regression 不變)| baseline-metrics §6 一列 |
+
+## 3. 迭代計畫(SDL6–SDL10;每階段 = 一個變因 + 機判驗收)
+
+| 階段 | 做什麼 | 驗收(全部成立)| 構面 |
+|---|---|---|---|
+| **SDL6 堆疊醫生** ✅ v0.1(2026-12-26;`dsh-plugins/llm-doctor`:21 閘、`llm_doctor` 工具、`/llm-doctor`、側邊欄頁、判定日誌;線上 15 / 3 / 0 / 1 / 2;負控 = 真實缺陷 FAIL → 修 → pass;`node lib/selftest.mjs` 走完閘 + Host 接線)| ① 閘:DSH 組態(路由 / maxTokens / reasoningEfforts ⊆ allowed_options / 預設 reasoning / allowlist / maxActiveSubagents vs parallel / 憑證)+ 死亡掃描 + LM Studio 線上探針;② 一個運算三個入口(頁 / 工具 / 指令);③ 報告落盤。**下一步**:準入接線 — `eda_sdl5_dispatch_log` / 派工前呼叫醫生,fail > 0 拒派;zai-coding-plan 路由可達性(quota 端點)閘;複盤時自動跑 deep | 醫生 0 fail 才准派工(§4 動線第 1 步);`dsh.subagent.deaths` 命中 → 當波不得重派同模型;每個 DSH 閘的 hint 都指向可改的檔或指令;**負控**:改壞一個設定 → 對應閘必紅(已實證 K0093)| ②③④ |
+| **SDL7 知識庫** ✅ v0.1(2026-12-26;`dsh-plugins/dsh-knowledge`:JSONL store、`dsh_knowledge` 工具 search/get/add/check、系統提示摘要、`tools/post-execute` 自動提醒(實測 K0010 sed 提醒)、側邊欄頁、14 筆種子;selftest 31 項)| ① 紀錄 = 症狀 / 根因 / 修法 / 證據 / 標籤 / 工作區 / 可選偵測樣式;② 摘要進系統提示(TEAM_POLICY+10,每工作區最新 N 筆);③ 偵測樣式命中 → 修法附加在該次 bash 結果後(不擋)。**下一步**:`tools/knowledge-sync.sh` 把 lessons.tsv 的 landed + class H/K/P/T 列同步成 `project=eda-cad-builder` 紀錄(T 類自動帶偵測樣式草稿);醫生報告的 fail 閘 → 自動 `add`| 摘要出現在每個 agent 的系統提示(已實證);偵測樣式覆蓋率 ≥ 50% 的 T 類教訓;**負控**:符合樣式的指令必附提醒(已實證 K0010)、不符合的不得附;重複標題不重複入庫 | ③④ |
+| **SDL8 死亡分診與模型分級** | ① `eda_sdl5_triage` 工具:掃最近 24h 子 session 的 `turn/end`,分類(reasoning 失控 / 文字重複迴圈 / 傳輸 / 配額),用 `tools/agentbench/sdl5-ledger-row.sh` 寫死亡列、`ALLOW_UNFIN=1` 收已落盤檔、依分級表給下一次路由;② 分級表:T0 瑣碎(工具迴圈試驗)→ qwen4-off;T1 明確 a2 修法 → qwen4-off 第一輪;T2 歧義 / 兩次死亡 → `zai-coding-plan/glm-5.4`;③ 規則「同題兩次 max-tokens 死亡 → 升級,不得第三次同模型」| 回放 2026-12-26 的 5 次死亡 → 分類 5 / 5 正確、帳本列 9 欄、收案列 done=no;**負控**:正常完成的 session 不得被判死亡;每 100 次派工死亡數由 71%(5 / 7)→ ≤ 10%;死亡到帳本列 < 5 分鐘 | ④⑤ |
+| **SDL9 a3 升級輪** | a2(qwen4-off)仍 FAIL 的題 → a3(glm-5.4,feedback 附加):`agent-prep.sh` 支援 a3(PREV= 鏈)、`sdl5-status` / `wave-stats` 每輪獨立計數、每波配額預算;zai 配額停派協定沿 w13–w18 | a3 翻轉率 ≥ a2 的 44%(在 T2 集合上);每次翻轉的 token 成本依分級入帳(baseline-metrics §5);**負控**:a3 不得重跑已在 a2 PASS 的題(腳本拒絕)| ⑤ |
+| **SDL10 復盤自動進料** | `tools/eda-retro.sh` 學會三個新來源:死亡掃描、醫生報告(`~/.dsh/llm-doctor/verdicts.jsonl`)、知識新增(`dsh_knowledge add`)→ 自動產草稿列;baseline-metrics §3.4 新指標:死亡 / 100 派工、提醒命中數、醫生 fail → 修的延遲、知識庫偵測覆蓋率;handoff §4 由產物餵養 | 任一 session 收尾 ≤ 10 分鐘產出 open = 0 的帳本;指標可由檔案重算(無人工填寫);**負控**:塞一筆假死亡 → 分診必報、retro 草稿必含 | ③④ |
+
+### 3.1 為什麼是這個順序
+
+- **SDL6 先於 SDL8**:死亡分診要靠醫生的閘定義「什麼是壞設定」,否則分診只能記帳不能預防。
+- **SDL7 與 SDL6 並行**:醫生是儀器,知識庫是記憶;兩者都不改變 SDL5 的 runner,風險最低。
+- **SDL8 先於 SDL9**:先確定「哪些題該升級」再開 a3,否則 a3 會把配額花在 qwen4 本來就能過的題上。
+- **SDL10 最後**:它是把前四階段的產物自動收進帳本,前提是產物格式已穩定。
+
+### 3.2 構面覆蓋矩陣
+
+| 構面 | SDL6 | SDL7 | SDL8 | SDL9 | SDL10 |
+|---|---|---|---|---|---|
+| ① 建置更快 | — | — | — | — | — |
+| ② 品質更穩 | **21 閘 + 探針** | 檢查器被檢查(selftest 31) | 死亡分類可回放 | — | 來源自動化 |
+| ③ 錯誤更少 | 設定漂移當場抓 | **知識進系統提示 + 自動提醒** | 死亡列腳本化 | — | 帳本自動進料 |
+| ④ 流程更順 | 先驗後派 | 一個運算三入口 | 死亡 → 路由建議 | 每輪計數 | ≤ 10 分復盤 |
+| ⑤ Agent 解題 | 準入拒派 | agent 查得到坑 | 分級派工 | **a3 升級** | 成本入帳 |
+
+## 4. 每一波的標準動線(v3 固定)
+
+```
+tools/eda-resume.sh                                   # 0 唯讀;exit 3 → 只追蹤
+llm_doctor run                                        # 1 准入:fail > 0 → 先修設定,不派工
+dsh_knowledge search <task class>                     # 2 (摘要已自動在系統提示;需要細節才搜)
+eda_sdl5_dispatch_log → sdl_dispatch(依分級表選模型 / effort)   # 3 派工;lmstudio 一律 reasoning_effort off
+完成通知 → eda_sdl5_collect / sdl5-ledger-row.sh      # 4 死亡 = transport-fail 列 + ALLOW_UNFIN=1 收案
+dsh_knowledge add(新坑)                                # 5 當場入知識庫,附證據
+tools/eda-retro.sh --write → 分流 → lesson-lint       # 6 lessons.tsv open = 0
+tools/knowledge-sync.sh(待建)→ commit 自有 hunk        # 7 兩處知識同步;共用檔只 commit 自己的 hunk
+```
+
+驗收線(沿 v2 §5,加兩條):**舊坑復發 = 0**;**醫生 fail = 0 才派工;同題兩次死亡必升級**。
+
+## 5. 與現有驗收的接線(不新增平行體系)
+
+- 三層階梯不變:醫生與知識庫的 selftest 進 `tools/baseline.sh proven` 的抽樣清單(兩支 `node lib/selftest.mjs`,秒級)。
+- `docs/lessons.tsv` 仍是 repo 面的唯一帳本;知識庫是 **DSH 面**的鏡像 + 偵測樣式(同步腳本單向 tsv → jsonl,避免雙寫)。
+- baseline-metrics §6 每階段一列;§3.4 新指標全部可由 `~/.dsh/llm-doctor/verdicts.jsonl`、`~/.dsh/knowledge/pitfalls.jsonl`、`_builds/sdl5/ledger.tsv` 重算。
+- 收案規矩沿 `eda-dispatch` §四;長跑沿 `eda-long-run-protocol`;派工沿 `eda-sdl-loop` 的 `sdl-worker` seal(醫生與知識工具對 worker 不可見,只有主 session 用)。
+
+## 6. 非目標(本計畫外)
+
+權重訓練;Xcelium 面;LLM 評審題;**未經人裁決的自動配額花費**(a3 走 zai 配額,每波仍由人決定是否開);改 DSH 核心(只做外掛);LM Studio 以外的本地伺服器(可加閘但不承諾)。
+
+## 7. 前置與待裁決
+
+| # | 事項 | 建議 |
+|---|---|---|
+| D9 | 剩餘 42 件 a2 的路由 | 全走 `zai-coding-plan/glm-5.4`(qwen4 a2 已證 0 / 2 且 5 死);qwen4 留給 T0 / T1 且 off + 24576 |
+| D10 | LM Studio 抗重複 | My Models → qwen4 → Default Parameters 加 `presence_penalty 1.5`(DSH 送不出;醫生閘 `lms.model_defaults.sampling` 驗)|
+| D11 | lmstudio 路由預設 reasoning | 改 `off`(此路由只服務 worker);聊天用別的路由 |
+| D12 | 知識庫位置 | store 在 `$DSH_HOME/knowledge/`(跨專案),種子在 repo `dsh-plugins/knowledge/lib/seed.json`(可審、可重播);不同步進 git 的只有 runtime 新增 |
+| D13 | 分級門檻 | T0 / T1 / T2 的定義先以「a1 class + feedback 型態」粗分,SDL8 回放 5 件死亡校準後再細化 |
+| D14 | SDL8 分診是否自動收案 | 死亡即 `ALLOW_UNFIN=1` 收案(帳本 done=no)— 本 session 實證可行,建議照做 |
