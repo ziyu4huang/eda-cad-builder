@@ -1,0 +1,20 @@
+# @local/llm-doctor — gate-by-gate verification of the DSH <-> LM Studio LLM stack.
+#
+#   llm-doctor   Host plugin: the gate runner (DSH composed config + credentials + the
+#                live LM Studio server + live probes), the verdict-log store, the
+#                llm_doctor agent tool, the /llm-doctor command, and the authenticated
+#                Fetch routes the sidebar page reads (report / history / config files).
+#                The browser half (package `./client`) registers the `llm-doctor` main
+#                panel and its sidebar.panellist icon.
+#
+# Optional row config (all fields have defaults):
+#   dataDir            where reports/<id>.json, latest.json and verdicts.jsonl live
+#                      (default: $DSH_HOME/llm-doctor)
+#   lmstudioRoute      pi-ai provider route key to verify (default: lmstudio)
+#   lmstudioBaseUrl    override of the route's baseURL for the live probes
+#   embeddingModelId   the embedding model that must stay loaded (default: text-embedding-bge-m3)
+#   probeTimeoutMs     per-probe timeout (default: 20000)
+- insert:
+    - id: llm-doctor
+      name: '@local/llm-doctor'
+      config: {}

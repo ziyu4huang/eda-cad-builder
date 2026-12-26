@@ -1,0 +1,43 @@
+{
+  "name": "@local/llm-doctor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Gate-by-gate verification of the DSH <-> LM Studio LLM stack: DSH provider routes (baseURL, reasoning default, maxTokens, reasoningEfforts), subagent limits (maxActiveSubagents, allowedModels, defaultModel), credential presence, and the live LM Studio server (reachable, model loaded with context and parallel slots, accepted reasoning options, tool-call and thinking probes, per-model default parameters), plus recent subagent deaths by max-tokens. A sidebar page shows every gate with its explanation, observed vs expected value, hint, verdict log and config files; the llm_doctor agent tool and the /llm-doctor command return the same verdict.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.5"
+  },
+  "scripts": {
+    "check": "node --check index.js && node --check client.js && node --check lib/facts.js && node --check lib/gates.js && node --check lib/report.js",
+    "selftest": "node lib/selftest.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  }
+}

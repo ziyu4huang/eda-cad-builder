@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "LLM stack doctor",
+    "description": "Verifies the DSH and LM Studio LLM-stack settings gate by gate: provider routes (baseURL, reasoning default, maxTokens, reasoningEfforts against the server's accepted options), subagent limits (maxActiveSubagents vs loaded parallel slots, allowedModels, defaultModel), credential presence, recent subagent deaths by max-tokens, and the live LM Studio server (reachable, model loaded with context and TTL, tool-use support, real tool-call probes at the route's effort and at effort off, a concurrency probe, per-model default parameters, JIT loading). A sidebar page shows every gate with its explanation, observed vs expected value, hint, verdict log and the config files; the llm_doctor agent tool and the /llm-doctor command return the same verdict.",
+    "detail": "docs/DETAIL.md"
+  }
+}

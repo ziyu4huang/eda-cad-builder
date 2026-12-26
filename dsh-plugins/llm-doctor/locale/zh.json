@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "LLM 堆疊健檢",
+    "description": "逐閘驗證 DSH 與 LM Studio 的 LLM 堆疊設定：provider 路由（baseURL、預設 reasoning、maxTokens、reasoningEfforts 對照伺服器接受的選項）、subagent 限制（maxActiveSubagents 對已載入的 parallel 槽、allowedModels、defaultModel）、憑證是否存在、近期因 max-tokens 死亡的 subagent，以及線上的 LM Studio 伺服器（可連線、模型已載入的 context 與 TTL、tool-use 支援、以路由 effort 與 off 各做一次真實 tool-call 探針、併發探針、每模型預設參數、JIT 載入）。側邊欄頁面逐閘顯示說明、實際觀察與預期值、處理提示、判定日誌與設定檔；llm_doctor agent 工具與 /llm-doctor 指令回傳同一份判定。",
+    "detail": "docs/DETAIL.md"
+  }
+}
