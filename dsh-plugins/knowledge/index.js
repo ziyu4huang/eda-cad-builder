@@ -25,6 +25,11 @@ export function resolveConfig(config = {}) {
     seed: config.seed !== false,
     digestMax: num(config.digestMax, 8),
     advisory: config.advisory !== false,
+    loopBreaker: {
+      enabled: config.loopBreaker?.enabled !== false,
+      maxRepeats: Number.isFinite(config.loopBreaker?.maxRepeats) && config.loopBreaker.maxRepeats >= 2 ? config.loopBreaker.maxRepeats : 8,
+      exempt: Array.isArray(config.loopBreaker?.exempt) ? config.loopBreaker.exempt.map(String) : ['job_output', 'job_list', 'wait_agent'],
+    },
     searchLimit: num(config.searchLimit, 8),
   }
 }
@@ -185,6 +190,29 @@ export function apply(ctx, config = {}) {
         return next()
       }
     })
+  }
+
+  // ---- loop breaker: deny a tool call that repeats the previous call verbatim N times in a row
+  // (2026-12-26 K0016: a qwen4 worker ran the identical `cat` 190 times; the advisory reminder
+  // plugin did not stop it). Polling tools are exempt because identical polling is legitimate.
+  if (cfg.loopBreaker.enabled) {
+    const last = new Map()
+    ctx.effect(() => ctx.tools.guard(exec => {
+      const tool = String(exec?.name ?? '')
+      if (cfg.loopBreaker.exempt.includes(tool)) return undefined
+      const key = String(exec.agent?.id ?? 'root')
+      let sig
+      try {
+        sig = `${tool}:${JSON.stringify(exec.arguments ?? {})}`
+      } catch {
+        return undefined
+      }
+      const state = last.get(key)
+      if (state && state.sig === sig) state.count += 1
+      else last.set(key, { sig, count: 1 })
+      if ((last.get(key)?.count ?? 0) <= cfg.loopBreaker.maxRepeats) return undefined
+      return `loop breaker: this exact ${tool || 'tool'} call has now been made ${last.get(key).count} times in a row with identical arguments and is being refused. Do something different - change the arguments, use another tool, or write the DONE file and end your turn.`
+    }))
   }
 
   // ---- prompt digest: the newest pitfalls that apply to this workspace

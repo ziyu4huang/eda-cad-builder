@@ -8,6 +8,7 @@ import path from 'node:path'
 import { createStore, formatRecord, SCOPES } from './store.js'
 
 let failures = 0
+function expectSilent() {}
 function expect(condition, label) {
   if (condition) console.log(`  PASS ${label}`)
   else { console.log(`  FAIL ${label}`); failures += 1 }
@@ -42,7 +43,7 @@ expect(SCOPES.includes('dsh-plugin') && formatRecord(a.record).includes('fix: ru
 
 console.log('host wiring')
 const { apply } = await import('../index.js')
-const captured = { tools: [], commands: [], routes: [], events: {}, sections: [] }
+const captured = { tools: [], commands: [], routes: [], events: {}, sections: [], guards: [] }
 const systemPrompt = {
   getSectionOrder: () => 600,
   section: def => { captured.sections.push(def); return () => {} },
@@ -50,7 +51,10 @@ const systemPrompt = {
 const stub = {
   effect(fn) { return fn() },
   on(name, fn) { captured.events[name] = fn; return () => {} },
-  tools: { register: tool => { captured.tools.push(tool); return () => {} } },
+  tools: {
+    register: tool => { captured.tools.push(tool); return () => {} },
+    guard: fn => { captured.guards.push(fn); return () => {} },
+  },
   get(key) {
     if (key === 'commands') return { register: def => { captured.commands.push(def); return () => {} } }
     if (key === 'connection') return { fetch: { register: route => { captured.routes.push(route); return async () => {} } } }
@@ -65,6 +69,21 @@ const tool = captured.tools[0]
 expect(tool?.name === 'dsh_knowledge', 'tool registered')
 expect(captured.commands[0]?.name === 'knowledge', 'command registered')
 expect(typeof captured.events['tools/post-execute'] === 'function', 'post-execute listener registered')
+const guard = captured.guards[0]
+expect(typeof guard === 'function', 'loop-breaker guard registered')
+const agentA = { id: 'agent-A' }, agentB = { id: 'agent-B' }
+const call = (name, args, agent = agentA) => ({ name, arguments: args, agent })
+let denied
+for (let i = 1; i <= 8; i++) denied = guard(call('bash', { command: 'cat prev/gate_target.sv' }))
+expect(denied === undefined, 'guard allows up to maxRepeats identical calls')
+denied = guard(call('bash', { command: 'cat prev/gate_target.sv' }))
+expect(typeof denied === 'string' && denied.includes('loop breaker'), 'guard denies the 9th identical call in a row')
+expect(guard(call('bash', { command: 'cat prev/other.sv' })) === undefined, 'a different call resets the counter')
+expect(guard(call('bash', { command: 'cat prev/gate_target.sv' }, agentB)) === undefined, 'counters are per agent')
+expect(guard(call('job_output', { job_id: 'j1' })) === undefined, 'polling tools are exempt')
+for (let i = 0; i < 20; i++) expectSilent(guard(call('job_output', { job_id: 'j1' })))
+expect(guard(call('job_output', { job_id: 'j1' })) === undefined, 'exempt tools never trip the breaker')
+expect(guard(call('bash', { command: 'ab.py selfcheck' })) === undefined && guard(call('edit', { a: 1 })) === undefined && guard(call('bash', { command: 'ab.py selfcheck' })) === undefined, 'edit/selfcheck alternation is never a loop')
 expect(captured.sections[0]?.name === 'dsh-knowledge' && captured.sections[0]?.order === 610, 'prompt digest section registered at TEAM_POLICY+10')
 const search = await tool.execute({ action: 'search', query: 'thinking budget' })
 expect(search.ok && search.text.includes('K'), 'tool search')
