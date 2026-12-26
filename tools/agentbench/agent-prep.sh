@@ -8,6 +8,7 @@
 #     PREV=<dir>   第二輪起(環境變數):上一輪的 solution/ 目錄 → 原樣複製進 <workdir>/prev/,
 #                  任務書加「第二輪(回饋修正)」段(第一個動作 = prev/ → solution/,照回饋逐點修;
 #                  沿探針報告 §8.1 的 work/prev/ 協定;SDL5 a2 起,2026-12-25)
+#     ROUND=<label> 回饋輪的稱呼,預設「第二輪」;a3 起給 ROUND=第三輪 PREV_NOTE="上一輪(第二輪)"(2026-12-26)
 #
 # 產出:workdir/{public/(只複製公開面),solution/(交付處),BRIEF.md}
 # 隔離:private/ 永不複製進 workdir;任務書禁止讀 pack 目錄與任何 taskpack;洩漏稽核在 agent-collect.sh。
@@ -85,10 +86,11 @@ fi
 if [ -n "${PREV:-}" ]; then
     [ -d "$PREV" ] || { echo "agent-prep: PREV=$PREV 不是目錄" >&2; exit 2; }
     mkdir -p "$W/prev"; cp -R "$PREV/." "$W/prev/"
+    ROUND="${ROUND:-第二輪}"; PREV_NOTE="${PREV_NOTE:-上一輪(第一輪)}"
     cat >> "$W/BRIEF.md" <<PREV
 
-## 第二輪(回饋修正)
-- 上一輪(第一輪)你的交付原樣放在 **$W/prev/**(只有 solution/,沒有自寫 TB)。
+## $ROUND(回饋修正)
+- $PREV_NOTE 你的交付原樣放在 **$W/prev/**(只有 solution/,沒有自寫 TB)。
   **第一個動作 = 把 prev/ 的檔案複製進 solution/**,再照上面的回饋逐點修正;不要從零重寫,
   除非回饋指出的是結構性問題(例如 top / 埠名 / 參數不符)。回饋沒提到的部分維持原樣。
 - 修一點就自檢一次(先落盤再完美);自寫 TB 要重寫成能抓到回饋裡失敗點的版本,有任何 FAIL 以 \`\$fatal\` 收尾。
