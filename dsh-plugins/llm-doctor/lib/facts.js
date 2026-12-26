@@ -371,13 +371,17 @@ export async function collectFacts(ctx, cfg, { deep = false } = {}) {
   facts.lms.baseUrl = baseUrl
   facts.lms.models = await lmsModels(baseUrl)
   facts.lms.reachable = facts.lms.models.v0.ok || facts.lms.models.native.ok || facts.lms.models.v1.ok
+  const v1DefaultEffort = id => facts.lms.models.native.models.find(m => `${m.publisher ?? ''}/${m.key ?? ''}` === id || m.key === id || m.id === id)?.capabilities?.reasoning?.default
   if (facts.lms.reachable) {
     facts.lms.ps = await lmsPs()
     for (const model of models) facts.lms.modelDefaults[model.id] = readModelDefaults(model.id)
     const primary = models[0]?.id
     const offEffort = models[0]?.reasoningEfforts?.off ?? 'none'
+    // The route default names a DSH *level*; the wire value comes from the model's reasoningEfforts map
+    // (level `off` → wire `none`). Sending the level itself gets HTTP 400 (observed 2026-12-26 after D11).
+    const level = route.reasoning ?? v1DefaultEffort(models[0]?.id)
+    const defaultEffort = models[0]?.reasoningEfforts?.[level] || (level === 'off' ? 'none' : level)
     if (primary) {
-      const defaultEffort = route.reasoning ?? 'high'
       facts.lms.probes.toolCall = await probeToolCall(baseUrl, primary, defaultEffort, cfg.probeTimeoutMs)
       facts.lms.probes.toolCallOff = await probeToolCall(baseUrl, primary, offEffort, cfg.probeTimeoutMs)
       facts.lms.probes.parallel = await probeParallel(baseUrl, primary, offEffort, cfg.probeTimeoutMs)

@@ -382,19 +382,19 @@ function gProbeParallel(f) {
 function gModelDefaultsSampling(f) {
   const id = 'lms.model_defaults.sampling'
   const title = 'Per-model default parameters include an anti-repetition setting'
-  const why = 'DSH sends no sampling parameters (GenerateOptions carries only temperature/maxTokens/stop, and the subagent tool exposes none), so every worker request uses the model\'s LM Studio defaults. With no presence/repeat penalty a stuck model falls into verbatim loops until maxTokens — 2 of 2 qwen4 workers at effort off died exactly this way (102 KB repeated text). Qwen recommends presence_penalty 1.5 against endless repetitions.'
+  const why = 'DSH sends no sampling parameters (GenerateOptions carries only temperature/maxTokens/stop, and the subagent tool exposes none), so every worker request uses the model\'s LM Studio defaults. With no repeat/presence penalty a stuck model falls into verbatim loops until maxTokens — 2 of 2 qwen4 workers at effort off died exactly this way (102 KB repeated text). Qwen recommends presence_penalty 1.5 against endless repetitions.'
   const entries = Object.entries(f.lms.modelDefaults ?? {})
   if (entries.length === 0) return skip(id, 'lms', title, 'no per-model default file read (server unreachable?)')
   const rows = entries.map(([modelId, file]) => {
     const op = file.exists ? (file.json?.operation?.fields ?? []) : null
-    return { modelId, path: file.path, exists: file.exists, fields: op, antiRepeat: Array.isArray(op) && op.some(x => /presence_penalty|repeat_penalty|frequency_penalty/i.test(String(x.key))) }
+    return { modelId, path: file.path, exists: file.exists, fields: op, antiRepeat: Array.isArray(op) && op.some(x => /presence.?penalty|repeat.?penalty|frequency.?penalty/i.test(String(x.key))) }
   })
   const missing = rows.filter(r => !r.antiRepeat)
   return gate(id, 'lms', title, missing.length ? 'warn' : 'pass', {
     observed: rows.map(r => `${r.modelId}: ${r.exists ? (r.fields?.length ? r.fields.map(x => `${x.key}=${JSON.stringify(x.value)}`).join(', ') : 'operation.fields empty (engine defaults)') : 'no defaults file'}`).join('; '),
-    expected: 'presence_penalty (≈1.5) or repeat_penalty among the model\'s default parameters',
+    expected: 'an anti-repetition default: llm.prediction.mlx.repeatPenalty (≈1.1) on the mlx runtime, or presence_penalty (≈1.5) on llama.cpp engines',
     why,
-    hint: missing.length ? `LM Studio → My Models → ${missing.map(r => r.modelId).join(', ')} → Default Parameters → add presence_penalty 1.5 (and keep temperature ≈ 0.7, top_p ≈ 0.8). DSH cannot send this field for you.` : '',
+    hint: missing.length ? `LM Studio → My Models → ${missing.map(r => r.modelId).join(', ')} → Default Parameters → add repeat_penalty ≈ 1.1 (mlx runtime; it has no presence penalty; llama.cpp engines: presence_penalty 1.5) with temperature ≈ 0.7, top_p ≈ 0.8, top_k 20. DSH cannot send these fields for you.` : '',
     evidence: rows,
     file: `${FILE.defaults}:${rows[0]?.modelId ?? ''}`,
   })
