@@ -1,0 +1,21 @@
+# @local/dsh-knowledge — the pitfall knowledge base that lives in DSH, not in a chat.
+#
+#   dsh-knowledge   Host plugin: the JSONL store (~/.dsh/knowledge/pitfalls.jsonl), the
+#                   dsh_knowledge agent tool (search | get | add | check | list | stats),
+#                   the /knowledge command, a system-prompt digest of the workspace's
+#                   pitfalls, a tools/post-execute advisory that appends the fix to a bash
+#                   result whose command matches a record's detect pattern (never blocks),
+#                   and the authenticated Fetch routes the sidebar page reads. The browser
+#                   half (package `./client`) registers the `knowledge` main panel and its
+#                   sidebar.panellist icon.
+#
+# Optional row config (all fields have defaults):
+#   storePath    where pitfalls.jsonl lives (default: $DSH_HOME/knowledge/pitfalls.jsonl)
+#   seed         seed the empty store from lib/seed.json on first activation (default true)
+#   digestMax    pitfalls listed in the system prompt digest, 0 disables (default 8)
+#   advisory     append detect-pattern advice to bash results (default true)
+#   searchLimit  default number of search hits (default 8)
+- insert:
+    - id: dsh-knowledge
+      name: '@local/dsh-knowledge'
+      config: {}

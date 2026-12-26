@@ -1,0 +1,43 @@
+{
+  "name": "@local/dsh-knowledge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Cross-project pitfall knowledge base inside DSH: every record holds symptom, root cause, fix, evidence and an optional detect pattern. Agents consult it through the dsh_knowledge tool (search/get/add/check), get a short digest of their workspace's pitfalls in the system prompt, and receive an advisory appended to a bash result when the command matches a known pitfall. A sidebar page lists and searches every record; /knowledge searches from the command line.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.5"
+  },
+  "scripts": {
+    "check": "node --check index.js && node --check client.js && node --check lib/store.js && node --check lib/selftest.mjs",
+    "selftest": "node lib/selftest.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  }
+}

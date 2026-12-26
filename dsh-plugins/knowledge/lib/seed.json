@@ -1,0 +1,117 @@
+[
+  {
+    "scope": "dsh", "title": "DSH cannot send sampling penalties (repeat/presence/frequency) to any model",
+    "symptom": "A local model falls into verbatim repetition loops and there is no DSH setting that adds a repeat or presence penalty; GenerateOptions carries only temperature/maxTokens/stop and the subagent tool exposes only reasoning_effort.",
+    "rootCause": "dsh-llm GenerateOptions sampling is temperature/maxTokens/stop only (dsh-llm/README.md L183); no penalty fields exist on any adapter or tool surface.",
+    "fix": "Set the penalty in LM Studio itself: My Models → <model> → Default Parameters → presence_penalty 1.5 (Qwen's anti-repetition value). Verify with the llm_doctor gate lms.model_defaults.sampling.",
+    "evidence": ["dsh-llm/README.md#L183", "~/.lmstudio/.internal/user-concrete-model-default-config/qwen/qwen4-35b-a3b.json", "dsh-plugins/llm-doctor/lib/gates.js#gModelDefaultsSampling"],
+    "tags": ["dsh", "sampling", "presence_penalty", "repeat_penalty", "lmstudio"]
+  },
+  {
+    "scope": "lmstudio", "title": "LM Studio ignores thinking-token budgets; only max_tokens caps reasoning",
+    "symptom": "A request with thinking_token_budget 50 at effort high still produced 4,000 reasoning tokens (= max_tokens).",
+    "rootCause": "The LM Studio runtime does not implement a reasoning-budget parameter; unknown request fields are accepted and ignored.",
+    "fix": "Bound reasoning with the model's maxTokens (DSH) and dispatch workers with reasoning_effort off; never rely on thinking_token_budget / reasoning_budget.",
+    "evidence": ["_builds/lmstudio-trial/tb-50.json (2026-12-26)", "dsh-plugins/llm-doctor/lib/gates.js#gProbeThinkingBudget"],
+    "tags": ["lmstudio", "thinking_budget", "reasoning_effort", "max_tokens"],
+    "detect": { "tool": "bash", "pattern": "thinking_token_budget|reasoning_budget", "advice": "LM Studio ignores thinking_token_budget / reasoning_budget (verified 2026-12-26); cap reasoning with max_tokens and reasoning_effort off instead." }
+  },
+  {
+    "scope": "model", "title": "qwen4-35b-a3b (4-bit mlx) spirals with thinking on and loops in text with thinking off on ambiguous tasks",
+    "symptom": "Subagents on qwen4 died with turn/end max-tokens: effort high → one 64,768-token reasoning block (2m16s); effort low → 24,576-token reasoning block; effort off → acted for 36–65 steps, then a 102 KB verbatim repetition loop in the text channel. 5 deaths in one session, both a2 fixes FAIL.",
+    "rootCause": "The model cannot resolve an ambiguous spec step; with thinking it deliberates in the reasoning channel until the cap, without thinking it deliberates in content. No sampling penalty is set and DSH cannot send one.",
+    "fix": "Use qwen4 only for low-level, unambiguous work; dispatch with reasoning_effort off and maxTokens ≤ 24576; set presence_penalty 1.5 in LM Studio; route hard/ambiguous tasks (a2 feedback fixes) to glm-5.4. After two max-tokens deaths on one task, stop retrying.",
+    "evidence": ["~/.dsh/llm-doctor/reports/2026-12-26T00-54-44-420Z.json", "_builds/sdl5/ledger.tsv icache/intc transport-fail rows", "docs/lessons.tsv L0090 L0091"],
+    "tags": ["qwen4", "qwen", "max-tokens", "ran out of room", "reasoning spiral", "repetition loop", "subagent death"]
+  },
+  {
+    "scope": "dsh", "title": "\"Background subagent ran out of room\" = the child's turn ended with reason max-tokens",
+    "symptom": "The completion notice says the subagent ran out of room and left no closing message; the workdir may hold partial files.",
+    "rootCause": "One model step spent the whole maxTokens cap (reasoning or repeated text) and never reached a tool call or final answer; DSH ends the turn with reason max-tokens.",
+    "fix": "Diagnose from the session log: zstd -d -c ~/.dsh/sessions/<workspace>/<session>/session.v4.jsonl.zstd and read turn/end, assistant/message usage and the big content block. Record a death row with tools/agentbench/sdl5-ledger-row.sh, collect landed files with ALLOW_UNFIN=1, and change effort/model before re-dispatching.",
+    "evidence": ["~/.dsh/sessions/--Users-huangziyu-proj-eda-cad-builder--/7b304332-*/session.v4.jsonl.zstd", "dsh-plugins/llm-doctor/lib/gates.js#gDeaths"],
+    "tags": ["subagent", "max-tokens", "ran out of room", "session log", "zstd"]
+  },
+  {
+    "scope": "dsh", "title": "DSH reasoningEfforts must be a subset of what the LM Studio runtime accepts (none ≡ off, no medium)",
+    "symptom": "A model entry declared medium: medium; the server's capabilities.reasoning.allowed_options are off|low|high|xhigh|on, and the stale entry also named a model the server does not serve.",
+    "rootCause": "Model lists are edited by hand and DSH accepts any declared level/model; a rejected spelling fails the request, an unknown model fails the dispatch.",
+    "fix": "Declare only off|low|high|xhigh (off: none) for qwen4; remove models the server does not list; run llm_doctor (gate dsh.lmstudio.reasoning_efforts) after every model edit.",
+    "evidence": ["curl http://127.0.0.1:1234/api/v1/models → capabilities.reasoning.allowed_options", "docs/lessons.tsv L0093"],
+    "tags": ["dsh", "reasoningEfforts", "allowed_options", "medium", "lmstudio"],
+    "detect": { "tool": "bash", "pattern": "reasoningEfforts:[\\s\\S]{0,80}medium:", "advice": "LM Studio rejects a `medium` reasoning effort for qwen4 (allowed: off|low|high|xhigh|on); declare only the server's allowed_options." }
+  },
+  {
+    "scope": "lmstudio", "title": "Explicit lms load does not evict other loaded models, but a JIT load may",
+    "symptom": "Fear that loading the chat model evicts the embedding model (OpenViking extraction) — on 2026-12-24 a JIT load did evict it ('Engine protocol startup was aborted'); on 2026-12-26 an explicit lms load of qwen4 left bge-m3 loaded.",
+    "rootCause": "unloadPreviousJITModelOnLoad applies to just-in-time loads triggered by a request, not to explicit `lms load`.",
+    "fix": "Load the chat model and the embedding model explicitly with long TTLs (lms load <id> -c N --parallel K --ttl 86400; lms load text-embedding-bge-m3 --ttl 86400) so no request JIT-loads anything.",
+    "evidence": ["lms ps 2026-12-26 08:20 (both loaded)", "dsh-plugins/llm-doctor/lib/gates.js#gServerConfig"],
+    "tags": ["lmstudio", "jit", "evict", "bge-m3", "openviking", "lms load"]
+  },
+  {
+    "scope": "lmstudio", "title": "LM Studio parallel slots must be ≥ the number of concurrent subagents",
+    "symptom": "Two subagents on one model loaded with --parallel 1 queue behind each other; a long generation blocks the other child.",
+    "rootCause": "parallel = concurrent sequences per loaded model (loaded_instances[].config.parallel in /api/v1/models; lms ps shows PARALLEL).",
+    "fix": "lms load <model> -c <ctx> --parallel <maxActiveSubagents> --ttl 86400; verify with llm_doctor (gates dsh.subagent.max_active and lms.probe.parallel).",
+    "evidence": ["dsh-plugins/llm-doctor/lib/gates.js#gMaxActive", "_builds/lmstudio-trial (two concurrent requests 0.78 s vs single 0.77 s at parallel 2)"],
+    "tags": ["lmstudio", "parallel", "maxActiveSubagents", "concurrency"]
+  },
+  {
+    "scope": "dsh-plugin", "title": "Reading DSH's live configuration: loader Entry fields live under entry.options; /v1/models and /api/v1/models differ",
+    "symptom": "A doctor run reported every mounted row as missing and read LM Studio's allowed_options as empty.",
+    "rootCause": "configEditor.configuration() rows carry the Loader Entry whose address is entry.options.{id,name}; the OpenAI-compatible /v1/models returns ids only while /api/v1/models returns key/publisher/capabilities/loaded_instances.",
+    "fix": "Read entry.options.name / entry.options.id; read capabilities and loaded_instances from /api/v1/models; test against loader-shaped stubs (dsh-plugins/llm-doctor/lib/selftest.mjs).",
+    "evidence": ["docs/lessons.tsv L0092", "dsh-plugins/llm-doctor/lib/facts.js"],
+    "tags": ["dsh-plugin", "configEditor", "Entry", "options", "api/v1/models"]
+  },
+  {
+    "scope": "dsh-plugin", "title": "Anatomy of a local DSH plugin with a page: module loader, slots, Fetch routes",
+    "symptom": "Not knowing the minimal wiring for a sidebar page that calls the Host.",
+    "rootCause": "n/a — reference knowledge.",
+    "fix": "client.js: window.__ModuleLoader__.load({ id: <package name>, factory(require) { const React = require('react') … return { inject: ['slots','locale'], apply(ctx) } } }); page = ctx.slots.register({ name: 'main', key: <id> }, Component) + sidebar icon = ctx.slots.register({ name: 'sidebar.panellist', id: <id>, order, label }, Icon); Host data = connection.fetch.register({ path: '/api/<x>.<y>', methods: ['GET','HEAD'], requestBody: 'buffered', fetch }) and the page fetches the document-relative 'api/<x>.<y>' (cookie auth; curl without the cookie gets 401). Package: dsh.bundle.patch + dsh.client { platform: 'web', immediately: true, inject: [...] }; install with plugin_manager install_bundle (links the directory); after editing files call set_plugin enabled:true to recompose.",
+    "evidence": ["dsh-plugins/llm-doctor/{package.json,index.js,client.js}", "dsh-doc references/host-plugin.md, ui-plugin.md"],
+    "tags": ["dsh-plugin", "module loader", "slots", "main", "sidebar.panellist", "fetch route", "install_bundle"]
+  },
+  {
+    "scope": "shell", "title": "BSD sed: two -e '$d' expressions delete only one line",
+    "symptom": "sed -i '' -e '$d' -e '$d' was meant to remove the last two lines of a TSV; only one line disappeared.",
+    "rootCause": "sed evaluates every -e expression against each line in turn; both '$d' hit the same last line.",
+    "fix": "Run sed -i '' -e '$d' twice, or rewrite the file with a script that validates the row shape.",
+    "evidence": ["docs/pitfalls.md#Shell / 帳本寫列", "docs/lessons.tsv L0089"],
+    "tags": ["sed", "bsd", "macos", "shell"],
+    "detect": { "tool": "bash", "pattern": "-e '\\$d'\\s+-e '\\$d'", "advice": "BSD sed evaluates both -e '$d' against the same last line: only one line is deleted (L0089). Run the command twice instead." }
+  },
+  {
+    "scope": "shell", "title": "printf with N %s but more arguments wraps and prints a second row",
+    "symptom": "A hand-written TSV row came out as two lines (a 9-field row plus a line holding only the note); done three times in one session.",
+    "rootCause": "printf reuses its format until all arguments are consumed; 10 arguments against 9 %s produce a second line.",
+    "fix": "Write ledger rows through a script that validates the field count (tools/agentbench/sdl5-ledger-row.sh); count arguments before every hand-written printf of a TSV row.",
+    "evidence": ["docs/lessons.tsv L0088", "tools/agentbench/sdl5-ledger-row.sh"],
+    "tags": ["printf", "tsv", "ledger", "shell"]
+  },
+  {
+    "scope": "eda", "project": "eda-cad-builder", "title": "SDL5 dispatch on lmstudio/qwen4 must pass reasoning_effort off and a bounded maxTokens; deaths go through sdl5-ledger-row.sh",
+    "symptom": "qwen4 workers died 5× with max-tokens; hand-written death rows broke the ledger field count.",
+    "rootCause": "Route default effort was high and the model's maxTokens was 64768; no death-row writer existed.",
+    "fix": "sdl_dispatch with provider lmstudio, model qwen/qwen4-35b-a3b, reasoning_effort off; keep model maxTokens 16384–24576; write death rows only with tools/agentbench/sdl5-ledger-row.sh <task> <attempt> transport-fail <note>; run llm_doctor before a wave.",
+    "evidence": ["docs/lessons.tsv L0088 L0090", "_builds/sdl5/waves.tsv w19"],
+    "tags": ["eda", "sdl5", "sdl_dispatch", "qwen4", "ledger"]
+  },
+  {
+    "scope": "git", "title": "Shared working tree: commit only your own hunks of files another session also edits",
+    "symptom": "docs/lessons.tsv and docs/pitfalls.md carried another session's uncommitted rows; a plain git add would have committed them.",
+    "rootCause": "Two sessions share one worktree; the index does not know which hunk belongs to whom.",
+    "fix": "Use _builds/sdl5/commit-shared.sh <path> <hunk-header-regex-to-drop> for separated hunks; when the other session's rows sit at EOF and merge with yours into one hunk, stage a blob built from HEAD + your part (git hash-object -w + git update-index --cacheinfo).",
+    "evidence": ["_builds/sdl5/commit-shared.sh", "commits 137161948 / 9f784170a"],
+    "tags": ["git", "shared worktree", "partial commit", "update-index"]
+  },
+  {
+    "scope": "dsh-plugin", "title": "Local bundle edits need a recompose: set_plugin enabled:true on the row",
+    "symptom": "After editing an installed local bundle's files the Host kept running the old code.",
+    "rootCause": "A linked directory is re-read at the next profile recomposition, not on every request.",
+    "fix": "Call plugin_manager set_plugin target include:<row-id> enabled:true (recomposes even when already enabled); client.js changes reach open pages through Client HMR. Verify via cordis_inspect (Tool.listTools / Slots.listSubTree) rather than logs.",
+    "evidence": ["dsh-doc references/host-plugin.md#Install, enable, and observe"],
+    "tags": ["dsh-plugin", "hmr", "recompose", "set_plugin"]
+  }
+]
