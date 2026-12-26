@@ -4,6 +4,8 @@
 #   tools/agentbench/sdl5-status.sh collect 收案所有「有 DONE、還沒有驗證列」的工作目錄,並檢查 repo 越界
 cd "$(dirname "$0")/../.." || exit 2
 LED=_builds/sdl5/ledger.tsv; TASKS=_builds/sdl5/tasks.txt
+# 帳本欄位數 / kind 把關(2026-12-26 L0088:手寫 printf 連三次寫出 10 欄列);異常只警告,不擋狀態輸出
+ tools/agentbench/sdl5-ledger-row.sh --check "$LED" >/dev/null 2>&1 || echo "WARN: 帳本欄位數 / kind 異常 — tools/agentbench/sdl5-ledger-row.sh --check"
 
 if [ "${1:-}" = "collect" ]; then
     for d in _builds/sdl5/*/a*/; do

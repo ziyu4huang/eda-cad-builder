@@ -354,3 +354,9 @@ Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也�
 | ab.py 跑 verifier 報 `private/case.json 無法讀取:rundir/private/…`;同時 agent 沙箱多出一個私有檔 | task.yaml 的 `srcs` 是「給 agent 自檢用的依賴」(ab.py 會複製進 rundir `deps/`),不是餵 verifier 的通道;verifier 殼又從 `AB_DUTS`(rundir 內)反推 taskpack 目錄 | 私有評分檔一律走 `tb:` 欄(ab.py 以唯讀絕對路徑 `AB_TB` 傳入,不進 agent 視野),殼由 `AB_TB` 的目錄反推 taskpack;`srcs` 留空 |
 | `make_rtlbenchls_taskpack.sh check` 報「只在現有 fixture:…/selftest/starter.v」 | 重驗腳本把起始檔寫進 pack 樹(轉錄器不產這個檔) | 任何自檢 / 重驗腳本只寫暫存目錄,絕不寫 `taskpack/`;check 就是這類污染的閘 |
 | verify 新閘「負控必 FAIL」永遠紅 | verifier 判 FAIL 時離開碼 = 1,閘寫成 `cmd > log && grep -q "^FAIL" log` 被 `&&` 短路 | 預期非零離開碼的指令先落檔,再對檔案判定(同鐵則 5 的 pipefail 模式);閘本身也要有「壞掉時會紅」的自證 — 這裡是先全量 verify 抓到 |
+## Shell / 帳本寫列(agent session)
+
+| 症狀 | 根因 | 修法 |
+|---|---|---|
+| 死亡列寫進 SDL5 帳本後,status 的 class 分布少算、`tail` 看到多出一列只有註記(2026-12-26 連犯三次) | 手寫 `printf` 格式 9 個 `%s` 卻給了 10 個參數(多打兩個 `-`),printf 把多出的參數循環印成第二列 | 寫列一律走 `tools/agentbench/sdl5-ledger-row.sh <task> <attempt> <kind> <note>`(恰 9 欄,寫後自檢);`sdl5-status.sh` 開頭跑 `--check` 把關;selftest 1 正控 + 3 負控(darwin) |
+| 修帳本:`sed -i '' -e '$d' -e '$d'` 預期刪兩行只刪一行 | BSD sed 對同一最後一行把兩個 `-e` 各評估一次,兩個 `$d` 命中同一行 | 連刪兩行分兩次呼叫,或改用 python 依欄位數正規化(本次做法);寫列改走腳本後不再手修(darwin) |
