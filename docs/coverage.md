@@ -4,7 +4,7 @@
 > 單一真相:`builder/components.tsv`(段)、`tools/verify-gates.tsv`(閘)、`tools/plan-tests.sh`(suite ↔ 組件)、
 > `tools/agentbench/taskpack/`(題)、`.agents/skills/`(skill)。「—」= 該段沒有那一類保證 = 登記的缺口(文末)。
 
-## 1. 段 × 閘(verify.sh:每平台 130 筆計數;登錄表 `tools/verify-gates.tsv` 131 列,含 1 列平台條件變體)
+## 1. 段 × 閘(verify.sh 計數 = `tools/verify-gates.sh count` = 139;登錄表 `tools/verify-gates.tsv` 139 列,含 1 列平台條件變體)
 
 | 工具鏈段 | 組件數(components.tsv) | verify 閘數 | 閘 id | 掛 guard 的組件 | 負控閘 self / 未證鑑別力(absent;債) | regression suite 數 | suite globs |
 |---|---|---|---|---|---|---|---|
@@ -21,9 +21,9 @@
 | HLS | 5 | 5 | 110–114 | iverilog,openroad,xls | 0 / 0 | 22 | sby/bmc-btormc, pyhdl/amaranth, mcy/counter-sim, xls/hls, eqy/plugin-tests, e2e/ice40, sby/bmc-yices, pyhdl/migen, e2e/orfs-ibex, sby/bmc-boolector, sby/bmc-bitwuzla, e2e/i2c-xls-gds, e2e/i2c-sv-gds, e2e/ecp5, e2e/serv-pnr, e2e/serv-ecp5, e2e/orfs-ibex-drc, sby/prove-yices, xls/synth-pnr, xls/gds, sby/upstream-tests, sby/bmc-z3 |
 | 類比 | 0 | 2 | 45–46 | ngspice | 0 / 0 | — | — |
 | 軟體 | 0 | 4 | 60–63 | sby,iverilog,yices | 1 / 0 | — | — |
-| 評測 harness | 1 | 43 | 64–105 | cocotb2-variant,pdk-sky130,orfs,magic,verilator,iverilog,yosys,klayout,openroad,ngspice | 24 / 0 | — | — |
+| 評測 harness | 1 | 42 | 64–105 | cocotb2-variant,pdk-sky130,orfs,magic,verilator,iverilog,yosys,klayout,openroad,ngspice | 24 / 0 | — | — |
 | 評測 harness(chaos) | 0 | 4 | 106–109 | cocotb2-variant,iverilog,orfs | 4 / 0 | — | — |
-| 其他(e2e) | 0 | 0 | — | — | 0 / 0 | — | — |
+| 其他(e2e) | 0 | 9 | 131–139 | pypkgs,sby,yices,verilator,xls,iverilog | 3 / 0 | — | — |
 
 ## 2. Benchmark 面(題 ↔ verifier ↔ 正控)
 
@@ -51,5 +51,5 @@ eda-baseline eda-bench-collect eda-dispatch eda-lesson-intake eda-linux-docker e
 ## 4. 缺口(登記為債;見 `docs/lessons.tsv` landing=debt)
 
 - cvdp / cvdp_agentic / veriscope:上游不釋出參考解 → proven 正控面 NOTRUN(負控面 = verify.sh 既有 stub 閘)。
-- verify 閘負控盤點(登錄表第 8 欄 negctl,`tools/verify-gates.sh negctl`):self 31 / absent 8 / — 92。absent = 判準為否定斷言(零 violation / 零診斷 / match uniquely)但未用壞例證明鑑別力 → 債清單:#22 #30 #31 #56 #117 #120 #129 #130 (其中 #117/#120 同段另有配對負向閘;真債 = #22 #30 #31 #56 #129 #130)。
+- verify 閘負控盤點(登錄表第 8 欄 negctl,`tools/verify-gates.sh negctl`):self 34 / absent 8 / — 97。absent = 判準為否定斷言(零 violation / 零診斷 / match uniquely)但未用壞例證明鑑別力 → 債清單:#22 #30 #31 #56 #117 #120 #129 #130 (其中 #117/#120 同段另有配對負向閘;真債 = #22 #30 #31 #56 #129 #130)。
 - 「類比」「signoff」段的 regression suite 若為 — :該段目前只由 verify 閘與 taskpack 覆蓋。

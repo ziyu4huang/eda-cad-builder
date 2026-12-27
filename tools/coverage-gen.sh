@@ -89,7 +89,8 @@ gen() {
     echo "> 單一真相:\`builder/components.tsv\`(段)、\`tools/verify-gates.tsv\`(閘)、\`tools/plan-tests.sh\`(suite ↔ 組件)、"
     echo "> \`tools/agentbench/taskpack/\`(題)、\`.agents/skills/\`(skill)。「—」= 該段沒有那一類保證 = 登記的缺口(文末)。"
     echo
-    echo "## 1. 段 × 閘(verify.sh:每平台 130 筆計數;登錄表 \`tools/verify-gates.tsv\` $(awk -F'\t' 'NR>1 && $1 ~ /^[0-9]+$/' "$REG" | wc -l | tr -d ' ') 列,含 1 列平台條件變體)"
+    # 閘數不寫死(R12:寫死的 130 在加 9 閘後與 count=139 / README 不一致)— 單一真相 = tools/verify-gates.sh count
+    echo "## 1. 段 × 閘(verify.sh 計數 = \`tools/verify-gates.sh count\` = $(tools/verify-gates.sh count);登錄表 \`tools/verify-gates.tsv\` $(awk -F'\t' 'NR>1 && $1 ~ /^[0-9]+$/' "$REG" | wc -l | tr -d ' ') 列,含 $(awk -F'\t' 'NR>1 && $1 ~ /^[0-9]+$/ && $6 != "-"' "$REG" | wc -l | tr -d ' ') 列平台條件變體)"
     echo
     echo "| 工具鏈段 | 組件數(components.tsv) | verify 閘數 | 閘 id | 掛 guard 的組件 | 負控閘 self / 未證鑑別力(absent;債) | regression suite 數 | suite globs |"
     echo "|---|---|---|---|---|---|---|---|"
