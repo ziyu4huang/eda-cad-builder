@@ -93,6 +93,27 @@ row each, which is what makes an attempt show as in-flight. Refuses a task that
 is not in `tasks.txt`, has no `BRIEF.md` yet, or whose latest row is already a
 dispatch/stall row (double dispatch).
 
+**SDL8 escalation gate** (2026-12-27): the script also refuses a task whose
+ledger already holds two or more `transport-fail` rows that look like max-tokens
+deaths (note mentions max-tokens / out of room / reasoning spiral / text-loop) —
+exit 3, nothing written. Pass `escalated: true` only when the dispatch really
+uses a stronger model than the one that died; quota/transport deaths never count.
+
+### `eda_sdl5_triage`
+
+Runs `tools/agentbench/sdl5-triage.sh` (SDL8 death triage). It reads recent DSH
+subagent session logs (`~/.dsh/sessions/*/session.v4.jsonl.zstd`), classifies each
+ending — `max-tokens` as reasoning-spiral / text-loop / output-cap /
+context-overflow, HTTP 429 as quota (→ `ratelimit` row with QUOTA), other errors as
+transport-fail, no `turn/end` as in-flight or stalled (→ `stall` note) — maps each
+session to `<task>/<attempt>` from the work directory in its task message (never
+from the free-text label), and, with `apply: true`, writes the death row through
+`sdl5-ledger-row.sh` for attempts the ledger still shows in flight, collects landed
+files with `ALLOW_UNFIN=1` (max-tokens deaths only), and prints a tier / route
+suggestion per task (≥ 2 max-tokens deaths → T2: escalate, never the same model).
+Read-only by default (exit 1 = rows pending); idempotent once rows exist; a JSON
+report lands in `_builds/sdl5/triage/<ts>.json`.
+
 ### `eda_sdl5_stage`
 
 Runs `tools/agentbench/agent-prep.sh` for up to 20 workdirs: public-only copy,
@@ -109,6 +130,11 @@ deliberately (`[wiped dead attempt]`).
 
 - Open with `eda_runs_status`: it answers both "is anything running" and "did an
   earlier run die unnoticed" (INTERRUPTED ledger rows) in one call.
+- When `eda_sdl5_status` shows an in-flight attempt with a large `idle_min` (SUSPECT)
+  or the doctor reports max-tokens deaths, run `eda_sdl5_triage` (read-only first,
+  then `apply: true`) instead of hand-writing ledger rows; take its tier line as
+  the route for the redispatch and pass `escalated: true` to `eda_sdl5_dispatch_log`
+  when it says ESCALATE.
 - While a run is mid-flight, wait with `eda_run_wait` (≤ 300 s budgets) instead
   of bash sleep loops; check the overall picture with `eda_runs_status` again
   only when the wait returns without an EXIT line.

@@ -24,7 +24,11 @@
  * - `eda_sdl5_collect`     Runs `tools/agentbench/agent-collect.sh` (hidden-test
  *                          verification + leak audit + feedback + ledger row).
  * - `eda_sdl5_dispatch_log` Runs `tools/agentbench/sdl5-dispatch-log.sh` before
- *                          a dispatch; refuses double dispatch.
+ *                          a dispatch; refuses double dispatch and a third same-model
+ *                          attempt after two max-tokens deaths (SDL8 escalation gate).
+ * - `eda_sdl5_triage`      SDL8 death triage (`tools/agentbench/sdl5-triage.sh`):
+ *                          classifies recent subagent endings, writes death rows for
+ *                          in-flight attempts, collects landed files, suggests routes.
  * - `eda_sdl5_stage`       Runs `tools/agentbench/agent-prep.sh` for the next a1
  *                          or a2 candidates; never wipes live agent work.
  *
@@ -924,7 +928,7 @@ async function sdl5Status(repo, nextN, quotaWaitMin) {
   lines.push(gate.known
     ? `quota: ${gate.killed} agent row(s) killed by QUOTA, last stop noted at ${gate.at} → ${fmtDuration(gate.sinceMin)} ago; ${gate.probeAllowed ? `probe allowed (>= ${fmtDuration(gate.waitMin)} waited)` : `WAIT — probe no earlier than ${fmtDuration(gate.waitMin)} after the stop (${fmtDuration(gate.waitMin - gate.sinceMin)} left)`}`
     : `quota: ${gate.killed} QUOTA-killed row(s) carry no HH:MM — time the 3h wait from the stop you observed`)
-  lines.push('loop: eda_sdl5_collect → eda_sdl5_dispatch_log → eda_sdl5_stage (repo runner scripts underneath; do not hand-roll awk over sdl5-status.sh)')
+  lines.push('loop: eda_sdl5_collect → eda_sdl5_dispatch_log (refuses a 3rd same-model attempt after 2 max-tokens deaths unless escalated) → eda_sdl5_stage; on a SUSPECT in-flight or a death report run eda_sdl5_triage (repo runner scripts underneath; do not hand-roll awk over sdl5-status.sh)')
 
   return {
     present: true,
@@ -1249,6 +1253,7 @@ const dispatchLogTool = {
       },
       attempt: { type: 'string', description: 'Attempt label written to the ledger: a1 for the first sweep, a2 for the feedback round. Default a1.' },
       wave: { type: 'string', description: 'Wave label for waves.tsv (e.g. w19). Omit to continue the latest wave in the file.' },
+      escalated: { type: 'boolean', description: 'Set true only when this dispatch uses a stronger model than the one that died: the ledger gate (SDL8) refuses a task with two or more max-tokens death rows otherwise.' },
       repo: { type: 'string', description: 'Repository root. Defaults to the eda-cad-builder checkout.' },
     },
   },
@@ -1274,6 +1279,7 @@ const dispatchLogTool = {
     }
     const attempt = typeof args?.attempt === 'string' && args.attempt !== '' ? args.attempt : 'a1'
     const wave = typeof args?.wave === 'string' && args.wave !== '' ? args.wave : undefined
+    const escalated = args?.escalated === true
     if (!plainNames(tasks) || !/^[a-z0-9]+$/.test(attempt) || (wave !== undefined && !/^[A-Za-z0-9_-]+$/.test(wave))) {
       throw new Error('eda_sdl5_dispatch_log: task, attempt and wave must be plain names')
     }
@@ -1290,16 +1296,70 @@ const dispatchLogTool = {
       if (status === 'redispatch' || status === 'stall') { refused.push({ task: t, reason: `already in flight (latest ${attempt} row is ${status})` }); continue }
       if (last?.[3] === 'PASS' || last?.[3] === 'FAIL') { refused.push({ task: t, reason: `already collected (${last[3]})` }); continue }
       if (!(await existsP(join(repo, SDL5_DIR, t, attempt, 'BRIEF.md')))) { refused.push({ task: t, reason: `workdir has no BRIEF.md — eda_sdl5_stage first` }); continue }
-      const res = await runScript(repo, 'tools/agentbench/sdl5-dispatch-log.sh', [t, attempt], { env: wave !== undefined ? { WAVE: wave } : {}, timeoutMs: 15_000 })
+      const env = { ...(wave !== undefined ? { WAVE: wave } : {}), ...(escalated ? { ESCALATED: '1' } : {}) }
+      const res = await runScript(repo, 'tools/agentbench/sdl5-dispatch-log.sh', [t, attempt], { env, timeoutMs: 15_000 })
       if (res.code === 0) logged.push({ task: t, line: clip(lastLine(res.stdout), 120) })
+      else if (res.code === 3) refused.push({ task: t, reason: `SDL8 escalation gate — ${clip(lastLine(res.stderr || res.stdout), 400)}` })
       else refused.push({ task: t, reason: `dispatch-log exit ${res.code}: ${lastLine(res.stderr || res.stdout)}` })
     }
     const lines = []
     lines.push(`logged ${logged.length} dispatch row(s)${wave !== undefined ? ` (wave ${wave})` : ''}`)
     for (const l of logged) lines.push(`  ${l.task}: ${l.line}`)
     for (const r of refused) lines.push(`  REFUSED ${r.task}: ${r.reason}`)
-    if (logged.length > 0) lines.push('dispatch now; record a death as a ratelimit/transport-fail ledger row yourself if the agent dies')
+    if (logged.length > 0) lines.push('dispatch now; if an agent dies, run eda_sdl5_triage (it classifies the death from the session log, writes the ledger row, collects landed files and suggests the next route)')
     return { logged: logged.length, refused: refused.length, text: lines.join('\n') }
+  },
+}
+
+const triageTool = {
+  name: 'eda_sdl5_triage',
+  host: 'independent',
+  description:
+    'SDL8 death triage (`tools/agentbench/sdl5-triage.sh`): scans recent DSH subagent session logs, classifies each ending — max-tokens as reasoning-spiral / text-loop / output-cap / context-overflow, HTTP 429 as quota (ratelimit row), other errors as transport-fail, no turn/end as in-flight or stalled (stall note) — maps each session to `<task>/<attempt>` from the work directory in its task message (never from the free-text label), and for attempts the ledger still shows in flight writes the death row through sdl5-ledger-row.sh, collects landed files with ALLOW_UNFIN=1 (max-tokens deaths only), and prints a tier / route suggestion (two or more max-tokens deaths on a task → T2: escalate, never the same model again; eda_sdl5_dispatch_log then refuses the task unless escalated). Read-only unless `apply` is true (exit 1 just means rows are pending); re-running is a no-op once the rows exist. Run it when eda_sdl5_status shows an in-flight attempt with a large idle time or the doctor reports max-tokens deaths.',
+  parameters: {
+    type: 'object',
+    additionalProperties: false,
+    properties: {
+      apply: { type: 'boolean', description: 'Write the ledger rows and collect. Default: read-only plan.' },
+      hours: { type: 'number', description: 'Only session logs modified within this many hours. Default 30.' },
+      limit: { type: 'integer', description: 'Newest N session logs to inspect. Default 80.' },
+      noCollect: { type: 'boolean', description: 'Do not run agent-collect.sh for max-tokens deaths that left files.' },
+      task: { type: 'string', description: 'Only this taskpack, e.g. cvdp_copilot_sorter_0001.' },
+      repo: { type: 'string', description: 'Repository root. Defaults to the eda-cad-builder checkout.' },
+    },
+  },
+  isConcurrencySafe: () => false,
+  timeoutMs: 900_000,
+  output: {
+    schema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['ok', 'text'],
+      properties: { ok: { type: 'boolean' }, text: { type: 'string' } },
+    },
+    render: (_args, value) => [{ type: 'text', text: value.text }],
+  },
+  async execute(args) {
+    const repo = typeof args?.repo === 'string' && args.repo !== '' ? args.repo : DEFAULT_REPO
+    const argv = []
+    if (args?.hours !== undefined) {
+      if (!(Number.isFinite(args.hours) && args.hours > 0 && args.hours <= 24 * 14)) throw new Error('eda_sdl5_triage: `hours` must be 0 < hours <= 336')
+      argv.push('--hours', String(args.hours))
+    }
+    if (args?.limit !== undefined) {
+      if (!(Number.isInteger(args.limit) && args.limit >= 1 && args.limit <= 500)) throw new Error('eda_sdl5_triage: `limit` must be an integer 1-500')
+      argv.push('--limit', String(args.limit))
+    }
+    if (args?.apply === true) argv.push('--apply')
+    if (args?.noCollect === true) argv.push('--no-collect')
+    if (typeof args?.task === 'string' && args.task !== '') {
+      if (!/^[A-Za-z0-9_]+$/.test(args.task)) throw new Error('eda_sdl5_triage: `task` must be a plain name')
+      argv.push('--task', args.task)
+    }
+    const res = await runScript(repo, 'tools/agentbench/sdl5-triage.sh', argv, { timeoutMs: 840_000 })
+    const ok = res.code === 0 || (res.code === 1 && args?.apply !== true)
+    const head = `sdl5-triage exit ${res.code}${res.code === 1 && args?.apply !== true ? ' (pending rows — call again with apply: true)' : ''}`
+    return { ok, text: `${head}\n${clip(res.stdout, 12000)}${res.stderr ? `\n${clip(res.stderr, 2000)}` : ''}` }
   },
 }
 
@@ -1519,6 +1579,7 @@ export function apply(ctx) {
     ctx.tools.register(sdl5Tool),
     ctx.tools.register(collectTool),
     ctx.tools.register(dispatchLogTool),
+    ctx.tools.register(triageTool),
     ctx.tools.register(stageTool),
     ctx.tools.register(waveStatsTool),
   ]

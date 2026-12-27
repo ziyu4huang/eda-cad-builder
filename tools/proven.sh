@@ -87,6 +87,8 @@ section_selftests() {
     run_selftest taskpack-lint 0 tools/taskpack-lint.sh
     run_selftest ab-check      0 "$PY" tools/agentbench/ab.py check
     run_selftest knowledge-sync 0 tools/knowledge-sync.sh --selftest
+    run_selftest sdl5-triage  0 tools/agentbench/sdl5-triage.sh --selftest
+    run_selftest dispatch-log 0 tools/agentbench/sdl5-dispatch-log.sh --selftest
 }
 
 # ---- B 正控 / 負控抽樣 --------------------------------------------------------
