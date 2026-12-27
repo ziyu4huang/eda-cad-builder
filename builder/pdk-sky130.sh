@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # builder/pdk-sky130.sh — sky130 PDK(external repo 的 volare 預建包;純資料解壓)
 #
-# 來源:vendor/external/sky130(mirror;網路機以 tools/fetch-external.sh 取得,
+# 來源:vendor/external/pdk-sky130(mirror;網路機以 tools/fetch-external.sh 取得,
 # 離線機以 tar/bundle 搬入)。內容兩類(docs/external-repos.md §3/§5):
 #   1. volare sky130-c6d73a35 的 HD 家族libraries(common/fd_pr/fd_sc_hd/…)→
 #      share/pdk/sky130/{sky130A,sky130B}(Magic/netgen/ngspice 等的 PDK 消費者;
@@ -15,10 +15,10 @@
 # 獨立記 SKIP(帶理由),verify.sh 對未建組件的 gate 以 marker 守衛轉 SKIP。
 set -euo pipefail
 
-EXT="$REPO_ROOT/vendor/external/sky130"
+EXT="$REPO_ROOT/vendor/external/pdk-sky130"
 if [ ! -d "$EXT/tarballs" ]; then
-    die "缺 vendor/external/sky130 mirror — 網路機跑 tools/fetch-external.sh 後,
-    初始化 submodule(submodule update --init vendor/external/sky130)或以 tar/bundle 搬入(契約見 docs/external-repos.md §2)"
+    die "缺 vendor/external/pdk-sky130 mirror — 網路機跑 tools/fetch-external.sh 後,
+    初始化 submodule(submodule update --init vendor/external/pdk-sky130)或以 tar/bundle 搬入(契約見 docs/external-repos.md §2)"
 fi
 
 # mirror 完整性(全檔 sha256;失敗即停)

@@ -378,6 +378,7 @@ Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也�
 
 | 症狀 | 根因 | 修法 |
 |---|---|---|
+| bash 3.2 對 `sec="${sec#[submodule \""}"`(參數展開裡有方括號)或 `case` 分支內含 `)` 的字串報 `syntax error near unexpected token (`(同檔在 Linux bash 5 正常;2026-12-27 submodule-lint) | 舊 parser 把 `${var#[…]}` 的方括號當 glob 字元類、把 case arm 字串裡的 `)` 當分支結束 | 不要在 `${var#…}` 裡用方括號 pattern(改固定偏移 `${var:12}` / 先丟給變數);case arm 只放 `;;` 或賦值,訊息搬到 case 外;`bash -n` 在 macOS 先過再跑 selftest |
 | bash 腳本在 macOS `/bin/bash`(3.2)下 `unbound variable` 指向一個長了尾巴的變數名(如 `n_rows<亂碼>`),同一腳本在 Linux bash 5 正常;或 `cmd \| grep -q` 的對照「必紅」通過了卻沒印半行輸出(2026-12-27 license-lint selftest) | (a) C locale 下 bash 3.2 把緊接變數名的多位元組字元(`、` `(` 等 CJK / 全形)吃進變數名;(b) `neg <label> awk … \| grep -q` 的管線接到**整個函式呼叫**,函式的 echo 全進 grep、`grep -q` 早退讓上游吃 SIGPIPE(鐵 5 的函式版) | (a) 變數後面緊接非 ASCII 一律寫 `${var}`;(b) 斷言「產物寫檔,再對檔案 grep」,函式呼叫後面不接管線;對照測試每個負控都要先斷言「壞形存在」再看「必紅」,沒有輸出行 = 沒跑到(本次 8 項只有 6 項印出 → 抓到) |
 | 死亡列寫進 SDL5 帳本後,status 的 class 分布少算、`tail` 看到多出一列只有註記(2026-12-26 連犯三次) | 手寫 `printf` 格式 9 個 `%s` 卻給了 10 個參數(多打兩個 `-`),printf 把多出的參數循環印成第二列 | 寫列一律走 `tools/agentbench/sdl5-ledger-row.sh <task> <attempt> <kind> <note>`(恰 9 欄,寫後自檢);`sdl5-status.sh` 開頭跑 `--check` 把關;selftest 1 正控 + 3 負控(darwin) |
 | 修帳本:`sed -i '' -e '$d' -e '$d'` 預期刪兩行只刪一行 | BSD sed 對同一最後一行把兩個 `-e` 各評估一次,兩個 `$d` 命中同一行 | 連刪兩行分兩次呼叫,或改用 python 依欄位數正規化(本次做法);寫列改走腳本後不再手修(darwin) |

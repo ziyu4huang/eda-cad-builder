@@ -217,6 +217,10 @@ Rust keeps `94018d0` / `a85b00b` — each differs from core's pin by LICENSE/REA
 ## 4. Out of scope / debt
 
 - R6 two sky130 builds; R8 `dsh-plugins/` split; core IHP *consumer* gate (after 5a).
+- **Naming debt found in Step 3+4**: two externals predate the `<kind>-<name>` rule and are
+  exempted inside `tools/submodule-lint.sh`: path `vendor/external/cvdp-heavy` vs repo
+  `eda-cad-builder-bench-cvdp-heavy` (rename touches the transcriber, pins JSON and generated
+  taskpacks → own step), and `klayout` has no kind prefix. New externals must comply.
 
 ## 5. Review log
 

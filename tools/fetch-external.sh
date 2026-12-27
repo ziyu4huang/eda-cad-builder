@@ -12,7 +12,7 @@
 # builder 只讀本地 mirror。
 #
 #   tools/fetch-external.sh            # 全部
-#   tools/fetch-external.sh sky130     # 只取一個
+#   tools/fetch-external.sh pdk-sky130     # 只取一個
 #   EXTERNAL_UPDATE=1 tools/fetch-external.sh <name>   # (維護者)把 pin 更新到遠端 main
 #                                                 並寫回 vendor/EXTERNAL.txt
 set -euo pipefail

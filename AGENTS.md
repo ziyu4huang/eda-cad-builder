@@ -84,6 +84,8 @@ tools/coverage-gen.sh [--check]    # docs/coverage.md 覆蓋矩陣(段 × 閘 ×
 tools/skill-lint.sh [--selftest]   # .agents/skills 契約:觸發時機 / 路徑存在 / 每條規則引證據(audit)
 tools/license-lint.sh [--selftest] # 授權契約:每個 MANIFEST 來源在 vendor/LICENSES.tsv 恰一列(人工確認)、
                                    # evidence 檔存在、repo 根 LICENSE = Apache-2.0(audit;新增 vendored 組件必補列)
+tools/submodule-lint.sh [--selftest] # external submodule 契約:.gitmodules 相對 URL、命名/路徑、index gitlink ==
+                                   # vendor/EXTERNAL.txt commit、反向不漏列(audit;對齊 rust A6)
 tools/agentbench/ab.py check [--strict]  # AB5 私有題污染閘:預設只收「內容詞」(hidden module ≠ 檔名 stem、不在公開面、<3 pack);
                                    # 結構詞 / 慣用名(檔名 stem、testbench 類)不誤報;--strict = 舊行為全收;feedback 遮蔽仍用全集
 tools/vendor.sh                    # (網路機)抓來源 + 更新 MANIFEST;skip-existing,重跑安全

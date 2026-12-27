@@ -55,7 +55,7 @@ ORFS 內建 sky130hd/gcd(verify Phase 7 閘,e2e ~3–5 min,verify 最重的一�
    *(tools/agentbench/verifiers/orfs-sky130.sh;2026-12-20 修正 false-green WNS gate,commit 60d12b8d4)*
 8. **Ibex e2e 是長跑(darwin ≈1038–1092 s):啟動只用 `tools/eda-run.sh`,`tools/eda-resume.sh` exit 3 就停,
    執行中絕不改 `tools/verify.sh` / `tools/regression.sh` / `tools/baseline.sh`**(bash 分塊讀檔,改了會錯位)。
-   外部 mirror(`vendor/external/sky130`、`vendor/external/klayout`)是 submodule,`git archive` 不帶其內容 —
+   外部 mirror(`vendor/external/pdk-sky130`、`vendor/external/klayout`)是 submodule,`git archive` 不帶其內容 —
    同步進 volume 後必跑 `tools/tree-snapshot.sh verify-volume`(mirror 空 = 消費組件 die 或靜默 SKIP;platform
    tarball 內的 `._*` AppleDouble 也由它抓)。
    *(docs/regression-baseline-darwin-arm64.md e2e/orfs-ibex 列;docs/pitfalls.md Phase 7「長跑進行中編輯腳本」列;builder/pdk-sky130.sh — 2026-12-21 Linux 冷建置實證;協定 = `eda-long-run-protocol`)*

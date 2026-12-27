@@ -217,6 +217,24 @@ else
     echo "SKIP: 可重建檔掃描(非 git 工作樹不適用)"
 fi
 
+# external submodule 契約(docs/external-repos.md §0b family rules;對齊 eda-cad-builder-rust audit A6):
+# 相對 URL、命名/路徑、index gitlink == EXTERNAL.txt commit、反向不漏列。純讀 index,離線可比,
+# 未初始化的 submodule 也擋得住。tools/submodule-lint.sh --selftest = 對照測試(正控 1 + 負控 6)。
+sm_out="$(mktemp "${TMPDIR:-/tmp}/submodule-lint.XXXXXX")"
+set +e
+tools/submodule-lint.sh --selftest > "$sm_out" 2>&1; rc1=$?
+tools/submodule-lint.sh >> "$sm_out" 2>&1; rc2=$?
+set -e
+if [ "$rc1" -ne 0 ] || [ "$rc2" -ne 0 ]; then
+    cat "$sm_out"
+    echo "FAIL: external submodule 契約(selftest rc=${rc1} / lint rc=${rc2})"
+    fails=1
+else
+    grep -E '^submodule-lint selftest:|^PASS: external submodule' "$sm_out" | sed 's/^/      /'
+    echo "PASS: external submodule 契約(submodule-lint S1–S4;selftest 正控 1 + 負控 6)"
+fi
+rm -f "$sm_out"
+
 # external repo pins(vendor/EXTERNAL.txt;契約 docs/external-repos.md §2):
 # mirror 在 → 驗 commit 對齊 pin + repo 自帶 manifest;缺 → SKIP 帶理由
 # (mirror 是 gitignored 的本地實體,離線機以 tar/bundle 搬入;缺漏時消費組件

@@ -4,39 +4,79 @@
 > 超過 ~100 MB 的重型產物切到 sibling repo,同一命名家族 `eda-cad-builder-*`。
 > core 以 commit pin 引用,offline builder 只讀本地 mirror。
 
-## 0. 現況(2026-12-20 更新:external 轉型為 git submodule — 執行中)
+## 0. 現況(2026-12-27:external = git submodule,相對 URL;`sky130` 已更名 `pdk-sky130`)
 
-> **轉型決策(2026-12-20)**:external repo 從「`EXTERNAL.txt` pin + gitignored
-> mirror」轉為**實體 git submodule**(路徑不變 `vendor/external/<name>`),以支援
-> core repo 的模組化拆分路線(未來整個目錄可搬成 submodule)。已轉 ✅:
-> `sky130`、`klayout`(pin = 遠端 main 最新)。**過渡契約**:
+> **轉型決策(2026-12-20)**:external repo 從「`EXTERNAL.txt` pin + gitignored mirror」轉為
+> **實體 git submodule**(路徑 `vendor/external/<name>`),以支援 core repo 的模組化拆分路線。
+> 三個 external 皆已轉 ✅(`pdk-sky130`、`klayout`、`cvdp-heavy`)。**過渡契約**:
 >
-> - 機制真相 = `.gitmodules`(路徑/URL)+ gitlink(commit);`vendor/EXTERNAL.txt`
->   保留為文件性 pin 記錄,兩者必須一致(audit-offline.sh 交叉驗證)。
-> - 離線機:`git submodule update --init vendor/external/<name>`(或 bundle/tar 搬入
->   後 checkout 對齊 pin);`tools/fetch-external.sh` 雙模式(submodule / 舊 mirror)。
-> - 未來新增 external 比照直接開 submodule;舊 mirror 條目(目前 = 0)維持舊機制。
+> - 機制真相 = `.gitmodules`(**相對 URL** `../<repo>`)+ gitlink(commit);`vendor/EXTERNAL.txt`
+>   保留為文件性 pin 記錄,兩者必須一致 — `tools/submodule-lint.sh`(audit 呼叫)驗:
+>   相對 URL、命名/路徑、index gitlink == `EXTERNAL.txt` commit、反向不漏列。
+> - 離線機:`git submodule update --init vendor/external/<name>`(或 bundle/tar 搬入後
+>   checkout 對齊 pin);`tools/fetch-external.sh` 雙模式(submodule / 舊 mirror)。
+> - 未來新增 external 直接開 submodule,命名 = `eda-cad-builder-<kind>-<name>`、
+>   路徑 = `vendor/external/<kind>-<name>`(見 §0b 規則 2)。
 > - 已知取捨:`tools/make_klayout_cli.sh` 的產物落在 submodule 內(未 push 的
 >   `cli/` 本地工作 = dirty submodule;push 後由 pin 收編)。
 
-| repo | 內容 | 體積 | submodule 指向 |
+| repo | 內容 | 體積 | submodule 路徑 → pin(gitlink = `EXTERNAL.txt`)|
 |---|---|---|---|
-| [eda-cad-builder-pdk-sky130](https://github.com/ziyu4huang/eda-cad-builder-pdk-sky130) | sky130 HD 家族(volare `sky130-c6d73a35`,2025-08-09):common、fd_pr、fd_pr_reram、fd_io、fd_sc_hd、fd_sc_hvl、sram_macros、ml_xx_hd + **ORFS sky130hd platform**(`tarballs/orfs-platform-sky130hd.tar.gz`,26Q4;upstream 的懸空 symlink `rcx_patterns.rules→sky130hs` 以實體檔取代)| 391 MB(11 個分片)| `0469eab4bbd6…`(= main 最新)|
-| [eda-cad-builder-klayout](https://github.com/ziyu4huang/eda-cad-builder-klayout) | KLayout 0.30.14 cp312 wheel × 4 平台 + `install.sh` | 91 MB | `3b0ca775186e…`(= main 最新)|
-| [eda-cad-builder-bench-cvdp-heavy](https://github.com/ziyu4huang/eda-cad-builder-bench-cvdp-heavy) | CVDP v1.1.0 heavy 分集的 context git bundle × 35(上游目錄名 / 檔名原樣;只有 `tools/make_cvdp_agentic_taskpack.sh` 重生 / `--check` 時讀,跑題不需要)。learn_fpga(114 MB)超 GitHub 單檔上限 → 切 `.part-00/01`(**不用 LFS**:LFS 客戶端要另裝、物件要連網,破壞離線搬入)| 297 MB | `2fb76969aef0…` |
+| [eda-cad-builder-pdk-sky130](https://github.com/ziyu4huang/eda-cad-builder-pdk-sky130) | sky130 HD 家族(volare `sky130-c6d73a35`,2025-08-09):common、fd_pr、fd_pr_reram、fd_io、fd_sc_hd、fd_sc_hvl、sram_macros、ml_xx_hd + **ORFS sky130hd platform**(`tarballs/orfs-platform-sky130hd.tar.gz`,26Q4;upstream 的懸空 symlink `rcx_patterns.rules→sky130hs` 以實體檔取代)。另有 `rusteda-e7a6777d/`(只給 rust core)| 391 MB(11 個分片)| `vendor/external/pdk-sky130` → `2d032c6d80ad` |
+| [eda-cad-builder-klayout](https://github.com/ziyu4huang/eda-cad-builder-klayout) | KLayout 0.30.14 cp312 wheel × 4 平台 + `install.sh` | 91 MB | `vendor/external/klayout` → `8a26432f30da` |
+| [eda-cad-builder-bench-cvdp-heavy](https://github.com/ziyu4huang/eda-cad-builder-bench-cvdp-heavy) | CVDP v1.1.0 heavy 分集的 context git bundle × 35(上游目錄名 / 檔名原樣;只有 `tools/make_cvdp_agentic_taskpack.sh` 重生 / `--check` 時讀,跑題不需要)。learn_fpga(114 MB)超 GitHub 單檔上限 → 切 `.part-00/01`(**不用 LFS**:LFS 客戶端要另裝、物件要連網,破壞離線搬入)| 297 MB | `vendor/external/cvdp-heavy` → `655da941db91` |
 
-| repo | 內容 | 體積 | pin(`vendor/EXTERNAL.txt`)|
-|---|---|---|---|
-| [eda-cad-builder-pdk-sky130](https://github.com/ziyu4huang/eda-cad-builder-pdk-sky130) | sky130 HD 家族(volare `sky130-c6d73a35`,2025-08-09):common、fd_pr、fd_pr_reram、fd_io、fd_sc_hd、fd_sc_hvl、sram_macros、ml_xx_hd + **ORFS sky130hd platform**(`tarballs/orfs-platform-sky130hd.tar.gz`,26Q4;upstream 的懸空 symlink `rcx_patterns.rules→sky130hs` 以實體檔取代)| 391 MB(11 個分片)| `0469eab4bbd6…` |
-| [eda-cad-builder-klayout](https://github.com/ziyu4huang/eda-cad-builder-klayout) | KLayout 0.30.14 cp312 wheel × 4 平台 + `install.sh` | 91 MB | `3b0ca775186e…` |
-| [eda-cad-builder-bench-cvdp-heavy](https://github.com/ziyu4huang/eda-cad-builder-bench-cvdp-heavy) | CVDP heavy context git bundle × 35(見上表)| 297 MB | `2fb76969aef0…` |
+> 上表的 pin 只是**文件**;單一真相 = `git submodule status` 與 `vendor/EXTERNAL.txt`。
+> 2026-12-27 的三個 bump 都只動 README / LICENSE(資料逐檔 sha256 不變;GitHub compare 驗過),
+> 對應 [repo-family-plan.md](repo-family-plan.md) Step 2。
 
-core 端介面已落地:`.gitmodules` + gitlink(submodule)、`vendor/EXTERNAL.txt`(文件性 pin,
-過渡期單一真相見上方轉型註記)+ `tools/fetch-external.sh`(雙模式)。**消費端已接線(Phase 7,2026-12-13)**:
-`builder/pdk-sky130.sh`(volare → `share/pdk/sky130` + platform → `share/orfs/flow/platforms/`)、
-`builder/klayout.sh`(wheel → site-packages + `bin/klayout` shim)、`builder/orfs.sh`
-(ORFS flow 子集 → `share/orfs`)。submodule 缺失/未初始化時 builder **die 帶補救指引**;audit-offline.sh
-對 pins 獨立檢查(submodule 在 = 驗 commit 對齊 + manifest,缺 = SKIP 帶理由)。
+core 端介面已落地:`.gitmodules` + gitlink(submodule)、`vendor/EXTERNAL.txt`(文件性 pin)
++ `tools/fetch-external.sh`(雙模式)+ `tools/submodule-lint.sh`(契約閘)。**消費端已接線
+(Phase 7,2026-12-13)**:`builder/pdk-sky130.sh`(volare → `share/pdk/sky130` + platform →
+`share/orfs/flow/platforms/`)、`builder/klayout.sh`(wheel → site-packages + `bin/klayout` shim)、
+`builder/orfs.sh`(ORFS flow 子集 → `share/orfs`)。submodule 缺失/未初始化時 builder **die 帶
+補救指引**;audit-offline.sh 對 pins 獨立檢查(submodule 在 = 驗 commit 對齊 + manifest,缺 =
+SKIP 帶理由)。
+
+## 0b. 與 `eda-cad-builder-rust` 共用的 external repo 規則(normative)
+
+**決策(2026-12-27)**:PDK 資料住在 sibling repo、以 git submodule 被兩個 core 消費 —
+本 repo 與 [eda-cad-builder-rust](https://github.com/ziyu4huang/eda-cad-builder-rust)。
+**本節是規範(normative)**;rust 的 `docs/offline.md` §1b 是 rust 端的摘要,以本節為準。
+各 shared repo 的即時 pin 表在該 repo 的 README「Consumers」表(不在此複製)。
+
+| shared repo | submodule 路徑(兩個 core 相同)| 本 repo 讀 | rust 讀 | 本 repo 的閘 |
+|---|---|---|---|---|
+| `eda-cad-builder-pdk-sky130` | `vendor/external/pdk-sky130` | `tarballs/`(volare `c6d73a35` + ORFS sky130hd)| `rusteda-e7a6777d/`(Ciel/open_pdks `e7a6777d`)| `builder/pdk-sky130.sh` manifest 驗證 + ORFS e2e 閘 |
+| `eda-cad-builder-pdk-ihp` | `vendor/external/pdk-ihp` | *(預定:repo-family-plan Step 5a,完整性閘)* | repo root(`pdk/`、`samples/first-chip/`)| — |
+
+規則:
+
+1. **一個 PDK 一個 repo — 不為消費者 fork PDK repo。** 同一 PDK 的不同上游建置並存為該 repo 的
+   頂層子目錄(sky130:`tarballs/` = 給本 repo、`rusteda-e7a6777d/` = 給 rust;兩者 LEF hash
+   不同,**不可互換**)。
+2. **Submodule URL 一律相對**(`.gitmodules` 的 `url = ../eda-cad-builder-<kind>-<name>`),整個
+   `eda-cad-builder-*` 家族從同一個 clone(GitHub 或本機 mirror)都解析得出,搬 org 也不必改。
+   新 external 的 repo 名 = `eda-cad-builder-<kind>-<name>`、core 路徑 =
+   `vendor/external/<kind>-<name>`。*既有例外(規則訂定前存在,`tools/submodule-lint.sh` 內建
+   表列):`cvdp-heavy` → `eda-cad-builder-bench-cvdp-heavy`;`klayout` 無 kind 前綴。*
+3. **兩個 core 必須 pin 到「消費資料內容相同」的 commit** — 對每個被消費路徑,sha256 逐一相同。
+   兩個 pin 之間**只有 README / LICENSE 的差異是允許的**,記錄在該 repo README 的 consumers 表;
+   資料變動仍使每個消費者一起前進。*(2026-12-27 放寬;原規則「同一 commit」會讓 PDK repo
+   每改一次 README 就強制兩個 core 各 re-pin 一次。)*
+4. **絕不從 `vendor/external/<name>/` 內 commit** — detached HEAD,且 submodule 的 remote 可能指向
+   本機 sibling。改 sibling repo、從那裡 push、再 bump **每個**消費者的 gitlink 並跑各自的
+   audit + verify。
+5. **離線機:** 每個 sibling 以 `git bundle` / tar 搬入,再 `git submodule update --init
+   vendor/external/<name>`(superproject 的 origin 是本機路徑時加 `-c protocol.file.allow=always`)。
+   submodule 未初始化 = builder die 帶補救指引、verify 閘不會退化成一排 MISSING。
+6. GitHub 對任一 core 的 *Download ZIP* **不含** submodule 內容(資料數百 MB,by design);
+   要 `git clone --recurse-submodules`。
+
+執行面:本 repo 的 audit 檢自己的 gitlink == checkout、`EXTERNAL.txt` 一致、以及被消費內容的
+hash(`MANIFEST.sha256` / `pdk.sha256`);rust 端為 audit A6 + verify G6/G7。
+**跨 core 的 pin 相等不 audit** — 它是規則 3「內容相同」的文件性結果。
+
 
 ## 1. 切分規則
 
@@ -53,9 +93,9 @@ core 端介面已落地:`.gitmodules` + gitlink(submodule)、`vendor/EXTERNAL.tx
 
 ```
 core:
-  .gitmodules                  # 路徑 + URL(submodule 機制真相)
+  .gitmodules                  # 路徑 + **相對** URL ../<repo>(submodule 機制真相;tools/submodule-lint.sh 把關)
   vendor/external/<name>/      # submodule checkout(gitlink = pin;離線機 submodule update --init 或 bundle/tar 搬入)
-  vendor/EXTERNAL.txt          # 文件性 pin 記錄(過渡期;與 gitlink 必須一致)
+  vendor/EXTERNAL.txt          # 文件性 pin 記錄(與 index gitlink 必須一致;絕對 URL 供人讀 / 舊 mirror 模式)
   tools/fetch-external.sh      # 雙模式:submodule 更新/驗證、或(未轉者)舊 mirror 取得
   builder/<consumer>.sh        # 從 vendor/external/<name> 取用,不觸網
 external repo:
