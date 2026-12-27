@@ -245,3 +245,24 @@ yosys 內建 read_slang;ORFS 樹零 patch)— 設定三檔放 `tests/orfs/ibex/`
 stage(不進 whitelist — vendor refresh 會蓋掉 authored 檔;詳 tests/orfs/README.md),
 regression `e2e/orfs-ibex(-drc)` 追蹤。上游 26Q4 的 designs/sky130hd/ibex 本尊不取:
 其 RTL 是上游自己的 ibex_sv 快照(與 vendored v2.1.0 重複),只參考其 config 數值。
+
+## 6. `local-llm-server`(本機 LLM 伺服器 — 2026-12-27 搬出成獨立 repo)
+
+> **決策(2026-12-27)**:本機 LLM 伺服器(llama.cpp daemon `llama-srvd` + DSH 外掛
+> `@local/llama-server` + macOS 選單列 app + 基準迴圈)不是 EDA 工具鏈的一部分,
+> 自 core 的 `dsh-plugins/llama-server/` 搬出成**獨立 public repo**,core 只留本節指標。
+> 歷史以 `git subtree split -P dsh-plugins/llama-server` 保留(`f95387e`、`5419b91`)。
+
+| 項目 | 位置 |
+|---|---|
+| repo | <https://github.com/hiorgos/local-llm-server>(本機 clone `~/proj/local-llm-server`,branch `main`)|
+| DSH 外掛 | repo 內 `plugin/`(`@local/llama-server` v0.2.0);profile 以 `link:` 指向該目錄,`llama_server` 工具 + `/llama-server` + 側邊欄「Local LLM Server」頁 |
+| daemon | launchd label **`local.llama-srvd`**(舊 `com.dsh.llama-srvd` 由 `bin/install.sh` 自動遷移);程式 `srvd/srvd.mjs`、CLI `~/.local/bin/llama-srvd` |
+| 設定 | `~/.config/llama-srvd/{server.conf,registry.toml}`(多模型註冊表:qwen4-gguf 啟用、glimmer-15-30b / bge-m3 停用)|
+| 模型檔 | `~/Models/local-llm-server/`(qwen4-35b-a3b Q4_K_M + mmproj、DFlash2 drafter、bge-m3;附 `SHA256SUMS.txt`;LM Studio 已完全移除)|
+| 公開埠 | `http://127.0.0.1:1235/v1`(依請求 `model` 路由)、控制埠 `1237` |
+
+core 端契約:**不再追蹤**任何 daemon / 外掛程式碼;需要動線(重裝、升級 runtime、跑基準)
+一律進該 repo(`bin/bootstrap.sh`、`bin/llama-runtime`、`bench/bench.mjs`);README、
+`docs/ROADMAP-zh-TW.md`、`docs/pitfalls.md` 與 lessons 帳本都在那裡。`dsh-plugins/llm-doctor`
+(堆疊醫生)仍留在 core,與本 repo 無耦合。
