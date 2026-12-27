@@ -208,6 +208,7 @@ EXIT 標記 + `_builds/ledger.tsv`);要驗未 commit 的工作用 `LINUX_SRC_REF
 | [docs/handoff.md](docs/handoff.md) | 最新交接文件(現況、驗證證據、一定要知道的事、待辦與待決策;每次交接整份覆寫)|
 | [docs/agent-benchmarks.md](docs/agent-benchmarks.md) | agent IC 設計 benchmark 查證、差距矩陣、評測 harness / 自我改進迴圈設計 |
 | [docs/agent-ic-baseline.md](docs/agent-ic-baseline.md) | **Agent IC 自動化基線帳本**(have / can-have / out-of-wall;基線定義)|
+| [docs/benchmark-collect-plan.md](docs/benchmark-collect-plan.md) | **Benchmark 全量收集計畫**(collect-first;CB0–CB5:已收 ≠ 已驗機判、商用工具題「收但不跑」`requires:`、開源工具補齊下載表、量測面分層)|
 | [docs/self-improve-plan-v1.md](docs/self-improve-plan-v1.md) | 自我改進迴圈計畫(反思 / 失敗分類學 / SL0–SL5 迭代)|
 | [docs/self-improve-plan-v2.md](docs/self-improve-plan-v2.md) | 自我改進迴圈 v2(SDL0–SDL5):進料帳本 → proven / smoke / regression 三層 → 閘登錄 + 可追溯矩陣 → skill 發展 → builder skip 閘 |
 | [docs/lessons.tsv](docs/lessons.tsv) | **教訓帳本**(機讀;每列失效 → tool / skill / pitfall / debt;`tools/lesson-lint.sh` 把關、`tools/eda-retro.sh` 收尾進料)|
