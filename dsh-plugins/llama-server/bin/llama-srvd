@@ -5,7 +5,7 @@ set -euo pipefail
 ctl="${LLAMA_SRVD_CONTROL:-http://127.0.0.1:1237}"
 log="${LLAMA_SRVD_LOG:-$HOME/Library/Logs/llama-srvd/server.log}"
 cmd="${1:-status}"; shift || true
-post() { curl -s -m 900 -X POST "$ctl/$1" "${2:-}" | python3 -c 'import json,sys;d=json.load(sys.stdin);print({k:d.get(k) for k in ("state","hold","pinned","pid","rssMB","coldStartSec","idleMin","idleThresholdMin","memFreePct","tg","pp","lastCtxTokens","loadError")})'; }
+post() { curl -s -m 900 -X POST "$ctl/$1" ${2:+"$2"} | python3 -c 'import json,sys;d=json.load(sys.stdin);print({k:d.get(k) for k in ("state","hold","pinned","pid","rssMB","coldStartSec","idleMin","idleThresholdMin","memFreePct","tg","pp","lastCtxTokens","loadError")})'; }
 case "$cmd" in
   status)  curl -s -m 5 "$ctl/status" ;;
   start|stop|wake|reload) post "$cmd" ;;
