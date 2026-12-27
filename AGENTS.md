@@ -225,5 +225,6 @@ EXIT 標記 + `_builds/ledger.tsv`);要驗未 commit 的工作用 `LINUX_SRC_REF
 | [docs/coverage.md](docs/coverage.md) | **覆蓋矩陣**(自動生成,勿手改:工具鏈段 × verify 閘 × regression suite × taskpack × skill;空格 = 登記的缺口)|
 | [docs/agentbench-glm54-probe.md](docs/agentbench-glm54-probe.md) | GLM-5.4 探針報告(第一個 agent 能力分數 + runner 契約實測調參 + 回饋重試實測 §8:37 → 49/63 + 工具迴圈實測 §9:同 14 題 0/14,瓶頸 = 每步思考量)|
 | [docs/regression-baseline-*.md](docs/regression-baseline-darwin-arm64.md) | 兩平台回歸 baseline |
+| [docs/iteration2-plan.md](docs/iteration2-plan.md) | **repo 家族 iteration 1 復盤 + iteration 2 開發計畫**(A 工具硬化 → Step 5 → rust 交接 → 命名債 → CI;未執行,待核可)|
 | [vendor/MANIFEST.txt](vendor/MANIFEST.txt) | 所有 vendored 來源的 pin 記錄 |
 | [vendor/LICENSES.tsv](vendor/LICENSES.tsv) | 所有 vendored 來源的授權(人工確認;spdx + 證據檔;`tools/license-lint.sh` 把關)|
