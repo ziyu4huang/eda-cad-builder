@@ -251,6 +251,7 @@ while read -r name url commit manifest; do   # 第 4 欄 = manifest 檔名(預�
     case "$name" in ''|\#*) continue ;; esac
     # <manifest> = [<base-dir>:]<manifest 檔名>;清單內路徑相對於 base-dir(pdk-ihp 的 pdk.sha256 列的是 pdk/ 下的路徑 → pdk:pdk.sha256)
     manifest="${manifest:-MANIFEST.sha256}"; mbase="${manifest%%:*}"; [ "$mbase" = "$manifest" ] && mbase=.
+    mf="${manifest#*:}"; [ "$mbase" != . ] && mf="../$mf"   # 清單檔在 repo 根;從 base-dir 看是 ../<manifest>
     ext_total=$((ext_total+1))
     d="vendor/external/$name"
     if [ ! -d "$d" ]; then
@@ -284,8 +285,8 @@ while read -r name url commit manifest; do   # 第 4 欄 = manifest 檔名(預�
         fi
     fi
     if [ -f "$d/${manifest#*:}" ]; then
-        (cd "$d/$mbase" && shasum -a 256 -c --quiet "${manifest#*:}" >/dev/null 2>&1) \
-            || (cd "$d/$mbase" && shasum -a 256 -c "${manifest#*:}" >/dev/null 2>&1) \
+        (cd "$d/$mbase" && shasum -a 256 -c --quiet "$mf" >/dev/null 2>&1) \
+            || (cd "$d/$mbase" && shasum -a 256 -c "$mf" >/dev/null 2>&1) \
             || { echo "FAIL: external $name 的 ${manifest} 驗證失敗(base = $mbase)"; fails=1; continue; }
     fi
     ext_check=$((ext_check+1))
