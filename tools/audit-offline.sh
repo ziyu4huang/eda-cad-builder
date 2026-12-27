@@ -179,20 +179,23 @@ rm -f "$ll_out"
 #   tools/coverage-gen.sh --check — docs/coverage.md 必須等於產生器輸出(過期 = 紅)
 #   tools/verify-gates.sh static  — verify.sh 每個 ok/run 呼叫點都在 tools/verify-gates.tsv
 #                          (加了閘卻沒重捕登錄表 = 紅;完整動態比對 = tools/verify-gates.sh check,跑 verify 一次)
+#   tools/verify-gates.sh platform-rows — 本平台在每個平台條件閘站點(PLATFORM_SITES)都有變體列
+#                          (iteration2-plan A6 / L0098:只在一個平台 capture 過 → 另一平台 verify 永遠 exit 1)
 sk_out="$(mktemp "${TMPDIR:-/tmp}/skill-lint.XXXXXX")"
 set +e
 tools/skill-lint.sh --selftest > "$sk_out" 2>&1; rc1=$?
 tools/skill-lint.sh >> "$sk_out" 2>&1; rc2=$?
 tools/coverage-gen.sh --check >> "$sk_out" 2>&1; rc3=$?
 tools/verify-gates.sh static >> "$sk_out" 2>&1; rc4=$?
+tools/verify-gates.sh platform-rows >> "$sk_out" 2>&1; rc5=$?
 set -e
-if [ "$rc1" -ne 0 ] || [ "$rc2" -ne 0 ] || [ "$rc3" -ne 0 ] || [ "$rc4" -ne 0 ]; then
+if [ "$rc1" -ne 0 ] || [ "$rc2" -ne 0 ] || [ "$rc3" -ne 0 ] || [ "$rc4" -ne 0 ] || [ "$rc5" -ne 0 ]; then
     cat "$sk_out"
-    echo "FAIL: skill 契約 / 覆蓋矩陣 / 閘登錄表(selftest rc=${rc1} / lint rc=${rc2} / coverage rc=${rc3} / registry rc=${rc4})"
+    echo "FAIL: skill 契約 / 覆蓋矩陣 / 閘登錄表(selftest rc=${rc1} / lint rc=${rc2} / coverage rc=${rc3} / registry rc=${rc4} / platform-rows rc=${rc5})"
     fails=1
 else
-    grep -E '^skill-lint selftest:|^skill-lint: |^PASS: coverage|^static: ' "$sk_out" | sed 's/^/      /'
-    echo "PASS: skill 契約(skill-lint S1–S4;selftest 正控 1 + 負控 5)+ 覆蓋矩陣新鮮 + 閘登錄表靜態一致"
+    grep -E '^skill-lint selftest:|^skill-lint: |^PASS: coverage|^static: |^platform-rows: ' "$sk_out" | sed 's/^/      /'
+    echo "PASS: skill 契約(skill-lint S1–S4;selftest 正控 1 + 負控 5)+ 覆蓋矩陣新鮮 + 閘登錄表靜態一致 + 本平台變體列齊"
 fi
 rm -f "$sk_out"
 

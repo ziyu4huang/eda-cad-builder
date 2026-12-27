@@ -27,7 +27,7 @@ reg_rows() { awk -F'\t' 'NR>1 && $1 ~ /^[0-9]+$/' "${1:-$REG}" | wc -l | tr -d '
 HDR='seq	line	area	comps	kind	platform	desc'
 # 平台條件閘(同一個計數位置,兩平台走不同分支;adb 平台限定題):呼叫點行號 → 只在該平台計數;
 # 其餘列 platform = -(兩平台皆有)。行號隨 verify.sh 改動而變 — 重捕時本表要對著 verify.sh 核對。
-PLATFORM_SITES='800:darwin 805:linux'
+PLATFORM_SITES='813:darwin 818:linux'
 
 kind_for() { # <area 標題> → kind
     case "$1" in
@@ -87,6 +87,26 @@ process_log() { # <gate log> → 登錄表 TSV(含表頭)到 stdout;area 由 ver
         }' "$VERIFY" "$1"
 }
 
+platform_rows() { # platform_rows [<tsv>] [<platform>] — 本平台在每個 PLATFORM_SITES 都要有一列(iteration2-plan A6;L0098)
+    # 平台條件閘每平台一列;只在一個平台 capture 過、從未 merge 他平台變體,另一平台的 verify 尾端斷言就永遠少 1
+    # (2026-12-24 / 12-27 兩次「139 pass」+ exit 1)。本檢查在 capture 後與 audit 內把關;缺列 = FAIL(不是 WARN)。
+    local tsv="${1:-$REG}" plat="${2:-$(uname | sed 's/Darwin/darwin/; s/Linux/linux/')}" sp site want miss=0 n=0
+    for sp in $PLATFORM_SITES; do
+        site="${sp%%:*}"; want="${sp##*:}"
+        [ "$want" = "$plat" ] || continue
+        n=$((n+1))
+        if ! awk -F'\t' -v l="$site" -v p="$plat" 'NR>1 && $2 == l && $6 == p {f=1} END{exit !f}' "$tsv"; then
+            echo "FAIL: 登錄表 $tsv 沒有本平台($plat)在 verify.sh:$site 的條件閘變體列(platform 欄 = $plat)— 在本平台 capture 後 tools/verify-gates.sh merge <tsv>"
+            miss=$((miss+1))
+        fi
+    done
+    if [ "$miss" -eq 0 ]; then
+        echo "platform-rows: OK($plat:$n 個平台條件閘站點皆有變體列;登錄表 $(reg_rows "$tsv") 列)"
+        return 0
+    fi
+    return 1
+}
+
 capture() { # capture [--out <tsv>]
     local out="$REG"; [ "${1:-}" = "--out" ] && out="$2"
     local log; log="$(mktemp "${TMPDIR:-/tmp}/vgate.XXXXXX")"
@@ -110,6 +130,7 @@ capture() { # capture [--out <tsv>]
       | sort -n | awk -F'\t' '{ printf "  %-56s %3d 閘 %4ds\n", $4, $2, $3 }'
     echo "登錄表:$out($(reg_rows "$out") 列)"
     rm -f "$log" "$log.out"
+    if ! platform_rows "$out"; then echo "capture: 登錄表已寫出,但本平台變體列不全(見上)— merge 後重跑 tools/verify-gates.sh platform-rows" >&2; return 1; fi
 }
 
 check() {
@@ -185,7 +206,7 @@ merge() { # merge <other-platform tsv> — 把他平台的條件變體列併進�
         | sort -t "$(printf '\t')" -k1,1n -s > "$REG.tmp" && mv "$REG.tmp" "$REG"
     echo "merged:$other → $REG($(reg_rows) 列 = $(reg_rows_plat darwin) darwin / $(reg_rows_plat linux) linux / $(reg_rows_plat -) 兩平台)"
 }
-reg_rows_plat() { awk -F'\t' -v p="$1" 'NR>1 && $6 == p' "$REG" | wc -l | tr -d ' '; }
+reg_rows_plat() { awk -F'\t' -v p="$1" 'NR>1 && $6 == p' "${2:-$REG}" | wc -l | tr -d ' '; }
 
 compare() { # compare <processed tsv> [--platform P] — 不重跑 verify,直接比對(容器捕獲在 host 端比)
     local other="${1:?compare <tsv>}" plat=""
@@ -221,6 +242,7 @@ case "${1:-}" in
     check)   check ;;
     count)   count ;;
     negctl)  negctl ;;
+    platform-rows) platform_rows "${2:-}" "${3:-}" ;;
     static)  static_check ;;
     list)    shift; list "$@" ;;
     process) process_log "${2:?process <gate log>}" ;;   # 原始鉤子 log → 登錄表(除錯用)

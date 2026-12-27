@@ -35,6 +35,9 @@ description: 長跑(冷建置 / Linux 全測 / baseline)與 session resume 的�
    mirror,消費組件 die 或被 SKIP 而不報錯。*(2026-12-20 實證:volume 內 `vendor/external/*` 全空)*
 8. **多行 / 巢狀 shell 不寫在工具呼叫的字串裡**:寫成腳本檔再執行(本 repo 的 `tools/*.sh`),
    或 `printf %q` 成 `.cmd` 檔。*(2026-12-20:巢狀 bash -c 引號,兩次 `syntax error: unexpected end of file`)*
+   容器內的 ad-hoc 指令一律 `tools/container-sh.sh <script.sh>`(腳本經 stdin 交給容器;`--selftest` 正控 1 + 負控 3)。
+   *(2026-12-20:巢狀 bash -c 引號,兩次 `syntax error: unexpected end of file`;**2026-12-27 同根因第三次復發**:
+   `docker run … bash -c "…awk '…'…"` 三次爆破、一次回傳 0 列假結果 — L0100)*
 9. **探索性輸出一律限流**(`| head -n N`、`grep -c`):一個沒限流的 `diff` 能把 150 行灌進 context,
    加速下一次壓縮。*(2026-12-21 自踩)*
 10. **正在執行的腳本不編輯**:`baseline.sh`、`test-linux-docker.sh` 在 host 端跑時,bash 分塊讀檔;

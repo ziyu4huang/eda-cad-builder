@@ -74,12 +74,17 @@ tools/baseline.sh                  # 統一 baseline 入口:local=三件套+doc 
                                    # 24.04 舊基準;BASELINE_LINUX_TREE=bind 退路;
                                    # USE_CCACHE=1 迭代加速、判準全測勿開);report=baseline
                                    # 新鮮度(動線見 .agents/skills/eda-baseline/)
+tools/baseline.sh linux-audit     # 容器 audit 煙囪(≈ 5 分):同步 → verify-volume → 容器內 audit-only;不 build/verify/regression;
+                                   # 新增或改 audit 檢查 / 產生器後、commit 前必跑(host 綠 ≠ 容器綠,L0099)
 tools/baseline.sh proven           # L1 儀器層:全部 selftest + 每 pack 正控/負控抽樣(~2 分);
                                    # local 先跑它,紅則 exit 4 不跑三件套;--full / --selftest
 tools/verify-gates.sh count|list|static|check|capture   # verify 閘登錄表(tools/verify-gates.tsv):
                                    # count = 閘數單一真相;list --comps/--area = SMOKE= 子集源;
                                    # static(audit)= 每個 ok/run 呼叫點都在表;check = 跑 verify 動態比對;
                                    # capture = 改了閘就重捕(verify 尾端斷言會擋未重捕)
+                                   # platform-rows = 本平台在每個平台條件閘站點都有變體列(audit;L0098)
+tools/container-sh.sh <script.sh> # 在標準離線容器內執行腳本檔(stdin;--network none)— ad-hoc 容器指令的唯一寫法,
+                                   # 不要在工具呼叫裡手寫 docker run … bash -c "…"(巢狀引號必炸,L0100)
 tools/coverage-gen.sh [--check]    # docs/coverage.md 覆蓋矩陣(段 × 閘 × suite × 題 × skill;audit 把關過期)
 tools/skill-lint.sh [--selftest]   # .agents/skills 契約:觸發時機 / 路徑存在 / 每條規則引證據(audit)
 tools/license-lint.sh [--selftest] # 授權契約:每個 MANIFEST 來源在 vendor/LICENSES.tsv 恰一列(人工確認)、

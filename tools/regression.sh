@@ -81,15 +81,28 @@ suite() { # suite <name> <workdir> <cmd...>
     sel=$(suite_selected "$name")
     if [ "$sel" = notrun ]; then
         printf 'NOTRUN      %s\n' "$name" >> "$SUMMARY"
+        progress NOTRUN 0 "$name"
         return 0
     fi
     local logname="${name//\//__}"   # log 檔名不可含 /
     local t0=$(date +%s)
     if ( cd "$dir" && "$@" ) > "$LOGS/$logname.log" 2>&1; then
-        printf 'PASS %6ds %s\n' "$(( $(date +%s) - t0 ))" "$name" >> "$SUMMARY"
+        local st=PASS
     else
-        printf 'FAIL %6ds %s\n' "$(( $(date +%s) - t0 ))" "$name" >> "$SUMMARY"
+        local st=FAIL
     fi
+    progress "$st" "$(( $(date +%s) - t0 ))" "$name"
+    printf '%s %6ds %s\n' "$st" "$(( $(date +%s) - t0 ))" "$name" >> "$SUMMARY"
+}
+
+progress() { # progress <status> <secs> <suite> — 進度鏡射(iteration2-plan A3;L0101)
+    # 主 log 在 regression 段原本 20–45 分鐘零輸出(結果只進 SUMMARY / logs),等待端分不清「長 suite」與「卡死」
+    # (2026-12-27:相同參數輪詢 ~12 次、另開容器判活 4 次)。每個 suite 結束即一行到 stderr + 進度檔:
+    # Linux 驅動的 stderr 直接進主 log;baseline local 讓 stderr 穿透(仍收進 regression.out)。
+    # 一行 = 相鄰兩行間隔 < 最長 suite 時長 → eda_run_wait 的 idle 不再爆表。
+    local line; line="$(date +%H:%M:%S) suite-progress: $1 ${2}s $3"
+    printf '%s\n' "$line" >&2
+    printf '%s\n' "$line" >> "$WORK/progress.log" 2>/dev/null || true
 }
 
 pool_run() { # pool_run <maxjobs> — 等 pool 有空位

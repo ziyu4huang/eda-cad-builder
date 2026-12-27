@@ -32,12 +32,25 @@ pass=0; fail=0; skip=0
 # 無 marker = 全量建置(或 P3a 前的舊 stage)→ 守衛全開,末段斷言 skip==0
 MARKER="$STAGE_ROOT/share/eda/components"
 SKIP_ZONE=""
+# 單一判決行(iteration2-plan A1;L0098):exit ≠ 0 時,輸出最後一行必為
+#   VERIFY: RED (rc=N) — <第一個原因>
+# 2026-12-24 / 12-27 的教訓:Linux verify 印「== summary: 139 pass, 0 fail」後因登錄表斷言 exit 1,
+# 看起來全綠、實際紅燈 — summary 的 pass 數不是判決,exit 碼才是;現在兩者不可能默默不一致。
+FIRST_FAIL=""
+note_fail() { [ -n "$FIRST_FAIL" ] || FIRST_FAIL="$*"; }
+verify_exit() { # EXIT trap:rc ≠ 0 一律補判決行(set -e 中止也涵蓋:沒有記錄到原因就明說)
+    local rc=$?
+    if [ "$rc" -ne 0 ]; then
+        printf 'VERIFY: RED (rc=%s) — %s\n' "$rc" "${FIRST_FAIL:-未記錄到閘失敗(set -e / 外部指令中止;見上方最後一個 FAIL 或 error 行)}"
+    fi
+}
+trap verify_exit EXIT
 ok()   { if [ -n "$SKIP_ZONE" ]; then printf 'SKIP %s(%s)\n' "$*" "$SKIP_ZONE"; skip=$((skip+1)); return 0; fi
          # 閘登錄表捕獲(tools/verify-gates.sh capture):行號 + 當前 guard + 時間戳 + 描述;未設 env = 零影響
          if [ -n "${VERIFY_GATE_LOG:-}" ]; then printf '%s\t%s\t%s\t%s\t%s\n' "${RUN_SITE:-${BASH_LINENO[0]}}" "${LAST_GUARD:-}" "$(date +%s)" "$pass" "$*" >> "$VERIFY_GATE_LOG"; fi
          printf '\033[32mPASS\033[0m %s\n' "$*"; pass=$((pass+1)); }
 bad()  { if [ -n "$SKIP_ZONE" ]; then printf 'SKIP %s(%s)\n' "$*" "$SKIP_ZONE"; skip=$((skip+1)); return 0; fi
-         printf '\033[31mFAIL\033[0m %s\n' "$*"; fail=$((fail+1)); }
+         note_fail "$*"; printf '\033[31mFAIL\033[0m %s\n' "$*"; fail=$((fail+1)); }
 have_all() { # have_all comp,csv → 0 = 全部已建
     [ -f "$MARKER" ] || return 0
     local IFS=, c
@@ -1495,6 +1508,7 @@ echo "== summary: $pass pass, $fail fail, $skip skip =="
 if [ "$fail" -ne 0 ]; then exit 1; fi
 # 全量建置(marker 缺席 = 全建或 P3a 前的舊 stage)→ SKIP 必須為 0(守衛誤傷在此現形)
 if [ ! -f "$MARKER" ] && [ "$skip" -ne 0 ]; then
+    note_fail "全量模式出現 $skip 個 SKIP(NEEDS 守衛誤傷?)"
     echo "FAIL: 全量模式出現 $skip 個 SKIP(NEEDS 守衛誤傷?)" >&2
     exit 1
 fi
@@ -1506,6 +1520,7 @@ if [ "${VERIFY_GATES:-1}" != "0" ] && [ -f "$REG" ]; then
     # 資料列數(不含表頭),只計本平台:platform = -(兩平台)或本平台名(adb 平台限定題的條件分支)
     reg_n=$(awk -F'\t' -v p="$(uname | sed 's/Darwin/darwin/; s/Linux/linux/')" 'NR>1 && $1 ~ /^[0-9]+$/ && ($6 == "-" || $6 == p)' "$REG" | wc -l | tr -d ' ')
     if [ "$skip" -eq 0 ] && [ "$pass" -ne "$reg_n" ]; then
+        note_fail "閘數 $pass ≠ 登錄表 $reg_n 列(tools/verify-gates.tsv)— 改了閘就重捕:tools/verify-gates.sh capture"
         echo "FAIL: 閘數 $pass ≠ 登錄表 $reg_n 列(tools/verify-gates.tsv)— 改了閘就重捕:tools/verify-gates.sh capture" >&2
         exit 1
     elif [ "$skip" -ne 0 ]; then

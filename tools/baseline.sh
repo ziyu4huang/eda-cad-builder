@@ -123,7 +123,9 @@ cmd_local() {
     grep '^== summary' "$WORK/verify.out" || tail -10 "$WORK/verify.out"
 
     echo "== [3/3] regression(重生 docs/regression-baseline-$ARCH.md;強制全量)=="
-    SUITES= tools/regression.sh > "$WORK/regression.out" 2>&1 || regression_rc=$?
+    # stderr 穿透到本 script 的 stderr(主 log 的 suite-progress 進度行;tools/regression.sh progress()),
+    # 同時仍併入 regression.out — 判準只看 SUMMARY / doc,不受影響(iteration2-plan A3)
+    SUITES= tools/regression.sh > "$WORK/regression.out" 2> >(tee -a "$WORK/regression.out" >&2) || regression_rc=$?
     grep '^總計' "$WORK/regression.out" || tail -10 "$WORK/regression.out"
 
     echo
@@ -241,6 +243,27 @@ cmd_linux() {
     echo "VERDICT: GREEN(容器內 audit/verify/regression 任一失敗時 test-linux-docker.sh 已先行中斷)"
 }
 
+cmd_linux_audit() { # linux-audit — 快速容器煙囪(≈ 5 分):同步 → 消費端驗證 → 容器內 audit-only
+    # iteration2-plan A2(L0099):新 / 改的 audit 檢查或產生器只在 host 綠就 commit,第一次進容器才紅
+    # (2026-12-27:coverage-gen 的 awk 走訪順序、submodule-lint 假設有 git),代價是 50 分鐘的 baseline 重跑。
+    # 本模式不 build / verify / regression、不搬 doc;判準 = 容器內 tools/audit-offline.sh 的 rc。
+    command -v docker >/dev/null 2>&1 || die "需要 docker"
+    local target="${LINUX_TARGET:-u22gcc13}" image staged std_vol
+    case "$target" in
+        u22gcc13) image=ubuntu:22.04; staged=oss-eda-ubuntu-prereq-u22gcc13:1; std_vol=eda-linux-u22gcc13 ;;
+        u24)      image=ubuntu:24.04; staged=oss-eda-ubuntu-prereq:5;          std_vol=eda-linux-u24 ;;
+        *) die "未知 LINUX_TARGET=$target(u22gcc13|u24)" ;;
+    esac
+    local vol="${BASELINE_LINUX_VOLUME:-$std_vol}" src_ref="${LINUX_SRC_REF:-HEAD}"
+    [ "$src_ref" = WORKTREE ] && src_ref="$(tools/tree-snapshot.sh tree)"
+    echo "== linux-audit:同步 $src_ref 進 docker volume:$vol(git archive 串流進容器解包)=="
+    tools/tree-snapshot.sh seed-volume "$vol" "$image" "$src_ref"
+    tools/tree-snapshot.sh verify-volume "$vol" "$image"
+    echo "== 容器內 audit-only(PHASES=audit;--network none)=="
+    IMAGE="$image" STAGED="$staged" PHASES=audit WORKDIR="volume:$vol" tools/test-linux-docker.sh
+    echo "VERDICT: GREEN(容器內 audit 通過;這不是完整 baseline — build / verify / regression 未跑)"
+}
+
 cmd_report() {
     local f arch gitsha since verdict
     printf '%-14s %-11s %-24s %-8s %s\n' "平台" "doc git" "結果" "新鮮度" "日期"
@@ -268,7 +291,8 @@ cmd_report() {
 case "${1:-local}" in
     local)  cmd_local ;;
     linux)  cmd_linux ;;
+    linux-audit) cmd_linux_audit ;;
     report) cmd_report ;;
     proven) shift; tools/proven.sh "$@" ;;
-    *) die "用法: tools/baseline.sh [local|linux|report|proven [--sample N|--full|--only …|--selftest]]" ;;
+    *) die "用法: tools/baseline.sh [local|linux|linux-audit|report|proven [--sample N|--full|--only …|--selftest]]" ;;
 esac
