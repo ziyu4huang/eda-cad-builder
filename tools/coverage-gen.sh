@@ -16,6 +16,10 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
 OUT="${COVERAGE_OUT:-docs/coverage.md}"
+# 排序固定在 C locale:本檔輸出進 git、由 audit --check 把關;macOS 的 UTF-8 locale 與容器的
+# POSIX locale 對同一份輸入的 `sort` 順序不同(大小寫 / 底線 / 連字號),否則 Linux 端永遠判「過期」
+# (2026-12-27 linux-step34b audit 紅:11 段列的 comps / suites 順序全部不同)。
+export LC_ALL=C   # 定序用(下方管線仍顯式指定,不倚賴此行)
 REG=tools/verify-gates.tsv
 TSV=builder/components.tsv
 PLAN=tools/plan-tests.sh
@@ -45,8 +49,12 @@ stage_of_kind() { # verify 閘 kind → 工具鏈段
 STAGES="core(版本)|RTL 前端|模擬 / Python HDL|formal|綜合 / STA / P&R|signoff(DRC/LVS)|RTL→GDS flow(ORFS)|RTL→GDS flow(Ibex)|真設計基線(SERV)|FPGA|HLS|類比|軟體|評測 harness|評測 harness(chaos)|其他(e2e)"
 IFS='|' read -ra STAGE_ARR <<< "$STAGES"
 
+# 可移植性(2026-12-27 linux-step34b audit 紅):`for (x in array)` 的走訪順序未指定,macOS 的 BWK awk
+# 與 Ubuntu 的 mawk 不同 → comps / suites 的逗號串順序兩平台不一致,coverage.md 在另一平台永遠「過期」。
+# 修法:每個項目印一行,交給 `LC_ALL=C sort` 定序,再由第二個 awk 併回字串(C/T 首碼讓同一列的項目
+# 排在它的彙總列之前:G < T、C < S)。
 gates_by_stage() { # 每段:閘數 + id 範圍 + 組件
-    awk -F'\t' -v OFS='\t' 'NR > 1 { k = $5
+    awk -F'\t' 'NR > 1 { k = $5
         s = "其他(e2e)"
         if (k == "version") s = "core(版本)"; else if (k == "sv-frontend") s = "RTL 前端"; else if (k == "sim") s = "模擬 / Python HDL"
         else if (k == "formal") s = "formal"; else if (k == "pnr") s = "綜合 / STA / P&R"; else if (k == "physver") s = "signoff(DRC/LVS)"
@@ -55,10 +63,11 @@ gates_by_stage() { # 每段:閘數 + id 範圍 + 組件
         else if (k == "software") s = "軟體"; else if (k == "harness") s = "評測 harness"; else if (k == "chaos") s = "評測 harness(chaos)"
         cnt[s]++; if (!(s in first)) first[s] = $1; last[s] = $1
         if ($8 == "self") ns[s]++; else if ($8 == "absent") na[s]++
-        if ($4 != "-") { n = split($4, g, ","); for (i = 1; i <= n; i++) comp[s "," g[i]] = 1 }
+        if ($4 != "-") { n = split($4, g, ","); for (i = 1; i <= n; i++) print "C" s "\t" g[i] }
     }
-    END { for (s in cnt) { ids = (first[s] == last[s] ? first[s] : first[s] "–" last[s]); cs = ""; for (x in comp) { split(x, y, ","); if (y[1] == s) cs = cs (cs == "" ? "" : ",") y[2] }
-          print s "\t" cnt[s] "\t" ids "\t" cs "\t" ns[s]+0 "\t" na[s]+0 } }' "$REG" | sort
+    END { for (s in cnt) { ids = (first[s] == last[s] ? first[s] : first[s] "–" last[s]); print "S" s "\t" cnt[s] "\t" ids "\t" ns[s]+0 "\t" na[s]+0 } }' "$REG" \
+    | LC_ALL=C sort -u | awk -F'\t' '$1 ~ /^C/ { s = substr($1, 2); cs[s] = cs[s] (cs[s] == "" ? "" : ",") $2; next }
+        { s = substr($1, 2); print s "\t" $2 "\t" $3 "\t" cs[s] "\t" $4 "\t" $5 }'
 }
 suites_by_stage() { # 每段:suite 數 + globs(由 SUITE_NEEDS 的組件 → components.tsv group → 段)
     # 兩階段:先讀 components.tsv 的 name→group,再讀 SUITE_NEEDS
@@ -68,9 +77,10 @@ suites_by_stage() { # 每段:suite 數 + globs(由 SUITE_NEEDS 的組件 → com
         FILENAME ~ /plan-tests\.sh$/ {
             if (!in_sn) { if ($0 ~ /^SUITE_NEEDS=/) in_sn = 1; next }
             if ($0 ~ /^'"'"'$/ || $0 ~ /^'"'"'/) { if (started) in_sn = 0; started = 1; next }
-            if ($0 ~ /^[a-z0-9\/.-]+\|/) { split($0, a, "|"); n = split(a[2], c, ","); for (i = 1; i <= n; i++) { m = split(grp[c[i]], gs, ","); for (j = 1; j <= m; j++) { st = sog(gs[j]); if (st != "") hit[st "," a[1]] = 1 } } }
-        }
-        END { for (x in hit) { split(x, y, ","); cnt[y[1]]++; gl[y[1]] = gl[y[1]] (gl[y[1]] == "" ? "" : ", ") y[2] } for (g in cnt) print g "\t" cnt[g] "\t" gl[g] }' "$TSV" "$PLAN" | sort
+            if ($0 ~ /^[a-z0-9\/.-]+\|/) { split($0, a, "|"); n = split(a[2], c, ","); for (i = 1; i <= n; i++) { m = split(grp[c[i]], gs, ","); for (j = 1; j <= m; j++) { st = sog(gs[j]); if (st != "") print "G" st "\t" a[1] } } }
+        }' "$TSV" "$PLAN" \
+    | LC_ALL=C sort -u | awk -F'\t' '{ s = substr($1, 2); if (s in seen) gl[s] = gl[s] ", " $2; else gl[s] = $2; seen[s] = 1; cnt[s]++ }
+        END { for (s in cnt) print s "\t" cnt[s] "\t" gl[s] }'
 }
 packs_table() {
     for d in "$PACKS"/*/; do b="$(basename "$d")"; [ -d "$d" ] || continue

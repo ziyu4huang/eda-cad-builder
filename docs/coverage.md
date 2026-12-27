@@ -8,22 +8,22 @@
 
 | 工具鏈段 | 組件數(components.tsv) | verify 閘數 | 閘 id | 掛 guard 的組件 | 負控閘 self / 未證鑑別力(absent;債) | regression suite 數 | suite globs |
 |---|---|---|---|---|---|---|---|
-| core(版本) | 31 | 7 | 1–7 | openfpgaloader,yosys,nextpnr-ice40,verilator,icestorm,iverilog | 0 / 0 | 1 | python/compileall |
+| core(版本) | 31 | 7 | 1–7 | icestorm,iverilog,nextpnr-ice40,openfpgaloader,verilator,yosys | 0 / 0 | 1 | python/compileall |
 | RTL 前端 | 0 | 3 | 21–23 | python,slang | 0 / 1 | — | — |
-| 模擬 / Python HDL | 5 | 7 | 40–48 | yosys,pypkgs,iverilog,verilator | 0 / 0 | 3 | pyhdl/amaranth, xls/hls, pyhdl/migen |
-| formal | 10 | 15 | 10–36 | boolector,bitwuzla,yosys,sby,yices,z3,eqy,mcy | 0 / 0 | 19 | e2e/serv-ecp5, xls/gds, eqy/plugin-tests, xls/synth-pnr, sby/prove-yices, mcy/counter-sim, sby/upstream-tests, sby/bmc-bitwuzla, e2e/ice40, sby/bmc-yices, sby/bmc-btormc, sby/bmc-boolector, e2e/orfs-ibex, e2e/ecp5, sby/bmc-z3, e2e/i2c-xls-gds, e2e/orfs-ibex-drc, e2e/serv-pnr, e2e/i2c-sv-gds |
-| 綜合 / STA / P&R | 8 | 8 | 8–49 | yosys,openroad,opensta | 0 / 2 | 19 | xls/synth-pnr, sby/bmc-z3, e2e/i2c-xls-gds, sby/bmc-yices, sby/bmc-boolector, eqy/plugin-tests, e2e/orfs-ibex, sby/bmc-btormc, xls/gds, sby/prove-yices, e2e/ecp5, e2e/ice40, sby/bmc-bitwuzla, mcy/counter-sim, sby/upstream-tests, e2e/orfs-ibex-drc, e2e/serv-ecp5, e2e/serv-pnr, e2e/i2c-sv-gds |
-| signoff(DRC/LVS) | 5 | 8 | 115–122 | magic,netgen | 2 / 2 | 4 | e2e/i2c-xls-gds, e2e/orfs-ibex, e2e/i2c-sv-gds, e2e/orfs-ibex-drc |
-| RTL→GDS flow(ORFS) | 0 | 5 | 126–130 | expat,orfs,magic,pdk-sky130,yosys,klayout,netgen,openroad | 0 / 2 | — | — |
-| RTL→GDS flow(Ibex) | 0 | 3 | 123–125 | yosys,verilator | 0 / 0 | — | — |
-| 真設計基線(SERV) | 0 | 10 | 50–59 | yosys,yices,opensta,iverilog,openroad,pypkgs,prjtrellis,nextpnr-ecp5,sby | 0 / 1 | — | — |
-| FPGA | 7 | 7 | 24–39 | nextpnr-ecp5,icestorm,nextpnr-ice40,prjtrellis,yosys | 0 / 0 | 20 | mcy/counter-sim, eqy/plugin-tests, xls/synth-pnr, sby/upstream-tests, sby/bmc-z3, e2e/ecp5, e2e/ice40, e2e/i2c-sv-gds, sby/bmc-bitwuzla, e2e/i2c-xls-gds, sby/bmc-yices, e2e/orfs-ibex, icebox/tools, sby/bmc-boolector, xls/gds, sby/prove-yices, e2e/serv-pnr, sby/bmc-btormc, e2e/orfs-ibex-drc, e2e/serv-ecp5 |
-| HLS | 5 | 5 | 110–114 | iverilog,openroad,xls | 0 / 0 | 22 | sby/bmc-btormc, pyhdl/amaranth, mcy/counter-sim, xls/hls, eqy/plugin-tests, e2e/ice40, sby/bmc-yices, pyhdl/migen, e2e/orfs-ibex, sby/bmc-boolector, sby/bmc-bitwuzla, e2e/i2c-xls-gds, e2e/i2c-sv-gds, e2e/ecp5, e2e/serv-pnr, e2e/serv-ecp5, e2e/orfs-ibex-drc, sby/prove-yices, xls/synth-pnr, xls/gds, sby/upstream-tests, sby/bmc-z3 |
+| 模擬 / Python HDL | 5 | 7 | 40–48 | iverilog,pypkgs,verilator,yosys | 0 / 0 | 3 | pyhdl/amaranth, pyhdl/migen, xls/hls |
+| formal | 10 | 15 | 10–36 | bitwuzla,boolector,eqy,mcy,sby,yices,yosys,z3 | 0 / 0 | 19 | e2e/ecp5, e2e/i2c-sv-gds, e2e/i2c-xls-gds, e2e/ice40, e2e/orfs-ibex, e2e/orfs-ibex-drc, e2e/serv-ecp5, e2e/serv-pnr, eqy/plugin-tests, mcy/counter-sim, sby/bmc-bitwuzla, sby/bmc-boolector, sby/bmc-btormc, sby/bmc-yices, sby/bmc-z3, sby/prove-yices, sby/upstream-tests, xls/gds, xls/synth-pnr |
+| 綜合 / STA / P&R | 8 | 8 | 8–49 | openroad,opensta,yosys | 0 / 2 | 19 | e2e/ecp5, e2e/i2c-sv-gds, e2e/i2c-xls-gds, e2e/ice40, e2e/orfs-ibex, e2e/orfs-ibex-drc, e2e/serv-ecp5, e2e/serv-pnr, eqy/plugin-tests, mcy/counter-sim, sby/bmc-bitwuzla, sby/bmc-boolector, sby/bmc-btormc, sby/bmc-yices, sby/bmc-z3, sby/prove-yices, sby/upstream-tests, xls/gds, xls/synth-pnr |
+| signoff(DRC/LVS) | 5 | 8 | 115–122 | magic,netgen | 2 / 2 | 4 | e2e/i2c-sv-gds, e2e/i2c-xls-gds, e2e/orfs-ibex, e2e/orfs-ibex-drc |
+| RTL→GDS flow(ORFS) | 0 | 5 | 126–130 | expat,klayout,magic,netgen,openroad,orfs,pdk-sky130,yosys | 0 / 2 | — | — |
+| RTL→GDS flow(Ibex) | 0 | 3 | 123–125 | verilator,yosys | 0 / 0 | — | — |
+| 真設計基線(SERV) | 0 | 10 | 50–59 | iverilog,nextpnr-ecp5,openroad,opensta,prjtrellis,pypkgs,sby,yices,yosys | 0 / 1 | — | — |
+| FPGA | 7 | 7 | 24–39 | icestorm,nextpnr-ecp5,nextpnr-ice40,prjtrellis,yosys | 0 / 0 | 20 | e2e/ecp5, e2e/i2c-sv-gds, e2e/i2c-xls-gds, e2e/ice40, e2e/orfs-ibex, e2e/orfs-ibex-drc, e2e/serv-ecp5, e2e/serv-pnr, eqy/plugin-tests, icebox/tools, mcy/counter-sim, sby/bmc-bitwuzla, sby/bmc-boolector, sby/bmc-btormc, sby/bmc-yices, sby/bmc-z3, sby/prove-yices, sby/upstream-tests, xls/gds, xls/synth-pnr |
+| HLS | 5 | 5 | 110–114 | iverilog,openroad,xls | 0 / 0 | 22 | e2e/ecp5, e2e/i2c-sv-gds, e2e/i2c-xls-gds, e2e/ice40, e2e/orfs-ibex, e2e/orfs-ibex-drc, e2e/serv-ecp5, e2e/serv-pnr, eqy/plugin-tests, mcy/counter-sim, pyhdl/amaranth, pyhdl/migen, sby/bmc-bitwuzla, sby/bmc-boolector, sby/bmc-btormc, sby/bmc-yices, sby/bmc-z3, sby/prove-yices, sby/upstream-tests, xls/gds, xls/hls, xls/synth-pnr |
 | 類比 | 0 | 2 | 45–46 | ngspice | 0 / 0 | — | — |
-| 軟體 | 0 | 4 | 60–63 | sby,iverilog,yices | 1 / 0 | — | — |
-| 評測 harness | 1 | 43 | 64–105 | cocotb2-variant,pdk-sky130,orfs,magic,verilator,iverilog,yosys,klayout,openroad,ngspice | 24 / 0 | — | — |
+| 軟體 | 0 | 4 | 60–63 | iverilog,sby,yices | 1 / 0 | — | — |
+| 評測 harness | 1 | 43 | 64–105 | cocotb2-variant,iverilog,klayout,magic,ngspice,openroad,orfs,pdk-sky130,verilator,yosys | 24 / 0 | — | — |
 | 評測 harness(chaos) | 0 | 4 | 106–109 | cocotb2-variant,iverilog,orfs | 4 / 0 | — | — |
-| 其他(e2e) | 0 | 9 | 131–139 | pypkgs,sby,yices,verilator,xls,iverilog | 3 / 0 | — | — |
+| 其他(e2e) | 0 | 9 | 131–139 | iverilog,pypkgs,sby,verilator,xls,yices | 3 / 0 | — | — |
 
 ## 2. Benchmark 面(題 ↔ verifier ↔ 正控)
 

@@ -230,8 +230,12 @@ if [ "$rc1" -ne 0 ] || [ "$rc2" -ne 0 ]; then
     echo "FAIL: external submodule 契約(selftest rc=${rc1} / lint rc=${rc2})"
     fails=1
 else
-    grep -E '^submodule-lint selftest:|^PASS: external submodule' "$sm_out" | sed 's/^/      /'
-    echo "PASS: external submodule 契約(submodule-lint S1–S4;selftest 正控 1 + 負控 6)"
+    grep -E '^submodule-lint selftest:|^PASS: external submodule|^SKIP: ' "$sm_out" | sed 's/^/      /'
+    if grep -q '^SKIP: external submodule' "$sm_out"; then
+        echo "SKIP: external submodule 契約(非 git 工作樹 / 無 git — 容器 archive 樹;host 端 audit 把關 S1–S4)"
+    else
+        echo "PASS: external submodule 契約(submodule-lint S1–S4;selftest 正控 1 + 負控 6)"
+    fi
 fi
 rm -f "$sm_out"
 

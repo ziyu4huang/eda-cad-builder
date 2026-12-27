@@ -184,6 +184,9 @@ EXIT 標記 + `_builds/ledger.tsv`);要驗未 commit 的工作用 `LINUX_SRC_REF
 
 ## 驗收標準(改動完成 = 全部成立)
 
+**新增任何 audit 檢查 / 產生器**:純 bash 3.2 + awk、不假設容器有 git / python;awk 不用 `for (x in array)` 拼字串
+(順序因 awk 實作而異 → `sort` 定序);寫完在 Linux 容器跑一次 `tools/audit-offline.sh`(2026-12-27 兩個檢查只在容器紅)。
+
 0–3 可用 `tools/baseline.sh local` 一鍵跑完(0 = L1 proven 儀器層,紅則 exit 4 不跑下層)並自動對 commit 版 baseline 做 suite diff:
 1. `tools/verify.sh` 全綠(兩平台;閘數以 `tools/verify-gates.sh count` 為單一真相,現為 139)。
 2. `tools/regression.sh` 兩平台 0 FAIL(重跑與 baseline 一致;速度數字僅供相對對照)。

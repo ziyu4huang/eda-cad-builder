@@ -10,12 +10,18 @@
 #   S4 反向:每個 submodule 都有 EXTERNAL.txt 列(文件性 pin 不得漏記)。
 #   tools/submodule-lint.sh --selftest   正控 1 + 負控 5(臨時 git repo,零網路)
 #   tools/submodule-lint.sh --root <dir> 对另一份樹檢查
-# 純 bash 3.2 + git(容器可跑);不觸網。注意:bash 3.2 在 C locale 會把緊接變數名後的多位元組
+# 純 bash 3.2 + git(標準 Linux 映像無 git → SKIP 帶理由);不觸網。注意:bash 3.2 在 C locale 會把緊接變數名後的多位元組
 # 字元吃進變數名 → 變數後接非 ASCII 一律 ${var}(docs/pitfalls.md)。
 set -uo pipefail
 
 check() { # check <root> → 結果印 stdout;rc 0/1
     local root="$1" fails=0 gm ex n=0
+    # 標準 Linux 映像刻意不含 git,容器內的樹也是 git archive(無 .git)— 與 audit 其他 git 相關檢查同樣 SKIP 帶理由;
+    # 把關落在有 git 工作樹的 host 端 audit(2026-12-27 linux-step34b:20 行 git: command not found 假紅)。
+    if ! command -v git >/dev/null 2>&1 || ! git -C "$root" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+        echo "SKIP: external submodule 契約(非 git 工作樹或無 git — 容器 / archive 樹;host 端 audit 把關)"
+        return 0
+    fi
     gm="$root/.gitmodules"; ex="$root/vendor/EXTERNAL.txt"
     [ -f "$gm" ] || { echo "FAIL: 缺 ${gm}"; return 1; }
     [ -f "$ex" ] || { echo "FAIL: 缺 ${ex}(vendor/EXTERNAL.txt)"; return 1; }
@@ -66,6 +72,7 @@ check() { # check <root> → 結果印 stdout;rc 0/1
 
 selftest() { # 臨時 git repo:2 個假 gitlink(mode 160000,不需物件、零網路)
     local t pass=0 fail=0 out
+    if ! command -v git >/dev/null 2>&1; then echo "SKIP: submodule-lint selftest(無 git — 容器 / archive 樹)"; return 0; fi
     t="$(mktemp -d "${TMPDIR:-/tmp}/sublint.XXXXXX")"; trap 'rm -rf "$t"' RETURN
     git init -q "$t"; mkdir -p "$t/vendor/external"
     printf '[submodule "vendor/external/pdk-sky130"]\n\tpath = vendor/external/pdk-sky130\n\turl = ../eda-cad-builder-pdk-sky130\n[submodule "vendor/external/klayout"]\n\tpath = vendor/external/klayout\n\turl = ../eda-cad-builder-klayout\n' > "$t/.gitmodules"
