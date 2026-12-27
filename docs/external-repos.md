@@ -295,7 +295,7 @@ regression `e2e/orfs-ibex(-drc)` 追蹤。上游 26Q4 的 designs/sky130hd/ibex 
 
 | 項目 | 位置 |
 |---|---|
-| repo | <https://github.com/hiorgos/local-llm-server>(本機 clone `~/proj/local-llm-server`,branch `main`)|
+| repo | <https://github.com/ziyu4huang/local-llm-server>(public;本機 clone `~/proj/local-llm-server`,branch `main`)|
 | DSH 外掛 | repo 內 `plugin/`(`@local/llama-server` v0.2.0);profile 以 `link:` 指向該目錄,`llama_server` 工具 + `/llama-server` + 側邊欄「Local LLM Server」頁 |
 | daemon | launchd label **`local.llama-srvd`**(舊 `com.dsh.llama-srvd` 由 `bin/install.sh` 自動遷移);程式 `srvd/srvd.mjs`、CLI `~/.local/bin/llama-srvd` |
 | 設定 | `~/.config/llama-srvd/{server.conf,registry.toml}`(多模型註冊表:qwen4-gguf 啟用、glimmer-15-30b / bge-m3 停用)|
