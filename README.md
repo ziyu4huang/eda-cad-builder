@@ -164,6 +164,15 @@ yosys --version && nextpnr-ice40 --version && nextpnr-ecp5 --version \
 
 ## 測試 fixture(`tests/`)
 
+## 授權(License)
+
+自有程式碼(`builder/`、`tools/`、`patches/`、`tests/`、`docs/`、`.agents/`)= **Apache-2.0**,
+見 [LICENSE](LICENSE)。`vendor/src/*` 與 `vendor/external/*` 是上游來源樹,**各自沿用上游授權**
+(隨來源樹內的 LICENSE / COPYING);每個來源的授權與證據檔登記在
+[`vendor/LICENSES.tsv`](vendor/LICENSES.tsv)(人工確認;`tools/license-lint.sh` + audit 把關:
+新增 vendored 組件必補一列)。其中含 copyleft 工具(GPL / LGPL 的 yosys 工具鏈、OpenROAD、
+iverilog、ngspice 等)— 本 repo 是**建置腳本與來源 pin 的集合**,散布時以各上游授權為準。
+
 每個目錄對應 verify.sh 的 gate 群:`tests/serv/`(真設計基線)、`tests/pnr/`(asap7
 trimmed fixture + OpenROAD flow)、`tests/cocotb/`、`tests/formal/`、`tests/ecp5/`、
 `tests/ngspice/`、`tests/pyhdl/`、`tests/mcy/`。fixture 一律**離線可跑、隨 repo commit**;

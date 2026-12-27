@@ -67,6 +67,25 @@ for d in vendor/src/*/; do
 done
 [ $fails -eq 0 ] && echo "PASS: vendor/src 與 MANIFEST.txt 雙向一致($(grep -c . vendor/MANIFEST.txt) 個來源)"
 
+# 授權契約(R1,docs/repo-family-plan.md Step 2):每個 MANIFEST 來源在 vendor/LICENSES.tsv
+# 恰有一列人工確認過的授權(雙向、spdx 非空、evidence 檔存在或附註 upstream)、repo 根
+# LICENSE = Apache-2.0。tools/license-lint.sh --selftest = 本閘的對照測試(正控 1 + 負控 7)。
+# 輸出寫檔再判定(鐵 5)。
+lc_out="$(mktemp "${TMPDIR:-/tmp}/license-lint.XXXXXX")"
+set +e
+tools/license-lint.sh --selftest > "$lc_out" 2>&1; rc1=$?
+tools/license-lint.sh >> "$lc_out" 2>&1; rc2=$?
+set -e
+if [ "$rc1" -ne 0 ] || [ "$rc2" -ne 0 ]; then
+    cat "$lc_out"
+    echo "FAIL: 授權契約(selftest rc=${rc1} / lint rc=${rc2})"
+    fails=1
+else
+    grep -E '^license-lint selftest:|^PASS: 授權契約' "$lc_out" | sed 's/^/      /'
+    echo "PASS: 授權契約(license-lint L1–L4;vendor/LICENSES.tsv 人工確認;selftest 正控 1 + 負控 7)"
+fi
+rm -f "$lc_out"
+
 # tracked↔磁碟檔數一致(抓 gitignore-swallow:上游 .gitignore 規則把必需檔吞掉沒
 # add — Phase 5 numpy 就栽過 22 檔)。磁碟端 prune 巢狀上游 .git 殘留(vendor
 # fetch 遺留,git 不可能追蹤);不適用:sparse 樹、無 git 環境(Linux 容器,鐵則:

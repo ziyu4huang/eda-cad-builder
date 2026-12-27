@@ -82,6 +82,8 @@ tools/verify-gates.sh count|list|static|check|capture   # verify 閘登錄表(to
                                    # capture = 改了閘就重捕(verify 尾端斷言會擋未重捕)
 tools/coverage-gen.sh [--check]    # docs/coverage.md 覆蓋矩陣(段 × 閘 × suite × 題 × skill;audit 把關過期)
 tools/skill-lint.sh [--selftest]   # .agents/skills 契約:觸發時機 / 路徑存在 / 每條規則引證據(audit)
+tools/license-lint.sh [--selftest] # 授權契約:每個 MANIFEST 來源在 vendor/LICENSES.tsv 恰一列(人工確認)、
+                                   # evidence 檔存在、repo 根 LICENSE = Apache-2.0(audit;新增 vendored 組件必補列)
 tools/agentbench/ab.py check [--strict]  # AB5 私有題污染閘:預設只收「內容詞」(hidden module ≠ 檔名 stem、不在公開面、<3 pack);
                                    # 結構詞 / 慣用名(檔名 stem、testbench 類)不誤報;--strict = 舊行為全收;feedback 遮蔽仍用全集
 tools/vendor.sh                    # (網路機)抓來源 + 更新 MANIFEST;skip-existing,重跑安全
@@ -216,3 +218,4 @@ EXIT 標記 + `_builds/ledger.tsv`);要驗未 commit 的工作用 `LINUX_SRC_REF
 | [docs/agentbench-glm54-probe.md](docs/agentbench-glm54-probe.md) | GLM-5.4 探針報告(第一個 agent 能力分數 + runner 契約實測調參 + 回饋重試實測 §8:37 → 49/63 + 工具迴圈實測 §9:同 14 題 0/14,瓶頸 = 每步思考量)|
 | [docs/regression-baseline-*.md](docs/regression-baseline-darwin-arm64.md) | 兩平台回歸 baseline |
 | [vendor/MANIFEST.txt](vendor/MANIFEST.txt) | 所有 vendored 來源的 pin 記錄 |
+| [vendor/LICENSES.tsv](vendor/LICENSES.tsv) | 所有 vendored 來源的授權(人工確認;spdx + 證據檔;`tools/license-lint.sh` 把關)|
