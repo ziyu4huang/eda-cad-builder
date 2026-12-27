@@ -1446,6 +1446,26 @@ else
     bad "netgen LVS sky130A(見 $OW/lvs.out / lvs_prep.log / extract.log)"
 fi
 
+# ============ Phase 7b:external pdk-ihp 完整性(**integrity only**;tools/ihp-integrity.sh)============
+# 本 repo 尚無 IHP 消費者(沒有 IHP flow / builder)。主張只有一件事,與 eda-cad-builder-rust 的 G6 相同:
+# repo 內容與它自己宣告的 hash 一致 — I1 pdk.sha256 11/11、I2 samples/first-chip/expected.json files、I3 清單 11 列。
+# expected.json 是 RustEDA first-chip 整份(跨 ihp / sky130 兩個 PDK repo):sky130.design.json 隨 sibling
+# pdk-sky130 出貨,工具只在 sibling 以**同一 hash** pin 它時豁免(列名豁免,不是「不存在就算」)。
+# 第二個閘 = 同一工具的正控 + 負控 5 項(每個負控先斷言壞形存在、再斷言必紅且原因正確)。
+ihp_rd="$(mktemp -d "${TMPDIR:-/tmp}/ihp-integrity.XXXXXX")"
+if IHP_SIBLING_EXPECTED="$REPO_ROOT/vendor/external/pdk-sky130/rusteda-e7a6777d/samples/first-chip/expected.json" \
+       tools/ihp-integrity.sh > "${ihp_rd:?}/log-ihp-integrity.txt" 2>&1; then
+    ok "pdk-ihp 完整性(integrity only):pdk.sha256 11/11 + expected.json files + 清單 11 列(本 repo 尚無 IHP 消費者)"
+else
+    bad "pdk-ihp 完整性(integrity only)— 見 ${ihp_rd}/log-ihp-integrity.txt"
+fi
+if IHP_SIBLING_EXPECTED="$REPO_ROOT/vendor/external/pdk-sky130/rusteda-e7a6777d/samples/first-chip/expected.json" \
+       tools/ihp-integrity.sh --selftest > "${ihp_rd:?}/log-ihp-integrity-negctl.txt" 2>&1; then
+    ok "pdk-ihp 完整性負控 5 項全紅(PDK 檔 / sample 竄改 / 清單縮水 / sample 移除 / sibling hash 不符)"
+else
+    bad "pdk-ihp 完整性負控未全紅 — 見 ${ihp_rd}/log-ihp-integrity-negctl.txt"
+fi
+
 # ============ Phase 9:I2C master IP(手寫 RTL 與 XLS/DSLX 兩個前端;契約 = tests/i2c/README.md)============
 # 快閘:sim(iverilog / Verilator / cocotb)+ 模擬負控 + 形式性質 + 形式負控 + sv≡xls 等價證明
 # + 等價負控。GDS 簽核(flow / DRC / LVS / WNS)每個變體 3–5 min,走 regression e2e/i2c-{sv,xls}-gds。

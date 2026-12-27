@@ -129,12 +129,14 @@ seq	line	area	comps	kind	platform	desc	negctl
 128	1416	Phase 7:ORFS 相容層 + sky130(KLayout / GDS / DRC / LVS)	orfs,pdk-sky130,klayout,openroad,yosys,magic,netgen	orfs	-	klayout.db 讀回 ORFS GDS(top=gcd cells=76 layers=39)	-
 129	1426	Phase 7:ORFS 相容層 + sky130(KLayout / GDS / DRC / LVS)	orfs,pdk-sky130,klayout,openroad,yosys,magic,netgen	orfs	-	Magic DRC(sky130A):ORFS routed GDS 零違規	absent
 130	1444	Phase 7:ORFS 相容層 + sky130(KLayout / GDS / DRC / LVS)	orfs,pdk-sky130,klayout,openroad,yosys,magic,netgen	orfs	-	netgen LVS(sky130A):ORFS 版圖萃取 vs gate 網表 — Netlists match uniquely	absent
-131	1457	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C sv:lint -Wall + iverilog TB + Verilator TB + cocotb T1-T12(PASS checks=139751)	-
-132	1462	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C sv:模擬負控 4 項全紅(ACK 極性 / 無 STOP / 半 tLOW / SDA 毛刺 × iverilog + cocotb)	self
-133	1467	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C sv:形式性質 P1-P8 sby k-induction 證明(10 asserts)	-
-134	1472	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C sv:形式負控 4 項全紅(SDA 毛刺 / 無 2-cycle 低相位下限 / SCL 卡住 / DIVIDER 可寫)	self
-135	1477	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C xls:DSLX spec → XLS → Verilog → 同一套 lint/iverilog/Verilator/cocotb 綠(PASS checks=139751)	-
-136	1482	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C xls:DSLX 規格注入 4 項故障全紅 × iverilog + cocotb	-
-137	1487	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C xls:同一組形式性質在 XLS 產生的 kernel 上證明	-
-138	1494	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C sv ≡ xls:手寫 kernel 與 XLS kernel 對所有狀態/輸入等價(sby k-induction)	-
-139	1502	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C 等價負控:DSLX 規格改一個 ACK 極性即 NOT PROVEN(miter 反例)	self
+131	1458	Phase 7b:external pdk-ihp 完整性(**integrity only**;tools/ihp-integrity.sh)	orfs,pdk-sky130,klayout,openroad,yosys,magic,netgen	orfs	-	pdk-ihp 完整性(integrity only):pdk.sha256 11/11 + expected.json files + 清單 11 列(本 repo 尚無 IHP 消費者)	-
+132	1464	Phase 7b:external pdk-ihp 完整性(**integrity only**;tools/ihp-integrity.sh)	orfs,pdk-sky130,klayout,openroad,yosys,magic,netgen	orfs	-	pdk-ihp 完整性負控 5 項全紅(PDK 檔 / sample 竄改 / 清單縮水 / sample 移除 / sibling hash 不符)	self
+133	1477	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C sv:lint -Wall + iverilog TB + Verilator TB + cocotb T1-T12(PASS checks=139751)	-
+134	1482	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C sv:模擬負控 4 項全紅(ACK 極性 / 無 STOP / 半 tLOW / SDA 毛刺 × iverilog + cocotb)	self
+135	1487	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C sv:形式性質 P1-P8 sby k-induction 證明(10 asserts)	-
+136	1492	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C sv:形式負控 4 項全紅(SDA 毛刺 / 無 2-cycle 低相位下限 / SCL 卡住 / DIVIDER 可寫)	self
+137	1497	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C xls:DSLX spec → XLS → Verilog → 同一套 lint/iverilog/Verilator/cocotb 綠(PASS checks=139751)	-
+138	1502	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C xls:DSLX 規格注入 4 項故障全紅 × iverilog + cocotb	-
+139	1507	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C xls:同一組形式性質在 XLS 產生的 kernel 上證明	-
+140	1514	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C sv ≡ xls:手寫 kernel 與 XLS kernel 對所有狀態/輸入等價(sby k-induction)	-
+141	1522	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C 等價負控:DSLX 規格改一個 ACK 極性即 NOT PROVEN(miter 反例)	self

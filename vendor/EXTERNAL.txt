@@ -6,14 +6,17 @@
 #   ✅ pdk-sky130  → vendor/external/pdk-sky130(PDK 資料;與 eda-cad-builder-rust 共用,
 #                    後者只讀 rusteda-e7a6777d/;契約 = docs/external-repos.md §0b)
 #   ✅ klayout     → vendor/external/klayout(預建 wheel)
+#   ✅ pdk-ihp     → vendor/external/pdk-ihp(PDK 資料;與 rust 共用;本 repo 今天只有完整性閘、無消費者;
+#                    manifest = pdk.sha256)
 #   ✅ cvdp-heavy  → vendor/external/cvdp-heavy(CVDP heavy context git bundle,只給
 #                    tools/make_cvdp_agentic_taskpack.sh 重生 / --check 用;分片見該 repo 的 SOURCE.md)
 # 命名:external repo = eda-cad-builder-<kind>-<name>,core 路徑 = vendor/external/<kind>-<name>。
 # 未來新增 external(pdk-ihp / pdk-nangate45 / toolchain-riscv)比照,直接開 submodule。
 #
-# 欄位:<name>  <url>  <commit>   (url = GitHub 絕對位址,供人與 tools/fetch-external.sh 舊 mirror 模式;
-#                                .gitmodules 一律寫相對 URL)
+# 欄位:<name>  <url>  <commit>  [<manifest>]   (url = GitHub 絕對位址,供人與 tools/fetch-external.sh 舊 mirror 模式;
+#                                .gitmodules 一律寫相對 URL;<manifest> = [<base-dir>:]sha256 清單檔名,預設 MANIFEST.sha256;清單內路徑相對於 base-dir)
 # 契約與切分規則:docs/external-repos.md
 pdk-sky130  https://github.com/ziyu4huang/eda-cad-builder-pdk-sky130  2d032c6d80adf7e2cfd3ef9597776932cd3e0a9c
+pdk-ihp     https://github.com/ziyu4huang/eda-cad-builder-pdk-ihp     ee93cb1347ab15e85f068cf3586a2f4fd4c3e863  pdk:pdk.sha256
 klayout     https://github.com/ziyu4huang/eda-cad-builder-klayout     8a26432f30da9894d6933881299a0d50ac9864f7
 cvdp-heavy  https://github.com/ziyu4huang/eda-cad-builder-bench-cvdp-heavy  655da941db911a9e3fb964a25e31f2d1283ae56e

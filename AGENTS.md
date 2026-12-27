@@ -60,7 +60,7 @@ tools/build.sh                     # 全量離線建置 → output/stage
 #                                   # marker 不全或 FORCE=1 的全量跑 = 冷建:非 eda-run.sh / ALLOW_COLD=1 / 容器 PHASES 一律拒(L0063)
 tools/cold-build.sh               # 冷建置量測:只清組件建置目錄 + _libs + stage(不清 _builds 的 ledger / log)→ 印 COLD_WALL_SECS
 tools/skip-marker-selftest.sh    # 「已建即跳過」marker 的正控 / 負控 / 守衛對照(10 項,~15s;每個控制先斷言壞例存在)
-tools/verify.sh                    # 煙囪驗證(全綠 = 建置可信;閘數 = tools/verify-gates.sh count,現 139)
+tools/verify.sh                    # 煙囪驗證(全綠 = 建置可信;閘數 = tools/verify-gates.sh count,現 141)
 tools/xls2gds.sh                   # MVP:XLS DSLX spec → GDS 全鏈(mac16)
 tools/regression.sh                # 上游回歸 → docs/regression-baseline-<os>-<arch>.md(自動重產)
                                    # SUITES='<glob>' 可選擇性執行(前置鏈自動帶入;未選記 NOTRUN;
@@ -83,6 +83,8 @@ tools/verify-gates.sh count|list|static|check|capture   # verify 閘登錄表(to
                                    # static(audit)= 每個 ok/run 呼叫點都在表;check = 跑 verify 動態比對;
                                    # capture = 改了閘就重捕(verify 尾端斷言會擋未重捕)
                                    # platform-rows = 本平台在每個平台條件閘站點都有變體列(audit;L0098)
+tools/ihp-integrity.sh [--selftest] # external pdk-ihp 完整性(**integrity only**;本 repo 尚無 IHP 消費者):pdk.sha256 11/11 +
+                                   # expected.json files + 清單 11 列;--selftest 正控 1 + 負控 5(verify 兩閘呼叫)
 tools/container-sh.sh <script.sh> # 在標準離線容器內執行腳本檔(stdin;--network none)— ad-hoc 容器指令的唯一寫法,
                                    # 不要在工具呼叫裡手寫 docker run … bash -c "…"(巢狀引號必炸,L0100)
 tools/coverage-gen.sh [--check]    # docs/coverage.md 覆蓋矩陣(段 × 閘 × suite × 題 × skill;audit 把關過期)
@@ -193,7 +195,7 @@ EXIT 標記 + `_builds/ledger.tsv`);要驗未 commit 的工作用 `LINUX_SRC_REF
 (順序因 awk 實作而異 → `sort` 定序);寫完在 Linux 容器跑一次 `tools/audit-offline.sh`(2026-12-27 兩個檢查只在容器紅)。
 
 0–3 可用 `tools/baseline.sh local` 一鍵跑完(0 = L1 proven 儀器層,紅則 exit 4 不跑下層)並自動對 commit 版 baseline 做 suite diff:
-1. `tools/verify.sh` 全綠(兩平台;閘數以 `tools/verify-gates.sh count` 為單一真相,現為 139)。
+1. `tools/verify.sh` 全綠(兩平台;閘數以 `tools/verify-gates.sh count` 為單一真相,現為 141)。
 2. `tools/regression.sh` 兩平台 0 FAIL(重跑與 baseline 一致;速度數字僅供相對對照)。
    baseline doc(`docs/regression-baseline-<os>-<arch>.md`)隨改動一起 commit — doc git 欄
    記當時 commit,`tools/baseline.sh report` 可查新鮮度。

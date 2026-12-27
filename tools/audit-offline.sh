@@ -247,8 +247,10 @@ rm -f "$sm_out"
 # (mirror 是 gitignored 的本地實體,離線機以 tar/bundle 搬入;缺漏時消費組件
 #  [pdk-sky130/klayout] 不在建置閉包 — builder 對缺失直接 die,這裡只記 SKIP)
 ext_total=0; ext_skip=0; ext_check=0
-while read -r name url commit; do
+while read -r name url commit manifest; do   # 第 4 欄 = manifest 檔名(預設 MANIFEST.sha256;pdk-ihp = pdk.sha256)
     case "$name" in ''|\#*) continue ;; esac
+    # <manifest> = [<base-dir>:]<manifest 檔名>;清單內路徑相對於 base-dir(pdk-ihp 的 pdk.sha256 列的是 pdk/ 下的路徑 → pdk:pdk.sha256)
+    manifest="${manifest:-MANIFEST.sha256}"; mbase="${manifest%%:*}"; [ "$mbase" = "$manifest" ] && mbase=.
     ext_total=$((ext_total+1))
     d="vendor/external/$name"
     if [ ! -d "$d" ]; then
@@ -256,7 +258,7 @@ while read -r name url commit; do
         ext_skip=$((ext_skip+1))
         continue
     fi
-    if [ -f "$d/.git" ] && [ ! -e "$d/MANIFEST.sha256" ] && ! git -C "$d" rev-parse HEAD >/dev/null 2>&1; then
+    if [ -f "$d/.git" ] && [ ! -e "$d/$manifest" ] && ! git -C "$d" rev-parse HEAD >/dev/null 2>&1; then
         echo "SKIP: external $name submodule 未初始化(pin $url @ ${commit:0:9})— git submodule update --init $d"
         ext_skip=$((ext_skip+1))
         continue
@@ -265,7 +267,7 @@ while read -r name url commit; do
     # 判 — `git -C <空目錄>` 會往上找到外層 repo,回傳的是工作樹自己的 HEAD,拿去比 pin
     # 必不等 → 報成「mirror ≠ pin,請更新 pin」的錯誤紅字(照做會把 pin 改壞)。
     # 判據 = 該目錄自己的 toplevel(無 tar 形態的 MANIFEST.sha256 時)
-    if [ ! -f "$d/MANIFEST.sha256" ]; then
+    if [ ! -f "$d/$manifest" ]; then
         top=$(git -C "$d" rev-parse --show-toplevel 2>/dev/null || true)
         if [ -z "$top" ] || [ "$(cd "$d" && pwd -P)" != "$(cd "$top" 2>/dev/null && pwd -P)" ]; then
             echo "SKIP: external $name submodule 未初始化(pin $url @ ${commit:0:9})— git submodule update --init $d"
@@ -281,10 +283,10 @@ while read -r name url commit; do
             continue
         fi
     fi
-    if [ -f "$d/MANIFEST.sha256" ]; then
-        (cd "$d" && shasum -a 256 -c --quiet MANIFEST.sha256 >/dev/null 2>&1) \
-            || (cd "$d" && shasum -a 256 -c MANIFEST.sha256 >/dev/null 2>&1) \
-            || { echo "FAIL: external $name 的 MANIFEST.sha256 驗證失敗"; fails=1; continue; }
+    if [ -f "$d/$manifest" ]; then
+        (cd "$d/$mbase" && shasum -a 256 -c --quiet "${manifest#*:}" >/dev/null 2>&1) \
+            || (cd "$d/$mbase" && shasum -a 256 -c "${manifest#*:}" >/dev/null 2>&1) \
+            || { echo "FAIL: external $name 的 ${manifest} 驗證失敗(base = $mbase)"; fails=1; continue; }
     fi
     ext_check=$((ext_check+1))
 done < vendor/EXTERNAL.txt
