@@ -6,7 +6,12 @@
 
 ## 0. 執行中工作
 
-**無。** 本檔寫入時 `tools/eda-resume.sh` = idle。接手第一件事仍是跑 `tools/eda-resume.sh`。
+**repo-family plan Step 3+4 驗證中(2026-12-27,lead session;計畫 = [repo-family-plan.md](repo-family-plan.md) §3 / §7)**:
+commit `bd58cb545`(本地,**未 push**)— relative submodule URLs、`sky130 → pdk-sky130` 更名、pin bump、
+`tools/submodule-lint.sh`。啟動 `tools/eda-run.sh baseline-local tools/baseline.sh local`(darwin,~20–40 分),
+綠後續跑 `tools/eda-run.sh linux-step34 env BUILD_NPROC=9 tools/baseline.sh linux`(HEAD 版,~1.5 小時;
+verify-volume 完成前**不改工作樹**)。兩平台綠 → commit 兩份 baseline doc → push。log / EXIT 看
+`_builds/baseline-local-*.log`、`_builds/linux-step34-*.log`;狀態以 ledger 為準。
 
 **SDL5 續跑中**:配額 429(全部 agent 同時死;配額視窗耗盡,不是傳輸;w7 14:53–15:54 才連派 12 題全交付)已六次停派:16:02、21:55、04:21、23:26、14:12(各殺 3 個)、**22:30**(a2 期間,殺 2);
 每次停派後等 ≥ 3h 再派 1 題探針(19:17 → 4.5 分落檔;01:38 → 70 秒落檔;19:03 → 7.5 分落檔;**09:18 → 2 分 46 秒落檔;**17:43 → 7 分落 DONE**;22:30 停派 → ≥ 01:30 探針)→ 續派(並發 ≤ 3,**槽位一空即補派**)。主 session 自己在 12-25 05:28 的續跑輪也空轉(模型呼叫無產出,09:16 才恢復)— 探針失敗就再等,不要連燒。
