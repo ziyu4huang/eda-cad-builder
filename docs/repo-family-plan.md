@@ -4,7 +4,7 @@ Snapshot of the six GitHub repos under `ziyu4huang`, their relations, review fin
 and the ordered plan to fix them. Source of truth for pins = `git submodule status`
 in each core; this doc only records the decision.
 
-**Status: plan reviewed (rev 3.1), not executed.** Owner decisions: own code = Apache-2.0;
+**Status: executing (owner "go" 2026-12-27) — Steps 0–2 done, see §7.** Owner decisions: own code = Apache-2.0;
 pdk-ihp wired into core now (Step 5); Step 6 = option 6a (sparse checkout, worktree only);
 R14 relaxed — shared-PDK pins must match in **data content**, README-only drift is allowed
 and recorded (§1b rule 3 amended).
@@ -194,6 +194,25 @@ Spec handed over; this session verifies read-only afterwards.
 
 ### Step 10 — discoverability
 - Topics on all six; core homepage = family table anchor.
+
+## 7. Execution log (what actually happened; pins here supersede §1)
+
+| Step | Repo | Commit | Evidence / notes |
+|---|---|---|---|
+| 0 | core | — | rust session idle (turn/end 12:19:11); `eda-resume.sh` idle; retro: nothing to intake; audit rc=0. **R12**: real count = 139 on both platforms (darwin `baseline-local-i2c2`, linux `linux-cold` verify 139/0 — its rc=1 was only the stale-registry assertion). Fixed by deriving the count in `tools/coverage-gen.sh` + AGENTS 130→139 |
+| 1 | core | `a67cd1ffc` i2c Phase 9 WIP · `a0af159f9` benchmark-collect plan · `a66e41b1f` family plan + R12 | pushed, ahead 0 |
+| 2 | core | `ca24e9122` | `LICENSE` Apache-2.0; `vendor/LICENSES.tsv` 104/104 (spdx + evidence file, from each tree's own text); `tools/license-lint.sh` L1–L4 with selftest 8/8 (1 positive + 7 negative); wired into audit |
+| 2 | pdk-sky130 | `2d032c6` | LICENSE Apache-2.0 + ORFS platform BSD-3 note (README-only + LICENSE; `tarballs/` untouched) |
+| 2 | pdk-ihp | `ee93cb1` | LICENSE Apache-2.0 + README license section |
+| 2 | klayout | `8a26432` | LICENSE = the GPL-3.0 text bundled in the wheels (verbatim) |
+| 2 | bench-cvdp-heavy | `655da94` | LICENSE = upstream notices (no license claimed by the repo); README row rehashed in `MANIFEST.sha256` |
+| 2 | rust | — | **hand-off**: `LICENSE` (same Apache-2.0 text) + `LICENSES.tsv` + lint gate are for the rust session (its tree) |
+
+Consequences for the next steps: Step 3+4 pins pdk-sky130 at **`2d032c6`** (not `94018d0`) and
+also bumps the gitlinks of klayout (`8a26432`) and cvdp-heavy (`655da94`), which until then
+sit one README/LICENSE commit behind their repos; Step 5a pins pdk-ihp at **`ee93cb1`**.
+Rust keeps `94018d0` / `a85b00b` — each differs from core's pin by LICENSE/README only
+(relaxed rule 3).
 
 ## 4. Out of scope / debt
 
