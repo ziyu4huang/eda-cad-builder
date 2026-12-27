@@ -1,6 +1,6 @@
 # Iteration 1 retro + iteration 2 development plan (repo family `eda-cad-builder-*`)
 
-> Date 2026-12-27 · author: lead session · status: **plan written, not executed** (owner review first).
+> Date 2026-12-27 · author: lead session · status: **Blocks A and B executed 2026-12-27/28 (see §C); C–F pending** (owner said go on A + B).
 > Scope of iteration 1 = [repo-family-plan.md](repo-family-plan.md) Steps 0–4 (§7 has the execution log).
 > Evidence for every number below is a `_builds/` log, a commit, or a ledger row named next to it.
 
@@ -139,3 +139,25 @@ license table for cvdp-heavy.
 5. `open = 0` in `docs/lessons.tsv`; L0100/L0101 either landed (tool) or re-scoped with a reason.
 6. **Zero recurrence** of F1 (a verdict line and an exit code disagreeing) and F4 (nested-quoting
    tool-call failure) — both are now machine-checkable or entry-point-enforced.
+
+## Part C — execution log (what actually happened)
+
+| Item | Result | Evidence |
+|---|---|---|
+| A1 | done — `VERIFY: RED (rc=N) — <reason>` via EXIT trap; negative control fired (registry one row short → red line beside `139 pass`) | `4c3758aea`, `/tmp` log quoted in commit message |
+| A2 | done — `baseline.sh linux-audit`; **49 s** real; negative control: the F2 commit's own tree audited in the container → red for exactly the two F2 reasons | `4c3758aea`, `0da2fd43f`, `025a1063d` |
+| A3 | done — 62 progress lines (darwin), 64 (Linux); wait-tool idle now ≤ the longest single suite | `4c3758aea`, baseline logs |
+| A4 | done — both baseline docs regenerated at `3e0ec85b3` (linux doc in the following commit) | `tools/baseline.sh report` |
+| A5 | done — `tools/container-sh.sh` 4/4; used for the Linux capture, the old-tree audit and file extraction | `4c3758aea` |
+| A6 | done — `platform-rows` in capture + audit; controls on the real pre-merge registry; caught 2 wiring bugs (dropped arg, stale site table) | `4c3758aea` |
+| B 5a | done — pdk-ihp wired; `ihp-integrity.sh` (1 positive + 5 negative controls); audit pins 4/4; registry 141 both platforms | `1fff0cb26`, `3d68ea1f5`, `025a1063d` |
+| B 5b | done — pdk-ihp README: two consumers, pin table, relaxed rule, `expected.json` sibling note | pdk-ihp `d16ebbd` |
+| B 5c | done — core re-pinned `d16ebbd`; rust stays `a85b00b` | `94755bec3` |
+
+Findings on the way (all caught by the new tooling, none escaped): `expected.json` is RustEDA's whole
+first-chip file and declares `sky130.design.json`, which ships in pdk-sky130 — handled as a checked
+exemption; my `<base-dir>:<manifest>` audit column took three attempts to get right (existence test,
+then path relative to base) and `linux-audit` was what exposed each one in ~1 minute instead of 50.
+Deviations from the plan: the Linux baselines ran with `LINUX_SRC_REF=WORKTREE` because other sessions
+keep uncommitted work in this tree (verify-volume's in-flight check would otherwise be red for
+reasons that are not mine).

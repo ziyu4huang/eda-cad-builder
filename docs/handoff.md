@@ -11,12 +11,12 @@ relative submodule URLs、`sky130 → pdk-sky130` 更名、pin bump(pdk-sky130 `
 `docs/external-repos.md` §0b(家族規範)、`tools/submodule-lint.sh`。兩平台 GREEN:darwin `baseline-local` 139/0 · 66/0/2 SKIP;
 Linux `linux-step34c` 139/0 · 68/0/0 + 容器 audit rc=0。途中修掉兩個**既有**的 Linux 假紅:登錄表缺 Linux 變體列
 (L0098;12-24 的「138 列」就是它)、coverage-gen 的 awk 走訪順序 + lint 假設容器有 git(L0099)。
-**iteration 2 執行中(2026-12-27 晚,lead;Block A + B 已 commit 至 `025a1063d`,未 push)**:A1 verify 判決行、A2 `baseline.sh linux-audit`
-(實測 49 秒;對 F2 commit 的樹必紅)、A3 regression 進度行、A5 `tools/container-sh.sh`、A6 `platform-rows`;Step 5a/5b/5c pdk-ihp
-(submodule `d16ebbd`、2 閘 + 負控 5、登錄表 142 列 = 140 + darwin + linux)。**執行中**:`tools/eda-run.sh baseline-local2 tools/baseline.sh local`
-→ 綠後 `tools/eda-run.sh linux-step5 env BUILD_NPROC=9 LINUX_SRC_REF=WORKTREE tools/baseline.sh linux`(其他 session 在本樹有未 commit
-的 dsh-plugins 工作 → 必須 WORKTREE,否則 verify-volume 的 in-flight 檢查會紅)。兩平台綠 → commit 兩份 doc → push → 把
-L0100 / L0101 改 landed。完整計畫 = [iteration2-plan.md](iteration2-plan.md)。接手第一件事仍是跑 `tools/eda-resume.sh`。
+**iteration 2 Block A + B 已完成並 push(2026-12-28 01:30,lead;計畫 / 執行 log = [iteration2-plan.md](iteration2-plan.md))**:
+A1 verify 判決行 · A2 `tools/baseline.sh linux-audit`(≈ 1 分;對 F2 commit 必紅)· A3 regression 進度行 · A5 `tools/container-sh.sh` ·
+A6 `verify-gates.sh platform-rows` · A4 兩平台 doc 在 `3e0ec85b3`/本 commit fresh。Step 5:pdk-ihp submodule `d16ebbd`、
+`tools/ihp-integrity.sh`(2 閘 + 負控 5)、pdk-ihp README consumers 表、登錄表 142 列。兩平台 GREEN:darwin verify 141/0 · 66/0/2 SKIP;
+Linux verify 141/0 · 68/0/0 · 容器 audit 全綠。**未做**:C rust 交接簡報、D 命名債(klayout kind 前綴待 owner 裁決)、E CI、F Steps 7/9/10。
+本樹同時有其他 session 的未 commit 工作(dsh-plugins/*、tb/、*.out)— 不屬於本工作,未動。接手第一件事仍是跑 `tools/eda-resume.sh`。
 
 **SDL5 續跑中**:配額 429(全部 agent 同時死;配額視窗耗盡,不是傳輸;w7 14:53–15:54 才連派 12 題全交付)已六次停派:16:02、21:55、04:21、23:26、14:12(各殺 3 個)、**22:30**(a2 期間,殺 2);
 每次停派後等 ≥ 3h 再派 1 題探針(19:17 → 4.5 分落檔;01:38 → 70 秒落檔;19:03 → 7.5 分落檔;**09:18 → 2 分 46 秒落檔;**17:43 → 7 分落 DONE**;22:30 停派 → ≥ 01:30 探針)→ 續派(並發 ≤ 3,**槽位一空即補派**)。主 session 自己在 12-25 05:28 的續跑輪也空轉(模型呼叫無產出,09:16 才恢復)— 探針失敗就再等,不要連燒。

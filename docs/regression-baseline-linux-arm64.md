@@ -1,11 +1,11 @@
 # Regression Baseline
 
 - 日期: 2026-12-27
-- git: 7b94d50fd
+- git: 3e0ec85b3
 - 平台: linux-arm64
 - 硬體: Apple M5 Max (docker host) × 18 cores
 - 平行度: 8
-- 總耗時: 2532s(速度基線;times 隨硬體/負載浮動,FAIL/PASS 才是判準)
+- 總耗時: 3513s(速度基線;times 隨硬體/負載浮動,FAIL/PASS 才是判準)
 
 ## 版本
 ```
@@ -23,17 +23,17 @@ Python 3.12.16
 
 ```
 PASS      0s e2e/ecp5
-PASS    148s e2e/i2c-sv-gds
-PASS    149s e2e/i2c-xls-gds
+PASS    202s e2e/i2c-sv-gds
+PASS    206s e2e/i2c-xls-gds
 PASS      1s e2e/ice40
-PASS   1790s e2e/orfs-ibex
+PASS   2490s e2e/orfs-ibex
 PASS      1s e2e/orfs-ibex-drc
 PASS      2s e2e/serv-ecp5
 PASS     47s e2e/serv-pnr
 PASS      0s eqy/plugin-tests
-PASS      0s icebox/tools
+PASS      1s icebox/tools
 PASS      0s mcy/counter-sim
-PASS      1s pyhdl/amaranth
+PASS      0s pyhdl/amaranth
 PASS      0s pyhdl/migen
 PASS      0s python/compileall
 PASS      solver/bitwuzla(smt2 sat+unsat battery)
@@ -47,49 +47,49 @@ PASS      0s sby/bmc-yices
 PASS      0s sby/bmc-z3
 PASS      0s sby/prove-yices
 PASS      0s sby/serv_alu-yices
-PASS    102s sby/upstream-tests
+PASS    115s sby/upstream-tests
 PASS      0s xls/gds
 PASS      0s xls/hls
-PASS      4s xls/synth-pnr
+PASS      7s xls/synth-pnr
 PASS      0s yosys/aiger
 PASS      1s yosys/alumacc
 PASS      0s yosys/arch
-PASS     33s yosys/arith_tree
-PASS      7s yosys/asicworld
+PASS     40s yosys/arith_tree
+PASS      9s yosys/asicworld
 PASS      0s yosys/blif
 PASS      3s yosys/bram
-PASS      0s yosys/bugpoint
+PASS      1s yosys/bugpoint
 PASS      0s yosys/check_mem
-PASS     10s yosys/cxxrtl
+PASS     12s yosys/cxxrtl
 PASS      2s yosys/fmt
-PASS     16s yosys/fsm
+PASS     51s yosys/fsm
 PASS      3s yosys/hana
 PASS      1s yosys/liberty
 PASS      0s yosys/memfile
-PASS     25s yosys/memlib
-PASS      4s yosys/memories
-PASS      3s yosys/opt
-PASS     13s yosys/opt_share
-PASS      0s yosys/peepopt
+PASS     32s yosys/memlib
+PASS      5s yosys/memories
+PASS      5s yosys/opt
+PASS      3s yosys/opt_share
+PASS      1s yosys/peepopt
 PASS      0s yosys/proc
-PASS      2s yosys/realmath
+PASS      1s yosys/realmath
 PASS      0s yosys/rpc
-PASS      0s yosys/rtlil
-PASS      2s yosys/sat
+PASS      1s yosys/rtlil
+PASS      3s yosys/sat
 PASS      0s yosys/sdc
 PASS      0s yosys/select
 PASS      1s yosys/share
 PASS      0s yosys/sim
-PASS     16s yosys/simple
-PASS     43s yosys/simple_abc9
+PASS     20s yosys/simple
+PASS    112s yosys/simple_abc9
 PASS      0s yosys/svinterfaces
 PASS      0s yosys/svtypes
-PASS     52s yosys/symfpu
-PASS      7s yosys/techmap
-PASS     12s yosys/various
-PASS      9s yosys/verilog
+PASS     68s yosys/symfpu
+PASS      8s yosys/techmap
+PASS     16s yosys/various
+PASS     13s yosys/verilog
 PASS      0s yosys/write_verilog
-PASS     20s yosys/xprop
+PASS     27s yosys/xprop
 ```
 
 ## 說明
