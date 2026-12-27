@@ -24,7 +24,7 @@
 |---|---|---|---|
 | [eda-cad-builder-pdk-sky130](https://github.com/ziyu4huang/eda-cad-builder-pdk-sky130) | sky130 HD 家族(volare `sky130-c6d73a35`,2025-08-09):common、fd_pr、fd_pr_reram、fd_io、fd_sc_hd、fd_sc_hvl、sram_macros、ml_xx_hd + **ORFS sky130hd platform**(`tarballs/orfs-platform-sky130hd.tar.gz`,26Q4;upstream 的懸空 symlink `rcx_patterns.rules→sky130hs` 以實體檔取代)。另有 `rusteda-e7a6777d/`(只給 rust core)| 391 MB(11 個分片)| `vendor/external/pdk-sky130` → `2d032c6d80ad` |
 | [eda-cad-builder-klayout](https://github.com/ziyu4huang/eda-cad-builder-klayout) | KLayout 0.30.14 cp312 wheel × 4 平台 + `install.sh` | 91 MB | `vendor/external/klayout` → `8a26432f30da` |
-| [eda-cad-builder-pdk-ihp](https://github.com/ziyu4huang/eda-cad-builder-pdk-ihp) | IHP SG13G2 11 檔 fixture(`pdk/`,open PDK `cc9afba5`)+ first-chip sample(`samples/first-chip/`);manifest = `pdk.sha256`(路徑相對於 `pdk/` → `EXTERNAL.txt` 寫 `pdk:pdk.sha256`);與 rust 共用 | 小 | `vendor/external/pdk-ihp` → `ee93cb1347ab` |
+| [eda-cad-builder-pdk-ihp](https://github.com/ziyu4huang/eda-cad-builder-pdk-ihp) | IHP SG13G2 11 檔 fixture(`pdk/`,open PDK `cc9afba5`)+ first-chip sample(`samples/first-chip/`);manifest = `pdk.sha256`(路徑相對於 `pdk/` → `EXTERNAL.txt` 寫 `pdk:pdk.sha256`);與 rust 共用 | 小 | `vendor/external/pdk-ihp` → `d16ebbd81bc8` |
 | [eda-cad-builder-bench-cvdp-heavy](https://github.com/ziyu4huang/eda-cad-builder-bench-cvdp-heavy) | CVDP v1.1.0 heavy 分集的 context git bundle × 35(上游目錄名 / 檔名原樣;只有 `tools/make_cvdp_agentic_taskpack.sh` 重生 / `--check` 時讀,跑題不需要)。learn_fpga(114 MB)超 GitHub 單檔上限 → 切 `.part-00/01`(**不用 LFS**:LFS 客戶端要另裝、物件要連網,破壞離線搬入)| 297 MB | `vendor/external/cvdp-heavy` → `655da941db91` |
 
 > 上表的 pin 只是**文件**;單一真相 = `git submodule status` 與 `vendor/EXTERNAL.txt`。
