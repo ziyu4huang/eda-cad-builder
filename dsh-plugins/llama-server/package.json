@@ -1,0 +1,46 @@
+{
+  "name": "@local/llama-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The local llama-server backend (llama-srvd) as a managed DSH LLM route: a launchd-supervised llama-server that loads on demand, releases its memory when idle, and is controlled from the DSH sidebar (live state, RAM, tok/s, load/stop, keep-loaded, idle timeout, reload) by the agent tool llama_server, and by the macOS menu bar app llama-bar. Ships the fair A/B benchmark and gate loop (bench/bench.mjs) that promotes a flag set only when it beats the ledgered baseline without regressing speed, cache reuse, quality or repetition.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "bench",
+    "bin",
+    "bar",
+    "config",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.5"
+  },
+  "scripts": {
+    "check": "node --check index.js && node --check client.js && node --check lib/srvd.mjs && node --check lib/conf.mjs && node --check bench/bench.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  }
+}
