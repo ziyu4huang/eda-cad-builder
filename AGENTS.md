@@ -146,6 +146,9 @@ EXIT 標記 + `_builds/ledger.tsv`);要驗未 commit 的工作用 `LINUX_SRC_REF
 4. 計數會變 — README/AGENTS 的「N 項」表述跟著更新。
    **改完跑 `tools/verify-gates.sh capture` 重捕登錄表**(~5 分):verify.sh 尾端斷言「閘數 ≠ 登錄表列數」
    會把未重捕的改動擋成紅燈;audit 的 `static` 另擋「加了 ok/run 呼叫點卻沒重捕」。
+   **兩平台各捕一次,再 `tools/verify-gates.sh merge <另一平台的 tsv>`**:平台條件閘(`PLATFORM_SITES`)
+   每平台一列;只捕 darwin 會讓 Linux verify 印「139 pass」卻 EXIT=1(閘數 ≠ 本平台列數,2026-12-24 / 12-27 兩次)。
+   `count` = 本平台實際計數的列(不是全表列數)。
 5. run dir / log 路徑一律顯式加 `/`(`"${rd:?}/log-….txt"`);新 gate 加完**兩平台各跑一次
    全量 verify**(單一指令層測試涵蓋不到 gate 的接管)。
 

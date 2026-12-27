@@ -79,6 +79,7 @@ seq	line	area	comps	kind	platform	desc	negctl
 78	767	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	ngspice-sky130 verifier:starter 空網表拒收(結構閘/模擬面 FAIL)	self
 79	786	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	ngspice-sky130 verifier:官方結構閘(理想元件不在允許清單)拒收 → validity	self
 80	800	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	darwin	task.yaml 平台閘:非支援平台 SKIP(rc 3、不計分);--allow-platform 強制評分 → 正控 FAIL(限定仍成立)	-
+80	805	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	linux	task.yaml 平台閘:支援平台照常評分(平台限定題官方解 PASS)
 81	815	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	sim-iverilog 前導源檔:RTLLM 官方參考解 → PASS(timescale 前導 + self-checking TB)	-
 82	824	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	sim-iverilog 前導源檔:RTLLM stub 反例 FAIL(compile-error)	self
 83	836	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	sim-iverilog 隱藏參考解:VerilogEval spec-001-zero 官方參考解 → PASS(對隱藏 RefModule 等價)	-

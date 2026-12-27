@@ -4,7 +4,7 @@
 > 單一真相:`builder/components.tsv`(段)、`tools/verify-gates.tsv`(閘)、`tools/plan-tests.sh`(suite ↔ 組件)、
 > `tools/agentbench/taskpack/`(題)、`.agents/skills/`(skill)。「—」= 該段沒有那一類保證 = 登記的缺口(文末)。
 
-## 1. 段 × 閘(verify.sh 計數 = `tools/verify-gates.sh count` = 139;登錄表 `tools/verify-gates.tsv` 139 列,含 1 列平台條件變體)
+## 1. 段 × 閘(verify.sh 計數 = `tools/verify-gates.sh count` = 139;登錄表 `tools/verify-gates.tsv` 140 列,含 2 列平台條件變體)
 
 | 工具鏈段 | 組件數(components.tsv) | verify 閘數 | 閘 id | 掛 guard 的組件 | 負控閘 self / 未證鑑別力(absent;債) | regression suite 數 | suite globs |
 |---|---|---|---|---|---|---|---|
@@ -21,7 +21,7 @@
 | HLS | 5 | 5 | 110–114 | iverilog,openroad,xls | 0 / 0 | 22 | sby/bmc-btormc, pyhdl/amaranth, mcy/counter-sim, xls/hls, eqy/plugin-tests, e2e/ice40, sby/bmc-yices, pyhdl/migen, e2e/orfs-ibex, sby/bmc-boolector, sby/bmc-bitwuzla, e2e/i2c-xls-gds, e2e/i2c-sv-gds, e2e/ecp5, e2e/serv-pnr, e2e/serv-ecp5, e2e/orfs-ibex-drc, sby/prove-yices, xls/synth-pnr, xls/gds, sby/upstream-tests, sby/bmc-z3 |
 | 類比 | 0 | 2 | 45–46 | ngspice | 0 / 0 | — | — |
 | 軟體 | 0 | 4 | 60–63 | sby,iverilog,yices | 1 / 0 | — | — |
-| 評測 harness | 1 | 42 | 64–105 | cocotb2-variant,pdk-sky130,orfs,magic,verilator,iverilog,yosys,klayout,openroad,ngspice | 24 / 0 | — | — |
+| 評測 harness | 1 | 43 | 64–105 | cocotb2-variant,pdk-sky130,orfs,magic,verilator,iverilog,yosys,klayout,openroad,ngspice | 24 / 0 | — | — |
 | 評測 harness(chaos) | 0 | 4 | 106–109 | cocotb2-variant,iverilog,orfs | 4 / 0 | — | — |
 | 其他(e2e) | 0 | 9 | 131–139 | pypkgs,sby,yices,verilator,xls,iverilog | 3 / 0 | — | — |
 

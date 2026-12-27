@@ -140,7 +140,13 @@ check() {
     return $rc
 }
 
-count() { reg_rows; }
+# 閘數單一真相 = **本平台實際計數的列**(platform = - 或本平台)。原版回傳全表列數:平台條件閘
+# (verify.sh 800 darwin / 805 linux)需要每平台一列,兩列都進表後全表 = 140 而 verify 每平台仍計
+# 139 — 全表列數會讓 README / coverage 的「N 項」多報 1(2026-12-27 實證)。
+count() {
+    local plat; plat="$(uname | sed 's/Darwin/darwin/; s/Linux/linux/')"
+    awk -F'\t' -v p="$plat" 'NR>1 && $1 ~ /^[0-9]+$/ && ($6 == "-" || $6 == p)' "$REG" | wc -l | tr -d ' '
+}
 
 # 負控盤點(L0053):每個閘有沒有「壞例必紅」的對照。由描述分三類 —
 #   self   = 閘本身就是負控 / selftest(含 bad→FAIL、拒收、守護、chaos、對拍)

@@ -206,6 +206,7 @@ Spec handed over; this session verifies read-only afterwards.
 | 2 | pdk-ihp | `ee93cb1` | LICENSE Apache-2.0 + README license section |
 | 2 | klayout | `8a26432` | LICENSE = the GPL-3.0 text bundled in the wheels (verbatim) |
 | 2 | bench-cvdp-heavy | `655da94` | LICENSE = upstream notices (no license claimed by the repo); README row rehashed in `MANIFEST.sha256` |
+| 3+4 | core | `bd58cb545` + `5cc9b1252` (darwin baseline doc) | relative URLs, rename, pins (pdk-sky130 `2d032c6`, klayout `8a26432`, cvdp-heavy `655da94`), `docs/external-repos.md` §0/§0b, `tools/submodule-lint.sh` (selftest 7/7, negative control on the real tree). darwin `baseline.sh local` GREEN: verify 139/0, regression 66/0/2 SKIP. Linux first run: verify 139/0 but EXIT=1 — **pre-existing registry bug** (no Linux variant row for the platform gate; L0098), fixed by container capture + `merge` + per-platform `count`; Linux re-run for the green evidence follows |
 | 2 | rust | — | **hand-off**: `LICENSE` (same Apache-2.0 text) + `LICENSES.tsv` + lint gate are for the rust session (its tree) |
 
 Consequences for the next steps: Step 3+4 pins pdk-sky130 at **`2d032c6`** (not `94018d0`) and
