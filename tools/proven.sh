@@ -86,6 +86,7 @@ section_selftests() {
     run_selftest agentbench    0 tools/agentbench/agentbench.sh selftest
     run_selftest taskpack-lint 0 tools/taskpack-lint.sh
     run_selftest ab-check      0 "$PY" tools/agentbench/ab.py check
+    run_selftest knowledge-sync 0 tools/knowledge-sync.sh --selftest
 }
 
 # ---- B 正控 / 負控抽樣 --------------------------------------------------------

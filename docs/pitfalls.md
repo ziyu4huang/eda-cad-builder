@@ -360,3 +360,6 @@ Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也�
 |---|---|---|
 | 死亡列寫進 SDL5 帳本後,status 的 class 分布少算、`tail` 看到多出一列只有註記(2026-12-26 連犯三次) | 手寫 `printf` 格式 9 個 `%s` 卻給了 10 個參數(多打兩個 `-`),printf 把多出的參數循環印成第二列 | 寫列一律走 `tools/agentbench/sdl5-ledger-row.sh <task> <attempt> <kind> <note>`(恰 9 欄,寫後自檢);`sdl5-status.sh` 開頭跑 `--check` 把關;selftest 1 正控 + 3 負控(darwin) |
 | 修帳本:`sed -i '' -e '$d' -e '$d'` 預期刪兩行只刪一行 | BSD sed 對同一最後一行把兩個 `-e` 各評估一次,兩個 `$d` 命中同一行 | 連刪兩行分兩次呼叫,或改用 python 依欄位數正規化(本次做法);寫列改走腳本後不再手修(darwin) |
+| 單行 `bash -c 'source builder/common.sh; …; <tool> --selftest > f 2>&1; echo rc=$?; cat f'` 在 selftest 預期 rc≠0 處整個 shell 被殺:無輸出、exit 1,rc 與 log 都沒印(2026-12-26;L0049 復發 → L0095) | `common.sh` 開 `set -e`,預期紅燈的指令把 shell 殺了 | source 後立刻 `set +e`;知識庫偵測樣式對此指令形狀附加提醒(`tools/knowledge-sync.py` DETECT L0095 → 同步進 `~/.dsh/knowledge`;`dsh_knowledge check` 可驗;darwin) |
+| `git log --since=2026-12-26` 裸日期 → 當日 commit 全漏(`eda-retro.sh` 第 1 段印 (none),實有 9 筆) | git 2.54(Apple Git-157)把裸日期解讀為「當日的現在時刻」 | `--since=<date>T00:00:00`;`tools/eda-retro.sh` 已改並以「列出當日 commit 9 / 9」為正控(L0096;darwin) |
+| 偵測樣式 / 任何「命中才作用」的 regex 手寫後永不觸發、沒有任何錯誤(2026-12-26;L0094) | 憑印象寫 pattern,沒拿真實指令形狀當必中例(`sol="$note"` 等號後有引號就沒中) | 樣式表必附「必中例 + 良性例」,啟動時逐一驗證、壞即 fail-closed(`tools/knowledge-sync.py` check_detect_table,rc 2;darwin) |

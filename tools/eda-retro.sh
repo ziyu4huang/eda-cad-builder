@@ -43,8 +43,12 @@ fi
 since_comp=$(printf '%s' "$since_date" | tr -d '-')
 
 echo "== 1. 自 ${since_date}(含)的 commit — 每筆問:有沒有伴隨失效 / 新坑? =="
-git log --since="$since_date" --format='  %h %cs %s' | head -40
-[ -z "$(git log --since="$since_date" --format=%h 2>/dev/null)" ] && echo "  (none)"
+# --since 一律帶 T00:00:00:git 2.54(Apple Git-157)對「YYYY-MM-DD」裸日期的解讀是「當日 的現在時刻」,
+# 同一日較早的 commit 全部漏掉 → 第 1 段對帳本最新一日永遠 (none)(2026-12-26 實證:9 筆 12-26 commit 漏列;
+# 裸日期 → none,帶 T00:00:00 → 9 筆 = 正控 / 負控)
+since_iso="${since_date}T00:00:00"
+git log --since="$since_iso" --format='  %h %cs %s' | head -40
+[ -z "$(git log --since="$since_iso" --format=%h 2>/dev/null)" ] && echo "  (none)"
 
 echo "== 2. 長跑失敗沒被發現的形態 =="
 if [ -f _builds/ledger.tsv ]; then

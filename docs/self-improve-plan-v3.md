@@ -42,7 +42,7 @@ DSH 知識庫的紀錄 + 偵測樣式(守每一個 session 的 agent)。
 | 階段 | 做什麼 | 驗收(全部成立)| 構面 |
 |---|---|---|---|
 | **SDL6 堆疊醫生** ✅ v0.1(2026-12-26;`dsh-plugins/llm-doctor`:21 閘、`llm_doctor` 工具、`/llm-doctor`、側邊欄頁、判定日誌;線上 15 / 3 / 0 / 1 / 2;負控 = 真實缺陷 FAIL → 修 → pass;`node lib/selftest.mjs` 走完閘 + Host 接線)| ① 閘:DSH 組態(路由 / maxTokens / reasoningEfforts ⊆ allowed_options / 預設 reasoning / allowlist / maxActiveSubagents vs parallel / 憑證)+ 死亡掃描 + LM Studio 線上探針;② 一個運算三個入口(頁 / 工具 / 指令);③ 報告落盤。**下一步**:準入接線 — `eda_sdl5_dispatch_log` / 派工前呼叫醫生,fail > 0 拒派;zai-coding-plan 路由可達性(quota 端點)閘;複盤時自動跑 deep | 醫生 0 fail 才准派工(§4 動線第 1 步);`dsh.subagent.deaths` 命中 → 當波不得重派同模型;每個 DSH 閘的 hint 都指向可改的檔或指令;**負控**:改壞一個設定 → 對應閘必紅(已實證 K0093)| ②③④ |
-| **SDL7 知識庫** ✅ v0.1(2026-12-26;`dsh-plugins/dsh-knowledge`:JSONL store、`dsh_knowledge` 工具 search/get/add/check、系統提示摘要、`tools/post-execute` 自動提醒(實測 K0010 sed 提醒)、側邊欄頁、14 筆種子;selftest 31 項)| ① 紀錄 = 症狀 / 根因 / 修法 / 證據 / 標籤 / 工作區 / 可選偵測樣式;② 摘要進系統提示(TEAM_POLICY+10,每工作區最新 N 筆);③ 偵測樣式命中 → 修法附加在該次 bash 結果後(不擋)。**下一步**:`tools/knowledge-sync.sh` 把 lessons.tsv 的 landed + class H/K/P/T 列同步成 `project=eda-cad-builder` 紀錄(T 類自動帶偵測樣式草稿);醫生報告的 fail 閘 → 自動 `add`| 摘要出現在每個 agent 的系統提示(已實證);偵測樣式覆蓋率 ≥ 50% 的 T 類教訓;**負控**:符合樣式的指令必附提醒(已實證 K0010)、不符合的不得附;重複標題不重複入庫 | ③④ |
+| **SDL7 知識庫** ✅ v0.1(2026-12-26;`dsh-plugins/dsh-knowledge`:JSONL store、`dsh_knowledge` 工具 search/get/add/check、系統提示摘要、`tools/post-execute` 自動提醒(實測 K0010 sed 提醒)、側邊欄頁、14 筆種子;selftest 31 項)**✅ 帳本 → 知識庫單向同步**(2026-12-26 晚;`tools/knowledge-sync.{sh,py}`:landed ∧ class H/K/P/T → `project=eda-cad-builder` 紀錄;實跑 **63 選取 = 61 同步 + 2 精選別名略過(L0088→K0011、L0089→K0010),store 17 → 78**;`--check` rc 0、重跑 61 不變;T 類偵測樣式 **7 / 8**(6 筆隨同步 + L0089 經 K0010);`at` = 帳本日期 → 摘要最新 8 筆仍為 K0017…K0010;證據指針 `docs/lessons.tsv#L####` 放 evidence(外掛 normalizeRecord 只保留固定欄,自創欄會被吃掉);selftest 24 項(含以外掛本尊 store.js 對拍:normalizeRecord 一筆不掉、detect 必中 / 必不中、摘要不變)**下一步**:醫生報告的 fail 閘 → 自動 `add`;retro 收尾自動呼叫同步;兩支 node selftest 進 proven(容器無 node 前先 SKIP)| ① 紀錄 = 症狀 / 根因 / 修法 / 證據 / 標籤 / 工作區 / 可選偵測樣式;② 摘要進系統提示(TEAM_POLICY+10,每工作區最新 N 筆);③ 偵測樣式命中 → 修法附加在該次 bash 結果後(不擋)。| 摘要出現在每個 agent 的系統提示(已實證);偵測樣式覆蓋率 ≥ 50% 的 T 類教訓(**已達 7 / 8**);**負控**:符合樣式的指令必附提醒(已實證 K0010、K0053 `local a="…" b="$a"`)、不符合的不得附(已實證)、重複標題不重複入庫(selftest);同步的負控:壞帳本列 → rc 2 不寫、`--check` 過期 → rc 1 不寫、非同步寫的行逐位元組保留 | ③④ |
 | **SDL8 死亡分診與模型分級** | ① `eda_sdl5_triage` 工具:掃最近 24h 子 session 的 `turn/end`,分類(reasoning 失控 / 文字重複迴圈 / 傳輸 / 配額),用 `tools/agentbench/sdl5-ledger-row.sh` 寫死亡列、`ALLOW_UNFIN=1` 收已落盤檔、依分級表給下一次路由;② 分級表:T0 瑣碎(工具迴圈試驗)→ qwen4-off;T1 明確 a2 修法 → qwen4-off 第一輪;T2 歧義 / 兩次死亡 → `zai-coding-plan/glm-5.4`;③ 規則「同題兩次 max-tokens 死亡 → 升級,不得第三次同模型」| 回放 2026-12-26 的 5 次死亡 → 分類 5 / 5 正確、帳本列 9 欄、收案列 done=no;**負控**:正常完成的 session 不得被判死亡;每 100 次派工死亡數由 71%(5 / 7)→ ≤ 10%;死亡到帳本列 < 5 分鐘 | ④⑤ |
 | **SDL9 a3 升級輪** | a2(qwen4-off)仍 FAIL 的題 → a3(glm-5.4,feedback 附加):`agent-prep.sh` 支援 a3(PREV= 鏈)、`sdl5-status` / `wave-stats` 每輪獨立計數、每波配額預算;zai 配額停派協定沿 w13–w18 | a3 翻轉率 ≥ a2 的 44%(在 T2 集合上);每次翻轉的 token 成本依分級入帳(baseline-metrics §5);**負控**:a3 不得重跑已在 a2 PASS 的題(腳本拒絕)| ⑤ |
 | **SDL10 復盤自動進料** | `tools/eda-retro.sh` 學會三個新來源:死亡掃描、醫生報告(`~/.dsh/llm-doctor/verdicts.jsonl`)、知識新增(`dsh_knowledge add`)→ 自動產草稿列;baseline-metrics §3.4 新指標:死亡 / 100 派工、提醒命中數、醫生 fail → 修的延遲、知識庫偵測覆蓋率;handoff §4 由產物餵養 | 任一 session 收尾 ≤ 10 分鐘產出 open = 0 的帳本;指標可由檔案重算(無人工填寫);**負控**:塞一筆假死亡 → 分診必報、retro 草稿必含 | ③④ |
@@ -74,14 +74,14 @@ eda_sdl5_dispatch_log → sdl_dispatch(依分級表選模型 / effort)   # 3 派
 完成通知 → eda_sdl5_collect / sdl5-ledger-row.sh      # 4 死亡 = transport-fail 列 + ALLOW_UNFIN=1 收案
 dsh_knowledge add(新坑)                                # 5 當場入知識庫,附證據
 tools/eda-retro.sh --write → 分流 → lesson-lint       # 6 lessons.tsv open = 0
-tools/knowledge-sync.sh(待建)→ commit 自有 hunk        # 7 兩處知識同步;共用檔只 commit 自己的 hunk
+tools/knowledge-sync.sh [--check] → commit 自有 hunk   # 7 兩處知識同步(tsv → jsonl 單向);共用檔只 commit 自己的 hunk
 ```
 
 驗收線(沿 v2 §5,加兩條):**舊坑復發 = 0**;**醫生 fail = 0 才派工;同題兩次死亡必升級**。
 
 ## 5. 與現有驗收的接線(不新增平行體系)
 
-- 三層階梯不變:醫生與知識庫的 selftest 進 `tools/baseline.sh proven` 的抽樣清單(兩支 `node lib/selftest.mjs`,秒級)。
+- 三層階梯不變:知識庫同步的 selftest 已進 `tools/baseline.sh proven` A 段(`knowledge-sync`,L1 31 → 32 checks,2026-12-26 實跑 29 ok / 0 unexpected);醫生與知識庫外掛的兩支 `node lib/selftest.mjs` 待接(容器無 node → 先 SKIP 帶理由)。
 - `docs/lessons.tsv` 仍是 repo 面的唯一帳本;知識庫是 **DSH 面**的鏡像 + 偵測樣式(同步腳本單向 tsv → jsonl,避免雙寫)。
 - baseline-metrics §6 每階段一列;§3.4 新指標全部可由 `~/.dsh/llm-doctor/verdicts.jsonl`、`~/.dsh/knowledge/pitfalls.jsonl`、`_builds/sdl5/ledger.tsv` 重算。
 - 收案規矩沿 `eda-dispatch` §四;長跑沿 `eda-long-run-protocol`;派工沿 `eda-sdl-loop` 的 `sdl-worker` seal(醫生與知識工具對 worker 不可見,只有主 session 用)。
