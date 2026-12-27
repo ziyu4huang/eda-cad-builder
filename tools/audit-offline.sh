@@ -258,7 +258,7 @@ while read -r name url commit manifest; do   # 第 4 欄 = manifest 檔名(預�
         ext_skip=$((ext_skip+1))
         continue
     fi
-    if [ -f "$d/.git" ] && [ ! -e "$d/$manifest" ] && ! git -C "$d" rev-parse HEAD >/dev/null 2>&1; then
+    if [ -f "$d/.git" ] && [ ! -e "$d/$mbase/${manifest#*:}" ] && ! git -C "$d" rev-parse HEAD >/dev/null 2>&1; then
         echo "SKIP: external $name submodule 未初始化(pin $url @ ${commit:0:9})— git submodule update --init $d"
         ext_skip=$((ext_skip+1))
         continue
@@ -267,7 +267,7 @@ while read -r name url commit manifest; do   # 第 4 欄 = manifest 檔名(預�
     # 判 — `git -C <空目錄>` 會往上找到外層 repo,回傳的是工作樹自己的 HEAD,拿去比 pin
     # 必不等 → 報成「mirror ≠ pin,請更新 pin」的錯誤紅字(照做會把 pin 改壞)。
     # 判據 = 該目錄自己的 toplevel(無 tar 形態的 MANIFEST.sha256 時)
-    if [ ! -f "$d/$manifest" ]; then
+    if [ ! -f "$d/$mbase/${manifest#*:}" ]; then
         top=$(git -C "$d" rev-parse --show-toplevel 2>/dev/null || true)
         if [ -z "$top" ] || [ "$(cd "$d" && pwd -P)" != "$(cd "$top" 2>/dev/null && pwd -P)" ]; then
             echo "SKIP: external $name submodule 未初始化(pin $url @ ${commit:0:9})— git submodule update --init $d"
@@ -283,7 +283,7 @@ while read -r name url commit manifest; do   # 第 4 欄 = manifest 檔名(預�
             continue
         fi
     fi
-    if [ -f "$d/$manifest" ]; then
+    if [ -f "$d/$mbase/${manifest#*:}" ]; then
         (cd "$d/$mbase" && shasum -a 256 -c --quiet "${manifest#*:}" >/dev/null 2>&1) \
             || (cd "$d/$mbase" && shasum -a 256 -c "${manifest#*:}" >/dev/null 2>&1) \
             || { echo "FAIL: external $name 的 ${manifest} 驗證失敗(base = $mbase)"; fails=1; continue; }
