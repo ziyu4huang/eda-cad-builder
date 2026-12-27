@@ -91,7 +91,9 @@ capture() { # capture [--out <tsv>]
     local out="$REG"; [ "${1:-}" = "--out" ] && out="$2"
     local log; log="$(mktemp "${TMPDIR:-/tmp}/vgate.XXXXXX")"
     echo "== capture:跑 tools/verify.sh 一次(鉤子 = VERIFY_GATE_LOG)=="
-    if ! VERIFY_GATE_LOG="$log" tools/verify.sh > "$log.out" 2>&1; then
+    # VERIFY_GATES=0:登錄表一致性斷言在捕獲當下必然不成立(加 / 減閘後舊表列數 ≠ 本輪計數),
+    # 2026-12-24 加 9 閘後 capture 連兩次「紅燈」就是這個雞生蛋問題 — 捕獲時關掉斷言
+    if ! VERIFY_GATES=0 VERIFY_GATE_LOG="$log" tools/verify.sh > "$log.out" 2>&1; then
         echo "capture: verify 紅燈 — 不產登錄表(見 $log.out)" >&2; tail -5 "$log.out" >&2; rm -f "$log"; exit 1
     fi
     grep '^== summary' "$log.out"
@@ -112,7 +114,7 @@ capture() { # capture [--out <tsv>]
 
 check() {
     local tmp; tmp="$(mktemp "${TMPDIR:-/tmp}/vgate-chk.XXXXXX")"; local rc=0
-    if ! VERIFY_GATE_LOG="$tmp.log" tools/verify.sh > "$tmp.out" 2>&1; then
+    if ! VERIFY_GATES=0 VERIFY_GATE_LOG="$tmp.log" tools/verify.sh > "$tmp.out" 2>&1; then
         echo "check: verify 紅燈(見 $tmp.out)"; tail -5 "$tmp.out"; rm -f "$tmp" "$tmp.log" "$tmp.out"; return 1
     fi
     grep '^== summary' "$tmp.out"

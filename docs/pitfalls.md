@@ -354,6 +354,26 @@ Linux fresh-tree 全量驗證才會現形。verify.sh 的裸工具子 shell 也�
 | ab.py 跑 verifier 報 `private/case.json 無法讀取:rundir/private/…`;同時 agent 沙箱多出一個私有檔 | task.yaml 的 `srcs` 是「給 agent 自檢用的依賴」(ab.py 會複製進 rundir `deps/`),不是餵 verifier 的通道;verifier 殼又從 `AB_DUTS`(rundir 內)反推 taskpack 目錄 | 私有評分檔一律走 `tb:` 欄(ab.py 以唯讀絕對路徑 `AB_TB` 傳入,不進 agent 視野),殼由 `AB_TB` 的目錄反推 taskpack;`srcs` 留空 |
 | `make_rtlbenchls_taskpack.sh check` 報「只在現有 fixture:…/selftest/starter.v」 | 重驗腳本把起始檔寫進 pack 樹(轉錄器不產這個檔) | 任何自檢 / 重驗腳本只寫暫存目錄,絕不寫 `taskpack/`;check 就是這類污染的閘 |
 | verify 新閘「負控必 FAIL」永遠紅 | verifier 判 FAIL 時離開碼 = 1,閘寫成 `cmd > log && grep -q "^FAIL" log` 被 `&&` 短路 | 預期非零離開碼的指令先落檔,再對檔案判定(同鐵則 5 的 pipefail 模式);閘本身也要有「壞掉時會紅」的自證 — 這裡是先全量 verify 抓到 |
+
+## I2C master IP:spec → RTL(sv|xls)→ GDS(2026-12-23/24;tests/i2c/README.md 為契約)
+
+| 症狀 | 根因 | 修法(verified-on) |
+|---|---|---|
+| XLS `codegen_main --generator=pipeline` 對帶 I/O channel 的 proc 報 `INTERNAL: Register ____state has a reset value but corresponding register write operation … has no reset operand`(`state_to_register_io_lowering`);SDC / min_cut 另報 `SOLVER_TYPE_GLOP is not registered` | 離線 CMake 建置缺 GLOP solver,且此 pin 的 proc block-lowering 對帶 reset 的 state register 有 bug;只有 `--scheduling_strategy=asap` 能跑,但也過不了 block lowering | 序向設計不走 proc/pipeline:combinational kernel(已驗證的 mac16 路徑)+ RTL 暫存器 shell;sv ≡ xls 以 miter + sby 證明(darwin) |
+| DSLX:`Cannot cast from struct … to uN[9]`;`s[0:0]` 報 `size mismatch: u1 vs. uN[0]`;`const O_EN: u32` 用在 slice 報 `signed vs. unsigned mismatch: u32 vs. s32`;`u139` 報 `Cannot find a definition` | 此 pin 無 struct↔bits 轉換;slice 是半開區間 `x[lo:lo+width]`(Verilog 是 `x[hi:lo]`);slice 索引須 s32;寬度只預定義 1/2/4/8/16/32/64,其餘寫 `uN[W]` | state 直接用 `uN[139]`,欄位以 `pack()` 顯式 LSB-first 打包(版面與手寫 kernel 由建構相同);getter 用程式從版面表產生,不手打偏移(darwin) |
+| cocotb slave 模型把 STOP_A 當成 START(`stop in the middle of a byte`)、pin monitor 多算 SDA 邊緣;T1 把 reset 的 X→1 當 STOP | DUT 在同一時刻同時改 SDA 與 SCL(STOP_A 進入)時,VPI value-change 回呼可能讀到另一條線「更新前」的值;模型在 reset 前就開始看腳 | 任何 pin trigger 後 `Timer(1 ns)` 再以準位判定(DUT 只在 posedge 變化,10 ns 間距);模型在 reset 之後才啟動(darwin) |
+| sby 證明「成功」但反例追蹤顯示前提從未發生;SMT 模型裡 `(fsm != 0)` 變成 `anyseq` | yosys 不支援階層參考:`dut.state[101 +: 4]` 只給 warning `Identifier '\dut.state' is implicitly declared … Setting all result bits to undef`,證明空洞 | formal wrapper 直接實例化 kernel 並自帶 state 暫存器;每次 proof 後 grep `design.log` 的 `implicitly declared`;負控(突變必紅)是抓這類空洞證明的唯一方法(darwin) |
+| sby:`FileNotFoundError: '../../rtl/i2c_master.v'`;`sby file syntax error … entry expects up to 2 arguments`;`In an incomprehensible mode 'None'`;工作目錄出現在 sby 檔旁 | `[files]` 對 cwd 解析(不是 sby 檔目錄);此版不支援 `dest = src`(空白分隔兩欄可);第一個 section 前的 `//` 註解會讓 INI 解析失敗;沒給 `-d` 時工作目錄預設在 sby 檔所在目錄 | runner 用 heredoc 產生工作目錄內的 sby 檔,路徑全給絕對路徑;一律 `sby -f -d <dir>`(darwin) |
+| 等價「負控」閘紅,但反例確實存在 | 閘寫 `grep -q "PROVEN ("`,`NOT PROVEN (` 含子字串 `PROVEN (` → 正向閘恆綠、負控閘恆紅 | 狀態行錨定行首:`^EQUIV sv=xls: PROVEN (`;負控只認 miter 的 `Assert failed` 反例行(tools/verify.sh Phase 9)(darwin) |
+| 形式找到 3 個真 bug:(a) `CMD.STOP` 與「匯流排剛空出來的 START」同週期 → BUSY 清 0 而 engine 在跑 → DIVIDER 變成可寫 → `tick == div` 永不命中、相位卡死;(b) `DIV_LOW = 1` 時 SDA 更新與 SCL 釋放同週期(tSU:DAT = 0);(c) TB 找到:`bit_cnt` 在 mid-high 遞增,第 8 資料位結束時已為 8 → ACK 邏輯早一位觸發 | 取消與啟動的優先序沒定義;相位結束用 `==` 比較不是單調;計數器遞增點選錯 | 取消優先 + DIVIDER 寫入需 `~busy & fsm==IDLE` + 相位比較用 `>=`;硬體鉗 `eff_div_low ≥ 2`;`bit_cnt` 在位元結束(End of high)遞增。全部有負控(darwin) |
+| netgen LVS:`Final result: Top level cell failed pin matching`,所有腳 `(no matching pin)` | `tests/orfs/lvs_prep.py` 把頂層名寫死成 `gcd`(只跑過 gcd) | lvs_prep.py 加選填 top 引數(預設 gcd,既有閘不變);`<top>_bb.spice`(darwin) |
+| `6_finish.rpt` 在 `results/…/base/` 找不到;QoR 取到 `cells=7` | ORFS 26Q4 的 finish 報告在 `reports/…/base/`;`6_report.json` 的 key 是 `finish__design__instance__count__stdcell` 等 | run_gds.sh 由 `reports/` 取 WNS、由 `logs/…/6_report.json` 取 std cell 數 / 面積(darwin) |
+| verify.sh 新增的負控閘後,整個 verify 在 138 個 PASS 之後無聲結束(EXIT=1,沒有 FAIL 行、沒有 summary) | 負控命令(`equiv.sh` 對突變規格,預期 rc≠0)裸寫成一行,`set -e` 在此殺掉腳本 — 鐵則 5 的 errexit 變體 | 預期非零 rc 一律 `rc=0; cmd … \|\| rc=$?` 或 `if ! cmd`;之後才判(i2c-capture3 139/0/0)(darwin) |
+| 加閘後 `tools/verify-gates.sh capture` 連兩次「verify 紅燈 — 不產登錄表」,verify 本身卻 139/0/0 | capture 以 verify.sh 離開碼判紅綠,而 verify 尾端「閘數 ≠ 登錄表列數」斷言在加 / 減閘後必然成立失敗(雞生蛋) | capture / check 對子 verify 帶 `VERIFY_GATES=0`(tools/verify-gates.sh)(darwin) |
+| iverilog:`error: 'expect' ... syntax error`(`-g2012`) | `expect` 是 SystemVerilog 保留字(與 `ref` 同類) | TB task 改名 `chk`(darwin) |
+| Verilator `-Wall`:`PROCASSINIT`(宣告初值 + 程序賦值)、`BLKSEQ`(negedge always 內 blocking 賦值)、`PINCONNECTEMPTY`、`ZERODLY`(`#變數`)、`WIDTHTRUNC`(`$random` 指給 8 bit) | TB 寫法 | 初值集中到一個 `initial`;監測邏輯移進 task;空連接改成明確 wire;`repeat (n/10) @(negedge clk)`;`8'(…)` 轉型(darwin) |
+| 別的 session 的 `linux-cold-wt` 在同步 / verify-volume 窗口內 FAIL:`in-flight 檔與 volume 不一致(tools/verify.sh 雜湊不同)`;同時自己的 `eda-run` 在 `eda-resume` 已報 RUNNING 時仍開跑(重疊 25 秒) | 檢查 `eda-resume.sh` 與啟動寫在同一條命令、沒以 exit 3 擋下;且在別的 session 啟動後改了 `tools/verify.sh`(規則 12) | `tools/eda-run.sh` 現在對任何在跑的 eda-* session 拒絕啟動(exit 3;並行須 `EDA_RUN_ALLOW_CONCURRENT=1`);改 `tools/` 前先 `eda-resume.sh`,不是只在啟動前(darwin) |
+
 ## Shell / 帳本寫列(agent session)
 
 | 症狀 | 根因 | 修法 |

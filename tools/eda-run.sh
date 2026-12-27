@@ -19,6 +19,14 @@ session="eda-$what"
 if tmux has-session -t "=$session" 2>/dev/null; then
     echo "REFUSED:tmux session $session 已在執行 — 先跑 tools/eda-resume.sh" >&2; exit 2
 fi
+# 鐵則 1 落地為工具(2026-12-24 教訓:eda-resume 檢查與啟動寫在同一條命令、沒看 exit 3 就開跑,
+# 與別的 session 重疊):有任何 eda-* session 在跑就拒絕;並行只在 EDA_RUN_ALLOW_CONCURRENT=1 時放行。
+if [ "${EDA_RUN_ALLOW_CONCURRENT:-0}" != "1" ]; then
+    tools/eda-resume.sh > /dev/null 2>&1
+    case $? in
+        3) echo "REFUSED:有其他 eda-* session 在跑(tools/eda-resume.sh exit 3)— 等它結束;並行須 EDA_RUN_ALLOW_CONCURRENT=1" >&2; exit 3 ;;
+    esac
+fi
 ts="$(date +%Y%m%d-%H%M%S)"
 log="$repo/_builds/$what-$ts.log"; cmdf="$repo/_builds/$what-$ts.cmd"; ledger="$repo/_builds/ledger.tsv"
 head_sha="$(git rev-parse --short HEAD)"

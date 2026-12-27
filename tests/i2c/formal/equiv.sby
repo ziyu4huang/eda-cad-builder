@@ -1,0 +1,17 @@
+[options]
+mode prove
+depth 4
+
+[engines]
+smtbmc yices
+
+[script]
+read -formal i2c_next.v
+read -formal -sv i2c_next_ref.v
+read -formal equiv_miter.v
+prep -top equiv_miter
+
+[files]
+tests/i2c/rtl/i2c_next.v
+i2c_next_ref.v
+tests/i2c/formal/equiv_miter.v

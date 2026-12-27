@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # lvs_prep.py — ORFS sky130hd GDS 的 netgen gate 級 LVS 前置
 #
-# 用法:python3 lvs_prep.py <gcd.spice> <6_final.cdl> <pdk_cell.cdl> <outdir>
+# 用法:python3 lvs_prep.py <top.spice> <6_final.cdl> <pdk_cell.cdl> <outdir> [top]
+#   top = 頂層電路名(預設 gcd;I2C = i2c_master)— 版圖端輸出檔名 <top>_bb.spice,gcd 時即 gcd_bb.spice
 #   gcd.spice  = Magic 對 ORFS merged GDS 的 ext2spice 萃取(ext2spice lvs 模式)
 #   6_final.cdl = OpenROAD write_cdl 的 gate 級頂層網表(ORFS e2e 產物)
 #   pdk_cell.cdl = volare sky130A 的 libs.ref/sky130_fd_sc_hd/cdl(官方 cell 定義)
@@ -41,20 +42,21 @@ def strip_cells_to_blackbox(path: str, keep_top: str) -> list[str]:
 
 
 def main() -> int:
-    if len(sys.argv) != 5:
+    if len(sys.argv) not in (5, 6):
         print(__doc__)
         return 2
     gcd_spice, final_cdl, pdk_cdl, outdir = sys.argv[1:5]
+    top = sys.argv[5] if len(sys.argv) == 6 else "gcd"
 
     # --- 版圖端 ---
-    lines = strip_cells_to_blackbox(gcd_spice, "gcd")
-    # 剝頂層電源 port:.subckt gcd VDD VSS clk ... → .subckt gcd clk ...
+    lines = strip_cells_to_blackbox(gcd_spice, top)
+    # 剝頂層電源 port:.subckt top VDD VSS clk ... → .subckt top clk ...
     fixed = []
     for line in lines:
-        if re.match(r"^\.subckt\s+gcd\s+", line, re.I):
-            line = re.sub(r"^(\.subckt\s+gcd\s+)VDD\s+VSS\s+", r"\1", line, flags=re.I)
+        if re.match(rf"^\.subckt\s+{re.escape(top)}\s+", line, re.I):
+            line = re.sub(rf"^(\.subckt\s+{re.escape(top)}\s+)VDD\s+VSS\s+", r"\1", line, flags=re.I)
         fixed.append(line)
-    with open(f"{outdir}/gcd_bb.spice", "w") as f:
+    with open(f"{outdir}/{top}_bb.spice", "w") as f:
         f.writelines(fixed)
 
     # --- 網表端:頂層完整 + 空 cell 定義,濾掉 tapvpwrvgnd 實例 ---
@@ -62,7 +64,7 @@ def main() -> int:
     gate += strip_cells_to_blackbox(pdk_cdl, "__none__")
     with open(f"{outdir}/gate_nb.cdl", "w") as f:
         f.writelines(gate)
-    print("lvs_prep: gcd_bb.spice + gate_nb.cdl 已產出")
+    print(f"lvs_prep: {top}_bb.spice + gate_nb.cdl 已產出")
     return 0
 
 

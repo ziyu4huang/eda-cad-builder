@@ -1433,6 +1433,64 @@ else
     bad "netgen LVS sky130A(見 $OW/lvs.out / lvs_prep.log / extract.log)"
 fi
 
+# ============ Phase 9:I2C master IP(手寫 RTL 與 XLS/DSLX 兩個前端;契約 = tests/i2c/README.md)============
+# 快閘:sim(iverilog / Verilator / cocotb)+ 模擬負控 + 形式性質 + 形式負控 + sv≡xls 等價證明
+# + 等價負控。GDS 簽核(flow / DRC / LVS / WNS)每個變體 3–5 min,走 regression e2e/i2c-{sv,xls}-gds。
+# 兩個 kernel 對所有狀態/輸入等價(formal/equiv.sh),所以性質與模擬證據在兩個變體之間互為旁證。
+echo "== Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質 =="
+guard iverilog,verilator,pypkgs,sby,yices,xls
+IW="$WORK/i2c"; rm -rf "$IW"; mkdir -p "$IW"
+if tests/i2c/run_sim.sh sv "$IW/sv" > "$IW/run-sv.log" 2>&1 && [ "$(grep -c '^GATE .*: PASS' "$IW/run-sv.log")" -eq 4 ]; then
+    ok "I2C sv:lint -Wall + iverilog TB + Verilator TB + cocotb T1-T12($(grep -oE '^PASS checks=[0-9]+' "$IW/sv/iverilog.log" | head -1))"
+else
+    bad "I2C sv sim gates(見 $IW/run-sv.log)"
+fi
+if tests/i2c/tb/negctl.sh sv "$IW/negctl-sv" > "$IW/negctl-sv.log" 2>&1 && [ "$(grep -c 'iverilog=RED cocotb=RED' "$IW/negctl-sv.log")" -eq 4 ]; then
+    ok "I2C sv:模擬負控 4 項全紅(ACK 極性 / 無 STOP / 半 tLOW / SDA 毛刺 × iverilog + cocotb)"
+else
+    bad "I2C sv 模擬負控(見 $IW/negctl-sv.log)"
+fi
+if tests/i2c/formal/props.sh "$IW/props-sv" sv > "$IW/props-sv.log" 2>&1 && grep -Eq '^PROPS sv: PROVEN \(' "$IW/props-sv.log"; then
+    ok "I2C sv:形式性質 P1-P8 sby k-induction 證明($(grep -oE '[0-9]+ asserts' "$IW/props-sv.log"))"
+else
+    bad "I2C sv 形式性質(見 $IW/props-sv.log)"
+fi
+if tests/i2c/formal/negctl.sh sv "$IW/fnegctl-sv" > "$IW/fnegctl-sv.log" 2>&1 && [ "$(grep -c ' RED ' "$IW/fnegctl-sv.log")" -eq 4 ]; then
+    ok "I2C sv:形式負控 4 項全紅(SDA 毛刺 / 無 2-cycle 低相位下限 / SCL 卡住 / DIVIDER 可寫)"
+else
+    bad "I2C sv 形式負控(見 $IW/fnegctl-sv.log)"
+fi
+if tests/i2c/run_sim.sh xls "$IW/xls" > "$IW/run-xls.log" 2>&1 && [ "$(grep -c '^GATE .*: PASS' "$IW/run-xls.log")" -eq 4 ]; then
+    ok "I2C xls:DSLX spec → XLS → Verilog → 同一套 lint/iverilog/Verilator/cocotb 綠($(grep -oE '^PASS checks=[0-9]+' "$IW/xls/iverilog.log" | head -1))"
+else
+    bad "I2C xls sim gates(見 $IW/run-xls.log)"
+fi
+if tests/i2c/xls/negctl.sh "$IW/xnegctl" > "$IW/xnegctl.log" 2>&1 && [ "$(grep -c 'iverilog=RED cocotb=RED' "$IW/xnegctl.log")" -eq 4 ]; then
+    ok "I2C xls:DSLX 規格注入 4 項故障全紅 × iverilog + cocotb"
+else
+    bad "I2C xls 模擬負控(見 $IW/xnegctl.log)"
+fi
+if tests/i2c/formal/props.sh "$IW/props-xls" xls > "$IW/props-xls.log" 2>&1 && grep -Eq '^PROPS xls: PROVEN \(' "$IW/props-xls.log"; then
+    ok "I2C xls:同一組形式性質在 XLS 產生的 kernel 上證明"
+else
+    bad "I2C xls 形式性質(見 $IW/props-xls.log)"
+fi
+# 狀態行必須錨定行首比對:「NOT PROVEN (」含子字串「PROVEN (」,子字串比對會讓正向閘恆綠
+# (2026-12-23 等價負控閘抓到);負控只認 miter 的實際反例行,不認 setup 失敗。
+if tests/i2c/formal/equiv.sh "$IW/equiv" > "$IW/equiv.log" 2>&1 && grep -q '^EQUIV sv=xls: PROVEN (' "$IW/equiv.log"; then
+    ok "I2C sv ≡ xls:手寫 kernel 與 XLS kernel 對所有狀態/輸入等價(sby k-induction)"
+else
+    bad "I2C 等價證明(見 $IW/equiv.log)"
+fi
+erc=0   # 預期非零 rc:用 || 接住,不然 errexit 在這裡殺掉整個 verify(2026-12-24 capture EXIT=1 的原因)
+tests/i2c/formal/equiv.sh "$IW/equiv-negctl" "$IW/xnegctl/mut-nack-pol/spec/i2c_next.x" > "$IW/equiv-negctl.log" 2>&1 || erc=$?
+if [ "$erc" -ne 0 ] && grep -q '^EQUIV sv=xls: NOT PROVEN' "$IW/equiv-negctl.log" \
+   && grep -q "Assert failed in equiv_miter" "$IW/equiv-negctl/equiv.log"; then
+    ok "I2C 等價負控:DSLX 規格改一個 ACK 極性即 NOT PROVEN(miter 反例)"
+else
+    bad "I2C 等價負控(見 $IW/equiv-negctl.log)"
+fi
+
 echo "== summary: $pass pass, $fail fail, $skip skip =="
 if [ "$fail" -ne 0 ]; then exit 1; fi
 # 全量建置(marker 缺席 = 全建或 P3a 前的舊 stage)→ SKIP 必須為 0(守衛誤傷在此現形)

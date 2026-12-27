@@ -38,6 +38,8 @@ e2e/serv-ecp5|yosys,nextpnr-ecp5,prjtrellis
 e2e/serv-pnr|yosys,opensta,openroad
 e2e/orfs-ibex-drc|orfs,pdk-sky130,klayout,openroad,yosys,magic
 e2e/orfs-ibex|orfs,pdk-sky130,klayout,openroad,yosys
+e2e/i2c-sv-gds|orfs,pdk-sky130,klayout,openroad,yosys,magic,netgen
+e2e/i2c-xls-gds|xls,orfs,pdk-sky130,klayout,openroad,yosys,magic,netgen
 icebox/tools|icestorm
 pyhdl/amaranth|pypkgs
 pyhdl/migen|pypkgs
@@ -256,7 +258,7 @@ cmd_selftest() {
     check "基礎設施suites" "builder/common.sh"                SUITES all
     check "單一builder"  "builder/openroad.sh"               BUILD "GROUP=toolchain,cmake,zlib,bzip2,readline,libffi,sqlite,python,eigen,boost,tcl,pcre2,swig,spdlog,lemon,cudd,abseil,protobuf,re2,ortools,yaml-cpp,opensta,openroad"
     check "z3連動xls"    "builder/z3.sh"                     BUILD "GROUP=toolchain,cmake,zlib,bzip2,readline,libffi,sqlite,python,eigen,spdlog,abseil,protobuf,re2,ortools,z3,xls"
-    check "z3 suites"    "builder/z3.sh"                     SUITES "sby/bmc-z3,python/compileall,xls/hls,xls/synth-pnr,xls/gds"
+    check "z3 suites"    "builder/z3.sh"                     SUITES "sby/bmc-z3,e2e/i2c-xls-gds,python/compileall,xls/hls,xls/synth-pnr,xls/gds"
     check "xls patch"    "patches/xls/0001-grpc-cut.patch"   BUILD "GROUP=toolchain,cmake,zlib,bzip2,readline,libffi,sqlite,python,eigen,spdlog,abseil,protobuf,re2,ortools,z3,xls"
     check "numpy patch跨組件" "patches/numpy/0001-distutils-msvc-import-stub.patch" BUILD "GROUP=toolchain,cmake,zlib,bzip2,readline,libffi,sqlite,python,pypkgs"
     check "vendor反查"   "vendor/src/z3/src/api/cpp/z3.cpp"  BUILD "GROUP=toolchain,cmake,zlib,bzip2,readline,libffi,sqlite,python,eigen,spdlog,abseil,protobuf,re2,ortools,z3,xls"

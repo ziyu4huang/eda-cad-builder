@@ -103,3 +103,35 @@ v2 計畫經使用者裁決(D1–D8 全照建議)並開跑:**SDL0** 教訓帳本
 | 5 | 舊待辦沿用 | runner sc 範本修法、feedback 判定時機語義、toolloop-5、ADB/RTLLM、`output/` 舊 tarball | 同上一版 |
 
 非本 repo 範圍備查:`~/.zcode/worktrees/6217`(jmcomic-downloader 殘留),未動。
+
+## 7. I2C master IP(平行 session,2026-12-23/24;契約 = [tests/i2c/README.md](../tests/i2c/README.md))
+
+一句話:spec → 兩個前端(手寫 RTL `sv` / XLS-DSLX combinational kernel + RTL 暫存器 shell `xls`)→ 同一套
+TB(iverilog 139751 checks / Verilator 142286 / cocotb T1–T12,兩變體同數)→ `sv ≡ xls` 證明(sby k-induction)
+→ 形式性質 P1–P8(兩個 kernel 各自證明)→ ORFS sky130hd GDS(Magic DRC 0 / netgen LVS match / WNS 0.00 @ 10 ns)。
+QoR:sv 1276 std cells / 9218 µm²,xls 1213 / 8995 µm²(XLS kernel 小 2.4%)。
+
+現況(03:10):`baseline-local-i2c2` **VERDICT GREEN**(ledger / log EXIT=0)— proven 28/0 → audit PASS →
+verify **139 / 0 / 0**(新 9 閘已 capture 進 `tools/verify-gates.tsv`)→ regression **66 PASS / 0 FAIL / 2 SKIP**
+(新 suite `e2e/i2c-sv-gds` 179 s 含 7 項簽核負控、`e2e/i2c-xls-gds` 159 s);baseline doc 已重生。
+**linux 尚未跑**(docker volume 與 SDL5 session 共用,啟動前協調)。`tools/plan-tests.sh` SUITE_NEEDS 多了兩列,
+其 selftest 的 z3 期望清單同步更新。
+
+本 session 的檔(平行工作;另一 session 請勿動 / 勿 commit):`tests/i2c/`、`tests/orfs/i2c-sv|i2c-xls/`、`builder/orfs.sh`、
+`tests/orfs/lvs_prep.py`、`tools/verify.sh`、`tools/regression.sh`、`tools/plan-tests.sh`、`tools/verify-gates.{sh,tsv}`、
+`tools/eda-run.sh`、`docs/pitfalls.md`(I2C 節)、`docs/lessons.tsv`(L0073–L0081)、`docs/coverage.md`。
+
+一定要知道的事(全部已有 tool 落點,見 pitfalls I2C 節 / lessons):
+- 等價 / 性質閘的狀態比對必須錨定行首 —「NOT PROVEN (」含子字串「PROVEN (」(負控閘抓到的假綠)。
+- yosys formal 不吃階層參考(`dut.state` 靜默變 undef → 證明空洞):wrapper 直接實例化 kernel 並自帶 state。
+- `tools/eda-run.sh` 現在對任何在跑的 eda-* session 拒絕啟動(exit 3;並行須 `EDA_RUN_ALLOW_CONCURRENT=1`);
+  改 `tools/` 之前(不只是啟動之前)先 `tools/eda-resume.sh` — 2026-12-24 01:36 曾讓另一 session 的
+  `linux-cold-wt` 在 verify-volume 窗口 FAIL。
+- `tools/verify-gates.sh capture/check` 對子 verify 帶 `VERIFY_GATES=0`(加閘後的雞生蛋)。
+- XLS `--generator=pipeline` 對帶 I/O 的 proc 不可用(INTERNAL state_to_register_io_lowering;SDC 缺 GLOP)。
+- `tests/orfs/lvs_prep.py` 多了選填 top 引數(預設 gcd,既有閘不變);ORFS 的 `6_finish.rpt` 在 `reports/`,不在 `results/`。
+
+待辦:
+- linux green:`tools/baseline.sh linux`(先與 SDL5 session 協調 volume / 冷建置量測,勿重疊)。
+- P4 變體(FIFO / 10-bit / slave / stretch timeout / spike filter);更緊時脈的 sv-vs-xls QoR;I3C Basic sibling IP。
+- commit:待 `baseline-local-i2c` 綠後,上列檔案可單獨 commit(lessons open = 0 已滿足)。

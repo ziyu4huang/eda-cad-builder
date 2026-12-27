@@ -79,7 +79,6 @@ seq	line	area	comps	kind	platform	desc	negctl
 78	767	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	ngspice-sky130 verifier:starter 空網表拒收(結構閘/模擬面 FAIL)	self
 79	786	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	ngspice-sky130 verifier:官方結構閘(理想元件不在允許清單)拒收 → validity	self
 80	800	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	darwin	task.yaml 平台閘:非支援平台 SKIP(rc 3、不計分);--allow-platform 強制評分 → 正控 FAIL(限定仍成立)	-
-80	805	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	linux	task.yaml 平台閘:支援平台照常評分(平台限定題官方解 PASS)	-
 81	815	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	sim-iverilog 前導源檔:RTLLM 官方參考解 → PASS(timescale 前導 + self-checking TB)	-
 82	824	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	sim-iverilog 前導源檔:RTLLM stub 反例 FAIL(compile-error)	self
 83	836	SL3-B:cid007 synth / lint 兩 verifier 對拍 gate(committed demo 題)	ngspice,pdk-sky130	harness	-	sim-iverilog 隱藏參考解:VerilogEval spec-001-zero 官方參考解 → PASS(對隱藏 RefModule 等價)	-
@@ -130,3 +129,12 @@ seq	line	area	comps	kind	platform	desc	negctl
 128	1403	Phase 7:ORFS 相容層 + sky130(KLayout / GDS / DRC / LVS)	orfs,pdk-sky130,klayout,openroad,yosys,magic,netgen	orfs	-	klayout.db 讀回 ORFS GDS(top=gcd cells=76 layers=39)	-
 129	1413	Phase 7:ORFS 相容層 + sky130(KLayout / GDS / DRC / LVS)	orfs,pdk-sky130,klayout,openroad,yosys,magic,netgen	orfs	-	Magic DRC(sky130A):ORFS routed GDS 零違規	absent
 130	1431	Phase 7:ORFS 相容層 + sky130(KLayout / GDS / DRC / LVS)	orfs,pdk-sky130,klayout,openroad,yosys,magic,netgen	orfs	-	netgen LVS(sky130A):ORFS 版圖萃取 vs gate 網表 — Netlists match uniquely	absent
+131	1444	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C sv:lint -Wall + iverilog TB + Verilator TB + cocotb T1-T12(PASS checks=139751)	-
+132	1449	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C sv:模擬負控 4 項全紅(ACK 極性 / 無 STOP / 半 tLOW / SDA 毛刺 × iverilog + cocotb)	self
+133	1454	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C sv:形式性質 P1-P8 sby k-induction 證明(10 asserts)	-
+134	1459	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C sv:形式負控 4 項全紅(SDA 毛刺 / 無 2-cycle 低相位下限 / SCL 卡住 / DIVIDER 可寫)	self
+135	1464	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C xls:DSLX spec → XLS → Verilog → 同一套 lint/iverilog/Verilator/cocotb 綠(PASS checks=139751)	-
+136	1469	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C xls:DSLX 規格注入 4 項故障全紅 × iverilog + cocotb	-
+137	1474	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C xls:同一組形式性質在 XLS 產生的 kernel 上證明	-
+138	1481	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C sv ≡ xls:手寫 kernel 與 XLS kernel 對所有狀態/輸入等價(sby k-induction)	-
+139	1489	Phase 9:I2C master IP:spec → RTL(sv|xls)→ 等價證明 → 形式性質	iverilog,verilator,pypkgs,sby,yices,xls	e2e	-	I2C 等價負控:DSLX 規格改一個 ACK 極性即 NOT PROVEN(miter 反例)	self

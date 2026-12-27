@@ -61,6 +61,21 @@ cp -p "$REPO_ROOT/tests/orfs/ibex/config.mk" "$REPO_ROOT/tests/orfs/ibex/constra
       "$REPO_ROOT/tests/orfs/ibex/fastroute.tcl" \
       "$OUTPUT_DIR/share/orfs/flow/designs/sky130hd/ibex/"
 
+# --- i2c 設計 materialize(tests/orfs/i2c-{sv,xls};契約 = tests/i2c/README.md)---
+#   designs/src/i2c-sv/  = tests/i2c/rtl/{i2c_master.v,i2c_next.v}(手寫 kernel)
+#   designs/src/i2c-xls/ = tests/i2c/xls/shell/i2c_master.v(XLS kernel 是執行期產物:
+#     tests/i2c/xls/gen.sh 生到 WORK_HOME,config.mk 經 I2C_XLS_DIR 取用 — 不進 stage)
+# 兩個目錄都是本組件專屬產物,先清再建(同 ibex 的巢狀複製教訓)。
+for v in sv xls; do
+    I2C_SRC="$OUTPUT_DIR/share/orfs/flow/designs/src/i2c-$v"
+    rm -rf "$I2C_SRC"; mkdir -p "$I2C_SRC" "$OUTPUT_DIR/share/orfs/flow/designs/sky130hd/i2c-$v"
+    cp -p "$REPO_ROOT/tests/orfs/i2c-$v/config.mk" "$REPO_ROOT/tests/orfs/i2c-$v/constraint.sdc" \
+          "$OUTPUT_DIR/share/orfs/flow/designs/sky130hd/i2c-$v/"
+done
+cp -p "$REPO_ROOT/tests/i2c/rtl/i2c_master.v" "$REPO_ROOT/tests/i2c/rtl/i2c_next.v" \
+      "$OUTPUT_DIR/share/orfs/flow/designs/src/i2c-sv/"
+cp -p "$REPO_ROOT/tests/i2c/xls/shell/i2c_master.v" "$OUTPUT_DIR/share/orfs/flow/designs/src/i2c-xls/"
+
 # --- smoke:樹完整性(結構層;跨組件的 make -n 乾跑在 pdk-sky130.sh —
 #  variables.mk 在解析期就 include platforms/<name>/config.mk,platform 由
 #  pdk-sky130 組件在本組件之後佈入)---
@@ -68,6 +83,8 @@ FLOW="$OUTPUT_DIR/share/orfs/flow"
 for p in Makefile scripts/klayout.sh scripts/variables.mk util/def2stream.py \
          designs/src/gcd/gcd.v designs/sky130hd/gcd/config.mk \
          designs/src/riscv32i designs/sky130hd/riscv32i/config.mk \
+         designs/src/i2c-sv/i2c_next.v designs/sky130hd/i2c-sv/config.mk \
+         designs/src/i2c-xls/i2c_master.v designs/sky130hd/i2c-xls/config.mk \
          designs/src/ibex/files.f designs/src/ibex/rtl/ibex_core.sv \
          designs/sky130hd/ibex/config.mk; do
     [ -e "$FLOW/$p" ] || die "ORFS 子集缺 $p(vendor slim 的 whitelist 變了?)"

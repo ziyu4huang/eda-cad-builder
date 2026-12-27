@@ -290,6 +290,18 @@ suite "e2e/orfs-ibex-drc" "$REPO_ROOT" bash -c '
       < $REPO_ROOT/tests/orfs/signoff_drc.tcl ) > $OW/drc.log 2>&1 &&
     grep -q "^DRC-VIOLATIONS: 0$" $OW/drc.log'
 
+# --- I2C master IP(Phase 9):RTL → GDS + 簽核,手寫 RTL(sv)與 XLS/DSLX(xls)兩個前端 ---
+# tests/i2c/run_gds.sh = ORFS sky130hd make all gds(WORK_HOME 隔離)→ KLayout 讀回 → Magic DRC
+# → netgen LVS → WNS;design 由 builder/orfs.sh materialize 進 stage(tests/orfs/i2c-{sv,xls});
+# sv 簽核後接 run_gds_negctl.sh(7 個判準對壞產物必紅:破壞網表 / 負 WNS / 無數值 WNS /
+# 有計數 DRC / 無 DRC 行 / 無 GDS / 壞 config);
+# xls kernel 為執行期產物(xls/gen.sh → I2C_XLS_DIR)。每個 3–5 min。
+suite "e2e/i2c-sv-gds" "$REPO_ROOT" bash -c '
+    W=$BUILDS_ROOT/regression-work/i2c-sv
+    tests/i2c/run_gds.sh sv $W && tests/i2c/run_gds_negctl.sh $W/orfs-work $W/negctl'
+suite "e2e/i2c-xls-gds" "$REPO_ROOT" bash -c '
+    tests/i2c/run_gds.sh xls $BUILDS_ROOT/regression-work/i2c-xls'
+
 # --- XLS HLS 前端(Phase 5):DSLX spec → GDS 全鏈 ---
 # 序列相依(spec→IR→Verilog→synth→P&R→GDS),動線同 tools/xls2gds.sh;
 # 逐步切 suite,失敗點精確。綜合/P&R 參數語意見 verify.sh XLS 段與 pitfalls.md。
@@ -404,7 +416,9 @@ if [ -z "${SUITES:-}" ]; then
     echo "- \`mcy/*\`:MCY 突變覆蓋(模擬式 testbench,本 repo 最小範例)"
     echo "- \`e2e/*\`:ICE40 與 ECP5 端到端(synth → PnR → bitstream);serv-* 為 SERV RV32E 真設計(ECP5 位元流 + asap7 P&R DRT 零 violation);"
     echo "  orfs-ibex 為 Ibex RV32IMC 真設計 × ORFS sky130hd(read_slang 綜合 → P&R → GDS;"
-    echo "  -drc = Magic sky130A DRC 零違規)— 第二個 RTL→GDS 真設計基線,詳 tests/orfs/README.md"
+    echo "  -drc = Magic sky130A DRC 零違規)— 第二個 RTL→GDS 真設計基線,詳 tests/orfs/README.md;"
+    echo "  i2c-sv-gds / i2c-xls-gds = I2C master IP 兩個前端(手寫 RTL / XLS-DSLX kernel)× ORFS sky130hd"
+    echo "  → GDS → Magic DRC 零違規 → netgen LVS match → WNS ≥ 0(tests/i2c/run_gds.sh;契約 tests/i2c/README.md)"
     echo "- \`xls/*\`:XLS HLS 前端(Phase 5)spec → GDS 全鏈:DSLX → IR → opt → combinational"
     echo "  Verilog → iverilog self-checking TB → asap7 綜合 → OpenROAD P&R(零 DRC)→ GDSII;"
     echo "  序列相依,動線同 tools/xls2gds.sh"
