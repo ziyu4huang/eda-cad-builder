@@ -1,6 +1,6 @@
 # Iteration 1 retro + iteration 2 development plan (repo family `eda-cad-builder-*`)
 
-> Date 2026-12-27 · author: lead session · status: **Blocks A and B executed 2026-12-27/28 (see §C); C–F pending** (owner said go on A + B).
+> Date 2026-12-27 · author: lead session · status: **Blocks A, B, C, E executed 2026-12-27/28 (see §C); D (needs the klayout decision) and F pending**.
 > Scope of iteration 1 = [repo-family-plan.md](repo-family-plan.md) Steps 0–4 (§7 has the execution log).
 > Evidence for every number below is a `_builds/` log, a commit, or a ledger row named next to it.
 
@@ -153,6 +153,8 @@ license table for cvdp-heavy.
 | B 5a | done — pdk-ihp wired; `ihp-integrity.sh` (1 positive + 5 negative controls); audit pins 4/4; registry 141 both platforms | `1fff0cb26`, `3d68ea1f5`, `025a1063d` |
 | B 5b | done — pdk-ihp README: two consumers, pin table, relaxed rule, `expected.json` sibling note | pdk-ihp `d16ebbd` |
 | B 5c | done — core re-pinned `d16ebbd`; rust stays `a85b00b` | `94755bec3` |
+| C | done — `docs/handoff-rust-iteration2.md`: LICENSE text, LICENSES.tsv contract + method, lint port with the two adaptations rust's layout needs, rule 3 wording verbatim, Step 6 spec with re-init requirement. Rust tree untouched | `4109c36e2` |
+| E | done — `.github/workflows/offline-contract.yml` (ubuntu + macos, no build, no submodules) → `tools/ci-contract.sh` (8 checks). First run green: ubuntu 40 s, macos 88 s. Negative control: branch with the yosys license row deleted → failure on both OS for exactly that reason; branch deleted | `4109c36e2`, runs 52192547357 (green) / 52192807457 (red) |
 
 Findings on the way (all caught by the new tooling, none escaped): `expected.json` is RustEDA's whole
 first-chip file and declares `sky130.design.json`, which ships in pdk-sky130 — handled as a checked
