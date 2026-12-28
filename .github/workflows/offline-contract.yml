@@ -1,0 +1,35 @@
+# name: Offline contract (no build)
+# What: the contract checks that need neither a build nor network — license registry, submodule
+#       contract (relative URLs, gitlinks == EXTERNAL.txt), gate registry (static + per-platform
+#       variant rows), skills, and tools/audit-offline.sh. See tools/ci-contract.sh.
+# Why: 2026-12-27 two audit checks were green on the author's Mac and red in the Linux container;
+#      an ubuntu job on every push catches the awk-ordering half at push time (the no-git half is
+#      covered by `tools/baseline.sh linux-audit`). Does NOT replace `baseline.sh` (no verify/regression).
+# Submodules are deliberately NOT initialised: the data repos are ~750 MB and audit SKIPs absent
+# externals with a reason; submodule-lint compares index gitlinks, which exist uninitialized.
+name: Offline contract (no build)
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: offline-contract-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  contract:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - name: Contract checks
+        run: bash tools/ci-contract.sh

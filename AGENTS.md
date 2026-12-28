@@ -89,6 +89,8 @@ tools/container-sh.sh <script.sh> # 在標準離線容器內執行腳本檔(stdi
                                    # 不要在工具呼叫裡手寫 docker run … bash -c "…"(巢狀引號必炸,L0100)
 tools/coverage-gen.sh [--check]    # docs/coverage.md 覆蓋矩陣(段 × 閘 × suite × 題 × skill;audit 把關過期)
 tools/skill-lint.sh [--selftest]   # .agents/skills 契約:觸發時機 / 路徑存在 / 每條規則引證據(audit)
+tools/ci-contract.sh             # CI 版離線契約(不 build、不 init submodule):license/submodule-lint selftest+lint、
+                                   # verify-gates static+platform-rows、skill-lint、audit;=.github/workflows/offline-contract.yml 呼叫
 tools/license-lint.sh [--selftest] # 授權契約:每個 MANIFEST 來源在 vendor/LICENSES.tsv 恰一列(人工確認)、
                                    # evidence 檔存在、repo 根 LICENSE = Apache-2.0(audit;新增 vendored 組件必補列)
 tools/submodule-lint.sh [--selftest] # external submodule 契約:.gitmodules 相對 URL、命名/路徑、index gitlink ==
@@ -232,6 +234,7 @@ EXIT 標記 + `_builds/ledger.tsv`);要驗未 commit 的工作用 `LINUX_SRC_REF
 | [docs/coverage.md](docs/coverage.md) | **覆蓋矩陣**(自動生成,勿手改:工具鏈段 × verify 閘 × regression suite × taskpack × skill;空格 = 登記的缺口)|
 | [docs/agentbench-glm54-probe.md](docs/agentbench-glm54-probe.md) | GLM-5.4 探針報告(第一個 agent 能力分數 + runner 契約實測調參 + 回饋重試實測 §8:37 → 49/63 + 工具迴圈實測 §9:同 14 題 0/14,瓶頸 = 每步思考量)|
 | [docs/regression-baseline-*.md](docs/regression-baseline-darwin-arm64.md) | 兩平台回歸 baseline |
+| [docs/handoff-rust-iteration2.md](docs/handoff-rust-iteration2.md) | **給 rust session 的交接簡報**(LICENSE / LICENSES.tsv+lint、§1b rule 3 放寬措辭、Step 6 sparse checkout 規格;rust 樹由該 session 改)|
 | [docs/iteration2-plan.md](docs/iteration2-plan.md) | **repo 家族 iteration 1 復盤 + iteration 2 開發計畫**(A 工具硬化 → Step 5 → rust 交接 → 命名債 → CI;未執行,待核可)|
 | [vendor/MANIFEST.txt](vendor/MANIFEST.txt) | 所有 vendored 來源的 pin 記錄 |
 | [vendor/LICENSES.tsv](vendor/LICENSES.tsv) | 所有 vendored 來源的授權(人工確認;spdx + 證據檔;`tools/license-lint.sh` 把關)|
