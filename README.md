@@ -19,7 +19,7 @@
 - **資料與重型工具不進 core**:PDK、KLayout、cross toolchain 切到 sibling repo
   `eda-cad-builder-pdk-*` / `eda-cad-builder-klayout` / `eda-cad-builder-toolchain-*`(見 [docs/external-repos.md](docs/external-repos.md))。
 
-## Repo 家族(`eda-cad-builder-*`)
+## Repo family
 
 | Repo | 角色 |
 |---|---|
