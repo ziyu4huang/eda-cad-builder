@@ -19,6 +19,20 @@
 - **資料與重型工具不進 core**:PDK、KLayout、cross toolchain 切到 sibling repo
   `eda-cad-builder-pdk-*` / `eda-cad-builder-klayout` / `eda-cad-builder-toolchain-*`(見 [docs/external-repos.md](docs/external-repos.md))。
 
+## Repo 家族(`eda-cad-builder-*`)
+
+| Repo | 角色 |
+|---|---|
+| **eda-cad-builder**(本 repo)| 核心:C/C++/Python 離線工具鏈、verify 閘、agent-IC benchmark harness |
+| [eda-cad-builder-rust](https://github.com/ziyu4huang/eda-cad-builder-rust) | 第二核心:vendored lab-emi RustEDA、receipt-driven scoring |
+| [eda-cad-builder-pdk-sky130](https://github.com/ziyu4huang/eda-cad-builder-pdk-sky130) | 共用 PDK 資料(sky130;`tarballs/` 給本 repo、`rusteda-e7a6777d/` 給 rust)|
+| [eda-cad-builder-pdk-ihp](https://github.com/ziyu4huang/eda-cad-builder-pdk-ihp) | 共用 PDK 資料(IHP SG13G2)|
+| [eda-cad-builder-klayout](https://github.com/ziyu4huang/eda-cad-builder-klayout) | 預建 KLayout wheel |
+| [eda-cad-builder-bench-cvdp-heavy](https://github.com/ziyu4huang/eda-cad-builder-bench-cvdp-heavy) | CVDP heavy context bundles(benchmark 資料)|
+
+規則(相對 submodule URL、路徑 = repo 名去前綴、shared PDK 的 pin 以**資料內容**一致為準)=
+[docs/external-repos.md §0b](docs/external-repos.md)。Sibling(非家族):[rust-cad-suite](https://github.com/ziyu4huang/rust-cad-suite)— 從零重寫的 Rust EDA 工具。
+
 ## 現況(2026-12-13)
 
 | 鏈段 | 已有 | 狀態 |
