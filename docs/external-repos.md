@@ -25,7 +25,7 @@
 | [eda-cad-builder-pdk-sky130](https://github.com/ziyu4huang/eda-cad-builder-pdk-sky130) | sky130 HD 家族(volare `sky130-c6d73a35`,2025-08-09):common、fd_pr、fd_pr_reram、fd_io、fd_sc_hd、fd_sc_hvl、sram_macros、ml_xx_hd + **ORFS sky130hd platform**(`tarballs/orfs-platform-sky130hd.tar.gz`,26Q4;upstream 的懸空 symlink `rcx_patterns.rules→sky130hs` 以實體檔取代)。另有 `rusteda-e7a6777d/`(只給 rust core)| 391 MB(11 個分片)| `vendor/external/pdk-sky130` → `2d032c6d80ad` |
 | [eda-cad-builder-klayout](https://github.com/ziyu4huang/eda-cad-builder-klayout) | KLayout 0.30.14 cp312 wheel × 4 平台 + `install.sh` | 91 MB | `vendor/external/klayout` → `8a26432f30da` |
 | [eda-cad-builder-pdk-ihp](https://github.com/ziyu4huang/eda-cad-builder-pdk-ihp) | IHP SG13G2 11 檔 fixture(`pdk/`,open PDK `cc9afba5`)+ first-chip sample(`samples/first-chip/`);manifest = `pdk.sha256`(路徑相對於 `pdk/` → `EXTERNAL.txt` 寫 `pdk:pdk.sha256`);與 rust 共用 | 小 | `vendor/external/pdk-ihp` → `d16ebbd81bc8` |
-| [eda-cad-builder-bench-cvdp-heavy](https://github.com/ziyu4huang/eda-cad-builder-bench-cvdp-heavy) | CVDP v1.1.0 heavy 分集的 context git bundle × 35(上游目錄名 / 檔名原樣;只有 `tools/make_cvdp_agentic_taskpack.sh` 重生 / `--check` 時讀,跑題不需要)。learn_fpga(114 MB)超 GitHub 單檔上限 → 切 `.part-00/01`(**不用 LFS**:LFS 客戶端要另裝、物件要連網,破壞離線搬入)| 297 MB | `vendor/external/cvdp-heavy` → `655da941db91` |
+| [eda-cad-builder-bench-cvdp-heavy](https://github.com/ziyu4huang/eda-cad-builder-bench-cvdp-heavy) | CVDP v1.1.0 heavy 分集的 context git bundle × 35(上游目錄名 / 檔名原樣;只有 `tools/make_cvdp_agentic_taskpack.sh` 重生 / `--check` 時讀,跑題不需要)。learn_fpga(114 MB)超 GitHub 單檔上限 → 切 `.part-00/01`(**不用 LFS**:LFS 客戶端要另裝、物件要連網,破壞離線搬入)| 297 MB | `vendor/external/bench-cvdp-heavy` → `655da941db91` |
 
 > 上表的 pin 只是**文件**;單一真相 = `git submodule status` 與 `vendor/EXTERNAL.txt`。
 > pdk-ihp 於 2026-12-27(Step 5a)加入。2026-12-27 的三個 bump 都只動 README / LICENSE(資料逐檔 sha256 不變;GitHub compare 驗過),
@@ -55,11 +55,13 @@ SKIP 帶理由)。
 1. **一個 PDK 一個 repo — 不為消費者 fork PDK repo。** 同一 PDK 的不同上游建置並存為該 repo 的
    頂層子目錄(sky130:`tarballs/` = 給本 repo、`rusteda-e7a6777d/` = 給 rust;兩者 LEF hash
    不同,**不可互換**)。
-2. **Submodule URL 一律相對**(`.gitmodules` 的 `url = ../eda-cad-builder-<kind>-<name>`),整個
+2. **Submodule URL 一律相對**(`.gitmodules` 的 `url = ../eda-cad-builder-<name>`),整個
    `eda-cad-builder-*` 家族從同一個 clone(GitHub 或本機 mirror)都解析得出,搬 org 也不必改。
-   新 external 的 repo 名 = `eda-cad-builder-<kind>-<name>`、core 路徑 =
-   `vendor/external/<kind>-<name>`。*既有例外(規則訂定前存在,`tools/submodule-lint.sh` 內建
-   表列):`cvdp-heavy` → `eda-cad-builder-bench-cvdp-heavy`;`klayout` 無 kind 前綴。*
+   **路徑 = `vendor/external/<name>`,其中 `<name>` = repo 名去掉 `eda-cad-builder-` 前綴**(兩者必須相同;
+   `tools/submodule-lint.sh` S2 把關)。新 repo 命名建議 `eda-cad-builder-<kind>-<name>`
+   (`pdk-` / `bench-` / `toolchain-`);既有的 `eda-cad-builder-klayout` 沒有 kind 前綴,是規則允許的舊名,
+   不是例外。*(2026-12-28 定稿:原「<kind>-<name>」寫法對 klayout 不成立、又讓 `cvdp-heavy` 成為列名例外;
+   改為「路徑 = repo 名去前綴」後 `cvdp-heavy` 已更名 `bench-cvdp-heavy`,例外表清空。)*
 3. **兩個 core 必須 pin 到「消費資料內容相同」的 commit** — 對每個被消費路徑,sha256 逐一相同。
    兩個 pin 之間**只有 README / LICENSE 的差異是允許的**,記錄在該 repo README 的 consumers 表;
    資料變動仍使每個消費者一起前進。*(2026-12-27 放寬;原規則「同一 commit」會讓 PDK repo

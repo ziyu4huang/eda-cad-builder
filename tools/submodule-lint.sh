@@ -3,8 +3,8 @@
 # 對齊 eda-cad-builder-rust audit A6):
 #   S1 每個 .gitmodules 條目的 url 是**相對**的(../<repo>)— 整個 eda-cad-builder-* 家族從同一個
 #      clone / 本機 mirror 都能解析,之後搬 org 也不必改 URL。
-#   S2 path = vendor/external/<name>,section 名 = path,url = ../eda-cad-builder-<name>(新 external
-#      <name> = <kind>-<name>;既有例外 cvdp-heavy → bench-cvdp-heavy、klayout 無 kind)。
+#   S2 path = vendor/external/<name>,section 名 = path,url = ../eda-cad-builder-<name>(<name> = repo 名去掉
+#      「eda-cad-builder-」前綴;新 repo 建議 <kind>-<name>,klayout 無 kind 是允許的舊名)。
 #   S3 vendor/EXTERNAL.txt 每列 <name> 恰對應一個 submodule;該 submodule 的 **index gitlink**
 #      (mode 160000)== EXTERNAL.txt 的 commit(離線可比;未初始化的 submodule 也擋得住)。
 #   S4 反向:每個 submodule 都有 EXTERNAL.txt 列(文件性 pin 不得漏記)。
@@ -42,11 +42,9 @@ check() { # check <root> → 結果印 stdout;rc 0/1
         # S2
         [ "$sec" = "$path" ] || { echo "FAIL: S2 section 名 ${sec} ≠ path ${path}"; fails=1; }
         if [ "$path" != "vendor/external/${name}" ]; then echo "FAIL: S2 path 須為 vendor/external/<name>:${path}"; fails=1; fi
-        # 命名:新 external 一律 <kind>-<name>(路徑與 repo 同名)。兩個既有例外(built before the rule,
-        # 改路徑會動到產生器 / 產生的 taskpack → 登記為債,docs/repo-family-plan.md §4):
-        #   cvdp-heavy → repo eda-cad-builder-bench-cvdp-heavy;klayout 無 kind 前綴。
+        # 命名(family rule 2,2026-12-28 定稿):路徑 vendor/external/<name> 的 <name> = repo 名去掉
+        # 「eda-cad-builder-」前綴;新 repo 建議 <kind>-<name>(klayout 無 kind 前綴是規則允許的舊名,不是例外)。
         repo="$name"
-        [ "$name" = cvdp-heavy ] && repo="bench-cvdp-heavy"
         want="../eda-cad-builder-${repo}"
         [ "$url" = "$want" ] || { echo "FAIL: S1/S2 ${name}: url ${url} ≠ ${want} — repo 須為 eda-cad-builder-<name>"; fails=1; }
         # S3
@@ -64,7 +62,7 @@ check() { # check <root> → 結果印 stdout;rc 0/1
         fi
     done < "$ex"
     if [ "$fails" -eq 0 ]; then
-        echo "PASS: external submodule 契約(${n} 個 submodule:S1 相對 URL、S2 命名/路徑(1 個既有例外)、S3 gitlink = EXTERNAL.txt、S4 反向)"
+        echo "PASS: external submodule 契約(${n} 個 submodule:S1 相對 URL、S2 路徑 = repo 名去前綴、S3 gitlink = EXTERNAL.txt、S4 反向)"
         return 0
     fi
     return 1

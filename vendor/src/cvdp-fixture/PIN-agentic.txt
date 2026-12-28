@@ -15,7 +15,7 @@ files:
     1405895 bytes  sha256 809916fa3248a4b2597b2a2ac364d3450d24936cad0e25bbe1bf0f1243ad1ea7  (75 題)
   cvdp_v1.1.0_agentic_heavy_code_generation_public/README.md, manifest.txt
     (上游目錄說明 + original→sanitized commit 對照表;原樣)
-  — 同目錄的 <repo>.bundle 不在本快取:實體在 external submodule vendor/external/cvdp-heavy/
+  — 同目錄的 <repo>.bundle 不在本快取:實體在 external submodule vendor/external/bench-cvdp-heavy/
     (repo eda-cad-builder-bench-cvdp-heavy;pin = vendor/EXTERNAL.txt;sha256 = pins 檔的
      heavy_bundles[*].sha256,轉錄器逐檔驗)
 
@@ -37,10 +37,10 @@ notes: 上游未釋出任何參考解(patch 欄的值全是空字串)→ 無「�
 
 ## heavy bundle 存放(2026-12-20,使用者裁決)
 
-35 個 git bundle(合計 296.9 MB)在 **external submodule** `vendor/external/cvdp-heavy/`
+35 個 git bundle(合計 296.9 MB)在 **external submodule** `vendor/external/bench-cvdp-heavy/`
 (repo eda-cad-builder-bench-cvdp-heavy;比照 vendor/external/{sky130,klayout};core 只記
 gitlink + vendor/EXTERNAL.txt 的 pin)— 單一來源 > 100 MB 切 external repo 的慣例。
-離線機:git submodule update --init vendor/external/cvdp-heavy,或以 tar / git bundle 搬入後
+離線機:git submodule update --init vendor/external/bench-cvdp-heavy,或以 tar / git bundle 搬入後
 對齊 pin。learn_fpga(114 MB)超過 GitHub 單檔 100 MB 上限,在該 repo 切成 .part-00/.part-01
 (不用 LFS:離線搬入契約),轉錄器自動串接。已提交的 taskpack 本身自含、離線可跑;
 bundle 只有重生 / `--check` 比對轉錄時需要。

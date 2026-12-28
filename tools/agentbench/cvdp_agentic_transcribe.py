@@ -9,7 +9,7 @@
     cvdp_v1.1.0_agentic_heavy_code_generation_no_commercial.jsonl      75 題
     (external submodule)cvdp_v1.1.0_agentic_heavy_code_generation_public/<repo>.bundle
       heavy 的 context(git bundle)
-heavy 的 bundle 在 external submodule vendor/external/cvdp-heavy/(--heavy 可改路徑);
+heavy 的 bundle 在 external submodule vendor/external/bench-cvdp-heavy/(--heavy 可改路徑);
 只收 bytes <= pins.rule.bundle_max_bytes 者;展開到 _builds/cvdp-agentic-heavy/
 (gitignored;不放進 vendor)。展開 = `git clone --bare --no-checkout`(不 checkout、不跑 hook /
 filter),只以 cat-file 讀 blob。
@@ -663,7 +663,7 @@ def notice_md(row, subset, notes, secs, public_n, heavy):
         L.append('')
     if heavy:
         L += [
-            '- heavy context:git bundle `vendor/external/cvdp-heavy/%s/%s.bundle`(external submodule)'
+            '- heavy context:git bundle `vendor/external/bench-cvdp-heavy/%s/%s.bundle`(external submodule)'
             ' @ commit `%s`(bundle sha256 `%s`;上游 manifest 的 sanitized context commit)'
             % (C.HEAVY_PUBLIC_DIR, heavy['repo'], heavy['commit'], heavy['sha256']),
             '- public/ = 該 commit 樹的工作區還原(去 `external/` 前綴)%d 檔:harness 編譯閉包 + 題目修改檔 +'
@@ -739,7 +739,7 @@ def transcribe_row(row, subset, ctx):
         bundle = resolve_bundle(ctx['heavy'], repo, ctx['work'])
         if not bundle:
             return rej('bundle_missing',
-                       '缺 bundle:%s.bundle(external submodule vendor/external/cvdp-heavy;'
+                       '缺 bundle:%s.bundle(external submodule vendor/external/bench-cvdp-heavy;'
                        'git submodule update --init 該路徑)' % repo)
         if sha256_file(bundle) != pin['sha256']:
             return rej('bundle_hash', 'bundle sha256 與 pins 不符:%s' % repo)

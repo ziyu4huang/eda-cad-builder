@@ -8,7 +8,7 @@
 #   ✅ klayout     → vendor/external/klayout(預建 wheel)
 #   ✅ pdk-ihp     → vendor/external/pdk-ihp(PDK 資料;與 rust 共用;本 repo 今天只有完整性閘、無消費者;
 #                    manifest = pdk.sha256)
-#   ✅ cvdp-heavy  → vendor/external/cvdp-heavy(CVDP heavy context git bundle,只給
+#   ✅ cvdp-heavy  → vendor/external/bench-cvdp-heavy(CVDP heavy context git bundle,只給
 #                    tools/make_cvdp_agentic_taskpack.sh 重生 / --check 用;分片見該 repo 的 SOURCE.md)
 # 命名:external repo = eda-cad-builder-<kind>-<name>,core 路徑 = vendor/external/<kind>-<name>。
 # 未來新增 external(pdk-ihp / pdk-nangate45 / toolchain-riscv)比照,直接開 submodule。
@@ -19,4 +19,4 @@
 pdk-sky130  https://github.com/ziyu4huang/eda-cad-builder-pdk-sky130  2d032c6d80adf7e2cfd3ef9597776932cd3e0a9c
 pdk-ihp     https://github.com/ziyu4huang/eda-cad-builder-pdk-ihp     d16ebbd81bc83ee761201aea33cd2c2d9ca69df3  pdk:pdk.sha256
 klayout     https://github.com/ziyu4huang/eda-cad-builder-klayout     8a26432f30da9894d6933881299a0d50ac9864f7
-cvdp-heavy  https://github.com/ziyu4huang/eda-cad-builder-bench-cvdp-heavy  655da941db911a9e3fb964a25e31f2d1283ae56e
+bench-cvdp-heavy  https://github.com/ziyu4huang/eda-cad-builder-bench-cvdp-heavy  655da941db911a9e3fb964a25e31f2d1283ae56e

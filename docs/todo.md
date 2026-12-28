@@ -251,7 +251,7 @@
       上游未釋出參考解 → 驗證層級 = 初步(全數走 ab.py:起始檔交付判 FAIL、HARNESS 0;主樹抽樣確認
       官方 pytest 跑到 cocotb 測例)。不收:commercial 分集(xrun)、comprehension(無 harness)、
       heavy bundle 超過體積上限的題、需 `cocotbext` 的 1 題。
-      **續(2026-12-20,使用者裁決)**:bundle 改放 external submodule `vendor/external/cvdp-heavy/`
+      **續(2026-12-20,使用者裁決)**:bundle 改放 external submodule `vendor/external/bench-cvdp-heavy/`
       (repo `eda-cad-builder-bench-cvdp-heavy`,35 個 / 296.9 MB,已 push;`.gitmodules` 三個 URL
       一律 HTTPS),體積上限 30 → 200 MB → 另收 learn_fpga 1 + cva6 4 = 5 題(負控:0 PASS、0 HARNESS);
       SoomRV(1 GB)仍不收。learn_fpga 超 GitHub 單檔 100 MB → 切 `.part-*`(不用 LFS,轉錄器自動串接)。

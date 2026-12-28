@@ -154,6 +154,7 @@ license table for cvdp-heavy.
 | B 5b | done — pdk-ihp README: two consumers, pin table, relaxed rule, `expected.json` sibling note | pdk-ihp `d16ebbd` |
 | B 5c | done — core re-pinned `d16ebbd`; rust stays `a85b00b` | `94755bec3` |
 | C | done — `docs/handoff-rust-iteration2.md`: LICENSE text, LICENSES.tsv contract + method, lint port with the two adaptations rust's layout needs, rule 3 wording verbatim, Step 6 spec with re-init requirement. Rust tree untouched | `4109c36e2` |
+| D | done — `cvdp-heavy` → `bench-cvdp-heavy` path rename (81 files: submodule, EXTERNAL.txt, transcriber, pins note, 71 generated NOTICE.md); family rule 2 finalized as **path = repo name minus the family prefix** (klayout is an allowed old name, not an exception; owner did not pick a rename option → reversible choice taken); `submodule-lint` exemption list empty, 7/7. Finding: the taskpack generator's `--check` is red on main independent of the rename (1596 mismatches before *and* after) → L0102 debt | this commit |
 | E | done — `.github/workflows/offline-contract.yml` (ubuntu + macos, no build, no submodules) → `tools/ci-contract.sh` (8 checks). First run green: ubuntu 40 s, macos 88 s. Negative control: branch with the yosys license row deleted → failure on both OS for exactly that reason; branch deleted | `4109c36e2`, runs 52192547357 (green) / 52192807457 (red) |
 
 Findings on the way (all caught by the new tooling, none escaped): `expected.json` is RustEDA's whole
