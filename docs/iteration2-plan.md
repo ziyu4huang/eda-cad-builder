@@ -1,6 +1,6 @@
 # Iteration 1 retro + iteration 2 development plan (repo family `eda-cad-builder-*`)
 
-> Date 2026-12-27 · author: lead session · status: **Blocks A, B, C, E executed 2026-12-27/28 (see §C); D (needs the klayout decision) and F pending**.
+> Date 2026-12-27 · author: lead session · status: **Blocks A–E and F7/F10 executed 2026-12-27/28 (see §C). Open: F9 (GitHub org move — needs the target org name) and the rust-side landings of C.**
 > Scope of iteration 1 = [repo-family-plan.md](repo-family-plan.md) Steps 0–4 (§7 has the execution log).
 > Evidence for every number below is a `_builds/` log, a commit, or a ledger row named next to it.
 
@@ -156,6 +156,10 @@ license table for cvdp-heavy.
 | C | done — `docs/handoff-rust-iteration2.md`: LICENSE text, LICENSES.tsv contract + method, lint port with the two adaptations rust's layout needs, rule 3 wording verbatim, Step 6 spec with re-init requirement. Rust tree untouched | `4109c36e2` |
 | D | done — `cvdp-heavy` → `bench-cvdp-heavy` path rename (81 files: submodule, EXTERNAL.txt, transcriber, pins note, 71 generated NOTICE.md); family rule 2 finalized as **path = repo name minus the family prefix** (klayout is an allowed old name, not an exception; owner did not pick a rename option → reversible choice taken); `submodule-lint` exemption list empty, 7/7. Finding: the taskpack generator's `--check` is red on main independent of the rename (1596 mismatches before *and* after) → L0102 debt | this commit |
 | E | done — `.github/workflows/offline-contract.yml` (ubuntu + macos, no build, no submodules) → `tools/ci-contract.sh` (8 checks). First run green: ubuntu 40 s, macos 88 s. Negative control: branch with the yosys license row deleted → failure on both OS for exactly that reason; branch deleted | `4109c36e2`, runs 52192547357 (green) / 52192807457 (red) |
+
+| F7 | done (this side) — core `README.md` "Repo family" table; rust-cad-suite `README.md` "Sibling repos" (`be2133c`, only that file; that tree has another session's WIP). Rust README half handed to the rust session in the brief | `becec01b6`, `73fe68161` |
+| F10 | done — topics on all six repos (verified by GET); core homepage = `…/eda-cad-builder#repo-family` (plain heading, verified in the rendered README) | GitHub API |
+| F9 | **blocked on owner** — the org move needs the target org name; relative URLs are in place, so the move itself needs no rewrite | — |
 
 Findings on the way (all caught by the new tooling, none escaped): `expected.json` is RustEDA's whole
 first-chip file and declares `sky130.design.json`, which ships in pdk-sky130 — handled as a checked

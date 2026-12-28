@@ -11,12 +11,14 @@ relative submodule URLs、`sky130 → pdk-sky130` 更名、pin bump(pdk-sky130 `
 `docs/external-repos.md` §0b(家族規範)、`tools/submodule-lint.sh`。兩平台 GREEN:darwin `baseline-local` 139/0 · 66/0/2 SKIP;
 Linux `linux-step34c` 139/0 · 68/0/0 + 容器 audit rc=0。途中修掉兩個**既有**的 Linux 假紅:登錄表缺 Linux 變體列
 (L0098;12-24 的「138 列」就是它)、coverage-gen 的 awk 走訪順序 + lint 假設容器有 git(L0099)。
-**iteration 2 Block A + B + C + E 已完成並 push(2026-12-28 08:15,lead;計畫 / 執行 log = [iteration2-plan.md](iteration2-plan.md))**:
+**iteration 2 Block A–E + F7/F10 已完成並 push(2026-12-28 08:40,lead;計畫 / 執行 log = [iteration2-plan.md](iteration2-plan.md))**:
 A1 verify 判決行 · A2 `tools/baseline.sh linux-audit`(≈ 1 分;對 F2 commit 必紅)· A3 regression 進度行 · A5 `tools/container-sh.sh` ·
 A6 `verify-gates.sh platform-rows` · A4 兩平台 doc 在 `3e0ec85b3`/本 commit fresh。Step 5:pdk-ihp submodule `d16ebbd`、
 `tools/ihp-integrity.sh`(2 閘 + 負控 5)、pdk-ihp README consumers 表、登錄表 142 列。兩平台 GREEN:darwin verify 141/0 · 66/0/2 SKIP;
 Linux verify 141/0 · 68/0/0 · 容器 audit 全綠。C 交接簡報 = [handoff-rust-iteration2.md](handoff-rust-iteration2.md)(rust session 套用);E CI = `tools/ci-contract.sh`
-(`.github/workflows/offline-contract.yml`,ubuntu + macos,首輪綠、負控紅)。**未做**:D 命名債(klayout kind 前綴待 owner 裁決)、F Steps 7/9/10。
+(`.github/workflows/offline-contract.yml`,ubuntu + macos,首輪綠、負控紅)。D 已做(`cvdp-heavy → bench-cvdp-heavy`;rule 2 = 路徑 = repo 名去前綴,klayout 為允許的舊名)、F7 / F10 已做。
+**未做**:F9 GitHub org 搬移(需要目標 org 名稱)、rust 端套用交接簡報。發現:`make_cvdp_agentic_taskpack.sh --check`
+在 main 上本來就紅(1596 不符,與更名無關)→ L0102 debt。
 本樹同時有其他 session 的未 commit 工作(dsh-plugins/*、tb/、*.out)— 不屬於本工作,未動。接手第一件事仍是跑 `tools/eda-resume.sh`。
 
 **SDL5 續跑中**:配額 429(全部 agent 同時死;配額視窗耗盡,不是傳輸;w7 14:53–15:54 才連派 12 題全交付)已六次停派:16:02、21:55、04:21、23:26、14:12(各殺 3 個)、**22:30**(a2 期間,殺 2);

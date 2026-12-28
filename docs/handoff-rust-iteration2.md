@@ -106,5 +106,10 @@ in the commit; gitlinks == shared-repo heads or README-only behind (allowed).
 ## 6. Not in this brief
 
 CI for rust (plan §E says: `tools/audit-offline.sh` → `tools/verify-gates.sh count`, ubuntu only, no
-build) and the "Sibling repos" README cross-link (Step 7) — both one-liners for the rust session;
+build) and the "Sibling repos" README cross-link (Step 7 — the rust session's half; core and rust-cad-suite
+already link to rust: core `README.md` "Repo family", rust-cad-suite `README.md` "Sibling repos" at `be2133c`).
+Suggested text for rust `README.md`: *Siblings: [`eda-cad-builder`](https://github.com/ziyu4huang/eda-cad-builder) —
+the C/C++/Python offline toolchain core of this family (shared PDK data repos, family contract in its
+`docs/external-repos.md` §0b); [`rust-cad-suite`](https://github.com/ziyu4huang/rust-cad-suite) — a from-scratch
+Rust reimplementation of the oss-cad-suite toolset (not a consumer of RustEDA).* Both one-liners for the rust session;
 core's CI lands in this iteration (`.github/workflows/offline-contract.yml` on the core repo).
